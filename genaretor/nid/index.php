@@ -1006,7 +1006,8 @@ setTimeout(function(){
                         orientation: 'portrait',
                         scale: 3,
                         fit: 'natural',
-                        margin: 9.34
+                        margin: 9.34,
+                        imageType: 'PNG'
                     });
                 }, 350);
             }
@@ -1175,7 +1176,7 @@ alt="" /></div>
          
       <script src="../../src/assets/js/html2canvas.min.js"></script>
       <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-      <script src="../../src/assets/js/pdf-export.js?v=20261110"></script>
+      <script src="../../src/assets/js/pdf-export.js?v=20261110b"></script>
 </body>
 
       </html>

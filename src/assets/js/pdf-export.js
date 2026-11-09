@@ -138,8 +138,9 @@
             format: 'a4',
             compress: true
         });
-        var data = canvas.toDataURL('image/jpeg', 0.95);
-        pdf.addImage(data, 'JPEG', posX, posY, imgW, imgH, undefined, 'FAST');
+        var png = opts.imageType === 'PNG';
+        var data = png ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.95);
+        pdf.addImage(data, png ? 'PNG' : 'JPEG', posX, posY, imgW, imgH, undefined, 'FAST');
         return URL.createObjectURL(pdf.output('blob'));
     }
 

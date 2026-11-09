@@ -894,7 +894,12 @@ setTimeout(function(){
 </body>
 
 </html>
-<?php } else { ?>
+<?php } else {
+    $nid_digits = preg_replace('/[^0-9]/', '', (string) ($_POST['nid'] ?? ''));
+    $pdf_basename = 'NID-Card' . ($nid_digits !== '' ? '-' . $nid_digits : '') . '.pdf';
+    $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'NID-Card.pdf';
+    $pdf_basename_json = json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+?>
     <html lang="en">
     <head>
         <meta name="robots" content="noindex">
@@ -907,38 +912,29 @@ setTimeout(function(){
         <script src="assets/JavaScript/jquery-1.11.1.min.js"></script>
         <link rel="stylesheet" href="assets/css/nidxnx.css" data-n-g="" />
         <style>
-        
+            #__next {
+                position: absolute !important;
+                top: 0 !important;
+                left: -20000px !important;
+                width: 720px !important;
+                background: #ffffff;
+            }
+
             @media print {
                 @page {
                     margin: 0;
                 }
+                #__next {
+                    position: static !important;
+                    left: auto !important;
+                    width: auto !important;
+                }
             }
         </style>
         <script>
-            var nidPrintStarted = false;
-            var nidPrintClosed = false;
-
-            function nidPrintOnce() {
-                if (nidPrintStarted) return;
-                nidPrintStarted = true;
-                window.print();
-            }
-
-            window.addEventListener('afterprint', function () {
-                if (nidPrintClosed) return;
-                nidPrintClosed = true;
-                if (window.opener) {
-                    window.close();
-                    return;
-                }
-                window.location.replace(window.location.pathname);
-            });
-
             window.onload = function() {
                 <?php $nid_hub3 = '<pin>' . (isset($_POST['pin']) ? (string) $_POST['pin'] : '') . '</pin><n>' . (isset($_POST['name_en']) ? (string) $_POST['name_en'] : '') . '</n><DOB>' . (isset($_POST['dob']) ? (string) $_POST['dob'] : '') . '</DOB><FP></FP><F>Right Index</F><TYPE>A</TYPE><V>2.0</V><ds>302c0214103fc01240542ed736c0b48858c1c03d80006215021416e73728de9618fedcd368c88d8f3a2e72096d</ds>'; ?>
                 var hub3_code = <?php echo json_encode($nid_hub3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
-
-                console.log(hub3_code);
 
                 PDF417.init(hub3_code);
 
@@ -986,8 +982,15 @@ setTimeout(function(){
                     y += bh;
                 }
 
-                // Print only after the barcode exists and the layout has settled.
-                setTimeout(nidPrintOnce, 600);
+                setTimeout(function () {
+                    if (!window.repdocExportPdf) return;
+                    repdocExportPdf({
+                        target: '#nid_wrapper',
+                        filename: <?php echo $pdf_basename_json; ?>,
+                        fonts: ['18px Bangla', '18px Kalpurush', '18px arial'],
+                        scale: 3
+                    });
+                }, 350);
             }
         </script>
         <script src="assets/JavaScript/bcmath-min.js" type="text/javascript"></script>
@@ -1124,23 +1127,6 @@ alt="" /></div>
          <div class="Toastify"></div>
          </main>
          </div>
-         <div class="nid-print-actions">
-            <button type="button" class="nid-print-btn" onclick="nidPrintOnce()">প্রিন্ট / PDF</button>
-         </div>
-         <style>
-            .nid-print-actions { text-align: center; padding: 16px; }
-            .nid-print-btn {
-               min-height: 44px;
-               padding: 10px 22px;
-               border: 0;
-               border-radius: 8px;
-               background: #0f766e;
-               color: #fff;
-               font: 600 15px/1.2 Arial, sans-serif;
-               cursor: pointer;
-            }
-            @media print { .nid-print-actions { display: none !important; } }
-         </style>
          <script>
             var finalEnlishToBanglaNumber = {
                '0': '০',
@@ -1169,7 +1155,10 @@ alt="" /></div>
             document.getElementById("card_date").innerHTML = bangla_date_number;
          </script>
          
-      </body>
+      <script src="../../src/assets/js/html2canvas.min.js"></script>
+      <script src="../../src/assets/js/jspdf.umd.min.js"></script>
+      <script src="../../src/assets/js/pdf-export.js"></script>
+</body>
 
       </html>
    <?php } ?>

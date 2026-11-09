@@ -56,6 +56,10 @@ $is_corrected = isset($_POST['is_corrected']);
 log_document('death_generator', $drn, $dob, '', '', $_POST);
 $document_title = 'Death Certificate - ' . $name_en . ' | ' . $drn;
 
+// Download filename (same for every browser / OS).
+$pdf_basename = 'Death-Certificate' . ($drn !== '' ? '-' . $drn : '') . '.pdf';
+$pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Death-Certificate.pdf';
+
 $fmt_date = static function (string $value): string {
     $ts = strtotime($value);
     return $ts ? date('d/m/Y', $ts) : '';
@@ -142,17 +146,42 @@ if ($marks !== '') {
     $html = str_replace('<div class="pi"', $marks . '<div class="pi"', $html);
 }
 
-$toolbar = <<<'HTML'
+$pdf_basename_json = json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+$pdf_view = <<<HTML
 <style>
-    @media print { #death-toolbar { display: none !important; } }
-    body { background: #e5e7eb; margin: 0; }
+    #page-container {
+        position: absolute !important;
+        top: 0 !important;
+        left: -20000px !important;
+        right: auto !important;
+        bottom: auto !important;
+        overflow: visible !important;
+        transition: none !important;
+        -webkit-transition: none !important;
+    }
+    @media print {
+        #page-container {
+            position: static !important;
+            left: auto !important;
+        }
+    }
 </style>
-<div id="death-toolbar" style="text-align:center;padding:20px 0;display:flex;justify-content:center;gap:12px;">
-    <button onclick="window.print()" style="padding:12px 40px;font-size:16px;background:#00d47e;color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:600;">
-        🖨️ Print Certificate
-    </button>
-</div>
+<noscript>
+    <div style="padding:24px;text-align:center;font:16px/1.7 system-ui,sans-serif">
+        PDF তৈরি করতে ব্রাউজারে JavaScript চালু করুন।
+    </div>
+</noscript>
+<script src="../../src/assets/js/html2canvas.min.js"></script>
+<script src="../../src/assets/js/jspdf.umd.min.js"></script>
+<script src="../../src/assets/js/pdf-export.js"></script>
+<script>
+repdocExportPdf({
+    target: '#pf1',
+    filename: {$pdf_basename_json},
+    fonts: ['18px DejaVuSerif', '18px Bangla', '18px Kalpurush']
+});
+</script>
 HTML;
-$html = str_replace('</body>', $toolbar . "\n" . '</body>', $html);
+$html = str_replace('</body>', $pdf_view . "\n" . '</body>', $html);
 
 echo $html;

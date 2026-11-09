@@ -215,58 +215,8 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Birth
         .fathername {font-size:18px; font-family:Kalpurush; color:#000000;}
         .peraddress {font-size:16.3px; line-height: 1.2; font-family:Kalpurush; color:#000000;}
 
-        /* ── PDF download status screen ─────────────────────────────── */
         html, body { margin: 0; padding: 0; background: #f2f5f7; }
         body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; }
-        .pdf-page {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            box-sizing: border-box;
-        }
-        .pdf-card {
-            width: 100%;
-            max-width: 420px;
-            background: #fff;
-            border-radius: 16px;
-            box-shadow: 0 10px 40px rgba(15, 23, 42, .12);
-            padding: 36px 28px;
-            text-align: center;
-        }
-        .pdf-card h1 { font-size: 1.2rem; margin: 18px 0 8px; }
-        .pdf-card p { margin: 0; font-size: .92rem; line-height: 1.6; color: #475569; }
-        .pdf-spinner {
-            width: 46px;
-            height: 46px;
-            margin: 0 auto;
-            border: 4px solid #e2e8f0;
-            border-top-color: #00b86b;
-            border-radius: 50%;
-            animation: pdf-spin .8s linear infinite;
-        }
-        @keyframes pdf-spin { to { transform: rotate(360deg); } }
-        .pdf-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 22px;
-        }
-        .pdf-btn {
-            display: inline-block;
-            padding: 12px 18px;
-            border: 0;
-            border-radius: 10px;
-            font-size: .95rem;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            background: #e8eef4;
-            color: #0f172a;
-        }
-        .pdf-btn.primary { background: #00b86b; color: #fff; }
-        .pdf-btn[hidden] { display: none; }
 
         /* The certificate is laid out exactly as before, but off-screen:
            it exists only as the source for the PDF (and for the print fallback). */
@@ -278,26 +228,14 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Birth
         }
         @media print {
             html, body { background: #fff; }
-            .pdf-page { display: none !important; }
             #certificate-stage { position: static; left: auto; }
         }
     </style>
 </head>
 <body>
-<div class="pdf-page">
-    <div class="pdf-card">
-        <div class="pdf-spinner" id="pdfSpinner"></div>
-        <h1 id="pdfTitle">PDF তৈরি হচ্ছে…</h1>
-        <p id="pdfText">সার্টিফিকেটটি PDF হিসেবে ডাউনলোড হবে, অপেক্ষা করুন।</p>
-        <div class="pdf-actions" id="pdfActions" hidden>
-            <button type="button" class="pdf-btn primary" id="pdfDownloadAgain">⬇ PDF ডাউনলোড</button>
-            <a class="pdf-btn" href="index.php">নতুন সার্টিফিকেট</a>
-        </div>
-        <noscript>
-            <p style="margin-top:16px">PDF তৈরি করতে ব্রাউজারে JavaScript চালু করুন।</p>
-        </noscript>
-    </div>
-</div>
+<noscript style="display:block;padding:24px;text-align:center;font:16px/1.7 system-ui,sans-serif">
+    PDF তৈরি করতে ব্রাউজারে JavaScript চালু করুন।
+</noscript>
 
 <div id="certificate-stage" aria-hidden="true">
 <div id="page1-div" style="position:relative;width:892px;height:1263px;background:#ffffff;">
@@ -397,118 +335,17 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Birth
 </div>
 </div>
 
-<script src="js/html2canvas.min.js"></script>
-<script src="js/jspdf.umd.min.js"></script>
+<script src="../../src/assets/js/html2canvas.min.js"></script>
+<script src="../../src/assets/js/jspdf.umd.min.js"></script>
+<script src="../../src/assets/js/pdf-export.js"></script>
 <script>
 (function () {
     'use strict';
-
-    var PDF_FILENAME = <?= json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-    var page = document.getElementById('page1-div');
-    var spinner = document.getElementById('pdfSpinner');
-    var title = document.getElementById('pdfTitle');
-    var text = document.getElementById('pdfText');
-    var actions = document.getElementById('pdfActions');
-    var againBtn = document.getElementById('pdfDownloadAgain');
-
-    function waitForImages(root) {
-        var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
-        return Promise.all(imgs.map(function (img) {
-            var ready = img.complete
-                ? Promise.resolve()
-                : new Promise(function (resolve) {
-                    img.addEventListener('load', resolve, { once: true });
-                    img.addEventListener('error', resolve, { once: true });
-                });
-            return ready.then(function () {
-                return img.decode ? img.decode().catch(function () {}) : null;
-            });
-        }));
-    }
-
-    function fail(err) {
-        if (window.console && console.error) console.error('PDF generation failed:', err);
-        spinner.style.display = 'none';
-        title.textContent = 'PDF তৈরি করা যায়নি';
-        text.innerHTML = 'ব্রাউজারটি PDF তৈরি করতে পারেনি। “প্রিন্ট / Save as PDF” ব্যবহার করে সার্টিফিকেটটি সেভ করুন।';
-        actions.hidden = false;
-        againBtn.textContent = '🖨️ প্রিন্ট / Save as PDF';
-        againBtn.onclick = function () { window.print(); };
-    }
-
-    function showReady(url) {
-        spinner.style.display = 'none';
-        title.textContent = 'PDF তৈরি হয়েছে';
-        text.textContent = 'ফাইলটি স্বয়ংক্রিয়ভাবে ডাউনলোড না হলে নিচের বোতামে চাপুন।';
-        actions.hidden = false;
-        againBtn.textContent = '⬇ PDF ডাউনলোড';
-        againBtn.onclick = function () {
-            var a = document.createElement('a');
-            a.href = url;
-            a.download = PDF_FILENAME;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-        };
-    }
-
-    function triggerDownload(url) {
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = PDF_FILENAME;
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-    }
-
-    function waitForFonts() {
-        if (!document.fonts || !document.fonts.load) return Promise.resolve();
-        var specs = ['18px Kalpurush', '18px Nikosh', '18px DejaVuSerif', '18px font-v2'];
-        var loads = specs.map(function (spec) {
-            return document.fonts.load(spec).catch(function () {});
-        });
-        return Promise.all(loads).then(function () {
-            return document.fonts.ready;
-        });
-    }
-
-    function buildPdf() {
-        return waitForFonts()
-            .then(function () { return waitForImages(page); })
-            .then(function () {
-                return html2canvas(page, {
-                    scale: 2,
-                    backgroundColor: '#ffffff',
-                    useCORS: true,
-                    logging: false,
-                    imageTimeout: 20000
-                });
-            })
-            .then(function (canvas) {
-                var jsPDF = window.jspdf.jsPDF;
-                var pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-                var pageW = 210;
-                var pageH = 297;
-                var ratio = canvas.width / canvas.height;
-                var imgH = pageH;
-                var imgW = imgH * ratio;
-                if (imgW > pageW) {
-                    imgW = pageW;
-                    imgH = imgW / ratio;
-                }
-                var x = (pageW - imgW) / 2;
-                var y = (pageH - imgH) / 2;
-                var data = canvas.toDataURL('image/jpeg', 0.95);
-                pdf.addImage(data, 'JPEG', x, y, imgW, imgH, undefined, 'FAST');
-                return pdf.output('bloburl');
-            });
-    }
-
-    buildPdf().then(function (url) {
-        triggerDownload(url);
-        showReady(url);
-    }).catch(fail);
+    repdocExportPdf({
+        target: '#page1-div',
+        filename: <?= json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
+        fonts: ['18px Kalpurush', '18px Nikosh', '18px DejaVuSerif', '18px font-v2']
+    });
 })();
 </script>
 </body>

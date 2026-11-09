@@ -155,6 +155,10 @@ function formatNID($nid) {
     return substr($nid, 0, 3) . ' ' . substr($nid, 3, 3) . ' ' . substr($nid, 6, 4);
 }
 
+// Download filename (same for every browser / OS).
+$pdf_basename = 'Smart-NID-Card' . (preg_replace('/[^0-9]/', '', $nidno) !== '' ? '-' . preg_replace('/[^0-9]/', '', $nidno) : '') . '.pdf';
+$pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Smart-NID-Card.pdf';
+
 ?>
 
 <!DOCTYPE html>
@@ -207,11 +211,22 @@ function formatNID($nid) {
         .name_bn {font-size:11.5px; font-family:'Kalpurush'; color:#000000;}
         .mababa {font-size:10px; font-family:'Kalpurush'; color:#000000;}
 
+        #certificate-stage {
+            position: absolute;
+            top: 0;
+            left: -20000px;
+            pointer-events: none;
+        }
+        @media print {
+            #certificate-stage { position: static; left: auto; }
+        }
+
     </style>
-    <script src="../assets/JavaScript/bcmath-min.js" type="text/javascript"></script>
-    <script src="../assets/JavaScript/pdf417-min.js" type="text/javascript"></script>
+    <script src="js/bcmath-min.js" type="text/javascript"></script>
+    <script src="js/pdf417-min.js" type="text/javascript"></script>
 </head>
 <body bgcolor=white>
+<div id="certificate-stage" aria-hidden="true">
 <div id="page1-div" style="position:relative;width:892px;height:1263px;">
     
     <img src="photos/bg.png" alt="Back Logo" style="width: 650px; height: auto; display: block; margin: 50px auto;position:absolute;top:20px;left:130px;">
@@ -343,11 +358,19 @@ function formatNID($nid) {
             }
             y += bh;
         }
-    });
 
-    window.print();
+        setTimeout(function () {
+            if (!window.repdocExportPdf) return;
+            repdocExportPdf({
+                target: '#page1-div',
+                filename: <?php echo json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+                fonts: ['18px Kalpurush', '18px arial', '18px DejaVuSerif']
+            });
+        }, 250);
+    });
     </script>
 
+</div>
 </div>
 <!-- Code injected by live-server -->
 <script>
@@ -387,5 +410,8 @@ function formatNID($nid) {
 	}
 	// ]]>
 </script>
+<script src="../../src/assets/js/html2canvas.min.js"></script>
+<script src="../../src/assets/js/jspdf.umd.min.js"></script>
+<script src="../../src/assets/js/pdf-export.js"></script>
 </body>
 </html>

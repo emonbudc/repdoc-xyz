@@ -42,6 +42,10 @@ function isWholeWordMatch(string $haystack, string $needle): bool {
     return (bool) preg_match($pattern, $haystack);
 }
 
+if ($method === 'POST' && !csrf_verify_request()) {
+    jsonResponse(['ok' => false, 'error' => 'Invalid or expired CSRF token'], 403);
+}
+
 switch ($action) {
 
     // ── List records (for edit/delete) ──

@@ -11,6 +11,7 @@ requireLogin();
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title>জন্ম নিবন্ধন সনদ ফর্ম — Birth Certificate Registry</title>
     <meta name="robots" content="noindex">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -1497,6 +1498,7 @@ requireLogin();
                     </div>
 
                     <form action="output.php" method="post" id="birthForm" novalidate>
+                        <?= csrf_field() ?>
                         <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
                             <span class="save-indicator" id="saveIndicator">
                                 <i class="fa fa-circle-o"></i> Auto-save ready
@@ -2358,6 +2360,7 @@ async function doDirectFetch() {
     formData.append('birth_date', dob);
     formData.append('captcha_answer', captcha);
     formData.append('captcha_token', document.getElementById('fetchCaptchaToken').value);
+    formData.append('csrf_token', (document.querySelector('meta[name="csrf-token"]') || {}).content || '');
 
     try {
         const resp = await fetch('api/fetch-birth.php', { method: 'POST', body: formData });

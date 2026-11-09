@@ -9,6 +9,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     exit;
 }
 
+if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+    csrf_fail_html();
+}
+
 // ── Billing: one credit per generated certificate (price 0 = free) ──
 $charge = charge_tool('death_generator');
 if (!$charge['ok']) {

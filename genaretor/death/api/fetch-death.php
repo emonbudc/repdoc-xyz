@@ -226,6 +226,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'init') 
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_verify_request()) {
+        csrf_fail_json();
+    }
     $udrn = trim($_POST['udrn'] ?? '');
     $deathDate = trim($_POST['death_date'] ?? '');
     $captchaAnswer = trim($_POST['captcha_answer'] ?? '');

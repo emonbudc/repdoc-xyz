@@ -4,6 +4,7 @@
     // Utility DOM Selectors
     const $ = (sel, root) => (root || document).querySelector(sel);
     const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+    const csrfToken = () => (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
     // Application State
     const state = Object.assign({
@@ -801,7 +802,7 @@
 
         fetch('api/captcha_solve.php', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken()},
             body: JSON.stringify({
                 captcha_base64: base64Image,
                 captcha_mime: mimeType
@@ -858,6 +859,7 @@
 
         fetch('api/verify.php', {
             method: 'POST',
+            headers: {'X-CSRF-Token': csrfToken()},
             body: formData
         })
         .then(res => res.json())
@@ -1614,6 +1616,11 @@
             inp.value = payload[key];
             form.appendChild(inp);
         });
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = 'csrf_token';
+        csrf.value = csrfToken();
+        form.appendChild(csrf);
         document.body.appendChild(form);
         form.submit();
         setTimeout(() => form.remove(), 1000);

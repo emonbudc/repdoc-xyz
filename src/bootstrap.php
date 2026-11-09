@@ -101,11 +101,15 @@ if (!function_exists('repdoc_security_headers')) {
     function repdoc_security_headers(): void
     {
         if (headers_sent() || PHP_SAPI === 'cli') return;
+        static $sent = false;
+        if ($sent) return;
+        $sent = true;
         // Hide PHP version where feasible (see also expose_php=Off recommendation).
         if (function_exists('header_remove')) @header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: same-origin');
+        header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
         // Enforced: keep permissive enough for generated docs: inline scripts/styles for print + QR,
         // Google/maateen fonts, cdnjs QR lib, local images/data URIs. No 'unsafe-eval'.
         $csp = "default-src 'self'; "
@@ -597,6 +601,15 @@ function repdoc_ensure_schema(PDO $db): void
         last_value INT NOT NULL DEFAULT 0
     )$suffix");
 
+    // Server-side rate limiting (login, verify, public application).
+    $db->exec("CREATE TABLE IF NOT EXISTS rate_limits (
+        bucket VARCHAR(64) NOT NULL,
+        subject CHAR(64) NOT NULL,
+        hits INT NOT NULL DEFAULT 0,
+        window_start BIGINT NOT NULL,
+        PRIMARY KEY (bucket, subject)
+    )$suffix");
+
     // Bangladesh geo (divisions → districts → upazilas → unions), seeded from
     // genaretor/prottoyon/geo/*.json (nuhil/bangladesh-geocode dataset).
     $db->exec("CREATE TABLE IF NOT EXISTS geo_divisions (
@@ -1076,32 +1089,42 @@ function repdoc_log_bad_request(?int $status = null, ?string $uri = null, bool $
     if ($ipForwardedStr === '[]' || $ipForwardedStr === 'null') $ipForwardedStr = '';
 
     $remoteUser = (string) ($_SERVER['REMOTE_USER'] ?? $_SERVER['AUTH_USER'] ?? $_SERVER['LOGON_USER'] ?? $_SERVER['PHP_AUTH_USER'] ?? '');
-    $authHeader = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? $_SERVER['PHP_AUTH_PW'] ?? '');
-    if ($authHeader !== '' && stripos($authHeader, 'basic') === 0) $authHeader = mb_substr($authHeader, 0, 120, 'UTF-8');
-    else $authHeader = mb_substr($authHeader, 0, 120, 'UTF-8');
+    $authHeader = '';
+    if ((string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? $_SERVER['PHP_AUTH_PW'] ?? '') !== '') {
+        $authHeader = '[redacted]';
+    }
 
     $protocol = mb_substr((string) ($_SERVER['SERVER_PROTOCOL'] ?? ''), 0, 16, 'UTF-8');
     $platform = repdoc_client_platform($ua);
 
     $cookies = '';
     if (!empty($_COOKIE)) {
-        $cookies = mb_substr(json_encode($_COOKIE, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '', 0, 4000, 'UTF-8');
+        $cookieNames = [];
+        foreach (array_keys($_COOKIE) as $name) {
+            $cookieNames[] = mb_substr((string) $name, 0, 64, 'UTF-8') . '=[redacted]';
+        }
+        $cookies = mb_substr(implode('; ', $cookieNames), 0, 4000, 'UTF-8');
     }
 
-    // All HTTP_* request headers (plus a few transport vars).
+    // All HTTP_* request headers (plus a few transport vars), with credentials removed.
     $headers = [];
+    $sensitiveHeader = static function (string $name): bool {
+        $name = strtoupper($name);
+        foreach (['COOKIE', 'AUTHORIZATION', 'API_KEY', 'APIKEY', 'TOKEN', 'SECRET', 'PASSWORD', 'SESSION', 'CREDENTIAL', 'PROXY-AUTH'] as $needle) {
+            if (str_contains($name, $needle)) return true;
+        }
+        return false;
+    };
     foreach ($_SERVER as $k => $v) {
         if (str_starts_with($k, 'HTTP_') || in_array($k, ['CONTENT_TYPE', 'CONTENT_LENGTH', 'REMOTE_PORT', 'SERVER_PORT', 'REQUEST_SCHEME'], true)) {
-            if (is_scalar($v)) $headers[$k] = mb_substr((string) $v, 0, 500, 'UTF-8');
+            if (is_scalar($v)) {
+                $headers[$k] = $sensitiveHeader($k) ? '[redacted]' : mb_substr((string) $v, 0, 500, 'UTF-8');
+            }
         }
     }
     $headersJson = mb_substr(json_encode($headers, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '', 0, 8000, 'UTF-8');
 
     $hostname = '';
-    if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP)) {
-        $hn = @gethostbyaddr($ip);
-        if (is_string($hn) && $hn !== $ip) $hostname = mb_substr($hn, 0, 255, 'UTF-8');
-    }
 
     // Resolve the logged-in user (if any) so probes by authenticated users
     // are attributed to a profile name + email.
@@ -1370,6 +1393,101 @@ function csrf_verify(?string $token): bool
     return is_string($token)
         && !empty($_SESSION['repdoc_csrf'])
         && hash_equals((string) $_SESSION['repdoc_csrf'], $token);
+}
+
+/** Verify a CSRF token from a form field or the X-CSRF-Token header. */
+function csrf_verify_request(): bool
+{
+    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_SERVER['REDIRECT_HTTP_X_CSRF_TOKEN'] ?? null;
+    return csrf_verify(is_string($token) ? $token : null);
+}
+
+function csrf_fail_html(string $message = 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'): void
+{
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><meta charset="utf-8"><title>403</title>'
+       . '<p style="font:16px/1.7 system-ui,sans-serif;max-width:520px;margin:80px auto;text-align:center">'
+       . e($message)
+       . '<br><br><a href="' . e(repdoc_url('/')) . '">হোমপেজে ফিরুন</a></p>';
+    exit;
+}
+
+function csrf_fail_json(): void
+{
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'error' => 'Invalid or expired CSRF token']);
+    exit;
+}
+
+function repdoc_request_ip(): string
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+}
+
+/**
+ * Fixed-window rate limiter backed by the central database, with a session
+ * fallback when the database/table is unavailable.
+ *
+ * @return array{ok:bool,hits:int,max:int,retry_after:int}
+ */
+function repdoc_rate_limit(string $bucket, string $subject, int $max, int $window): array
+{
+    $bucket = preg_replace('/[^a-z0-9_\-]/i', '', $bucket) ?: 'default';
+    $subject = hash('sha256', $subject);
+    $max = max(1, $max);
+    $window = max(1, $window);
+    $now = time();
+    $cutoff = $now - $window;
+
+    $db = repdoc_db();
+    if ($db) {
+        try {
+            $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+            if ($driver === 'mysql') {
+                $st = $db->prepare('INSERT INTO rate_limits (bucket, subject, hits, window_start) VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE hits = IF(window_start < ?, 1, hits + 1), window_start = IF(window_start < ?, ?, window_start)');
+                $st->execute([$bucket, $subject, $now, $cutoff, $cutoff, $now]);
+            } else {
+                $st = $db->prepare('INSERT INTO rate_limits (bucket, subject, hits, window_start) VALUES (?, ?, 1, ?) ON CONFLICT(bucket, subject) DO UPDATE SET hits = CASE WHEN window_start < ? THEN 1 ELSE hits + 1 END, window_start = CASE WHEN window_start < ? THEN ? ELSE window_start END');
+                $st->execute([$bucket, $subject, $now, $cutoff, $cutoff, $now]);
+            }
+            $st = $db->prepare('SELECT hits, window_start FROM rate_limits WHERE bucket = ? AND subject = ?');
+            $st->execute([$bucket, $subject]);
+            $row = $st->fetch();
+            if ($row) {
+                $hits = (int) $row['hits'];
+                $start = (int) $row['window_start'];
+                return [
+                    'ok' => $hits <= $max,
+                    'hits' => $hits,
+                    'max' => $max,
+                    'retry_after' => max(0, ($start + $window) - $now),
+                ];
+            }
+        } catch (Throwable $e) {
+            // Fall through to the session-backed limiter.
+        }
+    }
+
+    $key = 'repdoc_rate_' . $bucket;
+    $entries = $_SESSION[$key] ?? [];
+    if (!is_array($entries)) $entries = [];
+    $entry = $entries[$subject] ?? ['hits' => 0, 'start' => $now];
+    if (!is_array($entry) || (int) ($entry['start'] ?? 0) < $cutoff) {
+        $entry = ['hits' => 0, 'start' => $now];
+    }
+    $entry['hits'] = (int) ($entry['hits'] ?? 0) + 1;
+    $entries[$subject] = $entry;
+    $_SESSION[$key] = $entries;
+    $hits = (int) $entry['hits'];
+    return [
+        'ok' => $hits <= $max,
+        'hits' => $hits,
+        'max' => $max,
+        'retry_after' => max(0, (int) $entry['start'] + $window - $now),
+    ];
 }
 
 function flash_set(string $type, string $message): void

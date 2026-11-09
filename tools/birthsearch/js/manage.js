@@ -33,7 +33,9 @@
 
     // ── API helper ──
     async function api(endpoint, options = {}) {
-        const res = await fetch(endpoint, options);
+        const token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+        const headers = Object.assign({}, options.headers || {}, {'X-CSRF-Token': token});
+        const res = await fetch(endpoint, Object.assign({}, options, {headers}));
         const data = await res.json();
         return data;
     }

@@ -10,6 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+if (!csrf_verify_request()) {
+    csrf_fail_json();
+}
+
 try {
     $input = json_decode(file_get_contents('php://input'), true);
     

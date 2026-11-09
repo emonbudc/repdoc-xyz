@@ -40,25 +40,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($email === '' || $password === '') {
         $error = 'ইমেইল ও পাসওয়ার্ড দুটোই দিতে হবে।';
     } else {
-        $db = repdoc_db();
-        if (!$db) {
-            $error = 'ডেটাবেস পাওয়া যায়নি — একবার /src/setup.php চালান।';
+        $ipLimit = repdoc_rate_limit('login_ip', repdoc_request_ip(), 10, 900);
+        $emailLimit = repdoc_rate_limit('login_email', mb_strtolower($email, 'UTF-8'), 50, 900);
+        if (!$ipLimit['ok'] || !$emailLimit['ok']) {
+            $wait = max(1, (int) max($ipLimit['retry_after'], $emailLimit['retry_after']));
+            @header('Retry-After: ' . $wait);
+            $error = 'অনেকবার লগইন চেষ্টা করা হয়েছে। ' . max(1, (int) ceil($wait / 60)) . ' মিনিট পর আবার চেষ্টা করুন।';
         } else {
-            $st = $db->prepare('SELECT * FROM users WHERE email = ?');
-            $st->execute([$email]);
-            $user = $st->fetch();
-
-            if ($user && password_verify($password, (string) $user['password'])) {
-                if ($user['status'] !== 'approved') {
-                    $error = $user['status'] === 'pending'
-                        ? 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'
-                        : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
-                } else {
-                    login_user($user);
-                    redirect($next !== '' ? repdoc_safe_next($next) : repdoc_panel_home());
-                }
+            $db = repdoc_db();
+            if (!$db) {
+                $error = 'ডেটাবেস পাওয়া যায়নি — একবার /src/setup.php চালান।';
             } else {
-                $error = 'ইমেইল বা পাসওয়ার্ড ভুল।';
+                $st = $db->prepare('SELECT * FROM users WHERE email = ?');
+                $st->execute([$email]);
+                $user = $st->fetch();
+
+                if ($user && password_verify($password, (string) $user['password'])) {
+                    if ($user['status'] !== 'approved') {
+                        $error = $user['status'] === 'pending'
+                            ? 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'
+                            : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
+                    } else {
+                        login_user($user);
+                        redirect($next !== '' ? repdoc_safe_next($next) : repdoc_panel_home());
+                    }
+                } else {
+                    usleep(250000);
+                    $error = 'ইমেইল বা পাসওয়ার্ড ভুল।';
+                }
             }
         }
     }

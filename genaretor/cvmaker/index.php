@@ -572,6 +572,7 @@ $CV_TEMPLATES = [
         <main>
             <h1 class="nid-visually-hidden">CV Maker</h1>
             <form action="output.php" method="POST" enctype="multipart/form-data" id="nidForm">
+            <?= csrf_field() ?>
             <div data-wpane="1">
                 <section class="nid-card" aria-labelledby="t-tpl" data-reveal>
                     <div class="nid-card-head"><h2 id="t-tpl">Choose a Template</h2></div>

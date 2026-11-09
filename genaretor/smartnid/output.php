@@ -10,6 +10,9 @@ $document_title = "Smart Nid Card - " . uniqid(); // Unique ID for the certifica
 
 // Billing: one charge per generated card (price 0 = free, admins free).
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        csrf_fail_html();
+    }
     $charge = charge_tool('smartnid');
     if (!$charge['ok']) {
         http_response_code(402);

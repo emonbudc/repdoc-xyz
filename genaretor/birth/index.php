@@ -24,6 +24,7 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title>জন্ম নিবন্ধন সনদ তৈরি করুন — Repdoc</title>
     <meta name="robots" content="noindex">
     <meta name="description" content="নিবন্ধন তথ্য দিয়ে প্রিন্ট-রেডি জন্ম নিবন্ধন সনদ তৈরি করুন — বাল্ক পেস্ট, PDF ও যাচাই করে অটো-ফিল সহ।">
@@ -173,6 +174,7 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
                         </div>
 
                         <form action="output.php" method="post" id="birthForm" novalidate>
+                            <?= csrf_field() ?>
                             <div class="lock-note" id="formLockNote" role="status">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>
                                 <span>আগে উপরে “যাচাই করে ফিল করুন” সম্পন্ন করুন — যাচাই ছাড়া ফর্মে কিছু লেখা বা জমা দেওয়া যাবে না।</span>
@@ -374,7 +376,7 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
         <div class="loading-text">সনদ তৈরি হচ্ছে…</div>
     </div>
 
-    <script src="js/form.js?v=3" defer></script>
+    <script src="js/form.js?v=4" defer></script>
 
 <?php if (!is_admin()): ?>
 <div id="adblockWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;">

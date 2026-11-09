@@ -153,6 +153,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'init') 
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_verify_request()) {
+        csrf_fail_json();
+    }
     $ubrn = trim($_POST['ubrn'] ?? '');
     $birthDate = trim($_POST['birth_date'] ?? '');
     $captchaAnswer = trim($_POST['captcha_answer'] ?? '');

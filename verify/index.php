@@ -17,7 +17,11 @@ $data = [];
 $now = time();
 $_SESSION['pp_verify_attempts'] = array_values(array_filter($_SESSION['pp_verify_attempts'] ?? [], static fn($t) => is_int($t) && $t > $now - 600));
 if ($no !== '') {
-    if (count($_SESSION['pp_verify_attempts']) >= 30) {
+    $ipLimit = repdoc_rate_limit('verify_ip', repdoc_request_ip(), 120, 3600);
+    if (!$ipLimit['ok']) {
+        @header('Retry-After: ' . max(1, (int) $ipLimit['retry_after']));
+        $error = 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    } elseif (count($_SESSION['pp_verify_attempts']) >= 30) {
         $error = 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
     } else {
         $_SESSION['pp_verify_attempts'][] = $now;

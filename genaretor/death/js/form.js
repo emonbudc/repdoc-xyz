@@ -472,6 +472,7 @@ async function doDirectFetch() {
     formData.append('death_date', dod);
     formData.append('captcha_answer', captcha);
     formData.append('captcha_token', document.getElementById('fetchCaptchaToken').value);
+    formData.append('csrf_token', (document.querySelector('meta[name="csrf-token"]') || {}).content || '');
 
     try {
         const resp = await fetch('api/fetch-death.php', { method: 'POST', body: formData });

@@ -415,6 +415,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
         <?php endif; ?>
         <main>
             <form action="output.php" method="POST" enctype="multipart/form-data" id="nidForm">
+                <?= csrf_field() ?>
                 <section class="nid-card" id="sec-photo" aria-labelledby="t-photo" data-reveal>
                     <div class="nid-card-head"><h2 id="t-photo">ছবি ও স্বাক্ষর</h2></div>
                     <p class="nid-card-sub">JPG বা PNG ছবি দিন। কার্ডে যেমন দেখাবে, প্রিভিউতে তেমনই দেখুন।</p>

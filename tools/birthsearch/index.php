@@ -29,6 +29,7 @@ $openId = (int) ($_GET['id'] ?? 0);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title>জন্ম নিবন্ধন রেকর্ড অনুসন্ধান — Balua Union Digital Center</title>
     <meta name="robots" content="noindex">
     <meta name="description" content="Balua Union Digital Center — independent search console for locally indexed birth records. Not the official BDRIS portal.">

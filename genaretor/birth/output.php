@@ -24,6 +24,10 @@ $random_qr = $qr_files[array_rand($qr_files)];
 
 // Process form submission data
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        csrf_fail_html();
+    }
+
     // ── Billing: one credit per generated certificate (price 0 = free) ──
     $charge = charge_tool('birth_generator');
     if (!$charge['ok']) {

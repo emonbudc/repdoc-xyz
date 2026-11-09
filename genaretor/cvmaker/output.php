@@ -7,6 +7,9 @@ require_login();
 
 // ── Billing: one charge per generated CV (price 0 = free, admins free) ──
 // Live preview posts (live_preview=1) never charge, log, save files, or show buttons.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_verify($_POST['csrf_token'] ?? null)) {
+    csrf_fail_html();
+}
 $isLive = isset($_POST['live_preview']);
 if ($_SERVER["REQUEST_METHOD"] == "POST" && !$isLive) {
     $charge = charge_tool('cvmaker');

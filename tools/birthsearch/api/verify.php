@@ -11,6 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+if (!csrf_verify_request()) {
+    csrf_fail_json();
+}
+
 try {
     $db = getDB();
     $engine = new SearchEngine($db);

@@ -12,6 +12,7 @@ $sourceFiles = $engine->getSourceFiles();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title>রেকর্ড ব্যবস্থাপনা — Balua Union Digital Center</title>
     <meta name="robots" content="noindex">
     <meta name="description" content="Balua Union Digital Center record management — add, edit, delete, search and replace locally indexed records.">

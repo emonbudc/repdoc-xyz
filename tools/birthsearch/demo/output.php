@@ -8,6 +8,9 @@ if (!function_exists('e')) {
 // Allow verified certificate printing from main portal without mandatory login.
 // If user is not logged in but a valid POST payload is present, render the certificate directly.
 // This satisfies: once certificate is verified, print button renders demo/output.php in new tab.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !csrf_verify_request()) {
+    csrf_fail_html();
+}
 if (!isLoggedIn() && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     // For GET or empty requests, still require login to prevent unauthenticated browsing
     // but for POST from verified flow, allow rendering without redirect.

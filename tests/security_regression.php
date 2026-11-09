@@ -1,0 +1,170 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Security regression tests for the hardening pass:
+ *   - database-backed rate limiting with window reset
+ *   - redaction of cookies / auth headers in bad-request logging
+ *   - CSRF helpers and presence across form/API endpoints
+ *   - installer removal and header/CSP hardening markers
+ *
+ * Run: php tests/security_regression.php
+ */
+
+define('DB_DRIVER', 'sqlite');
+$testDb = sys_get_temp_dir() . '/repdoc-security-' . getmypid() . '.db';
+define('CENTRAL_DB_PATH', $testDb);
+putenv('DB_DRIVER=sqlite');
+
+require dirname(__DIR__) . '/src/bootstrap.php';
+
+$root = dirname(__DIR__);
+$passed = 0;
+$failed = 0;
+
+function check(bool $condition, string $label): void
+{
+    global $passed, $failed;
+    if ($condition) {
+        $passed++;
+        echo "  PASS  {$label}\n";
+    } else {
+        $failed++;
+        echo "  FAIL  {$label}\n";
+    }
+}
+
+function section(string $name): void
+{
+    echo "\n[{$name}]\n";
+}
+
+section('rate limiter');
+$_SERVER['REMOTE_ADDR'] = '203.0.113.10';
+$bucket = 'test_' . bin2hex(random_bytes(4));
+$r1 = repdoc_rate_limit($bucket, 'subject-a', 2, 60);
+$r2 = repdoc_rate_limit($bucket, 'subject-a', 2, 60);
+$r3 = repdoc_rate_limit($bucket, 'subject-a', 2, 60);
+check($r1['ok'] === true && $r1['hits'] === 1, 'first hit is allowed');
+check($r2['ok'] === true && $r2['hits'] === 2, 'second hit is allowed');
+check($r3['ok'] === false && $r3['hits'] === 3, 'third hit is blocked');
+check($r3['retry_after'] > 0 && $r3['retry_after'] <= 60, 'retry_after is within the window');
+
+$db = repdoc_db();
+$db->prepare('UPDATE rate_limits SET window_start = ? WHERE bucket = ? AND subject = ?')
+   ->execute([time() - 120, $bucket, hash('sha256', 'subject-a')]);
+$r4 = repdoc_rate_limit($bucket, 'subject-a', 2, 60);
+check($r4['ok'] === true && $r4['hits'] === 1, 'expired window resets the counter');
+
+$other = repdoc_rate_limit($bucket, 'subject-b', 2, 60);
+check($other['hits'] === 1, 'subjects are isolated');
+
+section('bad-request redaction');
+$_SERVER['REMOTE_ADDR'] = '203.0.113.11';
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$_SERVER['HTTP_USER_AGENT'] = 'RepdocRegressionTest/1.0';
+$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer SECRET-AUTH-TOKEN';
+$_SERVER['HTTP_X_API_KEY'] = 'SECRET-API-KEY';
+$_SERVER['HTTP_COOKIE'] = 'repdoc_session=SECRET-SESSION-VALUE';
+$_COOKIE = ['repdoc_session' => 'SECRET-SESSION-VALUE', 'theme' => 'SECRET-THEME'];
+
+$sig = repdoc_log_bad_request(404, '/__security-test-' . bin2hex(random_bytes(4)), true);
+check(is_string($sig) && $sig !== '', 'bad request was recorded');
+
+$st = $db->prepare('SELECT * FROM bad_requests WHERE sig = ?');
+$st->execute([$sig]);
+$row = $st->fetch();
+check(is_array($row), 'logged row is readable');
+if (is_array($row)) {
+    check(!str_contains((string) $row['cookies'], 'SECRET-SESSION-VALUE'), 'cookie values are not stored');
+    check(str_contains((string) $row['cookies'], 'repdoc_session=[redacted]'), 'cookie names are kept with redacted values');
+    check($row['auth_header'] === '[redacted]', 'authorization header is redacted');
+    check(!str_contains((string) $row['headers'], 'SECRET-AUTH-TOKEN'), 'bearer token is not stored');
+    check(!str_contains((string) $row['headers'], 'SECRET-API-KEY'), 'api key header is not stored');
+    check(str_contains((string) $row['headers'], '[redacted]'), 'sensitive headers are marked redacted');
+    check(!str_contains((string) $row['headers'], 'SECRET-SESSION-VALUE'), 'cookie header value is not stored');
+}
+check(!str_contains((string) file_get_contents($root . '/src/bootstrap.php'), 'gethostbyaddr'), 'reverse DNS lookup removed from 404 logging');
+
+section('csrf helpers');
+$_SESSION['repdoc_csrf'] = 'test-token-123';
+unset($_SERVER['HTTP_X_CSRF_TOKEN']);
+check(csrf_verify('test-token-123') === true, 'matching token passes');
+check(csrf_verify('wrong-token') === false, 'mismatched token fails');
+check(csrf_verify(null) === false, 'missing token fails');
+$_SERVER['HTTP_X_CSRF_TOKEN'] = 'test-token-123';
+check(csrf_verify_request() === true, 'header token passes');
+unset($_SERVER['HTTP_X_CSRF_TOKEN']);
+check(csrf_verify_request() === false, 'missing header token fails');
+$_POST['csrf_token'] = 'test-token-123';
+check(csrf_verify_request() === true, 'form token passes');
+unset($_POST['csrf_token']);
+
+section('csrf coverage');
+$formFiles = [
+    'genaretor/birth/index.php',
+    'genaretor/death/index.php',
+    'genaretor/smartnid/index.php',
+    'genaretor/cvmaker/index.php',
+    'genaretor/nid/index.php',
+    'tools/birthsearch/demo/index.php',
+];
+foreach ($formFiles as $file) {
+    check(str_contains((string) file_get_contents($root . '/' . $file), 'csrf_field()'), "form has a CSRF field: {$file}");
+}
+
+$endpointFiles = [
+    'genaretor/birth/output.php',
+    'genaretor/death/output.php',
+    'genaretor/smartnid/output.php',
+    'genaretor/cvmaker/output.php',
+    'genaretor/nid/index.php',
+    'genaretor/birth/api/fetch-birth.php',
+    'genaretor/death/api/fetch-death.php',
+    'tools/birthsearch/demo/output.php',
+    'tools/birthsearch/demo/api/fetch-birth.php',
+    'tools/birthsearch/api/verify.php',
+    'tools/birthsearch/api/captcha_solve.php',
+    'tools/birthsearch/api/manage.php',
+];
+foreach ($endpointFiles as $file) {
+    $src = (string) file_get_contents($root . '/' . $file);
+    check((bool) preg_match('/csrf_verify(_request)?\s*\(/', $src), "state-changing endpoint verifies CSRF: {$file}");
+}
+
+$jsTokenFiles = [
+    'genaretor/birth/index.php',
+    'genaretor/death/index.php',
+    'tools/birthsearch/index.php',
+    'tools/birthsearch/manage.php',
+    'tools/birthsearch/demo/index.php',
+];
+foreach ($jsTokenFiles as $file) {
+    check(str_contains((string) file_get_contents($root . '/' . $file), 'name="csrf-token"'), "page exposes a CSRF meta token: {$file}");
+}
+check(str_contains((string) file_get_contents($root . '/tools/birthsearch/js/main.js'), 'X-CSRF-Token'), 'search JS sends the CSRF header');
+check(str_contains((string) file_get_contents($root . '/tools/birthsearch/js/manage.js'), 'X-CSRF-Token'), 'manage JS sends the CSRF header');
+check(str_contains((string) file_get_contents($root . '/tools/birthsearch/js/main.js'), "csrf.name = 'csrf_token'"), 'print form includes a CSRF token');
+
+section('rate-limit coverage');
+check(str_contains((string) file_get_contents($root . '/public/login/index.php'), "repdoc_rate_limit('login_ip'"), 'login is IP rate limited');
+check(str_contains((string) file_get_contents($root . '/verify/index.php'), "repdoc_rate_limit('verify_ip'"), 'certificate verify is IP rate limited');
+check(str_contains((string) file_get_contents($root . '/Entrepreneur/apply/index.php'), "repdoc_rate_limit('apply_hour'"), 'public application is rate limited');
+
+section('headers and installers');
+$bootstrap = (string) file_get_contents($root . '/src/bootstrap.php');
+check(str_contains($bootstrap, 'Permissions-Policy: camera=()'), 'permissions policy header is present');
+check(str_contains($bootstrap, 'static $sent = false;'), 'security headers are emitted once');
+check(!is_file($root . '/genaretor/birth/install.php'), 'stale birth installer was removed');
+$htaccess = (string) file_get_contents($root . '/.htaccess');
+check(str_contains($htaccess, 'genaretor/birth/install\\.php'), 'root rules block the stale installer path');
+
+section('schema');
+$tables = $db->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'rate_limits'")->fetchAll(PDO::FETCH_COLUMN);
+check(in_array('rate_limits', $tables, true), 'rate_limits table exists');
+
+echo "\n{$passed} passed, {$failed} failed\n";
+@unlink($testDb);
+@unlink($testDb . '-wal');
+@unlink($testDb . '-shm');
+if ($failed > 0) exit(1);

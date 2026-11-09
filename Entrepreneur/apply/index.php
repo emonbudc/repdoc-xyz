@@ -33,6 +33,15 @@ $orgName      = '';
 $applicantRole = '';
 $idAddress    = '';
 
+function repdoc_apply_rate_wait(): int
+{
+    $ip = repdoc_request_ip();
+    $hour = repdoc_rate_limit('apply_hour', $ip, 10, 3600);
+    $day = repdoc_rate_limit('apply_day', $ip, 30, 86400);
+    if ($hour['ok'] && $day['ok']) return 0;
+    return max(1, (int) max($hour['retry_after'], $day['retry_after']));
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fullname = trim((string) ($_POST['fullname'] ?? ''));
     $mobile   = trim((string) ($_POST['mobile'] ?? ''));
@@ -58,6 +67,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    } elseif (($applyWait = repdoc_apply_rate_wait()) > 0) {
+        @header('Retry-After: ' . $applyWait);
+        $error = 'অনেকবার আবেদন জমা হয়েছে। ' . max(1, (int) ceil($applyWait / 60)) . ' মিনিট পর আবার চেষ্টা করুন।';
     } elseif ($fullname === '' || $mobile === '' || $union === '' || $upazila === '' || $district === '' || $chairBn === '') {
         $error = 'সব আবশ্যক ঘর পূরণ করুন।';
     } elseif (($identityError = entrepreneur_identity_error($identity)) !== '') {

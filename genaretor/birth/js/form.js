@@ -616,6 +616,7 @@ async function doDirectFetch() {
     formData.append('birth_date', dob);
     formData.append('captcha_answer', captcha);
     formData.append('captcha_token', document.getElementById('fetchCaptchaToken').value);
+    formData.append('csrf_token', (document.querySelector('meta[name="csrf-token"]') || {}).content || '');
 
     try {
         const resp = await fetch('api/fetch-birth.php', { method: 'POST', body: formData });

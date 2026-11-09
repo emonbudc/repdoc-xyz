@@ -20,6 +20,9 @@ $userSignaturePath = '';
 $formError = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        $formError = 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    }
     // PHP throws away $_POST and $_FILES entirely when the request body is
     // bigger than post_max_size, which used to look like "submit did nothing".
     // Detect it from CONTENT_LENGTH so the user gets a real message instead.
@@ -486,6 +489,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         <main>
             <form action="" method="POST" enctype="multipart/form-data" id="nidForm">
+                <?= csrf_field() ?>
                 <section class="nid-card" id="sec-photo" aria-labelledby="t-photo" data-reveal>
                     <div class="nid-card-head"><h2 id="t-photo">ছবি ও স্বাক্ষর</h2></div>
                     <p class="nid-card-sub">JPG বা PNG ছবি দিন (প্রতিটি সর্বোচ্চ ২MB)। কার্ডে যেমন দেখাবে, প্রিভিউতে তেমনই দেখুন।</p>

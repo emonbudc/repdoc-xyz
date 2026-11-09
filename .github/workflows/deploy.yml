@@ -74,4 +74,5 @@ jobs:
             **/love/seo-controls.json
             **/love/gsc-oauth.json
             **/love/gsc-cache.json
+            **/tests/**
             **/.DS_Store

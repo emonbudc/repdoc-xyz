@@ -364,7 +364,8 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Smart
             repdocExportPdf({
                 target: '#page1-div',
                 filename: <?php echo json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP); ?>,
-                fonts: ['18px Kalpurush', '18px arial', '18px DejaVuSerif']
+                fonts: ['18px Kalpurush', '18px arial', '18px DejaVuSerif'],
+                orientation: 'portrait'
             });
         }, 250);
     });

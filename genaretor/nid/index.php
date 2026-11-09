@@ -988,6 +988,7 @@ setTimeout(function(){
                         target: '#nid_wrapper',
                         filename: <?php echo $pdf_basename_json; ?>,
                         fonts: ['18px Bangla', '18px Kalpurush', '18px arial'],
+                        orientation: 'portrait',
                         scale: 3
                     });
                 }, 350);

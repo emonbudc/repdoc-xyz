@@ -122,7 +122,7 @@
             compress: true
         });
         var data = canvas.toDataURL('image/jpeg', 0.95);
-        pdf.addImage(data, 'JPEG', (pageW - imgW) / 2, (pageH - imgH) / 2, imgW, imgH, undefined, 'FAST');
+        pdf.addImage(data, 'JPEG', 0, 0, imgW, imgH, undefined, 'FAST');
         return URL.createObjectURL(pdf.output('blob'));
     }
 

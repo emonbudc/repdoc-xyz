@@ -101,7 +101,7 @@
         a.remove();
     }
 
-    function makePdf(canvas, orientation) {
+    function makePdf(canvas, orientation, sourceRect, opts) {
         var jsPDF = window.jspdf && window.jspdf.jsPDF;
         if (!jsPDF) throw new Error('jsPDF is not loaded');
         var landscape = orientation === 'landscape' ||
@@ -109,12 +109,29 @@
         var pageW = landscape ? 297 : 210;
         var pageH = landscape ? 210 : 297;
         var ratio = canvas.width / canvas.height;
-        var imgW = pageW;
-        var imgH = pageW / ratio;
-        if (imgH > pageH) {
-            imgH = pageH;
-            imgW = imgH * ratio;
+        var imgW, imgH, posX = 0, posY = 0;
+
+        if (opts.fit === 'natural' && sourceRect && sourceRect.width > 0 && sourceRect.height > 0) {
+            var margin = typeof opts.margin === 'number' ? opts.margin : 10;
+            var cssToMm = 25.4 / 96;
+            var naturalW = sourceRect.width * cssToMm;
+            var naturalH = sourceRect.height * cssToMm;
+            var availW = Math.max(1, pageW - margin * 2);
+            var availH = Math.max(1, pageH - margin * 2);
+            var fit = Math.min(1, availW / naturalW, availH / naturalH);
+            imgW = naturalW * fit;
+            imgH = naturalH * fit;
+            posX = (pageW - imgW) / 2;
+            posY = margin;
+        } else {
+            imgW = pageW;
+            imgH = pageW / ratio;
+            if (imgH > pageH) {
+                imgH = pageH;
+                imgW = imgH * ratio;
+            }
         }
+
         var pdf = new jsPDF({
             orientation: landscape ? 'landscape' : 'portrait',
             unit: 'mm',
@@ -122,7 +139,7 @@
             compress: true
         });
         var data = canvas.toDataURL('image/jpeg', 0.95);
-        pdf.addImage(data, 'JPEG', 0, 0, imgW, imgH, undefined, 'FAST');
+        pdf.addImage(data, 'JPEG', posX, posY, imgW, imgH, undefined, 'FAST');
         return URL.createObjectURL(pdf.output('blob'));
     }
 
@@ -189,6 +206,7 @@
                 ? document.querySelector(opts.target)
                 : opts.target;
             if (!target) throw new Error('PDF target not found');
+            var sourceRect = target.getBoundingClientRect();
             return waitForFonts(opts.fonts)
                 .then(function () { return waitForImages(target); })
                 .then(function () {
@@ -201,7 +219,7 @@
                     });
                 })
                 .then(function (canvas) {
-                    var url = makePdf(canvas, opts.orientation || 'auto');
+                    var url = makePdf(canvas, opts.orientation || 'auto', sourceRect, opts);
                     triggerDownload(url, opts.filename || 'document.pdf');
                     ready(url);
                 })

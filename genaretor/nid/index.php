@@ -1004,7 +1004,8 @@ setTimeout(function(){
                         filename: <?php echo $pdf_basename_json; ?>,
                         fonts: ['18px Bangla', '18px Kalpurush', '18px arial'],
                         orientation: 'portrait',
-                        scale: 3
+                        scale: 3,
+                        fit: 'natural'
                     });
                 }, 350);
             }
@@ -1173,7 +1174,7 @@ alt="" /></div>
          
       <script src="../../src/assets/js/html2canvas.min.js"></script>
       <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-      <script src="../../src/assets/js/pdf-export.js"></script>
+      <script src="../../src/assets/js/pdf-export.js?v=20261110"></script>
 </body>
 
       </html>

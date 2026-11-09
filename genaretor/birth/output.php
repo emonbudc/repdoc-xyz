@@ -353,7 +353,7 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Birth
 
 <script src="../../src/assets/js/html2canvas.min.js"></script>
 <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-<script src="../../src/assets/js/pdf-export.js"></script>
+<script src="../../src/assets/js/pdf-export.js?v=20261110"></script>
 <script>
 (function () {
     'use strict';

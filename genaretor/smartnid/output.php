@@ -391,7 +391,8 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Smart
                 target: '#page1-div',
                 filename: <?php echo json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP); ?>,
                 fonts: ['18px Kalpurush', '18px arial', '18px DejaVuSerif'],
-                orientation: 'portrait'
+                orientation: 'portrait',
+                fit: 'natural'
             });
         }, 250);
     });
@@ -439,6 +440,6 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Smart
 </script>
 <script src="../../src/assets/js/html2canvas.min.js"></script>
 <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-<script src="../../src/assets/js/pdf-export.js"></script>
+<script src="../../src/assets/js/pdf-export.js?v=20261110"></script>
 </body>
 </html>

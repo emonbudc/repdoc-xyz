@@ -1005,7 +1005,8 @@ setTimeout(function(){
                         fonts: ['18px Bangla', '18px Kalpurush', '18px arial'],
                         orientation: 'portrait',
                         scale: 3,
-                        fit: 'natural'
+                        fit: 'natural',
+                        margin: 9.34
                     });
                 }, 350);
             }

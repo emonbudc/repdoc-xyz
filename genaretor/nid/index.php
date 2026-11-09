@@ -932,19 +932,8 @@ setTimeout(function(){
                 position: absolute !important;
                 top: 0 !important;
                 left: -20000px !important;
-                width: 793.7px !important;
-                min-height: 1122.52px !important;
-                padding-top: 35.3px !important;
-                box-sizing: border-box !important;
+                width: 720px !important;
                 background: #ffffff;
-            }
-            #__next .container {
-                display: block !important;
-                padding-left: .75rem !important;
-                padding-right: .75rem !important;
-            }
-            #__next .container .lg\:pl-6 {
-                padding-left: 0 !important;
             }
 
             @media print {
@@ -955,9 +944,124 @@ setTimeout(function(){
                     position: static !important;
                     left: auto !important;
                     width: auto !important;
-                    min-height: 0 !important;
-                    padding-top: 0 !important;
                 }
+            }
+            @font-face {
+                font-family: 'NID Arial';
+                src: url('../smartnid/fonts/arial.ttf') format('truetype');
+                font-weight: 400;
+                font-style: normal;
+                font-display: block;
+            }
+            #nid_wrapper {
+                position: relative;
+                display: flex;
+                align-items: flex-start;
+                gap: 8.5067px;
+                width: 655.1733px;
+                height: 205.2533px;
+                margin: 0 auto;
+                background: #ffffff;
+            }
+            #nid_wrapper, #nid_wrapper * { box-sizing: border-box; }
+            #nid_wrapper .nid-card {
+                position: relative;
+                flex: 0 0 auto;
+                width: 323.3333px;
+                height: 205.2533px;
+                overflow: hidden;
+                background: #ffffff;
+            }
+            #nid_wrapper .nid-frame {
+                position: absolute;
+                left: 0; top: 0; right: 0; bottom: 0;
+                border: 1.3333px solid #000;
+                z-index: 4;
+                pointer-events: none;
+            }
+            #nid_wrapper .nid-run {
+                position: absolute;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                line-height: 1;
+                white-space: nowrap;
+                font-weight: 400;
+                font-style: normal;
+                color: #000;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-en { font-family: 'NID Arial', Arial, Helvetica, sans-serif; }
+            #nid_wrapper .nid-divider {
+                position: absolute;
+                left: 1.3333px;
+                right: 1.3333px;
+                height: 1.3333px;
+                background: #000;
+                z-index: 1;
+            }
+            #nid_wrapper .nid-logo {
+                position: absolute;
+                left: 6px; top: 9.3333px;
+                width: 37.3333px; height: 36.84px;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-photo {
+                position: absolute;
+                left: 8px; top: 70.6667px;
+                width: 60px; height: 80px;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-signbox {
+                position: absolute;
+                left: 8.5067px; top: 153.3333px;
+                width: 61.3333px; height: 15.4933px;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-signbox img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: fill;
+            }
+            #nid_wrapper .nid-watermark {
+                position: absolute;
+                left: 74.88px; top: 64px;
+                width: 247.12px; height: 135.92px;
+                z-index: 0;
+                pointer-events: none;
+            }
+            #nid_wrapper .nid-stamp {
+                position: absolute;
+                left: 291.1867px; top: 91.3733px;
+                width: 30.8133px; height: 11.6667px;
+                background: #000;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-stamp-text { z-index: 3; }
+            #nid_wrapper .nid-adminsig {
+                position: absolute;
+                left: 27.5733px; top: 107.2667px;
+                width: 77.3333px; height: 28.6667px;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-barcode {
+                position: absolute;
+                left: 9.3333px; top: 156px;
+                width: 308.8667px; height: 38.6667px;
+                overflow: hidden;
+                z-index: 2;
+            }
+            #nid_wrapper .nid-barcode canvas {
+                display: block !important;
+                width: 100% !important;
+                height: 100% !important;
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
             }
         </style>
         <script>
@@ -977,12 +1081,6 @@ setTimeout(function(){
                 var canvas = document.createElement('canvas');
                 canvas.width = bw * barcode['num_cols'];
                 canvas.height = bh * barcode['num_rows'];
-                
-                // Set the canvas display style properties for better mobile support
-                canvas.style.width = '100%';
-                canvas.style.height = 'auto';
-                canvas.style.maxHeight = '39px';
-                canvas.style.display = 'block';
                 
                 // Clear the barcode container before appending
                 var barcodeContainer = document.getElementById('barcode');
@@ -1011,16 +1109,70 @@ setTimeout(function(){
                     y += bh;
                 }
 
-                setTimeout(function () {
+                var h2cBaseline = function (fontFamily, fontSize) {
+                    var probe = document.createElement('div');
+                    probe.style.cssText = 'visibility:hidden;position:absolute;left:0;top:0;margin:0;padding:0;white-space:nowrap;font-family:' + fontFamily + ';font-size:' + fontSize + 'px';
+                    document.body.appendChild(probe);
+                    var img = document.createElement('img');
+                    img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                    img.width = 1;
+                    img.height = 1;
+                    img.style.cssText = 'margin:0;padding:0;vertical-align:baseline';
+                    var span = document.createElement('span');
+                    span.style.cssText = 'margin:0;padding:0;font-family:' + fontFamily + ';font-size:' + fontSize + 'px';
+                    span.appendChild(document.createTextNode('Hidden Text'));
+                    probe.appendChild(span);
+                    probe.appendChild(img);
+                    var baseline = img.offsetTop - span.offsetTop + 2;
+                    document.body.removeChild(probe);
+                    return baseline;
+                };
+
+                var alignNidText = function () {
+                    var wrap = document.getElementById('nid_wrapper');
+                    if (!wrap) return;
+                    var wrapTop = wrap.getBoundingClientRect().top;
+                    var runs = wrap.querySelectorAll('[data-baseline]');
+                    for (var i = 0; i < runs.length; i++) {
+                        var el = runs[i];
+                        var cs = getComputedStyle(el);
+                        var baseline = h2cBaseline(cs.fontFamily, parseFloat(cs.fontSize));
+                        var range = document.createRange();
+                        range.selectNodeContents(el);
+                        var rects = range.getClientRects();
+                        var rangeTop = rects.length ? rects[0].top : el.getBoundingClientRect().top;
+                        var want = wrapTop + parseFloat(el.getAttribute('data-baseline'));
+                        var curTop = parseFloat(el.style.top) || 0;
+                        el.style.top = (curTop + (want - (rangeTop + baseline))) + 'px';
+                    }
+                };
+
+                var exportPdf = function () {
                     if (!window.repdocExportPdf) return;
                     repdocExportPdf({
-                        target: '#__next',
+                        target: '#nid_wrapper',
                         filename: <?php echo $pdf_basename_json; ?>,
                         fonts: ['18px Bangla', '18px Kalpurush', '18px arial'],
                         orientation: 'portrait',
+                        format: 'letter',
+                        fit: 'natural',
+                        x: 19.35,
+                        y: 19.4,
                         imageType: 'PNG'
                     });
-                }, 350);
+                };
+
+                var fontsReady = (document.fonts && document.fonts.load)
+                    ? Promise.all([
+                        document.fonts.load('400 20px Bangla'),
+                        document.fonts.load('400 12px "NID Arial"')
+                    ])
+                    : Promise.resolve();
+
+                fontsReady.then(function () {
+                    alignNidText();
+                    setTimeout(exportPdf, 100);
+                });
             }
         </script>
         <script src="assets/JavaScript/bcmath-min.js" type="text/javascript"></script>
@@ -1036,112 +1188,54 @@ setTimeout(function(){
                             <div class="w-full lg:pl-6">
                                 <div class="flex items-center justify-center">
                                     <div class="w-full">
-                                        <div class="flex items-start gap-x-2 bg-transparent mx-auto w-fit" id="nid_wrapper">
-                                            <div id="nid_front" class="w-full border-[1.999px] border-black">
-                                                <header class="px-1.5 flex items-start gap-x-2 justify-between relative">
-                                                    <img class="w-[38px] absolute top-1.5 left-[4.5px]" src="assets/Images/bangladeshicon.png" alt="assets/Images/bangladeshicon2.png" />
-                                                    <div class="w-full h-[60px] flex flex-col justify-center">
-                                                        <h3 style="font-size:20px" class="text-center font-medium tracking-normal pl-11 bn leading-5"><span style="margin-top:1px;display:inline-block">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</span></h3>
-                                                        <p class="text-[#007700] text-right tracking-[-0rem] leading-3" style="font-size:11.46px;font-family:arial;margin-bottom:-0.02px">Government of the People's Republic of Bangladesh</p>
-                                                        <p class="text-center font-medium pl-10 leading-4" style="padding-top:0px"><span class="text-[#ff0002]" style="font-size:10px;font-family:arial">National ID Card</span><span class="ml-1" style="display:inline-block"><span style="font-size:13px;font-family:arial">/</span></span><span class="bn ml-1" style="font-size:13.33px">জাতীয় পরিচয় পত্র</span></p>
-                                                    </div>
-                                                </header>
-                                                <div class="w-[101%] -ml-[0.5%] border-b-[1.9999px] border-black" style="width: 100%;margin-left: 0;"></div>
-                                                <div class="pt-[3.8px] pr-1 pl-[2px] bg-center w-full flex justify-between gap-x-2 pb-5 relative">
-                                                    <div class="absolute inset-x-0 top-[2px] mx-auto z-10 flex items-start justify-center"><img style="background:transparent;width: 114px;height: 114px;" class="ml-[20px] w-[125px] h-[116px" src="assets/Images/flower-logo.png"
-alt="" /></div>
-                                                    <div class="relative z-50">
-                                                        <img style="margin-top:-2px" id="userPhoto" class="w-[68.2px] h-[78px]" alt="photo" src="<?php echo e(isset($userPhotoPath) && $userPhotoPath !== '' ? $userPhotoPath : 'default_photo.png'); ?>" />
-                                                        <div class="text-center text-xs flex items-start justify-center pt-[5px] w-[68.2px] mx-auto h-[38.5px] overflow-hidden" id="card_signature">
-                                                            <img id="sign" src="<?php echo e(isset($userSignaturePath) && $userSignaturePath !== '' ? $userSignaturePath : 'default_signature.png'); ?>" alt="sign" />
-                                                        </div>
-                                                    </div>
-                                                    <div class="w-full relative z-50">
-                                                        <div style="height:5px"></div>
-                                                        <div class="flex flex-col gap-y-[10px]" style="margin-top: 1px;">
-                                                            <div>
-                                                                <p class="space-x-4 leading-3" style="padding-left:1px"><span class="bn" style="font-size:16.53px">নাম:</span><span class="" style="font-size:16.53px;padding-left:3px;-webkit-text-stroke:0.4px black" id="nameBn"><?php echo e(isset($_POST['name_bn']) ? (string) $_POST['name_bn'] : ''); ?></span></p>
-                                                            </div>
-                                                            <div style="margin-top: 1px;">
-                                                                <p class="space-x-2 leading-3" style="margin-bottom:-1.4px;margin-top:1.4px;padding-left:1px"><span style="font-size:11px">Name:</span><span style="font-size:12.73px;padding-left:1px" id="nameEn"><?php echo e(isset($_POST['name_en']) ? (string) $_POST['name_en'] : ''); ?></span></p>
-                                                            </div>
-                                                            <div style="margin-top: 1px;">
-                                                                <p class="bn space-x-3 leading-3" style="padding-left:1px">
-                                                                    <span id="fatherOrHusband" style="font-size:14px">
-                                                                        <?php 
-                                                                        if (isset($_POST['relation']) && $_POST['relation'] == 'father') {
-                                                                            echo 'পিতা:'; 
-                                                                        } elseif (isset($_POST['relation']) && $_POST['relation'] == 'husband') {
-                                                                            echo 'স্বামী:'; 
-                                                                        } 
-                                                                        ?>
-                                                                    </span>
-                                                                    <span style="font-size:14px" id="card_father_name">
-                                                                        <?php echo e(isset($_POST['relation_name']) ? (string) $_POST['relation_name'] : ''); ?>
-                                                                    </span>
-                                                                </p>
-                                                            </div>
-                                                            <div style="margin-top: 1px;">
-                                                                <p class="bn space-x-3 leading-3" style="margin-top:-2.5px;padding-left:1px"><span style="font-size:14px">মাতা: </span><span style="font-size:14px" id="card_mother_name"><?php echo e(isset($_POST['mother']) ? (string) $_POST['mother'] : ''); ?></span></p>
-                                                            </div>
-                                                            <div class="leading-4" style="font-size:12px;margin-top:-1.2px">
-                                                                <p style="margin-top:-2px"><span>Date of Birth: </span><span id="card_date_of_birth" class="text-[#ff0000]" style="margin-left: -1px;"><?php echo e(isset($_POST['dob']) ? (string) $_POST['dob'] : ''); ?></span></p>
-                                                            </div>
-                                                            <div class="-mt-0.5 leading-4" style="font-size:12px;margin-top:-5px">
-                                                                <p style="margin-top:-3px"><span>ID NO: </span><span class="text-[#ff0000] font-bold" id="card_nid_no"><?php echo e(isset($_POST['nid']) ? (string) $_POST['nid'] : ''); ?></span></p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                        <div id="nid_wrapper">
+                                            <div id="nid_front" class="nid-card">
+                                                <div class="nid-frame"></div>
+                                                <img class="nid-logo" src="assets/Images/logo-emblem.jpg" alt="" />
+                                                <div class="nid-run bn" style="left:90.4px;font-size:20px" data-baseline="22.96">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
+                                                <div class="nid-run nid-en" style="left:49.72px;font-size:11.4667px;color:#007700" data-baseline="36.9733">Government of the People's Republic of Bangladesh</div>
+                                                <div class="nid-run nid-en" style="left:101.69px;font-size:10px;color:#ff0000" data-baseline="52.68">National ID Card</div>
+                                                <div class="nid-run nid-en" style="left:179.264px;font-size:13.3333px" data-baseline="52.68">/</div>
+                                                <div class="nid-run bn" style="left:186.64px;font-size:13.3333px" data-baseline="52.68">জাতীয় পরিচয় পত্র</div>
+                                                <div class="nid-divider" style="top:62.6667px"></div>
+                                                <img class="nid-watermark" src="assets/Images/watermark-flower.png" alt="" />
+                                                <img id="userPhoto" class="nid-photo" alt="photo" src="<?php echo e(isset($userPhotoPath) && $userPhotoPath !== '' ? $userPhotoPath : 'default_photo.png'); ?>" />
+                                                <div class="nid-signbox"><img id="sign" src="<?php echo e(isset($userSignaturePath) && $userSignaturePath !== '' ? $userSignaturePath : 'default_signature.png'); ?>" alt="sign" /></div>
+                                                <div class="nid-run bn" style="left:81.5467px;font-size:16.5333px" data-baseline="83.88">নাম:</div>
+                                                <div class="nid-run bn" style="left:121.5733px;font-size:16.5333px;-webkit-text-stroke:0.551px #000" data-baseline="83.88" id="nameBn"><?php echo e(isset($_POST['name_bn']) ? (string) $_POST['name_bn'] : ''); ?></div>
+                                                <div class="nid-run nid-en" style="left:81.5467px;font-size:10.6667px" data-baseline="107.7067">Name:</div>
+                                                <div class="nid-run nid-en" style="left:121.5733px;font-size:13.7333px" data-baseline="108.76" id="nameEn"><?php echo e(isset($_POST['name_en']) ? (string) $_POST['name_en'] : ''); ?></div>
+                                                <div class="nid-run bn" style="left:81.5467px;font-size:14px" data-baseline="129.7467" id="fatherOrHusband"><?php if (isset($_POST['relation']) && $_POST['relation'] == 'father') { echo 'পিতা:'; } elseif (isset($_POST['relation']) && $_POST['relation'] == 'husband') { echo 'স্বামী:'; } ?></div>
+                                                <div class="nid-run bn" style="left:121.5733px;font-size:14px" data-baseline="129.7467" id="card_father_name"><?php echo e(isset($_POST['relation_name']) ? (string) $_POST['relation_name'] : ''); ?></div>
+                                                <div class="nid-run bn" style="left:81.5467px;font-size:14px" data-baseline="151.08">মাতা:</div>
+                                                <div class="nid-run bn" style="left:121.5733px;font-size:14px" data-baseline="151.08" id="card_mother_name"><?php echo e(isset($_POST['mother']) ? (string) $_POST['mother'] : ''); ?></div>
+                                                <div class="nid-run nid-en" style="left:80.2133px;font-size:12px" data-baseline="170.5333">Date of Birth:</div>
+                                                <div class="nid-run nid-en" style="left:153.4933px;font-size:12px;color:#ff0000" data-baseline="170.5333" id="card_date_of_birth"><?php echo e(isset($_POST['dob']) ? (string) $_POST['dob'] : ''); ?></div>
+                                                <div class="nid-run nid-en" style="left:80.2133px;font-size:12px" data-baseline="188.6133">ID NO:</div>
+                                                <div class="nid-run nid-en" style="left:120.16px;font-size:12px;color:#ff0000;-webkit-text-stroke:0.4px #ff0000" data-baseline="188.6133" id="card_nid_no"><?php echo e(isset($_POST['nid']) ? (string) $_POST['nid'] : ''); ?></div>
                                             </div>
-                                            <div id="nid_back" class="w-full border-[1.999px] border-[#000]">
-                                                <header class="h-[32px] flex items-center px-2 tracking-wide text-left">
-                                                    <p class="bn" style="line-height:13px;font-size:11.33px;letter-spacing:0.05px;margin-bottom:-0px">এই কার্ডটি গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সম্পত্তি। কার্ডটি ব্যবহারকারী ব্যতীত অন্য কোথাও পাওয়া গেলে নিকটস্থ পোস্ট অফিসে জমা দেবার জন্য অনুরোধ করা হলো।</p>
-                                                </header>
-                                                <div class="w-[101%] -ml-[0.5%] border-b-[1.999px] border-black" style="width: 100%;margin-left: 0;"></div>
-                                                <div class="px-1 pt-[3px] h-[66px] grid grid-cols-12 relative" style="font-size:12px">
-                                                    <div class="col-span-1 bn px-1 leading-[11px]" style="font-size:11.73px;letter-spacing:-0.12px">ঠিকানা:</div>
-                                                    <div class="col-span-11 px-2 text-left bn leading-[11px]" id="card_address" style="font-size:11.73px;letter-spacing:-0.12px"><?php echo e(isset($_POST['address']) ? (string) $_POST['address'] : ''); ?></div>
-                                                    <div class="col-span-12 mt-auto flex justify-between">
-                                                        <p class="bn flex items-center font-medium" style="margin-bottom:-5px;padding-left:0px"><span style="font-size:11.6px">রক্তের গ্রুপ</span><span style="display:inline-block;margin-left:3px;margin-right:3px"><span><span style="display:inline-block;font-size:11px;font-family:arial;margin-top:2px;margin-bottom: 3px;">/</span></span></span>
-                                                            <span style="font-size:9px">Blood Group:</span>
-                                                            <b style="font-size:9.33px;margin-bottom:-3px;display:inline-block" class="text-[#ff0000] mx-1 font-bold sans w-5" id="card_blood"><?php echo e(isset($_POST['blood']) ? (string) $_POST['blood'] : ''); ?></b><span style="font-size:10.66px"> জন্মস্থান: </span><span class="ml-1" id="card_birth_place" style="font-size:10.66px"><?php echo e(isset($_POST['birth']) ? (string) $_POST['birth'] : ''); ?></span>
-                                                        </p>
-                                                        <div class="text-gray-100 absolute -bottom-[2px] w-[30.5px] h-[13px] -right-[2px] overflow-hidden" style="margin-right: 1px;margin-bottom: 1px;">
-                                                            <img src="assets/Images/mududdron.png" alt="" /><span class="hidden absolute inset-0 m-auto bn items-center text-[#fff] z-50" style="font-size:10.66px"><span class="pl-[0.2px]">মূদ্রণ:</span><span class="block ml-[3px]">০১</span></span>
-                                                            <div class="hidden w-full h-full absolute inset-0 m-auto border-[20px] border-black z-30"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="w-[101%] -ml-[0.5%] border-b-[1.999px] border-black" style="width: 100%;margin-left: 0;"></div>
-                                                <div class="py-1 pl-2 pr-1">
-                                                    <img class="w-[78px] ml-[18px] -mb-[3px]" style="margin-bottom: 3px;height:27.3px;" src="assets/Images/lastadminsig.JPG" />
-                                                    <div class="flex justify-between items-center -mt-[5px]">
-                                                       <p class="bn" style="font-size:14px">প্রদানকারী কর্তৃপক্ষের স্বাক্ষর</p>
-                                                       <span class="pr-4 bn" style="font-size:12px;padding-top:1px">প্রদানের তারিখ:<span class="ml-1" id="card_date"></span><?php echo e(isset($_POST['card_date']) ? (string) $_POST['card_date'] : ''); ?></span>
-                                                    </div>
-                                                    <div id="barcode" class="w-full h-[39px] mt-1" alt="NID Card Generator" style="margin-top: 1.5px; margin-left: -3px; overflow: visible; display: block;">
-                                                       <style>
-                                                          #barcode canvas {
-                                                             width: 100% !important;
-                                                             height: auto !important;
-                                                             max-height: 39px;
-                                                             display: block;
-                                                             image-rendering: -webkit-optimize-contrast;
-                                                             image-rendering: crisp-edges;
-                                                          }
-                                                          
-                                                          @media only screen and (max-width: 768px) {
-                                                             #barcode {
-                                                                width: 100% !important;
-                                                                margin-left: 0 !important;
-                                                             }
-                                                          }
-                                                       </style>
-                                                    </div>
-                                                 </div>
-                                              </div>
-                                           </div>
+                                            <div id="nid_back" class="nid-card">
+                                                <div class="nid-frame"></div>
+                                                <div class="nid-run bn" style="left:10.6667px;font-size:11.3333px" data-baseline="14.24">এই কার্ডটি গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সম্পত্তি। কার্ডটি ব্যবহারকারী ব্যতীত অন্য</div>
+                                                <div class="nid-run bn" style="left:10.6667px;font-size:11.3333px" data-baseline="27.5733">কোথাও পাওয়া গেলে নিকটস্থ পোস্ট অফিসে জমা দেবার জন্য অনুরোধ করা হলো।</div>
+                                                <div class="nid-divider" style="top:35.3333px"></div>
+                                                <div class="nid-run bn" style="left:9.3333px;font-size:11.7333px" data-baseline="47.6933">ঠিকানা:</div>
+                                                <div class="nid-run bn" style="left:38.6533px;font-size:11.7333px" data-baseline="47.6933" id="card_address"><?php echo e(isset($_POST['address']) ? (string) $_POST['address'] : ''); ?></div>
+                                                <div class="nid-divider" style="top:103.3333px"></div>
+                                                <div class="nid-run bn" style="left:6.6667px;font-size:11.6px" data-baseline="100.1867">রক্তের গ্রুপ</div>
+                                                <div class="nid-run nid-en" style="left:46.3867px;font-size:9.3333px" data-baseline="100.1867">/</div>
+                                                <div class="nid-run nid-en" style="left:48.9733px;font-size:9.3333px" data-baseline="100.1867">Blood Group:</div>
+                                                <div class="nid-run nid-en" style="left:106.52px;font-size:9.3333px;color:#ff0000;-webkit-text-stroke:0.31px #ff0000" data-baseline="100.1867" id="card_blood"><?php echo e(isset($_POST['blood']) ? (string) $_POST['blood'] : ''); ?></div>
+                                                <div class="nid-run bn" style="left:133.68px;font-size:10.6667px" data-baseline="99.8933">জন্মস্থান:</div>
+                                                <div class="nid-run bn" style="left:163.1333px;font-size:10.6667px" data-baseline="99.8933" id="card_birth_place"><?php echo e(isset($_POST['birth']) ? (string) $_POST['birth'] : ''); ?></div>
+                                                <div class="nid-stamp"></div>
+                                                <div class="nid-run bn nid-stamp-text" style="left:291.1867px;font-size:10.6667px;color:#fff" data-baseline="100.56">মুদ্রণ: ০১</div>
+                                                <img class="nid-adminsig" src="assets/Images/admin-signature.png" alt="" />
+                                                <div class="nid-run bn" style="left:9.3333px;font-size:14px" data-baseline="145.7467">প্রদানকারী কর্তৃপক্ষের স্বাক্ষর</div>
+                                                <div class="nid-run bn" style="left:183.7733px;font-size:12px" data-baseline="145.12">প্রদানের তারিখ: <span id="card_date"></span><?php echo e(isset($_POST['card_date']) ? (string) $_POST['card_date'] : ''); ?></div>
+                                                <div id="barcode" class="nid-barcode"></div>
+                                            </div>
+                                        </div>
                                         </div>
                                      </div>
                                   </div>
@@ -1187,7 +1281,7 @@ alt="" /></div>
          
       <script src="../../src/assets/js/html2canvas.min.js"></script>
       <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-      <script src="../../src/assets/js/pdf-export.js?v=20261110b"></script>
+      <script src="../../src/assets/js/pdf-export.js?v=20261110c"></script>
 </body>
 
       </html>

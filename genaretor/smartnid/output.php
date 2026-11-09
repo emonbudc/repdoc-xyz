@@ -441,6 +441,6 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Smart
 </script>
 <script src="../../src/assets/js/html2canvas.min.js"></script>
 <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-<script src="../../src/assets/js/pdf-export.js?v=20261110b"></script>
+<script src="../../src/assets/js/pdf-export.js?v=20261110c"></script>
 </body>
 </html>

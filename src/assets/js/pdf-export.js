@@ -104,10 +104,12 @@
     function makePdf(canvas, orientation, sourceRect, opts) {
         var jsPDF = window.jspdf && window.jspdf.jsPDF;
         if (!jsPDF) throw new Error('jsPDF is not loaded');
+        var format = opts.format === 'letter' ? 'letter' : 'a4';
+        var pageSize = format === 'letter' ? [215.9, 279.4] : [210, 297];
         var landscape = orientation === 'landscape' ||
             (orientation !== 'portrait' && canvas.width > canvas.height);
-        var pageW = landscape ? 297 : 210;
-        var pageH = landscape ? 210 : 297;
+        var pageW = landscape ? pageSize[1] : pageSize[0];
+        var pageH = landscape ? pageSize[0] : pageSize[1];
         var ratio = canvas.width / canvas.height;
         var imgW, imgH, posX = 0, posY = 0;
 
@@ -121,8 +123,8 @@
             var fit = Math.min(1, availW / naturalW, availH / naturalH);
             imgW = naturalW * fit;
             imgH = naturalH * fit;
-            posX = (pageW - imgW) / 2;
-            posY = margin;
+            posX = typeof opts.x === 'number' ? opts.x : (pageW - imgW) / 2;
+            posY = typeof opts.y === 'number' ? opts.y : margin;
         } else {
             imgW = pageW;
             imgH = pageW / ratio;
@@ -135,7 +137,7 @@
         var pdf = new jsPDF({
             orientation: landscape ? 'landscape' : 'portrait',
             unit: 'mm',
-            format: 'a4',
+            format: format,
             compress: true
         });
         var png = opts.imageType === 'PNG';

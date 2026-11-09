@@ -189,7 +189,7 @@ $pdf_view = <<<HTML
 </noscript>
 <script src="../../src/assets/js/html2canvas.min.js"></script>
 <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-<script src="../../src/assets/js/pdf-export.js?v=20261110b"></script>
+<script src="../../src/assets/js/pdf-export.js?v=20261110c"></script>
 <script>
 repdocExportPdf({
     target: '#pf1',

@@ -23,6 +23,28 @@ if ($tool !== 'all' && !isset($allowedTools[$tool])) $tool = 'all';
 $limit = (int) ($_GET['limit'] ?? 100);
 $limit = max(10, min(500, $limit));
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        flash_set('error', 'Security token mismatch — please try again.');
+        redirect('documents.php');
+    }
+
+    if ((string) ($_POST['action'] ?? '') === 'delete') {
+        $logId = (int) ($_POST['id'] ?? 0);
+        if ($logId > 0) {
+            try {
+                $db->prepare('DELETE FROM document_logs WHERE id = ?')->execute([$logId]);
+                flash_set('ok', 'Document log deleted.');
+            } catch (Throwable $e) {
+                flash_set('error', 'Could not delete the log entry.');
+            }
+        } else {
+            flash_set('error', 'Invalid log entry.');
+        }
+        redirect('documents.php?tool=' . rawurlencode($tool) . '&limit=' . $limit);
+    }
+}
+
 $rows  = [];
 $total = 0;
 
@@ -129,7 +151,7 @@ admin_notice();
         <div class="table-wrap">
             <table class="data">
                 <thead>
-                    <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Time</th></tr>
+                    <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Action</th><th>Time</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $row): ?>
@@ -166,6 +188,14 @@ admin_notice();
                             <?php endif; ?>
                         </td>
                         <td><?= doc_pdf_link($row) ?></td>
+                        <td>
+                            <form method="post" action="documents.php?tool=<?= e($tool) ?>&amp;limit=<?= $limit ?>" onsubmit="return confirm('Delete this log entry permanently?');" style="margin:0">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                            </form>
+                        </td>
                         <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>

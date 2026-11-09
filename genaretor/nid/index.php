@@ -992,6 +992,12 @@ setTimeout(function(){
                 z-index: 2;
             }
             #nid_wrapper .nid-en { font-family: 'NID Arial', Arial, Helvetica, sans-serif; }
+            #nid_wrapper .nid-run.nid-addr {
+                width: 273.05px;
+                white-space: normal;
+                overflow-wrap: break-word;
+                line-height: 11px;
+            }
             #nid_wrapper .nid-divider {
                 position: absolute;
                 left: 1.3333px;
@@ -1220,7 +1226,7 @@ setTimeout(function(){
                                                 <div class="nid-run bn" style="left:10.6667px;font-size:11.3333px" data-baseline="27.5733">কোথাও পাওয়া গেলে নিকটস্থ পোস্ট অফিসে জমা দেবার জন্য অনুরোধ করা হলো।</div>
                                                 <div class="nid-divider" style="top:35.3333px"></div>
                                                 <div class="nid-run bn" style="left:9.3333px;font-size:11.7333px" data-baseline="47.6933">ঠিকানা:</div>
-                                                <div class="nid-run bn" style="left:38.6533px;font-size:11.7333px" data-baseline="47.6933" id="card_address"><?php echo e(isset($_POST['address']) ? (string) $_POST['address'] : ''); ?></div>
+                                                <div class="nid-run bn nid-addr" style="left:38.6533px;font-size:11.7333px" data-baseline="47.6933" id="card_address"><?php echo e(isset($_POST['address']) ? (string) $_POST['address'] : ''); ?></div>
                                                 <div class="nid-divider" style="top:103.3333px"></div>
                                                 <div class="nid-run bn" style="left:6.6667px;font-size:11.6px" data-baseline="100.1867">রক্তের গ্রুপ</div>
                                                 <div class="nid-run nid-en" style="left:46.3867px;font-size:9.3333px" data-baseline="100.1867">/</div>

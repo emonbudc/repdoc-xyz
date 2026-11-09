@@ -910,6 +910,7 @@ setTimeout(function(){
 
 </html>
 <?php } else {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     $nid_digits = preg_replace('/[^0-9]/', '', (string) ($_POST['nid'] ?? ''));
     $pdf_basename = 'NID-Card' . ($nid_digits !== '' ? '-' . $nid_digits : '') . '.pdf';
     $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'NID-Card.pdf';

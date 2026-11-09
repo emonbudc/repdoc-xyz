@@ -102,7 +102,8 @@ function doc_pdf_link(array $row): string
     ];
     $tool = (string) ($row['tool_key'] ?? '');
     if (!isset($map[$tool])) return '—';
-    $url = repdoc_url($map[$tool] . '?log=' . (int) $row['id']);
+    $ver = @filemtime(dirname(__DIR__) . '/' . $map[$tool]) ?: 0;
+    $url = repdoc_url($map[$tool] . '?log=' . (int) $row['id'] . '&v=' . $ver);
     return '<a class="btn btn-primary btn-sm" href="' . e($url) . '" target="_blank" rel="noopener">PDF</a>';
 }
 

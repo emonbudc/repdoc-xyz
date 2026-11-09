@@ -1210,7 +1210,7 @@ setTimeout(function(){
                                                 <div class="nid-run bn" style="left:81.5467px;font-size:16.5333px" data-baseline="83.88">নাম:</div>
                                                 <div class="nid-run bn" style="left:121.5733px;font-size:16.5333px;-webkit-text-stroke:0.551px #000" data-baseline="83.88" id="nameBn"><?php echo e(isset($_POST['name_bn']) ? (string) $_POST['name_bn'] : ''); ?></div>
                                                 <div class="nid-run nid-en" style="left:81.5467px;font-size:10.6667px" data-baseline="107.7067">Name:</div>
-                                                <div class="nid-run nid-en" style="left:121.5733px;font-size:13.7333px" data-baseline="108.76" id="nameEn"><?php echo e(isset($_POST['name_en']) ? (string) $_POST['name_en'] : ''); ?></div>
+                                                <div class="nid-run nid-en" style="left:121.5733px;font-size:13.7333px;font-kerning:none" data-baseline="108.76" id="nameEn"><?php echo e(isset($_POST['name_en']) ? (string) $_POST['name_en'] : ''); ?></div>
                                                 <div class="nid-run bn" style="left:81.5467px;font-size:14px" data-baseline="129.7467" id="fatherOrHusband"><?php if (isset($_POST['relation']) && $_POST['relation'] == 'father') { echo 'পিতা:'; } elseif (isset($_POST['relation']) && $_POST['relation'] == 'husband') { echo 'স্বামী:'; } ?></div>
                                                 <div class="nid-run bn" style="left:121.5733px;font-size:14px" data-baseline="129.7467" id="card_father_name"><?php echo e(isset($_POST['relation_name']) ? (string) $_POST['relation_name'] : ''); ?></div>
                                                 <div class="nid-run bn" style="left:81.5467px;font-size:14px" data-baseline="151.08">মাতা:</div>
@@ -1238,7 +1238,8 @@ setTimeout(function(){
                                                 <div class="nid-run bn nid-stamp-text" style="left:291.1867px;font-size:10.6667px;color:#fff" data-baseline="100.56">মুদ্রণ: ০১</div>
                                                 <img class="nid-adminsig" src="assets/Images/admin-signature.png" alt="" />
                                                 <div class="nid-run bn" style="left:9.3333px;font-size:14px" data-baseline="145.7467">প্রদানকারী কর্তৃপক্ষের স্বাক্ষর</div>
-                                                <div class="nid-run bn" style="left:183.7733px;font-size:12px" data-baseline="145.12">প্রদানের তারিখ: <span id="card_date"></span><?php echo e(isset($_POST['card_date']) ? (string) $_POST['card_date'] : ''); ?></div>
+                                                <div class="nid-run bn" style="left:183.7733px;font-size:12px" data-baseline="145.62">প্রদানের তারিখ:</div>
+                                                <div class="nid-run bn" style="left:250.3933px;font-size:12px" data-baseline="145.62"><span id="card_date"></span><?php echo e(isset($_POST['card_date']) ? (string) $_POST['card_date'] : ''); ?></div>
                                                 <div id="barcode" class="nid-barcode"></div>
                                             </div>
                                         </div>

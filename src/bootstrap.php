@@ -1685,6 +1685,22 @@ function log_document(string $toolKey, string $ref = '', string $dob = '', strin
     return 0;
 }
 
+/** Load a document-log row for an admin-only PDF re-download (null for anyone else). */
+function repdoc_admin_document_log(int $id): ?array
+{
+    if ($id <= 0 || !is_logged_in() || !is_admin()) return null;
+    $db = repdoc_db();
+    if (!$db) return null;
+    try {
+        $st = $db->prepare('SELECT * FROM document_logs WHERE id = ?');
+        $st->execute([$id]);
+        $row = $st->fetch();
+        return is_array($row) ? $row : null;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
 /** True when the current user is an approved entrepreneur (UDC office operator). */
 function is_udc(): bool
 {

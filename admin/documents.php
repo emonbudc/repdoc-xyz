@@ -69,6 +69,21 @@ function doc_file_cell(string $path): string
          . '</a>';
 }
 
+/** Re-download link: renders the logged submission again (no charge, no new log). */
+function doc_pdf_link(array $row): string
+{
+    $map = [
+        'birth_generator' => 'genaretor/birth/output.php',
+        'death_generator' => 'genaretor/death/output.php',
+        'nid'             => 'genaretor/nid/index.php',
+        'smartnid'        => 'genaretor/smartnid/output.php',
+    ];
+    $tool = (string) ($row['tool_key'] ?? '');
+    if (!isset($map[$tool])) return '—';
+    $url = repdoc_url($map[$tool] . '?log=' . (int) $row['id']);
+    return '<a class="btn btn-primary btn-sm" href="' . e($url) . '" target="_blank" rel="noopener">PDF</a>';
+}
+
 admin_page_start('Document Logs', 'documents.php');
 admin_notice();
 ?>
@@ -114,7 +129,7 @@ admin_notice();
         <div class="table-wrap">
             <table class="data">
                 <thead>
-                    <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>Time</th></tr>
+                    <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Time</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $row): ?>
@@ -150,6 +165,7 @@ admin_notice();
                                 —
                             <?php endif; ?>
                         </td>
+                        <td><?= doc_pdf_link($row) ?></td>
                         <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>

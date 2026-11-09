@@ -5,11 +5,28 @@ require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_login();
 repdoc_security_headers();
 
+$repdocAdminLog = isset($_GET['log']) && is_scalar($_GET['log'])
+    ? repdoc_admin_document_log((int) $_GET['log'])
+    : null;
+$repdocAdminRender = $repdocAdminLog !== null
+    && ($repdocAdminLog['tool_key'] ?? '') === 'smartnid';
+if ($repdocAdminRender) {
+    $repdocAdminData = json_decode((string) ($repdocAdminLog['data'] ?? ''), true);
+    if (is_array($repdocAdminData)) $_POST = array_merge($_POST, $repdocAdminData);
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+}
+
+if (!$repdocAdminRender && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: index.php', true, 303);
+    exit;
+}
+
 // output.php
 $document_title = "Smart Nid Card - " . uniqid(); // Unique ID for the certificate
 
 // Billing: one charge per generated card (price 0 = free, admins free).
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// Admin log re-downloads are free and are not logged again.
+if (!$repdocAdminRender && $_SERVER["REQUEST_METHOD"] == "POST") {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         csrf_fail_html();
     }
@@ -26,9 +43,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 // Handle photo upload and processing (GD re-encode strips embedded scripts)
-$upload_path = 'photos/uploads/';
-if (!file_exists($upload_path)) {
-    mkdir($upload_path, 0755, true);
+if (!$repdocAdminRender) {
+    $upload_path = 'photos/uploads/';
+    if (!file_exists($upload_path)) {
+        mkdir($upload_path, 0755, true);
+    }
 }
 
 function processImage($file, $maxWidth, $maxHeight) {
@@ -118,12 +137,19 @@ function processImage($file, $maxWidth, $maxHeight) {
 $photo_path = '';
 $signature_path = '';
 
-if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
-    $photo_path = processImage($_FILES['photo'], 300, 300);
-}
+if ($repdocAdminRender) {
+    $adminPhoto = (string) ($repdocAdminLog['photo'] ?? '');
+    $adminSignature = (string) ($repdocAdminLog['signature'] ?? '');
+    $photo_path = $adminPhoto !== '' ? repdoc_url($adminPhoto) : '';
+    $signature_path = $adminSignature !== '' ? repdoc_url($adminSignature) : '';
+} else {
+    if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
+        $photo_path = processImage($_FILES['photo'], 300, 300);
+    }
 
-if (isset($_FILES['signature']) && $_FILES['signature']['error'] == 0) {
-    $signature_path = processImage($_FILES['signature'], 300, 80);
+    if (isset($_FILES['signature']) && $_FILES['signature']['error'] == 0) {
+        $signature_path = processImage($_FILES['signature'], 300, 80);
+    }
 }
 
 // Get form data with defaults for direct access
@@ -140,7 +166,7 @@ $gender = isset($_POST['gender']) ? $_POST['gender'] : "M";
 $place_of_birth = isset($_POST['place_of_birth']) ? $_POST['place_of_birth'] : "KHULNA";
 $pin = isset($_POST['pin']) ? $_POST['pin'] : "19905678901000007";
 // Full submission goes to the database (admin → Document Logs).
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if (!$repdocAdminRender && $_SERVER["REQUEST_METHOD"] == "POST") {
     log_document('smartnid', (string) $nidno, (string) $dob,
         !empty($photo_path) ? 'genaretor/smartnid/' . $photo_path : '',
         !empty($signature_path) ? 'genaretor/smartnid/' . $signature_path : '',

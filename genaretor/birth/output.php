@@ -4,25 +4,39 @@ require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_login();
 repdoc_security_headers();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+$repdocAdminLog = isset($_GET['log']) && is_scalar($_GET['log'])
+    ? repdoc_admin_document_log((int) $_GET['log'])
+    : null;
+$repdocAdminRender = $repdocAdminLog !== null
+    && ($repdocAdminLog['tool_key'] ?? '') === 'birth_generator';
+if ($repdocAdminRender) {
+    $repdocAdminData = json_decode((string) ($repdocAdminLog['data'] ?? ''), true);
+    if (is_array($repdocAdminData)) $_POST = array_merge($_POST, $repdocAdminData);
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+}
+
+if (!$repdocAdminRender && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php', true, 303);
     exit;
 }
 
-if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+if (!$repdocAdminRender && !csrf_verify($_POST['csrf_token'] ?? null)) {
     csrf_fail_html();
 }
 
 // ── Billing: one credit per generated certificate (price 0 = free) ──
-$charge = charge_tool('birth_generator');
-if (!$charge['ok']) {
-    http_response_code(402);
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><meta charset="utf-8"><title>ব্যালেন্স পর্যাপ্ত নয়</title>'
-       . '<p style="font:16px/1.7 system-ui,sans-serif;max-width:520px;margin:80px auto;text-align:center">'
-       . e($charge['message'])
-       . '<br><br><a href="index.php">ফর্মে ফিরে যান</a></p>';
-    exit;
+// Admin log re-downloads are free and are not logged again.
+if (!$repdocAdminRender) {
+    $charge = charge_tool('birth_generator');
+    if (!$charge['ok']) {
+        http_response_code(402);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><meta charset="utf-8"><title>ব্যালেন্স পর্যাপ্ত নয়</title>'
+           . '<p style="font:16px/1.7 system-ui,sans-serif;max-width:520px;margin:80px auto;text-align:center">'
+           . e($charge['message'])
+           . '<br><br><a href="index.php">ফর্মে ফিরে যান</a></p>';
+        exit;
+    }
 }
 
 // Get a random QR code image from the listed files
@@ -63,7 +77,9 @@ $addressx = $_POST['addressx'];
 $address = ucwords(strtolower($_POST['address']), " \t\r\n\f\v'-");
 $birth_registration_number = $_POST['birth_registration_number'];
 // Full submission goes to the database (admin → Document Logs).
-log_document('birth_generator', (string) $birth_registration_number, (string) $dob, '', '', $_POST);
+if (!$repdocAdminRender) {
+    log_document('birth_generator', (string) $birth_registration_number, (string) $dob, '', '', $_POST);
+}
 $document_title = "Birth Certificate - " . $name_en . " | " . $birth_registration_number;
 $is_duplicate = isset($_POST['is_duplicate']) ? true : false;
 $is_corrected = isset($_POST['is_corrected']) ? true : false;

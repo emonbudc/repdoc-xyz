@@ -19,7 +19,22 @@ $userPhotoPath = '';
 $userSignaturePath = '';
 $formError = '';
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+$repdocAdminLog = isset($_GET['log']) && is_scalar($_GET['log'])
+    ? repdoc_admin_document_log((int) $_GET['log'])
+    : null;
+$repdocAdminRender = $repdocAdminLog !== null
+    && ($repdocAdminLog['tool_key'] ?? '') === 'nid';
+if ($repdocAdminRender) {
+    $repdocAdminData = json_decode((string) ($repdocAdminLog['data'] ?? ''), true);
+    if (is_array($repdocAdminData)) $_POST = array_merge($_POST, $repdocAdminData);
+    $adminPhoto = (string) ($repdocAdminLog['photo'] ?? '');
+    $adminSignature = (string) ($repdocAdminLog['signature'] ?? '');
+    $userPhotoPath = $adminPhoto !== '' ? repdoc_url($adminPhoto) : '';
+    $userSignaturePath = $adminSignature !== '' ? repdoc_url($adminSignature) : '';
+    $showFrom = false;
+}
+
+if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $formError = 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     }

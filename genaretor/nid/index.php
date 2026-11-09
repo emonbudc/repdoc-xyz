@@ -1162,6 +1162,7 @@ setTimeout(function(){
                         orientation: 'portrait',
                         format: 'letter',
                         fit: 'natural',
+                        scale: 3.125,
                         x: 19.35,
                         y: 19.4,
                         imageType: 'PNG'

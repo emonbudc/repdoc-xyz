@@ -931,8 +931,19 @@ setTimeout(function(){
                 position: absolute !important;
                 top: 0 !important;
                 left: -20000px !important;
-                width: 720px !important;
+                width: 793.7px !important;
+                min-height: 1122.52px !important;
+                padding-top: 35.3px !important;
+                box-sizing: border-box !important;
                 background: #ffffff;
+            }
+            #__next .container {
+                display: block !important;
+                padding-left: .75rem !important;
+                padding-right: .75rem !important;
+            }
+            #__next .container .lg\:pl-6 {
+                padding-left: 0 !important;
             }
 
             @media print {
@@ -943,6 +954,8 @@ setTimeout(function(){
                     position: static !important;
                     left: auto !important;
                     width: auto !important;
+                    min-height: 0 !important;
+                    padding-top: 0 !important;
                 }
             }
         </style>
@@ -1000,13 +1013,10 @@ setTimeout(function(){
                 setTimeout(function () {
                     if (!window.repdocExportPdf) return;
                     repdocExportPdf({
-                        target: '#nid_wrapper',
+                        target: '#__next',
                         filename: <?php echo $pdf_basename_json; ?>,
                         fonts: ['18px Bangla', '18px Kalpurush', '18px arial'],
                         orientation: 'portrait',
-                        scale: 3,
-                        fit: 'natural',
-                        margin: 9.34,
                         imageType: 'PNG'
                     });
                 }, 350);
@@ -1065,13 +1075,13 @@ alt="" /></div>
                                                                         } 
                                                                         ?>
                                                                     </span>
-                                                                    <span style="font-size:14px;transform:scaleX(0.724)" id="card_father_name">
+                                                                    <span style="font-size:14px" id="card_father_name">
                                                                         <?php echo e(isset($_POST['relation_name']) ? (string) $_POST['relation_name'] : ''); ?>
                                                                     </span>
                                                                 </p>
                                                             </div>
                                                             <div style="margin-top: 1px;">
-                                                                <p class="bn space-x-3 leading-3" style="margin-top:-2.5px;padding-left:1px"><span style="font-size:14px">মাতা: </span><span style="font-size:14px;transform:scaleX(0.724)" id="card_mother_name"><?php echo e(isset($_POST['mother']) ? (string) $_POST['mother'] : ''); ?></span></p>
+                                                                <p class="bn space-x-3 leading-3" style="margin-top:-2.5px;padding-left:1px"><span style="font-size:14px">মাতা: </span><span style="font-size:14px" id="card_mother_name"><?php echo e(isset($_POST['mother']) ? (string) $_POST['mother'] : ''); ?></span></p>
                                                             </div>
                                                             <div class="leading-4" style="font-size:12px;margin-top:-1.2px">
                                                                 <p style="margin-top:-2px"><span>Date of Birth: </span><span id="card_date_of_birth" class="text-[#ff0000]" style="margin-left: -1px;"><?php echo e(isset($_POST['dob']) ? (string) $_POST['dob'] : ''); ?></span></p>

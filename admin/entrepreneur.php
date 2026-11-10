@@ -165,6 +165,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('ok', $grant === 1 ? 'Document Archive access granted.' : 'Document Archive access revoked.');
                 break;
 
+            case 'set_history_limit':
+                $historyLimit = (int) ($_POST['history_limit'] ?? 0);
+                if ($historyLimit < 1 || $historyLimit > 500) {
+                    flash_set('error', 'History limit must be between 1 and 500.');
+                    break;
+                }
+                $st = $db->prepare('SELECT id FROM entrepreneur_apps WHERE id = ?');
+                $st->execute([$appId]);
+                if ($st->fetchColumn() === false) {
+                    flash_set('error', 'Application not found.');
+                    break;
+                }
+                $db->prepare('UPDATE entrepreneur_apps SET history_limit = ? WHERE id = ?')->execute([$historyLimit, $appId]);
+                flash_set('ok', 'History log limit set to ' . $historyLimit . '.');
+                break;
+
             case 'reject':
                 $db->prepare("UPDATE entrepreneur_apps SET status = 'rejected' WHERE id = ?")->execute([$appId]);
                 flash_set('ok', 'Application rejected.');
@@ -503,6 +519,17 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                         <input type="hidden" name="return_q" value="<?= e($q) ?>">
                         <input type="hidden" name="return_status" value="<?= e($status) ?>">
                         <button type="submit" class="btn btn-secondary btn-sm"><?= $archiveAccess ? 'Revoke archive' : 'Allow archive' ?></button>
+                    </form>
+                    <?php $historyLimit = max(1, min(500, (int) ($a['history_limit'] ?? 5))); ?>
+                    <form method="post" action="entrepreneur.php" data-live style="margin:0;display:flex;gap:6px;align-items:center">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="set_history_limit">
+                        <input type="hidden" name="app_id" value="<?= $aid ?>">
+                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                        <label class="cell-sub" for="history-limit-<?= $aid ?>" style="white-space:nowrap">History logs</label>
+                        <input id="history-limit-<?= $aid ?>" type="number" name="history_limit" min="1" max="500" value="<?= $historyLimit ?>" style="width:80px">
+                        <button type="submit" class="btn btn-secondary btn-sm">Set limit</button>
                     </form>
                 <?php endif; ?>
                 <?php if (!$isApproved): ?>

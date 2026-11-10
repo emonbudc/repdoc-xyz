@@ -545,6 +545,7 @@ function repdoc_ensure_schema(PDO $db): void
         applicant_role VARCHAR(100) NOT NULL DEFAULT '',
         id_address TEXT,
         id_doc_path VARCHAR(255) NOT NULL DEFAULT '',
+        history_limit INT NOT NULL DEFAULT 5,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
@@ -657,6 +658,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['entrepreneur_apps', 'chairman_name_en', 'ALTER TABLE entrepreneur_apps ADD COLUMN chairman_name_en ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['entrepreneur_apps', 'leader_title', 'ALTER TABLE entrepreneur_apps ADD COLUMN leader_title VARCHAR(32)'],
         ['entrepreneur_apps', 'archive_access', 'ALTER TABLE entrepreneur_apps ADD COLUMN archive_access INT NOT NULL DEFAULT 0'],
+        ['entrepreneur_apps', 'history_limit', 'ALTER TABLE entrepreneur_apps ADD COLUMN history_limit INT NOT NULL DEFAULT 5'],
         ['entrepreneur_apps', 'identity_type', "ALTER TABLE entrepreneur_apps ADD COLUMN identity_type VARCHAR(16) NOT NULL DEFAULT ''"],
         ['entrepreneur_apps', 'org_name', "ALTER TABLE entrepreneur_apps ADD COLUMN org_name VARCHAR(190) NOT NULL DEFAULT ''"],
         ['entrepreneur_apps', 'applicant_role', "ALTER TABLE entrepreneur_apps ADD COLUMN applicant_role VARCHAR(100) NOT NULL DEFAULT ''"],

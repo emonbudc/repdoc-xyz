@@ -6,8 +6,9 @@ declare(strict_types=1);
  *
  * Two jobs:
  *   1. Settings — the default AI prompt, who may use the tool (UDC + admins,
- *      or admins only) and how long generated files are kept. Stored in
- *      love/passport_settings.json and read by tools/passport/lib.php.
+ *      or admins only), how long generated files are kept and which provider
+ *      keys exist. Users bring their own Gemini key (BYOK); server keys are
+ *      admin fallbacks. Stored in love/passport_settings.json + user_settings.
  *   2. Review — every generated photo under love/passport/<user>/, with the
  *      owner, size and age, a preview (streamed through tools/passport/file.php)
  *      and a delete action.
@@ -106,6 +107,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $settings  = repdoc_passport_settings();
 $providers = repdoc_passport_provider_status();
+$keyUsers  = repdoc_passport_user_key_count();
 $price     = tool_price('passport_photo');
 
 /** Collect every stored file for every user folder. */
@@ -298,14 +300,18 @@ admin_notice();
         <div class="panel-head">ইমেজ প্রোভাইডার <span class="count"><?= e(strtoupper((string) $providers['mode'])) ?></span></div>
         <div class="panel-body">
             <div class="pp-providers">
-                <div class="pp-provider"><span class="pp-dot<?= $providers['pollinations'] ? ' is-on' : '' ?>"></span> Pollinations / FLUX — <?= $providers['pollinations'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
-                <div class="pp-provider"><span class="pp-dot<?= $providers['gemini'] ? ' is-on' : '' ?>"></span> Gemini image — <?= $providers['gemini'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
+                <div class="pp-provider"><span class="pp-dot<?= $keyUsers > 0 ? ' is-on' : '' ?>"></span> ইউজারের নিজের Gemini key — <?= $keyUsers > 0 ? $keyUsers . ' জন সেভ করেছেন' : 'এখনো কেউ সেভ করেনি' ?></div>
+                <div class="pp-provider"><span class="pp-dot<?= $providers['pollinations'] ? ' is-on' : '' ?>"></span> Pollinations / FLUX (সার্ভার fallback) — <?= $providers['pollinations'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
+                <div class="pp-provider"><span class="pp-dot<?= $providers['gemini'] ? ' is-on' : '' ?>"></span> Gemini image (সার্ভার fallback) — <?= $providers['gemini'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
                 <div class="pp-provider"><span class="pp-dot is-on"></span> কী না থাকলে সাধারণ ক্রপ (AI ছাড়া)</div>
             </div>
             <p class="pp-note" style="margin-top:12px">
-                কীগুলো সার্ভারে থাকে (<code>love/hosting-config.php</code> বা হোস্টিং সার্ভারে set করা এনভায়রনমেন্ট) —
-                <code>POLLINATIONS_API_KEY</code>, <code>GEMINI_API_KEY</code>, <code>PASSPORT_IMAGE_PROVIDER</code>।
-                নিরাপত্তার জন্য এই পেজে কী-এর মান কখনো দেখানো হয় না।
+                ইউজাররা <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio</a>
+                থেকে নিজের Gemini key নিয়ে টুল পেজে সেভ করে। key <code>user_settings</code>-এ
+                AES-256-GCM দিয়ে এনক্রিপ্ট থাকে (secret: <code>love/passport_keys.secret</code>) এবং
+                কখনো এই পেজে বা টুল পেজে দেখানো হয় না। সার্ভারের
+                <code>GEMINI_API_KEY</code> / <code>POLLINATIONS_API_KEY</code> শুধু অ্যাডমিনের
+                fallback হিসেবে ব্যবহৃত হয়।
             </p>
         </div>
     </div>

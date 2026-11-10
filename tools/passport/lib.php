@@ -17,8 +17,13 @@ if (PHP_SAPI !== 'cli' && !defined('REPDOC_PASSPORT')) {
  * Generated files are kept in the protected love/passport/<user>/ directory
  * (love/.htaccess denies direct access) and streamed back through file.php.
  *
+ * Users bring their own Gemini API key (AI Studio) and save it in the tool;
+ * it is encrypted in user_settings and used only for that user's generations.
+ * Server-provider keys are an admin-only fallback.
+ *
  * Environment (all optional — the tool degrades to a plain crop without them):
  *   POLLINATIONS_API_KEY          free key from https://enter.pollinations.ai/keys
+ *   GEMINI_API_KEY                admin fallback key
  *   PASSPORT_IMAGE_PROVIDER       auto | basic | pollinations | gemini
  *   PASSPORT_POLLINATIONS_MODEL   default black-forest-labs/flux.1-kontext-pro
  *   PASSPORT_POLLINATIONS_SIZE    default 896x1152
@@ -127,13 +132,25 @@ function passport_save_upload(array $file, int $userId): array
     return ['ok' => true, 'path' => $dest, 'mime' => $mime, 'width' => $width, 'height' => $height, 'ext' => $ext];
 }
 
-/** Provider order for this request. Empty = plain crop (no AI key configured). */
-function passport_provider_chain(): array
+/**
+ * Provider order for this request. Empty = plain crop (no AI key available).
+ * A user's own Gemini key always wins; server keys are admin-only fallbacks.
+ */
+function passport_provider_chain(int $userId = 0): array
 {
     $forced = strtolower(trim(repdoc_env('PASSPORT_IMAGE_PROVIDER', 'auto')));
 
     if ($forced === 'basic') return [];
-    if ($forced === 'pollinations' || $forced === 'gemini') return [$forced];
+    if ($forced === 'pollinations') return ['pollinations'];
+
+    $hasOwn = $userId > 0 && repdoc_passport_user_gemini_key($userId) !== '';
+    if ($forced === 'gemini') {
+        return ($hasOwn || (is_admin() && repdoc_env('GEMINI_API_KEY') !== '')) ? ['gemini'] : [];
+    }
+
+    if ($hasOwn) return ['gemini'];
+
+    if (!is_admin()) return [];
 
     $chain = [];
     if (repdoc_env('POLLINATIONS_API_KEY') !== '') $chain[] = 'pollinations';
@@ -155,16 +172,19 @@ function passport_provider_label(string $provider): string
  *
  * @return array{ok:bool,provider?:string,model?:string,binary?:string,mime?:string,error?:string}
  */
-function passport_generate(string $srcPath, string $mime, string $prompt): array
+function passport_generate(string $srcPath, string $mime, string $prompt, int $userId = 0): array
 {
-    $chain  = passport_provider_chain();
+    $chain  = passport_provider_chain($userId);
     $errors = [];
     $seed   = (string) random_int(1, 999999999);
+
+    $geminiKey = $userId > 0 ? repdoc_passport_user_gemini_key($userId) : '';
+    if ($geminiKey === '' && is_admin()) $geminiKey = trim(repdoc_env('GEMINI_API_KEY'));
 
     foreach ($chain as $provider) {
         $out = $provider === 'pollinations'
             ? passport_provider_pollinations($srcPath, $mime, $prompt, $seed)
-            : passport_provider_gemini($srcPath, $mime, $prompt);
+            : passport_provider_gemini($srcPath, $mime, $prompt, $geminiKey);
 
         if (!empty($out['ok'])) {
             return $out;
@@ -238,12 +258,12 @@ function passport_extract_gemini_image(array $json): ?array
     return null;
 }
 
-/** Google Gemini image editing (optional paid fallback; key already in repo env). */
-function passport_provider_gemini(string $srcPath, string $mime, string $prompt): array
+/** Google Gemini image editing using the caller's own key (or admin fallback). */
+function passport_provider_gemini(string $srcPath, string $mime, string $prompt, string $key = ''): array
 {
-    $key = repdoc_env('GEMINI_API_KEY');
+    $key = trim($key);
     if ($key === '') {
-        return ['ok' => false, 'provider' => 'gemini', 'error' => 'GEMINI_API_KEY সেট করা নেই।'];
+        return ['ok' => false, 'provider' => 'gemini', 'error' => 'আপনার Gemini API key সেট করা নেই — টুল পেজে key যোগ করুন।'];
     }
 
     $raw = @file_get_contents($srcPath);

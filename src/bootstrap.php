@@ -501,6 +501,14 @@ function repdoc_ensure_schema(PDO $db): void
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
+    $db->exec("CREATE TABLE IF NOT EXISTS user_settings (
+        user_id INT NOT NULL,
+        setting_key VARCHAR(64) NOT NULL,
+        setting_value TEXT,
+        updated_at DATETIME NULL,
+        PRIMARY KEY (user_id, setting_key)
+    )$suffix");
+
     $db->exec("CREATE TABLE IF NOT EXISTS tools (
         tool_key $text PRIMARY KEY,
         name $text NOT NULL,

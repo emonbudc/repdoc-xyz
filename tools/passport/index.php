@@ -49,16 +49,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash_set('error', 'ছবিটি পাওয়া যায়নি বা মুছে ফেলা যায়নি।');
         }
         redirect('index.php');
-    } elseif ($action === 'generate') {
-        $prompt = trim((string) ($_POST['prompt'] ?? ''));
-        $prompt = str_replace("\0", '', $prompt);
-        if ($prompt === '') {
-            $prompt = passport_default_prompt();
+    } elseif ($action === 'save_key') {
+        $rawKey = repdoc_passport_key_clean((string) ($_POST['api_key'] ?? ''));
+        if (!repdoc_passport_key_valid($rawKey)) {
+            $error = 'API key সঠিক দেখাচ্ছে না। AI Studio থেকে পুরো key কপি করে আবার দিন (২০–২০০ অক্ষর)।';
+        } elseif (!repdoc_passport_save_user_gemini_key($userId, $rawKey)) {
+            $error = 'API key সেভ করা যায়নি — সার্ভারে এনক্রিপশন ফাইল তৈরি হচ্ছে না কিনা দেখুন।';
+        } else {
+            flash_set('ok', 'আপনার Gemini API key সেভ হয়েছে। এখন ছবি তৈরি করতে পারবেন।');
+            redirect('index.php');
         }
-        if (function_exists('mb_strlen') ? mb_strlen($prompt, 'UTF-8') > 3000 : strlen($prompt) > 3000) {
-            $prompt = function_exists('mb_substr')
-                ? mb_substr($prompt, 0, 3000, 'UTF-8')
-                : substr($prompt, 0, 3000);
+    } elseif ($action === 'clear_key') {
+        if (repdoc_passport_clear_user_gemini_key($userId)) {
+            flash_set('ok', 'সেভ করা Gemini API key মুছে ফেলা হয়েছে।');
+        } else {
+            flash_set('error', 'API key মোছা যায়নি — আবার চেষ্টা করুন।');
+        }
+        redirect('index.php');
+    } elseif ($action === 'generate') {
+        // Prompt editing is an admin-only feature; UDC requests always use the
+        // server-side default, even if a prompt field is forged into the POST.
+        if (!is_admin()) {
+            $prompt = passport_default_prompt();
+        } else {
+            $prompt = trim((string) ($_POST['prompt'] ?? ''));
+            $prompt = str_replace("\0", '', $prompt);
+            if ($prompt === '') {
+                $prompt = passport_default_prompt();
+            }
+            if (function_exists('mb_strlen') ? mb_strlen($prompt, 'UTF-8') > 3000 : strlen($prompt) > 3000) {
+                $prompt = function_exists('mb_substr')
+                    ? mb_substr($prompt, 0, 3000, 'UTF-8')
+                    : substr($prompt, 0, 3000);
+            }
         }
         $promptValue = $prompt;
 
@@ -72,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$saved['ok']) {
                 $error = (string) ($saved['error'] ?? 'ছবিটি নেওয়া যায়নি।');
             } else {
-                $chain = passport_provider_chain();
+                $chain = passport_provider_chain($userId);
 
                 @set_time_limit(300);
 
@@ -84,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ? ['ok' => false, 'error' => 'উৎস ছবি পড়া যায়নি।']
                             : ['ok' => true, 'provider' => 'basic', 'model' => 'basic', 'binary' => $binary, 'mime' => $saved['mime']];
                     } else {
-                        $gen = passport_generate($saved['path'], $saved['mime'], $prompt);
+                        $gen = passport_generate($saved['path'], $saved['mime'], $prompt, $userId);
                     }
 
                     if (empty($gen['ok'])) {
@@ -169,13 +192,12 @@ if ($flash !== null && $error === '') {
     }
 }
 
-$chain   = passport_provider_chain();
-$aiReady = $chain !== [];
-$hasKey  = false;
-foreach ($chain as $provider) {
-    if ($provider === 'pollinations' && repdoc_env('POLLINATIONS_API_KEY') !== '') $hasKey = true;
-    if ($provider === 'gemini' && repdoc_env('GEMINI_API_KEY') !== '')             $hasKey = true;
-}
+$ownGeminiKey = repdoc_passport_user_gemini_key($userId);
+$ownKeyHint   = $ownGeminiKey !== '' ? '••••••' . substr($ownGeminiKey, -4) : '';
+$chain        = passport_provider_chain($userId);
+$aiReady      = $chain !== [];
+$hasKey       = $aiReady;
+$aiStudioUrl  = 'https://aistudio.google.com/apikey';
 
 $panelUrl   = repdoc_panel_home();
 $logoUrl    = repdoc_url('src/assets/image/logo.png');
@@ -286,6 +308,14 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
         }
         .pp-meta code { font-family: var(--font-mono); color: var(--text-primary); }
         .pp-note { margin-top: 14px; font-size: .78rem; color: var(--text-muted); }
+        .pp-key-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .pp-key-form input[type="password"] {
+            flex: 1 1 320px; min-height: 42px; padding: 10px 12px;
+            border: 1px solid var(--border-color); border-radius: 8px;
+            background: #fff; color: var(--text-primary);
+            font-family: var(--font-mono); font-size: .82rem;
+        }
+        .pp-key-hint { margin: 0 0 10px; }
         .pp-specs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .75rem; color: var(--text-muted); }
         .pp-busy {
             position: fixed; inset: 0; z-index: 999;
@@ -355,14 +385,51 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
         <?php if (!$hasKey): ?>
             <div class="alert alert-warning" role="note">
                 <?php if (is_admin()): ?>
-                    AI মডেল কনফিগার করা নেই — ছবি তৈরি হবে শুধু বেসিক পাসপোর্ট ক্রপ হিসেবে।
-                    ফ্রি মডেল চালু করতে <code>POLLINATIONS_API_KEY</code> সেট করুন
-                    (<code>PASSPORT_IMAGE_PROVIDER</code> = <code>auto</code>)।
+                    কোনো AI key পাওয়া যায়নি — নিচে আপনার নিজের Gemini key সেভ করুন,
+                    অথবা সার্ভারে <code>GEMINI_API_KEY</code> / <code>POLLINATIONS_API_KEY</code> সেট করুন।
                 <?php else: ?>
-                    AI মডেল এখনো চালু হয়নি — আপাতত বেসিক পাসপোর্ট ক্রপ তৈরি হবে। অ্যাডমিনকে জানান।
+                    AI ছবি তৈরির জন্য আপনার নিজের Gemini API key দরকার — নিচে
+                    <a href="<?= e($aiStudioUrl) ?>" target="_blank" rel="noopener">AI Studio</a>
+                    থেকে নেওয়া key সেভ করুন। key ছাড়া শুধু বেসিক পাসপোর্ট ক্রপ তৈরি হবে।
                 <?php endif; ?>
             </div>
         <?php endif; ?>
+
+        <div class="panel" style="margin-bottom:18px">
+            <div class="panel-head">
+                আপনার Gemini API Key
+                <span class="count"><?= $ownGeminiKey !== '' ? 'সেভ আছে' : 'সেট করা নেই' ?></span>
+            </div>
+            <div class="panel-body">
+                <?php if ($ownGeminiKey !== ''): ?>
+                    <p class="pp-note pp-key-hint">
+                        সেভ করা key: <code><?= e($ownKeyHint) ?></code> — ছবি তৈরিতে শুধু আপনার নিজের key ব্যবহার হবে।
+                        key-টি সার্ভারে এনক্রিপ্ট করা অবস্থায় থাকে।
+                    </p>
+                <?php else: ?>
+                    <p class="pp-note pp-key-hint">
+                        <a href="<?= e($aiStudioUrl) ?>" target="_blank" rel="noopener">aistudio.google.com</a>
+                        থেকে ফ্রি Gemini API key নিন, তারপর এখানে সেভ করুন। key শুধু আপনার অ্যাকাউন্টের সঙ্গে
+                        এনক্রিপ্ট করে রাখা হয় এবং কখনো পেজে দেখানো হয় না।
+                    </p>
+                <?php endif; ?>
+
+                <form method="post" action="index.php" class="pp-key-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="save_key">
+                    <input type="password" name="api_key" placeholder="AIza..." autocomplete="off"
+                           autocapitalize="off" spellcheck="false" maxlength="200" required
+                           aria-label="Gemini API key">
+                    <button type="submit" class="btn btn-primary btn-sm">key সেভ করুন</button>
+                    <?php if ($ownGeminiKey !== ''): ?>
+                        <button type="submit" class="btn btn-danger btn-sm" name="action" value="clear_key"
+                                formnovalidate onclick="return confirm('সেভ করা Gemini API key মুছে ফেলবেন?');">
+                            key মুছুন
+                        </button>
+                    <?php endif; ?>
+                </form>
+            </div>
+        </div>
 
         <div class="pp-layout">
             <div class="panel">
@@ -384,8 +451,9 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
                             <button type="button" class="btn btn-secondary btn-sm" id="ppClear">মুছুন</button>
                         </div>
 
+                        <?php if (is_admin()): ?>
                         <details class="pp-prompt">
-                            <summary>AI প্রম্পট (ডিফল্ট)</summary>
+                            <summary>AI প্রম্পট (শুধু অ্যাডমিন)</summary>
                             <div class="pp-prompt-body">
                                 <div class="field">
                                     <textarea name="prompt" id="ppPrompt" rows="9" spellcheck="false"><?= e($promptValue) ?></textarea>
@@ -393,13 +461,14 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
                                 </div>
                             </div>
                         </details>
+                        <?php endif; ?>
 
                         <button type="submit" class="btn btn-primary" id="ppSubmit" style="width:100%">
                             ছবি তৈরি করুন
                         </button>
                         <p class="pp-note">
                             ছবিটি শুধু এই টুলের জন্য প্রস্তুত করা হয়। AI মডেল ব্যবহার করলে ছবিটি
-                            সংশ্লিষ্ট প্রোভাইডারে প্রসেস হয়।
+                            আপনার সেভ করা Gemini key দিয়ে Google-এ প্রসেস হয়।
                         </p>
                     </form>
                 </div>

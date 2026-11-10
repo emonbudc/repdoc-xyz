@@ -71,3 +71,6 @@ android/captures/
 android/keystore.properties
 *.jks
 *.keystore
+
+# Per-user BYOK encryption secret (generated at runtime)
+love/passport_keys.secret

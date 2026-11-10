@@ -10,6 +10,9 @@ declare(strict_types=1);
  *   access           'udc'  → UDC operators + admins
  *                    'admin' → administrators only
  *   retention_hours  how long generated/uploaded copies are kept
+ *
+ * Also owns per-user Gemini API keys (BYOK): encrypted with AES-256-GCM in
+ * user_settings, keyed by love/passport_keys.secret.
  */
 
 if (!function_exists('repdoc_passport_settings_file')) {
@@ -97,6 +100,185 @@ if (!function_exists('repdoc_passport_retention_seconds')) {
     function repdoc_passport_retention_seconds(): int
     {
         return max(1, (int) repdoc_passport_settings()['retention_hours']) * 3600;
+    }
+}
+
+/* ── Per-user Gemini API key (BYOK) ──────────────────────────────── */
+
+if (!function_exists('repdoc_passport_key_file')) {
+    /** Server-side encryption secret for stored user keys (never web-served). */
+    function repdoc_passport_key_file(): string
+    {
+        return dirname(__DIR__) . '/love/passport_keys.secret';
+    }
+}
+
+if (!function_exists('repdoc_passport_secret')) {
+    /** 32-byte secret, generated once and kept in love/ (chmod 0600). */
+    function repdoc_passport_secret(): string
+    {
+        static $secret = null;
+        if (is_string($secret)) return $secret;
+
+        $file = repdoc_passport_key_file();
+        if (is_file($file)) {
+            $raw = base64_decode(trim((string) @file_get_contents($file)), true);
+            if (is_string($raw) && strlen($raw) === 32) return $secret = $raw;
+        }
+
+        $raw = random_bytes(32);
+        $fh = @fopen($file, 'x');
+        if ($fh !== false) {
+            @fwrite($fh, base64_encode($raw));
+            @fclose($fh);
+            @chmod($file, 0600);
+            return $secret = $raw;
+        }
+
+        // Another request created it first — read that copy.
+        $raw = base64_decode(trim((string) @file_get_contents($file)), true);
+        return $secret = (is_string($raw) && strlen($raw) === 32) ? $raw : '';
+    }
+}
+
+if (!function_exists('repdoc_passport_encrypt')) {
+    /** AES-256-GCM; returns '' when encryption is unavailable (never plaintext). */
+    function repdoc_passport_encrypt(string $plain): string
+    {
+        if (!function_exists('openssl_encrypt')) return '';
+        $secret = repdoc_passport_secret();
+        if ($secret === '') return '';
+
+        $iv  = random_bytes(12);
+        $tag = '';
+        $cipher = openssl_encrypt($plain, 'aes-256-gcm', $secret, OPENSSL_RAW_DATA, $iv, $tag);
+        if ($cipher === false || strlen($tag) !== 16) return '';
+
+        return 'v1:' . base64_encode($iv . $tag . $cipher);
+    }
+}
+
+if (!function_exists('repdoc_passport_decrypt')) {
+    function repdoc_passport_decrypt(string $stored): string
+    {
+        if (!str_starts_with($stored, 'v1:') || !function_exists('openssl_decrypt')) return '';
+
+        $raw = base64_decode(substr($stored, 3), true);
+        if ($raw === false || strlen($raw) < 29) return '';
+
+        $secret = repdoc_passport_secret();
+        if ($secret === '') return '';
+
+        $plain = openssl_decrypt(
+            substr($raw, 28),
+            'aes-256-gcm',
+            $secret,
+            OPENSSL_RAW_DATA,
+            substr($raw, 0, 12),
+            substr($raw, 12, 16)
+        );
+        return is_string($plain) ? $plain : '';
+    }
+}
+
+if (!function_exists('repdoc_passport_key_clean')) {
+    function repdoc_passport_key_clean(string $raw): string
+    {
+        $raw = trim($raw);
+        $raw = trim($raw, "\"'");
+        return (string) preg_replace('/\s+/', '', $raw);
+    }
+}
+
+if (!function_exists('repdoc_passport_key_valid')) {
+    function repdoc_passport_key_valid(string $key): bool
+    {
+        return (bool) preg_match('/^[A-Za-z0-9_.\-]{20,200}$/', $key);
+    }
+}
+
+if (!function_exists('repdoc_passport_user_gemini_key')) {
+    /** Decrypted Gemini key saved by this user, or '' when none/broken. */
+    function repdoc_passport_user_gemini_key(int $userId): string
+    {
+        if ($userId <= 0) return '';
+        $db = repdoc_db();
+        if (!$db) return '';
+
+        try {
+            $st = $db->prepare('SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = ?');
+            $st->execute([$userId, 'passport_gemini_key']);
+            $stored = (string) ($st->fetchColumn() ?: '');
+            return $stored !== '' ? repdoc_passport_decrypt($stored) : '';
+        } catch (Throwable $e) {
+            return '';
+        }
+    }
+}
+
+if (!function_exists('repdoc_passport_save_user_gemini_key')) {
+    function repdoc_passport_save_user_gemini_key(int $userId, string $key): bool
+    {
+        $key = repdoc_passport_key_clean($key);
+        if ($userId <= 0 || !repdoc_passport_key_valid($key)) return false;
+
+        $enc = repdoc_passport_encrypt($key);
+        if ($enc === '') return false;
+
+        $db = repdoc_db();
+        if (!$db) return false;
+
+        $now = date('Y-m-d H:i:s');
+        try {
+            $st = $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?');
+            $st->execute([$enc, $now, $userId, 'passport_gemini_key']);
+            if ($st->rowCount() === 0) {
+                $db->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value, updated_at) VALUES (?, ?, ?, ?)')
+                   ->execute([$userId, 'passport_gemini_key', $enc, $now]);
+            }
+            return true;
+        } catch (Throwable $e) {
+            // Unique-key race: the row appeared after our UPDATE.
+            try {
+                $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?')
+                   ->execute([$enc, $now, $userId, 'passport_gemini_key']);
+                return true;
+            } catch (Throwable $ignored) {
+                return false;
+            }
+        }
+    }
+}
+
+if (!function_exists('repdoc_passport_clear_user_gemini_key')) {
+    function repdoc_passport_clear_user_gemini_key(int $userId): bool
+    {
+        if ($userId <= 0) return false;
+        $db = repdoc_db();
+        if (!$db) return false;
+
+        try {
+            $db->prepare('DELETE FROM user_settings WHERE user_id = ? AND setting_key = ?')
+               ->execute([$userId, 'passport_gemini_key']);
+            return true;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+}
+
+if (!function_exists('repdoc_passport_user_key_count')) {
+    /** How many users have stored their own Gemini key (admin overview). */
+    function repdoc_passport_user_key_count(): int
+    {
+        $db = repdoc_db();
+        if (!$db) return 0;
+
+        try {
+            return (int) $db->query("SELECT COUNT(*) FROM user_settings WHERE setting_key = 'passport_gemini_key' AND setting_value <> ''")->fetchColumn();
+        } catch (Throwable $e) {
+            return 0;
+        }
     }
 }
 

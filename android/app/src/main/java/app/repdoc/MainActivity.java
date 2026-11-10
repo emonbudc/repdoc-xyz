@@ -82,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERMISSION = 1002;
     private static final int REQ_STORAGE_DOWNLOAD = 1003;
+    private static final int NET_ERR_ABORTED = -3;
 
     private WebView webView;
     private SwipeRefreshLayout refreshLayout;
@@ -741,7 +742,7 @@ public class MainActivity extends AppCompatActivity {
         public void onReceivedError(WebView view, WebResourceRequest request,
                                     WebResourceError error) {
             if (!request.isForMainFrame()) return;
-            if (error.getErrorCode() == ERROR_CANCELED) return;
+            if (error.getErrorCode() == NET_ERR_ABORTED) return;
             if (showingOffline) return;
             showOffline();
         }

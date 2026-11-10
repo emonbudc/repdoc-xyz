@@ -68,6 +68,30 @@ function udc_history_label(array $row, array $types, array $toolLabels): string
     return (string) ($toolLabels[$key] ?? $key);
 }
 
+/** Applicant name stored with the log (English first, then Bengali). */
+function udc_history_name(array $row): string
+{
+    $key = (string) ($row['tool_key'] ?? '');
+
+    if (str_starts_with($key, 'prottoyon_')) {
+        $data = prottoyon_decode_row($row);
+        $name = prottoyon_value($data, 'personal.name_en', '');
+        if ($name === '') $name = prottoyon_value($data, 'personal.name_bn', '');
+        return $name;
+    }
+
+    $data = [];
+    if (!empty($row['data'])) {
+        $decoded = json_decode((string) $row['data'], true);
+        if (is_array($decoded)) $data = $decoded;
+    }
+    foreach (['name_en', 'full_name', 'name', 'name_bn'] as $field) {
+        $value = $data[$field] ?? '';
+        if (is_scalar($value) && trim((string) $value) !== '') return trim((string) $value);
+    }
+    return '';
+}
+
 /** PDF re-download link — no other detail is exposed from this page. */
 function udc_history_pdf_link(array $row): string
 {
@@ -134,7 +158,7 @@ udc_notice();
     <?php else: ?>
         <div class="table-wrap">
             <table class="data">
-                <thead><tr><th>#</th><th>ধরন</th><th>রেফারেন্স</th><th>স্ট্যাটাস</th><th>সময়</th><th>PDF</th></tr></thead>
+                <thead><tr><th>#</th><th>ধরন</th><th>রেফারেন্স</th><th>নাম</th><th>সময়</th><th>PDF</th></tr></thead>
                 <tbody>
                 <?php foreach ($rows as $row): ?>
                     <?php $pdf = udc_history_pdf_link($row); ?>
@@ -147,7 +171,7 @@ udc_notice();
                             <?php endif; ?>
                         </td>
                         <td class="balance"><?= e((string) ($row['ref'] ?? '')) ?: '—' ?></td>
-                        <td><?= ($row['status'] ?? 'valid') === 'revoked' ? '<span class="pill pill-rejected">বাতিল</span>' : '<span class="pill pill-approved">বৈধ</span>' ?></td>
+                        <td><?= e(udc_history_name($row)) ?: '—' ?></td>
                         <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
                         <td style="white-space:nowrap">
                             <?php if ($pdf !== ''): ?>

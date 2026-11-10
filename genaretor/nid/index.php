@@ -106,6 +106,10 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 }
+
+if (!$showFrom) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+}
 ?>
 
 <?php if ($showFrom) { ?>
@@ -910,7 +914,6 @@ setTimeout(function(){
 
 </html>
 <?php } else {
-    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     $nid_digits = preg_replace('/[^0-9]/', '', (string) ($_POST['nid'] ?? ''));
     $pdf_basename = 'NID-Card' . ($nid_digits !== '' ? '-' . $nid_digits : '') . '.pdf';
     $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'NID-Card.pdf';
@@ -918,6 +921,8 @@ setTimeout(function(){
 ?>
     <html lang="en">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex">
         <title>nid-<?= e(isset($_POST['nid']) ? (string) $_POST['nid'] : '') ?></title>
         <link href="https://sonnetdp.github.io/nikosh/css/nikosh.css" rel="stylesheet" type="text/css">
@@ -928,6 +933,19 @@ setTimeout(function(){
         <script src="assets/JavaScript/jquery-1.11.1.min.js"></script>
         <link rel="stylesheet" href="assets/css/nidxnx.css" data-n-g="" />
         <style>
+            body { margin: 0; background: #F8FAFC; color: #0F172A; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; }
+            .nid-result-shell { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+            .nid-result-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+            .nid-result-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+            .nid-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+            .nid-result-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+            .nid-result-btn:hover { border-color: #15724A; }
+            .nid-result-btn.is-primary { background: #15724A; border-color: #15724A; color: #FFFFFF; }
+            .nid-result-btn.is-primary:hover { background: #115c3c; border-color: #115c3c; }
+            .nid-result-btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
+            .nid-result-preview { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
+            .nid-result-preview img { display: block; width: 100%; height: auto; border-radius: 8px; }
+            .nid-result-hint { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; color: #64748B; }
             #__next {
                 position: absolute !important;
                 top: 0 !important;
@@ -1165,7 +1183,16 @@ setTimeout(function(){
                         scale: 3.125,
                         x: 19.35,
                         y: 19.4,
-                        imageType: 'PNG'
+                        imageType: 'PNG',
+                        previewTarget: '#nidPreview',
+                        onReady: function (url) {
+                            var a = document.getElementById('nidDownloadAgain');
+                            if (!a) return;
+                            a.href = url;
+                            a.download = <?php echo $pdf_basename_json; ?>;
+                            a.removeAttribute('aria-disabled');
+                            a.textContent = 'PDF ডাউনলোড';
+                        }
                     });
                 };
 
@@ -1187,6 +1214,19 @@ setTimeout(function(){
     </head>
 
     <body>
+        <div class="nid-result-shell">
+            <div class="nid-result-bar">
+                <p class="nid-result-title">NID কার্ড</p>
+                <div class="nid-result-actions">
+                    <a class="nid-result-btn" href="index.php">নতুন কার্ড</a>
+                    <a class="nid-result-btn is-primary" href="#" id="nidDownloadAgain" aria-disabled="true">PDF তৈরি হচ্ছে…</a>
+                </div>
+            </div>
+            <div class="nid-result-preview" id="nidPreview">
+                <p class="nid-result-hint">কার্ড তৈরি হচ্ছে, অপেক্ষা করুন…</p>
+            </div>
+            <p class="nid-result-hint">PDF স্বয়ংক্রিয়ভাবে ডাউনলোড হয়। না হলে উপরের “PDF ডাউনলোড” বোতামে চাপুন।</p>
+        </div>
         <div id="__next" data-reactroot="">
             <main>
                 <div>
@@ -1289,7 +1329,7 @@ setTimeout(function(){
          
       <script src="../../src/assets/js/html2canvas.min.js"></script>
       <script src="../../src/assets/js/jspdf.umd.min.js"></script>
-      <script src="../../src/assets/js/pdf-export.js?v=20261110c"></script>
+      <script src="../../src/assets/js/pdf-export.js?v=20261110d"></script>
 </body>
 
       </html>

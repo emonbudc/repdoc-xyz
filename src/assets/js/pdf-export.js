@@ -7,7 +7,8 @@
 
     var STYLE = ''
         + '#repdoc-pdf-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f2f5f7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;text-align:center}'
-        + '#repdoc-pdf-overlay .repdoc-pdf-card{width:100%;max-width:420px;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(15,23,42,.12);padding:36px 28px;box-sizing:border-box}'
+        + '#repdoc-pdf-overlay .repdoc-pdf-card{position:relative;width:100%;max-width:420px;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(15,23,42,.12);padding:36px 28px;box-sizing:border-box}'
+        + '#repdoc-pdf-overlay .repdoc-pdf-close{position:absolute;top:12px;right:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:#e8eef4;color:#0f172a;font:inherit;font-size:22px;line-height:1;cursor:pointer}'
         + '#repdoc-pdf-overlay .repdoc-pdf-icon{font-size:52px;color:#00b86b;animation:repdoc-pdf-pulse 1.2s ease-in-out infinite;display:inline-block}'
         + '#repdoc-pdf-overlay h1{font-size:1.2rem;margin:14px 0 8px;font-weight:700}'
         + '#repdoc-pdf-overlay p{margin:0;font-size:.92rem;line-height:1.6;color:#475569}'
@@ -15,6 +16,7 @@
         + '#repdoc-pdf-overlay .repdoc-pdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border:0;border-radius:10px;font-size:.95rem;font-weight:600;text-decoration:none;cursor:pointer;background:#e8eef4;color:#0f172a;font-family:inherit}'
         + '#repdoc-pdf-overlay .repdoc-pdf-btn-primary{background:#00b86b;color:#fff}'
         + '#repdoc-pdf-overlay .repdoc-pdf-btn .material-symbols-outlined{font-size:20px}'
+        + '.repdoc-pdf-preview{display:block;width:100%;height:auto;border-radius:8px}'
         + '@keyframes repdoc-pdf-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.6}}'
         + '@media print{#repdoc-pdf-overlay{display:none!important}}';
 
@@ -176,6 +178,13 @@
         card.appendChild(title);
         card.appendChild(text);
         card.appendChild(actions);
+        if (opts.dismissible !== false) {
+            var close = make('button', 'repdoc-pdf-close', '\u00d7');
+            close.type = 'button';
+            close.setAttribute('aria-label', 'বন্ধ করুন');
+            close.onclick = function () { overlay.remove(); };
+            card.appendChild(close);
+        }
         overlay.appendChild(card);
         document.body.appendChild(overlay);
         revealIconWhenReady(icon);
@@ -223,8 +232,21 @@
                 })
                 .then(function (canvas) {
                     var url = makePdf(canvas, opts.orientation || 'auto', sourceRect, opts);
+                    if (opts.previewTarget) {
+                        var pt = document.querySelector(opts.previewTarget);
+                        if (pt) {
+                            var img = make('img', 'repdoc-pdf-preview');
+                            img.alt = 'Card preview';
+                            img.src = canvas.toDataURL('image/png');
+                            pt.innerHTML = '';
+                            pt.appendChild(img);
+                        }
+                    }
                     triggerDownload(url, opts.filename || 'document.pdf');
                     ready(url);
+                    if (typeof opts.onReady === 'function') {
+                        try { opts.onReady(url); } catch (cbErr) {}
+                    }
                 })
                 .catch(fail);
         }

@@ -344,8 +344,7 @@ $q      = trim((string) ($_GET['q'] ?? ''));
 $status = trim((string) ($_GET['status'] ?? ''));
 
 $apps  = [];
-$total = 0;
-$pending = 0;
+$statusCounts = ['all' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
 
 if ($db) {
     $where  = [];
@@ -369,12 +368,40 @@ if ($db) {
         $st = $db->prepare($sql);
         $st->execute($params);
         $apps = $st->fetchAll();
-        $total = (int) $db->query('SELECT COUNT(*) FROM entrepreneur_apps')->fetchColumn();
-        $pending = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'pending'")->fetchColumn();
     } catch (Throwable $e) {
         $db = null;
     }
 }
+
+// Counts per status for the tabs, narrowed by the active search only.
+if ($db) {
+    try {
+        $countWhere  = [];
+        $countParams = [];
+        if ($q !== '') {
+            $countWhere[] = '(fullname LIKE ? OR mobile LIKE ? OR email LIKE ? OR union_parishad LIKE ? OR upazila LIKE ? OR district LIKE ?)';
+            $like = '%' . $q . '%';
+            array_push($countParams, $like, $like, $like, $like, $like, $like);
+        }
+        $countSql = 'SELECT status, COUNT(*) AS n FROM entrepreneur_apps';
+        if ($countWhere) $countSql .= ' WHERE ' . implode(' AND ', $countWhere);
+        $countSql .= ' GROUP BY status';
+        $st = $db->prepare($countSql);
+        $st->execute($countParams);
+        foreach ($st->fetchAll() as $row) {
+            $key = (string) ($row['status'] ?? '');
+            $n   = (int) ($row['n'] ?? 0);
+            if (isset($statusCounts[$key])) $statusCounts[$key] = $n;
+            $statusCounts['all'] += $n;
+        }
+    } catch (Throwable $e) {}
+}
+
+/** Link to this page with the current search and a given status tab. */
+$tabUrl = static function (string $tabStatus) use ($q): string {
+    $params = array_filter(['q' => $q, 'status' => $tabStatus], static fn($v) => $v !== '');
+    return 'entrepreneur.php' . ($params ? '?' . http_build_query($params) : '');
+};
 
 // Login accounts linked by email (for password reset + badge).
 $accountByEmail = [];
@@ -409,160 +436,238 @@ function admin_app_find(?PDO $db, int $appId): ?array
 function admin_app_row(array $a, array $accountByEmail, string $q, string $status): string
 {
     $aid = (int) $a['id'];
-    $hasAccount = !empty($a['email']) && isset($accountByEmail[trim((string) $a['email'])]);
-    $isApproved = (string) $a['status'] === 'approved';
+    $email = trim((string) ($a['email'] ?? ''));
+    $hasAccount = $email !== '' && isset($accountByEmail[$email]);
+    $appStatus = (string) ($a['status'] ?? 'pending');
+    $isApproved = $appStatus === 'approved';
     $archiveAccess = (int) ($a['archive_access'] ?? 0) === 1;
+    $historyLimit = max(1, min(500, (int) ($a['history_limit'] ?? 5)));
+    $statusLabels = ['pending' => 'Pending review', 'approved' => 'Approved', 'rejected' => 'Rejected'];
+    $statusLabel = $statusLabels[$appStatus] ?? ucfirst($appStatus);
+
+    $name = trim((string) ($a['fullname'] ?? ''));
+    $initial = $name !== '' ? mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8') : '?';
+    $identityType = (string) ($a['identity_type'] ?? '');
+    $identityLabels = entrepreneur_identity_types();
+    $identityLabel = $identityType !== '' ? ($identityLabels[$identityType] ?? $identityType) : '';
+    $orgName = trim((string) ($a['org_name'] ?? ''));
+    $applicantRole = trim((string) ($a['applicant_role'] ?? ''));
+    $message = trim((string) ($a['message'] ?? ''));
+    $chairBn = trim((string) ($a['chairman_name_bn'] ?? ''));
+    $chairEn = trim((string) ($a['chairman_name_en'] ?? ''));
+    $chairman = trim($chairBn . ' ' . $chairEn);
+    $leaderTitle = (string) ($a['leader_title'] ?? '');
+    $leaderLabels = ['chairman' => 'Chairman', 'panel' => 'Panel Chairman', 'mayor' => 'Mayor', 'admin' => 'Administrator'];
+    $leaderLabel = $leaderTitle !== '' ? ($leaderLabels[$leaderTitle] ?? $leaderTitle) : 'Chairman';
+    $createdRaw = (string) ($a['created_at'] ?? '');
+    $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
+    $createdDate = $createdTs ? date('d M Y', $createdTs) : ($createdRaw !== '' ? $createdRaw : '—');
+    $createdTime = $createdTs ? date('H:i', $createdTs) : '';
+    $docUrl = !empty($a['id_doc_path']) ? 'entrepreneur-doc.php?id=' . $aid : '';
+    $menuId = 'app-menu-' . $aid;
+    $liveAttr = ($q === '' && $status === '') ? ' data-live' : '';
+    $location = trim((string) ($a['union_parishad'] ?? '') . ', ' . (string) ($a['upazila'] ?? '') . ', ' . (string) ($a['district'] ?? ''), ', ');
+
+    $editData = [
+        'id' => $aid,
+        'fullname' => $name,
+        'mobile' => (string) ($a['mobile'] ?? ''),
+        'email' => (string) ($a['email'] ?? ''),
+        'union_parishad' => (string) ($a['union_parishad'] ?? ''),
+        'upazila' => (string) ($a['upazila'] ?? ''),
+        'district' => (string) ($a['district'] ?? ''),
+        'message' => (string) ($a['message'] ?? ''),
+        'chairman_name_bn' => $chairBn,
+        'chairman_name_en' => $chairEn,
+        'leader_title' => $leaderTitle !== '' ? $leaderTitle : 'chairman',
+        'identity_type' => $identityType,
+        'org_name' => $orgName,
+        'applicant_role' => $applicantRole,
+        'id_address' => (string) ($a['id_address'] ?? ''),
+        'doc_url' => $docUrl,
+    ];
+
     ob_start();
     ?>
-    <tr id="app-row-<?= $aid ?>">
+    <tr id="app-row-<?= $aid ?>" class="ent-row" data-status="<?= e($appStatus) ?>">
         <td>
-            <span class="cell-name"><?= e($a['fullname'] ?: '—') ?></span>
-            <span class="cell-sub">#<?= $aid ?> · <?= e($a['mobile']) ?></span>
-            <?php if (!empty($a['email'])): ?>
-                <span class="cell-sub"><?= e($a['email']) ?></span>
-            <?php endif; ?>
-            <?php if (!empty($a['chairman_name_bn']) || !empty($a['chairman_name_en'])): ?>
-                <span class="cell-sub">Chairman: <?= e(trim((($a['chairman_name_bn'] ?? '') . ' ' . ($a['chairman_name_en'] ?? '')))) ?><?= !empty($a['leader_title']) ? ' (' . e($a['leader_title']) . ')' : '' ?></span>
-            <?php endif; ?>
-            <?php
-            $appIdentity = (string) ($a['identity_type'] ?? '');
-            $identityLabels = entrepreneur_identity_types();
-            if ($appIdentity !== ''):
-            ?>
-                <span class="cell-sub">
-                    <span class="pill <?= $appIdentity === 'office_staff' ? 'pill-approved' : 'pill-pending' ?>"><?= e($identityLabels[$appIdentity] ?? $appIdentity) ?></span>
-                    <?= e((string) ($a['org_name'] ?? '')) ?><?= !empty($a['applicant_role']) ? ' · ' . e((string) $a['applicant_role']) : '' ?>
-                </span>
-                <?php if (!empty($a['id_address'])): ?>
-                    <span class="cell-sub">Address: <?= e((string) $a['id_address']) ?></span>
-                <?php endif; ?>
-                <?php if (!empty($a['id_doc_path'])): ?>
-                    <span class="cell-sub"><a href="entrepreneur-doc.php?id=<?= $aid ?>" target="_blank" rel="noopener">View ID document</a></span>
-                <?php endif; ?>
-            <?php elseif (!empty($a['org_name'])): ?>
-                <span class="cell-sub"><?= e((string) $a['org_name']) ?><?= !empty($a['applicant_role']) ? ' · ' . e((string) $a['applicant_role']) : '' ?></span>
-            <?php endif; ?>
-            <span class="cell-sub">Date: <?= e((string) $a['created_at']) ?></span>
-        </td>
-        <td>
-            <span class="cell-name"><?= e($a['union_parishad'] ?: '—') ?></span>
-            <span class="cell-sub"><?= e(trim($a['upazila'] . ', ' . $a['district'], ', ')) ?></span>
-        </td>
-        <td class="cell-sub"><?= e($a['message'] ?: '—') ?></td>
-        <td>
-            <?php $appStatusLabels = ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected']; ?>
-            <span class="pill pill-<?= e($a['status']) ?>"><?= e($appStatusLabels[$a['status']] ?? $a['status']) ?></span>
-        </td>
-        <td>
-            <div class="cell-actions">
-                <details>
-                    <summary style="cursor:pointer;color:var(--primary);font-weight:600;font-size:13px">Edit all info</summary>
-                    <form method="post" action="entrepreneur.php" enctype="multipart/form-data" data-live style="margin-top:8px;display:grid;gap:6px;min-width:220px">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="edit_app">
-                        <input type="hidden" name="app_id" value="<?= $aid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <select name="identity_type">
-                            <option value="">Legacy / not set</option>
-                            <?php foreach (entrepreneur_identity_types() as $v => $l): ?>
-                                <option value="<?= e($v) ?>"<?= ($a['identity_type'] ?? '') === $v ? ' selected' : '' ?>><?= e($l) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <input name="org_name" value="<?= e($a['org_name'] ?? '') ?>" placeholder="Office / shop name" maxlength="190">
-                        <input name="applicant_role" value="<?= e($a['applicant_role'] ?? '') ?>" placeholder="Designation (office staff)" maxlength="100">
-                        <input name="id_address" value="<?= e($a['id_address'] ?? '') ?>" placeholder="Address" maxlength="255">
-                        <input type="file" name="id_doc" accept="image/jpeg,image/png">
-                        <?php if (!empty($a['id_doc_path'])): ?>
-                            <a href="entrepreneur-doc.php?id=<?= $aid ?>" target="_blank" rel="noopener" style="font-size:12px">View current document</a>
+            <span class="user-cell">
+                <span class="ent-avatar" aria-hidden="true"><?= e($initial) ?></span>
+                <span class="user-cell-text">
+                    <span class="cell-name"><?= e($name !== '' ? $name : '—') ?></span>
+                    <span class="cell-sub">#<?= $aid ?><?= !empty($a['mobile']) ? ' · ' . e((string) $a['mobile']) : '' ?></span>
+                    <?php if ($email !== ''): ?><span class="cell-sub"><?= e($email) ?></span><?php endif; ?>
+                    <span class="ent-tag-row">
+                        <?php if ($identityLabel !== ''): ?>
+                            <span class="pill <?= $identityType === 'office_staff' ? 'pill-approved' : 'pill-pending' ?>"><?= e($identityLabel) ?></span>
                         <?php endif; ?>
-                        <input name="fullname" value="<?= e($a['fullname']) ?>" required placeholder="Full name" maxlength="100">
-                        <input name="mobile" value="<?= e($a['mobile']) ?>" required placeholder="Mobile" maxlength="20">
-                        <input type="email" name="email" value="<?= e($a['email']) ?>" placeholder="Email" maxlength="100">
-                        <input name="union_parishad" value="<?= e($a['union_parishad']) ?>" required placeholder="Union" maxlength="100">
-                        <input name="upazila" value="<?= e($a['upazila']) ?>" required placeholder="Upazila" maxlength="100">
-                        <input name="district" value="<?= e($a['district']) ?>" required placeholder="District" maxlength="100">
-                        <input name="chairman_name_bn" value="<?= e($a['chairman_name_bn'] ?? '') ?>" placeholder="Chairman (Bangla)" maxlength="100">
-                        <input name="chairman_name_en" value="<?= e($a['chairman_name_en'] ?? '') ?>" placeholder="Chairman (English)" maxlength="100">
-                        <select name="leader_title">
-                            <?php foreach (['chairman' => 'Chairman', 'panel' => 'Panel Chairman', 'mayor' => 'Mayor', 'admin' => 'Administrator'] as $v => $l): ?>
-                                <option value="<?= e($v) ?>"<?= ($a['leader_title'] ?? '') === $v ? ' selected' : '' ?>><?= e($l) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <input name="message" value="<?= e($a['message']) ?>" placeholder="Message" maxlength="255">
-                        <button type="submit" class="btn btn-primary btn-sm">Save all</button>
-                    </form>
-                </details>
-                <?php if ($hasAccount): ?>
-                    <span class="pill pill-approved">Account ✓</span>
-                    <details>
-                        <summary style="cursor:pointer;color:var(--primary);font-weight:600;font-size:13px">Reset password</summary>
-                        <form method="post" action="entrepreneur.php" data-live style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                        <?php if ($orgName !== ''): ?>
+                            <span class="ent-org"><?= e($orgName) ?><?= $applicantRole !== '' ? ' · ' . e($applicantRole) : '' ?></span>
+                        <?php endif; ?>
+                        <?php if ($identityLabel === '' && $orgName === ''): ?>
+                            <span class="ent-org">Legacy application</span>
+                        <?php endif; ?>
+                    </span>
+                </span>
+            </span>
+        </td>
+        <td>
+            <span class="cell-name"><?= e((string) ($a['union_parishad'] ?? '') !== '' ? (string) $a['union_parishad'] : '—') ?></span>
+            <span class="cell-sub"><?= e(trim((string) ($a['upazila'] ?? '') . ', ' . (string) ($a['district'] ?? ''), ', ')) ?></span>
+            <?php if ($chairman !== ''): ?>
+                <span class="cell-sub"><?= e($leaderLabel) ?>: <?= e($chairman) ?></span>
+            <?php endif; ?>
+        </td>
+        <td>
+            <?php if ($message !== ''): ?>
+                <span class="ent-message" title="<?= e($message) ?>"><?= e($message) ?></span>
+            <?php else: ?>
+                <span class="cell-sub">No message</span>
+            <?php endif; ?>
+            <?php if ($docUrl !== ''): ?>
+                <a class="ent-doc-link" href="<?= e($docUrl) ?>" target="_blank" rel="noopener">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
+                    ID document
+                </a>
+            <?php endif; ?>
+        </td>
+        <td>
+            <span class="pill pill-<?= e($appStatus) ?>"><?= e($statusLabel) ?></span>
+            <span class="ent-badges">
+                <span class="pill <?= $hasAccount ? 'pill-approved' : 'pill-user' ?>"><?= $hasAccount ? 'Login ready' : 'No login' ?></span>
+                <?php if ($isApproved): ?>
+                    <span class="pill <?= $archiveAccess ? 'pill-approved' : 'pill-user' ?>"><?= $archiveAccess ? 'Archive on' : 'Archive off' ?></span>
+                    <span class="pill pill-user">History <?= $historyLimit ?></span>
+                <?php endif; ?>
+            </span>
+        </td>
+        <td>
+            <span class="ent-date"><?= e($createdDate) ?></span>
+            <?php if ($createdTime !== ''): ?><span class="cell-sub"><?= e($createdTime) ?></span><?php endif; ?>
+        </td>
+        <td>
+            <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action-menu
+                        aria-expanded="false" aria-controls="<?= e($menuId) ?>"
+                        aria-label="Actions for <?= e($name !== '' ? $name : ($email !== '' ? $email : 'application #' . $aid)) ?>">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-dots"/></svg>
+                    <span>Actions</span>
+                </button>
+                <div class="action-menu" id="<?= e($menuId) ?>" hidden>
+                    <p class="action-menu-head"><?= e($name !== '' ? $name : ($email !== '' ? $email : 'Application #' . $aid)) ?></p>
+                    <p class="ent-menu-sub">#<?= $aid ?> · <?= e($statusLabel) ?><?= $hasAccount ? ' · login linked' : '' ?></p>
+
+                    <div class="action-menu-group">
+                        <p class="action-menu-label">Application details</p>
+                        <dl class="ent-details">
+                            <div><dt>Location</dt><dd><?= e($location !== '' ? $location : '—') ?></dd></div>
+                            <?php if ($chairman !== ''): ?>
+                                <div><dt><?= e($leaderLabel) ?></dt><dd><?= e($chairman) ?></dd></div>
+                            <?php endif; ?>
+                            <?php if ($identityLabel !== ''): ?>
+                                <div><dt>Identity</dt><dd><?= e($identityLabel) ?><?= $orgName !== '' ? ' · ' . e($orgName) : '' ?><?= $applicantRole !== '' ? ' · ' . e($applicantRole) : '' ?></dd></div>
+                            <?php endif; ?>
+                            <?php if (!empty($a['id_address'])): ?>
+                                <div><dt>Address</dt><dd><?= e((string) $a['id_address']) ?></dd></div>
+                            <?php endif; ?>
+                            <?php if ($docUrl !== ''): ?>
+                                <div><dt>Document</dt><dd><a href="<?= e($docUrl) ?>" target="_blank" rel="noopener">Open ID document</a></dd></div>
+                            <?php endif; ?>
+                            <div><dt>Applied</dt><dd><?= e($createdDate) ?><?= $createdTime !== '' ? ' · ' . e($createdTime) : '' ?></dd></div>
+                        </dl>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary btn-sm" data-edit-app="<?= e(json_encode($editData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-layout"/></svg>
+                        <span>Edit all info</span>
+                    </button>
+
+                    <?php if (!$isApproved): ?>
+                        <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
                             <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="reset_pw">
+                            <input type="hidden" name="action" value="approve">
                             <input type="hidden" name="app_id" value="<?= $aid ?>">
                             <input type="hidden" name="return_q" value="<?= e($q) ?>">
                             <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <input type="password" name="new_password" required minlength="6" placeholder="New password (min 6)" style="max-width:160px">
-                            <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('Reset login password for <?= e($a['email']) ?>?')">Set</button>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-check"/></svg>
+                                <span>Approve application</span>
+                            </button>
                         </form>
-                    </details>
-                <?php else: ?>
-                    <span class="pill pill-pending">No account</span>
-                <?php endif; ?>
-                <?php if ($isApproved): ?>
-                    <span class="pill <?= $archiveAccess ? 'pill-approved' : 'pill-pending' ?>"><?= $archiveAccess ? 'Archive ✓' : 'No archive' ?></span>
-                    <form method="post" action="entrepreneur.php" data-live style="margin:0">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="toggle_archive">
-                        <input type="hidden" name="app_id" value="<?= $aid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm"><?= $archiveAccess ? 'Revoke archive' : 'Allow archive' ?></button>
-                    </form>
-                    <?php $historyLimit = max(1, min(500, (int) ($a['history_limit'] ?? 5))); ?>
-                    <form method="post" action="entrepreneur.php" data-live style="margin:0;display:flex;gap:6px;align-items:center">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="set_history_limit">
-                        <input type="hidden" name="app_id" value="<?= $aid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <label class="cell-sub" for="history-limit-<?= $aid ?>" style="white-space:nowrap">History logs</label>
-                        <input id="history-limit-<?= $aid ?>" type="number" name="history_limit" min="1" max="500" value="<?= $historyLimit ?>" style="width:80px">
-                        <button type="submit" class="btn btn-secondary btn-sm">Set limit</button>
-                    </form>
-                <?php endif; ?>
-                <?php if (!$isApproved): ?>
-                    <form method="post" action="entrepreneur.php" data-live>
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="approve">
-                        <input type="hidden" name="app_id" value="<?= $aid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <button type="submit" class="btn btn-primary btn-sm">Approve</button>
-                    </form>
-                <?php endif; ?>
+                    <?php endif; ?>
 
-                <?php if ($a['status'] !== 'rejected'): ?>
-                    <form method="post" action="entrepreneur.php" data-live>
+                    <?php if ($appStatus !== 'rejected'): ?>
+                        <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="reject">
+                            <input type="hidden" name="app_id" value="<?= $aid ?>">
+                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
+                                <span>Reject application</span>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+
+                    <div class="action-menu-group">
+                        <p class="action-menu-label">Login account</p>
+                        <?php if ($hasAccount): ?>
+                            <p class="ent-menu-note"><?= e($email) ?></p>
+                            <form method="post" action="entrepreneur.php" class="action-menu-form"<?= $liveAttr ?>
+                                  onsubmit="return confirm('Reset the login password for this applicant?')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="reset_pw">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <input type="password" name="new_password" required minlength="6" placeholder="New password (min 6)" aria-label="New password for <?= e($email) ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm">Reset password</button>
+                            </form>
+                        <?php else: ?>
+                            <p class="ent-menu-note">No login account is linked to this application yet.</p>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if ($isApproved): ?>
+                        <div class="action-menu-group">
+                            <p class="action-menu-label">Document archive</p>
+                            <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="toggle_archive">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm"><?= $archiveAccess ? 'Revoke archive access' : 'Allow archive access' ?></button>
+                            </form>
+                            <form method="post" action="entrepreneur.php" class="action-menu-form"<?= $liveAttr ?>>
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="set_history_limit">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <label class="ent-field-label" for="history-limit-<?= $aid ?>">History log limit</label>
+                                <div class="ent-inline-form">
+                                    <input id="history-limit-<?= $aid ?>" type="number" name="history_limit" min="1" max="500" value="<?= $historyLimit ?>" aria-label="History log limit">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+                                </div>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+
+                    <form method="post" action="entrepreneur.php"<?= $liveAttr ?>
+                          onsubmit="return confirm('Delete this application permanently?')">
                         <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="reject">
+                        <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="app_id" value="<?= $aid ?>">
                         <input type="hidden" name="return_q" value="<?= e($q) ?>">
                         <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm">Reject</button>
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>
+                            <span>Delete application</span>
+                        </button>
                     </form>
-                <?php endif; ?>
-
-                <form method="post" action="entrepreneur.php" data-live
-                      onsubmit="return confirm('This application will be deleted. Continue?')">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="app_id" value="<?= $aid ?>">
-                    <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                    <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                </form>
+                </div>
             </div>
         </td>
     </tr>
@@ -622,20 +727,29 @@ function admin_apps_live_payload(?PDO $db, string $action, int $appId, int $newA
 }
 
 $live = admin_live_counters($db);
+$liveAttr = ($q === '' && $status === '') ? ' data-live' : '';
 
 admin_page_start('Entrepreneur Applications', 'entrepreneur.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head dash-head">
-    <div>
+    <div class="ent-head-copy">
         <p class="kicker">Applications</p>
         <h1 class="admin-title">Entrepreneur Applications</h1>
-        <p class="admin-sub">Review UDC claims, grant Document Archive access and create accounts. Actions apply on the spot — the page only reloads when you switch sections.</p>
+        <p class="admin-sub">Review UDC claims, manage login access and grant Document Archive permissions. Actions apply instantly on the full list; filtered views refresh after a change.</p>
     </div>
-    <?php if ($live['badges']['entrepreneur'] > 0): ?>
-        <a class="btn btn-primary btn-sm" href="entrepreneur.php?status=pending" data-live-pending-pill>Review pending (<?= number_format($live['badges']['entrepreneur']) ?>)</a>
-    <?php endif; ?>
+    <div class="ent-head-actions">
+        <?php if ($live['badges']['entrepreneur'] > 0): ?>
+            <a class="btn btn-secondary btn-sm" href="entrepreneur.php?status=pending" data-live-pending-pill>
+                Review pending <span class="ent-count-badge" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
+            </a>
+        <?php endif; ?>
+        <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>
+            New UDC account
+        </button>
+    </div>
 </div>
 
 <?php if (!$db): ?>
@@ -648,7 +762,7 @@ admin_notice();
         <span class="stat-text">
             <span class="k">Total applications</span>
             <span class="v" data-live-stat="apps"><?= $live['stats']['apps'] ?></span>
-            <span class="s"><?= $live['stats']['apps_approved'] ?> approved</span>
+            <span class="s"><span data-live-stat="apps_approved"><?= $live['stats']['apps_approved'] ?></span> approved</span>
         </span>
     </div>
     <div class="stat-card">
@@ -677,236 +791,542 @@ admin_notice();
     </div>
 </div>
 
-<form class="filter-bar" method="get" action="entrepreneur.php">
-    <div class="field">
-        <label for="q">Search</label>
-        <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Name, mobile, union">
-    </div>
-    <div class="field">
-        <label for="status">Status</label>
-        <select id="status" name="status">
-            <option value="">All</option>
-            <?php foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $val => $label): ?>
-                <option value="<?= e($val) ?>"<?= $status === $val ? ' selected' : '' ?>><?= e($label) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="field" style="flex:0 0 auto">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-    </div>
-    <div class="field" style="flex:0 0 auto">
-        <a class="btn btn-secondary btn-sm" href="entrepreneur.php">Reset</a>
-    </div>
-</form>
-
-
-<div class="panel">
-    <div class="panel-head">Application list <span class="count"><?= count($apps) ?> shown</span>
-        <a class="panel-link" href="entrepreneur.php?status=pending">Pending only</a>
-    </div>
-
-    <?php if (!$apps): ?>
-        <div class="empty-state-sm">No applications match this filter.</div>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead>
-                    <tr>
-                        <th>Applicant</th>
-                        <th>Address</th>
-                        <th>Message</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="app-rows">
-                <?php foreach ($apps as $a) echo admin_app_row($a, $accountByEmail, $q, $status); ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
-</div>
-<div class="dash-grid">
+<div class="dash-grid ent-dash">
     <div class="dash-main">
+        <div class="panel ent-panel">
+            <div class="panel-head">
+                Application list
+                <span class="count"><span data-ent-shown><?= count($apps) ?></span> shown</span>
+            </div>
 
+            <div class="ent-toolbar">
+                <nav class="ent-tabs" aria-label="Filter applications by status">
+                    <?php foreach ([
+                        ''         => ['label' => 'All',      'count' => 'all'],
+                        'pending'  => ['label' => 'Pending',  'count' => 'pending'],
+                        'approved' => ['label' => 'Approved', 'count' => 'approved'],
+                        'rejected' => ['label' => 'Rejected', 'count' => 'rejected'],
+                    ] as $tabValue => $tab): ?>
+                        <a class="ent-tab<?= $status === $tabValue ? ' is-active' : '' ?>"
+                           href="<?= e($tabUrl($tabValue)) ?>"<?= $status === $tabValue ? ' aria-current="page"' : '' ?>>
+                            <?= e($tab['label']) ?>
+                            <span class="ent-tab-n" data-ent-count="<?= e($tab['count']) ?>"><?= number_format($statusCounts[$tab['count']]) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </nav>
 
-    <div class="panel">
-        <div class="panel-head">Needs attention</div>
-        <div class="panel-body attention-list">
-            <?php if ($live['badges']['entrepreneur'] > 0): ?>
-                <a class="attention-row" href="entrepreneur.php?status=pending">
-                    <span class="attention-n" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
-                    <span class="attention-t">applications awaiting review</span>
-                    <span class="attention-go" aria-hidden="true">→</span>
-                </a>
-            <?php endif; ?>
-            <?php if ($live['badges']['users'] > 0): ?>
-                <a class="attention-row" href="users.php?status=pending">
-                    <span class="attention-n" data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span>
-                    <span class="attention-t">user accounts awaiting approval</span>
-                    <span class="attention-go" aria-hidden="true">→</span>
-                </a>
-            <?php endif; ?>
-            <?php if ($live['pending'] === 0): ?>
-                <p class="empty-state-sm" style="padding:8px 0">All clear — nothing needs review.</p>
+                <form class="ent-search" method="get" action="entrepreneur.php" role="search">
+                    <?php if ($status !== ''): ?>
+                        <input type="hidden" name="status" value="<?= e($status) ?>">
+                    <?php endif; ?>
+                    <label class="ent-search-box" for="q">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
+                        <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Search name, mobile, union…" aria-label="Search applications">
+                    </label>
+                    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+                    <?php if ($q !== ''): ?>
+                        <a class="btn btn-secondary btn-sm" href="<?= e($tabUrl($status)) ?>">Clear</a>
+                    <?php endif; ?>
+                </form>
+            </div>
+
+            <?php if (!$apps): ?>
+                <div class="ent-empty">
+                    <span class="ent-empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
+                    <p class="ent-empty-title"><?= ($q !== '' || $status !== '') ? 'No applications match this view' : 'No applications yet' ?></p>
+                    <p class="ent-empty-sub">
+                        <?= ($q !== '' || $status !== '')
+                            ? 'Try a different search term or switch back to all applications.'
+                            : 'New UDC claims submitted from the application form will appear here for review.' ?>
+                    </p>
+                    <?php if ($q !== '' || $status !== ''): ?>
+                        <a class="btn btn-secondary btn-sm" href="entrepreneur.php">Clear filters</a>
+                    <?php else: ?>
+                        <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">Create the first UDC account</button>
+                    <?php endif; ?>
+                </div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="data ent-table">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Location</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Applied</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="app-rows">
+                        <?php foreach ($apps as $a) echo admin_app_row($a, $accountByEmail, $q, $status); ?>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ent-table-foot">
+                    Showing <span data-ent-shown><?= count($apps) ?></span> of <span data-ent-total><?= number_format($statusCounts['all']) ?></span> applications<?= $q !== '' ? ' matching “' . e($q) . '”' : '' ?>. Actions apply instantly.
+                </div>
             <?php endif; ?>
         </div>
-    </div>
-
     </div><!-- /dash-main -->
 
     <div class="dash-side">
-
-
-    <div class="panel">
-        <div class="panel-head">Quick links</div>
-        <div class="panel-body quick-grid">
-            <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users &amp; Balance</a>
-            <a class="quick-link" href="document-archive.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document Archive</a>
-            <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
-            <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool prices</a>
+        <div class="panel">
+            <div class="panel-head">Needs attention</div>
+            <div class="panel-body attention-list">
+                <?php if ($live['badges']['entrepreneur'] > 0): ?>
+                    <a class="attention-row" href="entrepreneur.php?status=pending">
+                        <span class="attention-n" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
+                        <span class="attention-t">applications awaiting review</span>
+                        <span class="attention-go" aria-hidden="true">→</span>
+                    </a>
+                <?php endif; ?>
+                <?php if ($live['badges']['users'] > 0): ?>
+                    <a class="attention-row" href="users.php?status=pending">
+                        <span class="attention-n" data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span>
+                        <span class="attention-t">user accounts awaiting approval</span>
+                        <span class="attention-go" aria-hidden="true">→</span>
+                    </a>
+                <?php endif; ?>
+                <?php if ($live['pending'] === 0): ?>
+                    <p class="empty-state-sm" style="padding:8px 0">All clear — nothing needs review.</p>
+                <?php endif; ?>
+            </div>
         </div>
-    </div>
-    <div class="panel">
-        <div class="panel-head">Create UDC account <span class="count">Admin</span></div>
-        <div class="panel-body">
-            <form method="post" action="entrepreneur.php" id="createUdcForm" enctype="multipart/form-data" data-live>
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="create_udc">
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-                    <div class="field"><label for="nu_identity">Identity type *</label><select id="nu_identity" name="identity_type" required><option value="">Select type</option><?php foreach (entrepreneur_identity_types() as $v => $l): ?><option value="<?= e($v) ?>"><?= e($l) ?></option><?php endforeach; ?></select></div>
+
+        <div class="panel">
+            <div class="panel-head">Add an operator</div>
+            <div class="panel-body">
+                <p class="admin-sub" style="margin:0 0 14px">Create a UDC login with its office profile in one step. The account is approved instantly.</p>
+                <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">Create UDC account</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">Quick links</div>
+            <div class="panel-body quick-grid">
+                <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users &amp; Balance</a>
+                <a class="quick-link" href="document-archive.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document Archive</a>
+                <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
+                <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool prices</a>
+            </div>
+        </div>
+    </div><!-- /dash-side -->
+</div><!-- /dash-grid -->
+
+<dialog class="ent-dialog" id="editAppDialog" aria-labelledby="editAppTitle">
+    <form method="post" action="entrepreneur.php" id="editAppForm" enctype="multipart/form-data"<?= $liveAttr ?>>
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="edit_app">
+        <input type="hidden" name="app_id" value="0">
+        <input type="hidden" name="return_q" value="<?= e($q) ?>">
+        <input type="hidden" name="return_status" value="<?= e($status) ?>">
+        <div class="ent-dialog-head">
+            <div>
+                <p class="kicker">Edit application</p>
+                <h2 class="ent-dialog-title" id="editAppTitle">Application</h2>
+                <p class="ent-dialog-meta" id="editAppMeta"></p>
+            </div>
+            <button type="button" class="icon-btn" data-close-dialog aria-label="Close editor">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
+            </button>
+        </div>
+        <div class="ent-dialog-body">
+            <section class="ent-form-section">
+                <h3>Applicant</h3>
+                <div class="ent-form-grid">
+                    <div class="field"><label for="ea_fullname">Full name *</label><input id="ea_fullname" name="fullname" required maxlength="100"></div>
+                    <div class="field"><label for="ea_mobile">Mobile *</label><input id="ea_mobile" name="mobile" required maxlength="20"></div>
+                    <div class="field"><label for="ea_email">Email (login)</label><input id="ea_email" type="email" name="email" maxlength="100"></div>
+                    <div class="field"><label for="ea_message">Message</label><input id="ea_message" name="message" maxlength="255"></div>
+                </div>
+            </section>
+
+            <section class="ent-form-section">
+                <h3>Identity document</h3>
+                <div class="ent-form-grid">
+                    <div class="field">
+                        <label for="ea_identity">Identity type</label>
+                        <select id="ea_identity" name="identity_type">
+                            <option value="">Legacy / not set</option>
+                            <?php foreach (entrepreneur_identity_types() as $v => $l): ?>
+                                <option value="<?= e($v) ?>"><?= e($l) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="field"><label for="ea_org">Office / shop name</label><input id="ea_org" name="org_name" maxlength="190"></div>
+                    <div class="field" id="eaRoleWrap"><label for="ea_role">Designation (office staff)</label><input id="ea_role" name="applicant_role" maxlength="100"></div>
+                    <div class="field"><label for="ea_address">Address</label><input id="ea_address" name="id_address" maxlength="255"></div>
+                    <div class="field full">
+                        <label for="ea_doc">Replace document</label>
+                        <input id="ea_doc" type="file" name="id_doc" accept="image/jpeg,image/png">
+                        <span class="cell-sub">JPG or PNG, max 2 MB. Leave empty to keep the current file.</span>
+                    </div>
+                </div>
+                <a id="editDocLink" class="ent-doc-link" href="#" target="_blank" rel="noopener" hidden>Open current document</a>
+            </section>
+
+            <section class="ent-form-section">
+                <h3>Location</h3>
+                <div class="ent-form-grid">
+                    <div class="field"><label for="ea_union">Union / area *</label><input id="ea_union" name="union_parishad" required maxlength="100"></div>
+                    <div class="field"><label for="ea_upazila">Upazila *</label><input id="ea_upazila" name="upazila" required maxlength="100"></div>
+                    <div class="field"><label for="ea_district">District *</label><input id="ea_district" name="district" required maxlength="100"></div>
+                </div>
+            </section>
+
+            <section class="ent-form-section">
+                <h3>Leadership</h3>
+                <div class="ent-form-grid">
+                    <div class="field"><label for="ea_chairbn">Chairman name (Bangla)</label><input id="ea_chairbn" name="chairman_name_bn" maxlength="100"></div>
+                    <div class="field"><label for="ea_chairen">Chairman name (English)</label><input id="ea_chairen" name="chairman_name_en" maxlength="100"></div>
+                    <div class="field">
+                        <label for="ea_leader">Post</label>
+                        <select id="ea_leader" name="leader_title">
+                            <?php foreach (['chairman' => 'Chairman', 'panel' => 'Panel Chairman', 'mayor' => 'Mayor', 'admin' => 'Administrator'] as $v => $l): ?>
+                                <option value="<?= e($v) ?>"><?= e($l) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="ent-dialog-foot">
+            <span class="ent-dialog-hint">Changes are saved to the application and its linked login account.</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save changes</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="ent-dialog ent-dialog-wide" id="createUdcDialog" aria-labelledby="createUdcTitle">
+    <form method="post" action="entrepreneur.php" id="createUdcForm" enctype="multipart/form-data"<?= $liveAttr ?>>
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="create_udc">
+        <div class="ent-dialog-head">
+            <div>
+                <p class="kicker">Admin</p>
+                <h2 class="ent-dialog-title" id="createUdcTitle">Create UDC account</h2>
+                <p class="ent-dialog-meta">The login account and office profile are created together, approved instantly.</p>
+            </div>
+            <button type="button" class="icon-btn" data-close-dialog aria-label="Close form">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
+            </button>
+        </div>
+        <div class="ent-dialog-body">
+            <section class="ent-form-section">
+                <h3>Identity &amp; document</h3>
+                <div class="ent-form-grid">
+                    <div class="field">
+                        <label for="nu_identity">Identity type *</label>
+                        <select id="nu_identity" name="identity_type" required>
+                            <option value="">Select type</option>
+                            <?php foreach (entrepreneur_identity_types() as $v => $l): ?>
+                                <option value="<?= e($v) ?>"><?= e($l) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div class="field"><label for="nu_org" id="nu_orgLabel">Office / shop name *</label><input id="nu_org" name="org_name" maxlength="190" required></div>
                     <div class="field" id="nu_roleWrap"><label for="nu_role">Designation *</label><input id="nu_role" name="applicant_role" maxlength="100"></div>
                     <div class="field"><label for="nu_address">Address *</label><input id="nu_address" name="id_address" maxlength="255" required></div>
-                    <div class="field"><label for="nu_doc" id="nu_docLabel">Identity document *</label><input id="nu_doc" type="file" name="id_doc" accept="image/jpeg,image/png" required><span class="cell-sub">JPG/PNG, max 2 MB</span></div>
+                    <div class="field full">
+                        <label for="nu_doc" id="nu_docLabel">Identity document *</label>
+                        <input id="nu_doc" type="file" name="id_doc" accept="image/jpeg,image/png" required>
+                        <span class="cell-sub">JPG or PNG, max 2 MB.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ent-form-section">
+                <h3>Login account</h3>
+                <div class="ent-form-grid">
                     <div class="field"><label for="nu_fullname" id="nu_nameLabel">Full name *</label><input id="nu_fullname" name="fullname" required maxlength="100"></div>
                     <div class="field"><label for="nu_mobile">Mobile *</label><input id="nu_mobile" name="mobile" required maxlength="20"></div>
                     <div class="field"><label for="nu_email">Email (login) *</label><input id="nu_email" type="email" name="email" required maxlength="100"></div>
                     <div class="field"><label for="nu_password">Password (min 6) *</label><input id="nu_password" type="password" name="password" required minlength="6"></div>
+                </div>
+            </section>
+
+            <section class="ent-form-section">
+                <h3>Location</h3>
+                <div class="ent-form-grid">
                     <div class="field"><label for="nu_division">Division *</label><select id="nu_division" required><option value="">Select division</option></select></div>
                     <div class="field"><label for="nu_district">District *</label><select id="nu_district" name="district" required><option value="">Select division first</option></select></div>
                     <div class="field"><label for="nu_upazila">Upazila *</label><select id="nu_upazila" name="upazila" required><option value="">Select district first</option></select></div>
-                    <div class="field"><label for="area_type">Area type *</label><select id="area_type" required><option value="union">Union</option><option value="municipality">Pouroshava</option><option value="city">City Corp.</option></select></div>
+                    <div class="field"><label for="area_type">Area type *</label><select id="area_type" required><option value="union">Union</option><option value="municipality">Pouroshava</option><option value="city">City Corporation</option></select></div>
                     <div class="field" id="nuUnionWrap"><label for="nu_union">Union Parishad *</label><select id="nu_union" name="union_parishad" required><option value="">Select upazila first</option></select></div>
                     <div class="field" id="nuPouroWrap" hidden><label for="nu_pouro">Pouroshava *</label><select id="nu_pouro" name="union_parishad" disabled><option value="">Select district first</option></select></div>
                     <div class="field" id="nuCityWrap" hidden><label for="nu_city">City Corporation *</label><select id="nu_city" name="union_parishad" disabled><option value="">Select district first</option></select></div>
+                </div>
+            </section>
+
+            <section class="ent-form-section">
+                <h3>Office profile</h3>
+                <div class="ent-form-grid">
                     <div class="field"><label for="nu_office">Office name</label><input id="nu_office" name="office_name" maxlength="150" placeholder="Default: union name"></div>
                     <div class="field"><label for="nu_chairbn">Chairman name (Bangla) *</label><input id="nu_chairbn" name="chairman_name_bn" maxlength="100" required></div>
                     <div class="field"><label for="nu_chairen">Chairman name (English)</label><input id="nu_chairen" name="chairman_name_en" maxlength="100"></div>
-                    <div class="field"><label for="nu_leader">Post</label><select id="nu_leader" name="leader_title"><option value="chairman">Chairman</option><option value="panel">Panel Chairman</option><option value="mayor">Mayor</option><option value="admin">Administrator</option></select></div>
+                    <div class="field">
+                        <label for="nu_leader">Post</label>
+                        <select id="nu_leader" name="leader_title">
+                            <option value="chairman">Chairman</option>
+                            <option value="panel">Panel Chairman</option>
+                            <option value="mayor">Mayor</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
                 </div>
-                <p style="margin-top:14px"><button type="submit" class="btn btn-primary btn-sm">Create UDC account</button>
-                <span class="cell-sub">Account is approved instantly with office profile.</span></p>
-            </form>
-            <script>
-            (function () {
-                var type = document.getElementById('nu_identity');
-                if (!type) return;
-                var orgLabel = document.getElementById('nu_orgLabel');
-                var roleWrap = document.getElementById('nu_roleWrap');
-                var roleInput = document.getElementById('nu_role');
-                var docLabel = document.getElementById('nu_docLabel');
-                var nameLabel = document.getElementById('nu_nameLabel');
-                function update() {
-                    var office = type.value === 'office_staff';
-                    var shop = type.value === 'shop_owner';
-                    if (orgLabel) orgLabel.textContent = shop ? 'Shop name *' : 'Office / shop name *';
-                    if (docLabel) docLabel.textContent = shop ? 'Trade licence *' : 'Office ID card *';
-                    if (nameLabel) nameLabel.textContent = shop ? 'Owner name *' : (office ? 'User name *' : 'Full name *');
-                    if (roleWrap) roleWrap.hidden = !office;
-                    if (roleInput) roleInput.required = office;
-                }
-                type.addEventListener('change', update);
-                update();
-            })();
-            </script>
-            <script>
-            (function () {
-                var GEO = <?= json_encode(repdoc_url('genaretor/prottoyon/api/geo.php')) ?>;
-                var divSel = document.getElementById('nu_division');
-                var disSel = document.getElementById('nu_district');
-                var upaSel = document.getElementById('nu_upazila');
-                var uniSel = document.getElementById('nu_union');
-                if (!divSel || !disSel || !upaSel || !uniSel) return;
-                function fill(sel, rows, placeholder) {
-                    sel.innerHTML = '';
-                    var opt = document.createElement('option');
-                    opt.value = '';
-                    opt.textContent = placeholder;
-                    sel.appendChild(opt);
-                    rows.forEach(function (r) {
-                        var o = document.createElement('option');
-                        o.value = r.name_bn;
-                        o.textContent = r.name_bn + ' (' + r.name_en + ')';
-                        o.setAttribute('data-id', r.id);
-                        sel.appendChild(o);
-                    });
-                }
-                function selId(sel) {
-                    var o = sel.options[sel.selectedIndex];
-                    return o ? parseInt(o.getAttribute('data-id') || '0', 10) : 0;
-                }
-                function get(action, params) {
-                    var q = 'action=' + encodeURIComponent(action);
-                    Object.keys(params).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(params[k]); });
-                    return fetch(GEO + '?' + q, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).catch(function () { return []; });
-                }
-                divSel.addEventListener('change', function () {
-                    var id = selId(divSel);
-                    fill(disSel, [], 'Loading…');
-                    fill(upaSel, [], 'Select district first');
-                    fill(uniSel, [], 'Select upazila first');
-                    if (!id) { fill(disSel, [], 'Select division first'); return; }
-                    get('districts', { division_id: id }).then(function (rows) { fill(disSel, rows, 'Select district'); });
-                });
-                disSel.addEventListener('change', function () {
-                    var id = selId(disSel);
-                    fill(upaSel, [], 'Loading…');
-                    fill(uniSel, [], 'Select upazila first');
-                    var p = document.getElementById('nu_pouro');
-                    if (p) fill(p, [], 'Loading…');
-                    if (!id) { fill(upaSel, [], 'Select district first'); if (p) fill(p, [], 'Select district first'); var c0 = document.getElementById('nu_city'); if (c0) fill(c0, [], 'Select district first'); return; }
-                    get('upazilas', { district_id: id }).then(function (rows) { fill(upaSel, rows, 'Select upazila'); });
-                    if (p) get('municipalities', { district_id: id }).then(function (rows) { fill(p, rows, 'Select pouroshava'); });
-                    var c1 = document.getElementById('nu_city');
-                    if (c1) { fill(c1, [], 'Loading…'); get('city-corporations', { district_id: id }).then(function (rows) { fill(c1, rows.length ? rows : [], rows.length ? 'Select city corporation' : 'No city corporation here'); }); }
-                });
-                upaSel.addEventListener('change', function () {
-                    var id = selId(upaSel);
-                    fill(uniSel, [], 'Loading…');
-                    if (!id) { fill(uniSel, [], 'Select upazila first'); return; }
-                    get('unions', { upazila_id: id }).then(function (rows) { fill(uniSel, rows, 'Select union'); });
-                });
-                get('divisions', {}).then(function (rows) { fill(divSel, rows, 'Select division'); });
-                /* Union / Pouroshava / City toggle */
-                var unionWrap = document.getElementById('nuUnionWrap');
-                var pouroWrap = document.getElementById('nuPouroWrap');
-                var cityWrap = document.getElementById('nuCityWrap');
-                var pouroInput = document.getElementById('nu_pouro');
-                var cityInput = document.getElementById('nu_city');
-                function areaMode() {
-                    var s = document.getElementById('area_type');
-                    return s ? s.value : 'union';
-                }
-                function applyAreaMode() {
-                    var m = areaMode();
-                    if (unionWrap) unionWrap.hidden = (m !== 'union');
-                    if (pouroWrap) pouroWrap.hidden = (m !== 'municipality');
-                    if (cityWrap) cityWrap.hidden = (m !== 'city');
-                    if (uniSel) { uniSel.disabled = (m !== 'union'); uniSel.required = (m === 'union'); }
-                    if (pouroInput) { pouroInput.disabled = (m !== 'municipality'); pouroInput.required = (m === 'municipality'); }
-                    if (cityInput) { cityInput.disabled = (m !== 'city'); cityInput.required = (m === 'city'); }
-                }
-                var areaTypeSel = document.getElementById('area_type');
-                if (areaTypeSel) areaTypeSel.addEventListener('change', applyAreaMode);
-                applyAreaMode();
-            })();
-            </script>
+            </section>
         </div>
-    </div>
+        <div class="ent-dialog-foot">
+            <span class="ent-dialog-hint">All fields marked * are required. The account is approved instantly.</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Create UDC account</button>
+        </div>
+    </form>
+</dialog>
 
-</div><!-- /dash-side -->
-</div><!-- /dash-grid -->
+<script>
+(function () {
+    var createDialog = document.getElementById('createUdcDialog');
+    var editDialog = document.getElementById('editAppDialog');
+    var editForm = document.getElementById('editAppForm');
+    var ENT_FILTERED = <?= $q !== '' ? 'true' : 'false' ?>;
+    var pendingDialogForm = null;
+
+    function openDialog(dialog) {
+        if (!dialog) return;
+        if (typeof dialog.showModal === 'function') {
+            if (!dialog.open) {
+                try { dialog.showModal(); } catch (err) { dialog.setAttribute('open', ''); }
+            }
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    }
+
+    function closeDialog(dialog) {
+        if (!dialog) return;
+        if (typeof dialog.close === 'function' && dialog.open) {
+            try { dialog.close(); } catch (err) { dialog.removeAttribute('open'); }
+        } else {
+            dialog.removeAttribute('open');
+        }
+    }
+
+    function syncEditRole() {
+        var type = document.getElementById('ea_identity');
+        var wrap = document.getElementById('eaRoleWrap');
+        var role = document.getElementById('ea_role');
+        if (!type) return;
+        var office = type.value === 'office_staff';
+        if (wrap) wrap.hidden = !office;
+        if (role) role.required = office;
+    }
+
+    function fillEditForm(data) {
+        if (!editForm) return;
+        editForm.reset();
+        var fields = ['fullname', 'mobile', 'email', 'union_parishad', 'upazila', 'district', 'message',
+            'chairman_name_bn', 'chairman_name_en', 'leader_title', 'identity_type', 'org_name',
+            'applicant_role', 'id_address'];
+        fields.forEach(function (name) {
+            var el = editForm.elements.namedItem(name);
+            if (el) el.value = (data[name] === undefined || data[name] === null) ? '' : data[name];
+        });
+        var idField = editForm.elements.namedItem('app_id');
+        if (idField) idField.value = data.id || '';
+        var title = document.getElementById('editAppTitle');
+        var meta = document.getElementById('editAppMeta');
+        if (title) title.textContent = data.fullname || 'Application';
+        if (meta) meta.textContent = '#' + (data.id || '') + (data.email ? ' · ' + data.email : '');
+        var doc = document.getElementById('editDocLink');
+        if (doc) {
+            if (data.doc_url) {
+                doc.href = data.doc_url;
+                doc.hidden = false;
+            } else {
+                doc.hidden = true;
+                doc.removeAttribute('href');
+            }
+        }
+        syncEditRole();
+    }
+
+    document.addEventListener('click', function (ev) {
+        var opener = ev.target.closest ? ev.target.closest('[data-open-dialog]') : null;
+        if (opener) {
+            ev.preventDefault();
+            openDialog(document.getElementById(opener.getAttribute('data-open-dialog')));
+            return;
+        }
+        var closer = ev.target.closest ? ev.target.closest('[data-close-dialog]') : null;
+        if (closer) {
+            ev.preventDefault();
+            closeDialog(closer.closest('dialog'));
+            return;
+        }
+        var editBtn = ev.target.closest ? ev.target.closest('[data-edit-app]') : null;
+        if (editBtn) {
+            ev.preventDefault();
+            var data = null;
+            try { data = JSON.parse(editBtn.getAttribute('data-edit-app') || '{}'); } catch (err) { data = null; }
+            if (!data) return;
+            fillEditForm(data);
+            document.querySelectorAll('.action-menu:not([hidden])').forEach(function (menu) { menu.hidden = true; });
+            openDialog(editDialog);
+        }
+    });
+
+    document.querySelectorAll('dialog.ent-dialog').forEach(function (dialog) {
+        dialog.addEventListener('click', function (ev) {
+            if (ev.target === dialog) closeDialog(dialog);
+        });
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Escape') return;
+        document.querySelectorAll('dialog.ent-dialog[open]').forEach(closeDialog);
+    });
+
+    var editIdentity = document.getElementById('ea_identity');
+    if (editIdentity) editIdentity.addEventListener('change', syncEditRole);
+
+    ['createUdcForm', 'editAppForm'].forEach(function (id) {
+        var form = document.getElementById(id);
+        if (!form) return;
+        form.addEventListener('submit', function () { pendingDialogForm = form; });
+    });
+
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (pendingDialogForm) {
+            if (res.ok) closeDialog(pendingDialogForm.closest('dialog'));
+            pendingDialogForm = null;
+        }
+        var shown = document.querySelectorAll('#app-rows tr.ent-row').length;
+        document.querySelectorAll('[data-ent-shown]').forEach(function (node) { node.textContent = shown; });
+        if (ENT_FILTERED || !res.stats) return;
+        if (res.stats.apps !== undefined) {
+            document.querySelectorAll('[data-ent-total]').forEach(function (node) { node.textContent = res.stats.apps; });
+        }
+        var map = { all: 'apps', pending: 'apps_pending', approved: 'apps_approved', rejected: 'apps_rejected' };
+        Object.keys(map).forEach(function (key) {
+            var value = res.stats[map[key]];
+            if (value === undefined) return;
+            document.querySelectorAll('[data-ent-count="' + key + '"]').forEach(function (node) {
+                node.textContent = value;
+            });
+        });
+    });
+})();
+</script>
+
+<script>
+(function () {
+    var type = document.getElementById('nu_identity');
+    if (!type) return;
+    var orgLabel = document.getElementById('nu_orgLabel');
+    var roleWrap = document.getElementById('nu_roleWrap');
+    var roleInput = document.getElementById('nu_role');
+    var docLabel = document.getElementById('nu_docLabel');
+    var nameLabel = document.getElementById('nu_nameLabel');
+    function update() {
+        var office = type.value === 'office_staff';
+        var shop = type.value === 'shop_owner';
+        if (orgLabel) orgLabel.textContent = shop ? 'Shop name *' : 'Office / shop name *';
+        if (docLabel) docLabel.textContent = shop ? 'Trade licence *' : 'Office ID card *';
+        if (nameLabel) nameLabel.textContent = shop ? 'Owner name *' : (office ? 'User name *' : 'Full name *');
+        if (roleWrap) roleWrap.hidden = !office;
+        if (roleInput) roleInput.required = office;
+    }
+    type.addEventListener('change', update);
+    update();
+})();
+</script>
+
+<script>
+(function () {
+    var GEO = <?= json_encode(repdoc_url('genaretor/prottoyon/api/geo.php')) ?>;
+    var divSel = document.getElementById('nu_division');
+    var disSel = document.getElementById('nu_district');
+    var upaSel = document.getElementById('nu_upazila');
+    var uniSel = document.getElementById('nu_union');
+    if (!divSel || !disSel || !upaSel || !uniSel) return;
+    function fill(sel, rows, placeholder) {
+        sel.innerHTML = '';
+        var opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = placeholder;
+        sel.appendChild(opt);
+        rows.forEach(function (r) {
+            var o = document.createElement('option');
+            o.value = r.name_bn;
+            o.textContent = r.name_bn + ' (' + r.name_en + ')';
+            o.setAttribute('data-id', r.id);
+            sel.appendChild(o);
+        });
+    }
+    function selId(sel) {
+        var o = sel.options[sel.selectedIndex];
+        return o ? parseInt(o.getAttribute('data-id') || '0', 10) : 0;
+    }
+    function get(action, params) {
+        var q = 'action=' + encodeURIComponent(action);
+        Object.keys(params).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(params[k]); });
+        return fetch(GEO + '?' + q, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).catch(function () { return []; });
+    }
+    divSel.addEventListener('change', function () {
+        var id = selId(divSel);
+        fill(disSel, [], 'Loading…');
+        fill(upaSel, [], 'Select district first');
+        fill(uniSel, [], 'Select upazila first');
+        if (!id) { fill(disSel, [], 'Select division first'); return; }
+        get('districts', { division_id: id }).then(function (rows) { fill(disSel, rows, 'Select district'); });
+    });
+    disSel.addEventListener('change', function () {
+        var id = selId(disSel);
+        fill(upaSel, [], 'Loading…');
+        fill(uniSel, [], 'Select upazila first');
+        var p = document.getElementById('nu_pouro');
+        if (p) fill(p, [], 'Loading…');
+        if (!id) { fill(upaSel, [], 'Select district first'); if (p) fill(p, [], 'Select district first'); var c0 = document.getElementById('nu_city'); if (c0) fill(c0, [], 'Select district first'); return; }
+        get('upazilas', { district_id: id }).then(function (rows) { fill(upaSel, rows, 'Select upazila'); });
+        if (p) get('municipalities', { district_id: id }).then(function (rows) { fill(p, rows, 'Select pouroshava'); });
+        var c1 = document.getElementById('nu_city');
+        if (c1) { fill(c1, [], 'Loading…'); get('city-corporations', { district_id: id }).then(function (rows) { fill(c1, rows.length ? rows : [], rows.length ? 'Select city corporation' : 'No city corporation here'); }); }
+    });
+    upaSel.addEventListener('change', function () {
+        var id = selId(upaSel);
+        fill(uniSel, [], 'Loading…');
+        if (!id) { fill(uniSel, [], 'Select upazila first'); return; }
+        get('unions', { upazila_id: id }).then(function (rows) { fill(uniSel, rows, 'Select union'); });
+    });
+    get('divisions', {}).then(function (rows) { fill(divSel, rows, 'Select division'); });
+    /* Union / Pouroshava / City toggle */
+    var unionWrap = document.getElementById('nuUnionWrap');
+    var pouroWrap = document.getElementById('nuPouroWrap');
+    var cityWrap = document.getElementById('nuCityWrap');
+    var pouroInput = document.getElementById('nu_pouro');
+    var cityInput = document.getElementById('nu_city');
+    function areaMode() {
+        var s = document.getElementById('area_type');
+        return s ? s.value : 'union';
+    }
+    function applyAreaMode() {
+        var m = areaMode();
+        if (unionWrap) unionWrap.hidden = (m !== 'union');
+        if (pouroWrap) pouroWrap.hidden = (m !== 'municipality');
+        if (cityWrap) cityWrap.hidden = (m !== 'city');
+        if (uniSel) { uniSel.disabled = (m !== 'union'); uniSel.required = (m === 'union'); }
+        if (pouroInput) { pouroInput.disabled = (m !== 'municipality'); pouroInput.required = (m === 'municipality'); }
+        if (cityInput) { cityInput.disabled = (m !== 'city'); cityInput.required = (m === 'city'); }
+    }
+    var areaTypeSel = document.getElementById('area_type');
+    if (areaTypeSel) areaTypeSel.addEventListener('change', applyAreaMode);
+    applyAreaMode();
+})();
+</script>
 
 <?php endif; ?>
 <?php admin_page_end(); ?>

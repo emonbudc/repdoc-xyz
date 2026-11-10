@@ -269,7 +269,7 @@ function admin_live_counters(?PDO $db): array
 {
     $raw = [
         'users' => 0, 'users_pending' => 0, 'users_active' => 0, 'users_balance' => 0,
-        'apps' => 0, 'apps_pending' => 0, 'apps_approved' => 0, 'apps_archive' => 0,
+        'apps' => 0, 'apps_pending' => 0, 'apps_approved' => 0, 'apps_rejected' => 0, 'apps_archive' => 0,
     ];
 
     if ($db instanceof PDO) {
@@ -281,6 +281,7 @@ function admin_live_counters(?PDO $db): array
             $raw['apps']          = (int) $db->query('SELECT COUNT(*) FROM entrepreneur_apps')->fetchColumn();
             $raw['apps_pending']  = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'pending'")->fetchColumn();
             $raw['apps_approved'] = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'approved'")->fetchColumn();
+            $raw['apps_rejected'] = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'rejected'")->fetchColumn();
             $raw['apps_archive']  = (int) $db->query('SELECT COUNT(*) FROM entrepreneur_apps WHERE archive_access = 1')->fetchColumn();
         } catch (Throwable $e) {}
     }
@@ -658,6 +659,7 @@ function admin_page_end(): void
             }
 
             closeMenus();
+            document.dispatchEvent(new CustomEvent('repdoc:live-applied', { detail: res }));
         }
 
         document.addEventListener('submit', function (ev) {

@@ -269,7 +269,7 @@ function admin_live_counters(?PDO $db): array
 {
     $raw = [
         'users' => 0, 'users_pending' => 0, 'users_active' => 0, 'users_balance' => 0,
-        'apps' => 0, 'apps_pending' => 0, 'apps_approved' => 0, 'apps_rejected' => 0, 'apps_archive' => 0,
+        'apps' => 0, 'apps_pending' => 0, 'apps_approved' => 0, 'apps_rejected' => 0, 'apps_archive' => 0, 'apps_birth_search' => 0,
     ];
 
     if ($db instanceof PDO) {
@@ -283,6 +283,7 @@ function admin_live_counters(?PDO $db): array
             $raw['apps_approved'] = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'approved'")->fetchColumn();
             $raw['apps_rejected'] = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'rejected'")->fetchColumn();
             $raw['apps_archive']  = (int) $db->query('SELECT COUNT(*) FROM entrepreneur_apps WHERE archive_access = 1')->fetchColumn();
+            $raw['apps_birth_search'] = (int) $db->query('SELECT COUNT(*) FROM entrepreneur_apps WHERE birth_search_access = 1')->fetchColumn();
         } catch (Throwable $e) {}
     }
 

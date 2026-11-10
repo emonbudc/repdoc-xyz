@@ -17,17 +17,23 @@ if (!defined('REPDOC_ROOT')) {
 }
 require_once REPDOC_ROOT . '/src/bootstrap.php';
 
-/* Admin-only: record search is never public, never UDC. JSON 403 for api/*, else login redirect / 403 page. */
+/* Admin-only by default; UDC users may be granted access per application
+   (entrepreneur_apps.birth_search_access). JSON 403 for api/*, else login
+   redirect / dashboard redirect. */
 /* Files that define REPDOC_SKIP_AUTH before including (e.g. public health.php diagnostics) bypass this guard. */
-if (!is_admin() && !defined('REPDOC_SKIP_AUTH')) {
+if (!defined('REPDOC_SKIP_AUTH') && !is_admin() && !has_birth_search_access()) {
     $isApi = strpos((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/api/') !== false;
     if ($isApi) {
         http_response_code(403);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['ok' => false, 'error' => 'forbidden', 'message' => 'Admins only.']);
+        echo json_encode(['ok' => false, 'error' => 'forbidden', 'message' => 'Birth search access not granted.']);
         exit;
     }
-    require_admin();
+    if (is_logged_in()) {
+        flash_set('error', 'জন্ম নিবন্ধন সার্চ ব্যবহারের জন্য অ্যাডমিনের অনুমোদন প্রয়োজন।');
+        redirect(repdoc_url(is_udc() ? 'Entrepreneur/panel/' : ''));
+    }
+    require_login();
 }
 
 if (!defined('DB_PATH'))          define('DB_PATH', RECORDS_DB_PATH);

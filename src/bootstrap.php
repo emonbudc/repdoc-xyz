@@ -658,6 +658,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['entrepreneur_apps', 'chairman_name_en', 'ALTER TABLE entrepreneur_apps ADD COLUMN chairman_name_en ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['entrepreneur_apps', 'leader_title', 'ALTER TABLE entrepreneur_apps ADD COLUMN leader_title VARCHAR(32)'],
         ['entrepreneur_apps', 'archive_access', 'ALTER TABLE entrepreneur_apps ADD COLUMN archive_access INT NOT NULL DEFAULT 0'],
+        ['entrepreneur_apps', 'birth_search_access', 'ALTER TABLE entrepreneur_apps ADD COLUMN birth_search_access INT NOT NULL DEFAULT 0'],
         ['entrepreneur_apps', 'history_limit', 'ALTER TABLE entrepreneur_apps ADD COLUMN history_limit INT NOT NULL DEFAULT 5'],
         ['entrepreneur_apps', 'identity_type', "ALTER TABLE entrepreneur_apps ADD COLUMN identity_type VARCHAR(16) NOT NULL DEFAULT ''"],
         ['entrepreneur_apps', 'org_name', "ALTER TABLE entrepreneur_apps ADD COLUMN org_name VARCHAR(190) NOT NULL DEFAULT ''"],
@@ -1745,6 +1746,30 @@ function has_archive_access(): bool
 
     try {
         $st = $db->prepare("SELECT COUNT(*) FROM entrepreneur_apps WHERE email = ? AND status = 'approved' AND archive_access = 1");
+        $st->execute([$user['email']]);
+        return (int) $st->fetchColumn() > 0;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * True when the current user may open the birth record search tool.
+ * Admins always can; UDC users need a per-application grant from the admin
+ * panel (entrepreneur_apps.birth_search_access).
+ */
+function has_birth_search_access(): bool
+{
+    if (is_admin()) return true;
+
+    $user = current_user();
+    if ($user === null || ($user['email'] ?? '') === '') return false;
+
+    $db = repdoc_db();
+    if (!$db) return false;
+
+    try {
+        $st = $db->prepare("SELECT COUNT(*) FROM entrepreneur_apps WHERE email = ? AND status = 'approved' AND birth_search_access = 1");
         $st->execute([$user['email']]);
         return (int) $st->fetchColumn() > 0;
     } catch (Throwable $e) {

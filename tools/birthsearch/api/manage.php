@@ -5,6 +5,12 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/SearchEngine.php';
 
+if (!is_admin()) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'error' => 'forbidden', 'message' => 'Admins only.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $db = getDB();
 $engine = new SearchEngine($db);
 

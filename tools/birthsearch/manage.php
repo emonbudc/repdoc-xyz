@@ -2,6 +2,11 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/SearchEngine.php';
 
+if (!is_admin()) {
+    flash_set('error', 'রেকর্ড ব্যবস্থাপনা শুধুমাত্র অ্যাডমিনের জন্য।');
+    redirect(repdoc_url('tools/birthsearch/index.php'));
+}
+
 $db = getDB();
 $engine = new SearchEngine($db);
 $stats = $engine->getStats();

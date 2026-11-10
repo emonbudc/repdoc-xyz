@@ -165,6 +165,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('ok', $grant === 1 ? 'Document Archive access granted.' : 'Document Archive access revoked.');
                 break;
 
+            case 'toggle_birth_search':
+                $st = $db->prepare('SELECT birth_search_access FROM entrepreneur_apps WHERE id = ?');
+                $st->execute([$appId]);
+                $current = $st->fetchColumn();
+                if ($current === false) {
+                    flash_set('error', 'Application not found.');
+                    break;
+                }
+                $grant = ((int) $current === 1) ? 0 : 1;
+                $db->prepare('UPDATE entrepreneur_apps SET birth_search_access = ? WHERE id = ?')->execute([$grant, $appId]);
+                flash_set('ok', $grant === 1 ? 'Birth Search access granted.' : 'Birth Search access revoked.');
+                break;
+
             case 'set_history_limit':
                 $historyLimit = (int) ($_POST['history_limit'] ?? 0);
                 if ($historyLimit < 1 || $historyLimit > 500) {
@@ -441,6 +454,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
     $appStatus = (string) ($a['status'] ?? 'pending');
     $isApproved = $appStatus === 'approved';
     $archiveAccess = (int) ($a['archive_access'] ?? 0) === 1;
+    $birthSearchAccess = (int) ($a['birth_search_access'] ?? 0) === 1;
     $historyLimit = max(1, min(500, (int) ($a['history_limit'] ?? 5)));
     $statusLabels = ['pending' => 'Pending review', 'approved' => 'Approved', 'rejected' => 'Rejected'];
     $statusLabel = $statusLabels[$appStatus] ?? ucfirst($appStatus);
@@ -537,6 +551,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                 <span class="pill <?= $hasAccount ? 'pill-approved' : 'pill-user' ?>"><?= $hasAccount ? 'Login ready' : 'No login' ?></span>
                 <?php if ($isApproved): ?>
                     <span class="pill <?= $archiveAccess ? 'pill-approved' : 'pill-user' ?>"><?= $archiveAccess ? 'Archive on' : 'Archive off' ?></span>
+                    <span class="pill <?= $birthSearchAccess ? 'pill-approved' : 'pill-user' ?>"><?= $birthSearchAccess ? 'Birth search on' : 'Birth search off' ?></span>
                     <span class="pill pill-user">History <?= $historyLimit ?></span>
                 <?php endif; ?>
             </span>
@@ -653,6 +668,17 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                                 </div>
                             </form>
                         </div>
+                        <div class="action-menu-group">
+                            <p class="action-menu-label">Birth record search</p>
+                            <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="toggle_birth_search">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm"><?= $birthSearchAccess ? 'Revoke birth search access' : 'Allow birth search access' ?></button>
+                            </form>
+                        </div>
                     <?php endif; ?>
 
                     <form method="post" action="entrepreneur.php"<?= $liveAttr ?>
@@ -737,7 +763,7 @@ admin_notice();
     <div class="ent-head-copy">
         <p class="kicker">Applications</p>
         <h1 class="admin-title">Entrepreneur Applications</h1>
-        <p class="admin-sub">Review UDC claims, manage login access and grant Document Archive permissions. Actions apply instantly on the full list; filtered views refresh after a change.</p>
+        <p class="admin-sub">Review UDC claims, manage login access and grant Document Archive or Birth Search permissions. Actions apply instantly on the full list; filtered views refresh after a change.</p>
     </div>
     <div class="ent-head-actions">
         <?php if ($live['badges']['entrepreneur'] > 0): ?>
@@ -787,6 +813,14 @@ admin_notice();
             <span class="k">Archive access</span>
             <span class="v" data-live-stat="apps_archive"><?= $live['stats']['apps_archive'] ?></span>
             <span class="s">granted for the document archive</span>
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-search"/></svg></span>
+        <span class="stat-text">
+            <span class="k">Birth search access</span>
+            <span class="v" data-live-stat="apps_birth_search"><?= $live['stats']['apps_birth_search'] ?></span>
+            <span class="s">granted for birth record search</span>
         </span>
     </div>
 </div>

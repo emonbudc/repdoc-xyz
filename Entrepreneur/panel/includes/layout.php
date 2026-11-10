@@ -45,7 +45,8 @@ function udc_tools(): array
 
     return array_values(array_filter(
         $tools,
-        static fn(array $t): bool => $t['live'] && empty($t['admin_only'])
+        static fn(array $t): bool => $t['live']
+            && (empty($t['admin_only']) || has_birth_search_access())
     ));
 }
 

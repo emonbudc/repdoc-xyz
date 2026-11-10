@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সংযোগ নেই — Repdoc</title>
+    <style>
+        :root {
+            --brand: #0369A1;
+            --brand-dark: #075985;
+            --surface: #FFFEFB;
+            --ink: #0F172A;
+            --muted: #475569;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--surface);
+            color: var(--ink);
+            font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 36px 26px 30px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: #FFFFFF;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        .mark {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            color: #FFFFFF;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            font-family: Inter, system-ui, sans-serif;
+        }
+        h1 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            line-height: 1.35;
+        }
+        p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.65;
+        }
+        button {
+            margin-top: 24px;
+            width: 100%;
+            padding: 14px 18px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--brand);
+            color: #FFFFFF;
+            font: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:active { background: var(--brand-dark); }
+        .hint {
+            margin-top: 18px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="mark" aria-hidden="true">R</div>
+        <h1>ইন্টারনেট সংযোগ নেই</h1>
+        <p>Repdoc লোড করা যায়নি। মোবাইল ডেটা বা Wi-Fi চালু করে আবার চেষ্টা করুন।</p>
+        <button type="button" onclick="retry()">আবার চেষ্টা করুন</button>
+        <p class="hint">টেমপ্লেট, ফরম ও ডকুমেন্ট টুল ব্যবহার করতে ইন্টারনেট সংযোগ প্রয়োজন।</p>
+    </main>
+    <script>
+        function retry() {
+            try {
+                if (window.RepdocAndroid && window.RepdocAndroid.retry) {
+                    window.RepdocAndroid.retry();
+                    return;
+                }
+            } catch (e) {}
+            location.reload();
+        }
+    </script>
+</body>
+</html>

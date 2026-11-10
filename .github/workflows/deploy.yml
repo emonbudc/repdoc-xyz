@@ -75,4 +75,5 @@ jobs:
             **/love/gsc-oauth.json
             **/love/gsc-cache.json
             **/tests/**
+            **/android/**
             **/.DS_Store

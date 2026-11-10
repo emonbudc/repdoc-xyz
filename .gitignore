@@ -60,3 +60,14 @@ love/gsc-cache.json
 
 # Google Search Console OAuth credentials — never commit
 love/gsc-oauth.json
+
+# Android app (built by .github/workflows/android.yml)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.cxx/
+android/captures/
+android/keystore.properties
+*.jks
+*.keystore

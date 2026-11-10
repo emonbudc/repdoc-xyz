@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Repdoc</string>
+    <string name="choose_file">ফাইল নির্বাচন করুন</string>
+    <string name="download_started">ডাউনলোড শুরু হয়েছে</string>
+    <string name="download_saved">ডাউনলোড সেভ হয়েছে: %1$s</string>
+    <string name="download_failed">ডাউনলোড সেভ করা যায়নি</string>
+    <string name="link_failed">লিংক খোলা যায়নি</string>
+    <string name="no_internet">ইন্টারনেট সংযোগ নেই</string>
+    <string name="back_exit">আবার চাপলে অ্যাপ বন্ধ হবে</string>
+    <string name="storage_permission_needed">ডাউনলোড সেভ করতে স্টোরেজ অনুমতি দিন</string>
+    <string name="secure_connection_failed">নিরাপদ সংযোগ ব্যর্থ হয়েছে</string>
+    <string name="file_picker_failed">ফাইল পিকার পাওয়া যায়নি</string>
+</resources>

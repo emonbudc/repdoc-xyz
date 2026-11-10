@@ -1685,17 +1685,26 @@ function log_document(string $toolKey, string $ref = '', string $dob = '', strin
     return 0;
 }
 
-/** Load a document-log row for an admin-only PDF re-download (null for anyone else). */
+/**
+ * Load a document-log row for a PDF re-download.
+ * Admins may reload any entry; UDC operators only their own generated records.
+ */
 function repdoc_admin_document_log(int $id): ?array
 {
-    if ($id <= 0 || !is_logged_in() || !is_admin()) return null;
+    if ($id <= 0 || !is_logged_in()) return null;
     $db = repdoc_db();
     if (!$db) return null;
     try {
         $st = $db->prepare('SELECT * FROM document_logs WHERE id = ?');
         $st->execute([$id]);
         $row = $st->fetch();
-        return is_array($row) ? $row : null;
+        if (!is_array($row)) return null;
+        if (is_admin()) return $row;
+        $user = current_user();
+        if ($user !== null && is_udc() && (int) $row['user_id'] === (int) $user['id']) {
+            return $row;
+        }
+        return null;
     } catch (Throwable $e) {
         return null;
     }

@@ -67,6 +67,8 @@ function udc_nav_items(): array
 
     $items['prottoyons.php'] = ['label' => 'প্রত্যয়নসমূহ', 'icon' => 'a-award', 'url' => 'Entrepreneur/panel/prottoyons.php'];
 
+    $items['history.php'] = ['label' => 'History', 'icon' => 'a-log', 'url' => 'Entrepreneur/panel/history.php'];
+
     $folders = [
         'genaretor'    => ['label' => 'জেনারেটর',      'icon' => 'a-layout'],
         'tools'        => ['label' => 'টুলস',          'icon' => 'a-grid'],

@@ -133,6 +133,7 @@ function admin_tool_registry(): array
         ['name' => 'Birth Certificate Generator', 'cat' => 'Birth', 'slug' => 'birth-certificate', 'url' => '../genaretor/birth/index.php', 'check' => '../genaretor/birth/index.php', 'keys' => ['birth_generator']],
         ['name' => 'Death Certificate Generator', 'cat' => 'Death', 'slug' => 'death-certificate', 'url' => '../genaretor/death/index.php', 'check' => '../genaretor/death/index.php', 'keys' => ['death_generator']],
         ['name' => 'Record Search (alt copy)', 'cat' => 'Birth', 'slug' => 'birth-search', 'url' => '../tools/birthsearch/index.php', 'check' => '../tools/birthsearch/index.php', 'keys' => ['birth_search', 'birth_export', 'birth_detail']],
+        ['name' => 'Voter List Search', 'cat' => 'Voter', 'slug' => 'votersearch', 'url' => '../tools/votersearch/index.php', 'check' => '../tools/votersearch/index.php', 'keys' => []],
         ['name' => 'National ID Card (NID)', 'cat' => 'Identity', 'slug' => 'nid', 'url' => '../genaretor/nid/', 'check' => '../genaretor/nid/index.php', 'keys' => ['nid']],
         ['name' => 'Smart NID', 'cat' => 'Identity', 'slug' => 'smart-nid', 'url' => '../genaretor/smartnid/', 'check' => '../genaretor/smartnid/index.php', 'keys' => ['smartnid']],
         ['name' => 'Passport Size Photo', 'cat' => 'Identity', 'slug' => 'passport-photo', 'url' => '../tools/passport/', 'check' => '../tools/passport/index.php', 'keys' => ['passport_photo']],
@@ -157,7 +158,7 @@ function admin_tool_by_slug(string $slug): ?array
 {
     foreach (admin_tool_registry() as $tool) {
         if ((string) $tool['slug'] === $slug) {
-            $tool['live'] = is_file(__DIR__ . '/' . $tool['check']);
+            $tool['live'] = is_file(dirname(__DIR__) . '/' . $tool['check']);
             return $tool;
         }
     }
@@ -191,6 +192,7 @@ function admin_tool_icon(string $category): string
 {
     $icons = [
         'Birth' => 'a-id', 'Death' => 'a-file', 'Identity' => 'a-id', 'Education' => 'a-file', 'Documents' => 'a-file',
+        'Voter' => 'a-users',
         'Land' => 'a-grid', 'Templates' => 'a-layout', 'Public pages' => 'a-link',
         'Admin' => 'a-lock', 'Applications' => 'a-users',
     ];

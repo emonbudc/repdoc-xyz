@@ -1,0 +1,40 @@
+# VoterSearch — Apache hardening (InfinityFree-safe, well under the 10 kB .htaccess limit)
+AddDefaultCharset UTF-8
+ServerSignature Off
+Options -Indexes -MultiViews
+
+# Sensitive file types are never served over HTTP.
+<IfModule mod_authz_core.c>
+  <FilesMatch "(?i)\.(db|sqlite|sqlite3|sql|lock|zip|py|md|txt|log|ini|bat|env|key|json|docx|bak|cfg|conf)$">
+    Require all denied
+  </FilesMatch>
+  <FilesMatch "(?i)^(build|health)\.php$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <IfModule mod_access_compat.c>
+    <FilesMatch "(?i)\.(db|sqlite|sqlite3|sql|lock|zip|py|md|txt|log|ini|bat|env|key|json|docx|bak|cfg|conf)$">
+      Order allow,deny
+      Deny from all
+    </FilesMatch>
+    <FilesMatch "(?i)^(build|health)\.php$">
+      Order allow,deny
+      Deny from all
+    </FilesMatch>
+  </IfModule>
+</IfModule>
+
+# Only the public app surface may be reached: index/manage/install, api/, js/, image/, style.css.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule (^|/)\. - [F,L,NC]
+  RewriteRule ^(?:data|demo|design-system|captcha_solver_service|includes|tools)(?:/|$) - [F,L,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

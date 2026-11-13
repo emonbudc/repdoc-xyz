@@ -2,6 +2,10 @@ name: Upload voter data to InfinityFree
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-voter-data.yml
 
 concurrency:
   group: voter-data-deploy
@@ -33,7 +37,7 @@ jobs:
           port: ${{ secrets.FTP_PORT || 21 }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
           local-dir: ./stage/
-          server-dir: ./htdocs/tools/votersearch/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './htdocs/' }}tools/votersearch/
           exclude: |
             **/.git*
             **/.ftp-deploy-sync-state.json

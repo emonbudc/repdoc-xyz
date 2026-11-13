@@ -1,35 +1,29 @@
-# VoterSearch — Apache hardening (InfinityFree-safe, well under the 10 kB .htaccess limit)
+# VoterSearch — Apache hardening (InfinityFree-safe)
 AddDefaultCharset UTF-8
 ServerSignature Off
 Options -Indexes -MultiViews
 
-# Sensitive file types are never served over HTTP.
+# Never serve raw index data, scripts, secrets or build artifacts.
 <IfModule mod_authz_core.c>
-  <FilesMatch "(?i)\.(db|sqlite|sqlite3|sql|lock|zip|py|md|txt|log|ini|bat|env|key|json|docx|bak|cfg|conf)$">
-    Require all denied
-  </FilesMatch>
-  <FilesMatch "(?i)^(build|health)\.php$">
+  <FilesMatch "(?i)\.(db|sqlite|sqlite3|sql|lock|zip|py|md|txt|log|ini|bat|env|key|json|docx|bak|cfg|conf|map)$">
     Require all denied
   </FilesMatch>
 </IfModule>
 <IfModule !mod_authz_core.c>
   <IfModule mod_access_compat.c>
-    <FilesMatch "(?i)\.(db|sqlite|sqlite3|sql|lock|zip|py|md|txt|log|ini|bat|env|key|json|docx|bak|cfg|conf)$">
-      Order allow,deny
-      Deny from all
-    </FilesMatch>
-    <FilesMatch "(?i)^(build|health)\.php$">
+    <FilesMatch "(?i)\.(db|sqlite|sqlite3|sql|lock|zip|py|md|txt|log|ini|bat|env|key|json|docx|bak|cfg|conf|map)$">
       Order allow,deny
       Deny from all
     </FilesMatch>
   </IfModule>
 </IfModule>
 
-# Only the public app surface may be reached: index/manage/install, api/, js/, image/, style.css.
+# Only index.php, api/, assets/ are reachable. PHP auth guards the first two.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule (^|/)\. - [F,L,NC]
-  RewriteRule ^(?:data|demo|design-system|captcha_solver_service|includes|tools)(?:/|$) - [F,L,NC]
+  RewriteRule ^(?:data|tools)(?:/|$) - [F,L,NC]
+  RewriteRule ^config\.php$ - [F,L,NC]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -37,4 +31,12 @@ Options -Indexes -MultiViews
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "no-referrer"
   Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
 </IfModule>

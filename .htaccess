@@ -34,6 +34,7 @@ DirectoryIndex index.php index.html
     RewriteRule ^Llms\.txt$ https://repdoc.rf.gd/llms.txt [R=301,L]
 
     RewriteRule ^love/ - [F,L]
+    RewriteRule ^SEARCH-VOTERLIST(?:/|$) - [F,L,NC]
     RewriteRule ^genaretor/birth/install\.php$ - [F,L]
     RewriteRule ^src/.*\.php$ - [F,L]
     RewriteRule ^public/access_log$ - [F,L]

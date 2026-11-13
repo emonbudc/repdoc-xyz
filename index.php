@@ -147,6 +147,21 @@ $tools = [
     ],
 ];
 
+if (is_admin() || is_udc()) {
+    $tools[] = [
+        'id' => 'nidface',
+        'cat' => 'tools',
+        'icon' => 'i-user',
+        'name' => 'NID ফেস ভেরিফিকেশন',
+        'desc' => 'ওয়ালেট লিংক বা QR দিয়ে ফেস স্টেপ চালান।',
+        'url' => 'tools/nid/',
+        'featured' => false,
+        'status' => 'live',
+        'badge' => 'প্রাইভেট',
+        'keywords' => 'nid face verification afrs wallet qr ফেস ভেরিফিকেশন',
+    ];
+}
+
 /** Trust strip — formats catalog + one account. */
 $trust = [
     ['icon' => 'i-check', 'title' => 'সব ফরম্যাট এক জায়গায়', 'text' => 'PDF, Word, Excel, PSD, AI, PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।'],

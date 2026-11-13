@@ -28,6 +28,7 @@ function udc_tools(): array
         ['key' => 'nid',        'name' => 'National ID Card (NID)', 'nav' => 'জাতীয় পরিচয়পত্র (NID)', 'cat' => 'Identity', 'icon' => 'a-id', 'url' => 'genaretor/nid/', 'check' => 'genaretor/nid/index.php'],
         ['key' => 'smartnid',   'name' => 'Smart NID', 'nav' => 'স্মার্ট NID', 'cat' => 'Identity', 'icon' => 'a-id', 'url' => 'genaretor/smartnid/', 'check' => 'genaretor/smartnid/index.php'],
         ['key' => 'passport',   'name' => 'পাসপোর্ট সাইজ ছবি', 'nav' => 'পাসপোর্ট সাইজ ছবি', 'cat' => 'Identity', 'icon' => 'a-camera', 'url' => 'tools/passport/', 'check' => 'tools/passport/index.php'],
+        ['key' => 'nidface',    'name' => 'NID Face Verification', 'nav' => 'NID ফেস ভেরিফিকেশন', 'cat' => 'Identity', 'icon' => 'a-id', 'url' => 'tools/nid/', 'check' => 'tools/nid/index.php'],
         ['key' => 'certificate', 'name' => 'Education Certificates', 'nav' => 'শিক্ষা সনদ', 'cat' => 'Education', 'icon' => 'a-award', 'url' => 'genaretor/certificate/', 'check' => 'genaretor/certificate/index.php'],
         ['key' => 'prottoyon-tool', 'name' => 'Prottoyon (Attestation)', 'nav' => 'প্রত্যয়ন তৈরি', 'cat' => 'Education', 'icon' => 'a-award', 'url' => 'genaretor/prottoyon/', 'check' => 'genaretor/prottoyon/index.php'],
         ['key' => 'cvmaker',    'name' => 'CV Maker', 'nav' => 'সিভি মেকার', 'cat' => 'Documents', 'icon' => 'a-grid', 'url' => 'genaretor/cvmaker/', 'check' => 'genaretor/cvmaker/index.php'],

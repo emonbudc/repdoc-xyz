@@ -72,7 +72,8 @@ function handle_search(): never
         $where[] = '1 = 1';
     }
 
-    $order = 'v.name COLLATE NOCASE, v.id';
+    $isMysql = repdoc_uses_mysql();
+    $order = $isMysql ? 'v.name, v.id' : 'v.name COLLATE NOCASE, v.id';
     $whereParams = $params;
     $orderParams = [];
     $matchField = 'other';
@@ -82,8 +83,13 @@ function handle_search(): never
         $onlyDigits = preg_replace('/\D/', '', $digits);
         if ($onlyDigits !== '' && preg_match('/^[\d\s\-]+$/', $digits)) {
             if (strlen($onlyDigits) >= 3) {
-                $where[] = 'v.id IN (SELECT rowid FROM voters_fts WHERE voters_fts MATCH ? LIMIT 5000)';
-                $whereParams[] = '"' . $onlyDigits . '"';
+                if ($isMysql) {
+                    $where[] = 'v.voter_no_digits LIKE ?';
+                    $whereParams[] = '%' . $onlyDigits . '%';
+                } else {
+                    $where[] = 'v.id IN (SELECT rowid FROM voters_fts WHERE voters_fts MATCH ? LIMIT 5000)';
+                    $whereParams[] = '"' . $onlyDigits . '"';
+                }
                 $order = 'CASE WHEN v.voter_no_digits = ? THEN 0 ELSE 1 END, v.voter_no_digits, v.id';
                 $orderParams[] = $onlyDigits;
             } else {
@@ -98,7 +104,9 @@ function handle_search(): never
             $fts = [];
             $short = [];
             foreach ($tokens as $token) {
-                if (mb_strlen($token, 'UTF-8') >= 3) {
+                if ($isMysql) {
+                    $short[] = $token;
+                } elseif (mb_strlen($token, 'UTF-8') >= 3) {
                     $fts[] = '"' . str_replace('"', '""', $token) . '"';
                 } else {
                     $short[] = $token;
@@ -111,21 +119,21 @@ function handle_search(): never
             }
             foreach ($short as $index => $token) {
                 $like = '%' . like_escape($token) . '%';
-                $where[] = '(v.name LIKE ? ESCAPE \'\\\' OR v.father LIKE ? ESCAPE \'\\\' '
-                    . 'OR v.mother LIKE ? ESCAPE \'\\\' OR v.address LIKE ? ESCAPE \'\\\' '
-                    . 'OR v.voter_no_digits LIKE ? ESCAPE \'\\\')';
+                $where[] = '(v.name LIKE ? ESCAPE \'!\' OR v.father LIKE ? ESCAPE \'!\' '
+                    . 'OR v.mother LIKE ? ESCAPE \'!\' OR v.address LIKE ? ESCAPE \'!\' '
+                    . 'OR v.voter_no_digits LIKE ? ESCAPE \'!\')';
                 array_push($whereParams, $like, $like, $like, $like, $like);
             }
             if ($fts === [] && $short === []) {
                 $like = '%' . like_escape($q) . '%';
-                $where[] = '(v.name LIKE ? ESCAPE \'\\\' OR v.voter_no_digits LIKE ? ESCAPE \'\\\')';
+                $where[] = '(v.name LIKE ? ESCAPE \'!\' OR v.voter_no_digits LIKE ? ESCAPE \'!\')';
                 $whereParams[] = $like;
                 $whereParams[] = $like;
             }
             $prefix = like_escape($q) . '%';
-            $prefixSql = 'CASE WHEN v.name LIKE ? ESCAPE \'\\\' THEN 0 '
-                . 'WHEN v.father LIKE ? ESCAPE \'\\\' OR v.mother LIKE ? ESCAPE \'\\\' THEN 1 ELSE 2 END';
-            $order = $prefixSql . ', v.name COLLATE NOCASE, v.id';
+            $prefixSql = 'CASE WHEN v.name LIKE ? ESCAPE \'!\' THEN 0 '
+                . 'WHEN v.father LIKE ? ESCAPE \'!\' OR v.mother LIKE ? ESCAPE \'!\' THEN 1 ELSE 2 END';
+            $order = $prefixSql . ($isMysql ? ', v.name, v.id' : ', v.name COLLATE NOCASE, v.id');
             array_push($orderParams, $prefix, $prefix, $prefix);
         }
     }
@@ -151,17 +159,17 @@ function handle_search(): never
     foreach ($advCols as $field => $column) {
         $value = $adv[$field];
         if ($value === '') continue;
-        if (mb_strlen($value, 'UTF-8') >= 3) {
+        if (!$isMysql && mb_strlen($value, 'UTF-8') >= 3) {
             $where[] = 'v.id IN (SELECT rowid FROM voters_fts WHERE voters_fts MATCH ? LIMIT 5000)';
             $whereParams[] = '"' . str_replace('"', '""', $value) . '"';
         }
-        $where[] = $column . " LIKE ? ESCAPE '\\'";
+        $where[] = $column . " LIKE ? ESCAPE '!'";
         $whereParams[] = '%' . like_escape($value) . '%';
     }
     if ($adv['voter_no'] !== '') {
         $digits = preg_replace('/\D/', '', bn_to_en($adv['voter_no']));
         if ($digits !== '') {
-            if (strlen($digits) >= 3) {
+            if (!$isMysql && strlen($digits) >= 3) {
                 $where[] = 'v.id IN (SELECT rowid FROM voters_fts WHERE voters_fts MATCH ? LIMIT 5000)';
                 $whereParams[] = '"' . $digits . '"';
             }
@@ -185,7 +193,7 @@ function handle_search(): never
     $whereSql = implode(' AND ', $where);
     $from = 'FROM voters v JOIN files f ON f.id = v.file_id';
     $countStmt = db()->prepare(
-        'SELECT COUNT(*) FROM (SELECT 1 ' . $from . ' WHERE ' . $whereSql . ' LIMIT 5001)'
+        'SELECT COUNT(*) FROM (SELECT 1 ' . $from . ' WHERE ' . $whereSql . ' LIMIT 5001) capped'
     );
     $countStmt->execute($whereParams);
     $total = (int) $countStmt->fetchColumn();
@@ -392,11 +400,11 @@ function handle_filters(): never
 {
     $unions = db()->query(
         'SELECT union_key, union_name, SUM(records) AS records, COUNT(*) AS files '
-        . 'FROM files GROUP BY union_key ORDER BY union_name'
+        . 'FROM files GROUP BY union_key, union_name ORDER BY union_name'
     )->fetchAll();
     $areas = db()->query(
         'SELECT area_no, area_name, union_key, union_name, SUM(records) AS records, '
-        . 'SUM(active) AS active FROM files GROUP BY area_no ORDER BY area_name'
+        . 'SUM(active) AS active FROM files GROUP BY area_no, area_name, union_key, union_name ORDER BY area_name'
     )->fetchAll();
     $nested = [];
     foreach ($unions as $union) {

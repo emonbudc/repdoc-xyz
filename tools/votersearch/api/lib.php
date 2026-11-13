@@ -24,6 +24,13 @@ function db(): PDO
     if ($pdo instanceof PDO) {
         return $pdo;
     }
+    if (repdoc_uses_mysql()) {
+        $pdo = repdoc_mysql_pdo();
+        if (!$pdo instanceof PDO) {
+            fail('The voter database is not reachable.', 503);
+        }
+        return $pdo;
+    }
     if (!is_file(DB_PATH)) {
         fail('The voter index has not been built yet.', 503);
     }
@@ -112,7 +119,7 @@ function bn_to_en(string $value): string
 
 function like_escape(string $value): string
 {
-    return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+    return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
 }
 
 /**

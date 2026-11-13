@@ -56,6 +56,9 @@ function admin_nav_items(): array
         if (isset($groups['folder-tools']['children']['tool-passport-photo.php'])) {
             $groups['folder-tools']['children']['tool-passport-photo.php']['label'] = 'Passport Tool Settings';
         }
+        if (isset($groups['folder-tools']['children']['tool-nid-face.php'])) {
+            $groups['folder-tools']['children']['tool-nid-face.php']['label'] = 'NID Face Settings';
+        }
     }
 
     foreach ($groups as $key => $group) {
@@ -137,7 +140,7 @@ function admin_tool_registry(): array
         ['name' => 'National ID Card (NID)', 'cat' => 'Identity', 'slug' => 'nid', 'url' => '../genaretor/nid/', 'check' => '../genaretor/nid/index.php', 'keys' => ['nid']],
         ['name' => 'Smart NID', 'cat' => 'Identity', 'slug' => 'smart-nid', 'url' => '../genaretor/smartnid/', 'check' => '../genaretor/smartnid/index.php', 'keys' => ['smartnid']],
         ['name' => 'Passport Size Photo', 'cat' => 'Identity', 'slug' => 'passport-photo', 'url' => '../tools/passport/', 'check' => '../tools/passport/index.php', 'keys' => ['passport_photo']],
-        ['name' => 'NID Face Verification', 'cat' => 'Identity', 'slug' => 'nid-face', 'url' => '../tools/nid/', 'check' => '../tools/nid/index.php', 'keys' => []],
+        ['name' => 'NID Face Verification', 'cat' => 'Identity', 'slug' => 'nid-face', 'url' => '../tools/nid/', 'check' => '../tools/nid/index.php', 'keys' => ['nid_face']],
         ['name' => 'Education Certificates', 'cat' => 'Education', 'slug' => 'education-certificates', 'url' => '../genaretor/certificate/', 'check' => '../genaretor/certificate/index.php', 'keys' => ['certificate']],
         ['name' => 'Prottoyon (Attestation)', 'cat' => 'Education', 'slug' => 'prottoyon', 'url' => '../genaretor/prottoyon/', 'check' => '../genaretor/prottoyon/index.php', 'keys' => [], 'key_prefix' => 'prottoyon_'],
         ['name' => 'CV Maker', 'cat' => 'Documents', 'slug' => 'cv-maker', 'url' => '../genaretor/cvmaker/', 'check' => '../genaretor/cvmaker/index.php', 'keys' => ['cvmaker']],

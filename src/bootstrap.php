@@ -1529,6 +1529,7 @@ function repdoc_default_tools(): array
         'nid'             => 'National ID card (NID)',
         'smartnid'        => 'Smart NID card',
         'passport_photo'  => 'Passport size photo',
+        'nid_face'        => 'NID face verification',
         'prottoyon_agriculture' => 'Prottoyon: Agriculture',
         'prottoyon_annual_income' => 'Prottoyon: Annual income',
         'prottoyon_birth' => 'Prottoyon: Birth',

@@ -14,14 +14,30 @@ function h(mixed $value): string
 }
 
 $panelUrl = repdoc_panel_home();
+$me = current_user();
+$userId = (int) ($me['id'] ?? 0);
+$isAdmin = is_admin();
+$toolKey = 'nid_face';
+$toolPrices = tool_prices();
+$toolRow = $toolPrices[$toolKey] ?? ['price' => 0, 'active' => 1];
+$price = (int) ($toolRow['price'] ?? 0);
+$toolActive = (int) ($toolRow['active'] ?? 1) === 1;
+$balance = user_balance($userId);
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 $csrfOk = !$isPost || csrf_verify((string)($_POST['csrf_token'] ?? ''));
 $urlValue = $isPost ? trim((string)($_POST['url'] ?? '')) : '';
 $formUrl = $urlValue;
-$error = ($isPost && !$csrfOk) ? 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।' : null;
+if (!$toolActive) {
+    $error = 'This tool is currently off. An admin can enable it from the admin panel.';
+} elseif ($isPost && !$csrfOk) {
+    $error = 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+} else {
+    $error = null;
+}
 $result = null;
+$canRun = $toolActive && ($isAdmin || $price <= 0 || $balance >= $price);
 
-if ($isPost && $csrfOk) {
+if ($isPost && $csrfOk && $toolActive) {
     set_time_limit(180);
     $started = microtime(true);
     $steps = [];
@@ -30,6 +46,8 @@ if ($isPost && $csrfOk) {
     $fp = null;
     $buf = '';
     $photoLabel = 'Default photo';
+    $charged = 0;
+    $chargeError = false;
 
     try {
         if ($urlValue === '') {
@@ -62,6 +80,13 @@ if ($isPost && $csrfOk) {
         if ($bytes === false || strlen($bytes) < 1000) {
             throw new RuntimeException('The face photo could not be read.');
         }
+
+        $charge = charge_tool($toolKey, 'nidface_' . bin2hex(random_bytes(8)));
+        if (!$charge['ok']) {
+            $chargeError = true;
+            throw new RuntimeException((string) $charge['message']);
+        }
+        $charged = (int) ($charge['charged'] ?? 0);
 
         $t = microtime(true);
         [$fp, $buf, $mqttError] = afrs_mqtt_connect($job);
@@ -109,8 +134,10 @@ if ($isPost && $csrfOk) {
             'mqtt' => $mqttLog,
             'elapsed' => microtime(true) - $started,
             'photo' => $photoLabel,
+            'charged' => $charged,
             'failed' => false,
         ];
+        log_usage($userId, $toolKey, 'ok', 'job:' . afrs_mask($job) . ' final:' . ($final ?? 'none') . ' charged:' . $charged);
         $formUrl = '';
     } catch (Throwable $e) {
         if ($fp) {
@@ -124,8 +151,12 @@ if ($isPost && $csrfOk) {
             'mqtt' => $mqttLog,
             'elapsed' => microtime(true) - $started,
             'photo' => $photoLabel,
+            'charged' => $charged,
             'failed' => true,
         ];
+        if (!$chargeError) {
+            log_usage($userId, $toolKey, 'error', 'run-failed:' . mb_substr((string) $e->getMessage(), 0, 180));
+        }
     }
 }
 
@@ -172,6 +203,9 @@ foreach (($result['mqtt'] ?? []) as $entry) {
     </a>
     <div class="header-meta">
         <a class="pill pill-back" href="<?= e($panelUrl) ?>">← Dashboard</a>
+        <?php if ($isAdmin): ?>
+            <a class="pill pill-back" href="<?= e(repdoc_url('admin/tool-nid-face.php')) ?>">Settings</a>
+        <?php endif; ?>
         <span class="pill pill-quiet">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             Light
@@ -184,6 +218,8 @@ foreach (($result['mqtt'] ?? []) as $entry) {
         <div class="card form-card">
             <?php if ($error && !$result): ?>
                 <div class="form-error" role="alert"><?= h($error) ?></div>
+            <?php elseif ($price > 0 && !$isAdmin && $balance < $price): ?>
+                <div class="form-error" role="alert">Insufficient balance — this run needs <?= number_format($price) ?> credits; your balance is <?= number_format($balance) ?>.</div>
             <?php endif; ?>
             <form method="post" action="index.php" enctype="multipart/form-data" id="runForm" novalidate autocomplete="off">
                 <?= csrf_field() ?>
@@ -225,7 +261,17 @@ foreach (($result['mqtt'] ?? []) as $entry) {
                     <input type="file" id="photoInput" name="photo" accept="image/jpeg" hidden>
                 </div>
 
-                <button type="submit" class="run-btn" id="runBtn">
+                <div class="cost-line<?= ($price > 0 && !$isAdmin && $balance < $price) ? ' warn' : '' ?>">
+                    <?php if ($isAdmin): ?>
+                        Admin — no charge
+                    <?php elseif ($price > 0): ?>
+                        Cost per submit <strong><?= number_format($price) ?></strong> credits · Balance <strong><?= number_format($balance) ?></strong>
+                    <?php else: ?>
+                        Free tool — no charge
+                    <?php endif; ?>
+                </div>
+
+                <button type="submit" class="run-btn" id="runBtn"<?= $canRun ? '' : ' disabled' ?>>
                     <span>Run face step</span>
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
@@ -246,6 +292,15 @@ foreach (($result['mqtt'] ?? []) as $entry) {
                         <span class="status-badge neutral">No final</span>
                     <?php endif; ?>
                     <span class="result-time"><?= h(number_format((float)$result['elapsed'], 1)) ?>s</span>
+                </div>
+                <div class="result-charge">
+                    <?php if ((int)($result['charged'] ?? 0) > 0): ?>
+                        Charged <?= number_format((int)$result['charged']) ?> credits
+                    <?php elseif ($isAdmin): ?>
+                        Admin — no charge
+                    <?php else: ?>
+                        No charge
+                    <?php endif; ?>
                 </div>
 
                 <?php if ($error): ?>

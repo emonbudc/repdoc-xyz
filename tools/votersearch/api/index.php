@@ -435,12 +435,18 @@ function handle_stats(): never
 {
     $build = [];
     $buildFile = DATA_DIR . '/build.json';
+    if (!is_file($buildFile)) {
+        $buildFile = APP_ROOT . '/build.json';
+    }
     if (is_file($buildFile)) {
         $build = json_decode((string) file_get_contents($buildFile), true) ?: [];
     }
     $row = db()->query(
         'SELECT COUNT(*) AS files, COALESCE(SUM(pages),0) AS pages, COALESCE(SUM(records),0) AS records, '
         . 'COALESCE(SUM(active),0) AS active FROM files'
+    )->fetch();
+    $facets = db()->query(
+        'SELECT COUNT(DISTINCT area_no) AS areas, COUNT(DISTINCT union_key) AS unions FROM files'
     )->fetch();
     json_out([
         'ok' => true,
@@ -449,7 +455,7 @@ function handle_stats(): never
         'pages' => (int) $row['pages'],
         'records' => (int) $row['records'],
         'active' => (int) $row['active'],
-        'areas' => (int) ($build['areas'] ?? 0),
-        'unions' => (int) ($build['unions'] ?? 0),
+        'areas' => (int) ($build['areas'] ?? $facets['areas'] ?? 0),
+        'unions' => (int) ($build['unions'] ?? $facets['unions'] ?? 0),
     ]);
 }

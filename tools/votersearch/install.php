@@ -9,7 +9,7 @@ $mysql = repdoc_uses_mysql();
 
 function vs_json_files(): array
 {
-    $dir = DATA_DIR . '/json';
+    $dir = JSON_DIR;
     $files = [];
     foreach (scandir($dir) ?: [] as $name) {
         if (str_ends_with(strtolower($name), '.json')) {
@@ -27,7 +27,7 @@ function vs_union_map(): array
         return $map;
     }
     $map = [];
-    $path = DATA_DIR . '/SOURCE-README.md';
+    $path = README_PATH;
     if (!is_file($path)) {
         return $map;
     }
@@ -106,7 +106,7 @@ function vs_schema(PDO $db): void
 function vs_import_file(PDO $db, string $jsonName, int $fileId): array
 {
     $started = microtime(true);
-    $path = DATA_DIR . '/json/' . $jsonName;
+    $path = JSON_DIR . '/' . $jsonName;
     $doc = json_decode((string) file_get_contents($path), true);
     if (!is_array($doc)) {
         throw new RuntimeException('Cannot parse ' . $jsonName);
@@ -132,7 +132,7 @@ function vs_import_file(PDO $db, string $jsonName, int $fileId): array
 
     $base = substr($jsonName, 0, -5);
     $coords = null;
-    $coordPath = DATA_DIR . '/coords/' . $base . '.json';
+    $coordPath = COORD_DIR . '/' . $base . '.json';
     if (is_file($coordPath)) {
         $coords = json_decode((string) file_get_contents($coordPath), true);
     }

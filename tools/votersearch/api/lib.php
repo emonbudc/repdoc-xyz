@@ -51,6 +51,18 @@ function secret_key(): string
         return $secret;
     }
     if (!is_file(SECRET_PATH)) {
+        $dir = dirname(SECRET_PATH);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+        $handle = @fopen(SECRET_PATH, 'x');
+        if ($handle !== false) {
+            fwrite($handle, bin2hex(random_bytes(32)));
+            fclose($handle);
+            @chmod(SECRET_PATH, 0600);
+        }
+    }
+    if (!is_file(SECRET_PATH)) {
         fail('Server secret is missing.', 503);
     }
     $secret = trim((string) file_get_contents(SECRET_PATH));

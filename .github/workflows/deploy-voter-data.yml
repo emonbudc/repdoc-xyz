@@ -1,0 +1,39 @@
+name: Upload voter data to InfinityFree
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: voter-data-deploy
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch data from VOTER-LIST fork
+        run: |
+          git clone --depth 1 https://github.com/emonbudc/VOTER-LIST data-src
+          mkdir stage
+          cp -a data-src/json stage/json
+          cp -a data-src/pdf stage/pdf
+          cp -a data-src/coords stage/coords
+          cp data-src/README.md stage/README.md
+          du -sh stage stage/*
+
+      - name: Upload data via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./stage/
+          server-dir: ./htdocs/tools/votersearch/
+          exclude: |
+            **/.git*
+            **/.ftp-deploy-sync-state.json

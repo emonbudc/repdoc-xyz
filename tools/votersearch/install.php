@@ -255,8 +255,18 @@ if ($step !== '') {
             echo json_encode(['ok' => false, 'error' => 'CSRF check failed. Reload the page.']);
             exit;
         }
+        if (is_file(DATA_DIR . '/install.lock')) {
+            http_response_code(423);
+            echo json_encode(['ok' => false, 'error' => 'Installer is locked. Delete data/install.lock on the server to re-enable.']);
+            exit;
+        }
         if ($step === 'init') {
             vs_schema($db);
+            echo json_encode(['ok' => true]);
+            exit;
+        }
+        if ($step === 'lock') {
+            @file_put_contents(DATA_DIR . '/install.lock', gmdate('c'));
             echo json_encode(['ok' => true]);
             exit;
         }
@@ -280,6 +290,7 @@ if ($step !== '') {
 
 $files = vs_json_files();
 $token = csrf_token();
+$locked = is_file(DATA_DIR . '/install.lock');
 ?>
 <!doctype html>
 <html lang="en">
@@ -312,6 +323,9 @@ pre{background:#0b1119;border-radius:8px;padding:12px;max-height:220px;overflow:
 <div class="card">
   <button id="init" class="secondary">1. Rebuild tables</button>
   <button id="run">2. Import <?= count($files) ?> files</button>
+<?php if ($locked): ?>
+  <p class="warn" style="margin-top:10px">Installer is locked (data/install.lock exists). Delete that file on the server to re-enable.</p>
+<?php endif; ?>
   <div class="bar"><i id="fill"></i></div>
   <div id="state">Idle. <?= count($files) ?> JSON files found.</div>
   <div style="color:#9fb0c0;font-size:12px;margin-top:6px">source: <?= e(JSON_DIR) ?></div>
@@ -323,6 +337,7 @@ pre{background:#0b1119;border-radius:8px;padding:12px;max-height:220px;overflow:
 <script>
 const token = <?= json_encode($token) ?>;
 const files = <?= json_encode($files, JSON_UNESCAPED_UNICODE) ?>;
+const locked = <?= $locked ? 'true' : 'false' ?>;
 const init = document.getElementById('init'), run = document.getElementById('run');
 const fill = document.getElementById('fill'), state = document.getElementById('state'), log = document.getElementById('log');
 const say = (msg) => { log.textContent += msg + '\n'; log.scrollTop = log.scrollHeight; };
@@ -360,8 +375,9 @@ run.addEventListener('click', async () => {
       return;
     }
   }
-  state.textContent = 'Done. ' + voters + ' voter rows imported. Delete install.php now.';
-  init.disabled = run.disabled = false;
+  try { await post('lock'); } catch (e) { say('Lock warning: ' + e.message); }
+  state.textContent = 'Done. ' + voters + ' voter rows imported. Installer locked.';
+  init.disabled = run.disabled = true;
 });
 </script>
 </body>

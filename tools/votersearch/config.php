@@ -31,10 +31,38 @@ if (!defined('REPDOC_SKIP_AUTH') && !is_logged_in()) {
 
 if (!defined('APP_ROOT'))    define('APP_ROOT', __DIR__);
 if (!defined('DATA_DIR'))    define('DATA_DIR', APP_ROOT . '/data');
-if (!defined('JSON_DIR'))    define('JSON_DIR', is_dir(APP_ROOT . '/json') ? APP_ROOT . '/json' : DATA_DIR . '/json');
-if (!defined('COORD_DIR'))   define('COORD_DIR', is_dir(APP_ROOT . '/coords') ? APP_ROOT . '/coords' : DATA_DIR . '/coords');
-if (!defined('PDF_DIR'))     define('PDF_DIR', is_dir(APP_ROOT . '/pdf') ? APP_ROOT . '/pdf' : DATA_DIR . '/pdfs');
-if (!defined('README_PATH')) define('README_PATH', is_file(APP_ROOT . '/README.md') ? APP_ROOT . '/README.md' : DATA_DIR . '/SOURCE-README.md');
+
+$vsLegacyData = REPDOC_ROOT . '/SEARCH-VOTERLIST/data';
+$vsLegacyRoot = REPDOC_ROOT . '/SEARCH-VOTERLIST';
+
+if (!defined('JSON_DIR')) {
+    $vsPath = DATA_DIR . '/json';
+    foreach ([APP_ROOT . '/json', DATA_DIR . '/json', $vsLegacyData . '/json', $vsLegacyRoot . '/json'] as $vsCandidate) {
+        if (is_dir($vsCandidate)) { $vsPath = $vsCandidate; break; }
+    }
+    define('JSON_DIR', $vsPath);
+}
+if (!defined('COORD_DIR')) {
+    $vsPath = DATA_DIR . '/coords';
+    foreach ([APP_ROOT . '/coords', DATA_DIR . '/coords', $vsLegacyData . '/coords', $vsLegacyRoot . '/coords'] as $vsCandidate) {
+        if (is_dir($vsCandidate)) { $vsPath = $vsCandidate; break; }
+    }
+    define('COORD_DIR', $vsPath);
+}
+if (!defined('PDF_DIR')) {
+    $vsPath = DATA_DIR . '/pdfs';
+    foreach ([APP_ROOT . '/pdf', APP_ROOT . '/pdfs', DATA_DIR . '/pdfs', DATA_DIR . '/pdf', $vsLegacyData . '/pdfs', $vsLegacyData . '/pdf'] as $vsCandidate) {
+        if (is_dir($vsCandidate)) { $vsPath = $vsCandidate; break; }
+    }
+    define('PDF_DIR', $vsPath);
+}
+if (!defined('README_PATH')) {
+    $vsPath = DATA_DIR . '/SOURCE-README.md';
+    foreach ([APP_ROOT . '/README.md', DATA_DIR . '/SOURCE-README.md', $vsLegacyData . '/SOURCE-README.md', $vsLegacyRoot . '/README.md'] as $vsCandidate) {
+        if (is_file($vsCandidate)) { $vsPath = $vsCandidate; break; }
+    }
+    define('README_PATH', $vsPath);
+}
 if (!defined('DB_PATH'))     define('DB_PATH', DATA_DIR . '/voters.sqlite');
 if (!defined('SECRET_PATH')) define('SECRET_PATH', DATA_DIR . '/secret.key');
 

@@ -314,6 +314,7 @@ pre{background:#0b1119;border-radius:8px;padding:12px;max-height:220px;overflow:
   <button id="run">2. Import <?= count($files) ?> files</button>
   <div class="bar"><i id="fill"></i></div>
   <div id="state">Idle. <?= count($files) ?> JSON files found.</div>
+  <div style="color:#9fb0c0;font-size:12px;margin-top:6px">source: <?= e(JSON_DIR) ?></div>
   <pre id="log"></pre>
 </div>
 <div class="card warn">Delete <code>install.php</code> after the import finishes.</div>

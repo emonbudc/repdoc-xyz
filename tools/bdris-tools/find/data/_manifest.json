@@ -1,0 +1,273 @@
+{
+ "generated_at": "2026-11-15 04:28:55",
+ "base": "/storage/emulated/0/birth/json",
+ "pdfs": [
+  {
+   "file": "11.pdf",
+   "source": "/storage/emulated/0/birth/pdf/11.pdf",
+   "pages": 200,
+   "meta": {
+    "book_bn": "১১",
+    "book": 11,
+    "record_id": 55286,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2400,
+    "male": 1257,
+    "female": 1143,
+    "first_reg_no": "20071019510102401",
+    "last_reg_no": "20091019510104800"
+   }
+  },
+  {
+   "file": "12.pdf",
+   "source": "/storage/emulated/0/birth/pdf/12.pdf",
+   "pages": 200,
+   "meta": {
+    "book_bn": "১২",
+    "book": 12,
+    "record_id": 63442,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 89,
+    "male": 49,
+    "female": 40,
+    "first_reg_no": "20141019510104801",
+    "last_reg_no": "19841019510107191"
+   }
+  },
+  {
+   "file": "13.pdf",
+   "source": "/storage/emulated/0/birth/pdf/13.pdf",
+   "pages": 201,
+   "meta": {
+    "book_bn": "১৩",
+    "book": 13,
+    "record_id": 74457,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2389,
+    "male": 1196,
+    "female": 1193,
+    "first_reg_no": "20071019510107207",
+    "last_reg_no": "20201019510109629"
+   }
+  },
+  {
+   "file": "14.pdf",
+   "source": "/storage/emulated/0/birth/pdf/14.pdf",
+   "pages": 211,
+   "meta": {
+    "book_bn": "১৪",
+    "book": 14,
+    "record_id": 103807,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2389,
+    "male": 1157,
+    "female": 1232,
+    "first_reg_no": "19351019510109642",
+    "last_reg_no": "19571019510112037"
+   }
+  },
+  {
+   "file": "15...pdf",
+   "source": "/storage/emulated/0/birth/pdf/15...pdf",
+   "pages": 305,
+   "meta": {
+    "book_bn": "১৫",
+    "book": 15,
+    "record_id": 114657,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2389,
+    "male": 1190,
+    "female": 1199,
+    "first_reg_no": "20031019510112050",
+    "last_reg_no": "20081019510114438"
+   }
+  },
+  {
+   "file": "16.pdf",
+   "source": "/storage/emulated/0/birth/pdf/16.pdf",
+   "pages": 323,
+   "meta": {
+    "book_bn": "১৬",
+    "book": 16,
+    "record_id": 134603,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2389,
+    "male": 1269,
+    "female": 1120,
+    "first_reg_no": "20221019510114450",
+    "last_reg_no": "19701019510116851"
+   }
+  },
+  {
+   "file": "17 190.pdf",
+   "source": "/storage/emulated/0/birth/pdf/17 190.pdf",
+   "pages": 361,
+   "meta": {
+    "book_bn": "১৭",
+    "book": 17,
+    "record_id": 190407,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2322,
+    "male": 1250,
+    "female": 1072,
+    "first_reg_no": "19621019510116855",
+    "last_reg_no": "19331019510119179"
+   }
+  },
+  {
+   "file": "17.......pdf",
+   "source": "/storage/emulated/0/birth/pdf/17.......pdf",
+   "pages": 366,
+   "meta": {
+    "book_bn": "১৭",
+    "book": 17,
+    "record_id": 190407,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2388,
+    "male": 1287,
+    "female": 1101,
+    "first_reg_no": "19621019510116855",
+    "last_reg_no": "19941019510119245"
+   }
+  },
+  {
+   "file": "17.pdf",
+   "source": "/storage/emulated/0/birth/pdf/17.pdf",
+   "pages": 317,
+   "meta": {
+    "book_bn": "১৭",
+    "book": 17,
+    "record_id": 190407,
+    "book_page_label": 58,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 1249,
+    "male": 681,
+    "female": 567,
+    "first_reg_no": "19821019510117542",
+    "last_reg_no": "20241019510118825"
+   }
+  },
+  {
+   "file": "18.pdf",
+   "source": "/storage/emulated/0/birth/pdf/18.pdf",
+   "pages": 39,
+   "meta": {
+    "book_bn": "১৮",
+    "book": 18,
+    "record_id": 290150,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 240,
+    "male": 112,
+    "female": 128,
+    "first_reg_no": "20251019510119256",
+    "last_reg_no": "20241019510119495"
+   }
+  },
+  {
+   "file": "4.pdf",
+   "source": "/storage/emulated/0/birth/pdf/4.pdf",
+   "pages": 282,
+   "meta": {
+    "book_bn": "৪",
+    "book": 4,
+    "record_id": 28434,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2793,
+    "male": 1414,
+    "female": 1379,
+    "first_reg_no": "19931019510011808",
+    "last_reg_no": "19921019510012994"
+   }
+  },
+  {
+   "file": "5.pdf",
+   "source": "/storage/emulated/0/birth/pdf/5.pdf",
+   "pages": 246,
+   "meta": {
+    "book_bn": "৩",
+    "book": 3,
+    "record_id": 28433,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 2456,
+    "male": 1287,
+    "female": 1169,
+    "first_reg_no": "19921019510009398",
+    "last_reg_no": "19801019510010160"
+   }
+  },
+  {
+   "file": "6.pdf",
+   "source": "/storage/emulated/0/birth/pdf/6.pdf",
+   "pages": 362,
+   "meta": {
+    "book_bn": "৭",
+    "book": 7,
+    "record_id": 28437,
+    "book_page_label": 1,
+    "union": "বালুয়া ইউনিয়ন পরিষদ",
+    "office_id": 3459
+   },
+   "stats": {
+    "records": 3289,
+    "male": 1630,
+    "female": 1659,
+    "first_reg_no": "19451019510024602",
+    "last_reg_no": "19951019510023283"
+   }
+  }
+ ],
+ "totals": {
+  "pdfs": 13,
+  "pages": 3413,
+  "records": 26782,
+  "male": 13779,
+  "female": 13002
+ }
+}

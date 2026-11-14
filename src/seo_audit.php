@@ -571,8 +571,6 @@ if (!function_exists('repdoc_audit_health')) {
             'index.php.bak' => ['fail', 'Homepage backup is downloadable'],
             '.env' => ['fail', 'Environment file in the web root'],
             'src/setup.php' => ['warn', 'Setup script still deployed (guarded after first admin)'],
-            'tools/birthsearch/debug.php' => ['warn', 'Debug endpoint deployed'],
-            'tools/birthsearch/test_ocr_debug.php' => ['warn', 'Debug endpoint deployed'],
         ];
         foreach ($exposed as $relative => [$status, $detail]) {
             $present = is_file(REPDOC_ROOT . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative));
@@ -606,6 +604,24 @@ if (!function_exists('repdoc_audit_health')) {
             'love/.htaccess deny rule',
             $loveProtected ? 'pass' : 'fail',
             $loveProtected ? 'databases denied to the web' : 'missing deny rule'
+        );
+
+        $bdrisDataRules = (string) @file_get_contents(REPDOC_ROOT . '/tools/bdris-tools/find/data/.htaccess');
+        $bdrisDataProtected = stripos($bdrisDataRules, 'Require all denied') !== false
+            || stripos($bdrisDataRules, 'Deny from all') !== false;
+        $groups['filesystem']['bdris_data_protected'] = repdoc_audit_check(
+            'BDRIS record data deny rule',
+            $bdrisDataProtected ? 'pass' : 'fail',
+            $bdrisDataProtected ? 'raw record JSON denied to the web' : 'missing find/data/.htaccess deny rule'
+        );
+
+        $bdrisCacheRules = (string) @file_get_contents(REPDOC_ROOT . '/tools/bdris-tools/cache/.htaccess');
+        $bdrisCacheProtected = stripos($bdrisCacheRules, 'Require all denied') !== false
+            || stripos($bdrisCacheRules, 'Deny from all') !== false;
+        $groups['filesystem']['bdris_cache_protected'] = repdoc_audit_check(
+            'BDRIS cache deny rule',
+            $bdrisCacheProtected ? 'pass' : 'fail',
+            $bdrisCacheProtected ? 'saved applications denied to the web' : 'missing cache/.htaccess deny rule'
         );
 
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')

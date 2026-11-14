@@ -107,7 +107,6 @@ $formFiles = [
     'genaretor/smartnid/index.php',
     'genaretor/cvmaker/index.php',
     'genaretor/nid/index.php',
-    'tools/birthsearch/demo/index.php',
 ];
 foreach ($formFiles as $file) {
     check(str_contains((string) file_get_contents($root . '/' . $file), 'csrf_field()'), "form has a CSRF field: {$file}");
@@ -121,11 +120,6 @@ $endpointFiles = [
     'genaretor/nid/index.php',
     'genaretor/birth/api/fetch-birth.php',
     'genaretor/death/api/fetch-death.php',
-    'tools/birthsearch/demo/output.php',
-    'tools/birthsearch/demo/api/fetch-birth.php',
-    'tools/birthsearch/api/verify.php',
-    'tools/birthsearch/api/captcha_solve.php',
-    'tools/birthsearch/api/manage.php',
 ];
 foreach ($endpointFiles as $file) {
     $src = (string) file_get_contents($root . '/' . $file);
@@ -135,16 +129,34 @@ foreach ($endpointFiles as $file) {
 $jsTokenFiles = [
     'genaretor/birth/index.php',
     'genaretor/death/index.php',
-    'tools/birthsearch/index.php',
-    'tools/birthsearch/manage.php',
-    'tools/birthsearch/demo/index.php',
 ];
 foreach ($jsTokenFiles as $file) {
     check(str_contains((string) file_get_contents($root . '/' . $file), 'name="csrf-token"'), "page exposes a CSRF meta token: {$file}");
 }
-check(str_contains((string) file_get_contents($root . '/tools/birthsearch/js/main.js'), 'X-CSRF-Token'), 'search JS sends the CSRF header');
-check(str_contains((string) file_get_contents($root . '/tools/birthsearch/js/manage.js'), 'X-CSRF-Token'), 'manage JS sends the CSRF header');
-check(str_contains((string) file_get_contents($root . '/tools/birthsearch/js/main.js'), "csrf.name = 'csrf_token'"), 'print form includes a CSRF token');
+
+section('bdris tools');
+$bdrisEntries = [
+    'tools/bdris-tools/index.php' => '/guard.php',
+    'tools/bdris-tools/form.php' => '/guard.php',
+    'tools/bdris-tools/death.php' => '/guard.php',
+    'tools/bdris-tools/correction.php' => '/guard.php',
+    'tools/bdris-tools/saved.php' => '/guard.php',
+    'tools/bdris-tools/find/index.php' => '/../guard.php',
+    'tools/bdris-tools/find/birth-search.php' => '/../guard.php',
+];
+foreach ($bdrisEntries as $file => $guard) {
+    check(is_file($root . '/' . $file), "BDRIS entry exists: {$file}");
+    $src = (string) file_get_contents($root . '/' . $file);
+    check(str_contains($src, "require __DIR__ . '{$guard}'"), "BDRIS entry is access guarded: {$file}");
+}
+check(str_contains((string) file_get_contents($root . '/admin/includes/layout.php'), "'slug' => 'bdris-tools'"), 'admin registry uses the bdris-tools slug');
+$bdrisRules = (string) file_get_contents($root . '/tools/bdris-tools/.htaccess');
+check(str_contains($bdrisRules, 'RewriteRule ^cache'), 'BDRIS tool rules deny the cache directory');
+check(str_contains($bdrisRules, 'RewriteRule ^find/data'), 'BDRIS tool rules deny the record data directory');
+check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/find/data/.htaccess'), 'Require all denied'), 'BDRIS record data has a deny rule');
+check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/cache/.htaccess'), 'Require all denied'), 'BDRIS cache has a deny rule');
+check(!str_contains((string) file_get_contents($root . '/tools/bdris-tools/form.php'), 'birthsearch/index.php'), 'BDRIS form has no stale search link');
+check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/form.php'), 'href="find/index.php"'), 'BDRIS form links to the find search');
 
 section('rate-limit coverage');
 check(str_contains((string) file_get_contents($root . '/public/login/index.php'), "repdoc_rate_limit('login_ip'"), 'login is IP rate limited');

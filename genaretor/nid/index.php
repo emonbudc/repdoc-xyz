@@ -424,7 +424,7 @@ if (!$showFrom) {
         }
         .nid-submit[disabled] { opacity: .7; cursor: wait; }
 
-        /* ── Footer (tools/birthsearch standard, Repdoc token mapped) ── */
+        /* ── Footer (tools/bdris-tools standard, Repdoc token mapped) ── */
         .app-footer {
             background: var(--bg-surface);
             border-top: 1px solid var(--border-color);
@@ -657,7 +657,7 @@ if (!$showFrom) {
         </main>
     </div>
 
-    <!-- ─── Footer (tools/birthsearch এর standard footer — সব tool এ এটাই) ─── -->
+    <!-- ─── Footer (tools/bdris-tools এর standard footer — সব tool এ এটাই) ─── -->
     <footer class="app-footer">
         <div class="app-footer-inner">
             <p class="credit">Made with ❤️ by <a href="https://github.com/emonbaluahat" target="_blank" rel="noopener">Abdullah Al Emon</a> | &copy; REPDOC</p>

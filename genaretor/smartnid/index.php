@@ -322,7 +322,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
         }
         .nid-submit[disabled] { opacity: .7; cursor: wait; }
 
-        /* ── Footer (tools/birthsearch standard, Repdoc token mapped) ── */
+        /* ── Footer (tools/bdris-tools standard, Repdoc token mapped) ── */
         .app-footer {
             background: var(--bg-surface);
             border-top: 1px solid var(--border-color);

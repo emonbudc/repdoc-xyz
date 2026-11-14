@@ -25,11 +25,15 @@ access_log
 */uploads/*
 **/qr_codes/*
 !genaretor/birth/qr_codes/*
-!tools/birthsearch/demo/qr_codes/*
 !*/uploads/.gitkeep
 
-# Build artifacts over InfinityFree 10 MB per-file limit (see tools/birthsearch/install.php)
-# Kept on disk, excluded from Git and FTP. MySQL import uses data/*.docx instead.
+# BDRIS tools runtime state — submissions and upstream cookies never get committed.
+tools/bdris-tools/cache/*
+!tools/bdris-tools/cache/.htaccess
+!tools/bdris-tools/cache/.gitkeep
+tools/bdris-tools/*.pid
+
+# Build artifacts over InfinityFree 10 MB per-file limit
 *.zip
 
 # Local tooling (not runtime)
@@ -51,7 +55,6 @@ Thumbs.db
 !love/repdoc.db
 !love/birth_records.db
 !love/birth_register_src.db
-!tools/birthsearch/data/*.docx
 
 # SEO audit cache (regenerated on demand)
 love/seo-audit.json

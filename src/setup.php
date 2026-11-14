@@ -189,7 +189,6 @@ if (!$db) {
     $legacy = [
         REPDOC_ROOT . '/genaretor/birth/auth/birth.db',
         REPDOC_ROOT . '/genaretor/birth/search/demo/auth/birth.db',
-        REPDOC_ROOT . '/tools/birthsearch/demo/auth/birth.db',
     ];
 
     $imported = 0;

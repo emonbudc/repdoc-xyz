@@ -1,0 +1,33 @@
+# BDRIS forms + record search — Apache hardening (InfinityFree-safe)
+AddDefaultCharset UTF-8
+ServerSignature Off
+Options -Indexes -MultiViews
+
+# Never serve the guard, docs, runtime state or raw record data directly.
+<IfModule mod_authz_core.c>
+  <FilesMatch "(?i)(^guard\.php$|\.(pid|log|md|json|lock|jar|sql|db|py|bat|env|key|bak)$)">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <IfModule mod_access_compat.c>
+    <FilesMatch "(?i)(^guard\.php$|\.(pid|log|md|json|lock|jar|sql|db|py|bat|env|key|bak)$)">
+      Order allow,deny
+      Deny from all
+    </FilesMatch>
+  </IfModule>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule (^|/)\. - [F,L,NC]
+  RewriteRule ^cache(?:/|$) - [F,L,NC]
+  RewriteRule ^find/data(?:/|$) - [F,L,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

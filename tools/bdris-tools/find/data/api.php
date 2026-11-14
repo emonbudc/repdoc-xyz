@@ -162,7 +162,7 @@ function matches(array $r, array $f): bool
 
 $path = realpath(DATA_FILE);
 if ($path === false || !is_file($path) || !is_readable($path)) {
-    fail('data file not found: json/all_records.json', 500);
+    fail('record data is not ready — an admin must run tools/bdris-tools/merge.php', 503);
 }
 
 $params = input();

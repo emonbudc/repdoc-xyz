@@ -155,8 +155,24 @@ check(str_contains($bdrisRules, 'RewriteRule ^cache'), 'BDRIS tool rules deny th
 check(str_contains($bdrisRules, 'RewriteRule ^find/data'), 'BDRIS tool rules deny the record data directory');
 check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/find/data/.htaccess'), 'Require all denied'), 'BDRIS record data has a deny rule');
 check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/cache/.htaccess'), 'Require all denied'), 'BDRIS cache has a deny rule');
+check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/find/data/parts/.htaccess'), 'Require all denied'), 'BDRIS record parts have a deny rule');
 check(!str_contains((string) file_get_contents($root . '/tools/bdris-tools/form.php'), 'birthsearch/index.php'), 'BDRIS form has no stale search link');
 check(str_contains((string) file_get_contents($root . '/tools/bdris-tools/form.php'), 'href="find/index.php"'), 'BDRIS form links to the find search');
+check(str_contains((string) file_get_contents($root . '/.gitignore'), 'tools/bdris-tools/find/data/all_records.json'), 'the merged record file is ignored by Git');
+check(is_file($root . '/tools/bdris-tools/merge.php'), 'BDRIS merge page exists');
+$mergeSrc = (string) file_get_contents($root . '/tools/bdris-tools/merge.php');
+check(str_contains($mergeSrc, 'require_admin()'), 'BDRIS merge page is admin only');
+check(str_contains($mergeSrc, 'csrf_verify_request()'), 'BDRIS merge page verifies CSRF');
+check(str_contains($mergeSrc, 'all_records_part_'), 'BDRIS merge page reads the split parts');
+$bdrisParts = glob($root . '/tools/bdris-tools/find/data/parts/all_records_part_*.json') ?: [];
+check(count($bdrisParts) >= 2, 'BDRIS record data is split into parts');
+$oversize = 0;
+foreach ($bdrisParts as $part) {
+    if ((int) filesize($part) >= 10 * 1024 * 1024) {
+        $oversize++;
+    }
+}
+check($oversize === 0, 'every BDRIS record part is under 10 MiB');
 
 section('rate-limit coverage');
 check(str_contains((string) file_get_contents($root . '/public/login/index.php'), "repdoc_rate_limit('login_ip'"), 'login is IP rate limited');

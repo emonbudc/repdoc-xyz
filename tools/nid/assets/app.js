@@ -174,6 +174,25 @@ dropzone?.addEventListener('drop', (event) => {
     }
 });
 
+document.addEventListener('paste', (event) => {
+    const activeTab = $('.tab.active');
+    if (!activeTab || activeTab.dataset.tab !== 'qr') {
+        return;
+    }
+    const items = event.clipboardData?.items || [];
+    for (const item of items) {
+        if (!item.type || !item.type.startsWith('image/')) {
+            continue;
+        }
+        const file = item.getAsFile();
+        if (file) {
+            event.preventDefault();
+            handleQrFile(file);
+            return;
+        }
+    }
+});
+
 photoInput?.addEventListener('change', () => {
     const file = photoInput.files?.[0];
     if (!file) {

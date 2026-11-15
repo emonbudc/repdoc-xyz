@@ -443,7 +443,7 @@ td.name{font-weight:600;min-width:150px}
 <div class="drop-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="8" width="3" height="3" rx=".6" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="8" width="3" height="3" rx=".6" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="13" width="3" height="3" rx=".6" stroke="currentColor" stroke-width="1.6"/><path d="M13 13h1.5v1.5H13zM16.5 13H16v1.5h.5zM13 16.5h1.5V16H13zM15.5 15.5H16V16h-.5z" fill="currentColor"/></svg></div>
 <strong>QR স্ক্রিনশট ছেড়ে দিন</strong>
 <span>অথবা ক্লিক করে ছবি বেছে নিন</span>
-<small>ব্রাউজারেই ডিকোড হয় · স্বয়ংক্রিয়ভাবে রান শুরু হবে</small>
+<small>ড্র্যাগ, ক্লিক বা Ctrl+V পেস্ট · ব্রাউজারেই ডিকোড হয়</small>
 </div>
 <div class="decode-status" id="decodeStatus" aria-live="polite"></div>
 </div>

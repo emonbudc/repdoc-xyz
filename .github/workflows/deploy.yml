@@ -78,3 +78,4 @@ jobs:
             **/tests/**
             **/android/**
             **/.DS_Store
+            **/tools/votersearch-V2/photos/**

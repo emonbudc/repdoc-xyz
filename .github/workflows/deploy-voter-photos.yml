@@ -1,0 +1,45 @@
+name: Deploy voter photos
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: voter-photos
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage photo chunk
+        run: |
+          mkdir -p stage/tools/votersearch-V2/photos
+          mapfile -t dirs < <(ls -1 tools/votersearch-V2/photos | sort)
+          per=6
+          start=$(( ${{ matrix.chunk }} * per ))
+          for ((i=start; i<start+per && i<${#dirs[@]}; i++)); do
+            cp -a "tools/votersearch-V2/photos/${dirs[$i]}" stage/tools/votersearch-V2/photos/
+          done
+          echo "dirs: $(ls -1 stage/tools/votersearch-V2/photos | wc -l), files: $(find stage -type f | wc -l)"
+
+      - name: Upload chunk via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./stage/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './htdocs/' }}
+          state-name: .ftp-voter-photos-${{ matrix.chunk }}.json
+          exclude: |
+            **/.ftp-*

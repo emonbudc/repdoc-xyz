@@ -395,6 +395,7 @@ td.name{font-weight:600;min-width:150px}
 .copy-btn{border:1px solid #c9d9f2;background:#fff;color:var(--blue);border-radius:8px;padding:7px 12px;font:600 12px var(--font-bn);cursor:pointer}
 .again-link{display:inline-block;margin-top:14px;font-weight:600;color:var(--blue);text-decoration:none;font-size:13px}
 .overlay{position:fixed;inset:0;background:rgba(6,20,48,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.overlay[hidden]{display:none!important}
 .overlay-card{background:#fff;border-radius:16px;padding:26px 30px;text-align:center;max-width:340px;box-shadow:0 24px 60px -30px rgba(0,0,0,.5)}
 .overlay-card h3{margin:12px 0 4px;font-size:16px}
 .overlay-card p{margin:0;color:var(--muted);font-size:12.5px}

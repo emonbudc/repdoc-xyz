@@ -77,6 +77,24 @@
             .replace(/'/g, "&#39;");
     }
 
+    function dobEn(value) {
+        var s = String(value === null || value === undefined ? "" : value).trim();
+        if (s === "") { return ""; }
+        s = s.replace(/[০-৯]/g, function (ch) { return String(ch.charCodeAt(0) - 2534); });
+        var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) { return s; }
+        return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+    }
+
+    function nidOf(dob, voterNoDigits) {
+        var s = String(dob === null || dob === undefined ? "" : dob).trim()
+            .replace(/[০-৯]/g, function (ch) { return String(ch.charCodeAt(0) - 2534); });
+        var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        var tail = String(voterNoDigits === null || voterNoDigits === undefined ? "" : voterNoDigits).slice(-6);
+        if (!m || tail.length !== 6) { return ""; }
+        return m[3] + "1019510" + tail;
+    }
+
     function fmt(value) {
         var number = Number(value);
         if (!isFinite(number)) return "—";
@@ -166,7 +184,7 @@
             "viewerEmpty", "viewerBody", "backdrop", "toast",
             "builtAt", "vAvatar", "vName", "vStatus", "vMeta",
             "copyBtn", "dVoterNo", "dSerial", "dFather", "dMother", "dOccupation",
-            "dDob", "dAddress", "dChips", "pdfFileName", "liveToggle",
+            "dDob", "dNid", "dAddress", "dChips", "pdfFileName", "liveToggle",
             "pdfToolbar", "pagePrev", "pageNext", "pageNow", "pageTotal",
             "zoomIn", "zoomOut", "zoomFit", "jumpVoter", "pdfStage", "pdfOff",
             "pdfLoading", "pdfError", "retryPdf", "enableLive", "pdfCanvasWrap",
@@ -639,7 +657,8 @@
         els.dFather.textContent = voter.father || "—";
         els.dMother.textContent = voter.mother || "—";
         els.dOccupation.textContent = voter.occupation || "—";
-        els.dDob.textContent = voter.dob || "—";
+        els.dDob.textContent = dobEn(voter.dob) || "—";
+        els.dNid.textContent = nidOf(voter.dob, voter.voter_no_digits) || "—";
         els.dAddress.textContent = voter.address || "—";
         els.dChips.innerHTML = [
             chip(voter.area, "এলাকা"),
@@ -684,11 +703,12 @@
         var lines = [
             "নাম: " + (voter.name || ""),
             "ভোটার নম্বর: " + (voter.voter_no || voter.voter_no_digits || ""),
+            "এনআইডি: " + nidOf(voter.dob, voter.voter_no_digits),
             "ক্রমিক: " + (voter.serial || ""),
             "পিতা: " + (voter.father || ""),
             "মাতা: " + (voter.mother || ""),
             "পেশা: " + (voter.occupation || ""),
-            "জন্ম তারিখ: " + (voter.dob || ""),
+            "জন্ম তারিখ: " + dobEn(voter.dob),
             "ঠিকানা: " + (voter.address || ""),
             "এলাকা: " + (voter.area || "") + " (" + (voter.area_no || "") + ")",
             "ইউনিয়ন: " + (voter.union || ""),

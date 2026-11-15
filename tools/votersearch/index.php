@@ -55,6 +55,8 @@ header(
             </span>
         </a>
         <div class="topbar-right">
+            <a class="topbar-meta" href="../../nid/index.php">এনআইডি টুল</a>
+            <a class="topbar-meta" href="../../votersearch-V2/find/index.php">ভোটার সার্চ V2</a>
             <span class="topbar-meta" id="builtAt">Local · private</span>
         </div>
     </div>
@@ -203,6 +205,7 @@ header(
 
                 <div class="detail-grid">
                     <div class="detail"><span>ভোটার নম্বর</span><strong id="dVoterNo" class="mono">—</strong></div>
+                    <div class="detail"><span>এনআইডি</span><strong id="dNid" class="mono">—</strong></div>
                     <div class="detail"><span>ক্রমিক</span><strong id="dSerial">—</strong></div>
                     <div class="detail"><span>পিতা</span><strong id="dFather">—</strong></div>
                     <div class="detail"><span>মাতা</span><strong id="dMother">—</strong></div>

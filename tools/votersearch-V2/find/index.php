@@ -345,7 +345,7 @@ td.name{font-weight:600;min-width:150px}
         s = s.replace(/[০-৯]/g, function (ch) { return String(ch.charCodeAt(0) - 2534); });
         var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
         if (!m) { return s; }
-        return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+        return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
     }
 
     function photoUrl(path) {

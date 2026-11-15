@@ -149,8 +149,6 @@ td.name{font-weight:600;min-width:150px}
 .row-link{font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--blue)}
 .link-btn{background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 .link-btn:hover{text-decoration:underline}
-.voter-photo{width:34px;height:40px;border-radius:6px;object-fit:cover;background:#eef3fa;border:1px solid #e2eaf7;display:block}
-.voter-photo.blank{display:grid;place-items:center;color:#9aa8bd;font-size:10px}
 .empty{padding:30px 18px;text-align:center;color:var(--muted);font-size:12.5px}
 .empty strong{display:block;color:#142747;font-size:14px;margin-bottom:4px}
 .results-loading{opacity:.55;pointer-events:none;transition:opacity .15s}
@@ -226,7 +224,7 @@ td.name{font-weight:600;min-width:150px}
 </form>
 </section>
 <section class="panel-card" id="results"><div class="panel-head"><div><span class="eyebrow">ফলাফল</span><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><p id="resultMeta">রেকর্ড লোড হচ্ছে…</p></div><div class="actions"><label for="perPage" class="muted" style="font-size:11.5px">প্রতি পৃষ্ঠায়</label><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select><button type="button" class="btn btn-ghost" id="printBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>প্রিন্ট</button></div></div>
-<div class="table-wrap"><table><thead><tr><th>ছবি</th><th>ভোটার নম্বর</th><th>নাম</th><th>জন্ম তারিখ</th><th>লিঙ্গ</th><th>পিতা</th><th>মাতা</th><th>ওয়ার্ড</th><th>এলাকা</th><th></th></tr></thead><tbody id="resultBody"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>ভোটার নম্বর</th><th>নাম</th><th>জন্ম তারিখ</th><th>লিঙ্গ</th><th>পিতা</th><th>মাতা</th><th>ওয়ার্ড</th><th>এলাকা</th><th></th></tr></thead><tbody id="resultBody"></tbody></table></div>
 <div class="empty" id="resultEmpty" hidden><strong>কোনো রেকর্ড পাওয়া যায়নি</strong>অন্য নাম, ভোটার নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।</div>
 <div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
 </section>
@@ -287,12 +285,6 @@ td.name{font-weight:600;min-width:150px}
         var p = String(path || '').trim();
         if (p === '') { return ''; }
         return 'photo.php?p=' + encodeURIComponent(p);
-    }
-
-    function thumb(r) {
-        var src = photoUrl(r.photo);
-        if (src === '') { return '<span class="voter-photo blank">নেই</span>'; }
-        return '<img class="voter-photo" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">';
     }
 
     var searchKeys = ['q', 'name', 'voter_no', 'father', 'mother', 'dob', 'gender', 'ward', 'area', 'occupation', 'record_page', 'page', 'per_page', 'ajax'];
@@ -393,7 +385,6 @@ td.name{font-weight:600;min-width:150px}
         var html = '';
         rows.forEach(function (r, index) {
             html += '<tr>';
-            html += '<td>' + thumb(r) + '</td>';
             html += '<td class="app">' + esc(show(r.voter_no)) + '</td>';
             html += '<td class="name">' + esc(show(r.name)) + '</td>';
             html += '<td class="muted">' + esc(show(r.dob)) + '</td>';

@@ -14,7 +14,65 @@ function fx_bn($v): string
     return strtr((string)$v, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
 }
 
+$voterTool = tool_prices()['voter_search'] ?? null;
+$voterOff = $voterTool !== null && (int)($voterTool['active'] ?? 1) !== 1;
+
+if ($voterOff) {
+    http_response_code(403);
+    if ((string)($_GET['ajax'] ?? '') === '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => 'এই টুলটি বর্তমানে বন্ধ আছে।'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+    ?>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ভোটার সার্চ — বন্ধ</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7fc;color:#12233f;font:15px/1.6 'Hind Siliguri',system-ui,'Noto Sans Bengali',sans-serif;padding:24px}
+.card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;padding:28px;max-width:440px;text-align:center;box-shadow:0 18px 40px -30px rgba(18,47,100,.45)}
+h1{margin:0 0 6px;font-size:20px}
+p{margin:0 0 16px;color:#66758c}
+a{display:inline-block;background:#0b57d0;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:10px 18px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>ভোটার সার্চ বর্তমানে বন্ধ</h1>
+<p>এই টুলটি অ্যাডমিন সাময়িকভাবে বন্ধ রেখেছেন। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
+<a href="../../index.php">হোমে ফিরুন</a>
+</div>
+</body>
+</html>
+    <?php
+    exit;
+}
+
 if ((string)($_GET['ajax'] ?? '') === '1') {
+    $filterKeys = ['q', 'name', 'voter_no', 'father', 'mother', 'dob', 'gender', 'ward', 'area', 'occupation', 'record_page'];
+    $hasFilter = false;
+    foreach ($filterKeys as $key) {
+        if (trim((string)($_GET[$key] ?? '')) !== '') {
+            $hasFilter = true;
+            break;
+        }
+    }
+    $requestedPage = max(1, (int)($_GET['page'] ?? 1));
+
+    if ($hasFilter && $requestedPage === 1) {
+        $charge = charge_tool('voter_search');
+        if (!$charge['ok']) {
+            http_response_code($charge['reason'] === 'inactive' ? 403 : 402);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'error' => (string)$charge['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+    }
+
     define('VOTER_SEARCH', true);
     require __DIR__ . '/data/api.php';
     exit;

@@ -137,6 +137,7 @@ function admin_tool_registry(): array
         ['name' => 'Death Certificate Generator', 'cat' => 'Death', 'slug' => 'death-certificate', 'url' => '../genaretor/death/index.php', 'check' => '../genaretor/death/index.php', 'keys' => ['death_generator']],
         ['name' => 'BDRIS Tools', 'cat' => 'Birth', 'slug' => 'bdris-tools', 'url' => '../tools/bdris-tools/index.php', 'check' => '../tools/bdris-tools/index.php', 'keys' => ['birth_search', 'birth_export', 'birth_detail']],
         ['name' => 'Voter List Search', 'cat' => 'Voter', 'slug' => 'votersearch', 'url' => '../tools/votersearch/index.php', 'check' => '../tools/votersearch/index.php', 'keys' => []],
+        ['name' => 'Voter Search V2', 'cat' => 'Voter', 'slug' => 'votersearch-v2', 'url' => '../tools/votersearch-V2/find/index.php', 'check' => '../tools/votersearch-V2/find/index.php', 'keys' => ['voter_search']],
         ['name' => 'National ID Card (NID)', 'cat' => 'Identity', 'slug' => 'nid', 'url' => '../genaretor/nid/', 'check' => '../genaretor/nid/index.php', 'keys' => ['nid']],
         ['name' => 'Smart NID', 'cat' => 'Identity', 'slug' => 'smart-nid', 'url' => '../genaretor/smartnid/', 'check' => '../genaretor/smartnid/index.php', 'keys' => ['smartnid']],
         ['name' => 'Passport Size Photo', 'cat' => 'Identity', 'slug' => 'passport-photo', 'url' => '../tools/passport/', 'check' => '../tools/passport/index.php', 'keys' => ['passport_photo']],

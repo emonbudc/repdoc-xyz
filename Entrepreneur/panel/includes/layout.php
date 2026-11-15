@@ -25,6 +25,7 @@ function udc_tools(): array
         ['key' => 'death',      'name' => 'Death Certificate Generator', 'nav' => 'মৃত্যু নিবন্ধন', 'cat' => 'Death', 'icon' => 'a-file', 'url' => 'genaretor/death/', 'check' => 'genaretor/death/index.php'],
         ['key' => 'bdris-tools', 'name' => 'BDRIS Tools', 'nav' => 'বিডিআরআইএস টুলস', 'cat' => 'Birth', 'icon' => 'a-file', 'url' => 'tools/bdris-tools/', 'check' => 'tools/bdris-tools/index.php', 'admin_only' => true],
         ['key' => 'votersearch', 'name' => 'Voter List Search', 'nav' => 'ভোটার সার্চ', 'cat' => 'Voter', 'icon' => 'a-users', 'url' => 'tools/votersearch/', 'check' => 'tools/votersearch/index.php'],
+        ['key' => 'votersearch-v2', 'name' => 'Voter Search V2', 'nav' => 'ভোটার সার্চ V2', 'cat' => 'Voter', 'icon' => 'a-users', 'url' => 'tools/votersearch-V2/find/', 'check' => 'tools/votersearch-V2/find/index.php', 'price_key' => 'voter_search', 'admin_only' => true],
         ['key' => 'nid',        'name' => 'National ID Card (NID)', 'nav' => 'জাতীয় পরিচয়পত্র (NID)', 'cat' => 'Identity', 'icon' => 'a-id', 'url' => 'genaretor/nid/', 'check' => 'genaretor/nid/index.php'],
         ['key' => 'smartnid',   'name' => 'Smart NID', 'nav' => 'স্মার্ট NID', 'cat' => 'Identity', 'icon' => 'a-id', 'url' => 'genaretor/smartnid/', 'check' => 'genaretor/smartnid/index.php'],
         ['key' => 'passport',   'name' => 'পাসপোর্ট সাইজ ছবি', 'nav' => 'পাসপোর্ট সাইজ ছবি', 'cat' => 'Identity', 'icon' => 'a-camera', 'url' => 'tools/passport/', 'check' => 'tools/passport/index.php'],

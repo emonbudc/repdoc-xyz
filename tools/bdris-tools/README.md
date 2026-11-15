@@ -1,6 +1,6 @@
 # BDRIS Tools — Birth, Death & Correction Registration Forms
 
-A standalone PHP suite for birth registration applications on the BDRIS portal, a local death registration form, a birth correction application form, and a saved-application report page.
+A standalone PHP suite for birth registration applications on the BDRIS portal, a live death registration form, a live birth correction application form, and a saved-application report page.
 
 ## Features
 
@@ -12,7 +12,7 @@ A standalone PHP suite for birth registration applications on the BDRIS portal, 
 - OTP send and verify flow
 - Local success page with the full application summary and print/PDF action
 - `death.php`: local death registration form with death details, death place, residence address, applicant details, validation, and a generated `DR-...` reference
-- `correction.php`: birth registration correction form with current record details, correction type and corrected values, reason, applicant details, and a generated `CR-...` reference
+- `correction.php`: live birth registration correction form with BDRIS search, corrected values, attachment upload, applicant details, OTP verification, and a generated `CR-...` local reference
 - Dedicated `saved.php` report page for all stored applications (birth, death, correction), filterable by today, custom date range, last 7 days, or last 30 days
 - Per-application detail view with type-aware sections and print/PDF action from the report
 - No database; state and cookies are stored in a per-session cache directory
@@ -99,12 +99,14 @@ The live flow uses the BDRIS session, CSRF token and captcha. Uploading an attac
 ## Correction application
 
 1. Open `correction.php` from the homepage, the death form, or the saved-applications page.
-2. Enter the birth registration number and the current record details (name, birth date, gender, parents).
-3. Select the correction type and fill the corrected values that apply (name, birth date, parents, gender), then describe the correction and the reason.
-4. Enter the applicant's details, relation, phone, email and attachment notes.
-5. Accept the declaration and submit. A local reference like `CR-20261114-165107-491` is generated and the record is stored in the same `cache/apps/` store with `kind` set to `correction`.
+2. Enter the birth registration number and date of birth, solve the BDRIS captcha, and search the live birth record.
+3. Fill only the corrected fields that apply (Bangla/English name, birth date, gender, parents, sibling order, nationality, NID, passport). The reason is submitted as "wrongly recorded".
+4. Enter the applicant's relation, English name, applicant BRN and date of birth (not needed for `SELF`), phone and email.
+5. Upload at least one attachment (JPG/PNG/GIF/PDF, max 2 MB) and accept the declaration.
+6. Click `বিআরআইএস যাচাই` to validate, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
+7. Submit. `correction.php` posts to `bdris.gov.bd/br/correction`; the acknowledgement stays on the same URL and carries the BDRIS application number and the submission deadline, which are extracted and stored in `cache/apps/` with `kind` set to `correction`.
 
-Correction applications are stored locally only; `correction.php` does not submit to `bdris.gov.bd`.
+The live flow uses a desktop user agent for the correction page, plus the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; the token from the upload response is reused so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML. An existing correction application for the same UBRN blocks a second submission; BDRIS returns the existing application ID in the validation response.
 
 ## Single-word names
 
@@ -118,8 +120,8 @@ Father and mother names are entered as a single full name in each language.
 
 - The form is preconfigured for Balua Union; the division, district, upazila, union and post office fields are fixed and submitted automatically.
 - Ward numbers and voter-area names are stored in `form.php`.
-- Every successful submission is stored under `cache/apps/` as `<reference>.json` with the full acknowledgement details. Birth records use the BDRIS application number as the key; death records use a generated `DR-YYYYMMDD-HHMMSS-NNN` reference and correction records use `CR-YYYYMMDD-HHMMSS-NNN`. `cache/apps/index.json` keeps a summary of all stored applications, including `kind` (`birth`, `death` or `correction`), submission time, name, date of birth or death, cause of death, correction type, requested corrected name and date, phone, email and office.
-- `saved.php` shows a type badge, uses the death date and cause for death records, the correction type for correction records, and renders type-specific detail sections.
+- Every successful submission is stored under `cache/apps/` as `<reference>.json` with the full acknowledgement details. Birth records use the BDRIS application number as the key; death records use a generated `DR-YYYYMMDD-HHMMSS-NNN` reference and correction records use `CR-YYYYMMDD-HHMMSS-NNN`. Correction records also store the live BDRIS application number and submission deadline. `cache/apps/index.json` keeps a summary of all stored applications, including `kind` (`birth`, `death` or `correction`), submission time, name, date of birth or death, cause of death, correction type, requested corrected name and date, phone, email and office.
+- `saved.php` shows a type badge, uses the death date and cause for death records, the correction type for correction records, shows the live correction application number and deadline, and renders type-specific detail sections.
 - The cache directory stores session state and upstream cookies. Keep it outside the public web root or deny direct HTTP access to it.
 - Serve the form over HTTPS in production.
 - This project is not affiliated with BDRIS.

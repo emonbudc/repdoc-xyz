@@ -55,6 +55,8 @@ function sv_row_from_details(array $d): array
         'submitted_iso' => (string)($d['submitted_iso'] ?? ''),
         'office' => (string)($d['office'] ?? ''),
         'deadline' => (string)($d['deadline'] ?? ''),
+        'live' => !empty($d['live']),
+        'live_application_no' => (string)($d['live_application_no'] ?? ''),
         'name_bn' => (string)($d['name_bn'] ?? ''),
         'name_en' => (string)($d['name_en'] ?? ''),
         'dob' => (string)($d['dob'] ?? ''),
@@ -790,7 +792,7 @@ if ($viewId !== '') {
     <?php } ?>
     <?php } elseif ($kind === 'correction') { ?>
     <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('সংশোধনের ধরন', $val('correction_type')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
+    <?php $row('কার্যালয়', $val('office')); $row('লাইভ আবেদন নম্বর', $val('live_application_no')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সংশোধনের ধরন', $val('correction_type')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
     </div></div>
     <div class="sec"><h2>মূল নিবন্ধনের তথ্য</h2><div class="kv">
     <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); $row('পিতার নাম', $val('father_bn')); $row('মাতার নাম', $val('mother_bn')); ?>

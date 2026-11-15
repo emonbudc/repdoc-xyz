@@ -204,7 +204,7 @@ form?.addEventListener('submit', (event) => {
     runBtn.disabled = true;
     const label = runBtn.querySelector('span');
     if (label) {
-        label.textContent = 'Running...';
+        label.textContent = 'চালু হচ্ছে…';
     }
     overlay.hidden = false;
 });
@@ -214,7 +214,7 @@ window.addEventListener('pageshow', () => {
     runBtn.disabled = false;
     const label = runBtn.querySelector('span');
     if (label) {
-        label.textContent = 'Run face step';
+        label.textContent = 'ফেস স্টেপ চালান';
     }
 });
 

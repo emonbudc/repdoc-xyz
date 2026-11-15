@@ -3,6 +3,7 @@
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,10 +13,19 @@ PARTS_DIR = os.path.join(OUT_DIR, 'parts')
 PART_LIMIT = 8 * 1024 * 1024
 
 BN = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
+BN_REV = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 
 
 def bn(value):
     return str(value).translate(BN)
+
+
+def nid_of(dob, voter_no_digits):
+    match = re.fullmatch(r'(\d{1,2})/(\d{1,2})/(\d{4})', str(dob or '').translate(BN_REV).strip())
+    tail = str(voter_no_digits or '')[-6:]
+    if not match or len(tail) != 6:
+        return ''
+    return match.group(3) + '1019510' + tail
 
 
 def load():
@@ -50,6 +60,7 @@ def flatten(files):
                 'name': row.get('name', ''),
                 'voter_no': row.get('voter_no', ''),
                 'voter_no_en': row.get('voter_no_digits', ''),
+                'nid': nid_of(row.get('dob', ''), row.get('voter_no_digits', '')),
                 'father': row.get('father', ''),
                 'mother': row.get('mother', ''),
                 'occupation': row.get('occupation', ''),

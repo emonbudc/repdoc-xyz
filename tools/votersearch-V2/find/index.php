@@ -519,6 +519,7 @@ td.name{font-weight:600;min-width:150px}
         detailTop.innerHTML = top;
         var fields = [
             ['ভোটার নম্বর', r.voter_no],
+            ['এনআইডি', r.nid],
             ['নাম', r.name],
             ['পিতার নাম', r.father],
             ['মাতার নাম', r.mother],

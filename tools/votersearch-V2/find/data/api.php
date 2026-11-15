@@ -23,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 const DATA_FILE = __DIR__ . '/all_records.json';
 const PARTS_GLOB = __DIR__ . '/parts/all_records_part_*.json';
 const TEXT_FIELDS = ['name', 'father', 'mother', 'address', 'occupation', 'area', 'union', 'upazila', 'district'];
-const Q_FIELDS = ['name', 'father', 'mother', 'address', 'occupation', 'area', 'union', 'upazila', 'district', 'gender', 'gender_bn', 'voter_no', 'voter_no_en', 'dob', 'ward', 'area_no', 'area_code', 'serial', 'serial_bn'];
+const Q_FIELDS = ['name', 'father', 'mother', 'address', 'occupation', 'area', 'union', 'upazila', 'district', 'gender', 'gender_bn', 'voter_no', 'voter_no_en', 'nid', 'dob', 'ward', 'area_no', 'area_code', 'serial', 'serial_bn'];
 const DIGITS = ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9'];
 
 function respond(array $payload, int $status = 200): never
@@ -119,7 +119,7 @@ function matches(array $r, array $f): bool
             return false;
         }
     }
-    foreach (['voter_no', 'ward', 'area_no', 'area_code', 'serial'] as $field) {
+    foreach (['voter_no', 'nid', 'ward', 'area_no', 'area_code', 'serial'] as $field) {
         $v = $f[$field] ?? '';
         if ($v !== '') {
             $v = en_digits($v);
@@ -197,7 +197,7 @@ function load_records(): array
 
 $params = input();
 $f = [];
-foreach (['q', 'name', 'father', 'mother', 'occupation', 'address', 'area', 'union', 'upazila', 'district', 'gender', 'ward', 'area_no', 'area_code', 'serial', 'voter_no', 'dob'] as $key) {
+foreach (['q', 'name', 'father', 'mother', 'occupation', 'address', 'area', 'union', 'upazila', 'district', 'gender', 'ward', 'area_no', 'area_code', 'serial', 'voter_no', 'nid', 'dob'] as $key) {
     $v = text($params[$key] ?? '');
     if (mb_strlen($v) > 120) {
         fail("parameter '$key' is too long");

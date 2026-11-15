@@ -71,6 +71,7 @@ jobs:
             **/*.backup
             **/*.bak
             **/*.old
+            **/love/repdoc.db
             **/love/seo-controls.json
             **/love/gsc-oauth.json
             **/love/gsc-cache.json

@@ -782,8 +782,15 @@ function ff_action_parent_info(string $sid, array $state): array
         $msg = ff_extract_errors((string)$r['body']);
         return ['ok' => false, 'message' => $msg !== '' ? $msg : 'পিতামাতার তথ্য যাচাই করা যায়নি'];
     }
+    if (!array_is_list($j)) {
+        $msg = trim((string)($j['message'] ?? ''));
+        if ($msg !== '' || isset($j['error']) || (isset($j['success']) && !$j['success'])) {
+            return ['ok' => false, 'message' => $msg !== '' ? $msg : 'পিতামাতার তথ্য যাচাই করা যায়নি'];
+        }
+        $j = [$j];
+    }
     if ($j === []) {
-        return ['ok' => false, 'message' => 'এই জন্ম নিবন্ধন নম্বর ও জন্ম তারিখে কোনো রেকর্ড পাওয়া যায়নি'];
+        return ['ok' => false, 'message' => 'এই জন্ম নিবন্ধন নম্বর, জন্ম তারিখ ও নামে কোনো রেকর্ড পাওয়া যায়নি'];
     }
     if (count($j) > 1) {
         return ['ok' => false, 'message' => 'একাধিক রেকর্ড পাওয়া গেছে, নম্বর ও জন্ম তারিখ যাচাই করুন'];
@@ -795,9 +802,6 @@ function ff_action_parent_info(string $sid, array $state): array
     }
     $nameBn = trim((string)($p['personNameBn'] ?? ''));
     $nameEnOut = trim((string)($p['personNameEn'] ?? ''));
-    if ($nameBn === '' && $nameEnOut === '') {
-        return ['ok' => false, 'message' => 'রেকর্ডে নাম পাওয়া যায়নি'];
-    }
     return [
         'ok' => true,
         'message' => $label . ' তথ্য যাচাই হয়েছে',

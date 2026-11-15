@@ -35,6 +35,7 @@ tools/bdris-tools/*.pid
 
 # Merged record file is generated on the server from find/data/parts/*.json
 tools/bdris-tools/find/data/all_records.json
+tools/votersearch-V2/find/data/all_records.json
 
 # Build artifacts over InfinityFree 10 MB per-file limit
 *.zip

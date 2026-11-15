@@ -44,7 +44,7 @@ a{display:inline-block;background:#0b57d0;color:#fff;text-decoration:none;font-w
 <div class="card">
 <h1>ভোটার সার্চ বর্তমানে বন্ধ</h1>
 <p>এই টুলটি অ্যাডমিন সাময়িকভাবে বন্ধ রেখেছেন। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
-<a href="../../index.php">হোমে ফিরুন</a>
+<a href="../../../index.php">হোমে ফিরুন</a>
 </div>
 </body>
 </html>
@@ -107,9 +107,9 @@ $generatedAt = (string)($manifest['generated_at'] ?? '');
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b57d0">
 <title>ভোটার তালিকা অনুসন্ধান — Repdoc</title>
-<link rel="icon" href="../../assets/repdoc/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="../../assets/repdoc/favicon.png">
-<link rel="apple-touch-icon" href="../../assets/repdoc/favicon.png">
+<link rel="icon" href="../../../public/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../../../public/favicon.png">
+<link rel="apple-touch-icon" href="../../../public/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -255,9 +255,9 @@ td.name{font-weight:600;min-width:150px}
 </style>
 </head>
 <body>
-<header class="site-head"><div class="wrap head-inner"><a class="brand" href="../../index.php" aria-label="Repdoc"><img src="../../assets/repdoc/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>সনদপত্রের সহজ সমাধান</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="../../index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="../../tools/bdris-tools/find/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>জন্ম সার্চ</a><a class="active" href="index.php" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>ভোটার সার্চ</a><a href="../../tools/bdris-tools/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>BDRIS Tools</a></nav><a class="login-pill" href="../../tools/bdris-tools/form.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>নতুন আবেদন</a></div></header>
+<header class="site-head"><div class="wrap head-inner"><a class="brand" href="../../../index.php" aria-label="Repdoc"><img src="../../../src/assets/image/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>সনদপত্রের সহজ সমাধান</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="../../../index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="../../bdris-tools/find/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>জন্ম সার্চ</a><a class="active" href="index.php" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>ভোটার সার্চ</a><a href="../../bdris-tools/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>BDRIS Tools</a></nav><a class="login-pill" href="../../bdris-tools/form.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>নতুন আবেদন</a></div></header>
 <section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1>ভোটার তালিকা<br>রেকর্ড খুঁজুন</h1><p><?php echo fx_h($union); ?> ইউনিয়নের <?php echo fx_bn($listCount); ?>টি ভোটার তালিকা—<?php echo fx_bn($statRecords); ?> জন ভোটারের নাম, ভোটার নম্বর, পিতা-মাতার নাম বা জন্ম তারিখ দিয়ে খুঁজুন।</p><div class="hero-actions"><a class="btn btn-white" href="#search">সার্চ শুরু করুন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="#results">ফলাফল দেখুন</a></div></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><circle cx="150" cy="62" r="50" fill="rgba(255,255,255,.09)"/><rect x="80" y="20" width="110" height="110" rx="10" fill="#fff" opacity=".97"/><circle cx="113" cy="52" r="15" fill="#d9e7ff"/><path d="M89 101c0-13 11-21 24-21s24 8 24 21z" fill="#d9e7ff"/><rect x="146" y="38" width="32" height="6" rx="3" fill="#d9e7ff"/><rect x="146" y="52" width="26" height="5" rx="2.5" fill="#d9e7ff"/><rect x="146" y="64" width="30" height="5" rx="2.5" fill="#d9e7ff"/><rect x="146" y="76" width="22" height="5" rx="2.5" fill="#d9e7ff"/><circle cx="210" cy="58" r="33" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="5"/><path d="m234 82 24 24" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M196 58h28M210 44v28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></section>
-<div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><strong><?php echo fx_bn($areaCount); ?>টি এলাকা, <?php echo fx_bn($listCount); ?>টি তালিকা</strong><small><?php echo fx_h($upazila . ', ' . $district); ?> — সংরক্ষিত ভোটার তালিকা আর্কাইভ</small></div></div><div class="qb-links"><a class="qb-link" href="../../tools/bdris-tools/find/index.php">জন্ম সার্চ</a><a class="qb-link" href="../../tools/bdris-tools/form.php">নতুন আবেদন</a><a class="qb-link" href="../../tools/bdris-tools/saved.php">সংরক্ষিত</a><a class="qb-link primary" href="index.php">ভোটার সার্চ</a></div></div></div>
+<div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><strong><?php echo fx_bn($areaCount); ?>টি এলাকা, <?php echo fx_bn($listCount); ?>টি তালিকা</strong><small><?php echo fx_h($upazila . ', ' . $district); ?> — সংরক্ষিত ভোটার তালিকা আর্কাইভ</small></div></div><div class="qb-links"><a class="qb-link" href="../../bdris-tools/find/index.php">জন্ম সার্চ</a><a class="qb-link" href="../../bdris-tools/form.php">নতুন আবেদন</a><a class="qb-link" href="../../bdris-tools/saved.php">সংরক্ষিত</a><a class="qb-link primary" href="index.php">ভোটার সার্চ</a></div></div></div>
 <main><div class="wrap">
 <div class="stats-grid">
 <div class="stat-card"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><span>মোট ভোটার</span><strong id="statRecords"><?php echo fx_bn($statRecords); ?></strong></div></div>
@@ -281,14 +281,14 @@ td.name{font-weight:600;min-width:150px}
 <div class="form-actions"><button type="reset" class="btn btn-ghost">সব মুছুন</button><button type="submit" class="btn btn-main"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>খুঁজুন</button></div>
 </form>
 </section>
-<section class="panel-card" id="results"><div class="panel-head"><div><span class="eyebrow">ফলাফল</span><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><p id="resultMeta">রেকর্ড লোড হচ্ছে…</p></div><div class="actions"><label for="perPage" class="muted" style="font-size:11.5px">প্রতি পৃষ্ঠায়</label><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select><button type="button" class="btn btn-ghost" id="printBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>প্রিন্ট</button></div></div>
+<section class="panel-card" id="results"><div class="panel-head"><div><span class="eyebrow">ফলাফল</span><h2 id="resultTitle">সার্চ ফলাফল</h2><p id="resultMeta">০ জন ভোটার</p></div><div class="actions"><label for="perPage" class="muted" style="font-size:11.5px">প্রতি পৃষ্ঠায়</label><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select><button type="button" class="btn btn-ghost" id="printBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>প্রিন্ট</button></div></div>
 <div class="table-wrap"><table><thead><tr><th>ভোটার নম্বর</th><th>নাম</th><th>জন্ম তারিখ</th><th>লিঙ্গ</th><th>পিতা</th><th>মাতা</th><th>ওয়ার্ড</th><th>এলাকা</th><th></th></tr></thead><tbody id="resultBody"></tbody></table></div>
 <div class="empty" id="resultEmpty" hidden><strong>কোনো রেকর্ড পাওয়া যায়নি</strong>অন্য নাম, ভোটার নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।</div>
 <div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
 </section>
-<section class="cta-band"><div><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">দরকারি লিংক</span><h2>রেকর্ড পেয়েছেন?</h2><p>জন্ম, মৃত্যু ও সংশোধন—সব আবেদন এক জায়গায় সম্পন্ন করুন।</p></div><div class="cta-actions"><a class="btn btn-white" href="../../tools/bdris-tools/form.php">নতুন আবেদন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="../../tools/bdris-tools/find/index.php">জন্ম সার্চ</a></div></section>
+<section class="cta-band"><div><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">দরকারি লিংক</span><h2>রেকর্ড পেয়েছেন?</h2><p>জন্ম, মৃত্যু ও সংশোধন—সব আবেদন এক জায়গায় সম্পন্ন করুন।</p></div><div class="cta-actions"><a class="btn btn-white" href="../../bdris-tools/form.php">নতুন আবেদন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="../../bdris-tools/find/index.php">জন্ম সার্চ</a></div></section>
 </div></main>
-<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../../assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>ভোটার তালিকা অনুসন্ধান</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="../../tools/bdris-tools/find/index.php">জন্ম সার্চ</a><a href="../../tools/bdris-tools/form.php">জন্ম নিবন্ধন</a><a href="../../tools/bdris-tools/death.php">মৃত্যু নিবন্ধন</a><a href="../../tools/bdris-tools/correction.php">সংশোধন আবেদন</a><a href="index.php">ভোটার সার্চ</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../../../src/assets/image/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>ভোটার তালিকা অনুসন্ধান</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="../../../index.php">হোম</a><a href="../../bdris-tools/find/index.php">জন্ম সার্চ</a><a href="../../bdris-tools/form.php">জন্ম নিবন্ধন</a><a href="../../bdris-tools/death.php">মৃত্যু নিবন্ধন</a><a href="../../bdris-tools/correction.php">সংশোধন আবেদন</a><a href="index.php">ভোটার সার্চ</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
 <dialog class="detail-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">ভোটারের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন">×</button></div><div class="detail-body"><div class="detail-top" id="detailTop"></div><div class="detail-grid" id="detailGrid"></div></div></dialog>
 <script>
 (function () {
@@ -337,6 +337,15 @@ td.name{font-weight:600;min-width:150px}
         if (g === 'MALE') { return 'পুরুষ'; }
         if (g === 'FEMALE') { return 'মহিলা'; }
         return show(value);
+    }
+
+    function dobEn(value) {
+        var s = String(value === null || value === undefined ? '' : value).trim();
+        if (s === '') { return ''; }
+        s = s.replace(/[০-৯]/g, function (ch) { return String(ch.charCodeAt(0) - 2534); });
+        var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) { return s; }
+        return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
     }
 
     function photoUrl(path) {
@@ -445,7 +454,7 @@ td.name{font-weight:600;min-width:150px}
             html += '<tr>';
             html += '<td class="app">' + esc(show(r.voter_no)) + '</td>';
             html += '<td class="name">' + esc(show(r.name)) + '</td>';
-            html += '<td class="muted">' + esc(show(r.dob)) + '</td>';
+            html += '<td class="muted">' + esc(dobEn(r.dob)) + '</td>';
             html += '<td>' + esc(gender(r.gender, r.gender_bn)) + '</td>';
             html += '<td>' + esc(show(r.father)) + '</td>';
             html += '<td>' + esc(show(r.mother)) + '</td>';
@@ -523,7 +532,7 @@ td.name{font-weight:600;min-width:150px}
             ['নাম', r.name],
             ['পিতার নাম', r.father],
             ['মাতার নাম', r.mother],
-            ['জন্ম তারিখ', r.dob],
+            ['জন্ম তারিখ', dobEn(r.dob)],
             ['লিঙ্গ', gender(r.gender, r.gender_bn)],
             ['পেশা', r.occupation],
             ['ঠিকানা', r.address],
@@ -566,12 +575,25 @@ td.name{font-weight:600;min-width:150px}
         document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    function resetResults() {
+        lastResults = [];
+        lastPage = 1;
+        lastPages = 0;
+        searched = false;
+        body.innerHTML = '';
+        emptyBox.hidden = false;
+        emptyBox.innerHTML = '<strong>অনুসন্ধান শুরু করুন</strong>নাম, ভোটার নম্বর বা জন্ম তারিখ দিয়ে খুঁজুন।';
+        resultTitle.textContent = 'সার্চ ফলাফল';
+        resultMeta.textContent = '০ জন ভোটার';
+        pager.hidden = true;
+    }
+
     form.addEventListener('reset', function () {
-        window.setTimeout(function () { search(1); }, 0);
+        window.setTimeout(resetResults, 0);
     });
 
     perPage.addEventListener('change', function () {
-        search(1);
+        if (searched) { search(1); }
     });
 
     pagerBtns.addEventListener('click', function (event) {
@@ -599,7 +621,8 @@ td.name{font-weight:600;min-width:150px}
         window.print();
     });
 
-    search(prefill());
+    prefill();
+    resetResults();
 })();
 </script>
 </body>

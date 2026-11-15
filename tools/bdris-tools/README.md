@@ -87,12 +87,14 @@ After deploying, sign in as an administrator and open `tools/bdris-tools/merge.p
 ## Death application
 
 1. Open `death.php` from the homepage or the saved-applications page.
-2. Enter the deceased's birth registration number, name, dates, parents and spouse information.
-3. Enter the death date, cause, death place, and the residence address at the time of death (or tick the same-address option).
-4. Enter the applicant's details, relation to the deceased, phone, email and any attachment notes.
-5. Accept the declaration and submit. A local reference like `DR-20261114-164108-240` is generated and the record is stored in the same `cache/apps/` store with `kind` set to `death`.
+2. Enter the deceased's birth registration number and date of birth, solve the BDRIS captcha, and search the live birth record.
+3. Enter the death date, cause, death place, and the residence address at the time of death (or tick the same-address option). The office is fixed to Balua Union Parishad, Sonatola, Bogura.
+4. Upload at least one image attachment (JPG/PNG, max 2 MB each) and select the attachment type.
+5. Enter the applicant's birth registration number and date of birth, or use the applicant search. The applicant name must match the English name on the birth record; relation `OTHERS` works with a valid applicant record.
+6. Click `বিআরআইএস যাচাই` to validate against BDRIS, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
+7. After OTP verification, `death.php` submits the application to `bdris.gov.bd/dr/application`. The success acknowledgement stays on the same URL with a success alert and the BDRIS application number; `death.php` extracts the number and the submission deadline and stores them in `cache/apps/` with `kind` set to `death`.
 
-Death applications are stored locally only. BDRIS death registration requires a captcha and birth-record lookup on the live portal, so `death.php` does not submit to `bdris.gov.bd`.
+The live flow uses the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; `death.php` reuses the token from the upload response so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML rather than from the final URL.
 
 ## Correction application
 

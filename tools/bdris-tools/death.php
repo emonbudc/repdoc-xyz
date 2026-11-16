@@ -240,11 +240,21 @@ function dp_post(string $k, string $d = ''): string
     return is_scalar($v) ? trim((string)$v) : $d;
 }
 
-function dp_phone(string $v): string
+function dp_phone_key(string $raw): string
 {
-    $v = preg_replace('/\D+/', '', dp_digits($v)) ?? '';
-    if (strlen($v) === 13 && str_starts_with($v, '880')) {
-        $v = '0' . substr($v, 3);
+    $d = preg_replace('/\D+/', '', dp_digits($raw)) ?? '';
+    if (strlen($d) === 13 && str_starts_with($d, '880')) {
+        $d = '0' . substr($d, 3);
+    }
+    return $d;
+}
+
+function dp_phone(string $raw): string
+{
+    $v = dp_digits(trim($raw));
+    $d = dp_phone_key($v);
+    if (strlen($d) !== 11 || $d[0] !== '0') {
+        return '';
     }
     return $v;
 }
@@ -1040,7 +1050,7 @@ function dp_form_errors(array &$f, array $st, bool $requireOtp = false): array
     } elseif (!preg_match('/^[A-Za-z][A-Za-z0-9 .,\'\-()\/&]*$/', $f['applicantName'])) {
         $e[] = 'আবেদনকারীর নাম ইংরেজি অক্ষরে দিন';
     }
-    if (!preg_match('/^01[3-9]\d{8}$/', $f['phone'])) {
+    if (!preg_match('/^01[3-9]\d{8}$/', dp_phone_key($f['phone']))) {
         $e[] = 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন';
     }
     if ($f['email'] !== '' && filter_var($f['email'], FILTER_VALIDATE_EMAIL) === false) {

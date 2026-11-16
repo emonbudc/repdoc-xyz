@@ -164,7 +164,8 @@ function cp_phone_digits(string $v): string
 
 function cp_phone_ok(string $v): bool
 {
-    return (bool)preg_match('/^01[3-9]\d{8}$/', cp_phone_digits($v));
+    $digits = cp_phone_digits($v);
+    return strlen($digits) === 11 && $digits[0] === '0';
 }
 
 function cp_mask_phone(string $v): string
@@ -196,6 +197,10 @@ function cp_info_label(string $id): string
     $labels = [
         'personNameBn' => 'নাম (বাংলা)',
         'personNameEn' => 'নাম (English)',
+        'personFirstNameBn' => 'নামের প্রথম অংশ (বাংলা)',
+        'personLastNameBn' => 'নামের শেষ অংশ (বাংলা)',
+        'personFirstNameEn' => 'নামের প্রথম অংশ (English)',
+        'personLastNameEn' => 'নামের শেষ অংশ (English)',
         'personBirthDate' => 'জন্ম তারিখ',
         'gender' => 'লিঙ্গ',
         'fatherNameBn' => 'পিতার নাম (বাংলা)',
@@ -239,8 +244,10 @@ function cp_info_labels(array $info): array
 function cp_correction_fields(): array
 {
     return [
-        'correctedNameBn' => ['id' => 'personNameBn', 'label' => 'নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'পূর্ণ নাম বাংলায়'],
-        'correctedNameEn' => ['id' => 'personNameEn', 'label' => 'নাম (English)', 'type' => 'text', 'placeholder' => 'FULL NAME IN ENGLISH'],
+        'correctedFirstNameBn' => ['id' => 'personFirstNameBn', 'label' => 'নামের প্রথম অংশ (বাংলা)', 'type' => 'text', 'placeholder' => 'যেমন: মোছাঃ সুরাইয়া'],
+        'correctedLastNameBn' => ['id' => 'personLastNameBn', 'label' => 'নামের শেষ অংশ (বাংলা)', 'type' => 'text', 'placeholder' => 'যেমন: আকতার'],
+        'correctedFirstNameEn' => ['id' => 'personFirstNameEn', 'label' => 'নামের প্রথম অংশ (English)', 'type' => 'text', 'placeholder' => 'e.g. MOSSAH SURAIYA'],
+        'correctedLastNameEn' => ['id' => 'personLastNameEn', 'label' => 'নামের শেষ অংশ (English)', 'type' => 'text', 'placeholder' => 'e.g. AKTAR'],
         'correctedDob' => ['id' => 'personBirthDate', 'label' => 'জন্ম তারিখ', 'type' => 'date', 'placeholder' => 'DD/MM/YYYY'],
         'correctedGender' => ['id' => 'gender', 'label' => 'লিঙ্গ', 'type' => 'gender'],
         'correctedFatherBn' => ['id' => 'fatherNameBn', 'label' => 'পিতার নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'পিতার পূর্ণ নাম'],
@@ -256,11 +263,39 @@ function cp_correction_fields(): array
     ];
 }
 
+function cp_name_parts(string $full): array
+{
+    $full = trim(preg_replace('/\s+/u', ' ', $full) ?? '');
+    if ($full === '') {
+        return ['', ''];
+    }
+    $pos = mb_strrpos($full, ' ');
+    if ($pos === false) {
+        return ['', $full];
+    }
+    return [trim(mb_substr($full, 0, $pos)), trim(mb_substr($full, $pos + 1))];
+}
+
 function cp_current_info(array $row, array $f, string $id): string
 {
     global $cpGenders;
     if ($id === 'personBirthDate') {
         return cp_date((string)($f['dob'] ?? ''));
+    }
+    $nameParts = [
+        'personFirstNameBn' => ['personFirstNameBn', 'personNameBn', 0],
+        'personLastNameBn' => ['personLastNameBn', 'personNameBn', 1],
+        'personFirstNameEn' => ['personFirstNameEn', 'personNameEn', 0],
+        'personLastNameEn' => ['personLastNameEn', 'personNameEn', 1],
+    ];
+    if (isset($nameParts[$id])) {
+        [$directKey, $fullKey, $index] = $nameParts[$id];
+        $direct = trim((string)($row[$directKey] ?? ''));
+        if ($direct !== '') {
+            return $direct;
+        }
+        $parts = cp_name_parts((string)($row[$fullKey] ?? ''));
+        return (string)($parts[$index] ?? '');
     }
     $keys = [
         'personNameBn' => ['personNameBn'],
@@ -627,8 +662,10 @@ function cp_correction_info(array $f, array $row): array
 {
     global $cpWards, $cpVoterAreas;
     $map = [
-        'correctedNameBn' => 'personNameBn',
-        'correctedNameEn' => 'personNameEn',
+        'correctedFirstNameBn' => 'personFirstNameBn',
+        'correctedLastNameBn' => 'personLastNameBn',
+        'correctedFirstNameEn' => 'personFirstNameEn',
+        'correctedLastNameEn' => 'personLastNameEn',
         'correctedDob' => 'personBirthDate',
         'correctedGender' => 'gender',
         'correctedFatherBn' => 'fatherNameBn',
@@ -674,6 +711,9 @@ function cp_correction_info(array $f, array $row): array
         $currentRaw = $id === 'personBirthDate'
             ? trim((string)($f['dob'] ?? ($row['personDob'] ?? '')))
             : trim((string)($row[$currentKey] ?? ''));
+        if (in_array($id, ['personFirstNameBn', 'personLastNameBn', 'personFirstNameEn', 'personLastNameEn'], true)) {
+            $currentRaw = cp_current_info($row, $f, $id);
+        }
         if ($currentRaw !== '') {
             if ($id === 'personBirthDate') {
                 if (cp_date($currentRaw) === $val) {
@@ -1086,7 +1126,7 @@ function cp_submit_live(string $sid, array $st, array $f, string $otp): array
 
 function cp_collect_form(): array
 {
-    global $cpDefaults, $cpWards, $cpVoterAreas;
+    global $cpDefaults, $cpWards, $cpVoterAreas, $cpAttachmentTypes;
     $f = [];
     foreach ($cpDefaults as $k => $d) {
         $f[$k] = cp_post($k, is_bool($d) ? '' : (string)$d);
@@ -1103,6 +1143,10 @@ function cp_collect_form(): array
     $f['phone'] = cp_phone_raw((string)$f['phone']);
     $f['otp'] = preg_replace('/\D+/', '', cp_digits((string)$f['otp'])) ?? '';
     $f['relation'] = strtoupper(trim((string)$f['relation']));
+    $f['attachmentType'] = (string)($f['attachmentType'] ?? '44');
+    if (!isset($cpAttachmentTypes[$f['attachmentType']])) {
+        $f['attachmentType'] = '44';
+    }
     foreach (array_keys(cp_correction_fields()) as $reasonField) {
         if (trim((string)($f['reason_' . $reasonField] ?? '')) === '') {
             $f['reason_' . $reasonField] = CP_REASON;
@@ -1137,7 +1181,7 @@ function cp_collect_form(): array
 function cp_form_state(array $f): array
 {
     $keys = [
-        'brn', 'dob', 'correctedNameBn', 'correctedNameEn', 'correctedDob', 'correctedGender',
+        'brn', 'dob', 'correctedFirstNameBn', 'correctedLastNameBn', 'correctedFirstNameEn', 'correctedLastNameEn', 'correctedDob', 'correctedGender',
         'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn',
         'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport',
         'correctedFatherNationality', 'correctedMotherNationality', 'correctionDetails',
@@ -1145,7 +1189,7 @@ function cp_form_state(array $f): array
         'birthPlaceCorrection', 'birthPlaceWard', 'birthPlaceVillage',
         'birthPlaceVillageBn', 'birthPlaceVillageEn',
         'permPresentCorrection', 'permWard', 'permVillage', 'permVillageBn', 'permVillageEn',
-        'phone', 'email', 'declaration',
+        'phone', 'email', 'attachmentType', 'declaration',
     ];
     foreach (array_keys(cp_correction_fields()) as $reasonField) {
         $keys[] = 'reason_' . $reasonField;
@@ -1231,7 +1275,7 @@ function cp_form_errors(array &$f, array $st, bool $requireOtp = false): array
         $errors[] = 'পিতা-মাতার কততম সন্তান ১ থেকে ১৫ এর মধ্যে দিন';
     }
     $any = !empty($f['birthPlaceCorrection']) || !empty($f['permPresentCorrection']);
-    foreach (['correctedNameBn', 'correctedNameEn', 'correctedDob', 'correctedGender', 'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn', 'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality'] as $k) {
+    foreach (['correctedFirstNameBn', 'correctedLastNameBn', 'correctedFirstNameEn', 'correctedLastNameEn', 'correctedDob', 'correctedGender', 'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn', 'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality'] as $k) {
         if (trim((string)($f[$k] ?? '')) !== '') {
             $any = true;
             break;
@@ -1279,6 +1323,8 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
             'type_name' => (string)($a['name'] ?? ''),
         ];
     }
+    $correctedNameBn = trim((string)($f['correctedFirstNameBn'] ?? '') . ' ' . (string)($f['correctedLastNameBn'] ?? ''));
+    $correctedNameEn = trim((string)($f['correctedFirstNameEn'] ?? '') . ' ' . (string)($f['correctedLastNameEn'] ?? ''));
     return [
         'kind' => 'correction',
         'application' => $ref,
@@ -1299,8 +1345,12 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'mother_en' => (string)($row['motherNameEn'] ?? ''),
         'correction_type' => implode(', ', cp_info_labels($info)),
         'corrections' => $info,
-        'corrected_name_bn' => (string)($f['correctedNameBn'] ?? ''),
-        'corrected_name_en' => (string)($f['correctedNameEn'] ?? ''),
+        'corrected_name_bn' => $correctedNameBn,
+        'corrected_name_en' => $correctedNameEn,
+        'corrected_first_name_bn' => (string)($f['correctedFirstNameBn'] ?? ''),
+        'corrected_last_name_bn' => (string)($f['correctedLastNameBn'] ?? ''),
+        'corrected_first_name_en' => (string)($f['correctedFirstNameEn'] ?? ''),
+        'corrected_last_name_en' => (string)($f['correctedLastNameEn'] ?? ''),
         'corrected_dob' => (string)($f['correctedDob'] ?? ''),
         'corrected_father_bn' => (string)($f['correctedFatherBn'] ?? ''),
         'corrected_father_en' => (string)($f['correctedFatherEn'] ?? ''),
@@ -1378,6 +1428,14 @@ function cp_extra_styles(): void
 .save-state.error{color:#b42318;background:#fef5f4;border-color:#f3c5bf}
 .addr-correction{margin-top:10px;padding:14px;border:1px solid #dbe8df;border-radius:12px;background:#f8fbf9}
 .addr-correction .hint{display:block;margin-top:10px;font-size:11px;color:#63766c;font-weight:400}
+.file-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.file-picker input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.file-pick-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid #cfe3d8;border-radius:8px;background:#eef6f2;color:#0f5e43;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.file-pick-btn:hover{background:#e3f1e9}
+.file-pick-name{font-size:11.5px;color:#63766c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.phone-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.phone-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.phone-row{grid-template-columns:1fr}.phone-actions{justify-content:flex-start}}
 @media(max-width:640px){.corr-table-wrap{border-radius:10px}.corr-table{min-width:700px}}
 </style>';
 }
@@ -1392,6 +1450,12 @@ $cpRelations = [
     'MATERNALGRANDMOTHER' => 'নানি',
     'GUARDIAN' => 'অভিভাবক',
     'OTHERS' => 'অন্যান্য',
+];
+$cpAttachmentTypes = [
+    '44' => 'ইস্যু সম্পর্কিত ফাইল',
+    '16' => 'জাতীয় পরিচয়পত্র',
+    '41' => 'ঠিকানা/ট্যাক্সের প্রমাণ',
+    '46' => 'নিবন্ধকের প্রত্যয়নপত্র',
 ];
 $cpGenders = [
     'MALE' => 'পুরুষ',
@@ -1442,8 +1506,10 @@ $cpDefaults = [
     'brn' => '',
     'dob' => '',
     'captchaAns' => '',
-    'correctedNameBn' => '',
-    'correctedNameEn' => '',
+    'correctedFirstNameBn' => '',
+    'correctedLastNameBn' => '',
+    'correctedFirstNameEn' => '',
+    'correctedLastNameEn' => '',
     'correctedDob' => '',
     'correctedGender' => '',
     'correctedFatherBn' => '',
@@ -1474,6 +1540,7 @@ $cpDefaults = [
     'permVillageEn' => '',
     'phone' => '',
     'email' => '',
+    'attachmentType' => '44',
     'otp' => '',
     'declaration' => false,
 ];
@@ -1549,7 +1616,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
-            $st = cp_upload_file($cpSid, $_FILES['attachmentFile'], '44');
+            $st = cp_upload_file($cpSid, $_FILES['attachmentFile'], (string)$f['attachmentType']);
             $message = 'সংযুক্তি আপলোড হয়েছে';
             cp_flash('success', $message);
             if ($cpAjax) {
@@ -2021,35 +2088,39 @@ if ($rowParts) {
 <label class="field" style="margin-top:14px"><span>অতিরিক্ত বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="প্রয়োজনে সংক্ষেপে লিখুন"><?php echo $v('correctionDetails'); ?></textarea></label>
 </div></section>
 
-<section class="card"><div class="card-head"><h1><span class="num">৩</span>তথ্য প্রদানকারী/আবেদনকারী</h1><p>ডিফল্ট আবেদনকারী: <strong>MD ABDULLAH AL EMON</strong> (BRN <?php echo cp_h(CP_APPLICANT_BRN); ?>)। প্রয়োজনে শুধু সম্পর্ক, মোবাইল ও ইমেইল বদলান।</p></div><div class="card-body">
+<section class="card"><div class="card-head"><h1><span class="num">৩</span>সংযুক্তি ও ঘোষণা</h1><p>সংশোধনের সহায়ক দলিল (জন্ম সনদ, এনআইডি, পাসপোর্ট ইত্যাদি) সংযুক্ত করুন।</p></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span>নিবন্ধনকারীর সাথে সম্পর্ক <b>*</b></span><select name="relation"><?php foreach ($cpRelations as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form['relation']) . '>' . cp_h($label) . '</option>'; } ?></select></label>
-<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" value="<?php echo $v('applicantName'); ?>" readonly><small>ডিফল্ট আবেদনকারী</small></label>
-<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" inputmode="numeric" maxlength="17" value="<?php echo $v('applicantBrn'); ?>" readonly></label>
-<label class="field"><span>আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('applicantDob'); ?>" readonly></label>
-<label class="field"><span>জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="applicantNid" inputmode="numeric" maxlength="17" value="<?php echo $v('applicantNid'); ?>"></label>
-<label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" inputmode="tel" maxlength="15" value="<?php echo $v('phone'); ?>" placeholder="01XXXXXXXXX"><small>সাধারণত ১১ ডিজিট; প্রয়োজনে শেষে + যোগ করা যাবে।</small></label>
-<label class="field"><span>ইমেইল (ঐচ্ছিক)</span><input name="email" type="email" value="<?php echo $v('email'); ?>"></label>
+<label class="field"><span>সংযুক্তির ধরন</span><select name="attachmentType"><?php foreach ($cpAttachmentTypes as $typeId => $typeName) { echo '<option value="' . cp_h($typeId) . '"' . $isSel((string)$typeId, (string)$form['attachmentType']) . '>' . cp_h($typeName) . '</option>'; } ?></select></label>
+<div class="field"><span>সংযুক্তি ফাইল (JPG, PNG, GIF বা PDF, সর্বোচ্চ ২MB)</span>
+<div class="file-picker">
+<input type="file" name="attachmentFile" id="cpAttachmentFile" accept=".jpg,.jpeg,.png,.gif,.pdf">
+<label class="file-pick-btn" for="cpAttachmentFile">ফাইল নির্বাচন করুন</label>
+<span class="file-pick-name" id="cpFileName">কোনো ফাইল নির্বাচিত হয়নি</span>
 </div>
-</div></section>
-
-<section class="card"><div class="card-head"><h1><span class="num">৪</span>সংযুক্তি ও ঘোষণা</h1><p>সংশোধনের সহায়ক দলিল (জন্ম সনদ, এনআইডি, পাসপোর্ট ইত্যাদি) সংযুক্ত করুন।</p></div><div class="card-body">
-<label class="field"><span>সংযুক্তি ফাইল (JPG, PNG, GIF বা PDF, সর্বোচ্চ ২MB)</span><input type="file" name="attachmentFile" accept=".jpg,.jpeg,.png,.gif,.pdf"></label>
+</div>
+</div>
 <div class="actions" style="margin-top:10px"><button type="submit" name="cp_action" value="upload" class="btn btn-soft">সংযুক্তি আপলোড করুন</button></div>
 <div id="cpFileList" style="margin-top:10px"><?php echo cp_attachments_html($attachments); ?></div>
 <label class="check" style="margin-top:14px"><input type="checkbox" name="declaration"<?php echo !empty($form['declaration']) ? ' checked' : ''; ?>> আমি সজ্ঞানে ঘোষণা করছি যে, উপরোক্ত তথ্য সঠিক এবং সংশোধনের পক্ষে প্রয়োজনীয় দলিল সংযুক্ত করেছি। <b>*</b></label>
-<div class="actions" style="margin-top:12px"><button type="submit" name="cp_action" value="validate" class="btn btn-ghost">বিআরআইএস যাচাই</button><button type="submit" name="cp_action" value="send_otp" class="btn btn-main">OTP পাঠান</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a></div>
-<div class="notice">OTP পাঠানোর আগে তথ্য বিআরআইএস যাচাই করে নেওয়া হয়। OTP পাঠানোর পর কোডটি দিয়ে আবেদন জমা দিন।</div>
 </div></section>
 
-<section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৫</span>OTP ও আবেদন জমা</h1></div><div class="card-body">
+<section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৪</span>মোবাইল যাচাই ও আবেদন জমা</h1></div><div class="card-body">
+<div class="phone-row">
+<label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" inputmode="tel" maxlength="14" value="<?php echo $v('phone'); ?>" placeholder="01XXXXXXXXX"><small class="hint">সাধারণত ১১ ডিজিট; প্রয়োজনে শেষে + যোগ করা যাবে।</small></label>
+<div class="phone-actions">
+<button type="submit" name="cp_action" value="validate" class="btn btn-ghost">বিআরআইএস যাচাই</button>
+<button type="submit" name="cp_action" value="send_otp" class="btn btn-main" id="cpSendOtpBtn"><?php echo $otpSent ? 'আবার OTP পাঠান' : 'OTP পাঠান'; ?></button>
+<a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a>
+</div>
+</div>
+<div class="notice" style="margin-top:12px">OTP পাঠানোর আগে তথ্য বিআরআইএস যাচাই করে নেওয়া হয়। OTP পাঠানোর পর কোডটি দিয়ে আবেদন জমা দিন।</div>
 <div class="otp-box" id="cpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
 <p style="margin:0 0 8px"><strong>OTP পাঠানো হয়েছে:</strong> <span id="cpOtpPhone"><?php echo cp_h(cp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></span></p>
 <p class="muted" style="margin:0 0 10px<?php echo !empty($st['otp_sent_at']) ? '' : ';display:none'; ?>" id="cpOtpTime">পাঠানোর সময়: <?php echo cp_h(!empty($st['otp_sent_at']) ? date('d/m/Y, h:i A', (int)$st['otp_sent_at']) : ''); ?></p>
 <div class="grid2">
 <label class="field full"><span>OTP কোড <b>*</b></span><input name="otp" inputmode="numeric" maxlength="8" value="<?php echo $v('otp'); ?>" placeholder="SMS-এ পাওয়া কোড"></label>
 </div>
-<div class="actions" style="margin-top:12px"><button type="submit" name="cp_action" value="submit" class="btn btn-main">OTP যাচাই ও আবেদন জমা দিন</button><button type="submit" name="cp_action" value="send_otp" class="btn btn-ghost">আবার OTP পাঠান</button></div>
+<div class="actions" style="margin-top:12px"><button type="submit" name="cp_action" value="submit" class="btn btn-main">OTP যাচাই ও আবেদন জমা দিন</button></div>
 <p class="muted" style="margin:10px 0 0">একটি মোবাইল নম্বরে সর্বোচ্চ ৫ বার OTP পাঠানো যায়; বারবার চেষ্টা করবেন না।</p>
 </div>
 <div class="notice" id="cpOtpNotice" style="margin-top:0<?php echo $otpSent ? ';display:none' : ''; ?>">OTP এখনো পাঠানো হয়নি। উপরের <strong>OTP পাঠান</strong> বাটনে ক্লিক করলে তথ্য যাচাই করে মোবাইলে কোড পাঠানো হবে।</div>
@@ -2068,6 +2139,22 @@ if ($rowParts) {
     var busy = false;
     var saveTimer = null;
     var saveSeq = 0;
+    var attachmentFile = document.getElementById('cpAttachmentFile');
+    var fileNameText = document.getElementById('cpFileName');
+
+    function syncFileName() {
+        if (!fileNameText) return;
+        var f = attachmentFile && attachmentFile.files ? attachmentFile.files[0] : null;
+        if (!f) {
+            fileNameText.textContent = 'কোনো ফাইল নির্বাচিত হয়নি';
+            return;
+        }
+        var ext = (f.name.split('.').pop() || '').toUpperCase();
+        var kb = Math.max(1, Math.round(f.size / 1024));
+        fileNameText.textContent = f.name + ' · ' + (ext || 'ফাইল') + ' · ' + kb + ' KB';
+    }
+
+    if (attachmentFile) attachmentFile.addEventListener('change', syncFileName);
 
     function esc(v) { return String(v == null ? '' : v); }
 
@@ -2112,6 +2199,8 @@ if ($rowParts) {
         var time = document.getElementById('cpOtpTime');
         if (box) box.style.display = '';
         if (notice) notice.style.display = 'none';
+        var sendBtn = document.getElementById('cpSendOtpBtn');
+        if (sendBtn) sendBtn.textContent = 'আবার OTP পাঠান';
         if (phone) phone.textContent = j.otp_phone || '';
         if (time) {
             if (j.otp_time) { time.textContent = 'পাঠানোর সময়: ' + j.otp_time; time.style.display = ''; }
@@ -2165,6 +2254,7 @@ if ($rowParts) {
             if (action === 'upload') {
                 var file = form.querySelector('input[name="attachmentFile"]');
                 if (file) file.value = '';
+                syncFileName();
             }
             if (j.redirect) {
                 setTimeout(function () { location.href = j.redirect; }, action === 'search' ? 450 : 600);

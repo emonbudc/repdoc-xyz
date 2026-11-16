@@ -98,13 +98,13 @@ The form autosaves drafts to the session and uses AJAX for search, upload, valid
 
 ## Correction application
 
-1. Open `correction.php` from the homepage, the death form, or the saved-applications page. All five cards appear on one page; after the birth-record search, the selected record and correction table are filled in place.
+1. Open `correction.php` from the homepage, the death form, or the saved-applications page. The form uses four cards on one page; after the birth-record search, the selected record and correction table are filled in place.
 2. Enter the birth registration number and date of birth, solve the BDRIS captcha, and search the live birth record.
-3. The selected record is shown in a correction table: type, current information, corrected information, and reason. The reason is prefilled with `ভুল লিপিবদ্ধ হয়েছিলো`; fill only the rows that apply (Bangla/English name, birth date, gender, parents, sibling order, nationality, NID, passport).
+3. The selected record is shown in a correction table: type, current information, corrected information, and reason. The reason is prefilled with `ভুল লিপিবদ্ধ হয়েছিলো`; fill only the rows that apply (first and last name in Bangla and English, birth date, gender, parents, sibling order, nationality, NID, passport). The existing full name is split into first/last parts for display.
 4. For address changes, tick **জন্মস্থানের ঠিকানা সংশোধন** and/or **স্থায়ী ও বর্তমান ঠিকানা সংশোধন (দুটোই একই)**, then choose the ward and village/area. The permanent and present addresses are submitted with the same corrected address.
-5. Enter the applicant's relation, phone and email. Applicant name, birth registration number, and birth date default to `MD ABDULLAH AL EMON` (`20041019510113908`, `18/01/2004`); the applicant fields are submitted automatically.
-6. Upload at least one attachment (JPG/PNG/GIF/PDF, max 2 MB) and accept the declaration.
-7. Click `বিআরআইএস যাচাই` to validate, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
+5. Applicant details are hidden from the form but still submitted automatically: relation `OTHERS`, name `MD ABDULLAH AL EMON`, BRN `20041019510113908`, DOB `18/01/2004`.
+6. Choose the attachment type, upload at least one attachment (JPG/PNG/GIF/PDF, max 2 MB), and accept the declaration.
+7. In the mobile/OTP card, enter the phone number, click `বিআরআইএস যাচাই` to validate, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
 8. Submit. `correction.php` posts to `bdris.gov.bd/br/correction`; the acknowledgement stays on the same URL and carries the BDRIS application number and the submission deadline, which are extracted and stored in `cache/apps/` with `kind` set to `correction`.
 
 The form autosaves drafts to the session and uses AJAX for search, upload, validation, OTP sending, and submission, so the page stays in place while each action completes. The live flow uses a desktop user agent for the correction page, plus the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; the token from the upload response is reused so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML. An existing correction application for the same UBRN blocks a second submission; BDRIS returns the existing application ID in the validation response.

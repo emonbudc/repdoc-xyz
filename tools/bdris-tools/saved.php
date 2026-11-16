@@ -69,6 +69,14 @@ function sv_row_from_details(array $d): array
         'corrected_name_bn' => (string)($d['corrected_name_bn'] ?? ''),
         'corrected_name_en' => (string)($d['corrected_name_en'] ?? ''),
         'corrected_dob' => (string)($d['corrected_dob'] ?? ''),
+        'address_correction' => !empty($d['address_correction']),
+        'corrected_birth_place_ward' => (string)($d['corrected_birth_place_ward'] ?? ''),
+        'corrected_birth_place_village' => (string)($d['corrected_birth_place_village'] ?? ''),
+        'corrected_birth_place_village_en' => (string)($d['corrected_birth_place_village_en'] ?? ''),
+        'perm_present_correction' => !empty($d['perm_present_correction']),
+        'corrected_perm_ward' => (string)($d['corrected_perm_ward'] ?? ''),
+        'corrected_perm_village' => (string)($d['corrected_perm_village'] ?? ''),
+        'corrected_perm_village_en' => (string)($d['corrected_perm_village_en'] ?? ''),
         'file' => '',
     ];
 }
@@ -315,6 +323,12 @@ td.name{font-weight:600}
 .sec{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 26px -24px rgba(17,45,96,.45);padding:16px 18px;margin-top:14px}
 .sec h2{display:flex;align-items:center;gap:10px;font-size:15.5px;margin:0 0 13px;padding:0;border:0;color:#12233f}
 .sec h2:before{counter-increment:detail-sec;content:counter(detail-sec);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#1a73e8,#0b57d0);color:#fff;font-size:12.5px;font-weight:700;font-family:var(--font-en);flex:0 0 auto;box-shadow:0 6px 12px -8px rgba(11,87,208,.9)}
+.corr-detail-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;border:1px solid #e3eaf6;border-radius:10px;overflow:hidden}
+.corr-detail-table th,.corr-detail-table td{padding:9px 10px;border-bottom:1px solid #edf1f8;text-align:left;vertical-align:top}
+.corr-detail-table thead th{background:#f4f7fd;color:#334;font-size:11.5px}
+.corr-detail-table tbody tr:last-child th,.corr-detail-table tbody tr:last-child td{border-bottom:0}
+.corr-detail-table tbody th{font-weight:600;color:#243b30;background:#fbfcff}
+.corr-detail-table td.cur{color:#5b6b82}
 .kv{display:grid;grid-template-columns:190px 1fr;gap:9px 16px;font-size:13px;background:transparent;border:0;border-radius:0;padding:0;margin:0}
 .kv span{color:var(--muted);font-size:12.5px;font-weight:600;padding-top:7px}
 .kv strong{font-weight:600;color:#142747;background:#f8faff;border:1px solid #e3eaf6;border-radius:9px;padding:7px 10px;word-break:break-word}
@@ -771,43 +785,102 @@ if ($viewId !== '') {
     <div class="hero"><div><span>আবেদন নম্বর</span><strong><?php echo sv_h($val('application')); ?></strong></div><div><span>ধরন</span><strong class="time"><?php echo sv_h($kindLabel); ?></strong></div><div><span>জমার সময়</span><strong class="time"><?php echo sv_h($val('submitted_at')); ?></strong></div></div>
     <?php if ($kind === 'death') { ?>
     <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
+    <?php $row('কার্যালয়', $val('office')); $row('লাইভ আবেদন নম্বর', $val('live_application_no')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); $row('স্থানীয় রেফারেন্স', $val('application')); ?>
     </div></div>
     <div class="sec"><h2>মৃত ব্যক্তির তথ্য</h2><div class="kv">
-    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('মৃত্যুর তারিখ', $val('dod')); $row('লিঙ্গ', $val('gender')); $row('পিতার নাম', $val('father_bn')); $row('মাতার নাম', $val('mother_bn')); ?>
+    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('মৃত্যুর তারিখ', $val('dod')); $row('লিঙ্গ', $val('gender')); ?>
+    </div></div>
+    <div class="sec"><h2>পিতা-মাতার তথ্য</h2><div class="kv">
+    <?php $row('পিতার নাম (বাংলা)', $val('father_bn')); $row('পিতার নাম (English)', $val('father_en')); $row('মাতার নাম (বাংলা)', $val('mother_bn')); $row('মাতার নাম (English)', $val('mother_en')); ?>
     </div></div>
     <div class="sec"><h2>মৃত্যুর তথ্য</h2><div class="kv">
-    <?php $row('মৃত্যুর কারণ', $val('cause')); $row('স্বামী/স্ত্রীর জন্ম নিবন্ধন নম্বর', $val('spouse_brn')); $row('স্বামী/স্ত্রীর নাম (বাংলা)', $val('spouse_name_bn')); $row('স্বামী/স্ত্রীর নাম (English)', $val('spouse_name_en')); ?>
-    </div></div>
-    <div class="sec"><h2>মৃত্যুস্থান ও বসবাসের ঠিকানা</h2><div class="kv">
-    <?php $row('মৃত্যুস্থান', $val('death_place')); $row('মৃত্যুর সময় বসবাসের ঠিকানা', $val('residence')); ?>
+    <?php $row('মৃত্যুর কারণ', $val('cause')); $row('স্বামী/স্ত্রীর জন্ম নিবন্ধন নম্বর', $val('spouse_brn')); $row('স্বামী/স্ত্রীর নাম (বাংলা)', $val('spouse_name_bn')); $row('স্বামী/স্ত্রীর নাম (English)', $val('spouse_name_en')); $row('মৃত্যুস্থান', $val('death_place')); $row('মৃত্যুর সময় বসবাসের ঠিকানা', $val('residence')); ?>
     </div></div>
     <div class="sec"><h2>তথ্য প্রদানকারী/আবেদনকারী</h2><div class="kv">
-    <?php $row('নাম', $val('applicant_name')); $row('জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $row('জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $row('ঠিকানা', $val('applicant_address')); ?>
+    <?php $row('নাম', $val('applicant_name')); $row('জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $row('জন্ম তারিখ', $val('applicant_dob')); $row('জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $row('ঠিকানা', $val('applicant_address')); ?>
     </div></div>
-    <?php if (trim((string)($app['attachments_note'] ?? '')) !== '') { ?>
-    <div class="sec"><h2>সংযুক্তির বিবরণ</h2><div class="kv">
-    <?php $row('সংযুক্তি', $val('attachments_note')); ?>
+    <div class="sec"><h2>সংযুক্তি</h2><div class="kv">
+    <?php
+    if ($attachments) {
+        foreach ($attachments as $a) {
+            $text = trim((string)($a['type_name'] ?? ''));
+            $file = trim((string)($a['name'] ?? ''));
+            $row('সংযুক্তি', $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file);
+        }
+    } else {
+        $row('সংযুক্তি', $val('attachments_note'));
+    }
+    ?>
     </div></div>
-    <?php } ?>
     <?php } elseif ($kind === 'correction') { ?>
     <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('লাইভ আবেদন নম্বর', $val('live_application_no')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সংশোধনের ধরন', $val('correction_type')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
+    <?php $row('কার্যালয়', $val('office')); $row('লাইভ আবেদন নম্বর', $val('live_application_no')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); $row('স্থানীয় রেফারেন্স', $val('application')); ?>
     </div></div>
-    <div class="sec"><h2>মূল নিবন্ধনের তথ্য</h2><div class="kv">
-    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); $row('পিতার নাম', $val('father_bn')); $row('মাতার নাম', $val('mother_bn')); ?>
+    <div class="sec"><h2>জন্মগ্রহণকারীর তথ্য</h2><div class="kv">
+    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); ?>
     </div></div>
-    <div class="sec"><h2>সংশোধনের অনুরোধ</h2><div class="kv">
-    <?php $row('সংশোধিত নাম (বাংলা)', $val('corrected_name_bn')); $row('সংশোধিত নাম (English)', $val('corrected_name_en')); $row('সংশোধিত জন্ম তারিখ', $val('corrected_dob')); $row('সংশোধিত পিতার নাম', $val('corrected_father_bn')); $row('সংশোধিত মাতার নাম', $val('corrected_mother_bn')); $row('সংশোধিত লিঙ্গ', $val('corrected_gender')); $row('বিবরণ ও কারণ', $val('correction_details')); ?>
+    <div class="sec"><h2>পিতা-মাতার তথ্য</h2><div class="kv">
+    <?php $row('পিতার নাম (বাংলা)', $val('father_bn')); $row('পিতার নাম (English)', $val('father_en')); $row('মাতার নাম (বাংলা)', $val('mother_bn')); $row('মাতার নাম (English)', $val('mother_en')); ?>
+    </div></div>
+    <div class="sec"><h2>সংশোধনের অনুরোধ</h2>
+    <?php $corrections = is_array($app['corrections'] ?? null) ? $app['corrections'] : []; ?>
+    <?php if ($corrections) { ?>
+    <div class="table-wrap"><table class="corr-detail-table">
+    <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
+    <tbody>
+    <?php
+    $corrLabels = [
+        'personNameBn' => 'নাম (বাংলা)', 'personNameEn' => 'নাম (English)', 'personBirthDate' => 'জন্ম তারিখ',
+        'gender' => 'লিঙ্গ', 'fatherNameBn' => 'পিতার নাম (বাংলা)', 'fatherNameEn' => 'পিতার নাম (English)',
+        'motherNameBn' => 'মাতার নাম (বাংলা)', 'motherNameEn' => 'মাতার নাম (English)', 'thChild' => 'পিতা-মাতার কততম সন্তান',
+        'personNationality' => 'জাতীয়তা', 'personNid' => 'জাতীয় পরিচয়পত্র নম্বর', 'passportNumber' => 'পাসপোর্ট নম্বর',
+        'fatherNationality' => 'পিতার জাতীয়তা', 'motherNationality' => 'মাতার জাতীয়তা',
+    ];
+    foreach ($corrections as $c) {
+        $cid = (string)($c['id'] ?? '');
+        $label = (string)($c['label'] ?? '');
+        if ($label === '') $label = $corrLabels[$cid] ?? $cid;
+        $current = (string)($c['current'] ?? '');
+        $reason = (string)($c['reason'] ?? '');
+        echo '<tr><th>' . sv_h($label) . '</th><td class="cur">' . ($current !== '' ? sv_h($current) : '—') . '</td><td>' . sv_h((string)($c['val'] ?? '')) . '</td><td>' . sv_h($reason !== '' ? $reason : 'ভুল লিপিবদ্ধ হয়েছিলো') . '</td></tr>';
+    } ?>
+    </tbody></table></div>
+    <?php } else { ?>
+    <div class="kv">
+    <?php $row('সংশোধনের ধরন', $val('correction_type')); $row('সংশোধিত নাম (বাংলা)', $val('corrected_name_bn')); $row('সংশোধিত নাম (English)', $val('corrected_name_en')); $row('সংশোধিত জন্ম তারিখ', $val('corrected_dob')); $row('সংশোধিত পিতার নাম', $val('corrected_father_bn')); $row('সংশোধিত মাতার নাম', $val('corrected_mother_bn')); $row('সংশোধিত লিঙ্গ', $val('corrected_gender')); ?>
+    </div>
+    <?php } ?>
+    <div class="kv" style="margin-top:10px">
+    <?php
+    if ($val('address_correction')) {
+        $row('জন্মস্থান সংশোধন', 'হ্যাঁ');
+        $row('সংশোধিত জন্মস্থানের ওয়ার্ড', $val('corrected_birth_place_ward'));
+        $row('সংশোধিত জন্মস্থানের গ্রাম/এলাকা', $val('corrected_birth_place_village'));
+    }
+    if ($val('perm_present_correction')) {
+        $row('স্থায়ী ও বর্তমান ঠিকানা সংশোধন', 'হ্যাঁ (একই)');
+        $row('সংশোধিত স্থায়ী/বর্তমান ওয়ার্ড', $val('corrected_perm_ward'));
+        $row('সংশোধিত স্থায়ী/বর্তমান গ্রাম/এলাকা', $val('corrected_perm_village'));
+    }
+    $row('অতিরিক্ত বিবরণ', $val('correction_details'));
+    ?>
     </div></div>
     <div class="sec"><h2>তথ্য প্রদানকারী/আবেদনকারী</h2><div class="kv">
-    <?php $row('নাম', $val('applicant_name')); $row('জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $row('জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $row('ঠিকানা', $val('applicant_address')); ?>
+    <?php $row('নাম', $val('applicant_name')); $row('জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $row('জন্ম তারিখ', $val('applicant_dob')); $row('জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $row('ঠিকানা', $val('applicant_address')); ?>
     </div></div>
-    <?php if (trim((string)($app['attachments_note'] ?? '')) !== '') { ?>
-    <div class="sec"><h2>সংযুক্তির বিবরণ</h2><div class="kv">
-    <?php $row('সংযুক্তি', $val('attachments_note')); ?>
+    <div class="sec"><h2>সংযুক্তি</h2><div class="kv">
+    <?php
+    if ($attachments) {
+        foreach ($attachments as $a) {
+            $text = trim((string)($a['type_name'] ?? ''));
+            $file = trim((string)($a['name'] ?? ''));
+            $row('সংযুক্তি', $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file);
+        }
+    } else {
+        $row('সংযুক্তি', $val('attachments_note'));
+    }
+    ?>
     </div></div>
-    <?php } ?>
     <?php } else { ?>
     <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
     <?php $row('কার্যালয়', $val('office')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>

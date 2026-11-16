@@ -11,8 +11,8 @@ A standalone PHP suite for birth registration applications on the BDRIS portal, 
 - Attachment type detection by date of birth and file upload
 - OTP send and verify flow
 - Local success page with the full application summary and print/PDF action
-- `death.php`: local death registration form with death details, death place, residence address, applicant details, validation, and a generated `DR-...` reference
-- `correction.php`: live birth registration correction form with BDRIS search, corrected values, attachment upload, applicant details, OTP verification, and a generated `CR-...` local reference
+- `death.php`: single-page live death registration form with BDRIS search, death details, death place, residence address, applicant details, attachments, autosave and AJAX actions
+- `correction.php`: single-page live birth registration correction form with BDRIS search, a current/applied/reason correction table, autosave and AJAX actions, prefilled applicant details, attachment upload, and OTP verification
 - Dedicated `saved.php` report page for all stored applications (birth, death, correction), filterable by today, custom date range, last 7 days, or last 30 days
 - Per-application detail view with type-aware sections and print/PDF action from the report
 - No database; state and cookies are stored in a per-session cache directory
@@ -86,27 +86,28 @@ After deploying, sign in as an administrator and open `tools/bdris-tools/merge.p
 
 ## Death application
 
-1. Open `death.php` from the homepage or the saved-applications page.
+1. Open `death.php` from the homepage or the saved-applications page. All seven cards appear on one page; the first card starts with the deceased's birth-record search and the remaining cards stay visible.
 2. Enter the deceased's birth registration number and date of birth, solve the BDRIS captcha, and search the live birth record.
-3. Enter the death date, cause, death place, and the residence address at the time of death (or tick the same-address option). The office is fixed to Balua Union Parishad, Sonatola, Bogura.
+3. Enter the death date and cause, then select the death-place ward and village/area. Use the same-address option or select a separate residence village/area and house address. The office is fixed to Balua Union Parishad, Sonatola, Bogura.
 4. Upload at least one image attachment (JPG/PNG, max 2 MB each) and select the attachment type.
-5. Enter the applicant's birth registration number and date of birth, or use the applicant search. The applicant name must match the English name on the birth record; relation `OTHERS` works with a valid applicant record.
+5. The applicant defaults to `MD ABDULLAH AL EMON` (`20041019510113908`, `18/01/2004`); enter the applicant's birth registration number and date of birth, or use the applicant search, only when a different applicant is required. The applicant name must match the English name on the birth record; relation `OTHERS` works with a valid applicant record.
 6. Click `বিআরআইএস যাচাই` to validate against BDRIS, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
 7. After OTP verification, `death.php` submits the application to `bdris.gov.bd/dr/application`. The success acknowledgement stays on the same URL with a success alert and the BDRIS application number; `death.php` extracts the number and the submission deadline and stores them in `cache/apps/` with `kind` set to `death`.
 
-The live flow uses the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; `death.php` reuses the token from the upload response so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML rather than from the final URL.
+The form autosaves drafts to the session and uses AJAX for search, upload, validation, OTP sending, and submission, so the page stays in place while each action completes. The live flow uses the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; `death.php` reuses the token from the upload response so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML rather than from the final URL.
 
 ## Correction application
 
-1. Open `correction.php` from the homepage, the death form, or the saved-applications page.
+1. Open `correction.php` from the homepage, the death form, or the saved-applications page. All five cards appear on one page; after the birth-record search, the selected record and correction table are filled in place.
 2. Enter the birth registration number and date of birth, solve the BDRIS captcha, and search the live birth record.
-3. Fill only the corrected fields that apply (Bangla/English name, birth date, gender, parents, sibling order, nationality, NID, passport). The reason is submitted as "wrongly recorded".
-4. Enter the applicant's relation, English name, applicant BRN and date of birth (not needed for `SELF`), phone and email.
-5. Upload at least one attachment (JPG/PNG/GIF/PDF, max 2 MB) and accept the declaration.
-6. Click `বিআরআইএস যাচাই` to validate, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
-7. Submit. `correction.php` posts to `bdris.gov.bd/br/correction`; the acknowledgement stays on the same URL and carries the BDRIS application number and the submission deadline, which are extracted and stored in `cache/apps/` with `kind` set to `correction`.
+3. The selected record is shown in a correction table: type, current information, corrected information, and reason. The reason is prefilled with `ভুল লিপিবদ্ধ হয়েছিলো`; fill only the rows that apply (Bangla/English name, birth date, gender, parents, sibling order, nationality, NID, passport).
+4. For address changes, tick **জন্মস্থানের ঠিকানা সংশোধন** and/or **স্থায়ী ও বর্তমান ঠিকানা সংশোধন (দুটোই একই)**, then choose the ward and village/area. The permanent and present addresses are submitted with the same corrected address.
+5. Enter the applicant's relation, phone and email. Applicant name, birth registration number, and birth date default to `MD ABDULLAH AL EMON` (`20041019510113908`, `18/01/2004`); the applicant fields are submitted automatically.
+6. Upload at least one attachment (JPG/PNG/GIF/PDF, max 2 MB) and accept the declaration.
+7. Click `বিআরআইএস যাচাই` to validate, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
+8. Submit. `correction.php` posts to `bdris.gov.bd/br/correction`; the acknowledgement stays on the same URL and carries the BDRIS application number and the submission deadline, which are extracted and stored in `cache/apps/` with `kind` set to `correction`.
 
-The live flow uses a desktop user agent for the correction page, plus the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; the token from the upload response is reused so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML. An existing correction application for the same UBRN blocks a second submission; BDRIS returns the existing application ID in the validation response.
+The form autosaves drafts to the session and uses AJAX for search, upload, validation, OTP sending, and submission, so the page stays in place while each action completes. The live flow uses a desktop user agent for the correction page, plus the BDRIS session, CSRF token and captcha. Uploading an attachment rotates the CSRF token; the token from the upload response is reused so the original captcha answer remains valid. A real phone number is required to receive the OTP. BDRIS limits OTP sends to five per mobile number; use a fresh number if the cap is reached. Because the success page does not redirect, the application number and deadline are parsed from the acknowledgement HTML. An existing correction application for the same UBRN blocks a second submission; BDRIS returns the existing application ID in the validation response.
 
 ## Single-word names
 
@@ -121,7 +122,7 @@ Father and mother names are entered as a single full name in each language.
 - The form is preconfigured for Balua Union; the division, district, upazila, union and post office fields are fixed and submitted automatically.
 - Ward numbers and voter-area names are stored in `form.php`.
 - Every successful submission is stored under `cache/apps/` as `<reference>.json` with the full acknowledgement details. Birth records use the BDRIS application number as the key; death records use a generated `DR-YYYYMMDD-HHMMSS-NNN` reference and correction records use `CR-YYYYMMDD-HHMMSS-NNN`. Correction records also store the live BDRIS application number and submission deadline. `cache/apps/index.json` keeps a summary of all stored applications, including `kind` (`birth`, `death` or `correction`), submission time, name, date of birth or death, cause of death, correction type, requested corrected name and date, phone, email and office.
-- `saved.php` shows a type badge, uses the death date and cause for death records, the correction type for correction records, shows the live correction application number and deadline, and renders type-specific detail sections.
+- `saved.php` shows a type badge and renders birth, death, and correction records with the same numbered detail sections. Correction records include the requested-correction table with current information, applied information, and reason, plus the live BDRIS application number and deadline.
 - The cache directory stores session state and upstream cookies. Keep it outside the public web root or deny direct HTTP access to it.
 - Serve the form over HTTPS in production.
 - This project is not affiliated with BDRIS.

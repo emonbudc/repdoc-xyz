@@ -16,6 +16,15 @@ const CP_OTP_SEND = 'https://bdris.gov.bd/api/otp/sent';
 const CP_OTP_VERIFY = 'https://bdris.gov.bd/api/otp/verify';
 const CP_SUBMIT = 'https://bdris.gov.bd/br/correction';
 const CP_APP_TYPE = 'BIRTH_INFORMATION_CORRECTION_APPLICATION';
+const CP_REASON = 'ভুল লিপিবদ্ধ হয়েছিলো';
+const CP_APPLICANT_NAME = 'MD ABDULLAH AL EMON';
+const CP_APPLICANT_BRN = '20041019510113908';
+const CP_APPLICANT_DOB = '18/01/2004';
+const CP_APPLICANT_RELATION = 'OTHERS';
+const CP_BIRTH_PLACE_LOCATION_ID = '1356';
+const CP_POST_OFFICE_BN = 'বালুয়াহাট';
+const CP_POST_OFFICE_EN = 'Baluahat';
+const CP_POST_CODE = '5826';
 
 $cpUA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
 $cpUADesktop = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -199,6 +208,18 @@ function cp_info_label(string $id): string
         'passportNumber' => 'পাসপোর্ট নম্বর',
         'fatherNationality' => 'পিতার জাতীয়তা',
         'motherNationality' => 'মাতার জাতীয়তা',
+        'birthPlaceLocationId' => 'জন্মস্থানের ঠিকানা',
+        'birthPlaceWardInPaurasavaOrUnion' => 'জন্মস্থানের ওয়ার্ড',
+        'birthPlaceEn' => 'জন্মস্থানের ঠিকানা',
+        'birthPlaceBn' => 'জন্মস্থানের ঠিকানা',
+        'permAddrLocationId' => 'স্থায়ী ঠিকানা',
+        'prsntAddrLocationId' => 'বর্তমান ঠিকানা',
+        'permAddrWardInPaurasavaOrUnion' => 'স্থায়ী ঠিকানার ওয়ার্ড',
+        'prsntAddrWardInPaurasavaOrUnion' => 'বর্তমান ঠিকানার ওয়ার্ড',
+        'permAddrEn' => 'স্থায়ী ঠিকানা',
+        'prsntAddrEn' => 'বর্তমান ঠিকানা',
+        'permAddrBn' => 'স্থায়ী ঠিকানা',
+        'prsntAddrBn' => 'বর্তমান ঠিকানা',
     ];
     return $labels[$id] ?? $id;
 }
@@ -213,6 +234,60 @@ function cp_info_labels(array $info): array
         }
     }
     return array_keys($out);
+}
+
+function cp_correction_fields(): array
+{
+    return [
+        'correctedNameBn' => ['id' => 'personNameBn', 'label' => 'নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'পূর্ণ নাম বাংলায়'],
+        'correctedNameEn' => ['id' => 'personNameEn', 'label' => 'নাম (English)', 'type' => 'text', 'placeholder' => 'FULL NAME IN ENGLISH'],
+        'correctedDob' => ['id' => 'personBirthDate', 'label' => 'জন্ম তারিখ', 'type' => 'date', 'placeholder' => 'DD/MM/YYYY'],
+        'correctedGender' => ['id' => 'gender', 'label' => 'লিঙ্গ', 'type' => 'gender'],
+        'correctedFatherBn' => ['id' => 'fatherNameBn', 'label' => 'পিতার নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'পিতার পূর্ণ নাম'],
+        'correctedFatherEn' => ['id' => 'fatherNameEn', 'label' => 'পিতার নাম (English)', 'type' => 'text', 'placeholder' => 'FATHER NAME IN ENGLISH'],
+        'correctedMotherBn' => ['id' => 'motherNameBn', 'label' => 'মাতার নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'মাতার পূর্ণ নাম'],
+        'correctedMotherEn' => ['id' => 'motherNameEn', 'label' => 'মাতার নাম (English)', 'type' => 'text', 'placeholder' => 'MOTHER NAME IN ENGLISH'],
+        'correctedThChild' => ['id' => 'thChild', 'label' => 'পিতা-মাতার কততম সন্তান', 'type' => 'number', 'placeholder' => '১ থেকে ১৫', 'maxlength' => 2],
+        'correctedNationality' => ['id' => 'personNationality', 'label' => 'জাতীয়তা', 'type' => 'text', 'placeholder' => 'যেমন: বাংলাদেশী'],
+        'correctedNid' => ['id' => 'personNid', 'label' => 'জাতীয় পরিচয়পত্র নম্বর', 'type' => 'number', 'placeholder' => 'NID নম্বর', 'maxlength' => 17],
+        'correctedPassport' => ['id' => 'passportNumber', 'label' => 'পাসপোর্ট নম্বর', 'type' => 'text', 'placeholder' => 'পাসপোর্ট নম্বর'],
+        'correctedFatherNationality' => ['id' => 'fatherNationality', 'label' => 'পিতার জাতীয়তা', 'type' => 'text', 'placeholder' => 'পিতার জাতীয়তা'],
+        'correctedMotherNationality' => ['id' => 'motherNationality', 'label' => 'মাতার জাতীয়তা', 'type' => 'text', 'placeholder' => 'মাতার জাতীয়তা'],
+    ];
+}
+
+function cp_current_info(array $row, array $f, string $id): string
+{
+    global $cpGenders;
+    if ($id === 'personBirthDate') {
+        return cp_date((string)($f['dob'] ?? ''));
+    }
+    $keys = [
+        'personNameBn' => ['personNameBn'],
+        'personNameEn' => ['personNameEn'],
+        'gender' => ['gender'],
+        'fatherNameBn' => ['fatherNameBn'],
+        'fatherNameEn' => ['fatherNameEn'],
+        'motherNameBn' => ['motherNameBn'],
+        'motherNameEn' => ['motherNameEn'],
+        'thChild' => ['thChild'],
+        'personNationality' => ['personNationality', 'nationality'],
+        'personNid' => ['personNid', 'nid'],
+        'passportNumber' => ['passportNumber', 'passport'],
+        'fatherNationality' => ['fatherNationality'],
+        'motherNationality' => ['motherNationality'],
+    ];
+    $value = '';
+    foreach (($keys[$id] ?? [$id]) as $key) {
+        $value = trim((string)($row[$key] ?? ''));
+        if ($value !== '') {
+            break;
+        }
+    }
+    if ($id === 'gender' && $value !== '') {
+        return $cpGenders[cp_gender_code($value)] ?? $value;
+    }
+    return $value;
 }
 
 function cp_dir(string $sub = ''): string
@@ -306,6 +381,14 @@ function cp_state_reset(string $sid): void
 function cp_flash(string $type, string $message): void
 {
     $_SESSION['cp_flash'] = ['type' => $type, 'message' => $message];
+}
+
+function cp_json(array $data): void
+{
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
 }
 
 function cp_redirect(string $to): void
@@ -528,8 +611,21 @@ function cp_upload_file(string $sid, array $file, string $type): array
     return $st;
 }
 
+function cp_attachments_html(array $attachments): string
+{
+    $html = '';
+    foreach ($attachments as $i => $a) {
+        $name = (string)($a['original'] ?? 'সংযুক্তি');
+        $type = (string)($a['name'] ?? '');
+        $html .= '<div class="file-row"><span>' . cp_h($name) . ($type !== '' ? ' · ' . cp_h($type) : '') . '</span>'
+            . '<button type="submit" name="cp_action" value="remove_' . (int)$i . '" class="btn btn-danger" style="padding:5px 9px;font-size:11px">সরান</button></div>';
+    }
+    return $html;
+}
+
 function cp_correction_info(array $f, array $row): array
 {
+    global $cpWards, $cpVoterAreas;
     $map = [
         'correctedNameBn' => 'personNameBn',
         'correctedNameEn' => 'personNameEn',
@@ -575,28 +671,105 @@ function cp_correction_info(array $f, array $row): array
             }
         }
         $currentKey = $id === 'personBirthDate' ? 'personDob' : $id;
-        $current = $id === 'personBirthDate'
+        $currentRaw = $id === 'personBirthDate'
             ? trim((string)($f['dob'] ?? ($row['personDob'] ?? '')))
             : trim((string)($row[$currentKey] ?? ''));
-        if ($current !== '') {
+        if ($currentRaw !== '') {
             if ($id === 'personBirthDate') {
-                if (cp_date($current) === $val) {
+                if (cp_date($currentRaw) === $val) {
                     continue;
                 }
             } elseif ($id === 'gender') {
-                if (cp_gender_code($current) === $val) {
+                if (cp_gender_code($currentRaw) === $val) {
                     continue;
                 }
             } elseif ($id === 'personNid' || $id === 'thChild') {
-                $cur = preg_replace('/\D+/', '', cp_digits($current)) ?? '';
+                $cur = preg_replace('/\D+/', '', cp_digits($currentRaw)) ?? '';
                 if ($cur === $val) {
                     continue;
                 }
-            } elseif (mb_strtolower($current) === mb_strtolower($val)) {
+            } elseif (mb_strtolower($currentRaw) === mb_strtolower($val)) {
                 continue;
             }
         }
-        $info[] = ['id' => $id, 'val' => $val, 'cause' => '2'];
+        $reason = trim((string)($f['reason_' . $field] ?? ''));
+        if ($reason === '') {
+            $reason = CP_REASON;
+        }
+        $info[] = [
+            'id' => $id,
+            'val' => $val,
+            'cause' => '2',
+            'label' => cp_info_label($id),
+            'current' => cp_current_info($row, $f, $id),
+            'reason' => $reason,
+        ];
+    }
+    if (!empty($f['birthPlaceCorrection'])) {
+        $wardId = (string)($f['birthPlaceWard'] ?? '');
+        $areaId = (string)($f['birthPlaceVillage'] ?? '');
+        $area = $cpVoterAreas[$areaId] ?? null;
+        $ward = $cpWards[$wardId] ?? null;
+        if (!$ward) {
+            throw new RuntimeException('জন্মস্থানের ওয়ার্ড নির্বাচন করুন');
+        }
+        if (!$area) {
+            throw new RuntimeException('জন্মস্থানের গ্রাম/এলাকা নির্বাচন করুন');
+        }
+        if ((int)$area['ward'] !== (int)$ward['no']) {
+            throw new RuntimeException('জন্মস্থানের ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
+        }
+        $addressEn = trim((string)$area['en'] . ' ' . CP_POST_OFFICE_EN);
+        $addressBn = trim((string)$area['bn'] . ' ' . CP_POST_OFFICE_BN);
+        foreach ([
+            ['birthPlaceLocationId', CP_BIRTH_PLACE_LOCATION_ID],
+            ['birthPlaceWardInPaurasavaOrUnion', $wardId],
+            ['birthPlaceEn', $addressEn],
+            ['birthPlaceBn', $addressBn],
+        ] as [$id, $val]) {
+            $info[] = [
+                'id' => $id,
+                'val' => $val,
+                'label' => cp_info_label($id),
+                'current' => '',
+                'reason' => CP_REASON,
+            ];
+        }
+    }
+    if (!empty($f['permPresentCorrection'])) {
+        $wardId = (string)($f['permWard'] ?? '');
+        $areaId = (string)($f['permVillage'] ?? '');
+        $area = $cpVoterAreas[$areaId] ?? null;
+        $ward = $cpWards[$wardId] ?? null;
+        if (!$ward) {
+            throw new RuntimeException('স্থায়ী ও বর্তমান ঠিকানার ওয়ার্ড নির্বাচন করুন');
+        }
+        if (!$area) {
+            throw new RuntimeException('স্থায়ী ও বর্তমান ঠিকানার গ্রাম/এলাকা নির্বাচন করুন');
+        }
+        if ((int)$area['ward'] !== (int)$ward['no']) {
+            throw new RuntimeException('স্থায়ী ও বর্তমান ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
+        }
+        $addressEn = trim((string)$area['en'] . ' ' . CP_POST_OFFICE_EN);
+        $addressBn = trim((string)$area['bn'] . ' ' . CP_POST_OFFICE_BN);
+        foreach ([
+            ['permAddrLocationId', CP_BIRTH_PLACE_LOCATION_ID],
+            ['permAddrWardInPaurasavaOrUnion', $wardId],
+            ['permAddrEn', $addressEn],
+            ['permAddrBn', $addressBn],
+            ['prsntAddrLocationId', CP_BIRTH_PLACE_LOCATION_ID],
+            ['prsntAddrWardInPaurasavaOrUnion', $wardId],
+            ['prsntAddrEn', $addressEn],
+            ['prsntAddrBn', $addressBn],
+        ] as [$id, $val]) {
+            $info[] = [
+                'id' => $id,
+                'val' => $val,
+                'label' => cp_info_label($id),
+                'current' => '',
+                'reason' => CP_REASON,
+            ];
+        }
     }
     if (!$info) {
         throw new RuntimeException('কোনো পরিবর্তন পাওয়া যায়নি। অন্তত একটি তথ্য সংশোধন করে দিন।');
@@ -611,7 +784,18 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         throw new RuntimeException('আগে জন্ম তথ্য সার্চ করুন');
     }
     $info = cp_correction_info($f, $row);
-    $json = json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $wire = [];
+    foreach ($info as $item) {
+        $entry = [
+            'id' => (string)($item['id'] ?? ''),
+            'val' => (string)($item['val'] ?? ''),
+        ];
+        if (array_key_exists('cause', $item)) {
+            $entry['cause'] = (string)$item['cause'];
+        }
+        $wire[] = $entry;
+    }
+    $json = json_encode($wire, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false) {
         throw new RuntimeException('সংশোধনের তথ্য প্রস্তুত করা যায়নি');
     }
@@ -633,6 +817,70 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         'phone' => (string)($f['phone'] ?? ''),
         'otp' => $otp,
     ];
+    if (!empty($f['birthPlaceCorrection'])) {
+        $fields['birthPlaceCorrectionCheckbox'] = 'yes';
+        $fields['birthPlaceCountry'] = '1';
+        $fields['birthPlaceDiv'] = '6';
+        $fields['birthPlaceDist'] = '52';
+        $fields['birthPlaceCityCorpCantOrUpazila'] = '121';
+        $fields['birthPlacePaurasavaOrUnion'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['birthPlaceWardInPaurasavaOrUnion'] = (string)($f['birthPlaceWard'] ?? '');
+        $fields['birthPlaceWardInCityCorp'] = '-1';
+        $fields['birthPlaceArea'] = '-1';
+        $fields['birthPlacePostOfc'] = CP_POST_OFFICE_BN;
+        $fields['birthPlacePostOfcEn'] = CP_POST_OFFICE_EN;
+        $fields['birthPlacePostCode'] = CP_POST_CODE;
+        $fields['birthPlaceVilAreaTownBn'] = (string)($f['birthPlaceVillageBn'] ?? '');
+        $fields['birthPlaceVilAreaTownEn'] = (string)($f['birthPlaceVillageEn'] ?? '');
+        $fields['birthPlaceHouseRoadBn'] = '';
+        $fields['birthPlaceHouseRoadEn'] = '';
+        $fields['birthPlaceLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['birthPlaceEn'] = trim((string)($f['birthPlaceVillageEn'] ?? '') . ' ' . CP_POST_OFFICE_EN);
+        $fields['birthPlaceBn'] = trim((string)($f['birthPlaceVillageBn'] ?? '') . ' ' . CP_POST_OFFICE_BN);
+    }
+    if (!empty($f['permPresentCorrection'])) {
+        $addrEn = trim((string)($f['permVillageEn'] ?? '') . ' ' . CP_POST_OFFICE_EN);
+        $addrBn = trim((string)($f['permVillageBn'] ?? '') . ' ' . CP_POST_OFFICE_BN);
+        $fields['permAddrCorrectionCheckbox'] = 'yes';
+        $fields['permAddrCountry'] = '1';
+        $fields['permAddrDiv'] = '6';
+        $fields['permAddrDist'] = '52';
+        $fields['permAddrCityCorpCantOrUpazila'] = '121';
+        $fields['permAddrPaurasavaOrUnion'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['permAddrWardInPaurasavaOrUnion'] = (string)($f['permWard'] ?? '');
+        $fields['permAddrWardInCityCorp'] = '-1';
+        $fields['permAddrArea'] = '-1';
+        $fields['permAddrPostOfc'] = CP_POST_OFFICE_BN;
+        $fields['permAddrPostOfcEn'] = CP_POST_OFFICE_EN;
+        $fields['permAddrPostCode'] = CP_POST_CODE;
+        $fields['permAddrVilAreaTownBn'] = (string)($f['permVillageBn'] ?? '');
+        $fields['permAddrVilAreaTownEn'] = (string)($f['permVillageEn'] ?? '');
+        $fields['permAddrHouseRoadBn'] = '';
+        $fields['permAddrHouseRoadEn'] = '';
+        $fields['permAddrLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['permAddrEn'] = $addrEn;
+        $fields['permAddrBn'] = $addrBn;
+        $fields['copyPermAddrToPrsntAddr'] = 'yes';
+        $fields['prsntAddrCorrectionCheckbox'] = 'yes';
+        $fields['prsntAddrCountry'] = '1';
+        $fields['prsntAddrDiv'] = '6';
+        $fields['prsntAddrDist'] = '52';
+        $fields['prsntAddrCityCorpCantOrUpazila'] = '121';
+        $fields['prsntAddrPaurasavaOrUnion'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['prsntAddrWardInPaurasavaOrUnion'] = (string)($f['permWard'] ?? '');
+        $fields['prsntAddrWardInCityCorp'] = '-1';
+        $fields['prsntAddrArea'] = '-1';
+        $fields['prsntAddrPostOfc'] = CP_POST_OFFICE_BN;
+        $fields['prsntAddrPostOfcEn'] = CP_POST_OFFICE_EN;
+        $fields['prsntAddrPostCode'] = CP_POST_CODE;
+        $fields['prsntAddrVilAreaTownBn'] = (string)($f['permVillageBn'] ?? '');
+        $fields['prsntAddrVilAreaTownEn'] = (string)($f['permVillageEn'] ?? '');
+        $fields['prsntAddrHouseRoadBn'] = '';
+        $fields['prsntAddrHouseRoadEn'] = '';
+        $fields['prsntAddrLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['prsntAddrEn'] = $addrEn;
+        $fields['prsntAddrBn'] = $addrBn;
+    }
     $ids = [];
     foreach (($st['attachments'] ?? []) as $a) {
         if (!empty($a['id'])) {
@@ -838,7 +1086,7 @@ function cp_submit_live(string $sid, array $st, array $f, string $otp): array
 
 function cp_collect_form(): array
 {
-    global $cpDefaults;
+    global $cpDefaults, $cpWards, $cpVoterAreas;
     $f = [];
     foreach ($cpDefaults as $k => $d) {
         $f[$k] = cp_post($k, is_bool($d) ? '' : (string)$d);
@@ -855,6 +1103,34 @@ function cp_collect_form(): array
     $f['phone'] = cp_phone_raw((string)$f['phone']);
     $f['otp'] = preg_replace('/\D+/', '', cp_digits((string)$f['otp'])) ?? '';
     $f['relation'] = strtoupper(trim((string)$f['relation']));
+    foreach (array_keys(cp_correction_fields()) as $reasonField) {
+        if (trim((string)($f['reason_' . $reasonField] ?? '')) === '') {
+            $f['reason_' . $reasonField] = CP_REASON;
+        }
+    }
+    if (trim((string)$f['applicantName']) === '') {
+        $f['applicantName'] = CP_APPLICANT_NAME;
+    }
+    if ((string)$f['relation'] !== 'SELF') {
+        if (trim((string)$f['applicantBrn']) === '') {
+            $f['applicantBrn'] = CP_APPLICANT_BRN;
+        }
+        if (trim((string)$f['applicantDob']) === '') {
+            $f['applicantDob'] = CP_APPLICANT_DOB;
+        }
+    }
+    $f['birthPlaceCorrection'] = cp_post('birthPlaceCorrection') === 'yes';
+    $f['birthPlaceWard'] = (string)($f['birthPlaceWard'] ?? '');
+    $f['birthPlaceVillage'] = (string)($f['birthPlaceVillage'] ?? '');
+    $area = $cpVoterAreas[$f['birthPlaceVillage']] ?? null;
+    $f['birthPlaceVillageBn'] = $area ? (string)$area['bn'] : '';
+    $f['birthPlaceVillageEn'] = $area ? (string)$area['en'] : '';
+    $f['permPresentCorrection'] = cp_post('permPresentCorrection') === 'yes';
+    $f['permWard'] = (string)($f['permWard'] ?? '');
+    $f['permVillage'] = (string)($f['permVillage'] ?? '');
+    $area = $cpVoterAreas[$f['permVillage']] ?? null;
+    $f['permVillageBn'] = $area ? (string)$area['bn'] : '';
+    $f['permVillageEn'] = $area ? (string)$area['en'] : '';
     return $f;
 }
 
@@ -866,8 +1142,14 @@ function cp_form_state(array $f): array
         'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport',
         'correctedFatherNationality', 'correctedMotherNationality', 'correctionDetails',
         'relation', 'applicantName', 'applicantBrn', 'applicantDob', 'applicantNid',
-        'applicantAddress', 'phone', 'email', 'declaration',
+        'birthPlaceCorrection', 'birthPlaceWard', 'birthPlaceVillage',
+        'birthPlaceVillageBn', 'birthPlaceVillageEn',
+        'permPresentCorrection', 'permWard', 'permVillage', 'permVillageBn', 'permVillageEn',
+        'phone', 'email', 'declaration',
     ];
+    foreach (array_keys(cp_correction_fields()) as $reasonField) {
+        $keys[] = 'reason_' . $reasonField;
+    }
     $out = [];
     foreach ($keys as $k) {
         $out[$k] = $f[$k] ?? '';
@@ -877,7 +1159,7 @@ function cp_form_state(array $f): array
 
 function cp_form_errors(array &$f, array $st, bool $requireOtp = false): array
 {
-    global $cpRelations, $cpGenders;
+    global $cpRelations, $cpGenders, $cpWards, $cpVoterAreas;
     $errors = [];
     $hasSearch = !empty($st['search']['ubrn']);
     if (strlen((string)$f['brn']) !== 17) {
@@ -898,6 +1180,26 @@ function cp_form_errors(array &$f, array $st, bool $requireOtp = false): array
     }
     if (!isset($cpRelations[(string)$f['relation']])) {
         $errors[] = 'আবেদনকারীর সম্পর্ক নির্বাচন করুন';
+    }
+    if (!empty($f['birthPlaceCorrection'])) {
+        if (!isset($cpWards[$f['birthPlaceWard']])) {
+            $errors[] = 'জন্মস্থানের ওয়ার্ড নির্বাচন করুন';
+        }
+        if (!isset($cpVoterAreas[$f['birthPlaceVillage']])) {
+            $errors[] = 'জন্মস্থানের গ্রাম/এলাকা নির্বাচন করুন';
+        } elseif (isset($cpWards[$f['birthPlaceWard']]) && (int)$cpVoterAreas[$f['birthPlaceVillage']]['ward'] !== (int)$cpWards[$f['birthPlaceWard']]['no']) {
+            $errors[] = 'জন্মস্থানের ওয়ার্ড ও গ্রাম/এলাকা মিলছে না';
+        }
+    }
+    if (!empty($f['permPresentCorrection'])) {
+        if (!isset($cpWards[$f['permWard']])) {
+            $errors[] = 'স্থায়ী ও বর্তমান ঠিকানার ওয়ার্ড নির্বাচন করুন';
+        }
+        if (!isset($cpVoterAreas[$f['permVillage']])) {
+            $errors[] = 'স্থায়ী ও বর্তমান ঠিকানার গ্রাম/এলাকা নির্বাচন করুন';
+        } elseif (isset($cpWards[$f['permWard']]) && (int)$cpVoterAreas[$f['permVillage']]['ward'] !== (int)$cpWards[$f['permWard']]['no']) {
+            $errors[] = 'স্থায়ী ও বর্তমান ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না';
+        }
     }
     if (trim((string)$f['applicantName']) === '') {
         $errors[] = 'আবেদনকারীর নাম (English) দিন';
@@ -928,7 +1230,7 @@ function cp_form_errors(array &$f, array $st, bool $requireOtp = false): array
     if ((string)$f['correctedThChild'] !== '' && ((int)$f['correctedThChild'] < 1 || (int)$f['correctedThChild'] > 15)) {
         $errors[] = 'পিতা-মাতার কততম সন্তান ১ থেকে ১৫ এর মধ্যে দিন';
     }
-    $any = false;
+    $any = !empty($f['birthPlaceCorrection']) || !empty($f['permPresentCorrection']);
     foreach (['correctedNameBn', 'correctedNameEn', 'correctedDob', 'correctedGender', 'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn', 'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality'] as $k) {
         if (trim((string)($f[$k] ?? '')) !== '') {
             $any = true;
@@ -992,7 +1294,9 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'dob' => cp_date((string)($row['personDob'] ?? '')) ?: (string)($f['dob'] ?? ''),
         'gender' => $genderLabel,
         'father_bn' => (string)($row['fatherNameBn'] ?? ''),
+        'father_en' => (string)($row['fatherNameEn'] ?? ''),
         'mother_bn' => (string)($row['motherNameBn'] ?? ''),
+        'mother_en' => (string)($row['motherNameEn'] ?? ''),
         'correction_type' => implode(', ', cp_info_labels($info)),
         'corrections' => $info,
         'corrected_name_bn' => (string)($f['correctedNameBn'] ?? ''),
@@ -1014,7 +1318,14 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'applicant_brn' => $isSelf ? (string)($f['brn'] ?? '') : (string)($f['applicantBrn'] ?? ''),
         'applicant_dob' => $isSelf ? (string)($f['dob'] ?? '') : (string)($f['applicantDob'] ?? ''),
         'applicant_nid' => (string)($f['applicantNid'] ?? ''),
-        'applicant_address' => (string)($f['applicantAddress'] ?? ''),
+        'address_correction' => !empty($f['birthPlaceCorrection']),
+        'corrected_birth_place_ward' => (string)($f['birthPlaceWard'] ?? ''),
+        'corrected_birth_place_village' => (string)($f['birthPlaceVillageBn'] ?? ''),
+        'corrected_birth_place_village_en' => (string)($f['birthPlaceVillageEn'] ?? ''),
+        'perm_present_correction' => !empty($f['permPresentCorrection']),
+        'corrected_perm_ward' => (string)($f['permWard'] ?? ''),
+        'corrected_perm_village' => (string)($f['permVillageBn'] ?? ''),
+        'corrected_perm_village_en' => (string)($f['permVillageEn'] ?? ''),
         'phone' => cp_phone_digits((string)($f['phone'] ?? '')),
         'otp_phone' => (string)($f['phone'] ?? ''),
         'email' => (string)($f['email'] ?? ''),
@@ -1048,6 +1359,26 @@ function cp_extra_styles(): void
 .file-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .otp-box{background:#f6fbf8;border:1px solid #d7e5dc;border-radius:11px;padding:14px 16px;margin-top:12px}
 .muted{color:#63766c;font-size:12px}
+.corr-table-wrap{overflow-x:auto;border:1px solid #e2eae5;border-radius:11px;background:#fff}
+.corr-table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px;font-size:12.5px}
+.corr-table th,.corr-table td{padding:10px 11px;border-bottom:1px solid #eef3f0;vertical-align:middle;text-align:left}
+.corr-table thead th{background:#f4f9f6;color:#3d5247;font-size:11.5px;letter-spacing:.2px;position:sticky;top:0;z-index:1}
+.corr-table tbody tr:last-child th,.corr-table tbody tr:last-child td{border-bottom:0}
+.corr-table tbody th{width:21%;font-weight:600;color:#243b30;background:#fbfdfc}
+.corr-table tbody th small{display:block;font-weight:400;color:#8a9a90;font-size:10.5px;margin-top:2px}
+.corr-table td.cur{width:22%;color:#52665b;background:#fbfdfc}
+.corr-table td:nth-child(3){width:30%}
+.corr-table td:nth-child(4){width:27%}
+.corr-table input,.corr-table select{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:#fff;border:1px solid #cfded5;border-radius:8px;padding:8px 9px;outline:none}
+.corr-table input:focus,.corr-table select:focus{border-color:#8fb7a4;box-shadow:0 0 0 3px rgba(15,94,67,.10)}
+.corr-table td:nth-child(4) input{background:#fbfdfc;color:#3d5247}
+.save-state{float:right;font-size:11px;color:#63766c;background:#f4f9f6;border:1px solid #e2eae5;border-radius:999px;padding:5px 9px;margin-top:4px}
+.save-state.saving{color:#8a6d1d;background:#fff8e8;border-color:#f0e0b8}
+.save-state.saved{color:#0d7b4f;background:#eef9f2;border-color:#c9ebd8}
+.save-state.error{color:#b42318;background:#fef5f4;border-color:#f3c5bf}
+.addr-correction{margin-top:10px;padding:14px;border:1px solid #dbe8df;border-radius:12px;background:#f8fbf9}
+.addr-correction .hint{display:block;margin-top:10px;font-size:11px;color:#63766c;font-weight:400}
+@media(max-width:640px){.corr-table-wrap{border-radius:10px}.corr-table{min-width:700px}}
 </style>';
 }
 
@@ -1066,6 +1397,46 @@ $cpGenders = [
     'MALE' => 'পুরুষ',
     'FEMALE' => 'মহিলা',
     'THIRD_GENDER' => 'তৃতীয় লিঙ্গ',
+];
+$cpWards = [
+    '30471' => ['no' => 1, 'label' => 'ওয়ার্ড ১'],
+    '30472' => ['no' => 2, 'label' => 'ওয়ার্ড ২'],
+    '30473' => ['no' => 3, 'label' => 'ওয়ার্ড ৩'],
+    '30474' => ['no' => 4, 'label' => 'ওয়ার্ড ৪'],
+    '30475' => ['no' => 5, 'label' => 'ওয়ার্ড ৫'],
+    '30476' => ['no' => 6, 'label' => 'ওয়ার্ড ৬'],
+    '30477' => ['no' => 7, 'label' => 'ওয়ার্ড ৭'],
+    '30478' => ['no' => 8, 'label' => 'ওয়ার্ড ৮'],
+    '30479' => ['no' => 9, 'label' => 'ওয়ার্ড ৯'],
+];
+$cpVoterAreas = [
+    '101866' => ['bn' => 'বাগবাড়ী', 'en' => 'Bagbari', 'ward' => 1],
+    '101867' => ['bn' => 'কুশারঘোপ', 'en' => 'Kusharghop', 'ward' => 1],
+    '101868' => ['bn' => 'চক সৈয়দপুর', 'en' => 'Chak Sayedpur', 'ward' => 1],
+    '101869' => ['bn' => 'জনার্দনপুর', 'en' => 'Jonardanpur', 'ward' => 1],
+    '101870' => ['bn' => 'পুরকায়েত', 'en' => 'Purkayet', 'ward' => 1],
+    '101871' => ['bn' => 'মোকন্দপুর', 'en' => 'Mokondopur', 'ward' => 1],
+    '101872' => ['bn' => 'রাখালগাছী', 'en' => 'Rakhalgachi', 'ward' => 1],
+    '101873' => ['bn' => 'গবারপাড়া', 'en' => 'Gobarpara', 'ward' => 3],
+    '101874' => ['bn' => 'ছোট বালুয়া', 'en' => 'Choto Balua', 'ward' => 3],
+    '101875' => ['bn' => 'দীঘিরপাড়া', 'en' => 'Dighirpara', 'ward' => 2],
+    '101876' => ['bn' => 'আগাবরগাছা, দাউদপুর, কর্ণীপাড়া', 'en' => 'Agaborgacha, Daudpur, Kornipara', 'ward' => 2],
+    '101877' => ['bn' => 'উত্তর আটকরিয়া', 'en' => 'Uttor Atkoria', 'ward' => 4],
+    '101878' => ['bn' => 'ঝিনারপাড়া', 'en' => 'Jhinarpara', 'ward' => 4],
+    '101879' => ['bn' => 'দক্ষিণ আটকরিয়া', 'en' => 'Dokkhin Atkoria', 'ward' => 5],
+    '101880' => ['bn' => 'বামুনিয়া', 'en' => 'Bamunia', 'ward' => 5],
+    '101881' => ['bn' => 'উত্তর দিঘলকান্দি', 'en' => 'Uttor Digholkandi', 'ward' => 6],
+    '101882' => ['bn' => 'বালুয়াপাড়া', 'en' => 'Baluapara', 'ward' => 6],
+    '101883' => ['bn' => 'হাড়িয়াকান্দি', 'en' => 'Hariakandi', 'ward' => 6],
+    '101884' => ['bn' => 'পাতিলাকুড়া', 'en' => 'Patilakura', 'ward' => 7],
+    '101885' => ['bn' => 'রশিদপুর', 'en' => 'Roshidpur', 'ward' => 7],
+    '101886' => ['bn' => 'রশিনাবাড়ী', 'en' => 'Roshinabari', 'ward' => 7],
+    '101887' => ['bn' => 'ধর্মকুল', 'en' => 'Dhormokul', 'ward' => 8],
+    '101888' => ['bn' => 'পুগলিয়া', 'en' => 'Puglia', 'ward' => 8],
+    '101889' => ['bn' => 'মহিষাবাড়ী', 'en' => 'Mohishabari', 'ward' => 8],
+    '101890' => ['bn' => 'নগরপাড়া', 'en' => 'Nogorpara', 'ward' => 9],
+    '101891' => ['bn' => 'বড় বালুয়া', 'en' => 'Boro Balua', 'ward' => 9],
+    '101892' => ['bn' => 'সমজাতাইড়', 'en' => 'Somjatair', 'ward' => 9],
 ];
 $cpDefaults = [
     'brn' => '',
@@ -1086,29 +1457,51 @@ $cpDefaults = [
     'correctedFatherNationality' => '',
     'correctedMotherNationality' => '',
     'correctionDetails' => '',
-    'relation' => 'OTHERS',
-    'applicantName' => '',
-    'applicantBrn' => '',
-    'applicantDob' => '',
+    'relation' => CP_APPLICANT_RELATION,
+    'applicantName' => CP_APPLICANT_NAME,
+    'applicantBrn' => CP_APPLICANT_BRN,
+    'applicantDob' => CP_APPLICANT_DOB,
     'applicantNid' => '',
-    'applicantAddress' => '',
+    'birthPlaceCorrection' => false,
+    'birthPlaceWard' => '',
+    'birthPlaceVillage' => '',
+    'birthPlaceVillageBn' => '',
+    'birthPlaceVillageEn' => '',
+    'permPresentCorrection' => false,
+    'permWard' => '',
+    'permVillage' => '',
+    'permVillageBn' => '',
+    'permVillageEn' => '',
     'phone' => '',
     'email' => '',
     'otp' => '',
     'declaration' => false,
 ];
+foreach (array_keys(cp_correction_fields()) as $cpReasonField) {
+    $cpDefaults['reason_' . $cpReasonField] = CP_REASON;
+}
 
 $cpSid = cp_sid();
 $cpSelf = basename(__FILE__);
 $cpFlash = $_SESSION['cp_flash'] ?? null;
 unset($_SESSION['cp_flash']);
 $cpBootError = '';
+$cpAjax = isset($_GET['ajax']) && (string)$_GET['ajax'] === '1';
 $cpAction = $_SERVER['REQUEST_METHOD'] === 'POST' ? cp_post('cp_action', 'submit') : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $st = cp_state_load($cpSid);
     $f = cp_collect_form();
     try {
+        if ($cpAction === 'autosave') {
+            $st['form'] = cp_form_state($f);
+            cp_state_save($cpSid, $st);
+            if ($cpAjax) {
+                cp_json(['ok' => true, 'autosave' => true, 'saved_at' => date('h:i:s A')]);
+            }
+            cp_redirect($cpSelf);
+        }
+
         if ($cpAction === 'search') {
             $errs = [];
             if (strlen((string)$f['brn']) !== 17) {
@@ -1142,7 +1535,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['result'] = null;
             $st['completed'] = false;
             cp_state_save($cpSid, $st);
-            cp_flash('success', 'জন্ম তথ্য পাওয়া গেছে। এখন সংশোধনের তথ্য ও সংযুক্তি দিন।');
+            $message = 'জন্ম তথ্য পাওয়া গেছে। এখন সংশোধনের তথ্য ও সংযুক্তি দিন।';
+            cp_flash('success', $message);
+            if ($cpAjax) {
+                cp_json(['ok' => true, 'message' => $message, 'redirect' => $cpSelf, 'search' => true]);
+            }
             cp_redirect($cpSelf);
         }
 
@@ -1152,8 +1549,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
-            cp_upload_file($cpSid, $_FILES['attachmentFile'], '44');
-            cp_flash('success', 'সংযুক্তি আপলোড হয়েছে');
+            $st = cp_upload_file($cpSid, $_FILES['attachmentFile'], '44');
+            $message = 'সংযুক্তি আপলোড হয়েছে';
+            cp_flash('success', $message);
+            if ($cpAjax) {
+                cp_json([
+                    'ok' => true,
+                    'message' => $message,
+                    'attachments_html' => cp_attachments_html($st['attachments'] ?? []),
+                    'count' => count($st['attachments'] ?? []),
+                ]);
+            }
             cp_redirect($cpSelf);
         }
 
@@ -1166,7 +1572,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $st['attachments'] = array_values($st['attachments']);
                 cp_state_save($cpSid, $st);
             }
-            cp_flash('success', 'সংযুক্তি সরানো হয়েছে');
+            $message = 'সংযুক্তি সরানো হয়েছে';
+            cp_flash('success', $message);
+            if ($cpAjax) {
+                cp_json([
+                    'ok' => true,
+                    'message' => $message,
+                    'attachments_html' => cp_attachments_html($st['attachments'] ?? []),
+                    'count' => count($st['attachments'] ?? []),
+                ]);
+            }
             cp_redirect($cpSelf);
         }
 
@@ -1178,7 +1593,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
             cp_validate_live($cpSid, $st, $f);
-            cp_flash('success', 'বিআরআইএস যাচাই সফল হয়েছে। এখন OTP পাঠান।');
+            $message = 'বিআরআইএস যাচাই সফল হয়েছে। এখন OTP পাঠান।';
+            cp_flash('success', $message);
+            if ($cpAjax) {
+                cp_json(['ok' => true, 'message' => $message, 'validated' => true]);
+            }
             cp_redirect($cpSelf);
         }
 
@@ -1191,8 +1610,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             cp_state_save($cpSid, $st);
             cp_validate_live($cpSid, $st, $f);
             $j = cp_otp_send_live($cpSid, $st, $f);
-            $msg = trim((string)($j['message'] ?? 'OTP পাঠানো হয়েছে'));
-            cp_flash('success', $msg);
+            $message = trim((string)($j['message'] ?? 'OTP পাঠানো হয়েছে'));
+            cp_flash('success', $message);
+            if ($cpAjax) {
+                $stAfter = cp_state_load($cpSid);
+                cp_json([
+                    'ok' => true,
+                    'message' => $message,
+                    'otp_sent' => true,
+                    'otp_phone' => cp_mask_phone((string)($stAfter['otp_phone'] ?? '')),
+                    'otp_time' => !empty($stAfter['otp_sent_at']) ? date('d/m/Y, h:i A', (int)$stAfter['otp_sent_at']) : '',
+                    'attachments_html' => cp_attachments_html($stAfter['attachments'] ?? []),
+                    'count' => count($stAfter['attachments'] ?? []),
+                ]);
+            }
             cp_redirect($cpSelf);
         }
 
@@ -1232,7 +1663,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['completed'] = true;
             $st['verified'] = true;
             cp_state_save($cpSid, $st);
-            cp_flash('success', $saved ? 'আবেদন সফলভাবে জমা হয়েছে' : 'আবেদন সফলভাবে জমা হয়েছে, তবে স্থানীয়ভাবে সংরক্ষণ করা যায়নি');
+            $message = $saved ? 'আবেদন সফলভাবে জমা হয়েছে' : 'আবেদন সফলভাবে জমা হয়েছে, তবে স্থানীয়ভাবে সংরক্ষণ করা যায়নি';
+            cp_flash('success', $message);
+            if ($cpAjax) {
+                cp_json(['ok' => true, 'message' => $message, 'redirect' => $cpSelf . '?done=1', 'done' => true]);
+            }
             cp_redirect($cpSelf . '?done=1');
         }
 
@@ -1243,6 +1678,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 cp_bootstrap($cpSid, true);
             } catch (Throwable $e2) {
             }
+        }
+        if ($cpAjax) {
+            $stAfter = cp_state_load($cpSid);
+            cp_flash('error', $e->getMessage());
+            $extra = [
+                'attachments_html' => cp_attachments_html($stAfter['attachments'] ?? []),
+                'count' => count($stAfter['attachments'] ?? []),
+            ];
+            if ($cpAction === 'search') {
+                $extra['captcha'] = (string)($stAfter['captcha'] ?? '');
+                $extra['clear_captcha'] = true;
+            }
+            cp_json(array_merge(['ok' => false, 'message' => $e->getMessage()], $extra));
         }
         cp_flash('error', $e->getMessage());
         cp_redirect($cpSelf);
@@ -1312,7 +1760,7 @@ a{color:var(--brand)}
 .notice{font-size:12.5px;line-height:1.6;padding:11px 14px;border-radius:10px;border:1px solid #eee2c6;background:#fdfbf4;color:#6a5624;margin-top:14px}
 footer{padding:10px 0 34px;color:var(--muted);font-size:11.5px;text-align:center}
 .hidden{display:none!important}
-@media(max-width:700px){.grid2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.card-head,.card-body{padding-left:16px;padding-right:16px}.hero strong{font-size:20px}}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.card-head,.card-body{padding-left:16px;padding-right:16px}.hero strong{font-size:20px}.save-state{float:none;display:inline-flex;margin:8px 0 0;max-width:100%;white-space:nowrap}}
 @media print{.top,.actions,.notice,footer,.no-print{display:none!important}body{background:#fff;background-image:none}.wrap{width:100%}.card{box-shadow:none;border:0;margin:0;border-radius:0}.hero{background:#fff;color:#000;border:1px solid #bbb;box-shadow:none}.hero span{opacity:1;color:#444}.kv{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="assets/repdoc/forms.css">
@@ -1365,18 +1813,30 @@ if (isset($_GET['done'])) {
     <main><div class="wrap">
     <div class="steps"><span class="on">১. জন্ম তথ্য সার্চ</span><span class="on">২. তথ্য ও সংযুক্তি</span><span class="on">৩. OTP ও জমা</span><span class="live-pill"><i></i> Live BDRIS</span></div>
     <div class="card"><div class="card-body">
-    <div class="hero"><div><span>বিআরআইএস আবেদন নম্বর</span><strong><?php echo cp_h($appNo !== '' ? $appNo : '—'); ?></strong></div><div><span>জমা দেওয়ার শেষ তারিখ</span><strong class="time"><?php echo cp_h($deadline !== '' ? $deadline : '—'); ?></strong></div></div>
+    <div class="hero"><div><span>বিআরআইএস আবেদন নম্বর</span><strong><?php echo cp_h($appNo !== '' ? $appNo : '—'); ?></strong></div><div><span>জমা দেওয়ার শেষ তারিখ</span><strong class="time"><?php echo cp_h($deadline !== '' ? $deadline : '—'); ?></strong></div><div><span>জমার সময়</span><strong class="time"><?php echo cp_h($pick('submitted_at')); ?></strong></div></div>
     <div class="alert ok" style="margin-top:16px"><strong>আবেদন সফলভাবে জমা হয়েছে।</strong> আবেদনটি সংশ্লিষ্ট কার্যালয়ে দাখিল হয়েছে।</div>
-    <div class="sec-title" style="margin-top:18px"><span class="num">১</span>মূল নিবন্ধনের তথ্য</div>
+    <div class="sec-title" style="margin-top:18px"><span class="num">১</span>আবেদনের তথ্য</div>
     <div class="kv">
-    <?php cp_row('নাম (বাংলা)', $pick('name_bn')); cp_row('নাম (English)', $pick('name_en')); cp_row('জন্ম নিবন্ধন নম্বর', $pick('brn')); cp_row('জন্ম তারিখ', $pick('dob')); cp_row('লিঙ্গ', $pick('gender')); cp_row('পিতার নাম', $pick('father_bn')); cp_row('মাতার নাম', $pick('mother_bn')); cp_row('কার্যালয়', $pick('office')); ?>
+    <?php cp_row('কার্যালয়', $pick('office')); cp_row('জমা দেওয়ার শেষ তারিখ', $deadline); cp_row('সম্পর্ক', $pick('relation')); cp_row('মোবাইল', $pick('phone')); cp_row('ইমেইল', $pick('email')); cp_row('স্থানীয় রেফারেন্স', $pick('application')); ?>
     </div>
-    <div class="sec-title"><span class="num">২</span>সংশোধনের অনুরোধ</div>
+    <div class="sec-title"><span class="num">২</span>জন্মগ্রহণকারীর তথ্য</div>
     <div class="kv">
+    <?php cp_row('নাম (বাংলা)', $pick('name_bn')); cp_row('নাম (English)', $pick('name_en')); cp_row('জন্ম নিবন্ধন নম্বর', $pick('brn')); cp_row('জন্ম তারিখ', $pick('dob')); cp_row('লিঙ্গ', $pick('gender')); ?>
+    </div>
+    <div class="sec-title"><span class="num">৩</span>পিতা-মাতার তথ্য</div>
+    <div class="kv">
+    <?php cp_row('পিতার নাম (বাংলা)', $pick('father_bn')); cp_row('পিতার নাম (English)', $pick('father_en')); cp_row('মাতার নাম (বাংলা)', $pick('mother_bn')); cp_row('মাতার নাম (English)', $pick('mother_en')); ?>
+    </div>
+    <div class="sec-title"><span class="num">৪</span>সংশোধনের অনুরোধ</div>
+    <div class="corr-table-wrap"><table class="corr-table">
+    <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
+    <tbody>
     <?php
     if (!empty($d['corrections']) && is_array($d['corrections'])) {
         foreach ($d['corrections'] as $c) {
-            cp_row(cp_info_label((string)($c['id'] ?? '')), (string)($c['val'] ?? ''));
+            $label = (string)($c['label'] ?? cp_info_label((string)($c['id'] ?? '')));
+            $current = (string)($c['current'] ?? '');
+            echo '<tr><th>' . cp_h($label) . '</th><td class="cur">' . ($current !== '' ? cp_h($current) : '<span class="muted">—</span>') . '</td><td>' . cp_h((string)($c['val'] ?? '')) . '</td><td>' . cp_h((string)($c['reason'] ?? CP_REASON)) . '</td></tr>';
         }
     } else {
         cp_row('সংশোধনের ধরন', $pick('correction_type'));
@@ -1385,12 +1845,25 @@ if (isset($_GET['done'])) {
         cp_row('সংশোধিত জন্ম তারিখ', $pick('corrected_dob'));
         cp_row('সংশোধিত লিঙ্গ', $pick('corrected_gender'));
     }
-    cp_row('বিবরণ', $pick('correction_details'));
     ?>
-    </div>
-    <div class="sec-title"><span class="num">৩</span>তথ্য প্রদানকারী/আবেদনকারী</div>
+    </tbody></table></div>
+    <?php cp_row('অতিরিক্ত বিবরণ', $pick('correction_details')); ?>
+    <div class="sec-title"><span class="num">৫</span>তথ্য প্রদানকারী/আবেদনকারী</div>
     <div class="kv">
-    <?php cp_row('সম্পর্ক', $pick('relation')); cp_row('আবেদনকারীর নাম', $pick('applicant_name')); cp_row('জন্ম নিবন্ধন নম্বর', $pick('applicant_brn')); cp_row('জন্ম তারিখ', $pick('applicant_dob')); cp_row('জাতীয় পরিচয়পত্র নম্বর', $pick('applicant_nid')); cp_row('মোবাইল', $pick('phone')); cp_row('ইমেইল', $pick('email')); cp_row('সংযুক্তি', $pick('attachments_note')); cp_row('স্থানীয় রেফারেন্স', $pick('application')); cp_row('জমার সময়', $pick('submitted_at')); ?>
+    <?php cp_row('নাম', $pick('applicant_name')); cp_row('জন্ম নিবন্ধন নম্বর', $pick('applicant_brn')); cp_row('জন্ম তারিখ', $pick('applicant_dob')); cp_row('জাতীয় পরিচয়পত্র নম্বর', $pick('applicant_nid')); cp_row('ঠিকানা', $pick('applicant_address')); ?>
+    </div>
+    <div class="sec-title"><span class="num">৬</span>সংযুক্তি</div>
+    <div class="kv">
+    <?php
+    $att = is_array($d['attachments'] ?? null) ? $d['attachments'] : [];
+    if ($att) {
+        foreach ($att as $a) {
+            cp_row('সংযুক্তি', trim((string)($a['type_name'] ?? '') . (($a['name'] ?? '') !== '' ? ' — ' . (string)$a['name'] : '')));
+        }
+    } else {
+        cp_row('সংযুক্তি', $pick('attachments_note'));
+    }
+    ?>
     </div>
     <div class="notice">নিচের প্রিন্ট বাটনে ক্লিক করে আবেদনপত্রটি প্রিন্ট করে প্রয়োজনীয় কাগজপত্রসহ আগামী <strong><?php echo cp_h($deadline !== '' ? $deadline : '—'); ?></strong> তারিখের মধ্যে সংশ্লিষ্ট নিবন্ধকের নিকট দাখিল করুন। আবেদন পত্রের নম্বরটি সংরক্ষণ করুন।</div>
     <div class="actions no-print" style="margin-top:18px"><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a><a class="btn btn-ghost" href="<?php echo cp_h($cpSelf); ?>?restart=1">নতুন সংশোধন আবেদন</a></div>
@@ -1408,12 +1881,24 @@ try {
 }
 
 $form = array_replace($cpDefaults, is_array($st['form'] ?? null) ? $st['form'] : []);
+if (trim((string)$form['applicantName']) === '') {
+    $form['applicantName'] = CP_APPLICANT_NAME;
+}
+if ((string)$form['relation'] !== 'SELF') {
+    if (trim((string)$form['applicantBrn']) === '') {
+        $form['applicantBrn'] = CP_APPLICANT_BRN;
+    }
+    if (trim((string)$form['applicantDob']) === '') {
+        $form['applicantDob'] = CP_APPLICANT_DOB;
+    }
+}
 $hasSearch = !empty($st['search']['ubrn']) && !empty($st['captcha_ans']);
 if ($hasSearch) {
     $form['brn'] = (string)$st['search']['ubrn'];
     $form['dob'] = (string)$st['search']['dob'];
 }
 $row = $hasSearch ? ($st['search']['rows'][0] ?? []) : [];
+$cpFieldMap = cp_correction_fields();
 $attachments = is_array($st['attachments'] ?? null) ? $st['attachments'] : [];
 $otpSent = !empty($st['otp_sent']);
 $currentStep = $hasSearch ? ($otpSent ? 3 : 2) : 1;
@@ -1430,7 +1915,6 @@ cp_page_open('জন্ম নিবন্ধন সংশোধন আবেদ
 cp_extra_styles();
 ?>
 <main><div class="wrap">
-<div class="steps"><span class="<?php echo $currentStep >= 1 ? 'on' : ''; ?>">১. জন্ম তথ্য সার্চ</span><span class="<?php echo $currentStep >= 2 ? 'on' : ''; ?>">২. তথ্য ও সংযুক্তি</span><span class="<?php echo $currentStep >= 3 ? 'on' : ''; ?>">৩. OTP ও জমা</span><span class="live-pill"><i></i> Live BDRIS</span></div>
 <?php if ($cpBootError !== '') { ?>
 <div class="alert"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo cp_h($cpBootError); ?><br><a class="btn btn-ghost" style="margin-top:8px" href="<?php echo cp_h($cpSelf); ?>?restart=1">আবার চেষ্টা করুন</a></div>
 <?php } ?>
@@ -1439,22 +1923,10 @@ cp_extra_styles();
     $flashClass = $flashType === 'success' ? 'alert ok' : ($flashType === 'info' ? 'alert info' : 'alert');
     echo '<div class="' . $flashClass . '">' . cp_h((string)$cpFlash['message']) . '</div>';
 } ?>
-<form method="post" action="<?php echo cp_h($cpSelf); ?>" enctype="multipart/form-data" novalidate>
-<?php if (!$hasSearch) { ?>
-<section class="card"><div class="card-head"><h1><span class="num">১</span>জন্ম তথ্য সার্চ</h1><p>জন্ম নিবন্ধন সনদ অনুযায়ী নম্বর ও জন্ম তারিখ দিয়ে সার্চ করুন।</p></div><div class="card-body">
-<div class="grid2">
-<label class="field"><span>জন্ম নিবন্ধন নম্বর <b>*</b></span><input name="brn" inputmode="numeric" maxlength="17" value="<?php echo $v('brn'); ?>" placeholder="১৭ ডিজিট"></label>
-<label class="field"><span>জন্ম তারিখ <b>*</b></span><input name="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('dob'); ?>" placeholder="DD/MM/YYYY"></label>
-<label class="field full"><span>ক্যাপচা কোড <b>*</b></span><input name="captchaAns" autocomplete="off" placeholder="ছবিতে দেখা কোড"></label>
-<?php if (!empty($st['captcha'])) { ?>
-<div class="captcha-box full"><img src="data:image/png;base64,<?php echo cp_h($st['captcha']); ?>" alt="BDRIS captcha"><small>ছবিতে দেখা কোডটি লিখুন।</small></div>
-<?php } else { ?>
-<div class="alert full">ক্যাপচা লোড হয়নি; পেজ রিফ্রেশ করে আবার চেষ্টা করুন।</div>
-<?php } ?>
-</div>
-<div class="actions" style="margin-top:16px"><button type="submit" name="cp_action" value="search" class="btn btn-main">জন্ম তথ্য সার্চ করুন</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a></div>
-</div></section>
-<?php } else { ?>
+<form method="post" action="<?php echo cp_h($cpSelf); ?>" enctype="multipart/form-data" novalidate id="cpForm">
+<div id="cpAlert"></div>
+<?php if ($hasSearch) { ?>
+
 <input type="hidden" name="brn" value="<?php echo cp_h($form['brn']); ?>">
 <input type="hidden" name="dob" value="<?php echo cp_h($form['dob']); ?>">
 <input type="hidden" name="captchaAns" value="<?php echo cp_h((string)($st['captcha_ans'] ?? '')); ?>">
@@ -1484,79 +1956,315 @@ if ($rowParts) {
 <div class="actions" style="margin-top:12px"><a class="btn btn-ghost" href="<?php echo cp_h($cpSelf); ?>?restart=1">ভিন্ন জন্ম তথ্য সার্চ</a></div>
 </div></section>
 
-<section class="card"><div class="card-head"><h1><span class="num">২</span>সংশোধনের তথ্য</h1><p>যে তথ্যগুলো সংশোধন করতে চান শুধু সেগুলো পূরণ করুন; অপরিবর্তিত ঘর খালি রাখুন। কারণ: ভুল লিপিবদ্ধ করা হয়েছে।</p></div><div class="card-body">
+
+<?php } else { ?>
+
+<section class="card"><div class="card-head"><h1><span class="num">১</span>জন্ম তথ্য সার্চ</h1><p>জন্ম নিবন্ধন সনদ অনুযায়ী নম্বর ও জন্ম তারিখ দিয়ে সার্চ করুন।</p></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span>সংশোধিত নাম (বাংলা)</span><input name="correctedNameBn" value="<?php echo $v('correctedNameBn'); ?>" placeholder="পূর্ণ নাম বাংলায়"></label>
-<label class="field"><span>সংশোধিত নাম (English)</span><input name="correctedNameEn" value="<?php echo $v('correctedNameEn'); ?>" placeholder="FULL NAME IN ENGLISH"></label>
-<label class="field"><span>সংশোধিত জন্ম তারিখ</span><input name="correctedDob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('correctedDob'); ?>" placeholder="DD/MM/YYYY"></label>
-<label class="field"><span>সংশোধিত লিঙ্গ</span><select name="correctedGender"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form['correctedGender']) . '>' . cp_h($label) . '</option>'; } ?></select></label>
-<label class="field"><span>সংশোধিত পিতার নাম (বাংলা)</span><input name="correctedFatherBn" value="<?php echo $v('correctedFatherBn'); ?>"></label>
-<label class="field"><span>সংশোধিত পিতার নাম (English)</span><input name="correctedFatherEn" value="<?php echo $v('correctedFatherEn'); ?>"></label>
-<label class="field"><span>সংশোধিত মাতার নাম (বাংলা)</span><input name="correctedMotherBn" value="<?php echo $v('correctedMotherBn'); ?>"></label>
-<label class="field"><span>সংশোধিত মাতার নাম (English)</span><input name="correctedMotherEn" value="<?php echo $v('correctedMotherEn'); ?>"></label>
-<label class="field"><span>পিতা-মাতার কততম সন্তান</span><input name="correctedThChild" inputmode="numeric" maxlength="2" value="<?php echo $v('correctedThChild'); ?>" placeholder="১ থেকে ১৫"></label>
-<label class="field"><span>জাতীয়তা</span><input name="correctedNationality" value="<?php echo $v('correctedNationality'); ?>" placeholder="যেমন: বাংলাদেশী"></label>
-<label class="field"><span>জাতীয় পরিচয়পত্র নম্বর</span><input name="correctedNid" inputmode="numeric" maxlength="17" value="<?php echo $v('correctedNid'); ?>"></label>
-<label class="field"><span>পাসপোর্ট নম্বর</span><input name="correctedPassport" value="<?php echo $v('correctedPassport'); ?>"></label>
-<label class="field"><span>পিতার জাতীয়তা</span><input name="correctedFatherNationality" value="<?php echo $v('correctedFatherNationality'); ?>"></label>
-<label class="field"><span>মাতার জাতীয়তা</span><input name="correctedMotherNationality" value="<?php echo $v('correctedMotherNationality'); ?>"></label>
-<label class="field full"><span>সংশোধনের বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="কী সংশোধন করতে চান এবং কেন, সংক্ষেপে লিখুন"><?php echo $v('correctionDetails'); ?></textarea></label>
+<label class="field"><span>জন্ম নিবন্ধন নম্বর <b>*</b></span><input name="brn" inputmode="numeric" maxlength="17" value="<?php echo $v('brn'); ?>" placeholder="১৭ ডিজিট"></label>
+<label class="field"><span>জন্ম তারিখ <b>*</b></span><input name="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('dob'); ?>" placeholder="DD/MM/YYYY"></label>
+<label class="field full"><span>ক্যাপচা কোড <b>*</b></span><input name="captchaAns" autocomplete="off" placeholder="ছবিতে দেখা কোড"></label>
+<?php if (!empty($st['captcha'])) { ?>
+<div class="captcha-box full"><img id="cpCaptchaImg" src="data:image/png;base64,<?php echo cp_h($st['captcha']); ?>" alt="BDRIS captcha"><small>ছবিতে দেখা কোডটি লিখুন।</small></div>
+<?php } else { ?>
+<div class="alert full">ক্যাপচা লোড হয়নি; পেজ রিফ্রেশ করে আবার চেষ্টা করুন।</div>
+<?php } ?>
 </div>
+<div class="actions" style="margin-top:16px"><button type="submit" name="cp_action" value="search" class="btn btn-main">জন্ম তথ্য সার্চ করুন</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a></div>
 </div></section>
 
-<section class="card"><div class="card-head"><h1><span class="num">৩</span>তথ্য প্রদানকারী/আবেদনকারী</h1></div><div class="card-body">
+<?php } ?>
+<?php if (!$hasSearch) { ?>
+<div class="alert info">প্রথমে জন্ম তথ্য সার্চ করুন। সার্চের পর বর্তমান তথ্য ও সংশোধনের ঘরগুলো দেখানো হবে।</div>
+<?php } ?>
+<section class="card"><div class="card-head"><h1><span class="num">২</span>সংশোধনের তথ্য</h1><p>বর্তমান তথ্য দেখে শুধু যেটুকু সংশোধন করতে চান সেই ঘরটি পূরণ করুন। প্রতিটি সংশোধনের কারণ আগেই দেওয়া আছে।</p><div class="save-state" id="cpSaveState">স্বয়ংক্রিয় সংরক্ষণ চালু</div></div><div class="card-body">
+<div class="corr-table-wrap">
+<table class="corr-table">
+<thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
+<tbody>
+<?php foreach ($cpFieldMap as $field => $meta) {
+    $current = cp_current_info($row, $form, (string)$meta['id']);
+    $type = (string)($meta['type'] ?? 'text');
+    $max  = isset($meta['maxlength']) ? ' maxlength="' . (int)$meta['maxlength'] . '"' : '';
+    $ph   = (string)($meta['placeholder'] ?? '');
+?>
+<tr>
+<th><span><?php echo cp_h($meta['label']); ?></span><?php if ($current === '') { ?><small>বর্তমান তথ্য পাওয়া যায়নি</small><?php } ?></th>
+<td class="cur"><?php echo $current !== '' ? cp_h($current) : '<span class="muted">—</span>'; ?></td>
+<td><?php if ($type === 'gender') { ?>
+<select name="<?php echo cp_h($field); ?>"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form[$field]) . '>' . cp_h($label) . '</option>'; } ?></select>
+<?php } else { ?>
+<input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="10"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>">
+<?php } ?></td>
+<td><input name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>" aria-label="কারণ"></td>
+</tr>
+<?php } ?>
+</tbody>
+</table>
+</div>
+<label class="check" style="margin-top:14px"><input type="checkbox" name="birthPlaceCorrection" id="birthPlaceCorrection" value="yes"<?php echo !empty($form['birthPlaceCorrection']) ? ' checked' : ''; ?>> জন্মস্থানের ঠিকানা সংশোধন</label>
+<div class="addr-correction<?php echo empty($form['birthPlaceCorrection']) ? ' hidden' : ''; ?>" id="cpAddressBox">
+<div class="grid2">
+<label class="field"><span>জন্মস্থানের ওয়ার্ড <b>*</b></span><select name="birthPlaceWard" id="birthPlaceWard"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpWards as $wardId => $ward) { echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['birthPlaceWard'] === (string)$wardId ? ' selected' : '') . '>' . cp_h($ward['label']) . '</option>'; } ?></select></label>
+<label class="field"><span>জন্মস্থানের গ্রাম/এলাকা <b>*</b></span><select name="birthPlaceVillage" id="birthPlaceVillage"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpAddrWardNo = isset($cpWards[$form['birthPlaceWard']]) ? (int)$cpWards[$form['birthPlaceWard']]['no'] : 0; foreach ($cpVoterAreas as $areaId => $area) { if ($cpAddrWardNo > 0 && (int)$area['ward'] !== $cpAddrWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['birthPlaceVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে।</small></label>
+</div>
+<small class="hint">চেক করলে শুধু জন্মস্থানের ওয়ার্ড ও গ্রাম/এলাকা সংশোধন করা হবে।</small>
+</div>
+<label class="check" style="margin-top:14px"><input type="checkbox" name="permPresentCorrection" id="permPresentCorrection" value="yes"<?php echo !empty($form['permPresentCorrection']) ? ' checked' : ''; ?>> স্থায়ী ও বর্তমান ঠিকানা সংশোধন (দুটোই একই)</label>
+<div class="addr-correction<?php echo empty($form['permPresentCorrection']) ? ' hidden' : ''; ?>" id="cpPermAddressBox">
+<div class="grid2">
+<label class="field"><span>স্থায়ী ও বর্তমান ঠিকানার ওয়ার্ড <b>*</b></span><select name="permWard" id="permWard"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpWards as $wardId => $ward) { echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['permWard'] === (string)$wardId ? ' selected' : '') . '>' . cp_h($ward['label']) . '</option>'; } ?></select></label>
+<label class="field"><span>স্থায়ী ও বর্তমান ঠিকানার গ্রাম/এলাকা <b>*</b></span><select name="permVillage" id="permVillage"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpPermWardNo = isset($cpWards[$form['permWard']]) ? (int)$cpWards[$form['permWard']]['no'] : 0; foreach ($cpVoterAreas as $areaId => $area) { if ($cpPermWardNo > 0 && (int)$area['ward'] !== $cpPermWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['permVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে।</small></label>
+</div>
+<small class="hint">চেক করলে স্থায়ী ও বর্তমান ঠিকানা একই মানে সংশোধন হবে।</small>
+</div>
+<label class="field" style="margin-top:14px"><span>অতিরিক্ত বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="প্রয়োজনে সংক্ষেপে লিখুন"><?php echo $v('correctionDetails'); ?></textarea></label>
+</div></section>
+
+<section class="card"><div class="card-head"><h1><span class="num">৩</span>তথ্য প্রদানকারী/আবেদনকারী</h1><p>ডিফল্ট আবেদনকারী: <strong>MD ABDULLAH AL EMON</strong> (BRN <?php echo cp_h(CP_APPLICANT_BRN); ?>)। প্রয়োজনে শুধু সম্পর্ক, মোবাইল ও ইমেইল বদলান।</p></div><div class="card-body">
 <div class="grid2">
 <label class="field"><span>নিবন্ধনকারীর সাথে সম্পর্ক <b>*</b></span><select name="relation"><?php foreach ($cpRelations as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form['relation']) . '>' . cp_h($label) . '</option>'; } ?></select></label>
-<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" value="<?php echo $v('applicantName'); ?>" placeholder="MD ABDULLAH AL EMON"></label>
-<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" inputmode="numeric" maxlength="17" value="<?php echo $v('applicantBrn'); ?>"><small>সম্পর্ক 'নিজ' হলে খালি রাখা যাবে।</small></label>
-<label class="field"><span>আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('applicantDob'); ?>" placeholder="DD/MM/YYYY"></label>
+<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" value="<?php echo $v('applicantName'); ?>" readonly><small>ডিফল্ট আবেদনকারী</small></label>
+<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" inputmode="numeric" maxlength="17" value="<?php echo $v('applicantBrn'); ?>" readonly></label>
+<label class="field"><span>আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('applicantDob'); ?>" readonly></label>
 <label class="field"><span>জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="applicantNid" inputmode="numeric" maxlength="17" value="<?php echo $v('applicantNid'); ?>"></label>
 <label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" inputmode="tel" maxlength="15" value="<?php echo $v('phone'); ?>" placeholder="01XXXXXXXXX"><small>সাধারণত ১১ ডিজিট; প্রয়োজনে শেষে + যোগ করা যাবে।</small></label>
 <label class="field"><span>ইমেইল (ঐচ্ছিক)</span><input name="email" type="email" value="<?php echo $v('email'); ?>"></label>
-<label class="field full"><span>আবেদনকারীর ঠিকানা (ঐচ্ছিক)</span><textarea name="applicantAddress" rows="2"><?php echo $v('applicantAddress'); ?></textarea></label>
 </div>
 </div></section>
 
 <section class="card"><div class="card-head"><h1><span class="num">৪</span>সংযুক্তি ও ঘোষণা</h1><p>সংশোধনের সহায়ক দলিল (জন্ম সনদ, এনআইডি, পাসপোর্ট ইত্যাদি) সংযুক্ত করুন।</p></div><div class="card-body">
 <label class="field"><span>সংযুক্তি ফাইল (JPG, PNG, GIF বা PDF, সর্বোচ্চ ২MB)</span><input type="file" name="attachmentFile" accept=".jpg,.jpeg,.png,.gif,.pdf"></label>
 <div class="actions" style="margin-top:10px"><button type="submit" name="cp_action" value="upload" class="btn btn-soft">সংযুক্তি আপলোড করুন</button></div>
-<?php if ($attachments) { ?>
-<div style="margin-top:10px">
-<?php foreach ($attachments as $i => $a) { ?>
-<div class="file-row"><span><?php echo cp_h((string)($a['original'] ?? 'সংযুক্তি')); ?> · <?php echo cp_h((string)($a['name'] ?? '')); ?></span><button type="submit" name="cp_action" value="remove_<?php echo (int)$i; ?>" class="btn btn-danger" style="padding:5px 9px;font-size:11px">সরান</button></div>
-<?php } ?>
-</div>
-<?php } ?>
+<div id="cpFileList" style="margin-top:10px"><?php echo cp_attachments_html($attachments); ?></div>
 <label class="check" style="margin-top:14px"><input type="checkbox" name="declaration"<?php echo !empty($form['declaration']) ? ' checked' : ''; ?>> আমি সজ্ঞানে ঘোষণা করছি যে, উপরোক্ত তথ্য সঠিক এবং সংশোধনের পক্ষে প্রয়োজনীয় দলিল সংযুক্ত করেছি। <b>*</b></label>
 <div class="actions" style="margin-top:12px"><button type="submit" name="cp_action" value="validate" class="btn btn-ghost">বিআরআইএস যাচাই</button><button type="submit" name="cp_action" value="send_otp" class="btn btn-main">OTP পাঠান</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a></div>
 <div class="notice">OTP পাঠানোর আগে তথ্য বিআরআইএস যাচাই করে নেওয়া হয়। OTP পাঠানোর পর কোডটি দিয়ে আবেদন জমা দিন।</div>
 </div></section>
 
-<section class="card"><div class="card-head"><h1><span class="num">৫</span>OTP ও আবেদন জমা</h1></div><div class="card-body">
-<?php if ($otpSent) { ?>
-<div class="otp-box">
-<p style="margin:0 0 8px"><strong>OTP পাঠানো হয়েছে:</strong> <?php echo cp_h(cp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></p>
-<?php if (!empty($st['otp_sent_at'])) { ?><p class="muted" style="margin:0 0 10px">পাঠানোর সময়: <?php echo cp_h(date('d/m/Y, h:i A', (int)$st['otp_sent_at'])); ?></p><?php } ?>
+<section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৫</span>OTP ও আবেদন জমা</h1></div><div class="card-body">
+<div class="otp-box" id="cpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
+<p style="margin:0 0 8px"><strong>OTP পাঠানো হয়েছে:</strong> <span id="cpOtpPhone"><?php echo cp_h(cp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></span></p>
+<p class="muted" style="margin:0 0 10px<?php echo !empty($st['otp_sent_at']) ? '' : ';display:none'; ?>" id="cpOtpTime">পাঠানোর সময়: <?php echo cp_h(!empty($st['otp_sent_at']) ? date('d/m/Y, h:i A', (int)$st['otp_sent_at']) : ''); ?></p>
 <div class="grid2">
 <label class="field full"><span>OTP কোড <b>*</b></span><input name="otp" inputmode="numeric" maxlength="8" value="<?php echo $v('otp'); ?>" placeholder="SMS-এ পাওয়া কোড"></label>
 </div>
 <div class="actions" style="margin-top:12px"><button type="submit" name="cp_action" value="submit" class="btn btn-main">OTP যাচাই ও আবেদন জমা দিন</button><button type="submit" name="cp_action" value="send_otp" class="btn btn-ghost">আবার OTP পাঠান</button></div>
 <p class="muted" style="margin:10px 0 0">একটি মোবাইল নম্বরে সর্বোচ্চ ৫ বার OTP পাঠানো যায়; বারবার চেষ্টা করবেন না।</p>
 </div>
-<?php } else { ?>
-<div class="notice" style="margin-top:0">OTP এখনো পাঠানো হয়নি। উপরের <strong>OTP পাঠান</strong> বাটনে ক্লিক করলে তথ্য যাচাই করে মোবাইলে কোড পাঠানো হবে।</div>
-<?php } ?>
+<div class="notice" id="cpOtpNotice" style="margin-top:0<?php echo $otpSent ? ';display:none' : ''; ?>">OTP এখনো পাঠানো হয়নি। উপরের <strong>OTP পাঠান</strong> বাটনে ক্লিক করলে তথ্য যাচাই করে মোবাইলে কোড পাঠানো হবে।</div>
 </div></section>
-<?php } ?>
+
 </form>
 </div></main>
 <script>
 (function () {
+    var form = document.getElementById('cpForm');
+    if (!form) return;
+    var alertBox = document.getElementById('cpAlert');
+    var saveState = document.getElementById('cpSaveState');
+    var hasSearch = <?php echo $hasSearch ? 'true' : 'false'; ?>;
+    var endpoint = form.getAttribute('action') + '?ajax=1';
+    var busy = false;
+    var saveTimer = null;
+    var saveSeq = 0;
+
+    function esc(v) { return String(v == null ? '' : v); }
+
+    function setAlert(type, msg) {
+        if (!alertBox) return;
+        alertBox.textContent = '';
+        if (!msg) return;
+        var d = document.createElement('div');
+        d.className = 'alert' + (type === 'success' ? ' ok' : (type === 'info' ? ' info' : ''));
+        d.textContent = msg;
+        alertBox.appendChild(d);
+        try { alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { alertBox.scrollIntoView(); }
+    }
+
+    function setSave(cls, msg) {
+        if (!saveState) return;
+        saveState.className = 'save-state' + (cls ? ' ' + cls : '');
+        saveState.textContent = msg;
+    }
+
+    function applyAttachments(html) {
+        var box = document.getElementById('cpFileList');
+        if (box && typeof html === 'string') box.innerHTML = html;
+    }
+
+    function applyCaptcha(j) {
+        if (j && j.captcha) {
+            var img = document.getElementById('cpCaptchaImg');
+            if (img) img.src = 'data:image/png;base64,' + j.captcha;
+        }
+        if (j && j.clear_captcha) {
+            var input = form.querySelector('input[name="captchaAns"]');
+            if (input) { input.value = ''; input.focus(); }
+        }
+    }
+
+    function applyOtp(j) {
+        if (!j || !j.otp_sent) return;
+        var box = document.getElementById('cpOtpBox');
+        var notice = document.getElementById('cpOtpNotice');
+        var phone = document.getElementById('cpOtpPhone');
+        var time = document.getElementById('cpOtpTime');
+        if (box) box.style.display = '';
+        if (notice) notice.style.display = 'none';
+        if (phone) phone.textContent = j.otp_phone || '';
+        if (time) {
+            if (j.otp_time) { time.textContent = 'পাঠানোর সময়: ' + j.otp_time; time.style.display = ''; }
+            else { time.style.display = 'none'; }
+        }
+        var card = document.getElementById('cpOtpCard');
+        if (card) try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+        var otp = form.querySelector('input[name="otp"]');
+        if (otp) setTimeout(function () { otp.focus(); }, 250);
+    }
+
+    async function post(action, fd, isAuto) {
+        fd.set('cp_action', action);
+        var r = await fetch(endpoint, {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        var j = null;
+        try { j = await r.json(); } catch (e) { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); }
+        if (!r.ok || !j || !j.ok) {
+            throw new Error((j && j.message) || 'অনুরোধ ব্যর্থ হয়েছে');
+        }
+        return j;
+    }
+
+    function lock(on) {
+        busy = on;
+        form.querySelectorAll('button[type="submit"]').forEach(function (b) {
+            b.disabled = on;
+            b.style.opacity = on ? '0.65' : '';
+        });
+    }
+
+    form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (busy) return;
+        var action = ev.submitter && ev.submitter.name === 'cp_action' ? ev.submitter.value : (hasSearch ? 'submit' : 'search');
+        var fd = new FormData(form);
+        setAlert('', '');
+        setSave('saving', 'সংরক্ষণ হচ্ছে…');
+        lock(true);
+        try {
+            var j = await post(action, fd, false);
+            setAlert(action === 'submit' ? 'success' : 'success', j.message || '');
+            setSave('saved', 'সংরক্ষিত');
+            applyAttachments(j.attachments_html);
+            applyCaptcha(j);
+            applyOtp(j);
+            if (action === 'upload') {
+                var file = form.querySelector('input[name="attachmentFile"]');
+                if (file) file.value = '';
+            }
+            if (j.redirect) {
+                setTimeout(function () { location.href = j.redirect; }, action === 'search' ? 450 : 600);
+                return;
+            }
+            lock(false);
+        } catch (e) {
+            setAlert('error', e.message || 'সংযোগে সমস্যা হয়েছে');
+            setSave('error', 'সংরক্ষণ ব্যর্থ');
+            if (action === 'search') applyCaptcha({ clear_captcha: true });
+            lock(false);
+        }
+    });
+
+    function saveDraft() {
+        if (!saveState || busy) return;
+        var seq = ++saveSeq;
+        var fd = new FormData(form);
+        fd.delete('attachmentFile');
+        fd.delete('otp');
+        setSave('saving', 'সংরক্ষণ হচ্ছে…');
+        post('autosave', fd, true).then(function (j) {
+            if (seq !== saveSeq) return;
+            setSave('saved', 'সংরক্ষিত');
+            if (saveState) saveState.title = j.saved_at ? 'সংরক্ষিত · ' + j.saved_at : 'সংরক্ষিত';
+        }).catch(function () {
+            if (seq !== saveSeq) return;
+            setSave('error', 'সংরক্ষণ ব্যর্থ');
+        });
+    }
+
+    function scheduleSave() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveDraft, 900);
+    }
+
+    form.addEventListener('input', scheduleSave);
+    form.addEventListener('change', scheduleSave);
+
     document.querySelectorAll('input.date').forEach(function (el) {
         el.addEventListener('blur', function () {
             var d = String(el.value || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\D/g, '');
-            if (d.length === 8) el.value = d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+            if (d.length === 8) {
+                el.value = d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+                scheduleSave();
+            }
         });
+    });
+
+    var cpAreas = <?php $cpAreaJson = []; foreach ($cpVoterAreas as $cpAreaId => $cpArea) { $cpAreaJson[] = ['id' => (string)$cpAreaId, 'bn' => (string)$cpArea['bn'], 'en' => (string)$cpArea['en'], 'ward' => (int)$cpArea['ward']]; } echo json_encode($cpAreaJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+    function cpBindAddress(checkId, boxId, wardId, villageId) {
+        var check = document.getElementById(checkId);
+        var box = document.getElementById(boxId);
+        var ward = document.getElementById(wardId);
+        var village = document.getElementById(villageId);
+        function fill(keep) {
+            if (!ward || !village) return;
+            var current = keep ? village.value : '';
+            var opt = ward.options[ward.selectedIndex];
+            var wardNo = opt ? (parseInt(opt.getAttribute('data-no'), 10) || 0) : 0;
+            village.innerHTML = '';
+            var first = document.createElement('option');
+            first.value = '';
+            first.textContent = wardNo ? 'এলাকা নির্বাচন করুন' : 'আগে ওয়ার্ড নির্বাচন করুন';
+            village.appendChild(first);
+            village.disabled = !wardNo;
+            if (!wardNo) return;
+            cpAreas.forEach(function (a) {
+                if (Number(a.ward) !== wardNo) return;
+                var o = document.createElement('option');
+                o.value = String(a.id);
+                o.textContent = a.bn;
+                village.appendChild(o);
+            });
+            if (current) village.value = current;
+        }
+        function toggle() {
+            if (!check || !box) return;
+            var on = check.checked;
+            box.classList.toggle('hidden', !on);
+            if (ward) ward.required = on;
+            if (village) village.required = on;
+            if (on) fill(true);
+        }
+        if (check) check.addEventListener('change', function () { toggle(); scheduleSave(); });
+        if (ward) ward.addEventListener('change', function () { fill(false); scheduleSave(); });
+        if (village) village.addEventListener('change', scheduleSave);
+        fill(true);
+        toggle();
+    }
+    cpBindAddress('birthPlaceCorrection', 'cpAddressBox', 'birthPlaceWard', 'birthPlaceVillage');
+    cpBindAddress('permPresentCorrection', 'cpPermAddressBox', 'permWard', 'permVillage');
+
+    window.addEventListener('beforeunload', function () {
+        if (!saveTimer) return;
+        var fd = new FormData(form);
+        fd.delete('attachmentFile');
+        fd.delete('otp');
+        fd.set('cp_action', 'autosave');
+        try { navigator.sendBeacon(endpoint, fd); } catch (e) {}
     });
 })();
 </script>

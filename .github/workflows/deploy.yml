@@ -52,46 +52,74 @@ jobs:
           file_put_contents("love/hosting-config.php", $cfg);
           '
 
-      - name: Upload via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || 21 }}
-          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
-          security: loose
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/node_modules/**
-            **/.env
-            **/.env.*
-            **/*.zip
-            **/*.backup
-            **/*.bak
-            **/*.old
-            **/love/repdoc.db
-            **/love/seo-controls.json
-            **/love/gsc-oauth.json
-            **/love/gsc-cache.json
-            **/tests/**
-            **/android/**
-            **/.DS_Store
-            **/tools/votersearch-V2/photos/**
-            **/tools/votersearch/json/**
-            **/tools/votersearch/pdf/**
-            **/tools/votersearch/coords/**
-            **/tools/votersearch-V2/find/data/all_records.json
-            **/tools/bdris-tools/cache/*.json
-            **/tools/bdris-tools/cache/*.pid
-            **/.kiro/**
-            **/love/nid/**
-            **/love/passport_keys.secret
-            **/*.md
-            **/repdoc_keyword_database.csv
-            php.ini
-            cgi-bin/**
-            .well-known/**
+      - name: Build deploy zip
+        run: |
+          python3 - <<'PY'
+          import os, zipfile
+          root = os.getcwd()
+          out = "/tmp/repdoc-deploy.zip"
+          ex_prefix = (".git/", ".github/", ".kiro/", "tests/", "android/", "cgi-bin/",
+                       ".well-known/", "tools/votersearch/data/", "tools/votersearch-V2/photos/")
+          ex_files = {"love/repdoc.db", "love/seo-controls.json", "love/gsc-cache.json",
+                      "love/gsc-oauth.json", "repdoc_keyword_database.csv", "php.ini",
+                      ".DS_Store", ".env", "access_log", ".ftp-deploy-sync-state.json"}
+          ex_ext = (".md", ".log", ".zip", ".bak", ".old", ".backup")
+          def excluded(rel):
+              if rel in ex_files: return True
+              if rel.endswith(ex_ext): return True
+              return any(rel == p.rstrip("/") or rel.startswith(p) for p in ex_prefix)
+          count = 0
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for dp, dn, fn in os.walk(root):
+                  dn[:] = [d for d in dn if not excluded(os.path.relpath(os.path.join(dp, d), root).replace(os.sep, "/") + "/")]
+                  for f in fn:
+                      p = os.path.join(dp, f)
+                      rel = os.path.relpath(p, root).replace(os.sep, "/")
+                      if excluded(rel) or not os.path.isfile(p) or os.path.islink(p):
+                          continue
+                      z.write(p, rel)
+                      count += 1
+          print(f"files={count} zip={os.path.getsize(out)/1048576:.1f}MB")
+          PY
+
+      - name: Upload and extract via SFTP
+        env:
+          SSHPASS: ${{ secrets.SFTP_PASS }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass
+          python3 - "$DEPLOY_TOKEN" <<'PY'
+          import secrets, sys
+          tok = sys.argv[1]
+          name = "repdoc_up_" + secrets.token_hex(4) + ".php"
+          php = """<?php
+          declare(strict_types=1);
+          if (!hash_equals(%s, (string)($_GET['k'] ?? ''))) { http_response_code(403); exit('denied'); }
+          $zip = __DIR__ . '/repdoc-deploy.zip';
+          if (!is_file($zip)) { http_response_code(404); exit('missing'); }
+          $z = new ZipArchive();
+          if ($z->open($zip) !== true) { exit('open-failed'); }
+          $ok = $z->extractTo(__DIR__);
+          $z->close();
+          if ($ok) {
+              foreach (['love','love/nid','tools/bdris-tools/cache','tools/votersearch-V2/find/data','genaretor/birth/qr_codes','file-thumbs'] as $d) {
+                  $p = __DIR__ . '/' . $d;
+                  if (is_dir($p)) @chmod($p, 0755);
+              }
+          }
+          @unlink($zip);
+          @unlink(__FILE__);
+          echo $ok ? 'extracted' : 'failed';
+          """ % repr(tok)
+          open(name, "w").write(php)
+          open("up.name", "w").write(name)
+          print(name)
+          PY
+          NAME=$(cat up.name)
+          printf 'put /tmp/repdoc-deploy.zip public_html/repdoc-deploy.zip\nput %s public_html/%s\n' "$NAME" "$NAME" | sshpass -e sftp -P "$SFTP_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -oLogLevel=ERROR "$SFTP_USER@$SFTP_HOST"
+          curl -fsS "https://repdoc.xyz/$NAME?k=$DEPLOY_TOKEN" | tee /tmp/deploy.out
+          grep -q extracted /tmp/deploy.out

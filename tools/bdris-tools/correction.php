@@ -1930,14 +1930,14 @@ if (isset($_GET['done'])) {
     </div>
     <div class="sec-title"><span class="num">৪</span>সংশোধনের অনুরোধ</div>
     <div class="corr-table-wrap"><table class="corr-table">
-    <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
+    <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th></tr></thead>
     <tbody>
     <?php
     if (!empty($d['corrections']) && is_array($d['corrections'])) {
         foreach ($d['corrections'] as $c) {
             $label = (string)($c['label'] ?? cp_info_label((string)($c['id'] ?? '')));
             $current = (string)($c['current'] ?? '');
-            echo '<tr><th>' . cp_h($label) . '</th><td class="cur">' . ($current !== '' ? cp_h($current) : '<span class="muted">—</span>') . '</td><td>' . cp_h((string)($c['val'] ?? '')) . '</td><td>' . cp_h((string)($c['reason'] ?? CP_REASON)) . '</td></tr>';
+            echo '<tr><th>' . cp_h($label) . '</th><td class="cur">' . ($current !== '' ? cp_h($current) : '<span class="muted">—</span>') . '</td><td>' . cp_h((string)($c['val'] ?? '')) . '</td></tr>';
         }
     } else {
         cp_row('সংশোধনের ধরন', $pick('correction_type'));
@@ -2078,10 +2078,10 @@ if ($rowParts) {
 <?php if (!$hasSearch) { ?>
 <div class="alert info">প্রথমে জন্ম তথ্য সার্চ করুন। সার্চের পর বর্তমান তথ্য ও সংশোধনের ঘরগুলো দেখানো হবে।</div>
 <?php } ?>
-<section class="card"><div class="card-head"><h1><span class="num">২</span>সংশোধনের তথ্য</h1><p>বর্তমান তথ্য দেখে শুধু যেটুকু সংশোধন করতে চান সেই ঘরটি পূরণ করুন। প্রতিটি সংশোধনের কারণ আগেই দেওয়া আছে।</p><div class="save-state" id="cpSaveState">স্বয়ংক্রিয় সংরক্ষণ চালু</div></div><div class="card-body">
+<section class="card"><div class="card-head"><h1><span class="num">২</span>সংশোধনের তথ্য</h1><p>বর্তমান তথ্য দেখে শুধু যেটুকু সংশোধন করতে চান সেই ঘরটি পূরণ করুন।</p><div class="save-state" id="cpSaveState">স্বয়ংক্রিয় সংরক্ষণ চালু</div></div><div class="card-body">
 <div class="corr-table-wrap">
 <table class="corr-table">
-<thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
+<thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th></tr></thead>
 <tbody>
 <?php foreach ($cpFieldMap as $field => $meta) {
     $current = cp_current_info($row, $form, (string)$meta['id']);
@@ -2096,8 +2096,7 @@ if ($rowParts) {
 <select name="<?php echo cp_h($field); ?>"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form[$field]) . '>' . cp_h($label) . '</option>'; } ?></select>
 <?php } else { ?>
 <input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="10"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>">
-<?php } ?></td>
-<td><input name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>" aria-label="কারণ"></td>
+<?php } ?><input type="hidden" name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>"></td>
 </tr>
 <?php } ?>
 </tbody>
@@ -2113,7 +2112,7 @@ if ($rowParts) {
 <label class="field" style="margin-top:14px"><span>অতিরিক্ত বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="প্রয়োজনে সংক্ষেপে লিখুন"><?php echo $v('correctionDetails'); ?></textarea></label>
 </div></section>
 
-<section class="card"><div class="card-head"><h1><span class="num">৩</span>সংযুক্তি ও ঘোষণা</h1><p>সংশোধনের সহায়ক দলিল (জন্ম সনদ, এনআইডি, পাসপোর্ট ইত্যাদি) সংযুক্ত করুন।</p></div><div class="card-body">
+<section class="card"><div class="card-head"><h1><span class="num">৩</span>সংযুক্তি</h1><p>সংশোধনের সহায়ক দলিল (জন্ম সনদ, এনআইডি, পাসপোর্ট ইত্যাদি) সংযুক্ত করুন।</p></div><div class="card-body">
 <div class="grid2">
 <label class="field"><span>সংযুক্তির ধরন</span><select name="attachmentType"><?php foreach ($cpAttachmentTypes as $typeId => $typeName) { echo '<option value="' . cp_h($typeId) . '"' . $isSel((string)$typeId, (string)$form['attachmentType']) . '>' . cp_h($typeName) . '</option>'; } ?></select></label>
 <div class="field"><span>সংযুক্তি ফাইল (JPG, PNG, GIF বা PDF, সর্বোচ্চ ২MB)</span>
@@ -2134,7 +2133,7 @@ if ($rowParts) {
 <div class="upload-bar"><i id="cpUploadBar"></i></div>
 </div>
 <div id="cpFileList" style="margin-top:10px"><?php echo cp_attachments_html($attachments); ?></div>
-<label class="check" style="margin-top:14px"><input type="checkbox" name="declaration"<?php echo !empty($form['declaration']) ? ' checked' : ''; ?>> আমি সজ্ঞানে ঘোষণা করছি যে, উপরোক্ত তথ্য সঠিক এবং সংশোধনের পক্ষে প্রয়োজনীয় দলিল সংযুক্ত করেছি। <b>*</b></label>
+<input type="hidden" name="declaration" value="on">
 </div></section>
 
 <section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৪</span>মোবাইল যাচাই ও আবেদন জমা</h1></div><div class="card-body">

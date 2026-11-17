@@ -12,7 +12,7 @@ A standalone PHP suite for birth registration applications on the BDRIS portal, 
 - OTP send and verify flow
 - Local success page with the full application summary and print/PDF action
 - `death.php`: single-page live death registration form with BDRIS search, death details, death place, residence address, applicant details, attachments, autosave and AJAX actions
-- `correction.php`: single-page live birth registration correction form with BDRIS search, a current/applied/reason correction table, autosave and AJAX actions, prefilled applicant details, attachment upload, and OTP verification
+- `correction.php`: single-page live birth registration correction form with BDRIS search, a current/applied correction table, hidden automatic reason, autosave and AJAX actions, prefilled applicant details, attachment upload, and OTP verification
 - Dedicated `saved.php` report page for all stored applications (birth, death, correction), filterable by today, custom date range, last 7 days, or last 30 days
 - Per-application detail view with type-aware sections and print/PDF action from the report
 - No database; state and cookies are stored in a per-session cache directory
@@ -100,10 +100,10 @@ The form autosaves drafts to the session and uses AJAX for search, upload, valid
 
 1. Open `correction.php` from the homepage, the death form, or the saved-applications page. The form uses four cards on one page; search, upload, validation, OTP and submission all stay on the page through AJAX, with no browser reload.
 2. Enter the birth registration number and date of birth, solve the BDRIS captcha, and search the live birth record.
-3. The selected record is shown in a correction table: type, current information, corrected information, and reason. The reason is prefilled with `ভুল লিপিবদ্ধ হয়েছিলো`; fill only the rows that apply (first and last name in Bangla and English, birth date, gender, parents, sibling order, nationality, NID, passport). The existing full name is split into first/last parts for display.
+3. The selected record is shown in a correction table: type, current information, and corrected information. The reason `ভুল লিপিবদ্ধ হয়েছিলো` is submitted automatically but is hidden from the UI. Fill only the rows that apply (first and last name in Bangla and English, birth date, gender, parents, sibling order, nationality, NID, passport). The existing full name is split into first/last parts for display.
 4. For address changes, choose the ward and village/area once. Both address corrections are enabled automatically, and the birth-place, permanent and present addresses all use the same selected ward and village/area.
 5. Applicant details are hidden from the form but still submitted automatically: relation `OTHERS`, name `MD ABDULLAH AL EMON`, BRN `20041019510113908`, DOB `18/01/2004`.
-6. Choose the attachment type from the full BDRIS list, then select at least one attachment (JPG/PNG/GIF/PDF, max 2 MB). Upload starts automatically; the card shows a progress bar, percentage and transferred size, then an image preview or PDF label. Accept the declaration.
+6. Choose the attachment type from the full BDRIS list, then select at least one attachment (JPG/PNG/GIF/PDF, max 2 MB). Upload starts automatically; the card shows a progress bar, percentage and transferred size, then an image preview or PDF label. The declaration is checked automatically.
 7. In the mobile/OTP card, enter the phone number exactly as it should be sent to BDRIS (dashes and spaces are preserved), click `বিআরআইএস যাচাই` to validate, then `OTP পাঠান` and enter the OTP sent to the applicant's phone.
 8. Submit. `correction.php` posts to `bdris.gov.bd/br/correction`; the acknowledgement stays on the same URL and carries the BDRIS application number and the submission deadline, which are extracted and stored in `cache/apps/` with `kind` set to `correction`. The success view is loaded into the same page through AJAX instead of redirecting.
 

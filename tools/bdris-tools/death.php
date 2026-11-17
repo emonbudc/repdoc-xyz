@@ -1739,7 +1739,7 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 </div></section>
 
 <section class="card"><div class="card-head"><h1><span class="num">৭</span>OTP ও চূড়ান্ত জমা</h1><p>আবেদনকারীর মোবাইলে OTP যাবে। OTP যাচাইয়ের পর আবেদন বিআরআইএস-এ জমা হবে।</p></div><div class="card-body">
-<label class="check"><input type="checkbox" name="declaration" required<?php echo $form['declaration'] ? ' checked' : ''; ?>> আমি সজ্ঞানে ঘোষণা করছি যে, উপরোক্ত তথ্য সঠিক এবং অন্য কোথাও মৃত্যু নিবন্ধন হয়নি। <b>*</b></label>
+<input type="hidden" name="declaration" value="on">
 <div class="actions" style="margin-top:12px"><button type="submit" name="dp_action" value="validate" class="btn btn-ghost">বিআরআইএস যাচাই</button><button type="submit" name="dp_action" value="send_otp" class="btn btn-main">OTP পাঠান</button></div>
 <div class="otp-box" id="dpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
 <h3>OTP যাচাই</h3>

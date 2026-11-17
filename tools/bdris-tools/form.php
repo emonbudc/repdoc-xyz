@@ -2183,8 +2183,8 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-goto="secChild">শিশুর তথ্য</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secAddress">ঠিকানা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secParents">পিতা-মাতা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secDocs">সংযুক্তি</button></div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="num">৯</span><h2>ঘোষণা ও জমা<small>তথ্য সঠিক থাকলে জমা দিন</small></h2></div><div class="card-body">
-<label class="declaration"><input type="checkbox" name="declaration" id="declaration" checked required><span>আমি ঘোষণা করছি যে প্রদত্ত তথ্য সত্য এবং সঠিক। ভুল তথ্য দিলে আবেদন বাতিল হতে পারে।</span></label>
+<section class="card"><div class="card-head"><span class="num">৯</span><h2>চূড়ান্ত জমা<small>তথ্য সঠিক থাকলে জমা দিন</small></h2></div><div class="card-body">
+<input type="hidden" name="declaration" value="on">
 <div class="actions"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>>আবেদন জমা দিন</button><span class="hint" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm" id="clearDraftBtn">খসড়া মুছুন</button></div>
 </div></section>
 </form>

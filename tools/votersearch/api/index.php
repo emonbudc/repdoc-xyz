@@ -204,7 +204,7 @@ function handle_search(): never
 
     $offset = ($page - 1) * $limit;
     $sql = 'SELECT v.id, v.name, v.voter_no, v.voter_no_digits, v.serial, v.serial_bn, '
-        . 'v.father, v.mother, v.status, v.page, v.col, '
+        . 'v.father, v.mother, v.address, v.status, v.page, v.col, '
         . 'f.id AS file_id, f.area_no, f.area_name, f.union_key, f.union_name, f.gender '
         . $from . ' WHERE ' . $whereSql
         . ' ORDER BY ' . $order . ' LIMIT ' . $limit . ' OFFSET ' . $offset;
@@ -235,6 +235,7 @@ function handle_search(): never
             'serial_bn' => $row['serial_bn'],
             'father' => $row['father'],
             'mother' => $row['mother'],
+            'address' => $row['address'],
             'status' => $row['status'],
             'page' => (int) $row['page'],
             'column' => (int) $row['col'],

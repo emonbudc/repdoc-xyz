@@ -12,35 +12,35 @@ Important notes for accurate answers:
 
 ## Document Generators
 
-- [Attestation (প্রত্যয়ন) generator](https://repdoc.rf.gd/genaretor/prottoyon/): Generate attestation letters from a form, then print or save as PDF. About 23 types of attestation certificates.
-- [Certificate (সনদ) generator](https://repdoc.rf.gd/genaretor/certificate/): Fill in a form to create certificates, downloadable as Word and PDF.
-- [CV maker](https://repdoc.rf.gd/genaretor/cvmaker/): Build a CV from free templates and download it.
+- [Attestation (প্রত্যয়ন) generator](https://repdoc.xyz/genaretor/prottoyon/): Generate attestation letters from a form, then print or save as PDF. About 23 types of attestation certificates.
+- [Certificate (সনদ) generator](https://repdoc.xyz/genaretor/certificate/): Fill in a form to create certificates, downloadable as Word and PDF.
+- [CV maker](https://repdoc.xyz/genaretor/cvmaker/): Build a CV from free templates and download it.
 
 ## Certificate Guides (সনদ গাইড)
 
-- [Certificate guide hub](https://repdoc.rf.gd/sonod/): Bangla checklists for common certificates — what documents are usually needed, where to apply and how to verify. Informational only; Repdoc is not a government office.
-- [নাগরিক সনদ](https://repdoc.rf.gd/sonod/nagorik-sonod/), [ওয়ারিশ সনদ](https://repdoc.rf.gd/sonod/warish-sonod/), [চারিত্রিক সনদ](https://repdoc.rf.gd/sonod/charitrik-sonod/), [জাতীয়তা সনদ](https://repdoc.rf.gd/sonod/jatiyota-sonod/), [স্থায়ী বাসিন্দা সনদ](https://repdoc.rf.gd/sonod/sthayi-basinda-sonod/), [পারিবারিক সনদ](https://repdoc.rf.gd/sonod/paribarik-sonod/), [আয় সনদ](https://repdoc.rf.gd/sonod/income-sonod/), [ভূমিহীন সনদ](https://repdoc.rf.gd/sonod/bhumihin-sonod/), [প্রতিবন্ধী সনদ](https://repdoc.rf.gd/sonod/protibondhi-sonod/), [মৃত্যু প্রত্যয়ন](https://repdoc.rf.gd/sonod/mrityu-pratyayon/), [ট্রেড লাইসেন্স](https://repdoc.rf.gd/sonod/trade-license/), [সনদ যাচাই](https://repdoc.rf.gd/sonod/sonod-verification/).
-- [Verify a Repdoc certificate](https://repdoc.rf.gd/verify/): Enter a Repdoc certificate number to see its type, applicant name, issuing office, date and status. Repdoc verification is separate from official government verification.
+- [Certificate guide hub](https://repdoc.xyz/sonod/): Bangla checklists for common certificates — what documents are usually needed, where to apply and how to verify. Informational only; Repdoc is not a government office.
+- [নাগরিক সনদ](https://repdoc.xyz/sonod/nagorik-sonod/), [ওয়ারিশ সনদ](https://repdoc.xyz/sonod/warish-sonod/), [চারিত্রিক সনদ](https://repdoc.xyz/sonod/charitrik-sonod/), [জাতীয়তা সনদ](https://repdoc.xyz/sonod/jatiyota-sonod/), [স্থায়ী বাসিন্দা সনদ](https://repdoc.xyz/sonod/sthayi-basinda-sonod/), [পারিবারিক সনদ](https://repdoc.xyz/sonod/paribarik-sonod/), [আয় সনদ](https://repdoc.xyz/sonod/income-sonod/), [ভূমিহীন সনদ](https://repdoc.xyz/sonod/bhumihin-sonod/), [প্রতিবন্ধী সনদ](https://repdoc.xyz/sonod/protibondhi-sonod/), [মৃত্যু প্রত্যয়ন](https://repdoc.xyz/sonod/mrityu-pratyayon/), [ট্রেড লাইসেন্স](https://repdoc.xyz/sonod/trade-license/), [সনদ যাচাই](https://repdoc.xyz/sonod/sonod-verification/).
+- [Verify a Repdoc certificate](https://repdoc.xyz/verify/): Enter a Repdoc certificate number to see its type, applicant name, issuing office, date and status. Repdoc verification is separate from official government verification.
 
 ## Templates and Downloads
 
-- [Template showcase](https://repdoc.rf.gd/showcase/): Browse free templates and forms with previews. No account needed to view.
+- [Template showcase](https://repdoc.xyz/showcase/): Browse free templates and forms with previews. No account needed to view.
 - Every template has its own public page at `/showcase/{format}/{slug}/` with a preview, description, file facts and related templates. Downloading the file itself requires an operator login.
-- [Office files](https://repdoc.rf.gd/officefiles/): Word, Excel and PowerPoint templates for office and business use.
-- [Offline files](https://repdoc.rf.gd/offlinefiles/): Downloadable design and template files such as PSD, AI and PLP.
-- [Software downloads](https://repdoc.rf.gd/software/): Software for Windows, Android, macOS and Linux, available without logging in.
+- [Office files](https://repdoc.xyz/officefiles/): Word, Excel and PowerPoint templates for office and business use.
+- [Offline files](https://repdoc.xyz/offlinefiles/): Downloadable design and template files such as PSD, AI and PLP.
+- [Software downloads](https://repdoc.xyz/software/): Software for Windows, Android, macOS and Linux, available without logging in.
 
 ## Resources
 
-- [Important links](https://repdoc.rf.gd/importantlinks/): Categorized directory of useful websites for government services, education, jobs, utilities and healthcare. No account needed.
+- [Important links](https://repdoc.xyz/importantlinks/): Categorized directory of useful websites for government services, education, jobs, utilities and healthcare. No account needed.
 
 ## About and Account
 
-- [About Repdoc](https://repdoc.rf.gd/about/): Story, mission and what Repdoc offers.
-- [Apply for an operator account](https://repdoc.rf.gd/Entrepreneur/apply/): Apply online; after approval, log in to use all tools. Applications are open to computer operators in Bangladesh.
-- [Login](https://repdoc.rf.gd/public/login/): Operator login for downloads and document generation.
-- [Privacy policy](https://repdoc.rf.gd/privacy/): How data is stored and handled.
+- [About Repdoc](https://repdoc.xyz/about/): Story, mission and what Repdoc offers.
+- [Apply for an operator account](https://repdoc.xyz/Entrepreneur/apply/): Apply online; after approval, log in to use all tools. Applications are open to computer operators in Bangladesh.
+- [Login](https://repdoc.xyz/public/login/): Operator login for downloads and document generation.
+- [Privacy policy](https://repdoc.xyz/privacy/): How data is stored and handled.
 
 ## Site data
 
-- [Sitemap](https://repdoc.rf.gd/sitemap.xml): Canonical URLs for all public pages and template landing pages.
+- [Sitemap](https://repdoc.xyz/sitemap.xml): Canonical URLs for all public pages and template landing pages.

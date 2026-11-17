@@ -1,4 +1,4 @@
-# Repdoc — crawler permissions (production: https://repdoc.rf.gd/robots.txt)
+# Repdoc — crawler permissions (production: https://repdoc.xyz/robots.txt)
 #
 # Gated application pages (login-required tools, panels, admin) redirect
 # unauthenticated crawlers to the noindex login page, but they are also
@@ -31,4 +31,4 @@ Allow: /verify/
 Disallow: /love/
 Disallow: /design-system/
 
-Sitemap: https://repdoc.rf.gd/sitemap.xml
+Sitemap: https://repdoc.xyz/sitemap.xml

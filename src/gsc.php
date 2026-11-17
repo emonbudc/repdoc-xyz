@@ -24,7 +24,7 @@ if (!function_exists('repdoc_gsc_site')) {
     /** Verified GSC property: canonical origin with a trailing slash. */
     function repdoc_gsc_site(): string
     {
-        $base = function_exists('repdoc_canonical') ? repdoc_canonical() : 'https://repdoc.rf.gd/';
+        $base = function_exists('repdoc_canonical') ? repdoc_canonical() : 'https://repdoc.xyz/';
         return rtrim($base, '/') . '/';
     }
 }

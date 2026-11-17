@@ -1,6 +1,7 @@
 ErrorDocument 404 /404.php
 ErrorDocument 403 /404.php
 DirectoryIndex index.php index.html
+Options -Indexes
 
 <IfModule mod_negotiation.c>
     Options -MultiViews
@@ -9,29 +10,26 @@ DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteCond %{HTTP_HOST} ^(?:www\.)?repdoc\.freedev\.app$ [NC]
-    RewriteRule ^ https://repdoc.rf.gd%{REQUEST_URI} [L,R=301]
+    RewriteCond %{HTTP_HOST} !^repdoc\.xyz$ [NC]
+    RewriteRule ^ https://repdoc.xyz%{REQUEST_URI} [L,R=301]
 
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
-    RewriteRule ^ https://repdoc.rf.gd%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://repdoc.xyz%{REQUEST_URI} [L,R=301]
 
-    RewriteCond %{HTTP_HOST} ^www\.repdoc\.rf\.gd$ [NC]
-    RewriteRule ^ https://repdoc.rf.gd%{REQUEST_URI} [L,R=301]
-
-    RewriteRule ^index\.php$ https://repdoc.rf.gd/ [R=301,L]
+    RewriteRule ^index\.php$ https://repdoc.xyz/ [R=301,L]
 
     RewriteCond %{REQUEST_URI} !/$
-    RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)$ https://repdoc.rf.gd/showcase/$1/$2/ [R=301,L]
+    RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)$ https://repdoc.xyz/showcase/$1/$2/ [R=301,L]
 
     RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)/?$ showcase/template.php?type=$1&slug=$2 [L,QSA]
 
     RewriteCond %{REQUEST_URI} !/$
-    RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.rf.gd/sonod/$1/ [R=301,L]
+    RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.xyz/sonod/$1/ [R=301,L]
     RewriteRule ^sonod/([a-z0-9-]+)/?$ sonod/guide.php?slug=$1 [L,QSA]
 
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
-    RewriteRule ^Llms\.txt$ https://repdoc.rf.gd/llms.txt [R=301,L]
+    RewriteRule ^Llms\.txt$ https://repdoc.xyz/llms.txt [R=301,L]
 
     RewriteRule ^love/ - [F,L]
     RewriteRule ^SEARCH-VOTERLIST(?:/|$) - [F,L,NC]
@@ -40,6 +38,8 @@ DirectoryIndex index.php index.html
     RewriteRule ^public/access_log$ - [F,L]
     RewriteRule \.(bak|sql|db|log|ini|sh|env)$ - [F,L,NC]
     RewriteRule \.(md|csv)$ - [F,L,NC]
+    RewriteRule ^(tests|android|\.github|\.kiro)/ - [F,L,NC]
+    RewriteRule ^\.(?!well-known/) - [F,L]
 </IfModule>
 
 <IfModule mod_mime.c>

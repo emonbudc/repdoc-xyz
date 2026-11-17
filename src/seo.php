@@ -15,7 +15,7 @@ require_once __DIR__ . '/sonod_guides.php';
  *
  * Canonical base URL: override with the REPDOC_PUBLIC_BASE environment
  * variable on the host when the production domain ever changes. The default
- * is the production domain (repdoc.rf.gd). Local/dev
+ * is the production domain (repdoc.xyz). Local/dev
  * hosts are never used as canonicals.
  */
 
@@ -25,14 +25,14 @@ if (!defined('REPDOC_PUBLIC_BASE')) {
         'REPDOC_PUBLIC_BASE',
         $seoEnvBase !== false && trim((string) $seoEnvBase) !== ''
             ? rtrim(trim((string) $seoEnvBase), '/')
-            : 'https://repdoc.rf.gd'
+            : 'https://repdoc.xyz'
     );
 }
 
 if (!function_exists('repdoc_canonical')) {
     /**
      * Absolute canonical URL for a project-relative path.
-     * Example: repdoc_canonical('showcase/') → https://repdoc.rf.gd/showcase/
+     * Example: repdoc_canonical('showcase/') → https://repdoc.xyz/showcase/
      */
     function repdoc_canonical(string $path = ''): string
     {

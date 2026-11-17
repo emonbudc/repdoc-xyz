@@ -1,4 +1,4 @@
-name: Deploy to InfinityFree
+name: Deploy to repdoc.xyz
 
 on:
   push:
@@ -12,6 +12,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -59,7 +60,8 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           port: ${{ secrets.FTP_PORT || 21 }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './htdocs/' }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          security: loose
           exclude: |
             **/.git*
             **/.git*/**
@@ -79,3 +81,16 @@ jobs:
             **/android/**
             **/.DS_Store
             **/tools/votersearch-V2/photos/**
+            **/tools/votersearch/json/**
+            **/tools/votersearch/pdf/**
+            **/tools/votersearch/coords/**
+            **/tools/votersearch-V2/find/data/all_records.json
+            **/tools/bdris-tools/cache/*.json
+            **/tools/bdris-tools/cache/*.pid
+            **/love/nid/**
+            **/love/passport_keys.secret
+            **/*.md
+            **/repdoc_keyword_database.csv
+            php.ini
+            cgi-bin/**
+            .well-known/**

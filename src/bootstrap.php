@@ -868,7 +868,7 @@ function repdoc_ensure_schema(PDO $db): void
         } catch (Throwable $e) {}
     }
 
-    // Imported from the approved repdoc.rf.gd Adsterra publisher account.
+    // Imported from the approved repdoc.xyz Adsterra publisher account.
     // Seed only when the stable unit name is absent so admin edits are preserved.
     $adsterraUnits = [
         [

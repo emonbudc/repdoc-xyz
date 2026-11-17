@@ -22,9 +22,13 @@ const CP_APPLICANT_BRN = '20041019510113908';
 const CP_APPLICANT_DOB = '18/01/2004';
 const CP_APPLICANT_RELATION = 'OTHERS';
 const CP_BIRTH_PLACE_LOCATION_ID = '1356';
-const CP_POST_OFFICE_BN = 'বালুয়াহাট';
-const CP_POST_OFFICE_EN = 'Baluahat';
+const CP_POST_OFFICE_BN = 'বালুয়াহাট ৫৮২৬';
+const CP_POST_OFFICE_EN = 'Baluahat -5826';
 const CP_POST_CODE = '5826';
+const CP_ADDRESS_VILLAGE_BN = 'গ্রামঃ ';
+const CP_ADDRESS_VILLAGE_EN = 'Village: ';
+const CP_ADDRESS_POST_BN = 'ডাকঘরঃ';
+const CP_ADDRESS_POST_EN = 'Post:';
 
 $cpUA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
 $cpUADesktop = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -32,6 +36,20 @@ $cpUADesktop = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like 
 function cp_h($v): string
 {
     return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function cp_address_fill(array $area): array
+{
+    $houseBn = CP_ADDRESS_VILLAGE_BN . (string)($area['bn'] ?? '');
+    $houseEn = CP_ADDRESS_VILLAGE_EN . (string)($area['en'] ?? '');
+    return [
+        'villageBn' => CP_ADDRESS_POST_BN,
+        'villageEn' => CP_ADDRESS_POST_EN,
+        'houseBn' => $houseBn,
+        'houseEn' => $houseEn,
+        'fullBn' => trim($houseBn . ' ' . CP_ADDRESS_POST_BN . ' ' . CP_POST_OFFICE_BN),
+        'fullEn' => trim($houseEn . ' ' . CP_ADDRESS_POST_EN . ' ' . CP_POST_OFFICE_EN),
+    ];
 }
 
 function cp_num($v): string
@@ -743,6 +761,45 @@ function cp_correction_info(array $f, array $row): array
             'reason' => $reason,
         ];
     }
+    foreach ([
+        ['personNameBn', 'personFirstNameBn', 'personLastNameBn', 'correctedFirstNameBn', 'correctedLastNameBn'],
+        ['personNameEn', 'personFirstNameEn', 'personLastNameEn', 'correctedFirstNameEn', 'correctedLastNameEn'],
+    ] as [$fullId, $firstId, $lastId, $firstField, $lastField]) {
+        $reason = '';
+        foreach ($info as $item) {
+            if (in_array((string)($item['id'] ?? ''), [$firstId, $lastId], true)) {
+                $reason = (string)($item['reason'] ?? CP_REASON);
+                break;
+            }
+        }
+        if ($reason === '') {
+            continue;
+        }
+        $first = trim((string)($f[$firstField] ?? ''));
+        $last = trim((string)($f[$lastField] ?? ''));
+        if ($first === '') {
+            $first = cp_current_info($row, $f, $firstId);
+        }
+        if ($last === '') {
+            $last = cp_current_info($row, $f, $lastId);
+        }
+        $full = trim($first . ' ' . $last);
+        if ($full === '') {
+            continue;
+        }
+        $currentFull = cp_current_info($row, $f, $fullId);
+        if ($currentFull !== '' && mb_strtolower($currentFull) === mb_strtolower($full)) {
+            continue;
+        }
+        $info[] = [
+            'id' => $fullId,
+            'val' => $full,
+            'cause' => '2',
+            'label' => cp_info_label($fullId),
+            'current' => $currentFull,
+            'reason' => $reason,
+        ];
+    }
     if (!empty($f['birthPlaceCorrection'])) {
         $wardId = (string)($f['birthPlaceWard'] ?? '');
         $areaId = (string)($f['birthPlaceVillage'] ?? '');
@@ -757,8 +814,9 @@ function cp_correction_info(array $f, array $row): array
         if ((int)$area['ward'] !== (int)$ward['no']) {
             throw new RuntimeException('ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
         }
-        $addressEn = trim((string)$area['en'] . ' ' . CP_POST_OFFICE_EN);
-        $addressBn = trim((string)$area['bn'] . ' ' . CP_POST_OFFICE_BN);
+        $fill = cp_address_fill($area);
+        $addressEn = $fill['fullEn'];
+        $addressBn = $fill['fullBn'];
         foreach ([
             ['birthPlaceLocationId', CP_BIRTH_PLACE_LOCATION_ID],
             ['birthPlaceWardInPaurasavaOrUnion', $wardId],
@@ -789,8 +847,9 @@ function cp_correction_info(array $f, array $row): array
         if ((int)$area['ward'] !== (int)$ward['no']) {
             throw new RuntimeException('ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
         }
-        $addressEn = trim((string)$area['en'] . ' ' . CP_POST_OFFICE_EN);
-        $addressBn = trim((string)$area['bn'] . ' ' . CP_POST_OFFICE_BN);
+        $fill = cp_address_fill($area);
+        $addressEn = $fill['fullEn'];
+        $addressBn = $fill['fullBn'];
         foreach ([
             ['permAddrLocationId', CP_BIRTH_PLACE_LOCATION_ID],
             ['permAddrWardInPaurasavaOrUnion', $wardId],
@@ -858,6 +917,10 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         'otp' => $otp,
     ];
     if (!empty($f['birthPlaceCorrection'])) {
+        $fill = cp_address_fill([
+            'bn' => (string)($f['birthPlaceVillageBn'] ?? ''),
+            'en' => (string)($f['birthPlaceVillageEn'] ?? ''),
+        ]);
         $fields['birthPlaceCorrectionCheckbox'] = 'yes';
         $fields['birthPlaceCountry'] = '1';
         $fields['birthPlaceDiv'] = '6';
@@ -870,17 +933,21 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         $fields['birthPlacePostOfc'] = CP_POST_OFFICE_BN;
         $fields['birthPlacePostOfcEn'] = CP_POST_OFFICE_EN;
         $fields['birthPlacePostCode'] = CP_POST_CODE;
-        $fields['birthPlaceVilAreaTownBn'] = (string)($f['birthPlaceVillageBn'] ?? '');
-        $fields['birthPlaceVilAreaTownEn'] = (string)($f['birthPlaceVillageEn'] ?? '');
-        $fields['birthPlaceHouseRoadBn'] = '';
-        $fields['birthPlaceHouseRoadEn'] = '';
+        $fields['birthPlaceVilAreaTownBn'] = $fill['villageBn'];
+        $fields['birthPlaceVilAreaTownEn'] = $fill['villageEn'];
+        $fields['birthPlaceHouseRoadBn'] = $fill['houseBn'];
+        $fields['birthPlaceHouseRoadEn'] = $fill['houseEn'];
         $fields['birthPlaceLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
-        $fields['birthPlaceEn'] = trim((string)($f['birthPlaceVillageEn'] ?? '') . ' ' . CP_POST_OFFICE_EN);
-        $fields['birthPlaceBn'] = trim((string)($f['birthPlaceVillageBn'] ?? '') . ' ' . CP_POST_OFFICE_BN);
+        $fields['birthPlaceEn'] = $fill['fullEn'];
+        $fields['birthPlaceBn'] = $fill['fullBn'];
     }
     if (!empty($f['permPresentCorrection'])) {
-        $addrEn = trim((string)($f['permVillageEn'] ?? '') . ' ' . CP_POST_OFFICE_EN);
-        $addrBn = trim((string)($f['permVillageBn'] ?? '') . ' ' . CP_POST_OFFICE_BN);
+        $fill = cp_address_fill([
+            'bn' => (string)($f['permVillageBn'] ?? ''),
+            'en' => (string)($f['permVillageEn'] ?? ''),
+        ]);
+        $addrEn = $fill['fullEn'];
+        $addrBn = $fill['fullBn'];
         $fields['permAddrCorrectionCheckbox'] = 'yes';
         $fields['permAddrCountry'] = '1';
         $fields['permAddrDiv'] = '6';
@@ -893,10 +960,10 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         $fields['permAddrPostOfc'] = CP_POST_OFFICE_BN;
         $fields['permAddrPostOfcEn'] = CP_POST_OFFICE_EN;
         $fields['permAddrPostCode'] = CP_POST_CODE;
-        $fields['permAddrVilAreaTownBn'] = (string)($f['permVillageBn'] ?? '');
-        $fields['permAddrVilAreaTownEn'] = (string)($f['permVillageEn'] ?? '');
-        $fields['permAddrHouseRoadBn'] = '';
-        $fields['permAddrHouseRoadEn'] = '';
+        $fields['permAddrVilAreaTownBn'] = $fill['villageBn'];
+        $fields['permAddrVilAreaTownEn'] = $fill['villageEn'];
+        $fields['permAddrHouseRoadBn'] = $fill['houseBn'];
+        $fields['permAddrHouseRoadEn'] = $fill['houseEn'];
         $fields['permAddrLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
         $fields['permAddrEn'] = $addrEn;
         $fields['permAddrBn'] = $addrBn;
@@ -913,10 +980,10 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         $fields['prsntAddrPostOfc'] = CP_POST_OFFICE_BN;
         $fields['prsntAddrPostOfcEn'] = CP_POST_OFFICE_EN;
         $fields['prsntAddrPostCode'] = CP_POST_CODE;
-        $fields['prsntAddrVilAreaTownBn'] = (string)($f['permVillageBn'] ?? '');
-        $fields['prsntAddrVilAreaTownEn'] = (string)($f['permVillageEn'] ?? '');
-        $fields['prsntAddrHouseRoadBn'] = '';
-        $fields['prsntAddrHouseRoadEn'] = '';
+        $fields['prsntAddrVilAreaTownBn'] = $fill['villageBn'];
+        $fields['prsntAddrVilAreaTownEn'] = $fill['villageEn'];
+        $fields['prsntAddrHouseRoadBn'] = $fill['houseBn'];
+        $fields['prsntAddrHouseRoadEn'] = $fill['houseEn'];
         $fields['prsntAddrLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
         $fields['prsntAddrEn'] = $addrEn;
         $fields['prsntAddrBn'] = $addrBn;

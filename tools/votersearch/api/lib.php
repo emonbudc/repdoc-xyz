@@ -24,6 +24,16 @@ function db(): PDO
     if ($pdo instanceof PDO) {
         return $pdo;
     }
+    if (is_file(DB_PATH)) {
+        $pdo = new PDO('sqlite:' . DB_PATH, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+        $pdo->exec('PRAGMA query_only = ON');
+        $pdo->exec('PRAGMA busy_timeout = 4000');
+        return $pdo;
+    }
     if (repdoc_uses_mysql()) {
         $pdo = repdoc_mysql_pdo();
         if (!$pdo instanceof PDO) {
@@ -31,17 +41,7 @@ function db(): PDO
         }
         return $pdo;
     }
-    if (!is_file(DB_PATH)) {
-        fail('The voter index has not been built yet.', 503);
-    }
-    $pdo = new PDO('sqlite:' . DB_PATH, null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-    $pdo->exec('PRAGMA query_only = ON');
-    $pdo->exec('PRAGMA busy_timeout = 4000');
-    return $pdo;
+    fail('The voter index has not been built yet.', 503);
 }
 
 function secret_key(): string

@@ -53,7 +53,7 @@ jobs:
           '
 
       - name: Upload via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -87,6 +87,7 @@ jobs:
             **/tools/votersearch-V2/find/data/all_records.json
             **/tools/bdris-tools/cache/*.json
             **/tools/bdris-tools/cache/*.pid
+            **/.kiro/**
             **/love/nid/**
             **/love/passport_keys.secret
             **/*.md

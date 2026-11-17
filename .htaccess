@@ -34,6 +34,7 @@ Options -Indexes
     RewriteRule ^love/ - [F,L]
     RewriteRule ^SEARCH-VOTERLIST(?:/|$) - [F,L,NC]
     RewriteRule ^genaretor/birth/install\.php$ - [F,L]
+    RewriteRule ^src/setup\.php$ - [L]
     RewriteRule ^src/.*\.php$ - [F,L]
     RewriteRule ^public/access_log$ - [F,L]
     RewriteRule \.(bak|sql|db|log|ini|sh|env)$ - [F,L,NC]

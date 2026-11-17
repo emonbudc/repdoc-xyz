@@ -762,43 +762,63 @@ function cp_correction_info(array $f, array $row): array
         ];
     }
     foreach ([
-        ['personNameBn', 'personFirstNameBn', 'personLastNameBn', 'correctedFirstNameBn', 'correctedLastNameBn'],
-        ['personNameEn', 'personFirstNameEn', 'personLastNameEn', 'correctedFirstNameEn', 'correctedLastNameEn'],
-    ] as [$fullId, $firstId, $lastId, $firstField, $lastField]) {
-        $reason = '';
-        foreach ($info as $item) {
-            if (in_array((string)($item['id'] ?? ''), [$firstId, $lastId], true)) {
-                $reason = (string)($item['reason'] ?? CP_REASON);
-                break;
+        ['personFirstNameBn', 'personLastNameBn', 'correctedFirstNameBn', 'correctedLastNameBn'],
+        ['personFirstNameEn', 'personLastNameEn', 'correctedFirstNameEn', 'correctedLastNameEn'],
+    ] as [$firstId, $lastId, $firstField, $lastField]) {
+        $firstItem = null;
+        $lastItem = null;
+        $firstIndex = null;
+        $lastIndex = null;
+        foreach ($info as $index => $item) {
+            $itemId = (string)($item['id'] ?? '');
+            if ($itemId === $firstId) {
+                $firstItem = $item;
+                $firstIndex = $index;
+            } elseif ($itemId === $lastId) {
+                $lastItem = $item;
+                $lastIndex = $index;
             }
         }
-        if ($reason === '') {
+        if (!$firstItem && !$lastItem) {
             continue;
         }
-        $first = trim((string)($f[$firstField] ?? ''));
-        $last = trim((string)($f[$lastField] ?? ''));
-        if ($first === '') {
-            $first = cp_current_info($row, $f, $firstId);
+        $reason = (string)(($firstItem['reason'] ?? $lastItem['reason'] ?? CP_REASON));
+        if (!$firstItem) {
+            $first = trim((string)($f[$firstField] ?? ''));
+            if ($first === '') {
+                $first = cp_current_info($row, $f, $firstId);
+            }
+            if ($first === '') {
+                continue;
+            }
+            $firstItem = [
+                'id' => $firstId,
+                'val' => $first,
+                'cause' => '2',
+                'label' => cp_info_label($firstId),
+                'current' => cp_current_info($row, $f, $firstId),
+                'reason' => $reason,
+            ];
+            array_splice($info, (int)$lastIndex, 0, [$firstItem]);
         }
-        if ($last === '') {
-            $last = cp_current_info($row, $f, $lastId);
+        if (!$lastItem) {
+            $last = trim((string)($f[$lastField] ?? ''));
+            if ($last === '') {
+                $last = cp_current_info($row, $f, $lastId);
+            }
+            if ($last === '') {
+                continue;
+            }
+            $lastItem = [
+                'id' => $lastId,
+                'val' => $last,
+                'cause' => '2',
+                'label' => cp_info_label($lastId),
+                'current' => cp_current_info($row, $f, $lastId),
+                'reason' => $reason,
+            ];
+            array_splice($info, (int)$firstIndex + 1, 0, [$lastItem]);
         }
-        $full = trim($first . ' ' . $last);
-        if ($full === '') {
-            continue;
-        }
-        $currentFull = cp_current_info($row, $f, $fullId);
-        if ($currentFull !== '' && mb_strtolower($currentFull) === mb_strtolower($full)) {
-            continue;
-        }
-        $info[] = [
-            'id' => $fullId,
-            'val' => $full,
-            'cause' => '2',
-            'label' => cp_info_label($fullId),
-            'current' => $currentFull,
-            'reason' => $reason,
-        ];
     }
     if (!empty($f['birthPlaceCorrection'])) {
         $wardId = (string)($f['birthPlaceWard'] ?? '');
@@ -2251,7 +2271,7 @@ if ($rowParts) {
     var previewPdf = null;
     var previewUrl = null;
 
-    function setAlert(type, msg) {
+    function setAlert(type, msg, scroll) {
         if (!alertBox) return;
         alertBox.textContent = '';
         if (!msg) return;
@@ -2259,6 +2279,7 @@ if ($rowParts) {
         d.className = 'alert' + (type === 'success' ? ' ok' : (type === 'info' ? ' info' : ''));
         d.textContent = msg;
         alertBox.appendChild(d);
+        if (scroll === false) return;
         try { alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { alertBox.scrollIntoView(); }
     }
 
@@ -2511,12 +2532,12 @@ if ($rowParts) {
             var j = await uploadPost('upload', fd);
             setUploadProgress(100, 'আপলোড সম্পন্ন');
             uploadHideTimer = setTimeout(resetUploadProgress, 1400);
-            setAlert('success', j.message || 'সংযুক্তি আপলোড হয়েছে');
+            setAlert('success', j.message || 'সংযুক্তি আপলোড হয়েছে', false);
             setSave('saved', 'সংরক্ষিত');
             applyAttachments(j.attachments_html);
         } catch (e) {
             setUploadProgress(0, e.message || 'আপলোড ব্যর্থ হয়েছে', 'error');
-            setAlert('error', e.message || 'আপলোড ব্যর্থ হয়েছে');
+            setAlert('error', e.message || 'আপলোড ব্যর্থ হয়েছে', false);
             setSave('error', 'সংরক্ষণ ব্যর্থ');
             attachmentFile.value = '';
             clearPreview();

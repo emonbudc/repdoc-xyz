@@ -381,6 +381,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
         }
     </style>
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
 </head>
 <body class="nid-page">
     <a class="skip-link" href="#nidForm">ফর্মে যান (Skip to form)</a>
@@ -404,6 +405,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
 
     <!-- ─── Header (genaretor/birth পেজের same) ─── -->
     <?php repdoc_render_tool_header('smartnid', 'স্মার্ট জাতীয় পরিচয়পত্র', (int) $repdocBalance, $repdocIsAdmin, 'ক্রেডিট ব্যালেন্স — ' . ($repdocUser['fullname'] !== '' ? $repdocUser['fullname'] : $repdocUser['email'])); ?>
+    <?php repdoc_render_bdris_hero('স্মার্ট জাতীয় পরিচয়পত্র', 'নতুন ডিজাইনের স্মার্ট এনআইডি কার্ড তৈরি করুন — ছবি, স্বাক্ষর ও লাইভ প্রিভিউসহ।'); ?>
     <div class="nid-wrap">
         <?php
         $smartNidAdDevice = repdoc_detect_device();
@@ -564,11 +566,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
         </main>
     </div>
 
-    <footer class="app-footer">
-        <div class="app-footer-inner">
-            <p class="credit">Made with ❤️ by <a href="https://github.com/emonbaluahat" target="_blank" rel="noopener">Abdullah Al Emon</a> | &copy; REPDOC</p>
-        </div>
-    </footer>
+    <?php repdoc_render_bdris_footer(); ?>
     
     <script>
         (function () {

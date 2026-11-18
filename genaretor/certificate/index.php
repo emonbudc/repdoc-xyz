@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/src/nav.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/sonod_guides.php';
 require_once __DIR__ . '/../prottoyon/types.php';
@@ -86,7 +87,7 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
             --border-strong: #CFDCF0;
             --border-focus: #0B57D0;
             background-color: var(--bg-base);
-            background-image: repeating-linear-gradient(180deg, transparent 0 31px, var(--border-color) 31px 32px);
+            background-image: radial-gradient(900px 320px at 50% -180px, rgba(11, 87, 208, .08), transparent 68%), linear-gradient(180deg, #f8fbff 0, #f4f7fc 420px, #f4f7fc 100%);
         }
         .landing-wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
         .crumbs { font-size: .85rem; margin: 0 0 16px; color: var(--text-muted); }
@@ -100,8 +101,11 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
         .sonod-link-list li { break-inside: avoid; margin-bottom: 4px; }
         @media (max-width: 520px) { .sonod-link-list { columns: 1; } }
     </style>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
 </head>
 <body class="auth-body cert-page">
+    <?php repdoc_render_tool_header('certificate', 'সনদ টেমপ্লেট', 0, false); ?>
+    <?php repdoc_render_bdris_hero('সনদ টেমপ্লেট', '২৩ ধরনের প্রত্যয়ন সনদ — তথ্য দিন, প্রিন্ট করুন বা PDF হিসেবে সংরক্ষণ করুন।'); ?>
     <main class="landing-wrap">
         <p class="crumbs" aria-label="Breadcrumb"><a href="<?= e($HOME) ?>">হোম</a> › সনদ টেমপ্লেট</p>
         <div class="landing-card">
@@ -152,5 +156,6 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
         </div>
         <p class="auth-sub" style="text-align:center">Independent tools site — not a government portal.</p>
     </main>
+    <?php repdoc_render_bdris_footer(); ?>
 </body>
 </html>

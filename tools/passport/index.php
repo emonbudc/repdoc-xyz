@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 define('REPDOC_PASSPORT', true);
 require_once __DIR__ . '/lib.php';
+require_once dirname(__DIR__, 2) . '/src/nav.php';
 
 require_login();
 if (!passport_access_allowed()) {
@@ -223,6 +224,7 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
     <style>
         .pp-page {
             min-height: 100vh;
@@ -348,19 +350,9 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
     </style>
 </head>
 <body class="admin-body">
+<?php repdoc_render_tool_header('passport', 'পাসপোর্ট সাইজ ছবি', (int) $balance, is_admin()); ?>
 <div class="pp-page">
     <div class="pp-shell">
-        <div class="pp-top">
-            <a class="pp-brand" href="<?= e($panelUrl) ?>">
-                <img src="<?= e($logoUrl) ?>" alt="Repdoc" width="36" height="36">
-                <span>
-                    <strong>পাসপোর্ট সাইজ ছবি</strong>
-                    <small>Passport Photo · UDC &amp; Admin</small>
-                </span>
-            </a>
-            <a class="btn btn-secondary btn-sm" href="<?= e($panelUrl) ?>">← ড্যাশবোর্ড</a>
-        </div>
-
         <div class="pp-hero">
             <span class="pp-kicker">AI Photo Tool</span>
             <h1>একটি ছবি দিন, পাসপোর্ট সাইজ ছবি নিন</h1>
@@ -558,6 +550,7 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
         </noscript>
     </div>
 </div>
+<?php repdoc_render_bdris_footer(); ?>
 
 <div class="pp-busy" id="ppBusy" hidden role="status" aria-live="polite">
     <div class="pp-busy-card">

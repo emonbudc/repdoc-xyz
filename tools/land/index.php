@@ -14,6 +14,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/lib.php';
+require_once dirname(__DIR__, 2) . '/src/nav.php';
 
 require_login();
 if (!is_udc() && !is_admin()) {
@@ -66,6 +67,9 @@ if ($action !== '') {
 }
 
 $panelUrl = repdoc_panel_home();
+$landMe = current_user();
+$landBalance = $landMe ? user_balance((int) $landMe['id']) : 0;
+$landIsAdmin = is_admin();
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -84,6 +88,7 @@ $panelUrl = repdoc_panel_home();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
     <style>
         .land-page {
             min-height: 100vh;
@@ -218,19 +223,9 @@ $panelUrl = repdoc_panel_home();
     </style>
 </head>
 <body>
+<?php repdoc_render_tool_header('land', 'ভূমি খতিয়ান', (int) $landBalance, $landIsAdmin); ?>
 <div class="land-page">
     <div class="land-shell">
-        <header class="land-top">
-            <a class="land-brand" href="<?= e($panelUrl) ?>" aria-label="Repdoc — ড্যাশবোর্ড">
-                <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc">
-                <span>ভূমি খতিয়ান অনুসন্ধান<small>Repdoc · অপারেটর টুল</small></span>
-            </a>
-            <a class="land-back" href="<?= e($panelUrl) ?>">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                ড্যাশবোর্ডে ফিরুন
-            </a>
-        </header>
-
         <section class="land-hero" aria-labelledby="landHeading">
             <span class="land-kicker">Land Record</span>
             <h1 id="landHeading">মৌজা ও খতিয়ান নং দিয়ে হোল্ডিং খুঁজুন</h1>
@@ -307,6 +302,7 @@ $panelUrl = repdoc_panel_home();
         </p>
     </div>
 </div>
+<?php repdoc_render_bdris_footer(); ?>
 
 <script>
 (function () {

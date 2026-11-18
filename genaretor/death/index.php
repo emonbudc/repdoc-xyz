@@ -68,6 +68,7 @@ $repdocDemoRecord = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
@@ -123,6 +124,7 @@ $repdocDemoRecord = [
 
     <!-- ─── Header ─── -->
     <?php repdoc_render_tool_header('death', 'মৃত্যু নিবন্ধন সনদ', (int) $repdocBalance, $repdocIsAdmin); ?>
+    <?php repdoc_render_bdris_hero('মৃত্যু নিবন্ধন সনদ', 'মৃত ব্যক্তির তথ্য দিয়ে প্রিন্ট-রেডি মৃত্যু নিবন্ধন সনদ তৈরি করুন।'); ?>
 
     <main class="tool-main" id="mainContent">
         <h1 class="sr-only">মৃত্যু নিবন্ধন সনদ যাচাই ও ডাউনলোড</h1>
@@ -397,20 +399,7 @@ $repdocDemoRecord = [
     </main>
 
     <!-- ─── Footer ─── -->
-    <footer class="site-footer">
-        <div class="container footer-grid">
-            <div class="footer-brand">
-                <a class="brand" href="<?= e(repdoc_url('/')) ?>">
-                    <img class="brand-logo" src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="" width="32" height="32" loading="lazy">
-                    <span class="brand-text"><strong>Repdoc</strong><small>repdoc.xyz</small></span>
-                </a>
-                <p>ডকুমেন্ট তৈরি, রেকর্ড অনুসন্ধান ও ডাউনলোডের অনলাইন টুলস।</p>
-            </div>
-        </div>
-        <div class="container footer-bottom">
-            <p>&copy; <?= date('Y') ?> Repdoc. স্বাধীন টুল সাইট — সরকারি পোর্টাল নয়।</p>
-        </div>
-    </footer>
+    <?php repdoc_render_bdris_footer(); ?>
 
     <!-- Loading overlay -->
     <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
@@ -423,7 +412,7 @@ $repdocDemoRecord = [
         window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
     <?php endif; ?>
-    <script src="js/form.js?v=3" defer></script>
+    <script src="js/form.js?v=4" defer></script>
 
 <?php if (!is_admin()): ?>
 <div id="adblockWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;">

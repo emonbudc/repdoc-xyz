@@ -38,6 +38,7 @@ function prottoyon_page_start(string $title, string $active = ''): void
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/prottoyon/assets/css/prottoyon.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
 </head>
 <body class="pp-page">
     <a class="skip-link" href="#ppMain">মূল কন্টেন্টে যান</a>
@@ -51,33 +52,7 @@ function prottoyon_page_start(string $title, string $active = ''): void
         </defs>
     </svg>
 
-    <header class="site-header">
-        <div class="container header-inner">
-            <a class="brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোম">
-                <img class="brand-logo" src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="" width="38" height="38">
-                <span class="brand-text"><strong>Repdoc</strong><small>প্রত্যয়ন</small></span>
-            </a>
-            <?php repdoc_render_site_nav('prottoyon'); ?>
-            <div class="header-actions">
-                <span class="user-chip" title="ক্রেডিট ব্যালেন্স">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pp-i-wallet"/></svg>
-                    <span class="balance"><?= prottoyon_bn_digits((string) $balance) ?></span>
-                </span>
-                <?php if ($isAdmin): ?>
-                    <a class="btn btn-secondary btn-login" href="<?= e(repdoc_url('admin/')) ?>">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pp-i-settings"/></svg><span>অ্যাডমিন</span>
-                    </a>
-                <?php endif; ?>
-                <a class="btn btn-primary btn-login" href="<?= e(repdoc_url('public/logout.php')) ?>" aria-label="লগআউট">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pp-i-logout"/></svg><span>লগআউট</span>
-                </a>
-                <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="siteNav">
-                    <svg class="icon nav-toggle-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#pp-i-menu"/></svg>
-                    <svg class="icon nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#pp-i-x"/></svg>
-                </button>
-            </div>
-        </div>
-    </header>
+    <?php repdoc_render_tool_header($active === 'home' ? 'prottoyon' : '', 'প্রত্যয়ন', (int) $balance, (bool) $isAdmin); ?>
 
     <nav class="pp-subnav" aria-label="প্রত্যয়ন মেনু">
         <div class="container pp-subnav-inner">
@@ -98,12 +73,7 @@ function prottoyon_page_end(): void
     ?>
     </main>
 
-    <footer class="site-footer">
-        <div class="container footer-bottom">
-            <span>Repdoc — প্রত্যয়ন পত্র ব্যবস্থাপনা</span>
-            <span><a class="back-top" href="<?= e(repdoc_url('/')) ?>">হোমে ফিরুন ↑</a></span>
-        </div>
-    </footer>
+    <?php repdoc_render_bdris_footer(); ?>
     <script src="<?= e(repdoc_url('src/assets/js/home.js?v=1')) ?>"></script>
     <script src="<?= e(repdoc_url('genaretor/prottoyon/assets/js/prottoyon.js?v=2')) ?>"></script>
 </body>

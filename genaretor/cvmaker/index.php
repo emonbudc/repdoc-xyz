@@ -515,6 +515,7 @@ $CV_TEMPLATES = [
         }
         .nid-row-remove { margin-top: 4px; }
     </style>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
 </head>
 <body class="nid-page">
     <a class="skip-link" href="#nidForm">Skip to form</a>
@@ -536,52 +537,8 @@ $CV_TEMPLATES = [
         </defs>
     </svg>
 
-    <!-- ─── Header (same as genaretor/birth page) ─── -->
-    <header class="site-header">
-        <div class="container header-inner">
-            <a class="brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — Home">
-                <img class="brand-logo" src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="" width="34" height="34">
-                <span class="brand-text">
-                    <strong>Repdoc</strong>
-                    <small>CV Maker</small>
-                </span>
-            </a>
-
-            <?php repdoc_render_site_nav('cvmaker', 'en'); ?>
-
-            <div class="header-actions">
-                <button type="button" class="icon-btn theme-toggle" id="themeToggle" onclick="toggleTheme()"
-                        aria-label="Toggle theme" title="Toggle theme">
-                    <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
-                    <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
-                    <span class="sr-only" id="themeToggleLabel">Dark</span>
-                </button>
-
-                <span class="user-chip" title="Credit balance — <?= e($repdocUser['fullname'] !== '' ? $repdocUser['fullname'] : $repdocUser['email']) ?>">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg>
-                    <span class="balance"><?= (int) $repdocBalance ?></span>
-                </span>
-
-                <?php if ($repdocIsAdmin): ?>
-                    <a class="btn btn-secondary btn-login" href="<?= e(repdoc_url('admin/')) ?>">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>
-                        <span>Admin</span>
-                    </a>
-                <?php endif; ?>
-
-                <a class="btn btn-primary btn-login" href="<?= e(repdoc_url('public/logout.php')) ?>" aria-label="Log out">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logout"/></svg>
-                    <span>Log out</span>
-                </a>
-
-                <button type="button" class="icon-btn nav-toggle" onclick="toggleNav()"
-                        aria-label="Open menu" aria-expanded="false" aria-controls="siteNav">
-                    <svg class="icon nav-toggle-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
-                    <svg class="icon nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
-                </button>
-            </div>
-        </div>
-    </header>
+    <?php repdoc_render_tool_header('cvmaker', 'CV Maker', (int) $repdocBalance, $repdocIsAdmin, 'Credit balance — ' . ($repdocUser['fullname'] !== '' ? $repdocUser['fullname'] : $repdocUser['email']), 'en'); ?>
+    <?php repdoc_render_bdris_hero('CV Maker', 'Build a clean, print-ready CV from a live template — fill the form and download or print.'); ?>
     <div class="nid-wrap">
         <ol class="nid-wizard" aria-label="Steps">
             <li data-wstep="1" aria-current="step"><b aria-hidden="true">1</b> Choose Template</li>
@@ -870,11 +827,7 @@ $CV_TEMPLATES = [
         </main>
     </div>
 
-    <footer class="app-footer">
-        <div class="app-footer-inner">
-            <p class="credit">Made with ❤️ by <a href="https://github.com/emonbaluahat" target="_blank" rel="noopener">Abdullah Al Emon</a> | &copy; REPDOC</p>
-        </div>
-    </footer>
+    <?php repdoc_render_bdris_footer(); ?>
     
     <script>
         (function () {

@@ -465,6 +465,7 @@ if (!$showFrom) {
         }
     </style>
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=1')) ?>">
 </head>
 
 <body class="nid-page">
@@ -489,6 +490,7 @@ if (!$showFrom) {
 
     <!-- ─── Header (genaretor/birth পেজের same) ─── -->
     <?php repdoc_render_tool_header('nid', 'জাতীয় পরিচয়পত্র', (int) $repdocBalance, $repdocIsAdmin, 'ক্রেডিট ব্যালেন্স — ' . ($repdocUser['fullname'] !== '' ? $repdocUser['fullname'] : $repdocUser['email'])); ?>
+    <?php repdoc_render_bdris_hero('জাতীয় পরিচয়পত্র', 'ছবি ও স্বাক্ষর দিয়ে প্রিন্ট-রেডি এনআইডি কার্ড তৈরি করুন — লাইভ প্রিভিউসহ।'); ?>
 
     <div class="nid-wrap">
         <?php if ($formError !== '') { ?>
@@ -657,12 +659,8 @@ if (!$showFrom) {
         </main>
     </div>
 
-    <!-- ─── Footer (tools/bdris-tools এর standard footer — সব tool এ এটাই) ─── -->
-    <footer class="app-footer">
-        <div class="app-footer-inner">
-            <p class="credit">Made with ❤️ by <a href="https://github.com/emonbaluahat" target="_blank" rel="noopener">Abdullah Al Emon</a> | &copy; REPDOC</p>
-        </div>
-    </footer>
+    <!-- ─── Footer ─── -->
+    <?php repdoc_render_bdris_footer(); ?>
     
     <script>
         (function () {

@@ -33,7 +33,7 @@ function toggleTheme() {
         document.documentElement.removeAttribute('data-theme');
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#0B0F19' : '#F8FAFC');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#071426' : '#F4F7FC');
     try { localStorage.setItem('siteTheme', next); } catch (e) {}
     applyThemeUI(next);
 }

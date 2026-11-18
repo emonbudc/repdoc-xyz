@@ -2,10 +2,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/src/bootstrap.php';
+require_once __DIR__ . '/src/nav.php';
 
 $__homeUser = current_user();
 $__homeLoggedIn = is_array($__homeUser);
 $__homeAccountUrl = $__homeLoggedIn ? repdoc_panel_home() : repdoc_url('public/login/');
+$__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -21,6 +23,7 @@ $__homeAccountUrl = $__homeLoggedIn ? repdoc_panel_home() : repdoc_url('public/l
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Repdoc","email":"support@repdoc.xyz","telephone":"+8801456151169","address":{"@type":"PostalAddress","addressLocality":"Bogura","addressCountry":"BD","addressRegion":"Bogura, Bangladesh"},"url":"https://repdoc.xyz/","sameAs":["https://t.me/Repdocbdofficial","https://www.facebook.com/Repdocbdofficial","https://github.com/Repdoc-BD"]}
 </script>
@@ -315,16 +318,65 @@ footer .brand p{color:var(--mute);max-width:24em;margin-top:8px}
 .pin h2,.steps,.bar,.form{will-change:opacity,transform}
 @media(max-width:820px){body{font-size:15.5px;line-height:1.65}.badge{font-size:13.5px;padding:6px 12px}.hero{padding:118px 16px 40px}.hero h1{font-size:clamp(34px,10.5vw,48px)}.hero p{font-size:16px;line-height:1.6}.hero .note{font-size:14px;line-height:1.6}.btn{font-size:15px;padding:10px 20px}.pill{font-size:19px;padding:6px 18px 6px 12px;gap:8px}.rows .fmt-badge{width:20px;height:20px;border-radius:5px}.rows .pill{gap:8px}.rows .pill b{width:8px;height:8px}.pin{padding:74px 16px 16px;gap:14px}.pin h2{font-size:26px}.sec>h2,.courses>h2,.proof>h2{font-size:29px}.cl h2,.feat h2,.why aside h2,.join h2,.hp.intro h2{font-size:29px}.hp h3{font-size:22px}.hp .n{font-size:48px}.tool h3{font-size:21px}.tool p{font-size:15px}.tool.d h3{font-size:27px}.crow h3{font-size:23px}.crow p,.feat p,.sec>p,.proof>p{font-size:15.5px}.wr h3{font-size:23px}.wr p{font-size:16px}.ev h3{font-size:20px}.ev p{font-size:15.5px}#fill{font-size:23px;line-height:1.5}.tag{font-size:30px;padding:50px 16px 8px}.ver{font-size:72px}footer{font-size:14.5px;padding:60px 16px 32px}.join{padding:28px 20px}.join p{font-size:15.5px}.disamb p{font-size:14.5px}.pcard h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero h1 .l i{animation:none;transform:none}.sel-cursor{display:none!important}.tabs span{transition:none}.kb{display:none}.stage{height:auto}.pin{position:static;height:auto;padding-top:40px}.hs{height:auto}.hpin{position:static;height:auto;padding:60px 0}.htrack{overflow-x:auto;width:auto;padding-top:0;max-width:100vw}.wr{opacity:1}.inp.t::after{animation:none}.ev .bd{opacity:1;transform:none}.ev .ic{background:var(--blue);border-color:var(--blue);color:#fff}.tl .fl{transform:none}#fill span{opacity:1}.hi{transform:none}#introC{display:none}.nav{transition:none}}
+
+html{scroll-padding-top:108px}
+.home-v2 .bdris-head{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1200px,calc(100% - 24px));background:linear-gradient(135deg,rgba(7,36,99,.88),rgba(11,87,208,.72) 48%,rgba(45,130,240,.78));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.24);border-radius:24px;box-shadow:0 24px 60px -24px rgba(6,28,84,.6),0 8px 24px rgba(6,28,84,.2),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.12);z-index:120;transition:translate .38s cubic-bezier(.22,.9,.26,1),box-shadow .3s,background .3s}
+.home-v2 .bdris-head.s{background:linear-gradient(135deg,rgba(6,31,88,.92),rgba(10,77,190,.82) 48%,rgba(38,118,230,.86));box-shadow:0 28px 70px -24px rgba(4,20,62,.68),0 10px 28px rgba(4,20,62,.24),inset 0 1px 0 rgba(255,255,255,.45)}
+.home-v2 .bdris-head.hide{translate:0 calc(-100% - 28px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.home-v2 .bdris-head{background:linear-gradient(135deg,#072463,#0b57d0 48%,#2d82f0)}.home-v2 .bdris-head.s{background:linear-gradient(135deg,#061f58,#0a4dbe 48%,#2676e6)}}
+.home-v2 .bdris-head .wrap{width:100%}
+.home-v2 .bdris-head .head-inner{min-height:68px;padding:0 12px;gap:18px}
+.home-v2 .bdris-head .brand{padding:5px 12px 5px 5px;border-radius:15px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.24);min-width:0}
+.home-v2 .bdris-head .brand img{height:32px;padding:3px 5px;background:#fff;border-radius:9px;box-shadow:0 4px 10px rgba(4,18,54,.26)}
+.home-v2 .bdris-head .brand-copy strong{color:#fff;font-size:13.5px;letter-spacing:.1px;text-shadow:0 1px 2px rgba(2,12,35,.28)}
+.home-v2 .bdris-head .brand-copy small{color:rgba(255,255,255,.66)}
+.home-v2 .bdris-head .main-nav{gap:2px;font-size:12.5px}
+.home-v2 .bdris-head .main-nav a{color:rgba(255,255,255,.84);padding:9px 10px;border-radius:11px;transition:background .2s,color .2s,box-shadow .2s}
+.home-v2 .bdris-head .main-nav a:hover,.home-v2 .bdris-head .main-nav a.active{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.home-v2 .bdris-head .main-nav-more>summary{color:rgba(255,255,255,.84);padding:9px 10px;border-radius:11px;transition:background .2s,color .2s}
+.home-v2 .bdris-head .main-nav-more>summary:hover{background:rgba(255,255,255,.15);color:#fff}
+.home-v2 .bdris-head .main-nav-more-menu{background:#fff;border:1px solid rgba(255,255,255,.72);border-radius:14px;box-shadow:0 22px 48px -20px rgba(3,15,45,.55);padding:8px}
+.home-v2 .bdris-head .main-nav-more-menu a{color:#223a63;font-weight:600;padding:9px 10px;border-radius:9px}
+.home-v2 .bdris-head .main-nav-more-menu a:hover{background:#eef4ff;color:#0b57d0}
+.home-v2 .bdris-head .head-actions{gap:8px;margin-left:auto}
+.home-v2 .bdris-head .icon-btn{width:40px;height:40px;padding:0;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s}
+.home-v2 .bdris-head .icon-btn:hover{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.26)}
+.home-v2 .bdris-head .theme-toggle{display:none}
+.home-v2 .bdris-head .nav-toggle-close{display:none}
+.home-v2 .bdris-head .nav-toggle[aria-expanded="true"] .nav-toggle-open{display:none}
+.home-v2 .bdris-head .nav-toggle[aria-expanded="true"] .nav-toggle-close{display:block}
+.home-v2 .bdris-head .brand-copy strong{display:none}
+.home-v2 .bdris-head .login-pill{background:rgba(255,255,255,.94);color:#0b3fae;border:1px solid rgba(255,255,255,.68);box-shadow:0 12px 26px -12px rgba(3,15,45,.6),inset 0 1px 0 #fff;transition:background .2s,color .2s,transform .2s}
+.home-v2 .bdris-head .login-pill:hover{background:#fff;color:#083ea9;transform:translateY(-1px)}
+.home-v2 .bdris-head .bdris-balance{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff}
+.home-v2 .bdris-head .bdris-admin{color:rgba(255,255,255,.84)}
+.home-v2 .bdris-head .bdris-admin:hover{color:#fff}
+@media(max-width:1120px){
+.home-v2 .bdris-head .main-nav{top:calc(100% + 6px);inset-inline:0;padding:10px 10px 12px;background:linear-gradient(180deg,#0a2a70,#061e52);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid rgba(255,255,255,.22);border-radius:18px;box-shadow:0 26px 50px -20px rgba(3,15,45,.62),inset 0 1px 0 rgba(255,255,255,.2);max-height:calc(100vh - 110px);overflow-y:auto}
+.home-v2 .bdris-head .main-nav a{padding:12px 12px;border-radius:11px}
+.home-v2 .bdris-head .main-nav a:hover,.home-v2 .bdris-head .main-nav a.active{background:rgba(255,255,255,.15)}
+.home-v2 .bdris-head .main-nav-more>summary{padding:12px;color:rgba(255,255,255,.84)}
+.home-v2 .bdris-head .main-nav-more-menu{border:0;border-inline-start:2px solid rgba(255,255,255,.2);background:transparent;box-shadow:none;padding:2px 0 4px 14px}
+.home-v2 .bdris-head .main-nav-more-menu a{color:rgba(255,255,255,.8);padding:9px 10px;border-radius:9px}
+.home-v2 .bdris-head .main-nav-more-menu a:hover{background:rgba(255,255,255,.12);color:#fff}
+}
+@media(max-width:640px){
+.home-v2 .bdris-head .brand-copy{display:none}
+.home-v2 .bdris-head{top:8px;width:calc(100% - 16px);border-radius:20px}
+.home-v2 .bdris-head .head-inner{min-height:60px;padding:0 9px;gap:8px}
+.home-v2 .bdris-head .brand{padding:4px 9px 4px 4px;border-radius:13px}
+.home-v2 .bdris-head .brand img{height:28px;padding:2px 4px;border-radius:8px}
+.home-v2 .bdris-head .brand-copy strong{font-size:12.5px}
+.home-v2 .bdris-head .login-pill{padding:9px 12px;font-size:12px}
+.home-v2 .bdris-head .icon-btn{width:38px;height:38px;border-radius:11px}
+}
 </style>
 </head>
-<body>
+<body class="home-v2">
 <a class="skip" href="#tools">মূল কন্টেন্টে যান</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-sp" viewBox="0 0 24 24"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4M20 17v.01"/></symbol><symbol id="i-sh" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol><symbol id="i-ln" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-fl" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol></svg>
 
-<header class="nav" id="nav">
-  <a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="" width="512" height="512">Repdoc V2</a>
-  <a class="user-login" href="<?= e($__homeAccountUrl) ?>" aria-label="<?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?>" title="<?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
-</header>
+<?php repdoc_render_tool_header('home', 'ডকুমেন্ট টেমপ্লেট ও ফরম', (int) $__homeBalance, $__homeLoggedIn && is_admin()); ?>
 
 <main id="top">
 <section class="hero">
@@ -542,7 +594,7 @@ if(reduce)evs.forEach(function(e){e.classList.add('on')});
 var hero=$('.hero'),h1=$('.hero h1'),hp=$('.hero p'),hb=$$('.hero .acts .btn');
 function rowsW(){return rows.map(function(r){return r.scrollWidth/4})}var W=rowsW();
 var tick=false;
-var navEl=$('#nav'),lastY=window.scrollY,navHidden=false;
+var navEl=$('.bdris-head'),lastY=window.scrollY,navHidden=false;
 function update(){tick=false;var y=window.scrollY,vh=window.innerHeight;navEl.classList.toggle('s',y>20);
 /* auto-hide header: the hide offset lives on the independent CSS translate property, so it composes with — never fights — the intro's WAAPI transform animation on this same element. Past 120px, scrolling down slides the header away; any upward scroll brings it back; at the top it is always visible. 4px dead zone avoids jitter. Runs before the reduced-motion return so the toggle still applies there, where the CSS transition is disabled and the switch is instant. */
 if(y<=120){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
@@ -602,7 +654,7 @@ function place(el,dx,dy,delay,dur,ci,pre){
   ],{duration:T,easing:ease,fill:'backwards'});
 }
 var lines=$$('.hero h1 .l');
-place($('#nav'),0,-36,60,750,0,'translateX(-50%) ');
+place($('.bdris-head'),0,-36,60,750,0,'translateX(-50%) ');
 place($('.hero .badge'),-48,-20,150,700,1);
 place(lines[0],-66,12,240,780,2);
 place(lines[1],66,12,340,780,3);

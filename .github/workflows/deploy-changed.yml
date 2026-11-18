@@ -1,0 +1,83 @@
+name: Deploy changed files
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/**'
+      - 'scripts/**'
+      - '**/*.md'
+  workflow_dispatch:
+    inputs:
+      files:
+        description: Space-separated repo paths to deploy
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install sshpass
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass
+
+      - name: Upload changed files one by one
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASS: ${{ secrets.SFTP_PASS }}
+          INPUT_FILES: ${{ inputs.files }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          : > /tmp/files.txt
+          if [[ -n "${INPUT_FILES:-}" ]]; then
+            tr ' ' '\n' <<< "$INPUT_FILES" >> /tmp/files.txt
+          elif [[ -n "${BEFORE_SHA:-}" && "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]]; then
+            base="$BEFORE_SHA"
+            if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              base="${HEAD_SHA}^"
+            fi
+            git diff --name-only --diff-filter=ACM "$base" "$HEAD_SHA" > /tmp/files.txt
+          else
+            git diff --name-only --diff-filter=ACM HEAD^ "$HEAD_SHA" > /tmp/files.txt
+          fi
+
+          files=()
+          while IFS= read -r f; do
+            [[ -z "$f" ]] && continue
+            case "$f" in
+              .github/*|scripts/*|tests/*|android/*|cgi-bin/*|tools/votersearch/data/*|tools/votersearch-V2/photos/*) continue ;;
+              love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/hosting-config.php|.env|php.ini|access_log|.DS_Store) continue ;;
+              *.md|*.log|*.zip|*.bak|*.old|*.backup) continue ;;
+            esac
+            [[ -f "$f" ]] || continue
+            files+=("$f")
+          done < /tmp/files.txt
+
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No runtime files changed."
+            exit 0
+          fi
+
+          for f in "${files[@]}"; do
+            echo "::group::Deploy $f"
+            bash scripts/deploy-file.sh "$f"
+            echo "::endgroup::"
+          done

@@ -110,16 +110,17 @@ jobs:
                   $p = __DIR__ . '/' . $d;
                   if (is_dir($p)) @chmod($p, 0755);
               }
-              foreach (['admin/assets','src/assets','tools/bdris-tools/assets','genaretor','showcase'] as $d) {
-                  $base = __DIR__ . '/' . $d;
-                  if (!is_dir($base)) continue;
-                  @chmod($base, 0755);
-                  $it = new RecursiveIteratorIterator(
-                      new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
-                      RecursiveIteratorIterator::SELF_FIRST
-                  );
-                  foreach ($it as $item) {
-                      if ($item->isDir()) @chmod($item->getPathname(), 0755);
+              $it = new RecursiveIteratorIterator(
+                  new RecursiveDirectoryIterator(__DIR__, FilesystemIterator::SKIP_DOTS),
+                  RecursiveIteratorIterator::SELF_FIRST
+              );
+              foreach ($it as $item) {
+                  $path = $item->getPathname();
+                  if ($item->isDir()) {
+                      @chmod($path, 0755);
+                  } elseif ($item->isFile() && !$item->isLink()) {
+                      $mode = fileperms($path) & 0777;
+                      if (($mode & 0004) !== 0004) @chmod($path, $mode | 0044);
                   }
               }
           }

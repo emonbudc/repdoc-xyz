@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/src/nav.php';
 
 if (is_logged_in()) {
     redirect(repdoc_url('/'));
@@ -120,8 +121,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=2')) ?>">
 </head>
-<body class="apply-body">
+<body class="apply-body bdris-auth">
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
@@ -137,47 +139,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </defs>
     </svg>
 
+    <?php repdoc_render_tool_header('apply', 'অপারেটর আবেদন', 0, false); ?>
+    <?php repdoc_render_bdris_hero('অপারেটর অ্যাকাউন্টের আবেদন', 'ফর্মটি পূরণ করে ডকুমেন্ট দিন — অ্যাডমিন যাচাইয়ের পরে এক লগইনে সব টুল চালু হবে।'); ?>
+
     <div class="apply-shell">
-        <aside class="login-brandpanel is-sticky" aria-label="আবেদনের নির্দেশনা">
-            <a class="apply-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
-                <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" width="96" height="28">
-            </a>
-
-            <div class="login-pitch">
-                <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg> Operator onboarding</span>
-                <h1>কয়েক ধাপেই অপারেটর অ্যাকাউন্ট</h1>
-                <p>ফর্মটি পূরণ করে ডকুমেন্ট দিন — অ্যাডমিন যাচাইয়ের পরে এক লগইনে সব টুল চালু হবে।</p>
-                <ul class="login-points">
-                    <li>
-                        <span class="num">01</span>
-                        <div><strong>পরিচয় ও প্রতিষ্ঠান</strong><span class="txt">আইডি কার্ড বা ট্রেড লাইসেন্সের ছবি দিন।</span></div>
-                    </li>
-                    <li>
-                        <span class="num">02</span>
-                        <div><strong>এলাকা ও যোগাযোগ</strong><span class="txt">জেলা, উপজেলা ও মোবাইল নম্বর দিন।</span></div>
-                    </li>
-                    <li>
-                        <span class="num">03</span>
-                        <div><strong>অ্যাডমিন যাচাই</strong><span class="txt">অনুমোদনের পরে অ্যাকাউন্ট সক্রিয় হবে।</span></div>
-                    </li>
-                </ul>
-            </div>
-
-            <p class="login-panel-foot">
-                <a href="<?= e(repdoc_url('/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg> সাইটে ফিরুন</a>
-                <a href="<?= e(repdoc_url('/public/login/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-login"/></svg> আগে থেকেই অ্যাকাউন্ট আছে?</a>
-            </p>
-        </aside>
-
         <div class="apply-content">
-            <header class="apply-topbar">
-                <a class="apply-topbar-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
-                    <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" height="26">
-                </a>
-                <p class="apply-crumb">Public <span aria-hidden="true">/</span> Operator application</p>
-                <span class="topbar-status">অ্যাডমিন যাচাইয়ের অপেক্ষায়</span>
-            </header>
-
             <main class="apply-main">
                 <?php if ($success): ?>
                     <section class="panel success-panel" aria-labelledby="successTitle">
@@ -192,12 +158,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                     </section>
                 <?php else: ?>
-                    <div class="apply-head">
-                        <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-id"/></svg> Operator account</span>
-                        <h1>অপারেটর অ্যাকাউন্টের আবেদন</h1>
-                        <p>যেকোনো কম্পিউটার অপারেটর (ব্যবসা বা চাকরি) আবেদন করতে পারেন। অ্যাকাউন্ট চালুর আগে অ্যাডমিন অনুমোদন লাগবে।</p>
-                    </div>
-
                     <div class="perk-grid" aria-label="সুবিধা">
                         <div class="perk"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg> রেডি টেমপ্লেট</div>
                         <div class="perk"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg> নিরাপদ লগইন</div>
@@ -549,5 +509,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </main>
         </div>
     </div>
+
+    <?php repdoc_render_bdris_footer(); ?>
 </body>
 </html>

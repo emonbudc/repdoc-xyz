@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
+require_once dirname(__DIR__, 2) . '/src/nav.php';
 repdoc_security_headers();
 
 $next = (string) ($_GET['next'] ?? $_POST['next'] ?? '');
@@ -119,8 +120,9 @@ if ($flash && $error === '') {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=2')) ?>">
 </head>
-<body class="apply-body login-body">
+<body class="apply-body login-body bdris-auth">
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
@@ -136,7 +138,63 @@ if ($flash && $error === '') {
         </defs>
     </svg>
 
-    <div class="login-shell">
+    <?php repdoc_render_tool_header('login', 'লগইন', 0, false); ?>
+    <?php repdoc_render_bdris_hero('লগইন করুন', 'একটি অ্যাকাউন্টেই সব ডকুমেন্ট টুল — সিভি, প্রত্যয়ন, সনদ ও ফরম।'); ?>
+
+    <main class="bdris-auth-shell">
+        <div class="bdris-auth-formcol">
+            <?php if ($error !== ''): ?>
+                <div class="alert alert-error" role="alert"><?= e($error) ?></div>
+            <?php endif; ?>
+
+            <?php if ($next !== ''): ?>
+                <div class="alert alert-info">লগইন শেষে আপনাকে আগের পাতায় ফিরিয়ে নেওয়া হবে।</div>
+            <?php endif; ?>
+
+            <section class="panel login-card" aria-labelledby="loginPanelTitle">
+                <div class="panel-head">
+                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+                    <div>
+                        <h2 id="loginPanelTitle">অ্যাকাউন্টে প্রবেশ</h2>
+                        <p>ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <form method="post" novalidate>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="next" value="<?= e($next) ?>">
+
+                        <div class="field">
+                            <label for="email">ইমেইল</label>
+                            <input type="email" id="email" name="email" value="<?= e($email) ?>"
+                                   autocomplete="email" required autofocus>
+                        </div>
+
+                        <div class="field">
+                            <label for="password">পাসওয়ার্ড</label>
+                            <input type="password" id="password" name="password"
+                                   autocomplete="current-password" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary login-submit">
+                            লগইন
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+                        </button>
+                    </form>
+
+                    <div class="login-alt">
+                        <span><strong>অ্যাকাউন্ট নেই?</strong> অপারেটর হিসেবে আবেদন করুন।</span>
+                        <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">
+                            আবেদন করুন
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <p class="apply-foot">Independent tools site — not a government portal.</p>
+        </div>
+
         <aside class="login-brandpanel" aria-label="Repdoc পরিচিতি">
             <a class="apply-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
                 <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" width="96" height="28">
@@ -167,75 +225,8 @@ if ($flash && $error === '') {
                 <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-id"/></svg> অপারেটর আবেদন</a>
             </p>
         </aside>
+    </main>
 
-        <div class="login-formside">
-            <header class="apply-topbar login-topbar">
-                <a class="apply-topbar-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
-                    <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" height="26">
-                </a>
-                <p class="apply-crumb">Public <span aria-hidden="true">/</span> Sign in</p>
-                <span class="topbar-status">নিরাপদ লগইন</span>
-            </header>
-
-            <main class="login-main">
-                <div class="apply-head login-head">
-                    <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg> Member access</span>
-                    <h1>লগইন করুন</h1>
-                    <p>সব টুল ব্যবহারের জন্য একটি অ্যাকাউন্টই যথেষ্ট।</p>
-                </div>
-
-                <?php if ($error !== ''): ?>
-                    <div class="alert alert-error" role="alert"><?= e($error) ?></div>
-                <?php endif; ?>
-
-                <?php if ($next !== ''): ?>
-                    <div class="alert alert-info">লগইন শেষে আপনাকে আগের পাতায় ফিরিয়ে নেওয়া হবে।</div>
-                <?php endif; ?>
-
-                <section class="panel login-card" aria-labelledby="loginPanelTitle">
-                    <div class="panel-head">
-                        <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
-                        <div>
-                            <h2 id="loginPanelTitle">অ্যাকাউন্টে প্রবেশ</h2>
-                            <p>ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।</p>
-                        </div>
-                    </div>
-                    <div class="panel-body">
-                        <form method="post" novalidate>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="next" value="<?= e($next) ?>">
-
-                            <div class="field">
-                                <label for="email">ইমেইল</label>
-                                <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                                       autocomplete="email" required autofocus>
-                            </div>
-
-                            <div class="field">
-                                <label for="password">পাসওয়ার্ড</label>
-                                <input type="password" id="password" name="password"
-                                       autocomplete="current-password" required>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary login-submit">
-                                লগইন
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                            </button>
-                        </form>
-
-                        <div class="login-alt">
-                            <span><strong>অ্যাকাউন্ট নেই?</strong> অপারেটর হিসেবে আবেদন করুন।</span>
-                            <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">
-                                আবেদন করুন
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                            </a>
-                        </div>
-                    </div>
-                </section>
-
-                <p class="apply-foot">Independent tools site — not a government portal.</p>
-            </main>
-        </div>
-    </div>
+    <?php repdoc_render_bdris_footer(); ?>
 </body>
 </html>

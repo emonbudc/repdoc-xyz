@@ -576,3 +576,283 @@
     .bdris-hero,
     .bdris-footer { display: none !important; }
 }
+
+/* ── Public auth pages: login, signup, operator application ───── */
+.bdris-auth.apply-body,
+.bdris-auth.auth-body {
+    --g-ink: #12233f;
+    --g-ink-2: #0a1c3a;
+    --g-forest: #061c54;
+    --g-primary: #0b57d0;
+    --g-primary-hover: #093b9c;
+    --g-mint: #eef4ff;
+    --g-mint-2: #f4f7fc;
+    --g-mist: #f4f7fc;
+    --g-line: #dfe7f2;
+    --g-line-strong: #c9d6e8;
+    --g-text: #12233f;
+    --g-muted: #66758c;
+    --bg-base: #f4f7fc;
+    --bg-surface: #fff;
+    --bg-muted: #eef4ff;
+    --text-primary: #12233f;
+    --text-muted: #66758c;
+    --primary: #0b57d0;
+    --primary-hover: #093b9c;
+    --primary-light: #eef4ff;
+    --border-color: #dfe7f2;
+    --border-strong: #c9d6e8;
+    --border-focus: #0b57d0;
+    --success: #12a065;
+    --success-bg: #e8f8f1;
+    --warning: #8a5a00;
+    --warning-bg: #fff7e6;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    display: block;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    background-color: var(--g-mist);
+    background-image: none;
+    color: var(--g-text);
+}
+
+.bdris-auth .bdris-auth-shell {
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 36px 0 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 26px;
+    align-items: start;
+}
+
+.bdris-auth .bdris-auth-formcol {
+    min-width: 0;
+}
+
+.bdris-auth .login-brandpanel {
+    position: static;
+    flex: none;
+    height: auto;
+    min-height: 0;
+    padding: 30px;
+    border-radius: 18px;
+    background:
+        radial-gradient(480px 280px at 110% -10%, rgba(90, 162, 255, .24) 0%, rgba(90, 162, 255, 0) 65%),
+        linear-gradient(160deg, #061c54 0%, #0b57d0 100%);
+    box-shadow: 0 22px 50px -32px rgba(6, 28, 84, .72);
+}
+
+.bdris-auth .login-brandpanel .apply-brand {
+    margin: 0;
+    align-self: flex-start;
+    width: fit-content;
+}
+
+.bdris-auth .login-brandpanel .kicker {
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .16);
+    color: #dbe9ff;
+}
+
+.bdris-auth .login-pitch h1 {
+    margin-top: 4px;
+    font-size: 1.65rem;
+}
+
+.bdris-auth .login-pitch > p {
+    max-width: none;
+}
+
+.bdris-auth .login-points li {
+    border-top-color: rgba(255, 255, 255, .16);
+}
+
+.bdris-auth .login-points .num {
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+}
+
+.bdris-auth .login-card {
+    margin: 0;
+    border-radius: 18px;
+}
+
+.bdris-auth .login-card .panel-head {
+    border-radius: 18px 18px 0 0;
+}
+
+.bdris-auth .login-alt {
+    background: var(--g-mint);
+}
+
+.bdris-auth .login-alt a {
+    background: #0b57d0;
+}
+
+.bdris-auth .login-alt a:hover {
+    background: #093b9c;
+}
+
+.bdris-auth .apply-foot {
+    margin-top: 16px;
+}
+
+.bdris-auth .apply-shell {
+    display: block;
+    min-height: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.bdris-auth .apply-content {
+    min-height: 0;
+    display: block;
+}
+
+.bdris-auth .apply-main {
+    width: min(1120px, calc(100% - 32px));
+    max-width: none;
+    margin: 0 auto;
+    padding: 36px 0 64px;
+}
+
+.bdris-auth .apply-main .panel {
+    border: 1px solid var(--g-line);
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 18px 40px -34px rgba(18, 47, 100, .35);
+}
+
+.bdris-auth .apply-main .panel-head {
+    border-radius: 18px 18px 0 0;
+}
+
+.bdris-auth .perk {
+    border: 1px solid var(--g-line);
+    background: #fff;
+}
+
+.bdris-auth .perk:nth-child(2n) {
+    background: var(--g-mint);
+}
+
+.bdris-auth .perk .icon {
+    background: var(--g-mint);
+    color: var(--g-primary);
+}
+
+.bdris-auth .apply-head h1 {
+    color: var(--g-ink);
+}
+
+.bdris-auth .auth-brand {
+    display: none;
+}
+
+.bdris-auth .bdris-auth-card {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 30px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 18px 40px -34px rgba(18, 47, 100, .35);
+}
+
+.bdris-auth .bdris-auth-card h1 {
+    margin-bottom: 8px;
+    font-size: 1.55rem;
+    color: var(--text-primary);
+}
+
+.bdris-auth .bdris-auth-card .alert {
+    margin-bottom: 16px;
+}
+
+[data-theme="dark"] .bdris-auth.apply-body,
+[data-theme="dark"] .bdris-auth.auth-body {
+    --g-ink: #eaf2ff;
+    --g-ink-2: #dbe9ff;
+    --g-mint: #102844;
+    --g-mint-2: #0e1f36;
+    --g-mist: #071426;
+    --g-line: #1d3557;
+    --g-line-strong: #2a4a73;
+    --g-text: #eaf2ff;
+    --g-muted: #a8bcda;
+    --bg-base: #071426;
+    --bg-surface: #0b1b30;
+    --bg-muted: #102844;
+    --text-primary: #eaf2ff;
+    --text-muted: #a8bcda;
+    --primary: #5aa2ff;
+    --primary-hover: #8bc0ff;
+    --primary-light: rgba(90, 162, 255, .15);
+    --border-color: #1d3557;
+    --border-strong: #2a4a73;
+    --border-focus: #5aa2ff;
+    background: #071426;
+}
+
+[data-theme="dark"] .bdris-auth .panel,
+[data-theme="dark"] .bdris-auth .bdris-auth-card,
+[data-theme="dark"] .bdris-auth .perk {
+    background: #0b1b30;
+    border-color: #1d3557;
+}
+
+[data-theme="dark"] .bdris-auth .perk:nth-child(2n) {
+    background: #102844;
+}
+
+[data-theme="dark"] .bdris-auth .apply-main .panel-head,
+[data-theme="dark"] .bdris-auth .login-card .panel-head {
+    background: #0e1f36;
+    border-bottom-color: #1d3557;
+}
+
+[data-theme="dark"] .bdris-auth .field input,
+[data-theme="dark"] .bdris-auth .field select,
+[data-theme="dark"] .bdris-auth .field textarea {
+    background: #0e1f36;
+    border-color: #2a4a73;
+    color: #eaf2ff;
+}
+
+[data-theme="dark"] .bdris-auth .login-alt {
+    background: #102844;
+    color: #a8bcda;
+}
+
+[data-theme="dark"] .bdris-auth .auth-sub,
+[data-theme="dark"] .bdris-auth .apply-foot {
+    color: #a8bcda;
+}
+
+.bdris-auth .bdris-auth-shell.bdris-auth-single {
+    display: block;
+}
+
+@media (max-width: 900px) {
+    .bdris-auth .bdris-auth-shell {
+        grid-template-columns: 1fr;
+        padding: 28px 0 48px;
+    }
+    .bdris-auth .login-brandpanel { order: 2; }
+    .bdris-auth .bdris-auth-formcol { order: 1; }
+}
+
+@media (max-width: 640px) {
+    .bdris-auth .bdris-auth-shell,
+    .bdris-auth .apply-main {
+        width: min(1120px, calc(100% - 24px));
+        padding: 24px 0 44px;
+    }
+    .bdris-auth .login-brandpanel { padding: 24px; }
+    .bdris-auth .bdris-auth-card { padding: 22px; }
+    .bdris-auth .apply-head h1 { font-size: 1.55rem; }
+}

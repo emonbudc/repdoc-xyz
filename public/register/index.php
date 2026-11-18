@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
+require_once dirname(__DIR__, 2) . '/src/nav.php';
 
 if (is_logged_in()) {
     redirect(repdoc_url('/'));
@@ -106,73 +107,76 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=2')) ?>">
 </head>
-<body class="auth-body">
-    <div style="max-width: 720px; margin: 0 auto; padding: var(--space-7) var(--gutter);">
-        <a class="auth-brand" href="<?= e(repdoc_url('/')) ?>">
-            <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="" width="96" height="32">
-            <span><strong>Repdoc</strong><small>repdoc.xyz</small></span>
-        </a>
+<body class="auth-body bdris-auth">
+    <?php repdoc_render_tool_header('register', 'নিবন্ধন', 0, false); ?>
+    <?php repdoc_render_bdris_hero('নতুন অ্যাকাউন্ট', 'নিবন্ধনের পরে অ্যাডমিন অনুমোদন দিলে সব ডকুমেন্ট টুল চালু হবে।'); ?>
 
-        <?php if ($success): ?>
-            <h1>নিবন্ধন জমা হয়েছে</h1>
-            <div class="alert alert-success" role="status">
-                আপনার অ্যাকাউন্টটি অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে। অনুমোদনের পরে লগইন করতে পারবেন।
-            </div>
-            <div class="form-actions">
-                <a class="btn btn-primary" href="<?= e(repdoc_url('public/login/')) ?>">লগইনে যান</a>
-                <a class="btn btn-secondary" href="<?= e(repdoc_url('/')) ?>">হোমপেজ</a>
-            </div>
-        <?php else: ?>
-            <h1>নতুন অ্যাকাউন্ট</h1>
-            <p class="auth-sub">নিবন্ধনের পরে অ্যাডমিন অনুমোদন দিলে টুলগুলো চালু হবে।</p>
-
-            <div class="alert alert-warning" role="note">Only UDC applications are being approved now — user section coming soon.</div>
-
-            <?php if ($error !== ''): ?>
-                <div class="alert alert-error" role="alert"><?= e($error) ?></div>
-            <?php endif; ?>
-
-            <form method="post" novalidate>
-                <?= csrf_field() ?>
-
-                <fieldset disabled style="border:0;padding:0;margin:0;min-width:0">
-                <div class="field">
-                    <label for="fullname">পুরো নাম</label>
-                    <input type="text" id="fullname" name="fullname" value="<?= e($fullname) ?>"
-                           autocomplete="name" autofocus>
+    <main class="bdris-auth-shell bdris-auth-single">
+        <div class="bdris-auth-card">
+            <?php if ($success): ?>
+                <h1>নিবন্ধন জমা হয়েছে</h1>
+                <div class="alert alert-success" role="status">
+                    আপনার অ্যাকাউন্টটি অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে। অনুমোদনের পরে লগইন করতে পারবেন।
                 </div>
-
-                <div class="field">
-                    <label for="email">ইমেইল</label>
-                    <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                           autocomplete="email">
-                </div>
-
-                <div class="field">
-                    <label for="phone">মোবাইল <span style="font-weight:400;color:var(--text-muted)">(ঐচ্ছিক)</span></label>
-                    <input type="tel" id="phone" name="phone" value="<?= e($phone) ?>" autocomplete="tel">
-                </div>
-
-                <div class="field">
-                    <label for="password">পাসওয়ার্ড</label>
-                    <input type="password" id="password" name="password" autocomplete="new-password">
-                    <span class="hint">কমপক্ষে ৬ অক্ষর।</span>
-                </div>
-
-                <div class="field">
-                    <label for="confirm_password">পাসওয়ার্ড আবার লিখুন</label>
-                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
-                </div>
-                </fieldset>
-
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" disabled aria-disabled="true">নিবন্ধন করুন</button>
-                    <a class="btn btn-secondary" href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">UDC আবেদন</a>
+                    <a class="btn btn-primary" href="<?= e(repdoc_url('public/login/')) ?>">লগইনে যান</a>
+                    <a class="btn btn-secondary" href="<?= e(repdoc_url('/')) ?>">হোমপেজ</a>
                 </div>
-            </form>
-        <?php endif; ?>
-    </div>
-    <p class="auth-sub" style="text-align:center">স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</p>
-</body>
+            <?php else: ?>
+                <h1>নতুন অ্যাকাউন্ট</h1>
+                <p class="auth-sub">নিবন্ধনের পরে অ্যাডমিন অনুমোদন দিলে টুলগুলো চালু হবে।</p>
+
+                <div class="alert alert-warning" role="note">Only UDC applications are being approved now — user section coming soon.</div>
+
+                <?php if ($error !== ''): ?>
+                    <div class="alert alert-error" role="alert"><?= e($error) ?></div>
+                <?php endif; ?>
+
+                <form method="post" novalidate>
+                    <?= csrf_field() ?>
+
+                    <fieldset disabled style="border:0;padding:0;margin:0;min-width:0">
+                    <div class="field">
+                        <label for="fullname">পুরো নাম</label>
+                        <input type="text" id="fullname" name="fullname" value="<?= e($fullname) ?>"
+                               autocomplete="name" autofocus>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">ইমেইল</label>
+                        <input type="email" id="email" name="email" value="<?= e($email) ?>"
+                               autocomplete="email">
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">মোবাইল <span style="font-weight:400;color:var(--text-muted)">(ঐচ্ছিক)</span></label>
+                        <input type="tel" id="phone" name="phone" value="<?= e($phone) ?>" autocomplete="tel">
+                    </div>
+
+                    <div class="field">
+                        <label for="password">পাসওয়ার্ড</label>
+                        <input type="password" id="password" name="password" autocomplete="new-password">
+                        <span class="hint">কমপক্ষে ৬ অক্ষর।</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="confirm_password">পাসওয়ার্ড আবার লিখুন</label>
+                        <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
+                    </div>
+                    </fieldset>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" disabled aria-disabled="true">নিবন্ধন করুন</button>
+                        <a class="btn btn-secondary" href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">UDC আবেদন</a>
+                    </div>
+                </form>
+            <?php endif; ?>
+        </div>
+        <p class="apply-foot" style="text-align:center;margin-top:16px">স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</p>
+    </main>
+
+    <?php repdoc_render_bdris_footer(); ?>
+</body></body>
 </html>

@@ -82,7 +82,7 @@ for arg in "$@"; do
 done
 
 start=$(date +%s)
-SSHPASS="$SFTP_PASS" sshpass -e sftp -b "$batch" -P "$SFTP_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -oLogLevel=ERROR "$SFTP_USER@$SFTP_HOST"
+SSHPASS="$SFTP_PASS" sshpass -e sftp -P "$SFTP_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -oLogLevel=ERROR "$SFTP_USER@$SFTP_HOST" < "$batch"
 end=$(date +%s)
 printf 'deployed %d file(s) in %ss\n' "${#remote_files[@]}" "$((end-start))"
 printf '  %s\n' "${remote_files[@]}"

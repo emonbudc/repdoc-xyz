@@ -12,8 +12,8 @@ fi
 
 SFTP_HOST="${SFTP_HOST:-cpanel.repdoc.xyz}"
 SFTP_PORT="${SFTP_PORT:-8335}"
-SFTP_USER="${SFTP_USER:-${FTP_USER:-}}"
-SFTP_PASS="${SFTP_PASS:-${FTP_PASS:-}}"
+SFTP_USER="${SFTP_USER:-}"
+SFTP_PASS="${SFTP_PASS:-}"
 REMOTE_ROOT="${REPDOC_REMOTE_ROOT:-public_html}"
 
 if [[ $# -eq 0 ]]; then
@@ -21,7 +21,7 @@ if [[ $# -eq 0 ]]; then
   exit 2
 fi
 if [[ -z "$SFTP_USER" || -z "$SFTP_PASS" ]]; then
-  echo "missing SFTP user/password (set SFTP_USER/SFTP_PASS or FTP_USER/FTP_PASS)" >&2
+  echo "missing SFTP user/password (set SFTP_USER and SFTP_PASS)" >&2
   exit 2
 fi
 if ! command -v sshpass >/dev/null 2>&1; then

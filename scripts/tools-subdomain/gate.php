@@ -10,6 +10,11 @@ $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $path = is_string($path) && $path !== '' ? $path : '/';
 $path = '/' . ltrim($path, '/');
 
+if (preg_match('#^/(?:tools/(?:.*/)?(?:install|merge)\.php|genaretor/birth/install\.php)$#', $path)) {
+    http_response_code(404);
+    exit;
+}
+
 if (preg_match('#^/public/(?:login(?:/|$)|logout\.php$|register(?:/|$))#', $path)) {
     return;
 }

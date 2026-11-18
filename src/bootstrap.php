@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   • CSRF tokens and flash messages
  *   • the credit wallet: per-tool prices, charging, ledger, usage log
  *
- * Storage: SQLite in /love/ on a development machine, MySQL on InfinityFree.
+ * Storage: SQLite in /love/ on a development machine, MySQL on the production host.
  * The 'auto' driver keeps ONE config working in both places — see
  * repdoc_uses_mysql() for the decision and love/ for the files.
  *
@@ -51,7 +51,7 @@ if (!function_exists('repdoc_env')) {
 }
 
 // ── Database configuration ───────────────────────────────────────
-// 'auto'  → SQLite locally, MySQL on the InfinityFree host  (recommended)
+// 'auto'  → SQLite locally, MySQL on the production host  (recommended)
 // 'sqlite'|'mysql' → force one driver when debugging.
 // Secrets come from environment only — no hardcoded defaults.
 // See .env.example. Local dev uses SQLite so empty MySQL values are safe.
@@ -268,7 +268,7 @@ function repdoc_is_local_request(): bool
     return str_ends_with($host, '.local') || str_ends_with($host, '.test');
 }
 
-/** True when MySQL should be used (InfinityFree) instead of the local SQLite files. */
+/** True when MySQL should be used instead of the local SQLite files. */
 function repdoc_uses_mysql(): bool
 {
     $driver = strtolower((string) DB_DRIVER);
@@ -278,7 +278,7 @@ function repdoc_uses_mysql(): bool
     // 'auto' — decide per request.
     if (is_file(CENTRAL_DB_PATH)) return false;   // local files exist → local
     if (repdoc_is_local_request()) return false;  // never dial the host from a dev box
-    return true;                                   // InfinityFree: 10 MB per-file limit
+    return true;                                   // production host: use MySQL
 }
 
 /** Web path of the project root relative to the document root ('' when at the root). */

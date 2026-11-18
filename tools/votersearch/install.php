@@ -318,7 +318,7 @@ pre{background:#0b1119;border-radius:8px;padding:12px;max-height:220px;overflow:
 <h1>Voter search — MySQL import</h1>
 <p>Builds the MySQL tables from <code>data/json</code> + <code>data/coords</code> (no SQLite upload needed). Admin only.</p>
 <?php if (!$mysql): ?>
-<div class="card warn">This host is using SQLite (<code>data/voters.sqlite</code>). The MySQL importer is only for hosts running with MySQL, e.g. InfinityFree.</div>
+<div class="card warn">This host is using SQLite (<code>data/voters.sqlite</code>). The MySQL importer is only for hosts running with MySQL, e.g. cPanel MySQL.</div>
 <?php else: ?>
 <div class="card">
   <button id="init" class="secondary">1. Rebuild tables</button>

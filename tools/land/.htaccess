@@ -1,4 +1,4 @@
-# Land record search — Apache settings (InfinityFree-safe)
+# Land record search — Apache settings
 AddDefaultCharset UTF-8
 
 <IfModule mod_autoindex.c>

@@ -75,7 +75,7 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "RepdocApp";
-    private static final String HOME_URL = "https://repdoc.rf.gd/";
+    private static final String HOME_URL = "https://repdoc.xyz/";
     private static final String OFFLINE_URL = "file:///android_asset/offline.html";
     private static final String JS_BRIDGE_NAME = "RepdocAndroid";
     private static final String APP_UA_SUFFIX = " RepdocAndroid/1.0";
@@ -262,8 +262,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean isInternalHost(String host) {
         if (host == null) return false;
         String value = host.toLowerCase(Locale.ROOT);
-        return value.equals("repdoc.rf.gd")
-                || value.equals("www.repdoc.rf.gd")
+        return value.equals("repdoc.xyz")
+                || value.equals("www.repdoc.xyz")
                 || value.equals("repdoc.freedev.app");
     }
 

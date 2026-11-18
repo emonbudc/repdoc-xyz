@@ -151,7 +151,7 @@ if (!$db) {
 } else {
     $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
     $lines[] = 'ডেটাবেস ড্রাইভার: <strong>' . e($driver) . '</strong>'
-        . (repdoc_uses_mysql() ? ' (InfinityFree)' : ' (' . e(CENTRAL_DB_PATH) . ')');
+        . (repdoc_uses_mysql() ? ' (MySQL)' : ' (' . e(CENTRAL_DB_PATH) . ')');
 
     // ── 2. Seed the tool price list ──────────────────────────────
     $seeded = 0;
@@ -269,7 +269,7 @@ if (!$db) {
                 </select>
             </label>
             <label>MySQL host
-                <input type="text" name="mysql_host" value="<?= e((string) ($_POST['mysql_host'] ?? repdoc_env('MYSQL_HOST') ?: '')) ?>" placeholder="sql313.infinityfree.com">
+                <input type="text" name="mysql_host" value="<?= e((string) ($_POST['mysql_host'] ?? repdoc_env('MYSQL_HOST') ?: '')) ?>" placeholder="localhost">
             </label>
             <label>MySQL database
                 <input type="text" name="mysql_db" value="<?= e((string) ($_POST['mysql_db'] ?? repdoc_env('MYSQL_DB') ?: '')) ?>">

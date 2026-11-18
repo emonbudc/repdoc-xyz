@@ -1,4 +1,4 @@
-# BDRIS — Apache settings (InfinityFree-safe, well under the 10 kB .htaccess limit)
+# BDRIS — Apache settings (well under the 10 kB .htaccess limit)
 AddDefaultCharset UTF-8
 ServerSignature Off
 
@@ -8,4 +8,4 @@ ServerSignature Off
 </FilesMatch>
 
 # Keep install.php reachable only when you need it; delete it after importing.
-# (No rewrite rules — InfinityFree's security layer handles its own validation.)
+# (No rewrite rules — the host's security layer handles its own validation.)

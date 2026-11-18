@@ -2,7 +2,7 @@
 
 **Prepared:** 1 November 2026  
 **Primary competitor:** `https://prottoyon.gov.bd/`  
-**Comparison site:** Repdoc, canonical `https://repdoc.rf.gd/`  
+**Comparison site:** Repdoc, canonical `https://repdoc.xyz/`
 **Method:** Public HTML, robots.txt, sitemap probes, indexed-page discovery, page-structure review, and service-workflow reading. No private dashboard, admin route, or authenticated process was accessed.
 
 ---

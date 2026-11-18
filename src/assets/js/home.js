@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    Repdoc — homepage interactions
-   Vanilla JS only (no dependencies) so the InfinityFree host can
+   Vanilla JS only (no dependencies) so the host can
    serve the file as-is. Every control has a keyboard equivalent.
    ═══════════════════════════════════════════════════════════════ */
 (function () {

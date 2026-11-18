@@ -2,8 +2,8 @@
 
 **Prepared:** 1 November 2026  
 **Scope:** Public pages of the Repdoc codebase at `/storage/emulated/0/htdocs/Repdoc`, with `https://prottoyon.gov.bd/` as the primary competitor.  
-**Production canonical used by the code:** `https://repdoc.rf.gd/`  
-**Important domain note:** The brief mentions `repdoc.freedev.app`, but `.htaccess` and all canonical helpers redirect that host to `repdoc.rf.gd`. This audit keeps `repdoc.rf.gd` as canonical. Changing it requires a deliberate migration, not a copy edit.
+**Production canonical used by the code:** `https://repdoc.xyz/`
+**Important domain note:** The brief mentions `repdoc.freedev.app`, but `.htaccess` and all canonical helpers redirect that host to `repdoc.xyz`. This audit keeps `repdoc.xyz` as canonical. Changing it requires a deliberate migration, not a copy edit.
 
 ---
 
@@ -141,7 +141,7 @@ Each guide includes: definition, common uses, document checklist, application st
 - Removed the blanket `noindex` from `/verify/`.
 - Blank page now uses `index,follow,max-image-preview:large`.
 - Any URL with a `no` parameter uses `noindex,follow`, keeping certificate lookup results out of search.
-- Canonical always points to `https://repdoc.rf.gd/verify/`, not to a lookup query.
+- Canonical always points to `https://repdoc.xyz/verify/`, not to a lookup query.
 - Added title, description, Open Graph, `WebPage`, breadcrumb and FAQ schema.
 - Added visible explanatory content and FAQ.
 - Added links to the verification guide and the Sonod guide hub.
@@ -189,7 +189,7 @@ Each guide includes: definition, common uses, document checklist, application st
 
 ## 6. What was deliberately not changed
 
-- **Canonical domain.** It remains `repdoc.rf.gd`; the `freedev.app` host redirects there.
+- **Canonical domain.** It remains `repdoc.xyz`; the `freedev.app` host redirects there.
 - **`/software/` noindex.** Flipping it without unique content would add a thin page.
 - **Gated tools.** NID, birth, CV, land, passport and Prottoyon remain gated and noindex.
 - **Showcase decorative icons.** Bulk-changing empty `alt=""` on UI icons would hurt accessibility.

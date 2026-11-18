@@ -1,7 +1,7 @@
 # Complete Keyword Mapping — Repdoc
 
 **Prepared:** 1 November 2026  
-**Canonical base:** `https://repdoc.rf.gd/`  
+**Canonical base:** `https://repdoc.xyz/`
 **Keyword database:** `repdoc_keyword_database.csv`
 
 ---
@@ -74,7 +74,7 @@
 
 The live `/officefiles/` page was inventoried on 1 November 2026: **204 Word files, 0 Excel files, 0 PowerPoint files**. The H1 and intro mention Excel and PowerPoint, but the actual library is Word-only. Do not target Excel/PowerPoint template queries or claim those formats until files exist.
 
-360 unique keywords were added from that page and its template titles. On 1 November 2026 the owner submitted a 366-keyword set covering core office, deed, property, vehicle, rent, affidavit, certificate, application, CV, letter, academic, form, receipt, experience, English, transactional, long-tail and local groups, and asked for all of them to target `/officefiles/`. Every row in that set now carries `topic=officefiles` and `mapped_url=https://repdoc.rf.gd/officefiles/`:
+360 unique keywords were added from that page and its template titles. On 1 November 2026 the owner submitted a 366-keyword set covering core office, deed, property, vehicle, rent, affidavit, certificate, application, CV, letter, academic, form, receipt, experience, English, transactional, long-tail and local groups, and asked for all of them to target `/officefiles/`. Every row in that set now carries `topic=officefiles` and `mapped_url=https://repdoc.xyz/officefiles/`:
 
 | Target | Rows | Rule |
 |---|---:|---|

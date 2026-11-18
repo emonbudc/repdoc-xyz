@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Voter search — admin: merge split record parts into all_records.json.
  *
- * The search data is committed as sub-10 MB parts because InfinityFree
+ * The search data is committed as sub-10 MB parts because the host
  * rejects larger uploads. Run this once after deploy; the generated file
  * stays under find/data/ and is denied by .htaccess.
  */

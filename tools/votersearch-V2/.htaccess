@@ -1,4 +1,4 @@
-# Voter search — Apache hardening (InfinityFree-safe)
+# Voter search — Apache hardening
 AddDefaultCharset UTF-8
 ServerSignature Off
 Options -Indexes -MultiViews

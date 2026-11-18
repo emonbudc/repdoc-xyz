@@ -2,7 +2,7 @@
 
 **Prepared:** 1 November 2026  
 **Primary competitor:** `https://prottoyon.gov.bd/`  
-**Repdoc canonical:** `https://repdoc.rf.gd/`  
+**Repdoc canonical:** `https://repdoc.xyz/`
 **Keyword database:** `repdoc_keyword_database.csv`
 
 ---

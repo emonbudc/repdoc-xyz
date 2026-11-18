@@ -34,7 +34,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:host="repdoc.rf.gd"
+                    android:host="repdoc.xyz"
                     android:scheme="https" />
             </intent-filter>
         </activity>

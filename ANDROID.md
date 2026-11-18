@@ -1,6 +1,6 @@
 # Repdoc Android app
 
-WebView wrapper for **https://repdoc.rf.gd** — the site runs unchanged; the app adds native
+WebView wrapper for **https://repdoc.xyz** — the site runs unchanged; the app adds native
 downloads, file uploads, external-link handling and an offline screen.
 
 - Package: `app.repdoc`
@@ -94,4 +94,4 @@ To change the target domain, edit `HOME_URL`, `isInternalHost()` and the deep-li
 - The JavaScript bridge only exposes `saveBlob(String base64, String mime, String filename)` and
   `retry()`; it is only attached to this WebView instance.
 - App updates: bump `versionCode`/`versionName` in `android/app/build.gradle.kts`, then rebuild.
-- The `android/` folder is excluded from the InfinityFree FTP deploy.
+- The `android/` folder is excluded from the web deploy.

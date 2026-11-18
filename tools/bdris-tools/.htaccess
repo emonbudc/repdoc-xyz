@@ -1,4 +1,4 @@
-# BDRIS forms + record search — Apache hardening (InfinityFree-safe)
+# BDRIS forms + record search — Apache hardening
 AddDefaultCharset UTF-8
 ServerSignature Off
 Options -Indexes -MultiViews

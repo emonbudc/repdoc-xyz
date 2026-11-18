@@ -2,7 +2,7 @@
 
 **Prepared:** 1 November 2026  
 **Workspace:** `/storage/emulated/0/htdocs/Repdoc`  
-**Canonical:** `https://repdoc.rf.gd/`  
+**Canonical:** `https://repdoc.xyz/`
 **Deployment status:** Implemented and verified locally; **not committed, pushed, or deployed** in this pass.
 
 ---

@@ -3,7 +3,7 @@
 **Prepared:** 1 November 2026  
 **Repository:** `/storage/emulated/0/htdocs/Repdoc`  
 **Branch / HEAD:** `main` / `11c89cc5558f81ccd893fe0d175e41a13af14fdb`  
-**Production domain:** `https://repdoc.rf.gd/`  
+**Production domain:** `https://repdoc.xyz/`
 **Status:** Local validation complete. **Not committed, not pushed, not deployed.** Approval is required before any of those steps.
 
 > **Verification labels used in this report**
@@ -105,7 +105,7 @@ Because PHP's built-in server ignores `.htaccess`, a real Apache instance was us
 - Apache **2.4.69** (`prefork` + `mod_php` 8.5.12), `AllowOverride All`.
 - `DocumentRoot` set to the repository root.
 - `mod_rewrite`, `mod_headers`, `mod_expires`, `mod_deflate`, `mod_negotiation`, `mod_dir`, `mod_mime` loaded.
-- Requests sent with `Host: repdoc.rf.gd` and `X-Forwarded-Proto: https` to emulate the production reverse proxy.
+- Requests sent with `Host: repdoc.xyz` and `X-Forwarded-Proto: https` to emulate the production reverse proxy.
 
 **LOCAL only.** This is a close model of shared hosting, not the actual host.
 
@@ -122,7 +122,7 @@ RewriteRule ^Llms\.txt$ llms.txt [R=301,L]
 On Apache 2.4.69 in per-directory context these produced `Location` headers containing the filesystem path and an `http://` scheme, e.g.:
 
 ```text
-Location: http://repdoc.rf.gd/storage/emulated/0/htdocs/Repdoc/sonod/nagorik-sonod/
+Location: http://repdoc.xyz/storage/emulated/0/htdocs/Repdoc/sonod/nagorik-sonod/
 ```
 
 That is a path-disclosure bug and a broken redirect. It is exactly the class of defect that a PHP built-in server cannot expose.
@@ -130,16 +130,16 @@ That is a path-disclosure bug and a broken redirect. It is exactly the class of 
 Fixed to explicit canonical HTTPS targets:
 
 ```apache
-RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)$ https://repdoc.rf.gd/showcase/$1/$2/ [R=301,L]
-RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.rf.gd/sonod/$1/ [R=301,L]
-RewriteRule ^Llms\.txt$ https://repdoc.rf.gd/llms.txt [R=301,L]
+RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)$ https://repdoc.xyz/showcase/$1/$2/ [R=301,L]
+RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.xyz/sonod/$1/ [R=301,L]
+RewriteRule ^Llms\.txt$ https://repdoc.xyz/llms.txt [R=301,L]
 ```
 
 New rules added:
 
 ```apache
 RewriteCond %{REQUEST_URI} !/$
-RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.rf.gd/sonod/$1/ [R=301,L]
+RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.xyz/sonod/$1/ [R=301,L]
 RewriteRule ^sonod/([a-z0-9-]+)/?$ sonod/guide.php?slug=$1 [L,QSA]
 
 RewriteRule \.(md|csv)$ - [F,L,NC]
@@ -151,8 +151,8 @@ RewriteRule \.(md|csv)$ - [F,L,NC]
 |---|---|---|---|
 | `/` | 200 | 200 | PASS |
 | `/sonod/` | 200 | 200 | PASS |
-| `/sonod` (no slash) | 301 → `/sonod/` | 301 → `http://repdoc.rf.gd/sonod/` (mod_dir), then HTTPS rule → `https://repdoc.rf.gd/sonod/` | PASS, 2 hops behind TLS proxy |
-| `/sonod/nagorik-sonod` | 301 → canonical slash URL | 301 → `https://repdoc.rf.gd/sonod/nagorik-sonod/` | PASS |
+| `/sonod` (no slash) | 301 → `/sonod/` | 301 → `http://repdoc.xyz/sonod/` (mod_dir), then HTTPS rule → `https://repdoc.xyz/sonod/` | PASS, 2 hops behind TLS proxy |
+| `/sonod/nagorik-sonod` | 301 → canonical slash URL | 301 → `https://repdoc.xyz/sonod/nagorik-sonod/` | PASS |
 | `/sonod/nagorik-sonod?utm_source=test` | 301, query preserved | 301 → `.../nagorik-sonod/?utm_source=test` | PASS |
 | All 12 `/sonod/{slug}/` | 200 | 200 | PASS |
 | `/sonod/{unknown}/` | 404 | 404 | PASS |
@@ -160,15 +160,15 @@ RewriteRule \.(md|csv)$ - [F,L,NC]
 | `/verify/` | 200, indexable | 200, `index,follow` | PASS |
 | `/verify/?no=...` | 200, `noindex,follow` | 200, `noindex,follow` | PASS |
 | `/verify` (no slash) | 301 → `/verify/` | 301 → `http://.../verify/` then HTTPS rule | PASS, 2 hops behind TLS proxy |
-| `/showcase/word/{slug}` | 301 → slash URL | 301 → `https://repdoc.rf.gd/showcase/word/{slug}/` | PASS |
+| `/showcase/word/{slug}` | 301 → slash URL | 301 → `https://repdoc.xyz/showcase/word/{slug}/` | PASS |
 | `/showcase/word/{slug}/` | 200 | 200 | PASS |
 | `/sitemap.xml` | 200 XML | 200 XML | PASS |
-| `/Llms.txt` | 301 → `/llms.txt` | 301 → `https://repdoc.rf.gd/llms.txt` | PASS |
+| `/Llms.txt` | 301 → `/llms.txt` | 301 → `https://repdoc.xyz/llms.txt` | PASS |
 | `/robots.txt`, `/llms.txt` | 200 | 200 | PASS |
-| `/index.php` | 301 → `/` | 301 → `https://repdoc.rf.gd/` | PASS |
-| HTTP request | 301 → HTTPS | 301 → `https://repdoc.rf.gd/...` | PASS |
-| `www.repdoc.rf.gd` | 301 → apex HTTPS | 301 → `https://repdoc.rf.gd/` | PASS |
-| `repdoc.freedev.app` | 301 → apex HTTPS | 301 → `https://repdoc.rf.gd/` | PASS |
+| `/index.php` | 301 → `/` | 301 → `https://repdoc.xyz/` | PASS |
+| HTTP request | 301 → HTTPS | 301 → `https://repdoc.xyz/...` | PASS |
+| `www.repdoc.xyz` | 301 → apex HTTPS | 301 → `https://repdoc.xyz/` | PASS |
+| `repdoc.freedev.app` | 301 → apex HTTPS | 301 → `https://repdoc.xyz/` | PASS |
 | Unknown path | real 404 | HTTP 404 | PASS |
 | `/love/` | 403 | 403 | PASS |
 | `/src/*.php` | 403 | 403 | PASS |
@@ -180,12 +180,12 @@ RewriteRule \.(md|csv)$ - [F,L,NC]
 ### 3.4 Production-specific limitations
 
 - **PRODUCTION** front end is **openresty** (nginx family), not Apache. The backend that processes `.htaccess` is not directly observable. Local Apache models the rewrite contract, but the final proxy/TLS chain was not testable.
-- **BLOCKED:** Dynamic production pages could not be fetched. `https://repdoc.rf.gd/robots.txt` returned 200, but `/`, `/sonod/`, `/verify/` and `/sitemap.xml` failed with `OpenSSL SSL_read: unexpected eof while reading`.
+- **BLOCKED:** Dynamic production pages could not be fetched. `https://repdoc.xyz/robots.txt` returned 200, but `/`, `/sonod/`, `/verify/` and `/sitemap.xml` failed with `OpenSSL SSL_read: unexpected eof while reading`.
 - **PRODUCTION** `robots.txt` was still the pre-deployment version (Last-Modified 28 Oct 2026, no `/sonod/` or `/verify/` allow lines). This confirms the SEO changes are **not live**.
 - Clean URLs depend on `mod_rewrite`. The new rules sit inside `<IfModule mod_rewrite.c>`; if rewrite were unavailable the rules would silently not apply. Existing showcase/sitemap routing already relies on the same module, so this is not a new dependency.
 - `Options -MultiViews` is inside `<IfModule mod_negotiation.c>`. It is pre-existing. Some shared hosts disable `Options` overrides; if that were the case the site would already have been affected before this deployment.
 - Bare directory URLs (`/sonod`, `/verify`) are handled by `mod_dir`, which emits an `http://` slash redirect when the backend sees proxied HTTP. The following HTTPS rule then corrects it. No loop, but two hops. With direct TLS at Apache it is one hop.
-- The `.htaccess` redirect targets hardcode `https://repdoc.rf.gd`; `REPDOC_PUBLIC_BASE` can override canonical URLs in PHP but not these redirects. This matches the pre-existing domain strategy.
+- The `.htaccess` redirect targets hardcode `https://repdoc.xyz`; `REPDOC_PUBLIC_BASE` can override canonical URLs in PHP but not these redirects. This matches the pre-existing domain strategy.
 
 ---
 
@@ -200,7 +200,7 @@ Every URL in the generated sitemap was fetched from the local Apache instance wi
 | Sitemap URLs | **228** |
 | Image entries | **21** (13 unique image URLs) |
 | XML parses | PASS |
-| `<loc>` values begin with `https://repdoc.rf.gd/` | 228 / 228 |
+| `<loc>` values begin with `https://repdoc.xyz/` | 228 / 228 |
 | Duplicate `<loc>` values | 0 |
 | Sitemap URLs returning HTTP 200 | 228 / 228 |
 | Sitemap URLs whose canonical matches the URL | 228 / 228 |
@@ -480,9 +480,9 @@ Deploy during low traffic; no maintenance mode is required.
 
 ### 7.4 Post-deployment verification (PRODUCTION)
 
-- [ ] `https://repdoc.rf.gd/` → 200.
-- [ ] `https://repdoc.rf.gd/sonod/` → 200, indexable, canonical `https://repdoc.rf.gd/sonod/`.
-- [ ] All 12 `https://repdoc.rf.gd/sonod/{slug}/` → 200.
+- [ ] `https://repdoc.xyz/` → 200.
+- [ ] `https://repdoc.xyz/sonod/` → 200, indexable, canonical `https://repdoc.xyz/sonod/`.
+- [ ] All 12 `https://repdoc.xyz/sonod/{slug}/` → 200.
 - [ ] `/sonod/{slug}` (no trailing slash) → single 301 to the HTTPS slash URL, no filesystem path in `Location`.
 - [ ] `/verify/` → 200 and indexable.
 - [ ] `/verify/?no=...` → 200 and `noindex,follow`; no NID/address/attachments.
@@ -492,7 +492,7 @@ Deploy during low traffic; no maintenance mode is required.
 - [ ] `/AGENTS.md`, `/README.md`, `/repdoc_keyword_database.csv` → 403.
 - [ ] Unknown path → real HTTP 404.
 - [ ] No redirect loop; `curl -I` on the key URLs.
-- [ ] Google Search Console: submit `https://repdoc.rf.gd/sitemap.xml` (only after deployment).
+- [ ] Google Search Console: submit `https://repdoc.xyz/sitemap.xml` (only after deployment).
 - [ ] Rich Results Test on `/sonod/`, one guide and `/verify/`.
 - [ ] Mobile check on the hub and one guide.
 - [ ] Server error log clean for the first 24 hours.

@@ -15,7 +15,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 
-const FILES_MAX_BYTES = 10 * 1024 * 1024; // 10 MB — InfinityFree per-file limit.
+const FILES_MAX_BYTES = 10 * 1024 * 1024; // 10 MB per-file upload limit.
 const FILES_DESC_MAX = 2000;
 
 /** Format key => hub dir, label, allowed extensions. */

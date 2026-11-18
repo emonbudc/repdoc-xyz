@@ -69,7 +69,7 @@ define('FF_CACHE', __DIR__ . '/cache/');
 
 ## Deploying record data
 
-`find/data/all_records.json` is generated on the server and is not tracked in Git. The record data ships as `find/data/parts/all_records_part_*.json`, each part under 10 MB so InfinityFree accepts the upload.
+`find/data/all_records.json` is generated on the server and is not tracked in Git. The record data ships as `find/data/parts/all_records_part_*.json`, each part under 10 MB so the host accepts the upload.
 
 After deploying, sign in as an administrator and open `tools/bdris-tools/merge.php`, then click **মার্জ করুন**. The page validates every part and writes `find/data/all_records.json` atomically. `find/data/.htaccess` denies direct web access to both the parts and the merged file.
 

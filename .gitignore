@@ -37,7 +37,7 @@ tools/bdris-tools/*.pid
 tools/bdris-tools/find/data/all_records.json
 tools/votersearch-V2/find/data/all_records.json
 
-# Build artifacts over InfinityFree 10 MB per-file limit
+# Build artifacts over the 10 MB per-file limit
 *.zip
 
 # Local tooling (not runtime)

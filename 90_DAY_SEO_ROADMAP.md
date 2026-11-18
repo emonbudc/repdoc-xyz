@@ -2,7 +2,7 @@
 
 **Prepared:** 1 November 2026  
 **Start:** After this implementation is reviewed and deployed  
-**Canonical:** `https://repdoc.rf.gd/`  
+**Canonical:** `https://repdoc.xyz/`
 **Primary competitor:** `https://prottoyon.gov.bd/`
 
 ---

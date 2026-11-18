@@ -7,28 +7,28 @@
 
 /* ── Tokens: light (default) ─────────────────────────────────── */
 :root {
-    --bg-base:      #F8FAFC;
+    --bg-base:      #F4F7FC;
     --bg-surface:   #FFFFFF;
-    --bg-muted:     #E8ECF1;
+    --bg-muted:     #EEF4FF;
     --bg-elevated:  #FFFFFF;
 
-    --text-primary: #0F172A;
-    --text-muted:   #475569;
+    --text-primary: #12233F;
+    --text-muted:   #66758C;
 
-    --primary:       #0369A1;
-    --primary-hover: #075985;
-    --primary-light: #EFF6FF;
+    --primary:       #0B57D0;
+    --primary-hover: #093B9C;
+    --primary-light: #EEF4FF;
 
-    --border-color: #E2E8F0;
-    --border-strong:#CBD5E1;
-    --border-focus: #0369A1;
+    --border-color: #DFE7F2;
+    --border-strong:#CFDCF0;
+    --border-focus: #0B57D0;
 
-    --success: #047857;
-    --success-bg: #ECFDF5;
+    --success: #12A065;
+    --success-bg: #EAF8F1;
     --warning: #B45309;
-    --warning-bg: #FFFBEB;
-    --danger:  #B91C1C;
-    --danger-bg: #FFF1F2;
+    --warning-bg: #FFF7E8;
+    --danger:  #B42318;
+    --danger-bg: #FEF5F4;
 
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
     --shadow-md: 0 10px 24px rgba(15, 23, 42, .10);
@@ -61,21 +61,21 @@
 
 /* ── Tokens: dark override ───────────────────────────────────── */
 [data-theme="dark"] {
-    --bg-base:      #0B0F19;
-    --bg-surface:   #111827;
-    --bg-muted:     #1E293B;
-    --bg-elevated:  #0F172A;
+    --bg-base:      #071426;
+    --bg-surface:   #0B1B30;
+    --bg-muted:     #102844;
+    --bg-elevated:  #0E1F36;
 
-    --text-primary: #F8FAFC;
-    --text-muted:   #CBD5E1;
+    --text-primary: #EAF2FF;
+    --text-muted:   #A8BCDA;
 
-    --primary:       #38BDF8;
-    --primary-hover: #7DD3FC;
-    --primary-light: rgba(56, 189, 248, .15);
+    --primary:       #5AA2FF;
+    --primary-hover: #8BC0FF;
+    --primary-light: rgba(90, 162, 255, .15);
 
-    --border-color: #1F293D;
-    --border-strong:#334155;
-    --border-focus: #38BDF8;
+    --border-color: #1D3557;
+    --border-strong:#2A4A73;
+    --border-focus: #5AA2FF;
 
     --success: #34D399;
     --success-bg: rgba(16, 185, 129, .18);

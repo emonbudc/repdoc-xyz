@@ -121,7 +121,7 @@ if (!$showFrom) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="জাতীয় পরিচয়পত্র (NID) ফর্ম — তথ্য দিন, প্রিন্ট-রেডি কার্ড তৈরি করুন।">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
     <meta name="robots" content="noindex">
     <title>NID — Repdoc</title>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
@@ -132,7 +132,7 @@ if (!$showFrom) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <!-- Apply the saved theme before paint so there is no flash of the wrong theme. -->
     <script>
@@ -151,7 +151,7 @@ if (!$showFrom) {
            MASTER: design-system/repdoc/MASTER.md. */
         :root {
             --on-primary: #FFFFFF;
-            --ring: #0369A1;
+            --ring: #0B57D0;
             --success-bg: #ECFDF5;
             --success-border: #6EE7B7;
             --success-text: #065F46;
@@ -162,8 +162,8 @@ if (!$showFrom) {
             --shadow-hover: 0 8px 24px rgba(15, 23, 42, .10);
         }
         [data-theme="dark"] {
-            --on-primary: #0B0F19;
-            --ring: #38BDF8;
+            --on-primary: #071426;
+            --ring: #5AA2FF;
             --success-bg: rgba(52, 211, 153, .12);
             --success-border: #065F46;
             --success-text: #A7F3D0;
@@ -464,7 +464,7 @@ if (!$showFrom) {
             html { scroll-behavior: auto !important; }
         }
     </style>
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
 </head>
 
 <body class="nid-page">
@@ -695,7 +695,7 @@ if (!$showFrom) {
                     document.documentElement.removeAttribute('data-theme');
                 }
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', next === 'dark' ? '#0B0F19' : '#F8FAFC');
+                if (meta) meta.setAttribute('content', next === 'dark' ? '#071426' : '#F4F7FC');
                 try { localStorage.setItem('siteTheme', next); } catch (e) {}
                 applyThemeUI(next);
             }
@@ -889,7 +889,7 @@ if (!$showFrom) {
   <div style="max-width:420px;">
     <h2 style="margin:0 0 12px;font-size:1.5rem;">বিজ্ঞাপন ব্লকার বন্ধ করুন</h2>
     <p style="margin:0 0 16px;line-height:1.5;">এই পেজ ব্যবহার করতে বিজ্ঞাপন ব্লকার বা Brave Shields বন্ধ করুন, তারপর রিফ্রেশ করুন।</p>
-    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
+    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0b57d0;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
   </div>
 </div>
 <script>
@@ -933,19 +933,19 @@ setTimeout(function(){
         <script src="assets/JavaScript/jquery-1.11.1.min.js"></script>
         <link rel="stylesheet" href="assets/css/nidxnx.css" data-n-g="" />
         <style>
-            body { margin: 0; background: #F8FAFC; color: #0F172A; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; }
+            body { margin: 0; background: #F4F7FC; color: #12233F; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; }
             .nid-result-shell { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
             .nid-result-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
             .nid-result-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
             .nid-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-            .nid-result-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
-            .nid-result-btn:hover { border-color: #15724A; }
-            .nid-result-btn.is-primary { background: #15724A; border-color: #15724A; color: #FFFFFF; }
-            .nid-result-btn.is-primary:hover { background: #115c3c; border-color: #115c3c; }
+            .nid-result-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #12233F; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+            .nid-result-btn:hover { border-color: #0B57D0; }
+            .nid-result-btn.is-primary { background: #0B57D0; border-color: #0B57D0; color: #FFFFFF; }
+            .nid-result-btn.is-primary:hover { background: #093B9C; border-color: #093B9C; }
             .nid-result-btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
             .nid-result-preview { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
             .nid-result-preview img { display: block; width: 100%; height: auto; border-radius: 8px; }
-            .nid-result-hint { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; color: #64748B; }
+            .nid-result-hint { margin: 12px 2px 0; font-size: 13px; line-height: 1.6; color: #66758C; }
             #__next {
                 position: absolute !important;
                 top: 0 !important;

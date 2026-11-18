@@ -1,6 +1,22 @@
 /* Repdoc — prottoyon screens. Homepage Counter-Glass tokens, ledger controls. */
 
 .pp-page {
+    --bg-base: #F4F7FC;
+    --bg-surface: #FFFFFF;
+    --bg-muted: #EEF4FF;
+    --bg-elevated: #FFFFFF;
+    --text-primary: #12233F;
+    --text-muted: #66758C;
+    --primary: #0B57D0;
+    --primary-hover: #093B9C;
+    --primary-light: #EEF4FF;
+    --accent: #B42318;
+    --accent-deep: #7A1F17;
+    --sign: #F2B705;
+    --border-color: #DFE7F2;
+    --border-strong: #CFDCF0;
+    --border-focus: #0B57D0;
+    --on-accent: #FFFFFF;
     background: var(--bg-base);
     color: var(--text-primary);
 }
@@ -80,7 +96,7 @@
     align-items: center;
     gap: 8px;
     margin-bottom: var(--space-3);
-    color: var(--accent);
+    color: var(--primary);
     font-family: var(--font-mono);
     font-size: .72rem;
     font-weight: 700;
@@ -274,7 +290,7 @@
 
 .pp-badge-ok {
     background: var(--primary-light);
-    border-color: #A9CDB8;
+    border-color: #BCD3F4;
     color: var(--primary);
 }
 
@@ -466,8 +482,8 @@
 
 .pp-alert-success {
     background: var(--primary-light);
-    border-color: #A9CDB8;
-    color: #0B4A33;
+    border-color: #BCD3F4;
+    color: #0B3FAE;
 }
 
 .pp-alert-error {

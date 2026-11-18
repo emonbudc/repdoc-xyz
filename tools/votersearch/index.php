@@ -16,12 +16,12 @@ header(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b0c">
+<meta name="theme-color" content="#f4f7fc">
 <meta name="robots" content="noindex, nofollow">
 <title>Repdoc - ভোটার তথ্য অনুসন্ধান</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=2">
 </head>
 <body>
 <div class="atmosphere" aria-hidden="true">
@@ -41,11 +41,11 @@ header(
                     <path d="M20 16c-1.8 0-3.2 1.4-3.2 3.2v1.6c0 1.6.7 3 1.8 4" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
                     <path d="M24.5 12.5c4.2 1 7.2 4.7 7.2 9.2v2.1c0 5.9-4.1 10.8-9.6 12" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
                     <path d="M26 21.7c0 5.1-3.8 9.3-8.7 9.9" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="20" cy="20" r="2.6" fill="#41f1b0"/>
+                    <circle cx="20" cy="20" r="2.6" fill="#5aa2ff"/>
                     <defs>
                         <linearGradient id="bm1" x1="6" y1="4" x2="33" y2="36" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#41f1b0"/>
-                            <stop offset="1" stop-color="#f4d59a"/>
+                            <stop stop-color="#5aa2ff"/>
+                            <stop offset="1" stop-color="#8bc0ff"/>
                         </linearGradient>
                     </defs>
                 </svg>
@@ -157,9 +157,9 @@ header(
                     <svg viewBox="0 0 120 120" fill="none">
                         <circle cx="60" cy="60" r="46" stroke="url(#eg1)" stroke-width="1.2" stroke-dasharray="2 7"/>
                         <circle cx="60" cy="60" r="33" stroke="url(#eg1)" stroke-width="1.4" opacity=".6"/>
-                        <path d="M44 59.5 55 70l22-25" stroke="#41f1b0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="60" cy="60" r="2.6" fill="#f4d59a"/>
-                        <defs><linearGradient id="eg1" x1="20" y1="20" x2="100" y2="100"><stop stop-color="#41f1b0" stop-opacity=".8"/><stop offset="1" stop-color="#f4d59a" stop-opacity=".35"/></linearGradient></defs>
+                        <path d="M44 59.5 55 70l22-25" stroke="#5aa2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="60" cy="60" r="2.6" fill="#8bc0ff"/>
+                        <defs><linearGradient id="eg1" x1="20" y1="20" x2="100" y2="100"><stop stop-color="#5aa2ff" stop-opacity=".8"/><stop offset="1" stop-color="#8bc0ff" stop-opacity=".35"/></linearGradient></defs>
                     </svg>
                 </div>
                 <h3>Start with a name.</h3>

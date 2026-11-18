@@ -30,7 +30,7 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($SEO_TITLE) ?></title>
     <meta name="description" content="<?= e($SEO_DESC) ?>">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
     <?php
     repdoc_seo_head([
         'title'       => $SEO_TITLE,
@@ -67,13 +67,31 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
     <style>
+        .cert-page {
+            --bg-base: #F4F7FC;
+            --bg-surface: #FFFFFF;
+            --bg-muted: #EEF4FF;
+            --bg-elevated: #FFFFFF;
+            --text-primary: #12233F;
+            --text-muted: #66758C;
+            --primary: #0B57D0;
+            --primary-hover: #093B9C;
+            --primary-light: #EEF4FF;
+            --accent: #0B57D0;
+            --accent-deep: #093B9C;
+            --border-color: #DFE7F2;
+            --border-strong: #CFDCF0;
+            --border-focus: #0B57D0;
+            background-color: var(--bg-base);
+            background-image: repeating-linear-gradient(180deg, transparent 0 31px, var(--border-color) 31px 32px);
+        }
         .landing-wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
         .crumbs { font-size: .85rem; margin: 0 0 16px; color: var(--text-muted); }
         .crumbs a { color: inherit; }
-        .landing-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px; }
+        .landing-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 32px; }
         .landing-card h1 { margin: 0 0 12px; }
         .landing-card h2 { margin: 28px 0 8px; font-size: 1.1rem; }
         .landing-card p, .landing-card li { line-height: 1.7; }
@@ -83,7 +101,7 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
         @media (max-width: 520px) { .sonod-link-list { columns: 1; } }
     </style>
 </head>
-<body class="auth-body">
+<body class="auth-body cert-page">
     <main class="landing-wrap">
         <p class="crumbs" aria-label="Breadcrumb"><a href="<?= e($HOME) ?>">হোম</a> › সনদ টেমপ্লেট</p>
         <div class="landing-card">

@@ -54,7 +54,7 @@ $repdocDemoRecord = [
     <title>মৃত্যু নিবন্ধন সনদ তৈরি করুন — Repdoc</title>
     <meta name="robots" content="noindex">
     <meta name="description" content="নিবন্ধন তথ্য দিয়ে প্রিন্ট-রেডি মৃত্যু নিবন্ধন সনদ তৈরি করুন — বাল্ক পেস্ট, PDF ও যাচাই করে অটো-ফিল সহ।">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
     <link rel="icon" type="image/png" sizes="192x192" href="<?= e(repdoc_url('public/icon-192.png')) ?>">
@@ -64,10 +64,10 @@ $repdocDemoRecord = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
@@ -430,7 +430,7 @@ $repdocDemoRecord = [
   <div style="max-width:420px;">
     <h2 style="margin:0 0 12px;font-size:1.5rem;">বিজ্ঞাপন ব্লকার বন্ধ করুন</h2>
     <p style="margin:0 0 16px;line-height:1.5;">এই পেজ ব্যবহার করতে বিজ্ঞাপন ব্লকার বা Brave Shields বন্ধ করুন, তারপর রিফ্রেশ করুন।</p>
-    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
+    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0b57d0;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
   </div>
 </div>
 <script>

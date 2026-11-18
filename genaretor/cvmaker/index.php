@@ -37,7 +37,7 @@ $CV_TEMPLATES = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Create a professional CV — fill in your details, download a print-ready resume.">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
     <title>CV Maker — Repdoc</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
@@ -48,7 +48,7 @@ $CV_TEMPLATES = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <!-- Apply the saved theme before paint so there is no flash of the wrong theme. -->
     <script>
@@ -67,7 +67,7 @@ $CV_TEMPLATES = [
            MASTER: design-system/repdoc/MASTER.md. */
         :root {
             --on-primary: #FFFFFF;
-            --ring: #0369A1;
+            --ring: #0B57D0;
             --success-bg: #ECFDF5;
             --success-border: #6EE7B7;
             --success-text: #065F46;
@@ -78,8 +78,8 @@ $CV_TEMPLATES = [
             --shadow-hover: 0 8px 24px rgba(15, 23, 42, .10);
         }
         [data-theme="dark"] {
-            --on-primary: #0B0F19;
-            --ring: #38BDF8;
+            --on-primary: #071426;
+            --ring: #5AA2FF;
             --success-bg: rgba(52, 211, 153, .12);
             --success-border: #065F46;
             --success-text: #A7F3D0;
@@ -102,6 +102,25 @@ $CV_TEMPLATES = [
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
+
+        .nid-page .site-header {
+            background: linear-gradient(135deg, #0B57D0 0%, #061C54 100%);
+            border-bottom: 1px solid rgba(217, 230, 255, .14);
+            box-shadow: 0 14px 34px rgba(6, 28, 84, .2);
+        }
+        .nid-page .brand-text strong { color: #F4F8FF; }
+        .nid-page .brand-text small { color: #C9DCF5; }
+        .nid-page .nav-link { color: #D9E6FF; }
+        .nid-page .nav-link:hover { color: #F4F8FF; background: rgba(217, 230, 255, .12); }
+        .nid-page .nav-link[aria-current="page"] { color: #061C54; background: #D9E6FF; }
+        .nid-page .user-chip { background: rgba(217, 230, 255, .12); border-color: rgba(217, 230, 255, .22); color: #F4F8FF; }
+        .nid-page .user-chip .icon { color: #D9E6FF; }
+        .nid-page .icon-btn { color: #D9E6FF; }
+        .nid-page .icon-btn:hover { color: #F4F8FF; background: rgba(217, 230, 255, .14); border-color: rgba(217, 230, 255, .22); }
+        .nid-page .site-header .btn-secondary { background: transparent; border-color: rgba(217, 230, 255, .34); color: #EAF2FF; }
+        .nid-page .site-header .btn-secondary:hover { background: rgba(217, 230, 255, .14); }
+        .nid-page .site-header .btn-primary { background: #D9E6FF; border-color: #D9E6FF; color: #061C54; }
+        .nid-page .site-header .btn-primary:hover { background: #FFFFFF; border-color: #FFFFFF; }
 
         /* Visible keyboard focus everywhere (shared :focus-visible lives in tokens.css) */
         .nid-page :focus-visible {
@@ -926,7 +945,7 @@ $CV_TEMPLATES = [
                     document.documentElement.removeAttribute('data-theme');
                 }
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', next === 'dark' ? '#0B0F19' : '#F8FAFC');
+                if (meta) meta.setAttribute('content', next === 'dark' ? '#071426' : '#F4F7FC');
                 try { localStorage.setItem('siteTheme', next); } catch (e) {}
                 applyThemeUI(next);
             }

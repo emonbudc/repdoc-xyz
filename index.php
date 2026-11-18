@@ -221,7 +221,7 @@ function bn_digits(string $v): string
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="src/assets/image/hero.webp" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="src/assets/css/tokens.css?v=2">
+    <link rel="stylesheet" href="src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="src/assets/css/shell.css?v=2">
     <link rel="stylesheet" href="src/assets/css/home.css?v=8">
 

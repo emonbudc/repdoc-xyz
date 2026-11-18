@@ -19,7 +19,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="স্মার্ট জাতীয় পরিচয়পত্র (Smart NID) ফর্ম — তথ্য দিন, প্রিন্ট-রেডি কার্ড তৈরি করুন।">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
     <title>Smart NID — Repdoc</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
@@ -30,7 +30,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <!-- Apply the saved theme before paint so there is no flash of the wrong theme. -->
     <script>
@@ -49,7 +49,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
            MASTER: design-system/repdoc/MASTER.md. */
         :root {
             --on-primary: #FFFFFF;
-            --ring: #0369A1;
+            --ring: #0B57D0;
             --success-bg: #ECFDF5;
             --success-border: #6EE7B7;
             --success-text: #065F46;
@@ -60,8 +60,8 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
             --shadow-hover: 0 8px 24px rgba(15, 23, 42, .10);
         }
         [data-theme="dark"] {
-            --on-primary: #0B0F19;
-            --ring: #38BDF8;
+            --on-primary: #071426;
+            --ring: #5AA2FF;
             --success-bg: rgba(52, 211, 153, .12);
             --success-border: #065F46;
             --success-text: #A7F3D0;
@@ -380,7 +380,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
             box-shadow: 0 0 0 3px var(--primary-light);
         }
     </style>
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
 </head>
 <body class="nid-page">
     <a class="skip-link" href="#nidForm">ফর্মে যান (Skip to form)</a>
@@ -601,7 +601,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
                     document.documentElement.removeAttribute('data-theme');
                 }
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', next === 'dark' ? '#0B0F19' : '#F8FAFC');
+                if (meta) meta.setAttribute('content', next === 'dark' ? '#071426' : '#F4F7FC');
                 try { localStorage.setItem('siteTheme', next); } catch (e) {}
                 applyThemeUI(next);
             }
@@ -720,7 +720,7 @@ $repdocIsAdmin = $repdocUser['role'] === 'admin';
   <div style="max-width:420px;">
     <h2 style="margin:0 0 12px;font-size:1.5rem;">বিজ্ঞাপন ব্লকার বন্ধ করুন</h2>
     <p style="margin:0 0 16px;line-height:1.5;">এই পেজ ব্যবহার করতে বিজ্ঞাপন ব্লকার বা Brave Shields বন্ধ করুন, তারপর রিফ্রেশ করুন।</p>
-    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
+    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0b57d0;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
   </div>
 </div>
 <script>

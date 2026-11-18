@@ -20,7 +20,7 @@ if (!isset($docTitle, $refNo, $certificate, $certType, $union, $chairman, $fragF
 <style>
     .cv-actions { max-width: 297mm; margin: 14px auto; padding: 0 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-family: system-ui, sans-serif; }
     .cv-actions button, .cv-actions a { font-size: 15px; font-weight: 600; cursor: pointer; padding: 11px 22px; min-height: 44px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #111827; text-decoration: none; }
-    .cv-actions .primary { background: #0E6B4A; border-color: #0E6B4A; color: #fff; }
+    .cv-actions .primary { background: #0B57D0; border-color: #0B57D0; color: #fff; }
     .revoked-stamp { position: absolute; top: 42%; left: 50%; z-index: 5; transform: translate(-50%, -50%) rotate(-18deg); border: 5px solid #DC2626; color: #DC2626; font-size: 54px; font-weight: 800; letter-spacing: 6px; padding: 6px 28px; border-radius: 10px; opacity: .85; pointer-events: none; background: rgba(255,255,255,.55); }
     @media print { .cv-actions { display: none !important; } }
 </style>

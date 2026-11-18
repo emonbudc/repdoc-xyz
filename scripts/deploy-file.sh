@@ -70,8 +70,8 @@ for arg in "$@"; do
   remote_dir="$(dirname "$remote")"
   cur="$REMOTE_ROOT"
   printf -- '-mkdir "%s"\n-chmod 755 "%s"\n' "$cur" "$cur" >> "$batch"
-  IFS='/' read -r -a parts <<< "${remote_dir#"$REMOTE_ROOT"/}"
-  if [[ "${parts[0]:-}" != "" ]]; then
+  if [[ "$remote_dir" != "$REMOTE_ROOT" ]]; then
+    IFS='/' read -r -a parts <<< "${remote_dir#"$REMOTE_ROOT"/}"
     for part in "${parts[@]}"; do
       cur="$cur/$part"
       printf -- '-mkdir "%s"\n-chmod 755 "%s"\n' "$cur" "$cur" >> "$batch"

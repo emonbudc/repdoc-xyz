@@ -3,6 +3,10 @@ name: Deploy to repdoc.xyz
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/**'
+      - 'scripts/**'
+      - '**/*.md'
   workflow_dispatch:
 
 concurrency:

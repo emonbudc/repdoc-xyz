@@ -1,725 +1,620 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Repdoc — public homepage (repdoc.xyz)
- *
- * Why a PHP registry instead of hard-coded HTML: every card maps to a real
- * folder in this repo, so adding a tool later is a one-line array entry and
- * the search/category filters pick it up automatically. No build step, no
- * dependencies — safe for the InfinityFree host.
- *
- * Design system: design-system/repdoc/MASTER.md
- */
-
-// Central auth + wallet (also starts the session). Every tool uses the same include.
 require_once __DIR__ . '/src/bootstrap.php';
-require_once __DIR__ . '/src/seo.php';
 
-$BRAND      = 'Repdoc';
-$BRAND_FULL = 'Repdoc — Free Document Templates';
-$DOMAIN     = 'repdoc.xyz';
-$LOGIN_URL  = repdoc_url('public/login/');
-$APPLY_URL  = repdoc_url('Entrepreneur/apply/');
-$LOGO       = 'src/assets/image/logo.png';
-$FAVICON    = 'public/favicon.png';
-
-$currentUser = current_user();
-$userBalance = $currentUser !== null ? user_balance($currentUser['id']) : 0;
-
-/** Category groups. `icon` refers to a symbol in the inline SVG sprite below. */
-$categories = [
-    'documents'    => ['label' => 'ডকুমেন্টস',      'icon' => 'i-grid'],
-    'templates'    => ['label' => 'টেমপ্লেট',       'icon' => 'i-layout'],
-    'certificates' => ['label' => 'সার্টিফিকেট ও সনদ', 'icon' => 'i-award'],
-    'software'     => ['label' => 'সফটওয়্যার',     'icon' => 'i-download'],
-];
-
-/**
- * Tool registry — single source of truth for the homepage.
- * Only legal, template-based tools are listed here: this site is a document
- * generator from templates, offering free templates and forms as Word
- * docs and PDF. Government-associated documents are never listed.
- * url:    relative path from the site root (folder or entry file that exists).
- * desc:   short English description, or '' when the folder is not yet documented.
- * status: 'live' for a working entry point; 'folder' for a real folder whose
- *         entry file is not present in this repo.
- */
-$tools = [
-    [
-        'id' => 'showcase',
-        'cat' => 'templates',
-        'icon' => 'i-layout',
-        'name' => 'টেমপ্লেট শোকেস',
-        'desc' => 'টেম্পলেট ও ফরম — Word ও PDF আকারে।',
-        'featured_desc' => 'ফ্রি টেমপ্লেট ও ফরম — Word ও PDF আকারে।',
-        'url' => 'showcase/',
-        'featured' => true,
-        'status' => 'folder',
-        'badge' => '',
-        'keywords' => 'template showcase word pdf psd free forms ms word download টেমপ্লেট',
-    ],
-    [
-        'id' => 'cvmaker',
-        'cat' => 'documents',
-        'icon' => 'i-user',
-        'name' => 'সিভি মেকার',
-        'desc' => 'টেম্পলেট থেকে সিভি বানিয়ে ডাউনলোড করুন।',
-        'url' => 'genaretor/cvmaker/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => '',
-        'keywords' => 'CV resume maker template word pdf free form download সিভি',
-    ],
-    [
-        'id' => 'prottoyon',
-        'cat' => 'certificates',
-        'icon' => 'i-award',
-        'name' => 'অনলাইন প্রত্যয়ন সেবা',
-        'desc' => 'সকল প্রত্যয়ন — প্রিন্ট বা PDF, QR কোড সহ।',
-        'url' => 'genaretor/prottoyon/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => 'জনপ্রিয়',
-        'menu' => 'প্রত্যয়ন টেমপ্লেট',
-        'keywords' => 'prottoyon attestation certificate sonod print pdf প্রত্যয়ন সনদ',
-    ],
-    [
-        'id' => 'certificate',
-        'cat' => 'certificates',
-        'icon' => 'i-file',
-        'name' => 'প্রত্যয়ন টেমপ্লেট',
-        'desc' => 'অফলাইন প্রত্যয়ন — এডিটেবল Word ফরম্যাট',
-        'url' => 'genaretor/certificate/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => 'জনপ্রিয়',
-        'menu' => 'সনদ টেমপ্লেট',
-        'keywords' => 'sonod certificate template word pdf free form download সনদ',
-    ],
-    [
-        'id' => 'offlinefiles',
-        'cat' => 'templates',
-        'icon' => 'i-file',
-        'name' => 'PSD / AI / PLP টেমপ্লেট',
-        'desc' => 'PSD, AI ও PLP ফাইল — ডাউনলোড করুন।',
-        'url' => 'offlinefiles/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => 'জনপ্রিয়',
-        'keywords' => 'psd ai plp photoshop illustrator pixellab offline files download পিএসডি টেমপ্লেট',
-    ],
-    [
-        'id' => 'officefiles',
-        'cat' => 'templates',
-        'icon' => 'i-grid',
-        'name' => 'Word / Excel টেমপ্লেট',
-        'desc' => 'Word ও Excel ফাইল — ডাউনলোড করুন।',
-        'url' => 'officefiles/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => '',
-        'keywords' => 'word excel doc docx xls xlsx office files download ওয়ার্ড এক্সেল টেমপ্লেট ফরম',
-    ],
-    [
-        'id' => 'software',
-        'cat' => 'software',
-        'icon' => 'i-download',
-        'name' => 'সফটওয়্যার ডাউনলোড',
-        'desc' => 'Windows, Android, macOS ও Linux-এর সফটওয়্যার — লগ ইন ছাড়াই।',
-        'url' => 'software/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => 'নতুন',
-        'keywords' => 'software download windows android apk macos linux installer সফটওয়্যার ডাউনলোড',
-    ],
-    [
-        'id' => 'importantlinks',
-        'cat' => 'tools',
-        'icon' => 'i-grid',
-        'name' => 'গুরুত্বপূর্ণ লিংক',
-        'desc' => 'দরকারি ওয়েবসাইট ও সেবার লিংক এক জায়গায়।',
-        'url' => 'importantlinks/',
-        'featured' => false,
-        'status' => 'folder',
-        'badge' => 'নতুন',
-        'keywords' => 'important links urls websites services গুরুত্বপূর্ণ লিংক',
-    ],
-];
-
-if (is_admin() || is_udc()) {
-    $nidFace = tool_prices()['nid_face'] ?? null;
-    if ($nidFace === null || (int) $nidFace['active'] === 1) {
-        $tools[] = [
-            'id' => 'nidface',
-            'cat' => 'tools',
-            'icon' => 'i-user',
-            'name' => 'NID ফেস ভেরিফিকেশন',
-            'desc' => 'ওয়ালেট লিংক বা QR দিয়ে ফেস স্টেপ চালান।',
-            'url' => 'tools/nid/',
-            'featured' => false,
-            'status' => 'live',
-            'badge' => 'প্রাইভেট',
-            'keywords' => 'nid face verification afrs wallet qr ফেস ভেরিফিকেশন',
-        ];
-    }
-}
-
-/** Trust strip — formats catalog + one account. */
-$trust = [
-    ['icon' => 'i-check', 'title' => 'সব ফরম্যাট এক জায়গায়', 'text' => 'PDF, Word, Excel, PSD, AI, PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।'],
-    ['icon' => 'i-file',   'title' => 'এক অ্যাকাউন্টেই সব',   'text' => 'একটি লগইনেই সব টুল, সব টেমপ্লেট, সব ফরম্যাট আনলক।'],
-    ['icon' => 'i-mobile', 'title' => 'যেকোনো ডিভাইসে', 'text' => 'ফোন, ট্যাবলেট ও ডেস্কটপ — যেখান থেকে খুশি কাজ করুন।'],
-];
-
-$featured = array_values(array_filter($tools, static fn(array $t): bool => !empty($t['featured'])));
-
-/** Public view totals for the hero counter. */
-$viewStats = repdoc_view_stats();
-
-/** Lower-cased haystack used by the client-side filter. */
-function searchIndex(array $t, array $categories): string
-{
-    $cat = $categories[$t['cat']]['label'] ?? '';
-    return mb_strtolower(trim($t['name'] . ' ' . ($t['desc'] ?? '') . ' ' . $cat . ' ' . ($t['keywords'] ?? '')), 'UTF-8');
-}
-
-/** Display digits in Bengali (serials only; balances stay tabular Arabic). */
-function bn_digits(string $v): string
-{
-    return strtr($v, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
-}
+$__homeUser = current_user();
+$__homeLoggedIn = is_array($__homeUser);
+$__homeAccountUrl = $__homeLoggedIn ? repdoc_panel_home() : repdoc_url('public/login/');
 ?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($BRAND) ?> — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম (Word, Excel, PDF)</title>
-    <meta name="description" content="<?= e($BRAND) ?> — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম (Word, Excel, PDF, PSD, AI, PLP)">
-    <meta name="theme-color" content="#FFFEFB">
-    <meta name="google-site-verification" content="WvNaraAzQXGqMwigxVnsnBnU_gDpyansRX9wSDeM4gU">
-    <?php
-    $SEO_TITLE = $BRAND . ' — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম (Word, Excel, PDF)';
-    $SEO_DESC  = $BRAND . ' — কম্পিউটার অপারেটরদের জন্য ফ্রি ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, AI, PLP।';
-    repdoc_seo_head([
-        'title'       => $SEO_TITLE,
-        'description' => $SEO_DESC,
-        'canonical'   => repdoc_canonical(),
-        'type'        => 'website',
-        'imageAlt'    => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম',
-        'locale'      => 'bn_BD',
-    ]);
-    ?>
-    <link rel="icon" type="image/png" href="<?= e($FAVICON) ?>">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
-    <link rel="icon" type="image/png" sizes="192x192" href="<?= e(repdoc_url('public/icon-192.png')) ?>">
-    <link rel="icon" type="image/png" sizes="512x512" href="<?= e(repdoc_url('public/icon-512.png')) ?>">
-    <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="src/assets/image/hero.webp" fetchpriority="high">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="src/assets/css/tokens.css?v=3">
-    <link rel="stylesheet" href="src/assets/css/shell.css?v=2">
-    <link rel="stylesheet" href="src/assets/css/home.css?v=8">
-
-    <!-- Homepage renders one look only (no theme switching here). -->
-    <?php
-    repdoc_jsonld([
-        '@type'               => 'WebApplication',
-        '@id'                 => repdoc_canonical() . '#app',
-        'name'                => 'Repdoc',
-        'url'                 => repdoc_canonical(),
-        'applicationCategory' => 'BusinessApplication',
-        'operatingSystem'     => 'Web',
-        'browserRequirements' => 'Requires a web browser',
-        'inLanguage'          => 'bn',
-        'description'         => $SEO_DESC,
-        'publisher'           => ['@id' => repdoc_canonical() . '#org'],
-    ]);
-    repdoc_jsonld([
-        '@type'       => 'HowTo',
-        '@id'         => repdoc_canonical() . '#howto',
-        'name'        => 'কীভাবে Repdoc থেকে ডকুমেন্ট তৈরি করবেন',
-        'description' => 'Repdoc-এ টুল বেছে নিন, ফরমে তথ্য দিন এবং Word বা PDF ফাইল ডাউনলোড করুন।',
-        'inLanguage'  => 'bn',
-        'totalTime'   => 'PT2M',
-        'mainEntityOfPage' => repdoc_canonical(),
-        'step'        => [
-            [
-                '@type'    => 'HowToStep',
-                'position' => 1,
-                'name'     => 'টুল বেছে নিন',
-                'text'     => 'দরকারি ডকুমেন্টস টুল খুলুন।',
-                'url'      => repdoc_canonical() . '#tools',
-                'image'    => repdoc_canonical('src/assets/image/step1.webp'),
-            ],
-            [
-                '@type'    => 'HowToStep',
-                'position' => 2,
-                'name'     => 'তথ্য দিন',
-                'text'     => 'ফরমে আপনার তথ্য পূরণ করুন।',
-                'url'      => repdoc_canonical() . '#how',
-                'image'    => repdoc_canonical('src/assets/image/step2.webp'),
-            ],
-            [
-                '@type'    => 'HowToStep',
-                'position' => 3,
-                'name'     => 'ডাউনলোড করুন',
-                'text'     => 'Word ও PDF আকারে ফাইল নিন — প্রিন্ট বা ডাউনলোড করুন।',
-                'url'      => repdoc_canonical() . '#how',
-                'image'    => repdoc_canonical('src/assets/image/step3.webp'),
-            ],
-        ],
-    ]);
-    ?>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repdoc — ফরম পূরণ করুন, ডকুমেন্ট নিন | ডকুমেন্ট টেমপ্লেট ও AI কোর্স</title>
+<link rel="canonical" href="https://repdoc.xyz/">
+<meta name="description" content="কম্পিউটার অপারেটরদের জন্য ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP। সঙ্গে AI কোর্স।">
+<meta name="theme-color" content="#F3F6FC">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" href="/public/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"Repdoc","email":"support@repdoc.xyz","telephone":"+8801456151169","address":{"@type":"PostalAddress","addressLocality":"Bogura","addressCountry":"BD","addressRegion":"Bogura, Bangladesh"},"url":"https://repdoc.xyz/","sameAs":["https://t.me/Repdocbdofficial","https://www.facebook.com/Repdocbdofficial","https://github.com/Repdoc-BD"]}
+</script>
+<style>
+:root{--paper:#F3F6FC;--card:#fff;--ink:#0E1626;--mute:#566178;--line:#DAE1EE;--blue:#1E4FE0;--blue-d:#1840B8;--mint:#E0E8FF;--stamp:#C8323F;--seal:#1A9E54;--seal-d:#128544;--r:22px;--head:'Anek Bangla','Hind Siliguri',sans-serif;--body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;--lat:'Sora',sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.75 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--head);line-height:1.25;font-weight:800}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 26px;border-radius:999px;font:600 17px var(--body);text-decoration:none;border:1.5px solid var(--ink);transition:transform .2s,background .2s;cursor:pointer;background:#fff}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.w{background:#fff;border-color:#fff;color:var(--blue)}
+.btn.o{background:transparent}
+.btn.ow{border-color:rgba(255,255,255,.55);color:#fff;background:transparent}
+.nav{position:fixed;z-index:50;top:14px;left:50%;transform:translateX(-50%);width:min(1080px,calc(100% - 24px));display:flex;align-items:center;gap:16px;padding:8px 10px 8px 18px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid transparent;transition:border-color .3s,box-shadow .3s,translate .38s cubic-bezier(.22,.9,.26,1)}
+.nav.s{border-color:var(--line);box-shadow:0 10px 30px -18px rgba(14,22,38,.25)}
+.nav.hide{translate:0 calc(-100% - 30px)}
+.nav:focus-within{translate:0 0}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px var(--head);text-decoration:none;margin-right:auto;min-height:44px}
+.logo-img{width:36px;height:36px;flex:none;display:block;object-fit:contain;border-radius:8px}
+.user-login{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;background:var(--blue);color:#fff;text-decoration:none;flex:none;transition:background .2s,transform .2s}
+.user-login:hover{background:var(--blue-d);transform:translateY(-1px)}
+.user-login svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.hero{padding:158px 20px 60px;text-align:center;overflow-x:clip}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:15px;margin-bottom:20px}
+.badge i{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none}
+.hero h1{font-size:clamp(44px,10vw,112px);letter-spacing:-.01em}
+.hero h1 .l{display:block;overflow:hidden;padding:.04em 0 .16em}
+.hero h1 .l i{display:block;font-style:normal;transform:translateY(105%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .l:nth-child(2) i{animation-delay:.12s}
+@keyframes up{to{transform:none}}
+.hero p{max-width:36em;margin:22px auto 12px;color:var(--mute);font-size:19px}
+.hero .note{font-size:15.5px;color:var(--mute);max-width:40em;margin:0 auto 26px}
+.hero .note strong{color:var(--ink)}
+.hero .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero h1,.hero p,.hero .acts .btn{will-change:transform,opacity}
+#introC{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
+.intro-cur{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform,opacity;filter:drop-shadow(0 3px 5px rgba(14,22,38,.3))}
+.intro-cur svg{display:block;width:100%;height:100%}
+body.intro-lock .hero h1 .l i{animation:none;transform:none}
+@media(max-width:820px){.intro-cur{width:17px;height:17px}}
+.rows{display:flex;flex-direction:column;gap:12px;margin:16px 0 36px;overflow:hidden}
+.row{display:flex;gap:12px;width:max-content;will-change:transform}
+.pill{display:flex;align-items:center;gap:12px;padding:8px 26px 8px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font:700 26px var(--head);white-space:nowrap}
+.pill b{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.pill small{font:600 13px var(--body);color:var(--mute)}
+.fmt-badge{width:34px;height:34px;flex:none;display:block;border-radius:8px}
+.rows .fmt-badge{width:24px;height:24px;border-radius:6px}
+.rows .pill{gap:10px}
+.rows .pill b{width:10px;height:10px}
+.dl .fmt-badge{width:26px;height:26px;border-radius:6px}
+.fmt-row{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 10px}
+.fmt-row .fi{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--lat);color:var(--mute)}
+.fmt-row .fmt-badge{width:28px;height:28px;border-radius:7px}
+.stage{height:430vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:84px 24px 22px;max-width:1120px;margin:0 auto}
+.pin h2{font-size:clamp(28px,4vw,44px)}
+.steps{display:flex;gap:8px;list-style:none;padding:0;flex-wrap:wrap}
+.steps li{padding:6px 18px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-weight:500;transition:all .35s}
+.steps li.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;min-height:0}
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.tabs{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs span{position:relative;z-index:1;padding:4px 16px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card);transition:background .3s,border-color .3s,color .3s,box-shadow .3s;will-change:transform}
+.tabs span.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 18px -8px rgba(30,79,224,.55)}
+.tabs span.sel-cursor{position:absolute;left:0;top:0;z-index:6;width:24px;height:24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;pointer-events:none;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 4px 7px rgba(14,22,38,.35))}
+.sel-cursor svg{display:block;width:100%;height:100%}
+.fld{margin-bottom:12px}
+.fld small{display:block;color:var(--mute);font-size:14px;line-height:1.5;margin-bottom:2px}
+.inp{display:flex;align-items:center;min-height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;transition:border-color .2s}
+.inp.t{border-color:var(--blue)}
+.inp.t::after{content:"";width:2px;height:1.2em;margin-left:2px;background:var(--blue);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dl{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dl .pill{font-size:15px;padding:4px 14px 4px 10px;gap:8px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;font-family:var(--body);font-weight:600}
+.dl .pill b{width:9px;height:9px}
+.dl.on .pill{opacity:1;transform:none}
+.dl.on .pill:nth-child(2){transition-delay:.06s}.dl.on .pill:nth-child(3){transition-delay:.12s}.dl.on .pill:nth-child(4){transition-delay:.18s}.dl.on .pill:nth-child(5){transition-delay:.24s}.dl.on .pill:nth-child(6){transition-delay:.3s}
+.dl .btn{padding:6px 22px;margin-left:auto;opacity:.35;transition:opacity .4s}
+.dl.on .btn{opacity:1}
+.paper{position:relative;justify-self:center;height:min(62vh,560px);aspect-ratio:210/297;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 30px 60px -30px rgba(15,26,21,.35);overflow:hidden}
+.pc{container-type:inline-size;position:absolute;inset:0}
+.pi{padding:7cqw 8cqw;font-size:4.5cqw;line-height:1.85}
+.paper .top{display:flex;justify-content:space-between;color:var(--mute);font-size:3cqw}
+.paper h3{text-align:center;font-size:8cqw;margin:6cqw 0 4cqw;opacity:0;transform:translateY(2cqw);transition:all .5s}
+.paper.go h3{opacity:1;transform:none}
+.v{font-weight:600;border-bottom:1px dotted var(--blue);color:var(--blue)}
+.v:empty::before{content:"\00a0\00a0\00a0\00a0\00a0\00a0"}
+.wm{position:absolute;inset:0;display:grid;place-items:center;font:800 26cqw var(--head);color:rgba(30,79,224,.06);transform:rotate(-24deg);pointer-events:none}
+.qr{position:absolute;left:8cqw;bottom:7cqw;width:16cqw;aspect-ratio:1;background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/4cqw 4cqw;opacity:.14;transition:opacity .5s}
+.paper.done .qr{opacity:.85}
+.sig{position:absolute;right:9cqw;bottom:10cqw;width:30cqw;border-top:1px solid var(--ink);text-align:center;font-size:2.8cqw;padding-top:1cqw}
+.stamp{position:absolute;right:14cqw;bottom:14cqw;width:24cqw;aspect-ratio:1;border:.7cqw solid var(--seal);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;line-height:1.1;color:var(--seal);font:800 4.2cqw var(--head);box-shadow:inset 0 0 0 1cqw #fff,inset 0 0 0 1.6cqw var(--seal);opacity:0;transform:rotate(-30deg) scale(2.4);transition:all .55s cubic-bezier(.2,1.5,.4,1)}
+.stamp svg{width:8.5cqw;height:8.5cqw;flex:none}
+.paper.done .stamp{opacity:.92;transform:rotate(-12deg) scale(1)}
+.kb{position:relative;margin-top:2px;background:linear-gradient(180deg,#1D2026,#0A0C0F 70%);border:1px solid #000;border-radius:18px;padding:17px 14px 15px;display:grid;gap:6px;opacity:0;pointer-events:none;will-change:transform,opacity;box-shadow:0 24px 44px -16px rgba(5,8,18,.6),0 4px 10px rgba(5,8,18,.35),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 6px rgba(0,0,0,.85)}
+.kb::before{content:"";position:absolute;top:6px;right:34px;width:4px;height:4px;border-radius:50%;background:#37D67A;box-shadow:11px 0 0 rgba(255,255,255,.22),22px 0 0 rgba(255,255,255,.22)}
+.krow{display:flex;gap:6px;justify-content:center}
+.krow.fnrow{margin-bottom:7px}
+.key{position:relative;flex:1 1 0;min-width:0;height:42px;display:grid;place-items:center;background:linear-gradient(180deg,#3B3F47 0%,#26292F 52%,#1B1E23 100%);border:1px solid #040508;border-bottom:4px solid #000;border-radius:6px;font-size:13px;font-weight:600;color:#EEF1F6;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -7px 9px rgba(0,0,0,.38),inset 1px 0 0 rgba(255,255,255,.04),0 2px 3px rgba(0,0,0,.6)}
+.kb-main{font-size:14px;line-height:1;font-weight:600;transform:translateY(2px)}
+.kb-sub{position:absolute;top:3px;left:4px;font:700 7.5px/1 var(--lat);letter-spacing:.02em;color:rgba(255,255,255,.52);text-transform:uppercase}
+.key.fn{height:27px;border-bottom-width:3px}
+.key.fn .kb-main{font:600 10px/1 var(--lat);color:#B9BECB;transform:none}
+.key.grp{margin-left:16px}
+.key.mod{overflow:hidden}
+.key.mod .kb-main{font:600 10.5px/1 var(--lat);letter-spacing:.05em;color:#C9CEDA;transform:none;white-space:nowrap}
+.key.w125{flex-grow:1.25}.key.w15{flex-grow:1.5}.key.w175{flex-grow:1.75}.key.w2{flex-grow:2}.key.w225{flex-grow:2.25}.key.w275{flex-grow:2.75}
+.key.hit{background:var(--blue);border-color:#0E2E8C;border-bottom-color:#0A2470;color:#fff;transform:translateY(2px);box-shadow:0 0 0 1px rgba(30,79,224,.9),0 0 14px rgba(30,79,224,.95),0 0 26px rgba(30,79,224,.55),inset 0 1px 0 rgba(255,255,255,.28)}
+.key.hit .kb-sub{color:rgba(255,255,255,.88)}
+.key.hit .kb-main{color:#fff}
+.key.space{flex:6.4 1 0;font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.6)}
+.key.space .kb-main{font-size:11px;transform:none}
+.pwrap{position:relative;justify-self:center;display:flex}
+.paper-dl{position:absolute;left:50%;top:50%;z-index:6;width:104px;height:104px;display:grid;place-items:center;color:var(--blue);background:transparent;border:0;box-shadow:none;padding:0;opacity:0;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 16px 22px rgba(30,79,224,.30))}
+.paper-dl svg{width:100%;height:100%;display:block;overflow:visible}
+.paper-dl-txt{position:absolute;left:50%;top:calc(50% + 70px);z-index:6;width:max-content;max-width:min(600px,calc(100vw - 32px));text-align:center;font:800 clamp(30px,4vw,44px)/1.35 var(--head);color:var(--blue);opacity:0;pointer-events:none;will-change:transform,opacity}
+@media(max-width:820px){.kb{padding:12px 8px 10px;gap:4px;border-radius:14px}.kb::before{top:4px;right:22px;width:3px;height:3px;box-shadow:8px 0 0 rgba(255,255,255,.22),16px 0 0 rgba(255,255,255,.22)}.krow{gap:3px}.krow.fnrow{margin-bottom:4px}.key{height:30px;font-size:11px;border-radius:5px;border-bottom-width:3px}.key.fn{height:19px;border-bottom-width:2px}.key.fn .kb-main{font-size:6.5px}.key.grp{margin-left:6px}.key.mod .kb-main{font-size:6.2px;letter-spacing:0}.kb-main{font-size:11.5px}.kb-sub{font-size:6px;top:2px;left:3px}.key.space{height:30px}.paper-dl{width:84px;height:84px}.paper-dl-txt{top:calc(50% + 56px);font-size:25px}}
+@media(max-width:820px){.stage{height:380vh}.body{grid-template-columns:1fr;gap:16px}.fields{display:none}.form{order:2;padding:0;border:0;background:none}.tabs{display:flex;flex-wrap:nowrap;gap:5px;margin:0 auto 10px;padding:5px;width:max-content;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px}.tabs span{padding:3px 10px;font-size:13.5px;white-space:nowrap}.tabs span.sel-cursor{width:20px;height:20px;padding:0}.dl{margin:0;min-height:84px;align-content:flex-start}.dl .btn{opacity:0}.dl.on .btn{opacity:1}.steps{flex-wrap:nowrap;gap:6px}.steps li{padding:4px 11px;font-size:14px;white-space:nowrap}.paper{height:min(46vh,420px)}}
+.fr{position:relative;overflow:hidden;border-radius:var(--r);background:var(--mint)}
+.fr img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.hw{max-width:820px;margin:0 auto 26px;padding:0 20px}
+.hi{aspect-ratio:3/2;transform:scale(.85);transform-origin:center top;background:transparent;border-radius:18px}
+.hi img{position:absolute;top:0;height:100%}
+.hs{height:340vh;position:relative}
+.hpin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:26px;overflow:hidden}
+.htrack{display:flex;gap:28px;align-items:center;width:max-content;padding:70px max(24px,calc((100vw - 1120px)/2)) 0;will-change:transform}
+.hp{flex:0 0 auto;width:min(76vw,620px,calc((100vh - 300px)*1.5))}
+.hp.intro{width:min(80vw,400px)}
+.hp.intro h2{font-size:clamp(34px,5vw,60px);margin-bottom:12px}
+.hp.intro p{color:var(--mute)}
+.hp .fr{aspect-ratio:3/2}
+.hp .fr img{top:0;height:100%;object-fit:contain}
+.hp .meta{display:flex;gap:18px;margin-top:16px;align-items:flex-start}
+.hp .n{font:800 64px/1 var(--head);color:var(--blue)}
+.hp h3{font-size:26px}
+.hp p{color:var(--mute);line-height:1.6}
+.hbar{height:3px;background:var(--line);margin:0 max(24px,calc((100vw - 1120px)/2));border-radius:3px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cl{display:grid;grid-template-columns:1fr 1.3fr;gap:60px;max-width:1120px;margin:0 auto;padding:130px 24px 40px}
+.cl aside>div{position:sticky;top:120px}
+.cl h2{font-size:clamp(34px,5vw,60px);margin-bottom:10px}
+.cl aside p{color:var(--mute);max-width:22em}
+.ver{font:800 clamp(96px,16vw,190px)/1 var(--head);color:var(--blue);letter-spacing:-.02em;margin-bottom:18px;font-variant-numeric:tabular-nums}
+.ver small{display:block;font:600 17px var(--body);color:var(--mute);letter-spacing:0;margin-top:6px}
+.tl{position:relative;padding-left:76px}
+.tl::before,.tl .fl{content:"";position:absolute;left:27px;top:0;bottom:0;width:3px;border-radius:3px;background:var(--line)}
+.tl .fl{background:var(--blue);transform-origin:top;transform:scaleY(0)}
+.ev{position:relative;padding-bottom:52px}
+.ev:last-child{padding-bottom:0}
+.ev .ic{position:absolute;left:-76px;top:0;width:58px;height:58px;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--mute);display:grid;place-items:center;transition:background .35s,border-color .35s,color .35s,transform .5s cubic-bezier(.2,1.6,.4,1)}
+.ev.on .ic{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.1)}
+.ev.on .ic::after{content:"";position:absolute;inset:-2px;border-radius:50%;animation:ring .9s ease-out}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(30,79,224,.5)}to{box-shadow:0 0 0 24px rgba(30,79,224,0)}}
+.ev .bd{padding-top:6px;opacity:.3;transform:translateX(18px);transition:opacity .5s,transform .5s}
+.ev.on .bd{opacity:1;transform:none}
+.ev h3{font-size:clamp(22px,2.6vw,28px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ev h3 span{font:600 14px var(--body);padding:0 12px;border-radius:999px;background:var(--mint);color:var(--blue)}
+.ev p{color:var(--mute);margin-top:4px;max-width:28em}
+@media(max-width:820px){.cl{grid-template-columns:1fr;gap:34px;padding-top:90px}.cl aside>div{position:static}.ver{font-size:96px}}
+.feat{display:grid;grid-template-columns:1fr 1.25fr;gap:50px;align-items:center;max-width:1120px;margin:0 auto;padding:120px 24px 20px}
+.feat h2{font-size:clamp(34px,5vw,60px);margin-bottom:12px}
+.feat p{color:var(--mute);margin-bottom:26px}
+.feat .fr{aspect-ratio:3/2}
+@media(max-width:820px){.feat{grid-template-columns:1fr;gap:26px;padding-top:90px}}
+.about-block{max-width:1120px;margin:0 auto;padding:110px 24px 30px}
+.about-block .btn{margin-top:30px}
+.about-block .about3{padding:52px 0 0;max-width:none}
+.about-block .tag{padding:56px 0 10px}
+@media(max-width:820px){.about-block{padding-top:90px}}
+.fillsec{max-width:1120px;margin:0 auto;padding:150px 24px 30px}
+#fill{font:700 clamp(26px,4.4vw,50px)/1.55 var(--head)}
+#fill span{opacity:.16;transition:opacity .25s}
+#fill span.on{opacity:1}
+.fillsec .btn{margin-top:32px}
+.about3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1120px;margin:0 auto;padding:70px 24px 20px}
+.cc .fr{aspect-ratio:3/2}
+.cc figcaption{margin-top:12px;font-weight:500;line-height:1.5}
+.tag{text-align:center;font:800 clamp(34px,7vw,88px)/1.2 var(--head);padding:70px 20px 10px}
+@media(max-width:820px){.about3{grid-template-columns:1fr;gap:36px}.cc .fr{aspect-ratio:3/2}}
+.sec{max-width:1120px;margin:0 auto;padding:110px 24px 40px}
+.sec>h2{font-size:clamp(32px,5vw,56px);margin-bottom:12px}
+.sec>p{color:var(--mute);margin-bottom:40px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}.c6{grid-column:span 6}
+.tool{display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:210px;padding:28px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-decoration:none;transition:background .3s,border-color .3s}
+.tool:hover{background:var(--mint);border-color:var(--mint)}
+.tool h3{font-size:26px;margin-bottom:4px}
+.tool p{color:var(--mute);font-size:16px;line-height:1.6}
+.tool em{font:600 16px var(--body);font-style:normal;align-self:flex-start;padding-bottom:2px}
+.tool.d{background:var(--blue);border-color:var(--blue);color:#fff;min-height:260px}
+.tool.d p{color:rgba(255,255,255,.8)}.tool.d h3{font-size:clamp(30px,4vw,44px)}
+.tool.d:hover{background:var(--blue-d)}
+.tool.s{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;padding:22px 28px}
+@media(max-width:820px){.c4,.c3,.c2{grid-column:span 6}.tool{min-height:0}}
+@media(min-width:821px) and (max-width:1000px){.c2{grid-column:span 3}}
+/* courses */
+.courses{max-width:1120px;margin:0 auto;padding:110px 24px 30px}
+.courses>h2{font-size:clamp(32px,5vw,56px);margin-bottom:10px}
+.disamb{background:var(--ink);color:#fff;border-radius:18px;padding:18px 22px;margin:22px 0 8px}
+.disamb strong{font-family:var(--lat)}
+.disamb p{color:rgba(255,255,255,.82);font-size:16px;margin-top:4px}
+.crow{display:grid;grid-template-columns:300px 1fr;gap:28px;padding:34px 0;border-bottom:1px solid var(--line);align-items:center}
+.crow:first-of-type{border-top:1px solid var(--line);margin-top:26px}
+.crow .fr{aspect-ratio:3/2}
+.crow .k{font:700 13px var(--lat);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.crow h3{font-size:clamp(26px,3.4vw,38px);margin:4px 0 8px}
+.crow h3 span{font-family:var(--lat);font-size:.82em}
+.crow p{color:var(--mute);max-width:36em}
+@media(max-width:820px){.crow{grid-template-columns:1fr}}
+/* why + proof */
+.why{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;max-width:1120px;margin:0 auto;padding:110px 24px 60px}
+.why aside>div{position:sticky;top:120px}.why aside h2{font-size:clamp(34px,5vw,60px);margin-bottom:22px}.why aside .fr{aspect-ratio:3/2}
+.wr{padding:44px 0;border-top:1px solid var(--line);opacity:.2}
+.wr h3{font-size:clamp(28px,3.6vw,42px);margin-bottom:8px}
+.wr p{color:var(--mute);font-size:19px;max-width:30em}
+@media(max-width:820px){.why{grid-template-columns:1fr;gap:20px}.why aside>div{position:static}}
+/* pricing */
+.pricing{max-width:1120px;margin:0 auto;padding:110px 24px 40px}
+.pricing>h2{font-size:clamp(32px,5vw,56px);margin-bottom:12px}
+.pricing>p{color:var(--mute);max-width:36em;margin-bottom:8px}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:32px 28px;display:flex;flex-direction:column;gap:16px}
+.plan.featured{border-color:var(--blue);box-shadow:0 18px 36px -22px rgba(30,79,224,.45)}
+.plan h3{font-size:26px;line-height:1.3}
+.plan h3 span{font-family:var(--lat);font-size:.92em}
+.plan .price{font:800 clamp(38px,4.2vw,52px)/1.1 var(--head);color:var(--blue);letter-spacing:-.01em}
+.plan .price small{font:700 18px var(--body);color:var(--mute)}
+.plan .plan-note{color:var(--mute);font-size:16px;line-height:1.65;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:var(--paper)}
+.plan .btn{margin-top:auto;width:100%;text-align:center}
+@media(max-width:820px){.pricing{padding:90px 16px 30px}.price-grid{grid-template-columns:1fr;gap:14px}.plan{padding:26px 22px}.plan .price{font-size:40px}}
+.proof{max-width:1120px;margin:0 auto;padding:80px 24px 40px}
+.proof>h2{font-size:clamp(32px,5vw,56px);margin-bottom:12px}
+.proof>p{color:var(--mute);max-width:38em;margin-bottom:30px}
+.pgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr}}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.pcard h3{font-size:24px;margin-bottom:14px}
+.pcard a{color:var(--blue);font-weight:600;overflow-wrap:anywhere}
+.pcard li{margin-bottom:10px}
+.pcard ul{list-style:none;padding:0}
+.todo{border:1.5px dashed var(--blue);background:var(--mint);border-radius:16px;padding:18px;margin-top:16px}
+.todo b{color:var(--blue)}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.samples figure .fr{aspect-ratio:3/2}
+.samples figcaption{font-size:14px;color:var(--mute);margin-top:8px;font-weight:600}
+.tst{margin-top:38px}
+.tst h3{font-size:26px;margin-bottom:10px}
+.tnote{display:inline-block;background:var(--mint);color:var(--blue-d);border:1.5px dashed var(--blue);border-radius:12px;padding:8px 16px;font-weight:600;font-size:15.5px;margin-bottom:20px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:14px}
+.tcard blockquote{font-size:17px;line-height:1.65}
+.tmeta{display:flex;align-items:center;gap:10px}
+.trole{font-weight:700;color:var(--blue);font-size:15px}
+.tbadge{margin-left:auto;background:var(--blue);color:#fff;font-weight:600;font-size:13px;line-height:1.4;padding:3px 12px;border-radius:999px;flex:none}
+@media(max-width:820px){.tgrid{grid-template-columns:1fr}.tcard blockquote{font-size:16px}}
+.join{margin:20px 16px;border-radius:36px;background:var(--blue);color:#fff;padding:clamp(34px,7vw,90px);display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end;max-width:1120px;margin-inline:auto}
+.join h2{font-size:clamp(34px,5vw,60px);margin-bottom:14px}
+.join p{color:rgba(255,255,255,.85);max-width:30em;margin-bottom:28px}
+.join .acts{display:flex;flex-wrap:wrap;gap:12px}
+.join aside{display:flex;flex-direction:column;gap:18px}.join .fr{aspect-ratio:3/2;background:transparent;border-radius:18px}
+.join ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.join li{padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:500}
+@media(max-width:820px){.join{grid-template-columns:1fr;margin-inline:12px}}
+footer{max-width:1120px;margin:0 auto;padding:80px 24px 40px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:30px;font-size:16px}
+footer h4{font:700 17px var(--head);margin-bottom:10px}
+footer ul{list-style:none;padding:0}
+footer li a,footer li{color:var(--mute);text-decoration:none;line-height:2}
+footer li a:hover{color:var(--ink)}
+footer li a{display:inline-flex;min-height:32px;align-items:center}
+footer .brand p{color:var(--mute);max-width:24em;margin-top:8px}
+.contact-list{list-style:none;padding:0}
+.contact-list li{color:var(--mute);line-height:1.9}
+.contact-list li a{color:var(--mute);text-decoration:none;display:inline-flex;min-height:32px;align-items:center;overflow-wrap:anywhere}
+.contact-list li a:hover{color:var(--ink)}
+.contact-list .addr{line-height:1.6;padding-top:2px}
+.contact-list .addr span{display:block;font-family:var(--lat);font-size:13.5px;color:var(--mute)}
+.socials{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.soc{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.soc:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-2px)}
+.soc svg{width:20px;height:20px;fill:currentColor;display:block;flex:none}
+.copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:15px}
+@media(max-width:820px){footer{grid-template-columns:1fr 1fr}.brand{grid-column:1/-1}}
+.pin h2,.steps,.bar,.form{will-change:opacity,transform}
+@media(max-width:820px){body{font-size:15.5px;line-height:1.65}.badge{font-size:13.5px;padding:6px 12px}.hero{padding:118px 16px 40px}.hero h1{font-size:clamp(34px,10.5vw,48px)}.hero p{font-size:16px;line-height:1.6}.hero .note{font-size:14px;line-height:1.6}.btn{font-size:15px;padding:10px 20px}.pill{font-size:19px;padding:6px 18px 6px 12px;gap:8px}.rows .fmt-badge{width:20px;height:20px;border-radius:5px}.rows .pill{gap:8px}.rows .pill b{width:8px;height:8px}.pin{padding:74px 16px 16px;gap:14px}.pin h2{font-size:26px}.sec>h2,.courses>h2,.proof>h2{font-size:29px}.cl h2,.feat h2,.why aside h2,.join h2,.hp.intro h2{font-size:29px}.hp h3{font-size:22px}.hp .n{font-size:48px}.tool h3{font-size:21px}.tool p{font-size:15px}.tool.d h3{font-size:27px}.crow h3{font-size:23px}.crow p,.feat p,.sec>p,.proof>p{font-size:15.5px}.wr h3{font-size:23px}.wr p{font-size:16px}.ev h3{font-size:20px}.ev p{font-size:15.5px}#fill{font-size:23px;line-height:1.5}.tag{font-size:30px;padding:50px 16px 8px}.ver{font-size:72px}footer{font-size:14.5px;padding:60px 16px 32px}.join{padding:28px 20px}.join p{font-size:15.5px}.disamb p{font-size:14.5px}.pcard h3{font-size:21px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero h1 .l i{animation:none;transform:none}.sel-cursor{display:none!important}.tabs span{transition:none}.kb{display:none}.stage{height:auto}.pin{position:static;height:auto;padding-top:40px}.hs{height:auto}.hpin{position:static;height:auto;padding:60px 0}.htrack{overflow-x:auto;width:auto;padding-top:0;max-width:100vw}.wr{opacity:1}.inp.t::after{animation:none}.ev .bd{opacity:1;transform:none}.ev .ic{background:var(--blue);border-color:var(--blue);color:#fff}.tl .fl{transform:none}#fill span{opacity:1}.hi{transform:none}#introC{display:none}.nav{transition:none}}
+</style>
 </head>
 <body>
-    <a class="skip-link" href="#tools">টুলসে যান</a>
+<a class="skip" href="#tools">মূল কন্টেন্টে যান</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-sp" viewBox="0 0 24 24"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4M20 17v.01"/></symbol><symbol id="i-sh" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol><symbol id="i-ln" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-fl" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol></svg>
 
-    <!-- Inline SVG sprite: outline icons only, no emoji, no icon-font dependency. -->
-    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <g id="i-search"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></g>
-            <g id="i-file"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></g>
-            <g id="i-id"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5 16.5a3.6 3.6 0 0 1 7 0"/><line x1="14.5" y1="9.5" x2="19" y2="9.5"/><line x1="14.5" y1="13.5" x2="19" y2="13.5"/></g>
-            <g id="i-award"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.11"/></g>
-            <g id="i-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
-            <g id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></g>
-            <g id="i-layout"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></g>
-            <g id="i-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></g>
-            <g id="i-arrow"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></g>
-            <g id="i-check"><polyline points="20 6 9 17 4 12"/></g>
-            <g id="i-sun"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="3.5" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="20.5" y2="12"/><line x1="5.6" y1="5.6" x2="7.4" y2="7.4"/><line x1="16.6" y1="16.6" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="7.4" y2="16.6"/><line x1="16.6" y1="7.4" x2="18.4" y2="5.6"/></g>
-            <g id="i-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></g>
-            <g id="i-menu"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></g>
-            <g id="i-x"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></g>
-            <g id="i-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></g>
-            <g id="i-bolt"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g>
-            <g id="i-mobile"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></g>
-            <g id="i-login">            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></g>
-            <g id="i-wallet"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h11A2.5 2.5 0 0 1 19 7.5"/><rect x="3" y="7.5" width="18" height="12" rx="2"/><circle cx="16.5" cy="13.5" r="1.2"/></g>
-            <g id="i-external"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></g>
-            <g id="i-link"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></g>
-            <g id="i-eye"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></g>
-            <g id="i-send"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></g>
-        </defs>
-    </svg>
+<header class="nav" id="nav">
+  <a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="" width="512" height="512">Repdoc V2</a>
+  <a class="user-login" href="<?= e($__homeAccountUrl) ?>" aria-label="<?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?>" title="<?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+</header>
 
-    <header class="site-header" id="top">
-        <div class="container header-inner">
-            <a class="brand brand-ledger" href="#top" aria-label="Repdoc — হোম">
-                <img class="brand-logo" src="<?= e($LOGO) ?>" alt="Repdoc লোগো" width="120" height="40" decoding="async">
-                <span class="brand-word"><strong>Repdoc</strong><small><?= e($DOMAIN) ?> · অপারেটর টুলকিট</small></span>
-            </a>
+<main id="top">
+<section class="hero">
+  <div class="badge"><i aria-hidden="true"></i>শুধুমাত্র অনুমোদিত অপারেটরদের জন্য — ডাউনলোড ও জেনারেশন অনুমোদিত লগইনে</div>
+  <h1><span class="l"><i>ফরম পূরণ করুন।</i></span><span class="l"><i>ডকুমেন্ট নিন।</i></span></h1>
+  <p>প্রত্যয়ন, সনদ, সিভি, চুক্তিপত্র ও অফিস ফরম — তথ্য দিলেই তৈরি। অপারেটরদের জন্য, ঘষামাজা ছাড়াই।</p>
+  <p class="note"><strong>ব্রাউজ করতে অ্যাকাউন্ট লাগে না।</strong> টুল দিয়ে ডকুমেন্ট তৈরি ও ডাউনলোড করতে অনুমোদিত অপারেটর লগইন লাগবে — আলাদা কোনো ফ্রি অ্যাকাউন্ট নেই।</p>
+  <div class="acts">
+    <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+    <a class="btn o" href="#tools">সব টুলস দেখুন</a>
+  </div>
+</section>
 
-            <span class="header-view-count" aria-label="সাইট ভিউ">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg>
-                <span class="hvc-label">মোট ভিউ</span>
-                <strong class="hvc-value"><?= e(bn_digits(number_format($viewStats['total']))) ?></strong>
-                <span class="hvc-sep" aria-hidden="true">·</span>
-                <span class="hvc-label">আজ</span>
-                <strong class="hvc-value"><?= e(bn_digits(number_format($viewStats['today']))) ?></strong>
-            </span>
+<div class="hw" id="hw"><div class="fr hi" id="hi"><img src="/src/assets/image/repdocv2/hero.webp" alt="Repdoc — ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" fetchpriority="high"></div></div>
 
-            <nav class="site-nav" id="siteNav" aria-label="প্রধান নেভিগেশন">
-                <a class="nav-link" href="#tools">সকল টুলস</a>
-                <a class="nav-link" href="#featured">জনপ্রিয় টুলস</a>
-                <a class="nav-link" href="#how">কীভাবে কাজ করে</a>
-                <a class="nav-link" href="<?= e(repdoc_url('sonod/')) ?>">সনদ সম্পর্কিত গাইড</a>
-                <a class="nav-link" href="<?= e(repdoc_url('about/')) ?>">আমাদের সম্পর্কে</a>
-            </nav>
+<div class="rows" aria-hidden="true" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 
-            <div class="header-actions">
-                <?php if ($currentUser !== null): ?>
-                    <span class="user-chip" title="ব্যালেন্স">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg>
-                        <span class="balance"><?= (int) $userBalance ?></span>
-                        <span class="sr-only">ক্রেডিট ব্যালেন্স</span>
-                    </span>
-                    <?php $dashUrl = repdoc_panel_home(); ?>
-                    <?php if ($dashUrl !== repdoc_url('/')): ?>
-                        <a class="btn btn-primary btn-login" href="<?= e($dashUrl) ?>" aria-label="ড্যাশবোর্ডে যান">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg>
-                            <span>ড্যাশবোর্ড</span>
-                        </a>
-                    <?php endif; ?>
-                <?php else: ?>
-                    <a class="btn btn-primary btn-login" href="<?= e($LOGIN_URL) ?>" aria-label="লগ ইন">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-login"/></svg>
-                        <span>প্রবেশ করুন</span>
-                    </a>
-                <?php endif; ?>
-                <button type="button" class="icon-btn nav-toggle" id="navToggle"
-                        aria-label="মেনু খুলুন" aria-controls="siteNav" aria-expanded="false">
-                    <svg class="icon nav-toggle-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
-                    <svg class="icon nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
-                </button>
-            </div>
+<section class="stage" id="how" aria-labelledby="how-h">
+  <div class="pin">
+    <h2 id="how-h">কীভাবে কাজ করে</h2>
+    <ol class="steps" id="steps"><li class="on">১. টুল বেছে নিন</li><li>২. তথ্য দিন</li><li>৩. ডাউনলোড করুন</li></ol>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="body" aria-hidden="true">
+      <div class="form">
+        <div class="tabs" id="tabs"><span>প্রত্যয়ন</span><span>সনদ</span><span>সিভি</span><span>চুক্তিপত্র</span><span class="sel-cursor" id="selCursor" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 2.5 L20.5 13.2 L13.4 14.6 L16.2 21.6 L13.3 23 L10.5 16 L6.2 20.4 Z" fill="#fff" stroke="#0E1626" stroke-width="1.6" stroke-linejoin="round"/></svg></span></div>
+        <div class="fields">
+          <div class="fld"><small>নাম</small><div class="inp" data-i="0"><span></span></div></div>
+          <div class="fld"><small>পিতার নাম</small><div class="inp" data-i="1"><span></span></div></div>
+          <div class="fld"><small>গ্রাম</small><div class="inp" data-i="2"><span></span></div></div>
+          <div class="fld"><small>জেলা</small><div class="inp" data-i="3"><span></span></div></div>
         </div>
-    </header>
-
-    <main>
-        <!-- ── Hero: counter glass (Bangla, Comp code-led) ── -->
-        <section class="hero hero-ledger" aria-labelledby="heroHeading">
-            <div class="container hero-ledger-inner">
-                <p class="reg-kicker"><span class="reg-no" aria-hidden="true">Psd</span>ঘষামাজার দিন শেষ!</p>
-                <div class="reg-hero-main">
-                    <div class="reg-hero-title">
-                        <h1 class="reg-title" id="heroHeading">দরকারি সকল ডকুমেন্ট তৈরি করুন
-                            <span class="reg-title-accent">ফরম পূরণ করে!</span>
-                        </h1>
-                        <span class="reg-rule" aria-hidden="true"></span>
-                    </div>
-                    <figure class="reg-hero-art">
-                        <img class="illus hero-photo" src="src/assets/image/hero.webp" alt="Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" width="900" height="600" decoding="async" fetchpriority="high">
-                    </figure>
-                </div>
-                <div class="hero-cta reg-cta">
-                    <a class="btn btn-ledger" href="#tools">
-                        <span>সব টুলস দেখুন</span>
-                    </a>
-                    <a class="btn btn-ledger-outline" href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">
-                        <span>ফ্রি অ্যাকাউন্ট খুলুন</span>
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                    </a>
-                </div>
-                <p class="hero-sub reg-sub">
-                    প্রত্যয়ন ও দরকারি সব ডকুমেন্ট,
-                    Word, Excel, PDF, PSD, AI ও PLP আকারে।
-                </p>
-            </div>
-        </section>
-
-        <!-- ── Categorized tool cards ── -->
-        <section class="section tools-section" id="tools" aria-label="সকল টুলস">
-            <div class="container">
-                <div class="category-chips" id="categoryChips" role="group" aria-label="টুল ক্যাটাগরি">
-                    <button type="button" class="chip chip-cat is-active" data-cat="all" aria-pressed="true">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg>
-                        সকল টুলস
-                    </button>
-                    <?php foreach ($categories as $key => $cat): ?>
-                        <button type="button" class="chip chip-cat" data-cat="<?= e($key) ?>" aria-pressed="false">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($cat['icon']) ?>"/></svg>
-                            <?= e($cat['label']) ?>
-                        </button>
-                    <?php endforeach; ?>
-                </div>
-
-                <div class="dir-grid">
-                    <div class="dir-main">
-                <div class="tool-grid" id="toolGrid" role="list">
-                    <?php foreach ($tools as $i => $t):
-                        $badge = trim((string) ($t['badge'] ?? ''));
-                    ?>
-                        <a class="tool-card tool-tile" href="<?= e($t['url']) ?>"
-                           role="listitem"
-                           data-cat="<?= e($t['cat']) ?>"
-                           data-search="<?= e(searchIndex($t, $categories)) ?>">
-                            <span class="tool-tile-icon" aria-hidden="true">
-                                <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e($t['icon']) ?>"/></svg>
-                            </span>
-                            <span class="tool-tile-body">
-                                <span class="tool-tile-head">
-                                    <span class="tool-name"><?= e($t['name']) ?></span>
-                                    <?php if ($badge !== ''): ?>
-                                        <span class="tool-badge"><?= e($badge) ?></span>
-                                    <?php endif; ?>
-                                </span>
-                                <?php if ($t['desc'] !== ''): ?>
-                                    <span class="tool-desc"><?= e($t['desc']) ?></span>
-                                <?php endif; ?>
-                            </span>
-                            <span class="tool-go" aria-hidden="true">
-                                <svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
-                            </span>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-
-                <!-- Empty state (ux:no-results): guidance + reset, never a blank grid. -->
-                <div class="empty-state" id="emptyState" role="status" hidden>
-                    <img class="illus empty-illus empty-photo" src="src/assets/image/boyfromwhole.png" alt="কোনো টুল পাওয়া যায়নি — Repdoc ইলাস্ট্রেশন" width="500" height="500" loading="lazy" decoding="async">
-                    <p class="empty-title">কোনো টুল পাওয়া যায়নি</p>
-                    <p class="empty-text" id="emptyHint">অন্য ক্যাটাগরি চেষ্টা করুন।</p>
-                    <button type="button" class="btn btn-secondary" id="resetSearch">সব টুল দেখুন</button>
-                </div>
-                    </div><!-- /.dir-main -->
-
-                    <aside class="dir-rail" aria-label="জনপ্রিয় টুলস">
-                        <div class="rail-block" id="featured" aria-labelledby="featuredHeading">
-                            <p class="featured-eyebrow">
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2.6 14.9 8.6 21.4 9.5 16.7 14.1 17.8 20.6 12 17.5 6.2 20.6 7.3 14.1 2.6 9.5 9.1 8.6"/></svg>
-                                বিশেষ
-                            </p>
-                            <h2 class="rail-title" id="featuredHeading">জনপ্রিয় টুলস</h2>
-                            <?php foreach ($featured as $i => $t): ?>
-                                <article class="featured-card featured-slip">
-                                    <p><?= e($t['featured_desc'] ?? $t['desc']) ?></p>
-                                    <div class="featured-art">
-                                        <img src="src/assets/image/tools-featured.png" alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" width="385" height="251" loading="lazy" decoding="async">
-                                    </div>
-                                    <a class="btn btn-primary" href="<?= e($t['url']) ?>" aria-label="<?= e($t['name']) ?> খুলুন">
-                                        <span aria-hidden="true">খুলুন</span>
-                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                                    </a>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-
-                    </aside>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── Process: illustrated steps ── -->
-        <section class="section how-section" id="how" aria-labelledby="howHeading">
-            <div class="container">
-                <div class="section-head">
-                    <div>
-                        <h2 id="howHeading">কীভাবে কাজ করে</h2>
-                    </div>
-                </div>
-                <ol class="how-grid">
-                    <li class="how-card">
-                        <figure class="how-figure">
-                            <img src="src/assets/image/step1.webp" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" width="675" height="567" loading="lazy" decoding="async">
-                        </figure>
-                        <span class="step-num" aria-hidden="true">১</span>
-                        <h3>টুল বেছে নিন</h3>
-                        <p>দরকারি ডকুমেন্টস টুল খুলুন।</p>
-                    </li>
-                    <li class="how-card">
-                        <figure class="how-figure">
-                            <img src="src/assets/image/step2.webp" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" width="760" height="1266" loading="lazy" decoding="async">
-                        </figure>
-                        <span class="step-num" aria-hidden="true">২</span>
-                        <h3>তথ্য দিন</h3>
-                        <p>ফরমে আপনার তথ্য পূরণ করুন।</p>
-                    </li>
-                    <li class="how-card">
-                        <figure class="how-figure">
-                            <img src="src/assets/image/step3.webp" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" width="760" height="1026" loading="lazy" decoding="async">
-                        </figure>
-                        <span class="step-num" aria-hidden="true">৩</span>
-                        <h3>ডাউনলোড করুন</h3>
-                        <p>Word ও PDF আকারে ফাইল নিন — প্রিন্ট বা ডাউনলোড করুন।</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <!-- ── Trust strip ── -->
-        <section class="section" aria-labelledby="trustHeading">
-            <div class="container">
-                <div class="section-head">
-                    <div>
-                        <h2 id="trustHeading">কেন Repdoc</h2>
-                    </div>
-                </div>
-                <figure class="why-banner">
-                    <img src="src/assets/image/why-us.webp" alt="PDF, Word, Excel, PSD, AI ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" width="1264" height="519" loading="lazy" decoding="async">
-                </figure>
-                <ul class="trust-strip">
-                    <?php foreach ($trust as $item): ?>
-                        <li class="trust-tile">
-                            <span class="trust-icon" aria-hidden="true">
-                                <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e($item['icon']) ?>"/></svg>
-                            </span>
-                            <span><strong><?= e($item['title']) ?></strong><?= e($item['text']) ?></span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        </section>
-
-        <!-- ── About / disclaimer ── -->
-        <section class="section section-alt" id="about" aria-labelledby="aboutHeading">
-            <div class="container about-grid">
-                <div class="about-inner">
-                    <h2 id="aboutHeading"><?= e($BRAND) ?> সম্পর্কে</h2>
-                    <p>
-                        <?= e($BRAND) ?> কম্পিউটার অপারেটরের জন্য একটি স্বতন্ত্র প্লাটফর্ম — দোকান কিংবা অফিস, আপনার কাস্টমার ও নাগরিকদের দ্রুত, নির্ভুল ও নিখুতভাবে সেবা প্রদানের উদ্দেশ্যে এক ছাদের নিচে সকল দরকারি সকল টুলস এবং রিসোর্স সরবরাহই আমাদের উদ্দেশ্য।
-                    </p>
-                    <p class="about-legal"></p>
-                    <p>
-                        <a class="btn btn-secondary" href="<?= e(repdoc_url('about/')) ?>">
-                            <span>আমাদের সম্পর্কে আরও জানুন</span>
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </a>
-                    </p>
-                </div>
-                <ul class="about-gallery">
-                    <li>
-                        <figure>
-                            <img src="src/assets/image/about1.webp" alt="এলোমেলো কাগজের স্তূপের পাশে গোছানো ডিজিটাল ডকুমেন্ট" width="760" height="316" loading="lazy" decoding="async">
-                            <figcaption>বারবার ফাইল হারানোর ভয় নেই।</figcaption>
-                        </figure>
-                    </li>
-                    <li>
-                        <figure>
-                            <img src="src/assets/image/about2.webp" alt="ডকুমেন্ট তৈরির ধাপগুলো একসঙ্গে চলছে এমন একটি কাজের দৃশ্য" width="760" height="316" loading="lazy" decoding="async">
-                            <figcaption>নির্ভুল ও দ্রুত সেবা প্রদানের নিশ্চয়তা।</figcaption>
-                        </figure>
-                    </li>
-                    <li>
-                        <figure>
-                            <img src="src/assets/image/about3.webp" alt="Repdoc থেকে প্রত্যয়ন, সনদ ও ফরম Word ও PDF আকারে বের হচ্ছে" width="760" height="316" loading="lazy" decoding="async">
-                            <figcaption>লক্ষাধিক Word, Excel, PSD ও AI ফাইল</figcaption>
-                        </figure>
-                    </li>
-                </ul>
-            </div>
-        </section>
-
-        <!-- ── Closing CTA: ready-to-start invitation ── -->
-        <section class="section cta-band" aria-labelledby="ctaHeading">
-            <div class="container">
-                <div class="cta-start">
-                    <div class="cta-start-copy">
-                        <p class="cta-eyebrow">
-                            <span class="cta-eyebrow-mark" aria-hidden="true">
-                                <svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg>
-                            </span>
-                            সহজ · দ্রুত · নির্ভরযোগ্য
-                        </p>
-                        <h2 id="ctaHeading">আমাদের সাথে যোগ দিন</h2>
-                        <p class="cta-lead">৬৪ জেলা থেকেই আবেদন অনুমোদন করা হচ্ছে।</p>
-                        <p class="cta-note">আপনি একজন কম্পিউটার অপারেটর অথবা অফিস হিসেবে আবেদন করতে পারেন। দ্রুত অনুমোদন পেতে আপনার প্রতিষ্ঠান বা অফিসের প্রমাণক যুক্ত করুন — অনুমোদনের পর সব টুল ব্যবহার করা যাবে।</p>
-                        <ul class="cta-perks">
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>রেডি টেমপ্লেট</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>নিরাপদ লগইন</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mobile"/></svg>সব ডিভাইসে</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg>দ্রুত ডাউনলোড</li>
-                        </ul>
-                    </div>
-                    <figure class="cta-start-art">
-                        <img src="src/assets/image/cta-start.webp" alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট, প্রতিবেদন ও অন্যান্য টুলসের টেমপ্লেট" width="960" height="480" loading="lazy" decoding="async">
-                    </figure>
-                    <div class="cta-start-actions">
-                        <a class="btn btn-primary" href="<?= e($APPLY_URL) ?>">
-                            <span>অপারেটর হিসেবে আবেদন</span>
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </a>
-                        <a class="btn btn-secondary" href="<?= e($LOGIN_URL) ?>">প্রবেশ করুন</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="site-footer footer-mint">
-        <div class="container footer-grid footer-grid--5">
-            <div class="footer-brand">
-                <a class="brand footer-brandmark" href="#top" aria-label="<?= e($BRAND) ?> — হোম">
-                    <img class="brand-logo" src="<?= e($LOGO) ?>" alt="<?= e($BRAND) ?>" width="132" height="44" loading="lazy" decoding="async">
-                </a>
-                <p class="footer-tagline">বাংলাদেশ · অপারেটর ডকুমেন্ট টুলকিট</p>
-                <p class="footer-about">ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, AI, PLP আকারে। এক অ্যাকাউন্টেই সব টুল।</p>
-                <p class="footer-legal">স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</p>
-                <ul class="social-links social-links--icons" aria-label="সোশ্যাল মিডিয়া">
-                    <li><a href="https://github.com/Repdoc-BD" target="_blank" rel="noopener" aria-label="Repdoc on GitHub">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
-                    </a></li>
-                    <li><a href="https://www.facebook.com/Repdocbdofficial" target="_blank" rel="noopener" aria-label="Repdoc on Facebook">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                    </a></li>
-                    <li><a href="https://www.youtube.com/@Repdocbdofficial" target="_blank" rel="noopener" aria-label="Repdoc on YouTube">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.7 4.7 12 4.7 12 4.7s-6.7 0-8.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 4.8 2.8 2.8 0 0 0 2 2c1.8.5 8.5.5 8.5.5s6.7 0 8.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-4.8z"/><polygon points="10 15 15 12 10 9"/></svg>
-                    </a></li>
-                    <li><a href="https://x.com/Repdocbdofficial" target="_blank" rel="noopener" aria-label="Repdoc on X">
-                        <svg class="icon icon-brand" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17.5 3h3.1l-6.8 7.8L21.8 21h-6.3l-4.9-6.4L5 21H1.9l7.3-8.3L1.6 3h6.4l4.4 5.9L17.5 3zm-1.1 16.1h1.7L7.2 4.8H5.4l11 14.3z"/></svg>
-                    </a></li>
-                    <li><a href="https://t.me/Repdocbdofficial" target="_blank" rel="noopener" aria-label="Repdoc on Telegram">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3 2 10.4l6.1 2.3L10.4 19l4-4.6 5.1 3.8z"/><path d="m8.1 12.7 9.9-7.3-7.6 8.4"/></svg>
-                    </a></li>
-                </ul>
-            </div>
-
-            <nav class="footer-col" aria-label="দ্রুত লিংক">
-                <h3 class="footer-head">
-                    <span class="footer-head-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-link"/></svg></span>
-                    দ্রুত লিংক
-                </h3>
-                <ul>
-                    <li><a href="#top">হোম পেজ</a></li>
-                    <li><a href="#tools">সব টুলস</a></li>
-                    <li><a href="showcase/">টেমপ্লেট শোকেস</a></li>
-                    <li><a href="software/">সফটওয়্যার ডাউনলোড</a></li>
-                    <li><a href="#how">কীভাবে কাজ করে</a></li>
-                    <li><a href="<?= e(repdoc_url('about/')) ?>">আমাদের সম্পর্কে</a></li>
-                    <li><a href="<?= e($LOGIN_URL) ?>">লগ ইন</a></li>
-                </ul>
-            </nav>
-
-            <nav class="footer-col" aria-label="সেবাসমূহ">
-                <h3 class="footer-head">
-                    <span class="footer-head-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-file"/></svg></span>
-                    সেবাসমূহ
-                </h3>
-                <ul>
-                    <?php foreach ($tools as $tool): ?>
-                        <li><a href="<?= e($tool['url']) ?>"><?= e($tool['menu'] ?? $tool['name']) ?></a></li>
-                    <?php endforeach; ?>
-                    <li><a href="<?= e(repdoc_url('sonod/')) ?>">সনদ গাইড</a></li>
-                    <li><a href="<?= e(repdoc_url('verify/')) ?>">সনদ যাচাই</a></li>
-                </ul>
-            </nav>
-
-            <nav class="footer-col" aria-label="সহায়তা">
-                <h3 class="footer-head">
-                    <span class="footer-head-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
-                    সহায়তা
-                </h3>
-                <ul>
-                    <li><a href="#how">কীভাবে কাজ করে</a></li>
-                    <li><a href="privacy/">গোপনীয়তা নীতি</a></li>
-                    <li><a href="<?= e($APPLY_URL) ?>">অ্যাকাউন্টের জন্য আবেদন</a></li>
-                    <li><a href="#featured">জনপ্রিয় টুলস</a></li>
-                    <li><a href="#tools">সব টুলস</a></li>
-                </ul>
-            </nav>
-
-            <div class="footer-col footer-contact">
-                <h3 class="footer-head">
-                    <span class="footer-head-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-send"/></svg></span>
-                    যোগাযোগ
-                </h3>
-                <ul>
-                    <li><a href="https://t.me/Repdocbdofficial" target="_blank" rel="noopener">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3 2 10.4l6.1 2.3L10.4 19l4-4.6 5.1 3.8z"/><path d="m8.1 12.7 9.9-7.3-7.6 8.4"/></svg>
-                        <span>টেলিগ্রাম সাপোর্ট</span>
-                    </a></li>
-                    <li><a href="https://www.facebook.com/Repdocbdofficial" target="_blank" rel="noopener">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                        <span>ফেসবুক পেজ</span>
-                    </a></li>
-                    <li><a href="https://github.com/Repdoc-BD" target="_blank" rel="noopener">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
-                        <span>গিটহাব রিপো</span>
-                    </a></li>
-                    <li><a href="https://www.youtube.com/@Repdocbdofficial" target="_blank" rel="noopener">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.7 4.7 12 4.7 12 4.7s-6.7 0-8.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 4.8 2.8 2.8 0 0 0 2 2c1.8.5 8.5.5 8.5.5s6.7 0 8.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-4.8z"/><polygon points="10 15 15 12 10 9"/></svg>
-                        <span>ইউটিউব চ্যানেল</span>
-                    </a></li>
-                </ul>
-            </div>
+        <div class="kb" id="kb" aria-hidden="true"></div>
+        <div class="dl" id="dl">
+          <span class="pill" title="Word"><svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#2B579A"/><text x="24" y="35" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">W</text></svg>Word</span>
+          <span class="pill" title="PDF"><svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#D93025"/><text x="24" y="31" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">PDF</text></svg>PDF</span>
+          <span class="pill" title="Excel"><svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#1D6F42"/><text x="24" y="35" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">X</text></svg>Excel</span>
+          <span class="pill" title="PSD — Photoshop সোর্স ফাইল"><svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#001E36"/><text x="24" y="34" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#31A8FF">Ps</text></svg>PSD <small>Photoshop সোর্স ফাইল</small></span>
+          <span class="pill" title="Adobe Illustrator (Ai)"><svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#330000"/><text x="24" y="34" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#FF9A00">Ai</text></svg>Adobe Illustrator (Ai)</span>
+          <span class="pill" title="PLP"><svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#211A3F"/><text x="24" y="31" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#7B61FF">PLP</text></svg>PLP</span>
+          <span class="btn p">ডাউনলোড</span>
         </div>
+      </div>
+      <div class="pwrap"><div class="paper" id="paper"><div class="pc"><div class="wm">নমুনা</div>
+        <div class="pi"><div class="top"><span>Repdoc নমুনা ফরম</span><span>তারিখ: ১৮/১১/২০২৬</span></div>
+        <h3>প্রত্যয়ন পত্র</h3>
+        <p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <span class="v" data-i="0"></span>, পিতা <span class="v" data-i="1"></span>, গ্রাম <span class="v" data-i="2"></span>, জেলা <span class="v" data-i="3"></span>-এর একজন স্থায়ী বাসিন্দা।</p></div>
+        <div class="qr"></div><div class="sig">স্বাক্ষর</div><div class="stamp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>অনুমোদিত</span></div></div>
+      </div><div class="paper-dl" id="paperDl" aria-hidden="true"><svg viewBox="0 0 96 96" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18 6v20" stroke-width="6" opacity=".38"/><path d="M32 2v22" stroke-width="6" opacity=".62"/><path d="M64 2v22" stroke-width="6" opacity=".62"/><path d="M78 6v20" stroke-width="6" opacity=".38"/></g><path d="M39 16h18v30h16L48 82 23 46h16z" fill="currentColor"/><path d="M55 40 42 60h8l-4 14L62 52h-9l6-12z" fill="#fff"/><path d="M14 90h68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".28"/></svg></div><div class="paper-dl-txt" id="paperDlTxt" aria-hidden="true">চলুন জেনে নেই বিস্তারিত।</div></div>
+    </div>
+  </div>
+</section>
 
-        <div class="footer-base">
-            <div class="container footer-base-inner">
-                <p>&copy; <?= date('Y') ?> <?= e($BRAND) ?>. সর্বস্বত্ব সংরক্ষিত — বাংলাদেশ থেকে।</p>
-                <a class="back-top" href="#top">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
-                    <span>উপরে</span>
-                </a>
-            </div>
-        </div>
-    </footer>
+<section class="hs" id="hs" aria-label="তিন ধাপে কাজ">
+  <div class="hpin"><div class="htrack" id="htrack">
+      <div class="hp intro"><h2>তিন ধাপে কাজ শেষ</h2><p>ফোন বা ল্যাপটপ — যেটাতেই কাজ করুন, ধাপ একই।</p></div>
+      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-1.webp" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" loading="lazy"></div><div class="meta"><span class="n">১</span><div><h3>টুল বেছে নিন</h3><p>দরকারি ডকুমেন্টস টুল খুলুন।</p></div></div></article>
+      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-2.webp" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" loading="lazy"></div><div class="meta"><span class="n">২</span><div><h3>তথ্য দিন</h3><p>ফরমে আপনার তথ্য পূরণ করুন।</p></div></div></article>
+      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-3.webp" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" loading="lazy"></div><div class="meta"><span class="n">৩</span><div><h3>ডাউনলোড করুন</h3><p>Word ও PDF আকারে ফাইল নিন — প্রিন্ট বা ডাউনলোড করুন।</p></div></div></article>
+    </div><div class="hbar" aria-hidden="true"><i id="hbar"></i></div></div>
+</section>
 
-    <script src="src/assets/js/home.js?v=3" defer></script>
+<section class="about-block" id="about" aria-labelledby="fill" style="overflow-x:clip">
+  <h2 id="fill">এক ছাদের নিচে সকল দরকারি টুলস এবং রিসোর্স সরবরাহই আমাদের উদ্দেশ্য।</h2>
+  <a class="btn o" href="/about">আমাদের সম্পর্কে আরও জানুন</a>
+  <div class="about3" id="collage">
+    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-1.webp" alt="এলোমেলো কাগজের স্তূপের পাশে গোছানো ডিজিটাল ডকুমেন্ট" loading="lazy"></div><figcaption>বারবার ফাইল হারানোর ভয় নেই।</figcaption></figure>
+    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-2.webp" alt="ডকুমেন্ট তৈরির ধাপগুলো একসঙ্গে চলছে এমন একটি কাজের দৃশ্য" loading="lazy"></div><figcaption>নির্ভুল ও দ্রুত সেবা প্রদানের নিশ্চয়তা।</figcaption></figure>
+    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-3.webp" alt="Repdoc থেকে প্রত্যয়ন, সনদ ও ফরম Word ও PDF আকারে বের হচ্ছে" loading="lazy"></div><figcaption>নানা ফরম্যাটের ফাইল — Word, Excel, PSD ও Adobe Illustrator (Ai)।</figcaption></figure>
+  </div>
+  <p class="tag">সহজ, দ্রুত, নির্ভরযোগ্য।</p>
+</section>
+
+<section class="cl" id="changelog" aria-labelledby="cl-h">
+  <aside><div><div class="ver" id="ver" aria-hidden="true">২.০</div><h2 id="cl-h">চেঞ্জলগ</h2><p>Repdoc-এর দ্বিতীয় সংস্করণে কী কী নতুন, এক নজরে।</p></div></aside>
+  <div class="tl" id="tl"><i class="fl" id="fl" aria-hidden="true"></i>
+    <article class="ev"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-sp"/></svg></div><div class="bd"><h3>নতুন ডিজাইন<span>নতুন</span></h3><p>নীল থিম, স্ক্রলের সাথে চলা অ্যানিমেশন ও আরও গোছানো হোমপেইজ।</p></div></article>
+    <article class="ev"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></div><div class="bd"><h3>QR কোডসহ প্রত্যয়ন<span>উন্নত</span></h3><p>জনপ্রিয় সব প্রত্যয়ন প্রিন্ট বা PDF আকারে, QR কোডসহ।</p></div></article>
+    <article class="ev"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-sh"/></svg></div><div class="bd"><h3>সনদ যাচাই<span>নতুন</span></h3><p>সনদের সত্যতা যাচাই পেইজ থেকেই দেখে নেওয়া যায়।</p></div></article>
+    <article class="ev"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-fl"/></svg></div><div class="bd"><h3>সব ফরম্যাটে টেমপ্লেট<span>উন্নত</span></h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai) ও PLP — এক অ্যাকাউন্টেই সব।</p></div></article>
+    <article class="ev"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg></div><div class="bd"><h3>সফটওয়্যার ডাউনলোড<span>নতুন</span></h3><p>Windows, Android, macOS ও Linux-এর সফটওয়্যার, লগ ইন ছাড়াই।</p></div></article>
+    <article class="ev"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-ln"/></svg></div><div class="bd"><h3>গুরুত্বপূর্ণ লিংক<span>নতুন</span></h3><p>দরকারি ওয়েবসাইট ও সেবার লিংক এক জায়গায়।</p></div></article>
+  </div>
+</section>
+
+<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ সবার জন্য খোলা; তৈরি ও ডাউনলোডে অনুমোদিত অপারেটর লগইন লাগে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
+
+<section class="sec" id="tools"><h2>সকল টুলস</h2><p>দরকারি ডকুমেন্ট, ফরম ও সফটওয়্যার — এক জায়গায়।</p>
+  <div class="grid">
+    <a class="tool d c4" href="/showcase/"><div><h3>টেমপ্লেট শোকেস</h3><p>সব টেমপ্লেট ও ফরম একসাথে দেখুন এবং Word বা PDF-এ নিন।</p></div><em>খুলুন →</em></a>
+    <a class="tool c2" href="/genaretor/cvmaker/"><div><h3>সিভি মেকার</h3><p>টেমপ্লেট বেছে সিভি বানিয়ে ডাউনলোড করুন।</p></div><em>খুলুন →</em></a>
+    <a class="tool c2" href="/genaretor/prottoyon/"><div><h3>অনলাইন প্রত্যয়ন</h3><p>জনপ্রিয় সব প্রত্যয়ন, প্রিন্ট বা PDF, QR কোডসহ।</p></div><em>খুলুন →</em></a>
+    <a class="tool c2" href="/genaretor/certificate/"><div><h3>প্রত্যয়ন টেমপ্লেট</h3><p>অফলাইনে কাজের জন্য এডিটেবল Word ফরম্যাট।</p></div><em>খুলুন →</em></a>
+    <a class="tool c2" href="/offlinefiles/"><div><h3>PSD / Adobe Illustrator (Ai) / PLP</h3><div class="fmt-row" aria-hidden="true"><span class="fi"><svg class="fmt-badge" viewBox="0 0 48 48" focusable="false"><rect width="48" height="48" rx="10" fill="#001E36"/><text x="24" y="34" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#31A8FF">Ps</text></svg>PSD</span><span class="fi"><svg class="fmt-badge" viewBox="0 0 48 48" focusable="false"><rect width="48" height="48" rx="10" fill="#330000"/><text x="24" y="34" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#FF9A00">Ai</text></svg>Ai</span><span class="fi"><svg class="fmt-badge" viewBox="0 0 48 48" focusable="false"><rect width="48" height="48" rx="10" fill="#211A3F"/><text x="24" y="31" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#7B61FF">PLP</text></svg>PLP</span></div><p>প্রিন্ট-রেডি ডিজাইন ফাইল ডাউনলোড করুন। PSD — Photoshop সোর্স ফাইল।</p></div><em>খুলুন →</em></a>
+    <a class="tool c3" href="/officefiles/"><div><h3>Word / Excel টেমপ্লেট</h3><div class="fmt-row" aria-hidden="true"><span class="fi"><svg class="fmt-badge" viewBox="0 0 48 48" focusable="false"><rect width="48" height="48" rx="10" fill="#2B579A"/><text x="24" y="35" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">W</text></svg>Word</span><span class="fi"><svg class="fmt-badge" viewBox="0 0 48 48" focusable="false"><rect width="48" height="48" rx="10" fill="#1D6F42"/><text x="24" y="35" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">X</text></svg>Excel</span><span class="fi"><svg class="fmt-badge" viewBox="0 0 48 48" focusable="false"><rect width="48" height="48" rx="10" fill="#D93025"/><text x="24" y="31" text-anchor="middle" font-family="'Sora',Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">PDF</text></svg>PDF</span></div><p>অফিসের দৈনন্দিন কাজের ফাইল, এডিট করে ব্যবহারের জন্য তৈরি।</p></div><em>খুলুন →</em></a>
+    <a class="tool c3" href="/software/"><div><h3>সফটওয়্যার ডাউনলোড</h3><p>Windows, Android, macOS ও Linux — লগ ইন ছাড়াই।</p></div><em>খুলুন →</em></a>
+    <a class="tool s c6" href="/importantlinks/"><div><h3>গুরুত্বপূর্ণ লিংক</h3><p>দরকারি ওয়েবসাইট ও সেবার লিংক এক জায়গায়।</p></div><em>খুলুন →</em></a>
+  </div>
+</section>
+
+<section class="courses" id="courses" aria-labelledby="courses-h">
+  <h2 id="courses-h">AI কোর্স — অপারেটর থেকে এগিয়ে</h2>
+  <p style="color:var(--mute);max-width:38em">ডকুমেন্টের কাজের পাশাপাশি নিজের দক্ষতা বাড়ান। চারটি ট্র্যাক, ধাপে ধাপে শেখার জন্য সাজানো।</p>
+  <div class="disamb"><strong>AI = Artificial Intelligence, Adobe Illustrator নয়।</strong><p>এই কোর্স অংশে AI মানে Artificial Intelligence। আর টুলস ও ফাইল ফরম্যাটে যেখানে (Ai) দেখবেন, সেটি Adobe Illustrator (Ai) ফাইল ফরম্যাট — দুটি এক নয়।</p></div>
+  <!-- Courses: stacked editorial rows, not a card grid -->
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-1.webp" alt="Basic to Advance of AI কোর্সের ইলাস্ট্রেশন — ধাপে ধাপে শেখার পথ" loading="lazy"></div><div><div class="k">Track 01 · Foundation</div><h3><span>Basic to Advance of AI</span></h3><p>একদম শুরু থেকে — AI কী, কীভাবে ব্যবহার করবেন, প্রম্পট লেখা, দৈনন্দিন কাজে AI টুল, তারপর ধীরে ধীরে অ্যাডভান্সড ব্যবহার। যারা নতুন, তাদের জন্য প্রথম ট্র্যাক।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-2.webp" alt="AI Development কোর্সের ইলাস্ট্রেশন — কোড ও নিউরাল নেটওয়ার্ক" loading="lazy"></div><div><div class="k">Track 02 · Build</div><h3><span>AI Development</span></h3><p>AI দিয়ে অ্যাপ ও টুল বানানো — API ব্যবহার, চ্যাটবট ও অটোমেশন তৈরি, নিজের কাজের জন্য ছোট AI প্রোডাক্ট ডেভেলপ করা।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-3.webp" alt="AI Engineering কোর্সের ইলাস্ট্রেশন — সিস্টেম আর্কিটেকচার ও ডেটা ফ্লো" loading="lazy"></div><div><div class="k">Track 03 · Systems</div><h3><span>AI Engineering</span></h3><p>বড় পরিসরে AI সিস্টেম সাজানো — মডেল বাছাই, ডেটা পাইপলাইন, ডিপ্লয়মেন্ট ও নির্ভরযোগ্য প্রোডাকশন সেটআপের প্রকৌশল।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-4.webp" alt="Reverse Engineering with AI কোর্সের ইলাস্ট্রেশন — অ্যাপের স্তর বিশ্লেষণ" loading="lazy"></div><div><div class="k">Track 04 · Analyse</div><h3><span>Reverse Engineering with AI</span></h3><p>AI-এর সাহায্যে সফটওয়্যার ও সিস্টেম কীভাবে কাজ করে তা বোঝা — স্তর ধরে বিশ্লেষণ, আচরণ পর্যবেক্ষণ ও শেখার জন্য ডিকনস্ট্রাকশন।</p></div></article>
+</section>
+
+<section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
+  <div>
+    <div class="wr"><h3>সব ফরম্যাট এক জায়গায়</h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai), PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</p></div>
+    <div class="wr"><h3>এক অ্যাকাউন্টেই সব</h3><p>একটি অনুমোদিত লগইনে সব টুল, সব টেমপ্লেট, সব ফরম্যাট খোলা।</p></div>
+    <div class="wr"><h3>যেকোনো ডিভাইসে</h3><p>ফোন, ট্যাবলেট ও ডেস্কটপ — যেখান থেকে খুশি কাজ করুন।</p></div>
+  </div>
+</section>
+
+<!-- TODO: Add confirmed plan details / features for each subscription tier when supplied by owner. Do not invent billing period or features. -->
+<section class="pricing" id="pricing" aria-labelledby="pricing-h">
+  <h2 id="pricing-h">সাবস্ক্রিপশন</h2>
+  <p>আপনার প্রয়োজন অনুযায়ী প্ল্যান বেছে নিন।</p>
+  <div class="price-grid">
+    <article class="plan">
+      <h3><span>Starter</span></h3>
+      <div class="price">3,000৳</div>
+      <p class="plan-note">প্ল্যানের বিস্তারিত আসছে</p>
+      <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+    </article>
+    <article class="plan">
+      <h3><span>Pro</span></h3>
+      <div class="price">5,000৳</div>
+      <p class="plan-note">প্ল্যানের বিস্তারিত আসছে</p>
+      <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+    </article>
+    <article class="plan featured">
+      <h3><span>Lifetime</span></h3>
+      <div class="price">10,000৳</div>
+      <p class="plan-note">প্ল্যানের বিস্তারিত আসছে</p>
+      <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+    </article>
+  </div>
+</section>
+
+<section class="join"><div><h2>সারা দেশ থেকেই আবেদন চলছে</h2><p>কম্পিউটার অপারেটর বা অফিস হিসেবে আবেদন করুন। দ্রুত অনুমোদনের জন্য প্রতিষ্ঠানের প্রমাণক যুক্ত করুন — অনুমোদনের পর সব টুল ব্যবহার করতে পারবেন।</p><div class="acts"><a class="btn w" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a><a class="btn ow" href="<?= e($__homeAccountUrl) ?>"><?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?></a></div></div>
+<aside><div class="fr"><img src="/src/assets/image/repdocv2/join.webp" alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও টেমপ্লেট" loading="lazy" style="position:absolute;top:0;height:100%"></div><ul><li>রেডি টেমপ্লেট</li><li>নিরাপদ লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul></aside></section>
+</main>
+
+<footer id="contact">
+  <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="" width="512" height="512">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
+  <div><h4>সেবাসমূহ</h4><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
+  <div><h4>সহায়তা</h4><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li><li><a href="#courses">AI কোর্স</a></li></ul></div>
+  <div><h4>যোগাযোগ</h4><ul class="contact-list"><li><a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 1.695.57.42 1.605.42 1.305 2.22 0 1.605-.015 2.895-.015.58 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div></div>
+  <div class="copy">© ২০২৬ Repdoc। বাংলাদেশ থেকে। স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</div>
+</footer>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var clamp=function(v,a,b){a=a===undefined?0:a;b=b===undefined?1:b;return Math.min(b,Math.max(a,v))};
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* format marquee rows */
+var BADGE={
+ps:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#001E36"/><text x="24" y="34" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#31A8FF">Ps</text></svg>',
+ai:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#330000"/><text x="24" y="34" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#FF9A00">Ai</text></svg>',
+plp:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#211A3F"/><text x="24" y="31" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#7B61FF">PLP</text></svg>',
+word:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#2B579A"/><text x="24" y="35" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">W</text></svg>',
+excel:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#1D6F42"/><text x="24" y="35" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">X</text></svg>',
+pdf:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#D93025"/><text x="24" y="31" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">PDF</text></svg>'};
+var fm=[['Word','word'],['Excel','excel'],['PDF','pdf'],['PSD — Photoshop সোর্স ফাইল','ps'],['Adobe Illustrator (Ai)','ai'],['PLP','plp']];
+var rows=$$('.row');
+rows.forEach(function(r){r.innerHTML=Array(4).fill(fm.map(function(x){var mark=BADGE[x[1]]||('<b style="--c:'+x[1]+'"></b>');return '<span class="pill">'+mark+x[0]+'</span>'}).join('')).join('')});
+/* typing demo */
+function seg(t){if(window.Intl&&Intl.Segmenter){try{return Array.from(new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(t),function(s){return s.segment})}catch(e){}}return Array.from(t)}
+var F=[['মো. রাকিব হাসান',.30,.42],['মো. আব্দুল করিম',.42,.54],['রামপুর',.54,.62],['নেত্রকোনা',.62,.70]].map(function(x){return{g:seg(x[0]),a:x[1],b:x[2]}});
+var inp=$$('.inp'),vals=$$('.v'),steps=$$('#steps li'),tabs=$$('#tabs > span:not(.sel-cursor)'),selCursor=$('#selCursor');
+var paper=$('#paper'),dl=$('#dl'),prog=$('#prog'),stage=$('#how'),paperDl=$('#paperDl'),paperDlTxt=$('#paperDlTxt'),howH=$('#how-h'),stepsEl=$('#steps'),barEl=$('.bar'),formEl=$('.form');
+/* on-screen keyboard: keys built once, presses driven purely by scroll progress in render() */
+var kb=$('#kb'),keyEls=[],lastHit=-1;
+/* Bijoy unshifted layout — source: published Bijoy unshifted layout chart. Each entry: [Bengali primary legend, Latin physical key] */
+/* desktop-keyboard build: function row (Esc, F1-F12) on top, wide Tab / Caps Lock / Shift / Enter / Backspace modifiers and a full Ctrl/Win/Alt bottom row, all around the unchanged Bijoy letter keys. Every key joins keyEls, so the scroll-driven key-lighting sync works exactly as before. */
+var LET=[[['','`'],['১','1'],['২','2'],['৩','3'],['৪','4'],['৫','5'],['৬','6'],['৭','7'],['৮','8'],['৯','9'],['০','0'],['-','-'],['=','=']],[['ঙ','Q'],['য','W'],['ড','E'],['প','R'],['ট','T'],['চ','Y'],['জ','U'],['হ','I'],['গ','O'],['ড়','P'],['[','['],[']',']'],['ঃ','\\']],[['ৃ','A'],['ু','S'],['ি','D'],['া','F'],['্','G'],['ব','H'],['ক','J'],['ত','K'],['দ','L'],[';',';'],["'","'"]],[['্র','Z'],['ো','X'],['ে','C'],['র','V'],['ন','B'],['স','N'],['ম','M'],[',',','],['.','.'],['/','/']]];
+function mkKey(main,sub,cls){var k=document.createElement('span');k.className='key'+(cls?' '+cls:'');var m=document.createElement('span');m.className='kb-main';m.textContent=main;k.appendChild(m);if(sub){var s=document.createElement('span');s.className='kb-sub';s.textContent=sub;k.appendChild(s)}keyEls.push(k);return k}
+function mkRow(cls){var r=document.createElement('div');r.className='krow'+(cls?' '+cls:'');kb.appendChild(r);return r}
+(function(){var fr=mkRow('fnrow');fr.appendChild(mkKey('Esc','','fn'));['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'].forEach(function(f,ix){fr.appendChild(mkKey(f,'','fn'+((ix===4||ix===8)?' grp':'')))});LET.forEach(function(row,ri){var r=mkRow();if(ri===1)r.appendChild(mkKey('Tab','','mod w15'));if(ri===2)r.appendChild(mkKey('Caps Lock','','mod w175'));if(ri===3)r.appendChild(mkKey('Shift','','mod w225'));row.forEach(function(pair){r.appendChild(mkKey(pair[0],pair[1],''))});if(ri===0)r.appendChild(mkKey('Backspace','','mod w2'));if(ri===2)r.appendChild(mkKey('Enter','','mod w225'));if(ri===3)r.appendChild(mkKey('Shift','','mod w275'))});var br=mkRow();br.appendChild(mkKey('Ctrl','','mod w125'));br.appendChild(mkKey('Win','','mod w125'));br.appendChild(mkKey('Alt','','mod w125'));br.appendChild(mkKey('স্পেস','','space'));br.appendChild(mkKey('Alt','','mod w125'));br.appendChild(mkKey('Fn','','mod w125'));br.appendChild(mkKey('Ctrl','','mod w125'))})();
+/* grapheme -> key lookup, built from the legends actually printed on the keys (unshifted Bijoy), never from key order. A typed grapheme lights its own key when a legend matches it exactly; otherwise the first code point of the grapheme that has a key — its base character — so conjuncts and vowel-sign clusters (মো, রা, ব্দু, ত্র…) light their base key. Independent vowels, which are the shift layer in Bijoy, fall back to the physical key of their vowel sign (আ->া, ই->ি, উ->ু, এ->ে, ও->ো). A grapheme with no mappable character at all (e.g. ল, which has no unshifted key on this keyboard) lights nothing. Space lights the spacebar. */
+var keyByLegend={},spaceIx=-1;
+keyEls.forEach(function(k,ix){var m=k.querySelector('.kb-main');if(m){var t=m.textContent;if(t&&!(t in keyByLegend))keyByLegend[t]=ix}if(k.classList.contains('space'))spaceIx=ix});
+var VSIGN={'আ':'া','ই':'ি','ঈ':'ি','উ':'ু','ঊ':'ু','এ':'ে','ঐ':'ে','ও':'ো','ঔ':'ো'};
+function keyFor(g){if(!g)return -1;if(g===' ')return spaceIx;if(g in keyByLegend)return keyByLegend[g];var cps=Array.from(g);for(var i=0;i<cps.length;i++){var c=cps[i];if(c in keyByLegend)return keyByLegend[c];var v=VSIGN[c];if(v&&(v in keyByLegend))return keyByLegend[v]}return -1}
+function render(p){var s=p<.3?0:p<.7?1:2;steps.forEach(function(li,i){li.classList.toggle('on',i===s)});
+/* tool selection — phase 1 only (p 0-.30, step 1 active): the four tabs highlight in sequence, driven purely by scroll progress (no timers). A cursor glides to each tab and presses it; the sequence settles on প্রত্যয়ন (tab 0), matching the document filled next. Scrolling back reverses it. */
+var SEQ=[0,1,2,3,0];
+if(reduce){tabs.forEach(function(t,i){t.classList.toggle('on',i===0);t.style.transform=''});if(selCursor)selCursor.style.opacity='0'}
+else{var q=clamp(p/.30),sf=q*5,slot=Math.min(4,Math.floor(sf)),sl=q>=1?1:(sf-slot),act=SEQ[slot],prev=slot===0?SEQ[0]:SEQ[slot-1];var press=(sl>.68&&sl<1)?Math.sin((sl-.68)/.32*Math.PI):0;tabs.forEach(function(t,i){t.classList.toggle('on',i===act);t.style.transform=(i===act&&press>0)?('scale('+(1-.07*press).toFixed(3)+')'):''});if(selCursor&&tabs[prev]&&tabs[act]){var g=clamp(sl/.35),ge=g*g*(3-2*g);var px=tabs[prev].offsetLeft+tabs[prev].offsetWidth/2,cx=tabs[act].offsetLeft+tabs[act].offsetWidth/2,py=tabs[prev].offsetTop+tabs[prev].offsetHeight,cy=tabs[act].offsetTop+tabs[act].offsetHeight;var x=px+(cx-px)*ge,y=py+(cy-py)*ge-Math.sin(ge*Math.PI)*5+press*3;var co=clamp(p/.02)*(1-clamp((p-.275)/.025));selCursor.style.opacity=co.toFixed(3);selCursor.style.transform='translate3d('+(x-3).toFixed(1)+'px,'+(y-6).toFixed(1)+'px,0) scale('+(1-.16*press).toFixed(3)+')'}else if(selCursor){selCursor.style.opacity='0'}}
+paper.classList.toggle('go',p>.12);var pressing=false,curG=null;F.forEach(function(f,i){var k=clamp((p-f.a)/(f.b-f.a));var n=Math.round(f.g.length*k);if(k>0&&k<1){pressing=true;if(n>0)curG=f.g[n-1]}var txt=f.g.slice(0,n).join('');if(inp[i])inp[i].firstElementChild.textContent=txt;vals[i].textContent=txt;if(inp[i])inp[i].classList.toggle('t',k>0&&k<1)});
+/* keyboard: visible only while typing; the lit key is the Bijoy key of the grapheme being typed at this same p (keyFor above) — it follows the text being typed, never the order of keys on the keyboard */
+var kbO=reduce?0:clamp((p-.27)/.03)*(1-clamp((p-.695)/.025));kb.style.opacity=kbO.toFixed(3);kb.style.transform='translate3d(0,'+((1-kbO)*8).toFixed(1)+'px,0)';var hit=pressing?keyFor(curG):-1;if(hit!==lastHit){if(lastHit>=0&&keyEls[lastHit])keyEls[lastHit].classList.remove('hit');if(hit>=0)keyEls[hit].classList.add('hit');lastHit=hit}
+dl.classList.toggle('on',p>.76);paper.classList.toggle('done',p>=.7);prog.style.transform='scaleX('+p+')';
+/* download: paper blends gradually into a super-fast download icon (blend p .84-.90). Descent is DEEPER and LONGER: position window p .85-1.00 with smoothstep easing (gentle at both ends, no plunge) and travel extended to 50vh (46vh on narrow screens), so the icon stays visible further down, gliding toward the bottom edge. Its fade is a slow blend-out spread across p .89-1.00 smoothstep — gradual while it is still visible and descending — reaching exactly 0% at p=1.00, the exact moment the stage unpins, so there is no dead scroll range and never an empty blank pinned frame after the icon leaves: the next section follows immediately. Below the icon, the text "চলুন জেনে নেই বিস্তারিত।" sits centered under it (left 50%, translateX(-50%), anchored 70px below the icon's center on desktop / 56px on mobile) at heading size (800 clamp(30px,4vw,44px) desktop, 25px mobile): it fades in p .855-.905 and RISES on the same descent easing (from +16vh to -14vh relative to its below-icon anchor) while the icon goes down and fades as it descends toward/past the text's area — both driven purely by scroll progress p, fully reversible. */
+if(reduce){paper.style.transform='';paper.style.opacity='';paperDl.style.opacity='1';paperDl.style.transform='translate(-50%,-50%) scale(1)';if(paperDlTxt){paperDlTxt.style.opacity='1';paperDlTxt.style.transform='translate3d(-50%,-50%,0)'}[howH,stepsEl,barEl,formEl].forEach(function(el){if(el){el.style.opacity='';el.style.transform='';el.style.pointerEvents=''}})}
+else{var m=clamp((p-.84)/.06),ms=m*m*(3-2*m),d=clamp((p-.85)/.15),de=d*d*(3-2*d),fo=clamp((p-.89)/.11),fe=fo*fo*(3-2*fo),dlTravel=window.innerWidth<820?46:50;if(ms>0){paper.style.transform='scale('+(1-.55*ms).toFixed(3)+') rotate('+(-2*ms).toFixed(2)+'deg)';paper.style.opacity=(1-ms).toFixed(3)}else{paper.style.transform='';paper.style.opacity=''}paperDl.style.opacity=(ms*(1-fe)).toFixed(3);paperDl.style.transform='translate(-50%,calc(-50% + '+(de*dlTravel).toFixed(1)+'vh)) scale('+(.7+.3*ms).toFixed(3)+')';if(paperDlTxt){var ti=clamp((p-.855)/.05),tie=ti*ti*(3-2*ti),ty=16-30*de;paperDlTxt.style.opacity=tie.toFixed(3);paperDlTxt.style.transform='translate3d(-50%,calc(-50% '+(ty>=0?'+ ':'- ')+Math.abs(ty).toFixed(1)+'vh),0)'}
+/* final-phase clearing, top to bottom, scroll-driven + reversible: heading first, then step indicators, then progress bar, then the whole form (tabs/fields/keyboard/format pills). Paper already blends out .84-.90 above. All gone by p .93, leaving only the download icon as the last element. Windows: heading .76-.84, steps .79-.87, bar .82-.90, form .85-.93. */
+[[howH,.76,.84],[stepsEl,.79,.87],[barEl,.82,.90],[formEl,.85,.93]].forEach(function(pair){var el=pair[0];if(!el)return;var t=clamp((p-pair[1])/(pair[2]-pair[1]));if(t<=0){el.style.opacity='';el.style.transform='';el.style.pointerEvents=''}else{var e=t*t*(3-2*t);el.style.opacity=(1-e).toFixed(3);el.style.transform='translate3d(0,'+(-14*e).toFixed(1)+'px,0)';el.style.pointerEvents=t>=1?'none':''}})}}
+var wr=$$('.wr');var fill=$('#fill');fill.innerHTML=fill.textContent.trim().split(/\s+/).map(function(w){return '<span>'+w+'</span>'}).join(' ');var fw=$$('#fill span');if(reduce)fw.forEach(function(x){x.classList.add('on')});
+var hw=$('#hw'),hi=$('#hi'),par=$$('[data-par]'),hs=$('#hs'),htrack=$('#htrack'),hbar=$('#hbar'),col=$('#collage'),cards=$$('.cc');
+var CC=[[-260,70,-8],[0,-90,5],[260,100,9]];
+/* mobile scatter offsets for the same About cards when stacked: sideways shift kept to 14px (inside the 24px page padding even once rotation widens the bounding box), scatter carried mainly by vertical offset + rotation so no card overflows or leaves the viewport sideways */
+var MCC=[[-14,64,-4],[14,88,3.5],[-14,72,-3.5]];
+/* untransformed document top of an element (offset chain ignores transforms, so a card's own scatter transform cannot feed back into its scroll progress) */
+var docTop=function(el){var t=0;while(el){t+=el.offsetTop;el=el.offsetParent}return t};
+var tl=$('#tl'),fl=$('#fl'),evs=$$('.ev'),ver=$('#ver');
+var bn=function(t){return t.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[+d]})};
+if(reduce)evs.forEach(function(e){e.classList.add('on')});
+var hero=$('.hero'),h1=$('.hero h1'),hp=$('.hero p'),hb=$$('.hero .acts .btn');
+function rowsW(){return rows.map(function(r){return r.scrollWidth/4})}var W=rowsW();
+var tick=false;
+var navEl=$('#nav'),lastY=window.scrollY,navHidden=false;
+function update(){tick=false;var y=window.scrollY,vh=window.innerHeight;navEl.classList.toggle('s',y>20);
+/* auto-hide header: the hide offset lives on the independent CSS translate property, so it composes with — never fights — the intro's WAAPI transform animation on this same element. Past 120px, scrolling down slides the header away; any upward scroll brings it back; at the top it is always visible. 4px dead zone avoids jitter. Runs before the reduced-motion return so the toggle still applies there, where the CSS transition is disabled and the switch is instant. */
+if(y<=120){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
+else if(y>lastY+4){if(!navHidden){navHidden=true;navEl.classList.add('hide')}lastY=y}
+else if(y<lastY-4){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
+if(reduce){return}
+  (function(){var b=hero.getBoundingClientRect(),q=clamp(-b.top/(b.height*.6));function f(k,d){return Math.max(0,1-clamp((q-(d||0))*k))}h1.style.opacity=f(1.5).toFixed(3);h1.style.transform='translate3d(0,'+(-q*80).toFixed(1)+'px,0) scale('+(1-q*.06).toFixed(3)+')';h1.style.filter=q>.02?('blur('+(q*8).toFixed(1)+'px)') : '';hp.style.opacity=f(1.9).toFixed(3);hp.style.transform='translate3d(0,'+(-q*50).toFixed(1)+'px,0)';var x=q*window.innerWidth*.6;hb.forEach(function(el,i){el.style.transform='translate3d('+(((i?1:-1)*x).toFixed(1))+'px,0,0)';el.style.opacity=f(1.6,.25).toFixed(3);el.style.pointerEvents=q>.7?'none':''})})();
+  (function(){var b=tl.getBoundingClientRect(),pt=vh*.6,h=clamp(pt-b.top,0,b.height),r=h/b.height;fl.style.transform='scaleY('+r.toFixed(3)+')';evs.forEach(function(e){e.classList.toggle('on',e.getBoundingClientRect().top+29<pt)});ver.textContent=bn((Math.round(r*20)/10).toFixed(1))})();
+  var r=stage.getBoundingClientRect();render(clamp(-r.top/(r.height-vh)));
+  rows.forEach(function(el,i){var w=W[i]||1,d=(y*.35)%w;el.style.transform='translate3d('+(el.dataset.dir==='1'?-d:d-w)+'px,0,0)'});
+  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.2,1).toFixed(2)});
+  (function(){var b=hw.getBoundingClientRect(),p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='scale('+(.85+.15*q).toFixed(3)+')'})();
+  par.forEach(function(im){var b=im.parentElement.getBoundingClientRect();if(b.bottom<-80||b.top>vh+80)return;var p=clamp((vh-b.top)/(vh+b.height));im.style.transform='translate3d(0,'+((p-.5)*-60).toFixed(1)+'px,0)'});
+  (function(){var b=fill.getBoundingClientRect(),p=clamp((vh*.8-b.top)/(b.height+vh*.35)),n=p*fw.length;fw.forEach(function(x,i){x.classList.toggle('on',i<n)})})();
+  (function(){var b=hs.getBoundingClientRect(),p=clamp((-b.top/(b.height-vh)-.06)/.88),m=Math.max(0,htrack.scrollWidth-window.innerWidth);htrack.style.transform='translate3d('+(-p*m).toFixed(1)+'px,0,0)';hbar.style.transform='scaleX('+p+')'})();
+  (function(){if(window.innerWidth<=820){/* mobile: the three cards stack vertically, so a single group progress finished before the lower cards ever entered the viewport and their scatter was never seen. Each card now runs the desktop scatter -> assemble on its own scroll progress instead: same entry point (top at 95% of the viewport), same .7vh travel, same cubic ease-out and the same .35 -> 1 opacity ramp, measured on the card's untransformed layout top and driven purely by scroll position, so scrolling back reverses it exactly like desktop. The assembled end state (progress 1) applies no offset at all, leaving the current stacked mobile layout untouched. */
+    cards.forEach(function(c,i){var top=docTop(c)-y,p=clamp((vh*.95-top)/(vh*.7)),q=1-Math.pow(1-p,3),v=MCC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.35+.65*q).toFixed(2)})}
+    else{var b=col.getBoundingClientRect(),p=clamp((vh*.95-b.top)/(vh*.7)),q=1-Math.pow(1-p,3);cards.forEach(function(c,i){var v=CC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.35+.65*q).toFixed(2)})}})();
+}
+function req(){if(!tick){tick=true;requestAnimationFrame(update)}}
+window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',function(){W=rowsW();req()});
+if(document.fonts)document.fonts.ready.then(function(){W=rowsW();req()});
+if(reduce)render(1);
+update();
+/* page-load intro (hero only): designer cursors assemble the first screen, strictly one cursor per element — every hero element starts offset and transparent, its own paired Figma-style cursor glides in with it, places it into its final spot with a small settle, then merges into the element itself (shrinks and fades at the element's own position, never wandering off). There are no ambient or random cursors. Quick staggered cascade (~2.2s). Purely decorative: the cursor layer is pointer-events:none, and every animation uses WAAPI fill:'backwards' only, so the moment an element's animation ends it is back to exactly its natural state and the existing scroll-driven hero motion takes over untouched. Skipped entirely under prefers-reduced-motion, and skipped if the page loads already scrolled. */
+(function(){
+if(reduce||window.scrollY>120||!Element.prototype.animate)return;
+document.body.classList.add('intro-lock');
+var layer=document.createElement('div');layer.id='introC';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);
+var COLORS=['#1E4FE0','#F24E1E','#A259FF','#1ABCFE','#0FA958','#FF7262','#FFC24B','#FF3D8A','#00C2A8','#7B61FF'];
+var PATH='M5 2.5 L20.5 13.2 L13.4 14.6 L16.2 21.6 L13.3 23 L10.5 16 L6.2 20.4 Z';
+function mkCur(c){var d=document.createElement('div');d.className='intro-cur';d.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="'+PATH+'" fill="'+c+'" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';layer.appendChild(d);return d}
+var ease='cubic-bezier(.22,.9,.26,1)';
+function P(x,y,s){return 'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+((s===undefined?1:s).toFixed(2))+')'}
+function place(el,dx,dy,delay,dur,ci,pre){
+  if(!el)return;pre=pre||'';
+  var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;
+  el.animate([
+    {transform:pre+'translate3d('+dx+'px,'+dy+'px,0) scale(.94)',opacity:'0'},
+    {transform:pre+'translate3d('+(dx*.55)+'px,'+(dy*.55)+'px,0) scale(.965)',opacity:'1',offset:.38},
+    {transform:pre+'translate3d('+(dx*.14)+'px,'+(dy*.14)+'px,0) scale(.995)',opacity:'1',offset:.74},
+    {transform:pre+'translate3d(0,0,0) scale(1.014)',opacity:'1',offset:.9},
+    {transform:pre+'translate3d(0,0,0) scale(1)',opacity:'1'}
+  ],{duration:dur,delay:delay,easing:ease,fill:'backwards'});
+  var gx=r.left+r.width/2-2,gy=r.top+r.height/2-2;
+  var cur=mkCur(COLORS[ci%COLORS.length]);
+  var T=delay+dur+360;
+  function f(t){return Math.min(.999,Math.max(0,t/T))}
+  cur.animate([
+    {transform:P(gx+dx*1.45,gy+dy*1.45-10),opacity:'0',offset:0},
+    {transform:P(gx+dx,gy+dy),opacity:'1',offset:f(delay*.7)},
+    {transform:P(gx+dx*.45,gy+dy*.45),opacity:'1',offset:f(delay+dur*.5)},
+    {transform:P(gx,gy),opacity:'1',offset:f(delay+dur)},
+    {transform:P(gx,gy,.78),opacity:'1',offset:f(delay+dur+70)},
+    {transform:P(gx,gy,.92),opacity:'1',offset:f(delay+dur+150)},
+    {transform:P(gx,gy,.28),opacity:'0',offset:1}
+  ],{duration:T,easing:ease,fill:'backwards'});
+}
+var lines=$$('.hero h1 .l');
+place($('#nav'),0,-36,60,750,0,'translateX(-50%) ');
+place($('.hero .badge'),-48,-20,150,700,1);
+place(lines[0],-66,12,240,780,2);
+place(lines[1],66,12,340,780,3);
+place(hp,0,46,450,720,4);
+place($('.hero .note'),0,42,540,700,5);
+place(hb[0],-54,32,630,680,6);
+place(hb[1],54,32,710,680,7);
+place(hw,0,92,790,850,8);
+place($('#rows'),0,64,910,800,9);
+setTimeout(function(){if(layer.parentNode)layer.parentNode.removeChild(layer);update()},2600);
+})();
+})();
+</script>
 </body>
 </html>

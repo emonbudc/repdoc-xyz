@@ -339,6 +339,7 @@ html{scroll-padding-top:108px}
 .home-v2 .bdris-head .main-nav-more-menu a{color:#223a63;font-weight:600;padding:9px 10px;border-radius:9px}
 .home-v2 .bdris-head .main-nav-more-menu a:hover{background:#eef4ff;color:#0b57d0}
 .home-v2 .bdris-head .head-actions{gap:8px;margin-left:auto}
+.home-v2 .bdris-head .main-nav,.home-v2 .bdris-head .nav-toggle{display:none!important}
 .home-v2 .bdris-head .icon-btn{width:40px;height:40px;padding:0;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s}
 .home-v2 .bdris-head .icon-btn:hover{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.26)}
 .home-v2 .bdris-head .theme-toggle{display:none}

@@ -353,6 +353,18 @@ function redirect(string $url): never
 }
 
 // ── Session ──────────────────────────────────────────────────────
+if (!function_exists('repdoc_session_cookie_domain')) {
+    function repdoc_session_cookie_domain(): string
+    {
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        $host = (string) preg_replace('/:\d+$/', '', $host);
+        if ($host === 'repdoc.xyz' || str_ends_with($host, '.repdoc.xyz')) {
+            return '.repdoc.xyz';
+        }
+        return '';
+    }
+}
+
 if (!function_exists('repdoc_session')) {
     function repdoc_session(): void
     {
@@ -366,6 +378,7 @@ if (!function_exists('repdoc_session')) {
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path'     => '/',
+                'domain'   => repdoc_session_cookie_domain(),
                 'httponly' => true,
                 'samesite' => 'Lax',
                 'secure'   => $https,

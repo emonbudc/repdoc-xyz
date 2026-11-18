@@ -19,6 +19,8 @@ Options -Indexes
 
     RewriteRule ^index\.php$ https://repdoc.xyz/ [R=301,L]
 
+    RewriteRule ^(?:tools|genaretor)(?:/.*)?$ https://tools.repdoc.xyz%{REQUEST_URI} [R=301,L]
+
     RewriteCond %{REQUEST_URI} !/$
     RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)$ https://repdoc.xyz/showcase/$1/$2/ [R=301,L]
 

@@ -383,7 +383,7 @@ if (!function_exists('repdoc_session')) {
                 'samesite' => 'Lax',
                 'secure'   => $https,
             ]);
-            session_name('repdoc_session');
+            session_name('repdoc_sid');
         }
         @session_start();
     }

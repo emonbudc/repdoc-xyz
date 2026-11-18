@@ -65,8 +65,8 @@ $_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['HTTP_USER_AGENT'] = 'RepdocRegressionTest/1.0';
 $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer SECRET-AUTH-TOKEN';
 $_SERVER['HTTP_X_API_KEY'] = 'SECRET-API-KEY';
-$_SERVER['HTTP_COOKIE'] = 'repdoc_session=SECRET-SESSION-VALUE';
-$_COOKIE = ['repdoc_session' => 'SECRET-SESSION-VALUE', 'theme' => 'SECRET-THEME'];
+$_SERVER['HTTP_COOKIE'] = 'repdoc_sid=SECRET-SESSION-VALUE';
+$_COOKIE = ['repdoc_sid' => 'SECRET-SESSION-VALUE', 'theme' => 'SECRET-THEME'];
 
 $sig = repdoc_log_bad_request(404, '/__security-test-' . bin2hex(random_bytes(4)), true);
 check(is_string($sig) && $sig !== '', 'bad request was recorded');
@@ -77,7 +77,7 @@ $row = $st->fetch();
 check(is_array($row), 'logged row is readable');
 if (is_array($row)) {
     check(!str_contains((string) $row['cookies'], 'SECRET-SESSION-VALUE'), 'cookie values are not stored');
-    check(str_contains((string) $row['cookies'], 'repdoc_session=[redacted]'), 'cookie names are kept with redacted values');
+    check(str_contains((string) $row['cookies'], 'repdoc_sid=[redacted]'), 'cookie names are kept with redacted values');
     check($row['auth_header'] === '[redacted]', 'authorization header is redacted');
     check(!str_contains((string) $row['headers'], 'SECRET-AUTH-TOKEN'), 'bearer token is not stored');
     check(!str_contains((string) $row['headers'], 'SECRET-API-KEY'), 'api key header is not stored');

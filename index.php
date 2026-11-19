@@ -64,6 +64,29 @@ a{color:inherit}
 .hero .note{font-size:15.5px;color:var(--mute);max-width:40em;margin:0 auto 26px}
 .hero .note strong{color:var(--ink)}
 .hero .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero{position:relative;isolation:isolate}
+.hero>:not(.hero-bg){position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.hb-aurora{position:absolute;width:54vw;max-width:720px;aspect-ratio:1;border-radius:50%;filter:blur(64px);opacity:.5;will-change:transform}
+.hb-aurora.a1{left:-16vw;top:-20vw;background:radial-gradient(circle at 38% 38%,rgba(30,79,224,.30),rgba(30,79,224,0) 64%);animation:hbA 17s ease-in-out infinite alternate}
+.hb-aurora.a2{right:-18vw;top:-6vw;background:radial-gradient(circle at 55% 45%,rgba(123,97,255,.24),rgba(26,158,84,.10) 52%,rgba(0,0,0,0) 70%);animation:hbB 22s ease-in-out infinite alternate}
+@keyframes hbA{to{transform:translate3d(4vw,3vw,0) scale(1.09)}}
+@keyframes hbB{to{transform:translate3d(-3vw,4vw,0) scale(.94)}}
+.hb-glow{position:absolute;left:0;top:0;width:52vw;max-width:760px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 62%);filter:blur(6px);opacity:.55;transform:translate3d(-50%,-50%,0);will-change:transform}
+.hb-doc{position:absolute;display:block;padding:22px 16px 18px;border-radius:16px;background:linear-gradient(155deg,#fff 0%,#F7FAFF 62%,#EDF3FF 100%);border:1px solid #DCE6F8;box-shadow:0 30px 70px -34px rgba(15,40,110,.42),inset 0 1px 0 rgba(255,255,255,.95);will-change:transform;backface-visibility:hidden;overflow:hidden}
+.hb-doc::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 18% 0%,rgba(30,79,224,.09),rgba(30,79,224,0) 58%);pointer-events:none}
+.hb-doc::after{content:"";position:absolute;left:16px;right:16px;top:11px;height:5px;border-radius:99px;background:#D7E2F7}
+.hb-doc .hb-line{display:block;height:6px;border-radius:99px;background:#E5ECF9;margin:0 0 8px}
+.hb-doc .hb-line.m{width:84%}.hb-doc .hb-line.s{width:58%}.hb-doc .hb-line.xs{width:38%}
+.hb-doc .hb-seal{display:block;width:32px;height:32px;margin-top:12px;border-radius:50%;border:2px solid rgba(26,158,84,.5);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px rgba(26,158,84,.3)}
+.hb-doc .hb-qr{position:absolute;right:12px;bottom:12px;width:24px;height:24px;border-radius:4px;background:conic-gradient(#0E1626 25%,#fff 0 50%,#0E1626 0 75%,#fff 0) 0 0/7px 7px;opacity:.18}
+.hb-doc.d1{left:clamp(6px,3.5vw,74px);top:17%;width:clamp(132px,13vw,216px);opacity:.62;transform:rotate(-11deg)}
+.hb-doc.d2{right:clamp(6px,4.5vw,86px);top:8%;width:clamp(150px,15vw,258px);opacity:.56;transform:rotate(9deg)}
+.hb-doc.d3{left:clamp(20px,11vw,190px);bottom:-2%;width:clamp(96px,10vw,164px);opacity:.4;transform:rotate(6deg)}
+@media(max-width:980px){.hb-doc.d3{display:none}}
+@media(max-width:820px){.hb-doc{display:none}.hb-aurora{opacity:.38;animation:none}.hb-glow{display:none}}
+.paper-tilt{position:relative;perspective:1200px;transform-style:preserve-3d;will-change:transform;transition:transform .28s cubic-bezier(.22,.9,.26,1)}
+.fr img[data-par]{will-change:transform}
 .hero h1,.hero p,.hero .acts .btn{will-change:transform,opacity}
 #introC{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
 .intro-cur{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform,opacity;filter:drop-shadow(0 3px 5px rgba(14,22,38,.3))}
@@ -144,7 +167,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .key.hit .kb-main{color:#fff}
 .key.space{flex:6.4 1 0;font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.6)}
 .key.space .kb-main{font-size:11px;transform:none}
-.pwrap{position:relative;justify-self:center;display:flex}
+.pwrap{position:relative;justify-self:center;display:flex;perspective:1200px}
 .paper-dl{position:absolute;left:50%;top:50%;z-index:6;width:104px;height:104px;display:grid;place-items:center;color:var(--blue);background:transparent;border:0;box-shadow:none;padding:0;opacity:0;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 16px 22px rgba(30,79,224,.30))}
 .paper-dl svg{width:100%;height:100%;display:block;overflow:visible}
 .paper-dl-txt{position:absolute;left:50%;top:calc(50% + 70px);z-index:6;width:max-content;max-width:min(600px,calc(100vw - 32px));text-align:center;font:800 clamp(30px,4vw,44px)/1.35 var(--head);color:var(--blue);opacity:0;pointer-events:none;will-change:transform,opacity}
@@ -317,7 +340,7 @@ footer .brand p{color:var(--mute);max-width:24em;margin-top:8px}
 @media(max-width:820px){footer{grid-template-columns:1fr 1fr}.brand{grid-column:1/-1}}
 .pin h2,.steps,.bar,.form{will-change:opacity,transform}
 @media(max-width:820px){body{font-size:15.5px;line-height:1.65}.badge{font-size:13.5px;padding:6px 12px}.hero{padding:118px 16px 40px}.hero h1{font-size:clamp(34px,10.5vw,48px)}.hero p{font-size:16px;line-height:1.6}.hero .note{font-size:14px;line-height:1.6}.btn{font-size:15px;padding:10px 20px}.pill{font-size:19px;padding:6px 18px 6px 12px;gap:8px}.rows .fmt-badge{width:20px;height:20px;border-radius:5px}.rows .pill{gap:8px}.rows .pill b{width:8px;height:8px}.pin{padding:74px 16px 16px;gap:14px}.pin h2{font-size:26px}.sec>h2,.courses>h2,.proof>h2{font-size:29px}.cl h2,.feat h2,.why aside h2,.join h2,.hp.intro h2{font-size:29px}.hp h3{font-size:22px}.hp .n{font-size:48px}.tool h3{font-size:21px}.tool p{font-size:15px}.tool.d h3{font-size:27px}.crow h3{font-size:23px}.crow p,.feat p,.sec>p,.proof>p{font-size:15.5px}.wr h3{font-size:23px}.wr p{font-size:16px}.ev h3{font-size:20px}.ev p{font-size:15.5px}#fill{font-size:23px;line-height:1.5}.tag{font-size:30px;padding:50px 16px 8px}.ver{font-size:72px}footer{font-size:14.5px;padding:60px 16px 32px}.join{padding:28px 20px}.join p{font-size:15.5px}.disamb p{font-size:14.5px}.pcard h3{font-size:21px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero h1 .l i{animation:none;transform:none}.sel-cursor{display:none!important}.tabs span{transition:none}.kb{display:none}.stage{height:auto}.pin{position:static;height:auto;padding-top:40px}.hs{height:auto}.hpin{position:static;height:auto;padding:60px 0}.htrack{overflow-x:auto;width:auto;padding-top:0;max-width:100vw}.wr{opacity:1}.inp.t::after{animation:none}.ev .bd{opacity:1;transform:none}.ev .ic{background:var(--blue);border-color:var(--blue);color:#fff}.tl .fl{transform:none}#fill span{opacity:1}.hi{transform:none}#introC{display:none}.nav{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero h1 .l i{animation:none;transform:none}.sel-cursor{display:none!important}.tabs span{transition:none}.kb{display:none}.stage{height:auto}.pin{position:static;height:auto;padding-top:40px}.hs{height:auto}.hpin{position:static;height:auto;padding:60px 0}.htrack{overflow-x:auto;width:auto;padding-top:0;max-width:100vw}.wr{opacity:1}.inp.t::after{animation:none}.ev .bd{opacity:1;transform:none}.ev .ic{background:var(--blue);border-color:var(--blue);color:#fff}.tl .fl{transform:none}#fill span{opacity:1}.hi{transform:none}#introC{display:none}.nav{transition:none}.hb-aurora{animation:none}.hb-glow{display:none}.paper-tilt{transition:none}}
 
 html{scroll-padding-top:108px}
 .home-v2 .bdris-head{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1200px,calc(100% - 24px));background:linear-gradient(135deg,rgba(7,36,99,.88),rgba(11,87,208,.72) 48%,rgba(45,130,240,.78));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.24);border-radius:24px;box-shadow:0 24px 60px -24px rgba(6,28,84,.6),0 8px 24px rgba(6,28,84,.2),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.12);z-index:120;transition:translate .38s cubic-bezier(.22,.9,.26,1),box-shadow .3s,background .3s}
@@ -381,6 +404,14 @@ html{scroll-padding-top:108px}
 
 <main id="top">
 <section class="hero">
+  <div class="hero-bg" id="heroBg" aria-hidden="true">
+    <span class="hb-aurora a1"></span>
+    <span class="hb-aurora a2"></span>
+    <span class="hb-glow"></span>
+    <span class="hb-doc d1" data-depth="1" data-rot="-11"><i class="hb-line m"></i><i class="hb-line"></i><i class="hb-line s"></i><i class="hb-line xs"></i><span class="hb-seal"></span><span class="hb-qr"></span></span>
+    <span class="hb-doc d2" data-depth="1.7" data-rot="9"><i class="hb-line s"></i><i class="hb-line"></i><i class="hb-line m"></i><i class="hb-line"></i><i class="hb-line xs"></i><span class="hb-seal"></span><span class="hb-qr"></span></span>
+    <span class="hb-doc d3" data-depth=".6" data-rot="6"><i class="hb-line xs"></i><i class="hb-line m"></i><i class="hb-line s"></i><span class="hb-seal"></span></span>
+  </div>
   <div class="badge"><i aria-hidden="true"></i>শুধুমাত্র অনুমোদিত অপারেটরদের জন্য — ডাউনলোড ও জেনারেশন অনুমোদিত লগইনে</div>
   <h1><span class="l"><i>ফরম পূরণ করুন।</i></span><span class="l"><i>ডকুমেন্ট নিন।</i></span></h1>
   <p>প্রত্যয়ন, সনদ, সিভি, চুক্তিপত্র ও অফিস ফরম — তথ্য দিলেই তৈরি। অপারেটরদের জন্য, ঘষামাজা ছাড়াই।</p>
@@ -420,12 +451,12 @@ html{scroll-padding-top:108px}
           <span class="btn p">ডাউনলোড</span>
         </div>
       </div>
-      <div class="pwrap"><div class="paper" id="paper"><div class="pc"><div class="wm">নমুনা</div>
+      <div class="pwrap"><div class="paper-tilt" id="paperTilt"><div class="paper" id="paper"><div class="pc"><div class="wm">নমুনা</div>
         <div class="pi"><div class="top"><span>Repdoc নমুনা ফরম</span><span>তারিখ: ১৮/১১/২০২৬</span></div>
         <h3>প্রত্যয়ন পত্র</h3>
         <p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <span class="v" data-i="0"></span>, পিতা <span class="v" data-i="1"></span>, গ্রাম <span class="v" data-i="2"></span>, জেলা <span class="v" data-i="3"></span>-এর একজন স্থায়ী বাসিন্দা।</p></div>
         <div class="qr"></div><div class="sig">স্বাক্ষর</div><div class="stamp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>অনুমোদিত</span></div></div>
-      </div><div class="paper-dl" id="paperDl" aria-hidden="true"><svg viewBox="0 0 96 96" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18 6v20" stroke-width="6" opacity=".38"/><path d="M32 2v22" stroke-width="6" opacity=".62"/><path d="M64 2v22" stroke-width="6" opacity=".62"/><path d="M78 6v20" stroke-width="6" opacity=".38"/></g><path d="M39 16h18v30h16L48 82 23 46h16z" fill="currentColor"/><path d="M55 40 42 60h8l-4 14L62 52h-9l6-12z" fill="#fff"/><path d="M14 90h68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".28"/></svg></div><div class="paper-dl-txt" id="paperDlTxt" aria-hidden="true">চলুন জেনে নেই বিস্তারিত।</div></div>
+      </div></div><div class="paper-dl" id="paperDl" aria-hidden="true"><svg viewBox="0 0 96 96" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18 6v20" stroke-width="6" opacity=".38"/><path d="M32 2v22" stroke-width="6" opacity=".62"/><path d="M64 2v22" stroke-width="6" opacity=".62"/><path d="M78 6v20" stroke-width="6" opacity=".38"/></g><path d="M39 16h18v30h16L48 82 23 46h16z" fill="currentColor"/><path d="M55 40 42 60h8l-4 14L62 52h-9l6-12z" fill="#fff"/><path d="M14 90h68" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".28"/></svg></div><div class="paper-dl-txt" id="paperDlTxt" aria-hidden="true">চলুন জেনে নেই বিস্তারিত।</div></div>
     </div>
   </div>
 </section>
@@ -462,7 +493,7 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ সবার জন্য খোলা; তৈরি ও ডাউনলোডে অনুমোদিত অপারেটর লগইন লাগে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
+<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ সবার জন্য খোলা; তৈরি ও ডাউনলোডে অনুমোদিত অপারেটর লগইন লাগে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" data-par alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
 
 <section class="sec" id="tools"><h2>সকল টুলস</h2><p>দরকারি ডকুমেন্ট, ফরম ও সফটওয়্যার — এক জায়গায়।</p>
   <div class="grid">
@@ -482,13 +513,13 @@ html{scroll-padding-top:108px}
   <p style="color:var(--mute);max-width:38em">ডকুমেন্টের কাজের পাশাপাশি নিজের দক্ষতা বাড়ান। চারটি ট্র্যাক, ধাপে ধাপে শেখার জন্য সাজানো।</p>
   <div class="disamb"><strong>AI = Artificial Intelligence, Adobe Illustrator নয়।</strong><p>এই কোর্স অংশে AI মানে Artificial Intelligence। আর টুলস ও ফাইল ফরম্যাটে যেখানে (Ai) দেখবেন, সেটি Adobe Illustrator (Ai) ফাইল ফরম্যাট — দুটি এক নয়।</p></div>
   <!-- Courses: stacked editorial rows, not a card grid -->
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-1.webp" alt="Basic to Advance of AI কোর্সের ইলাস্ট্রেশন — ধাপে ধাপে শেখার পথ" loading="lazy"></div><div><div class="k">Track 01 · Foundation</div><h3><span>Basic to Advance of AI</span></h3><p>একদম শুরু থেকে — AI কী, কীভাবে ব্যবহার করবেন, প্রম্পট লেখা, দৈনন্দিন কাজে AI টুল, তারপর ধীরে ধীরে অ্যাডভান্সড ব্যবহার। যারা নতুন, তাদের জন্য প্রথম ট্র্যাক।</p></div></article>
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-2.webp" alt="AI Development কোর্সের ইলাস্ট্রেশন — কোড ও নিউরাল নেটওয়ার্ক" loading="lazy"></div><div><div class="k">Track 02 · Build</div><h3><span>AI Development</span></h3><p>AI দিয়ে অ্যাপ ও টুল বানানো — API ব্যবহার, চ্যাটবট ও অটোমেশন তৈরি, নিজের কাজের জন্য ছোট AI প্রোডাক্ট ডেভেলপ করা।</p></div></article>
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-3.webp" alt="AI Engineering কোর্সের ইলাস্ট্রেশন — সিস্টেম আর্কিটেকচার ও ডেটা ফ্লো" loading="lazy"></div><div><div class="k">Track 03 · Systems</div><h3><span>AI Engineering</span></h3><p>বড় পরিসরে AI সিস্টেম সাজানো — মডেল বাছাই, ডেটা পাইপলাইন, ডিপ্লয়মেন্ট ও নির্ভরযোগ্য প্রোডাকশন সেটআপের প্রকৌশল।</p></div></article>
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-4.webp" alt="Reverse Engineering with AI কোর্সের ইলাস্ট্রেশন — অ্যাপের স্তর বিশ্লেষণ" loading="lazy"></div><div><div class="k">Track 04 · Analyse</div><h3><span>Reverse Engineering with AI</span></h3><p>AI-এর সাহায্যে সফটওয়্যার ও সিস্টেম কীভাবে কাজ করে তা বোঝা — স্তর ধরে বিশ্লেষণ, আচরণ পর্যবেক্ষণ ও শেখার জন্য ডিকনস্ট্রাকশন।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-1.webp" data-par alt="Basic to Advance of AI কোর্সের ইলাস্ট্রেশন — ধাপে ধাপে শেখার পথ" loading="lazy"></div><div><div class="k">Track 01 · Foundation</div><h3><span>Basic to Advance of AI</span></h3><p>একদম শুরু থেকে — AI কী, কীভাবে ব্যবহার করবেন, প্রম্পট লেখা, দৈনন্দিন কাজে AI টুল, তারপর ধীরে ধীরে অ্যাডভান্সড ব্যবহার। যারা নতুন, তাদের জন্য প্রথম ট্র্যাক।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-2.webp" data-par alt="AI Development কোর্সের ইলাস্ট্রেশন — কোড ও নিউরাল নেটওয়ার্ক" loading="lazy"></div><div><div class="k">Track 02 · Build</div><h3><span>AI Development</span></h3><p>AI দিয়ে অ্যাপ ও টুল বানানো — API ব্যবহার, চ্যাটবট ও অটোমেশন তৈরি, নিজের কাজের জন্য ছোট AI প্রোডাক্ট ডেভেলপ করা।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-3.webp" data-par alt="AI Engineering কোর্সের ইলাস্ট্রেশন — সিস্টেম আর্কিটেকচার ও ডেটা ফ্লো" loading="lazy"></div><div><div class="k">Track 03 · Systems</div><h3><span>AI Engineering</span></h3><p>বড় পরিসরে AI সিস্টেম সাজানো — মডেল বাছাই, ডেটা পাইপলাইন, ডিপ্লয়মেন্ট ও নির্ভরযোগ্য প্রোডাকশন সেটআপের প্রকৌশল।</p></div></article>
+  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-4.webp" data-par alt="Reverse Engineering with AI কোর্সের ইলাস্ট্রেশন — অ্যাপের স্তর বিশ্লেষণ" loading="lazy"></div><div><div class="k">Track 04 · Analyse</div><h3><span>Reverse Engineering with AI</span></h3><p>AI-এর সাহায্যে সফটওয়্যার ও সিস্টেম কীভাবে কাজ করে তা বোঝা — স্তর ধরে বিশ্লেষণ, আচরণ পর্যবেক্ষণ ও শেখার জন্য ডিকনস্ট্রাকশন।</p></div></article>
 </section>
 
-<section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
+<section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" data-par alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
   <div>
     <div class="wr"><h3>সব ফরম্যাট এক জায়গায়</h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai), PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</p></div>
     <div class="wr"><h3>এক অ্যাকাউন্টেই সব</h3><p>একটি অনুমোদিত লগইনে সব টুল, সব টেমপ্লেট, সব ফরম্যাট খোলা।</p></div>
@@ -523,7 +554,7 @@ html{scroll-padding-top:108px}
 </section>
 
 <section class="join"><div><h2>সারা দেশ থেকেই আবেদন চলছে</h2><p>কম্পিউটার অপারেটর বা অফিস হিসেবে আবেদন করুন। দ্রুত অনুমোদনের জন্য প্রতিষ্ঠানের প্রমাণক যুক্ত করুন — অনুমোদনের পর সব টুল ব্যবহার করতে পারবেন।</p><div class="acts"><a class="btn w" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a><a class="btn ow" href="<?= e($__homeAccountUrl) ?>"><?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?></a></div></div>
-<aside><div class="fr"><img src="/src/assets/image/repdocv2/join.webp" alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও টেমপ্লেট" loading="lazy" style="position:absolute;top:0;height:100%"></div><ul><li>রেডি টেমপ্লেট</li><li>নিরাপদ লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul></aside></section>
+<aside><div class="fr"><img src="/src/assets/image/repdocv2/join.webp" data-par alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও টেমপ্লেট" loading="lazy" style="position:absolute;top:0;height:100%"></div><ul><li>রেডি টেমপ্লেট</li><li>নিরাপদ লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul></aside></section>
 </main>
 
 <footer id="contact">
@@ -539,6 +570,8 @@ html{scroll-padding-top:108px}
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var clamp=function(v,a,b){a=a===undefined?0:a;b=b===undefined?1:b;return Math.min(b,Math.max(a,v))};
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine=!reduce&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+var pmx=0,pmy=0,tmx=0,tmy=0;
 /* format marquee rows */
 var BADGE={
 ps:'<svg class="fmt-badge" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#001E36"/><text x="24" y="34" text-anchor="middle" font-family="\'Sora\',Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#31A8FF">Ps</text></svg>',
@@ -592,30 +625,35 @@ var docTop=function(el){var t=0;while(el){t+=el.offsetTop;el=el.offsetParent}ret
 var tl=$('#tl'),fl=$('#fl'),evs=$$('.ev'),ver=$('#ver');
 var bn=function(t){return t.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[+d]})};
 if(reduce)evs.forEach(function(e){e.classList.add('on')});
-var hero=$('.hero'),h1=$('.hero h1'),hp=$('.hero p'),hb=$$('.hero .acts .btn');
+var hero=$('.hero'),h1=$('.hero h1'),hp=$('.hero p'),hb=$$('.hero .acts .btn'),badgeEl=$('.hero .badge');
+var heroBg=$('#heroBg'),glowEl=$('.hb-glow'),hbDocs=$$('.hb-doc'),paperTilt=$('#paperTilt'),hpCards=$$('.hp');
 function rowsW(){return rows.map(function(r){return r.scrollWidth/4})}var W=rowsW();
 var tick=false;
 var navEl=$('.bdris-head'),lastY=window.scrollY,navHidden=false;
-function update(){tick=false;var y=window.scrollY,vh=window.innerHeight;navEl.classList.toggle('s',y>20);
+function update(){tick=false;if(fine){var ddx=Math.abs(tmx-pmx),ddy=Math.abs(tmy-pmy);pmx+=(tmx-pmx)*.14;pmy+=(tmy-pmy)*.14;if(ddx>.001||ddy>.001)req()}var y=window.scrollY,vh=window.innerHeight;navEl.classList.toggle('s',y>20);
 /* auto-hide header: the hide offset lives on the independent CSS translate property, so it composes with — never fights — the intro's WAAPI transform animation on this same element. Past 120px, scrolling down slides the header away; any upward scroll brings it back; at the top it is always visible. 4px dead zone avoids jitter. Runs before the reduced-motion return so the toggle still applies there, where the CSS transition is disabled and the switch is instant. */
 if(y<=120){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
 else if(y>lastY+4){if(!navHidden){navHidden=true;navEl.classList.add('hide')}lastY=y}
 else if(y<lastY-4){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
 if(reduce){return}
-  (function(){var b=hero.getBoundingClientRect(),q=clamp(-b.top/(b.height*.6));function f(k,d){return Math.max(0,1-clamp((q-(d||0))*k))}h1.style.opacity=f(1.5).toFixed(3);h1.style.transform='translate3d(0,'+(-q*80).toFixed(1)+'px,0) scale('+(1-q*.06).toFixed(3)+')';h1.style.filter=q>.02?('blur('+(q*8).toFixed(1)+'px)') : '';hp.style.opacity=f(1.9).toFixed(3);hp.style.transform='translate3d(0,'+(-q*50).toFixed(1)+'px,0)';var x=q*window.innerWidth*.6;hb.forEach(function(el,i){el.style.transform='translate3d('+(((i?1:-1)*x).toFixed(1))+'px,0,0)';el.style.opacity=f(1.6,.25).toFixed(3);el.style.pointerEvents=q>.7?'none':''})})();
+  (function(){if(!heroBg)return;var bw=heroBg.clientWidth,bh=heroBg.clientHeight,hr=hero.getBoundingClientRect();if(hr.bottom<-120)return;if(glowEl)glowEl.style.transform='translate3d('+(bw*.5+pmx*bw*.18).toFixed(1)+'px,'+(bh*.44+pmy*bh*.14).toFixed(1)+'px,0) translate(-50%,-50%)';hbDocs.forEach(function(el){var d=parseFloat(el.getAttribute('data-depth')||'1'),ro=parseFloat(el.getAttribute('data-rot')||'0'),sy=(-hr.top)*d*.055;el.style.transform='translate3d('+(pmx*d*18).toFixed(1)+'px,'+(pmy*d*12+sy).toFixed(1)+'px,0) rotate('+(ro+pmx*d*1.8).toFixed(2)+'deg)'})})();
+  (function(){var b=hero.getBoundingClientRect(),q=clamp(-b.top/(b.height*.6));function f(k,d){return Math.max(0,1-clamp((q-(d||0))*k))}h1.style.opacity=f(1.5).toFixed(3);h1.style.transform='translate3d('+(pmx*9).toFixed(1)+'px,'+(-q*80+pmy*6).toFixed(1)+'px,0) scale('+(1-q*.06).toFixed(3)+')';h1.style.filter=q>.02?('blur('+(q*8).toFixed(1)+'px)') : '';if(badgeEl)badgeEl.style.transform='translate3d('+(-pmx*12).toFixed(1)+'px,'+(-pmy*8).toFixed(1)+'px,0)';hp.style.opacity=f(1.9).toFixed(3);hp.style.transform='translate3d('+(pmx*4).toFixed(1)+'px,'+(-q*50).toFixed(1)+'px,0)';var x=q*window.innerWidth*.6;hb.forEach(function(el,i){el.style.transform='translate3d('+(((i?1:-1)*x).toFixed(1))+'px,0,0)';el.style.opacity=f(1.6,.25).toFixed(3);el.style.pointerEvents=q>.7?'none':''})})();
   (function(){var b=tl.getBoundingClientRect(),pt=vh*.6,h=clamp(pt-b.top,0,b.height),r=h/b.height;fl.style.transform='scaleY('+r.toFixed(3)+')';evs.forEach(function(e){e.classList.toggle('on',e.getBoundingClientRect().top+29<pt)});ver.textContent=bn((Math.round(r*20)/10).toFixed(1))})();
-  var r=stage.getBoundingClientRect();render(clamp(-r.top/(r.height-vh)));
+  var r=stage.getBoundingClientRect(),sp=clamp(-r.top/(r.height-vh));render(sp);
+  if(paperTilt){var tp=clamp(1-sp/.82,0,1);paperTilt.style.transform=(fine&&tp>.01)?('rotateX('+(-pmy*3.4*tp).toFixed(2)+'deg) rotateY('+(pmx*4.8*tp).toFixed(2)+'deg)'):''}
   rows.forEach(function(el,i){var w=W[i]||1,d=(y*.35)%w;el.style.transform='translate3d('+(el.dataset.dir==='1'?-d:d-w)+'px,0,0)'});
-  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.2,1).toFixed(2)});
-  (function(){var b=hw.getBoundingClientRect(),p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='scale('+(.85+.15*q).toFixed(3)+')'})();
-  par.forEach(function(im){var b=im.parentElement.getBoundingClientRect();if(b.bottom<-80||b.top>vh+80)return;var p=clamp((vh-b.top)/(vh+b.height));im.style.transform='translate3d(0,'+((p-.5)*-60).toFixed(1)+'px,0)'});
+  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.2,1).toFixed(2);el.style.transform='translate3d(0,'+((b.top+b.height/2-vh*.5)/vh*-26).toFixed(1)+'px,0)'});
+  (function(){var b=hw.getBoundingClientRect(),p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='translate3d(0,'+((1-q)*26).toFixed(1)+'px,0) scale('+(.85+.15*q).toFixed(3)+')'})();
+  par.forEach(function(im){var b=im.parentElement.getBoundingClientRect();if(b.bottom<-80||b.top>vh+80)return;var p=clamp((vh-b.top)/(vh+b.height));im.style.transform='translate3d(0,'+((p-.5)*-60).toFixed(1)+'px,0) scale(1.08)'});
   (function(){var b=fill.getBoundingClientRect(),p=clamp((vh*.8-b.top)/(b.height+vh*.35)),n=p*fw.length;fw.forEach(function(x,i){x.classList.toggle('on',i<n)})})();
   (function(){var b=hs.getBoundingClientRect(),p=clamp((-b.top/(b.height-vh)-.06)/.88),m=Math.max(0,htrack.scrollWidth-window.innerWidth);htrack.style.transform='translate3d('+(-p*m).toFixed(1)+'px,0,0)';hbar.style.transform='scaleX('+p+')'})();
+  if(!reduce){var hv=window.innerWidth*.5;hpCards.forEach(function(card){if(card.classList.contains('intro'))return;var cb=card.getBoundingClientRect(),dist=Math.abs(cb.left+cb.width/2-hv)/(hv*.95),dep=clamp(1-dist);dep=dep*dep*(3-2*dep);card.style.transform='translate3d(0,'+((1-dep)*24).toFixed(1)+'px,0) rotate('+((1-dep)*(cb.left<hv?2.2:-2.2)).toFixed(2)+'deg)';card.style.opacity=(.5+.5*dep).toFixed(3);var im=card.querySelector('.fr img');if(im)im.style.transform='translate3d('+((dep-.5)*-34).toFixed(1)+'px,0,0) scale(1.06)'})}
   (function(){if(window.innerWidth<=820){/* mobile: the three cards stack vertically, so a single group progress finished before the lower cards ever entered the viewport and their scatter was never seen. Each card now runs the desktop scatter -> assemble on its own scroll progress instead: same entry point (top at 95% of the viewport), same .7vh travel, same cubic ease-out and the same .35 -> 1 opacity ramp, measured on the card's untransformed layout top and driven purely by scroll position, so scrolling back reverses it exactly like desktop. The assembled end state (progress 1) applies no offset at all, leaving the current stacked mobile layout untouched. */
     cards.forEach(function(c,i){var top=docTop(c)-y,p=clamp((vh*.95-top)/(vh*.7)),q=1-Math.pow(1-p,3),v=MCC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.35+.65*q).toFixed(2)})}
     else{var b=col.getBoundingClientRect(),p=clamp((vh*.95-b.top)/(vh*.7)),q=1-Math.pow(1-p,3);cards.forEach(function(c,i){var v=CC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.35+.65*q).toFixed(2)})}})();
 }
 function req(){if(!tick){tick=true;requestAnimationFrame(update)}}
+if(fine){window.addEventListener('pointermove',function(e){tmx=(e.clientX/window.innerWidth-.5)*2;tmy=(e.clientY/window.innerHeight-.5)*2;req()},{passive:true});window.addEventListener('pointerleave',function(){tmx=0;tmy=0;req()},{passive:true})}
 window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',function(){W=rowsW();req()});
 if(document.fonts)document.fonts.ready.then(function(){W=rowsW();req()});
 if(reduce)render(1);

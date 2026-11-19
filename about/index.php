@@ -114,7 +114,7 @@ $faqs = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=2')) ?>">
 </head>
 <body class="catalog-page cat-about">
     <a class="skip-link" href="#story">আমাদের গল্পে যান</a>
@@ -136,7 +136,7 @@ $faqs = [
             <div class="container cat-hero-inner">
                 <div class="cat-hero-copy">
                     <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true">About</span>আমাদের সম্পর্কে</p>
-                    <h1 class="reg-title cat-title" id="aboutHeroTitle">ডকুমেন্টের কাজ<span class="reg-title-accent">এখন আর ঝামেলার নয়</span></h1>
+                    <h1 class="reg-title cat-title term" id="aboutHeroTitle" aria-label="ডকুমেন্টের কাজ এখন আর ঝামেলার নয়"><span class="term-line"><span class="term-prompt" aria-hidden="true">&gt;</span><span>ডকুমেন্টের কাজ এখন আর ঝামেলার নয়</span><span class="term-cursor" aria-hidden="true"></span></span></h1>
                     <span class="reg-rule cat-rule" aria-hidden="true"></span>
                     <p class="cat-lead">
                         Repdoc বাংলাদেশের কম্পিউটার অপারেটর, দোকান ও ছোট ব্যবসার জন্য একটি স্বতন্ত্র

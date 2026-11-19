@@ -187,6 +187,33 @@ check(!is_file($root . '/genaretor/birth/install.php'), 'stale birth installer w
 $htaccess = (string) file_get_contents($root . '/.htaccess');
 check(str_contains($htaccess, 'genaretor/birth/install\\.php'), 'root rules block the stale installer path');
 
+section('open redirect');
+$home = repdoc_url('/');
+foreach (['//evil.example/x', 'https://evil.example/x', '/\\evil.example', "/\r\nSet-Cookie: x=1"] as $bad) {
+    check(repdoc_safe_next($bad) === $home, 'rejects unsafe next: ' . addcslashes($bad, "\r\n"));
+}
+check(repdoc_safe_next(urldecode('/%0d%0aSet-Cookie:%20x=1')) === $home, 'rejects percent-encoded CRLF next');
+check(str_contains(repdoc_safe_next('/admin/users.php?x=1'), '/admin/users.php?x=1'), 'allows project-relative next');
+check(str_contains(repdoc_safe_next('/genaretor/birth/'), '/genaretor/birth/'), 'allows nested next');
+
+section('csp nonce');
+$nonce = repdoc_csp_nonce();
+check((bool) preg_match('/^[a-f0-9]{32}$/', $nonce), 'nonce is 32 hex chars');
+$stamped = repdoc_nonce_buffer('<script>var a=1</script><script src="/x.js"></script>');
+check(substr_count($stamped, 'nonce="' . $nonce . '"') === 2, 'both inline and external scripts get the nonce');
+check(!str_contains(repdoc_nonce_buffer('<script nonce="' . $nonce . '">x</script>'), 'nonce="' . $nonce . '" nonce="'), 'existing nonce is not duplicated');
+
+section('transport + disclosure');
+$htaccess = (string) file_get_contents($root . '/.htaccess');
+check(str_contains($htaccess, 'includeSubDomains'), 'HSTS covers subdomains');
+check(str_contains($htaccess, 'TraceEnable off'), 'TRACE is disabled');
+check(str_contains($htaccess, '!^(GET|POST|HEAD|OPTIONS)$'), 'unsafe HTTP methods are rejected');
+check(str_contains($htaccess, 'Cross-Origin-Opener-Policy'), 'COOP header is set');
+$robots = (string) file_get_contents($root . '/robots.txt');
+check(!str_contains(strtolower($robots), 'love'), 'robots.txt does not disclose internal paths');
+check(!str_contains(strtolower($robots), 'database'), 'robots.txt does not describe protections');
+check(is_file($root . '/.well-known/security.txt'), 'security.txt exists');
+
 section('schema');
 $tables = $db->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'rate_limits'")->fetchAll(PDO::FETCH_COLUMN);
 check(in_array('rate_limits', $tables, true), 'rate_limits table exists');

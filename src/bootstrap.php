@@ -92,9 +92,9 @@ if (!function_exists('repdoc_csp_nonce')) {
 
 /**
  * Send baseline security headers (defense-in-depth; NOT a substitute for output encoding).
- * Enforced policy stays compatible with existing inline print/QR scripts (no 'unsafe-eval').
- * A stricter nonce-based policy is sent as Report-Only for monitoring; enforce only after
- * verifying all routes and moving inline scripts to external files with nonces/hashes.
+ * Scripts are nonce-trusted: repdoc_nonce_buffer() stamps every <script> tag with the
+ * per-request nonce, so modern browsers ignore 'unsafe-inline' (kept as a legacy fallback).
+ * Inline event handlers remain allowed via script-src-attr until they are externalized.
  * Call before any output on document/form routes.
  */
 if (!function_exists('repdoc_security_headers')) {
@@ -108,12 +108,18 @@ if (!function_exists('repdoc_security_headers')) {
         if (function_exists('header_remove')) @header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
-        header('Referrer-Policy: same-origin');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-        // Enforced: keep permissive enough for generated docs: inline scripts/styles for print + QR,
-        // Google/maateen fonts, cdnjs QR lib, local images/data URIs. No 'unsafe-eval'.
+        header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
+        header('Cross-Origin-Resource-Policy: same-origin');
+        header('X-Permitted-Cross-Domain-Policies: none');
+        // Script elements must carry the request nonce (injected by repdoc_nonce_buffer).
+        // 'strict-dynamic' lets trusted ad/QR loaders inject scripts; host allowlists stay
+        // as fallback for browsers without nonce support.
+        $nonce = repdoc_csp_nonce();
         $csp = "default-src 'self'; "
-            . "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://bicea.org https://*.bicea.org; "
+            . "script-src 'nonce-" . $nonce . "' 'strict-dynamic' 'unsafe-inline' https://cdnjs.cloudflare.com https://bicea.org https://*.bicea.org; "
+            . "script-src-attr 'unsafe-inline'; "
             . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.maateen.me https://sonnetdp.github.io; "
             . "font-src 'self' data: https://fonts.gstatic.com https://fonts.maateen.me; "
             . "img-src 'self' data: blob: https:; "
@@ -122,22 +128,58 @@ if (!function_exists('repdoc_security_headers')) {
             . "object-src 'none'; base-uri 'self'; form-action 'self'; "
             . "frame-ancestors 'self'";
         header('Content-Security-Policy: ' . $csp);
-        // Report-Only: stricter nonce-based candidate (no 'unsafe-inline'). Monitor violations
-        // before enforcing; inline scripts without nonce will report but NOT break.
-        $nonce = repdoc_csp_nonce();
-        $cspRo = "default-src 'self'; "
-            . "script-src 'self' 'nonce-" . $nonce . "' https://cdnjs.cloudflare.com https://bicea.org https://*.bicea.org; "
-            . "style-src 'self' 'nonce-" . $nonce . "' https://fonts.googleapis.com https://fonts.maateen.me https://sonnetdp.github.io; "
-            . "font-src 'self' data: https://fonts.gstatic.com https://fonts.maateen.me; "
-            . "img-src 'self' data: blob: https:; "
-            . "connect-src 'self' https://bicea.org https://*.bicea.org; "
-            . "frame-src 'self' https://bicea.org https://*.bicea.org; "
-            . "object-src 'none'; base-uri 'self'; form-action 'self'; "
-            . "frame-ancestors 'self'";
-        header('Content-Security-Policy-Report-Only: ' . $cspRo);
     }
 }
+
+/**
+ * True for endpoints that stream files/binaries; those must not be buffered.
+ * Keeps downloads byte-identical and avoids holding large files in memory.
+ */
+if (!function_exists('repdoc_is_streaming_request')) {
+    function repdoc_is_streaming_request(): bool
+    {
+        $script = strtolower((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        if ($script === '') return false;
+        $base = basename($script);
+        foreach (['download.php', 'file.php', 'photo.php', 'entrepreneur-doc.php', 'qrvect.php'] as $name) {
+            if ($base === $name) return true;
+        }
+        return str_contains($script, '/api/');
+    }
+}
+
+/**
+ * Output-buffer filter: add the CSP nonce to <script> tags in HTML responses.
+ * Non-HTML content types pass through untouched.
+ */
+if (!function_exists('repdoc_nonce_buffer')) {
+    function repdoc_nonce_buffer(string $buffer): string
+    {
+        if ($buffer === '') return $buffer;
+        $type = '';
+        foreach (headers_list() as $h) {
+            if (stripos($h, 'content-type:') === 0) {
+                $type = strtolower($h);
+                break;
+            }
+        }
+        if ($type !== '' && !str_contains($type, 'text/html') && !str_contains($type, 'application/xhtml')) {
+            return $buffer;
+        }
+        $nonce = repdoc_csp_nonce();
+        return (string) preg_replace_callback(
+            '/<script\b(?![^>]*\bnonce=)([^>]*)>/i',
+            static fn(array $m): string => '<script' . $m[1] . ' nonce="' . $nonce . '">',
+            $buffer
+        );
+    }
+}
+
 repdoc_security_headers();
+if (PHP_SAPI !== 'cli' && !headers_sent() && empty($GLOBALS['repdoc_nonce_buffer_started']) && !repdoc_is_streaming_request()) {
+    $GLOBALS['repdoc_nonce_buffer_started'] = true;
+    ob_start('repdoc_nonce_buffer');
+}
 
 /**
  * Validate an image upload without trusting client-supplied MIME/filename.
@@ -326,9 +368,15 @@ function repdoc_url(string $path = ''): string
 function repdoc_safe_next(?string $next): string
 {
     $next = (string) $next;
-    if ($next === '' || $next[0] !== '/' || str_starts_with($next, '//') || str_contains($next, '://')) {
-        return repdoc_url('/');
-    }
+    // Only project-relative paths are allowed. Reject absolute URLs,
+    // protocol-relative URLs (//host), backslash tricks (/\host), CR/LF and
+    // other control characters (header/response splitting).
+    if ($next === '' || $next[0] !== '/') return repdoc_url('/');
+    if (preg_match('/[\x00-\x1F\x7F\\\\]/', $next)) return repdoc_url('/');
+    if (str_starts_with($next, '//')) return repdoc_url('/');
+    $host = parse_url($next, PHP_URL_HOST);
+    $scheme = parse_url($next, PHP_URL_SCHEME);
+    if ($host !== null || $scheme !== null) return repdoc_url('/');
     return repdoc_base_url() . $next;
 }
 
@@ -374,6 +422,10 @@ if (!function_exists('repdoc_session')) {
         @ini_set('session.cookie_httponly', '1');
         @ini_set('session.cookie_samesite', 'Lax');
         @ini_set('session.cookie_secure', $https ? '1' : '0');
+        @ini_set('session.use_strict_mode', '1');
+        @ini_set('session.use_only_cookies', '1');
+        @ini_set('session.sid_length', '48');
+        @ini_set('session.sid_bits_per_character', '6');
         if (PHP_SAPI !== 'cli' && !headers_sent()) {
             session_set_cookie_params([
                 'lifetime' => 0,

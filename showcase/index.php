@@ -50,7 +50,7 @@ foreach ($files as $i => $file) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($SEO_TITLE) ?></title>
     <meta name="description" content="<?= e($SEO_DESC) ?>">
-    <meta name="theme-color" content="#FFFEFB">
+    <meta name="theme-color" content="#F4F7FC">
     <?php
     repdoc_seo_head([
         'title'       => $SEO_TITLE,
@@ -114,6 +114,7 @@ foreach ($files as $i => $file) {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
 </head>
 <body class="catalog-page cat-showcase">
     <a class="skip-link" href="#library">ফাইল লাইব্রেরিতে যান</a>

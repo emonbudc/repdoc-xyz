@@ -74,7 +74,7 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>নিবন্ধন — Repdoc</title>
     <meta name="description" content="Repdoc-এ নিবন্ধন করুন — নতুন অ্যাকাউন্ট খুলে সব ডকুমেন্ট টুল ব্যবহার করুন। বর্তমানে শুধু UDC উদ্যোক্তাদের আবেদন অনুমোদিত হচ্ছে।">
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
     <?php
     $SEO_TITLE = 'নিবন্ধন — Repdoc';
     $SEO_DESC  = 'Repdoc-এ নিবন্ধন করুন — নতুন অ্যাকাউন্ট খুলে সব ডকুমেন্ট টুল ব্যবহার করুন। বর্তমানে শুধু UDC উদ্যোক্তাদের আবেদন অনুমোদিত হচ্ছে।';

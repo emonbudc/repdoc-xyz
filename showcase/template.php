@@ -73,7 +73,7 @@ $ogHeight = $social['height'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($seoTitle) ?></title>
     <meta name="description" content="<?= e($seoDesc) ?>">
-    <meta name="theme-color" content="#FFFEFB">
+    <meta name="theme-color" content="#F4F7FC">
     <?php
     repdoc_seo_head([
         'title'       => $seoTitle,
@@ -140,6 +140,7 @@ $ogHeight = $social['height'];
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/template.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
 </head>
 <body class="catalog-page tpl-page">

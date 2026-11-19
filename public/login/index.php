@@ -86,7 +86,7 @@ if ($flash && $error === '') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>লগইন — Repdoc অ্যাকাউন্টে প্রবেশ করুন</title>
     <meta name="description" content="Repdoc-এ লগইন করুন — একটি অ্যাকাউন্টেই সব ডকুমেন্ট টুল: সিভি, প্রত্যয়ন ও সনদ। UDC উদ্যোক্তা ও অপারেটরদের টুলকিট।">
-    <meta name="theme-color" content="#F3FAF6">
+    <meta name="theme-color" content="#F4F7FC">
     <?php
     $SEO_TITLE = 'লগইন — Repdoc অ্যাকাউন্টে প্রবেশ করুন';
     $SEO_DESC  = 'Repdoc-এ লগইন করুন — একটি অ্যাকাউন্টেই সব ডকুমেন্ট টুল: সিভি, প্রত্যয়ন ও সনদ। UDC উদ্যোক্তা ও অপারেটরদের টুলকিট।';

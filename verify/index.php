@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/nav.php';
+require_once dirname(__DIR__) . '/src/catalog.php';
 repdoc_security_headers();
 
 $me = current_user();
@@ -71,7 +72,7 @@ $faqs = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#FFFEFB">
+    <meta name="theme-color" content="#F4F7FC">
     <title><?= e($SEO_TITLE) ?></title>
     <meta name="description" content="<?= e($SEO_DESC) ?>">
     <?php
@@ -129,9 +130,10 @@ $faqs = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/prottoyon/assets/css/prottoyon.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
 </head>
 <body class="pp-page">
-    <header class="site-header">
+    <header class="site-header" id="top">
         <div class="container header-inner">
             <a class="brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোম">
                 <img class="brand-logo" src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="" width="38" height="38">
@@ -144,6 +146,11 @@ $faqs = [
                 <?php else: ?>
                     <a class="btn btn-primary btn-login" href="<?= e(repdoc_url('public/login/')) ?>">লগইন</a>
                 <?php endif; ?>
+                <button type="button" class="icon-btn nav-toggle" id="ppNavToggle"
+                        aria-label="মেনু খুলুন" aria-controls="siteNav" aria-expanded="false">
+                    <svg class="icon nav-toggle-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="icon nav-toggle-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
             </div>
         </div>
     </header>
@@ -224,25 +231,29 @@ $faqs = [
         <?php endif; ?>
     </main>
 
-    <footer class="site-footer">
-        <div class="container footer-bottom">
-            <span>Repdoc — প্রত্যয়ন পত্র ব্যবস্থাপনা</span>
-            <span><a class="back-top" href="<?= e(repdoc_url('sonod/')) ?>">সনদ গাইড</a> · <a class="back-top" href="<?= e(repdoc_url('/')) ?>">হোমে ফিরুন ↑</a></span>
-        </div>
-    </footer>
+    <?php
+    repdoc_catalog_sprite();
+    repdoc_catalog_footer([
+        'home'       => repdoc_url('/'),
+        'login'      => repdoc_url('public/login/'),
+        'apply'      => repdoc_url('Entrepreneur/apply/'),
+        'guide_href' => repdoc_url('/') . '#guide',
+    ]);
+    ?>
     <style>
         .pp-verify-actions { margin-top: 16px; }
-        .pp-verify-help { max-width: 760px; margin: 28px auto 8px; background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 24px; }
+        .pp-verify-help { max-width: 760px; margin: 28px auto 8px; background: #fff; border: 1px solid var(--pub-line, #DFE7F2); border-radius: 14px; padding: 24px; }
         .pp-verify-help h2 { margin: 0 0 16px; font-size: 1.35rem; }
         .pp-verify-help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+        .pp-verify-help-grid > div { border: 1px solid var(--pub-line, #DFE7F2); border-radius: 10px; background: var(--pub-surface, #fff); padding: 14px; }
         .pp-verify-help-grid h3 { margin: 0 0 6px; font-size: 1rem; }
-        .pp-verify-help-grid p { margin: 0; line-height: 1.7; color: #475467; font-size: .94rem; }
-        .pp-verify-help-note { margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: #f0fdfa; color: #134e4a; line-height: 1.7; font-size: .93rem; }
-        .pp-verify-help-note a { color: #0f766e; font-weight: 700; }
+        .pp-verify-help-grid p { margin: 0; line-height: 1.7; color: var(--pub-muted, #66758C); font-size: .94rem; }
+        .pp-verify-help-note { margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: var(--pub-blue-soft, #EEF4FF); color: #24446F; line-height: 1.7; font-size: .93rem; }
+        .pp-verify-help-note a { color: var(--pub-blue, #0B57D0); font-weight: 700; }
         .pp-verify-help-faq { margin-top: 16px; }
-        .pp-verify-help-faq details { border-top: 1px solid #e4e7ec; padding: 12px 0 0; margin-top: 12px; }
+        .pp-verify-help-faq details { border-top: 1px solid var(--pub-line, #DFE7F2); padding: 12px 0 0; margin-top: 12px; }
         .pp-verify-help-faq summary { cursor: pointer; font-weight: 700; }
-        .pp-verify-help-faq p { margin: 8px 0 0; line-height: 1.7; color: #475467; }
+        .pp-verify-help-faq p { margin: 8px 0 0; line-height: 1.7; color: var(--pub-muted, #66758C); }
         @media print {
             .site-header, .site-footer, .pp-verify form, .pp-verify-actions, .pp-note { display: none !important; }
             .pp-page, .pp-main { background: #fff !important; padding: 0 !important; }
@@ -250,6 +261,25 @@ $faqs = [
             .pp-verify-card { border: 0 !important; box-shadow: none !important; max-width: none !important; }
         }
     </style>
+    <script>
+    (function () {
+        var btn = document.getElementById('ppNavToggle');
+        var nav = document.getElementById('siteNav');
+        if (!btn || !nav) return;
+        btn.addEventListener('click', function () {
+            var open = nav.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.setAttribute('aria-label', open ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন');
+        });
+        nav.addEventListener('click', function (event) {
+            if (event.target.closest('a')) {
+                nav.classList.remove('is-open');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.setAttribute('aria-label', 'মেনু খুলুন');
+            }
+        });
+    })();
+    </script>
     <script src="<?= e(repdoc_url('src/assets/js/home.js?v=1')) ?>"></script>
 </body>
 </html>

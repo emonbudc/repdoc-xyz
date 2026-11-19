@@ -35,12 +35,14 @@ $dashLabel = is_logged_in() ? 'ড্যাশবোর্ড' : 'লগইন';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $is403 ? 'প্রবেশ নিষিদ্ধ (403)' : 'পাতা পাওয়া যায়নি (404)' ?> — Repdoc</title>
     <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#F4F7FC">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
 </head>
 <body class="auth-body">
     <main class="auth-card" style="text-align:center">

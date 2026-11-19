@@ -17,12 +17,13 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <title>Repdoc — ফরম পূরণ করুন, ডকুমেন্ট নিন | ডকুমেন্ট টেমপ্লেট ও AI কোর্স</title>
 <link rel="canonical" href="https://repdoc.xyz/">
 <meta name="description" content="কম্পিউটার অপারেটরদের জন্য ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP। সঙ্গে AI কোর্স।">
-<meta name="theme-color" content="#F3F6FC">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4F7FC">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" href="/public/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Repdoc","email":"support@repdoc.xyz","telephone":"+8801456151169","address":{"@type":"PostalAddress","addressLocality":"Bogura","addressCountry":"BD","addressRegion":"Bogura, Bangladesh"},"url":"https://repdoc.xyz/","sameAs":["https://t.me/Repdocbdofficial","https://www.facebook.com/Repdocbdofficial","https://github.com/Repdoc-BD"]}
@@ -398,6 +399,7 @@ html{scroll-padding-top:108px}
 .home-v2 .bdris-head .icon-btn{width:38px;height:38px;border-radius:11px}
 }
 </style>
+<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=2">
 </head>
 <body class="home-v2">
 <a class="skip" href="#tools">মূল কন্টেন্টে যান</a>

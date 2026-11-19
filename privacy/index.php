@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
+require_once dirname(__DIR__) . '/src/catalog.php';
 
 $SEO_TITLE = 'গোপনীয়তা নীতি (Privacy Policy) — Repdoc';
 
@@ -25,6 +26,10 @@ $SEO_DESC = 'Repdoc-এর গোপনীয়তা নীতি জানু
 $CANON     = repdoc_canonical('privacy/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');
+$APPLY_URL = repdoc_url('Entrepreneur/apply/');
+$currentUser = current_user();
+$dashUrl     = $currentUser !== null ? repdoc_panel_home() : $LOGIN_URL;
+$userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id']) : 0;
 
 ?>
 <!DOCTYPE html>
@@ -40,7 +45,7 @@ $LOGIN_URL = repdoc_url('public/login/');
         content="<?= e($SEO_DESC) ?>"
     >
 
-    <meta name="theme-color" content="#F8FAFC">
+    <meta name="theme-color" content="#F4F7FC">
 
     <?php
     repdoc_seo_head([
@@ -224,49 +229,49 @@ $LOGIN_URL = repdoc_url('public/login/');
             }
         }
     </style>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
 </head>
 
-<body class="auth-body">
+<body class="catalog-page privacy-page">
+    <?php
+    repdoc_catalog_sprite();
+    repdoc_catalog_header([
+        'home'      => $HOME,
+        'login'     => $LOGIN_URL,
+        'apply'     => $APPLY_URL,
+        'dashboard' => $dashUrl,
+        'user'      => $currentUser,
+        'balance'   => $userBalance,
+        'active'    => '',
+    ]);
+    ?>
 
-    <main class="pp-page">
+    <section class="cat-hero privacy-hero" aria-labelledby="privacyHeroTitle">
+        <div class="container cat-hero-inner">
+            <div class="cat-hero-copy">
+                <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true">Privacy</span>স্বচ্ছতা ও নিরাপত্তা</p>
+                <h1 class="reg-title cat-title" id="privacyHeroTitle">গোপনীয়তা নীতি</h1>
+                <span class="reg-rule cat-rule" aria-hidden="true"></span>
+                <p class="cat-lead">
+                    আপনার তথ্যের গোপনীয়তা ও নিরাপত্তা আমাদের কাছে অত্যন্ত গুরুত্বপূর্ণ।
+                    Repdoc-এ আমরা আপনার তথ্য সুরক্ষিত রাখা, অননুমোদিত প্রবেশ প্রতিরোধ করা
+                    এবং আপনার তথ্যের যথাযথ ব্যবহার নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ।
+                </p>
+            </div>
+        </div>
+    </section>
 
-        <nav class="pp-crumbs" aria-label="Breadcrumb">
-            <a href="<?= e($HOME) ?>">হোম</a>
-            <span aria-hidden="true"> › </span>
-            <span aria-current="page">গোপনীয়তা নীতি</span>
-        </nav>
+    <main class="container">
+        <div class="pp-page privacy-main">
+                <nav class="pp-crumbs" aria-label="Breadcrumb">
+                    <a href="<?= e($HOME) ?>">হোম</a>
+                    <span aria-hidden="true"> › </span>
+                    <span aria-current="page">গোপনীয়তা নীতি</span>
+                </nav>
 
-        <a class="auth-brand" href="<?= e($HOME) ?>">
-            <img
-                src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>"
-                alt=""
-                width="96"
-                height="32"
-                loading="eager"
-                decoding="async"
-            >
-
-            <span>
-                <strong>Repdoc</strong>
-                <small>repdoc.xyz · union toolkit</small>
-            </span>
-        </a>
-
-        <h1>গোপনীয়তা নীতি</h1>
-
-        <p class="pp-lead">
-            আপনার তথ্যের গোপনীয়তা ও নিরাপত্তা আমাদের কাছে অত্যন্ত
-            গুরুত্বপূর্ণ। Repdoc-এ আমরা আপনার তথ্য সুরক্ষিত রাখা,
-            অননুমোদিত প্রবেশ প্রতিরোধ করা এবং আপনার তথ্যের যথাযথ
-            ব্যবহার নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ।
-            আমাদের লক্ষ্য হলো একটি নিরাপদ, নির্ভরযোগ্য ও সহজ
-            ডিজিটাল সেবা প্রদান করা, যেখানে আপনি আত্মবিশ্বাসের
-            সঙ্গে আপনার প্রয়োজনীয় কাজ সম্পন্ন করতে পারবেন।
-        </p>
-
-        <p class="pp-updated">
-            সর্বশেষ হালনাগাদ: ১৬ অক্টোবর ২০২৬
-        </p>
+                <p class="pp-updated">
+                    সর্বশেষ হালনাগাদ: ১৬ অক্টোবর ২০২৬
+                </p>
 
         <!-- Section 1: Information security -->
         <section class="pp-section" aria-labelledby="pp-safe">
@@ -497,8 +502,10 @@ $LOGIN_URL = repdoc_url('public/login/');
             <br>
             Independent tools site — not a government portal.
         </p>
-
+        </div>
     </main>
+
+    <?php repdoc_catalog_footer(['home' => $HOME, 'login' => $LOGIN_URL, 'apply' => $APPLY_URL, 'guide_href' => repdoc_url('/') . '#guide']); ?>
 
 </body>
 </html>

@@ -314,6 +314,7 @@ if (!function_exists('repdoc_catalog_footer')) {
         $login  = (string) ($ctx['login'] ?? repdoc_url('public/login/'));
         $apply  = (string) ($ctx['apply'] ?? repdoc_url('Entrepreneur/apply/'));
         $about  = repdoc_url('about/');
+        $guideHref = (string) ($ctx['guide_href'] ?? '#guide');
         $year   = date('Y');
         ?>
         <footer class="site-footer footer-mint">
@@ -381,7 +382,7 @@ if (!function_exists('repdoc_catalog_footer')) {
                         সহায়তা
                     </h3>
                     <ul>
-                        <li><a href="#guide">ডাউনলোড গাইড</a></li>
+                        <li><a href="<?= e($guideHref) ?>">ডাউনলোড গাইড</a></li>
                         <li><a href="<?= e(repdoc_url('privacy/')) ?>">গোপনীয়তা নীতি</a></li>
                         <li><a href="<?= e($apply) ?>">অ্যাকাউন্টের জন্য আবেদন</a></li>
                         <li><a href="<?= e($login) ?>">লগ ইন</a></li>

@@ -47,6 +47,7 @@
 }
 
 .bdris-head .brand-copy strong {
+    display: none;
     font-size: 14px;
     line-height: 1.3;
     color: #142747;
@@ -150,7 +151,17 @@
 .bdris-head .icon-btn {
     width: 38px;
     height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     color: #5b6b82;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
 }
 
 .bdris-head .icon-btn:hover {
@@ -549,6 +560,7 @@
 @media (max-width: 640px) {
     .bdris-head .head-inner { min-height: 66px; gap: 10px; }
     .bdris-head .brand img { height: 34px; }
+    .bdris-head .brand-copy { display: none; }
     .bdris-head .brand-copy small { display: none; }
     .bdris-balance { display: none; }
     .bdris-head .login-pill { padding: 8px 13px; font-size: 12px; }

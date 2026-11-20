@@ -101,7 +101,7 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
         .sonod-link-list li { break-inside: avoid; margin-bottom: 4px; }
         @media (max-width: 520px) { .sonod-link-list { columns: 1; } }
     </style>
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
 </head>
 <body class="auth-body cert-page">
     <?php repdoc_render_tool_header('certificate', 'সনদ টেমপ্লেট', 0, false); ?>

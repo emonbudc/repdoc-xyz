@@ -107,7 +107,7 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=4')) ?>">
 </head>
 <body class="auth-body bdris-auth">
     <?php repdoc_render_tool_header('register', 'নিবন্ধন', 0, false); ?>

@@ -24,7 +24,7 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=2">
+<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=4">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Repdoc","email":"support@repdoc.xyz","telephone":"+8801456151169","address":{"@type":"PostalAddress","addressLocality":"Bogura","addressCountry":"BD","addressRegion":"Bogura, Bangladesh"},"url":"https://repdoc.xyz/","sameAs":["https://t.me/Repdocbdofficial","https://www.facebook.com/Repdocbdofficial","https://github.com/Repdoc-BD"]}
 </script>
@@ -399,7 +399,7 @@ html{scroll-padding-top:108px}
 .home-v2 .bdris-head .icon-btn{width:38px;height:38px;border-radius:11px}
 }
 </style>
-<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=2">
+<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">
 </head>
 <body class="home-v2">
 <a class="skip" href="#tools">মূল কন্টেন্টে যান</a>

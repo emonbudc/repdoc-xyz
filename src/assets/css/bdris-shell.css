@@ -499,6 +499,7 @@
 
 @media (max-width: 1120px) {
     .bdris-head .head-inner { position: relative; }
+    .bdris-head .head-actions { margin-inline-start: auto; }
     .bdris-head .nav-toggle { display: inline-flex; }
     .bdris-head .main-nav {
         display: none;
@@ -856,3 +857,7 @@
     .bdris-auth .bdris-auth-card { padding: 22px; }
     .bdris-auth .apply-head h1 { font-size: 1.55rem; }
 }
+
+.bdris-head .nav-toggle-close { display: none; }
+.bdris-head .nav-toggle[aria-expanded="true"] .nav-toggle-open { display: none; }
+.bdris-head .nav-toggle[aria-expanded="true"] .nav-toggle-close { display: block; }

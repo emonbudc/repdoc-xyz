@@ -515,7 +515,7 @@ $CV_TEMPLATES = [
         }
         .nid-row-remove { margin-top: 4px; }
     </style>
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=4')) ?>">
 </head>
 <body class="nid-page">
     <a class="skip-link" href="#nidForm">Skip to form</a>

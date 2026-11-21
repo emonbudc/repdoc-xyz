@@ -65,12 +65,13 @@ function admin_nav_items(): array
         'label'    => 'My Union',
         'icon'     => 'a-users',
         'children' => [
-            'my-union.php?section=chairman'   => ['label' => 'Chairman',   'icon' => 'a-id'],
-            'my-union.php?section=members'    => ['label' => 'Members',    'icon' => 'a-users',  'tag' => 'Soon'],
-            'my-union.php?section=secretary'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
-            'my-union.php?section=udc'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
-            'my-union.php?section=grampolice' => ['label' => 'Grampolice', 'icon' => 'a-shield', 'tag' => 'Soon'],
-            'my-union.php?section=public'     => ['label' => 'Public',     'icon' => 'a-users',  'tag' => 'Soon'],
+            'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'a-id'],
+            'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users',  'tag' => 'Soon'],
+            'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
+            'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-shield', 'tag' => 'Soon'],
+            'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
+            'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield', 'tag' => 'Soon'],
+            'my-union-public.php'     => ['label' => 'Public',     'icon' => 'a-users',  'tag' => 'Soon'],
         ],
     ];
 

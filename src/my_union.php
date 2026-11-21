@@ -537,3 +537,122 @@ if (!function_exists('repdoc_union_grampolice_remove')) {
         return repdoc_union_grampolice_save($kept);
     }
 }
+
+if (!function_exists('repdoc_union_members_defaults')) {
+    function repdoc_union_members_defaults(): array
+    {
+        return [
+            ['id' => 'mp-1',  'name' => 'মোছাঃ মেনেকা বেগম কাজল',   'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '১,২,৩', 'phone' => '০১৭৮১৮৮১২৮৪', 'address' => 'গ্রামঃ কর্নিপাড়া, ডাকঘর: বালুয়াহাট, উপজেলা: সোনাতলা, জেলা: বগুড়া', 'remark' => ''],
+            ['id' => 'mp-2',  'name' => 'মোছাঃ শিউলী বেগম',           'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '৪,৫,৬', 'phone' => '০১৭৬৫৫১১৯৮০', 'address' => 'গ্রামঃ উত্তর আটকড়িয়া, ডাকঘর: বালুয়াহাট, উপজেলা: সোনাতলা, জেলা: বগুড়া।', 'remark' => ''],
+            ['id' => 'mp-3',  'name' => 'মোছাঃ তাসলিমা বেগম',         'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '৭,৮,৯', 'phone' => '০১৭৬৮৬২৪০৪৪', 'address' => 'গ্রামঃ নগরপাড়া, ডাকঘর: বালুয়াহাট, উপজেলা: সোনাতলা, জেলা: বগুড়া', 'remark' => ''],
+            ['id' => 'mp-4',  'name' => 'মোঃ মোস্তাফিজার রহমান',      'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০২',    'phone' => '০১৭২৫৫৬৯৪৮২', 'address' => 'গ্রামঃ কর্নিপাড়া, ডাকঘরঃ বালুয়াহাট, উপজেলাঃ সোনাতলা, জেলাঃ বগুড়া', 'remark' => ''],
+            ['id' => 'mp-5',  'name' => 'মোঃ আব্দুর রশিদ',            'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০৩',    'phone' => '০১৭৫১৪৯১০৮০', 'address' => 'গ্রামঃ গবারপাড়া, ডাকঘরঃ বালুয়াহাট, উপজেলাঃ সোনাতলা, জেলাঃ বগুড়া', 'remark' => ''],
+            ['id' => 'mp-6',  'name' => 'মোঃ আপেল মাহমুদ',            'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০৪',    'phone' => '০১৭৩৪৩৬৮৬৫৭', 'address' => 'গ্রামঃ উত্তর আটকড়িয়া, ডাকঘরঃ বালুয়াহাট, উপজেলাঃ সোনাতলা, জেলাঃ বগুড়া', 'remark' => ''],
+            ['id' => 'mp-7',  'name' => 'মোঃ জুয়েল আহম্মেদ',          'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০৫',    'phone' => '০১৭১৪৯৭৯১৪০', 'address' => 'গ্রামঃ দক্ষিন আটকড়িয়া, ডাকঘরঃ বালুয়াহাট, উপজেলাঃ সোনাতলা, জেলাঃ বগুড়া', 'remark' => ''],
+            ['id' => 'mp-8',  'name' => 'মোঃ শাহীন আলম',              'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০৭',    'phone' => '০১৭১০৭৮৬৭৪০', 'address' => 'গ্রামঃ রশিদপুর, ডাকঘরঃ বালুয়াহাট, উপজেলাঃ সোনাতলা, জেলাঃ বগুড়া', 'remark' => ''],
+            ['id' => 'mp-9',  'name' => 'মোঃ আশাদুজ্জামান সোহেল',     'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০৮',    'phone' => '০১৭১৩৬৪২৮১০', 'address' => 'গ্রামঃ ধর্মকুল, ডাকঘর: বালুয়াহাট, উপজেলা: সোনাতলা, জেলা: বগুড়া', 'remark' => ''],
+            ['id' => 'mp-10', 'name' => 'মোঃ তরিকুল ইসলাম',           'designation' => 'ইউনিয়ন পরিষদের মেম্বার', 'ward' => '০৯',    'phone' => '০১৭৯০৫৬৩৩২৪', 'address' => 'গ্রামঃ বড় বালুয়া, ডাকঘর: বালুয়াহাট, উপজেলা: সোনাতলা, জেলাঃ বগুড়া', 'remark' => ''],
+        ];
+    }
+}
+
+if (!function_exists('repdoc_union_members_file')) {
+    function repdoc_union_members_file(): string
+    {
+        return repdoc_union_root() . '/members.json';
+    }
+}
+
+if (!function_exists('repdoc_union_members_all')) {
+    function repdoc_union_members_all(): array
+    {
+        $file = repdoc_union_members_file();
+        if (!is_file($file)) return repdoc_union_members_defaults();
+
+        $decoded = json_decode((string) @file_get_contents($file), true);
+        if (!is_array($decoded)) return repdoc_union_members_defaults();
+
+        $out = [];
+        foreach ($decoded as $row) {
+            if (!is_array($row)) continue;
+            $id = repdoc_union_safe_name((string) ($row['id'] ?? ''));
+            if ($id === '') continue;
+            $out[] = [
+                'id'          => $id,
+                'name'        => repdoc_union_clean((string) ($row['name'] ?? ''), 160),
+                'designation' => repdoc_union_clean((string) ($row['designation'] ?? ''), 120),
+                'ward'        => repdoc_union_clean((string) ($row['ward'] ?? ''), 40),
+                'phone'       => repdoc_union_clean((string) ($row['phone'] ?? ''), 60),
+                'address'     => repdoc_union_clean((string) ($row['address'] ?? ''), 300),
+                'remark'      => repdoc_union_clean((string) ($row['remark'] ?? ''), 200),
+            ];
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('repdoc_union_members_save')) {
+    function repdoc_union_members_save(array $rows): bool
+    {
+        $root = repdoc_union_root();
+        if (!is_dir($root) && !@mkdir($root, 0755, true)) return false;
+
+        $json = json_encode(array_values($rows), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        if ($json === false) return false;
+        return @file_put_contents(repdoc_union_members_file(), $json . "\n") !== false;
+    }
+}
+
+if (!function_exists('repdoc_union_members_upsert')) {
+    function repdoc_union_members_upsert(string $id, array $input): array
+    {
+        $name = repdoc_union_clean((string) ($input['name'] ?? ''));
+        if ($name === '') return ['ok' => false, 'error' => 'Member name is required.'];
+
+        $data = [
+            'name'        => $name,
+            'designation' => repdoc_union_clean((string) ($input['designation'] ?? ''), 120),
+            'ward'        => repdoc_union_clean((string) ($input['ward'] ?? ''), 40),
+            'phone'       => repdoc_union_clean((string) ($input['phone'] ?? ''), 60),
+            'address'     => repdoc_union_clean((string) ($input['address'] ?? ''), 300),
+            'remark'      => repdoc_union_clean((string) ($input['remark'] ?? ''), 200),
+        ];
+
+        $id = repdoc_union_safe_name($id);
+        $rows = repdoc_union_members_all();
+
+        if ($id !== '') {
+            foreach ($rows as $i => $row) {
+                if ($row['id'] !== $id) continue;
+                $rows[$i] = ['id' => $id] + $data;
+                if (!repdoc_union_members_save($rows)) {
+                    return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+                }
+                return ['ok' => true, 'id' => $id];
+            }
+            return ['ok' => false, 'error' => 'Member not found.'];
+        }
+
+        $id = 'mp-' . bin2hex(random_bytes(4));
+        $rows[] = ['id' => $id] + $data;
+        if (!repdoc_union_members_save($rows)) {
+            return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+        }
+        return ['ok' => true, 'id' => $id];
+    }
+}
+
+if (!function_exists('repdoc_union_members_remove')) {
+    function repdoc_union_members_remove(string $id): bool
+    {
+        $id = repdoc_union_safe_name($id);
+        if ($id === '') return false;
+
+        $rows = repdoc_union_members_all();
+        $kept = array_values(array_filter($rows, static function (array $row) use ($id): bool {
+            return $row['id'] !== $id;
+        }));
+        if (count($kept) === count($rows)) return false;
+        return repdoc_union_members_save($kept);
+    }
+}

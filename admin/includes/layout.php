@@ -66,7 +66,7 @@ function admin_nav_items(): array
         'icon'     => 'a-users',
         'children' => [
             'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'a-id'],
-            'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users',  'tag' => 'Soon'],
+            'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users'],
             'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
             'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-shield', 'tag' => 'Soon'],
             'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],

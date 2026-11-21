@@ -220,6 +220,52 @@ if (!function_exists('repdoc_mail_reset_text')) {
     }
 }
 
+if (!function_exists('repdoc_mail_otp_html')) {
+    function repdoc_mail_otp_html(string $fullname, string $code, int $minutes): string
+    {
+        $name = trim($fullname) !== '' ? $fullname : 'Repdoc ব্যবহারকারী';
+        $safeName = e($name);
+        $safeCode = e($code);
+        $mins = (string) max(1, $minutes);
+
+        return '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+            . '<title>লগইন কোড</title></head>'
+            . '<body style="margin:0;padding:0;background:#eef4fb;font-family:Inter,\'Noto Sans Bengali\',Arial,sans-serif;color:#0b1b3f;">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4fb;padding:32px 14px;">'
+            . '<tr><td align="center">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(15,40,80,.10);">'
+            . '<tr><td style="padding:26px 30px;background:linear-gradient(135deg,#1d6ef5,#0b4fd6);color:#ffffff;">'
+            . '<div style="font-size:22px;font-weight:800;letter-spacing:-.02em;">Repdoc</div>'
+            . '<div style="margin-top:4px;font-size:13px;opacity:.85;">লগইন ভেরিফিকেশন</div>'
+            . '</td></tr>'
+            . '<tr><td style="padding:30px;">'
+            . '<p style="margin:0 0 14px;font-size:16px;font-weight:700;">প্রিয় ' . $safeName . ',</p>'
+            . '<p style="margin:0 0 18px;font-size:14px;line-height:1.8;color:#475569;">আপনার Repdoc অ্যাকাউন্টে লগইন করার জন্য এই ৬ ডিজিটের কোডটি ব্যবহার করুন।</p>'
+            . '<div style="margin:0 0 20px;padding:18px;border-radius:14px;background:#f1f5fb;text-align:center;font-size:34px;font-weight:800;letter-spacing:.28em;color:#0b4fd6;font-family:Consolas,Menlo,monospace;">' . $safeCode . '</div>'
+            . '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#64748b;">কোডটি ' . $mins . ' মিনিট পর্যন্ত সক্রিয় থাকবে এবং একবারই ব্যবহার করা যাবে।</p>'
+            . '<p style="margin:0 0 18px;font-size:13px;line-height:1.7;color:#64748b;">আপনি লগইন না করে থাকলে এই ইমেইলটি উপেক্ষা করুন এবং আপনার পাসওয়ার্ড পরিবর্তন করুন।</p>'
+            . '</td></tr>'
+            . '<tr><td style="padding:18px 30px;background:#f8fafc;color:#94a3b8;font-size:12px;line-height:1.7;">'
+            . 'এটি একটি স্বয়ংক্রিয় ইমেইল — সরাসরি উত্তর দেবেন না। সহায়তার জন্য <a href="mailto:support@repdoc.xyz" style="color:#1d6ef5;">support@repdoc.xyz</a>'
+            . '</td></tr>'
+            . '</table></td></tr></table></body></html>';
+    }
+}
+
+if (!function_exists('repdoc_mail_otp_text')) {
+    function repdoc_mail_otp_text(string $fullname, string $code, int $minutes): string
+    {
+        $name = trim($fullname) !== '' ? $fullname : 'Repdoc ব্যবহারকারী';
+        $mins = (string) max(1, $minutes);
+        return "প্রিয় {$name},\n\n"
+            . "আপনার Repdoc অ্যাকাউন্টে লগইন করার কোড: {$code}\n\n"
+            . "কোডটি {$mins} মিনিট পর্যন্ত সক্রিয় থাকবে এবং একবারই ব্যবহার করা যাবে।\n"
+            . "আপনি লগইন না করে থাকলে এই ইমেইল উপেক্ষা করুন।\n\n"
+            . "Repdoc\nsupport@repdoc.xyz\n";
+    }
+}
+
 if (!function_exists('repdoc_send_logged_mail')) {
     function repdoc_send_logged_mail(string $to, string $subject, string $html, string $text = '', int $userId = 0): bool
     {
@@ -234,7 +280,7 @@ if (!function_exists('repdoc_send_logged_mail')) {
                     $to,
                     $subject,
                     $sent ? 'sent' : 'failed',
-                    $sent ? '' : 'mail() returned false',
+                    $sent ? '' : 'send failed',
                     $html,
                     function_exists('repdoc_request_ip') ? repdoc_request_ip() : '',
                     date('Y-m-d H:i:s'),

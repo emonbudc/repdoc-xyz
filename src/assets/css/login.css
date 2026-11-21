@@ -335,3 +335,78 @@
     font-size: .84rem;
     line-height: 1.8;
 }
+
+.login-body .otp-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--g-line, #d7e0ee);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--g-ink, #0b1b3f);
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: .42em;
+    text-align: center;
+}
+
+.login-body .otp-input:focus {
+    outline: none;
+    border-color: var(--g-forest, #1d6ef5);
+    box-shadow: 0 0 0 4px rgba(29, 110, 245, .12);
+}
+
+.login-body .otp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--g-line, #e6edf7);
+}
+
+.login-body .otp-resend,
+.login-body .otp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--g-forest, #1d6ef5);
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.login-body .otp-resend:hover,
+.login-body .otp-back:hover { text-decoration: underline; }
+
+.login-body .otp-resend .icon,
+.login-body .otp-back .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.login-body .otp-note {
+    margin: 14px 0 0;
+    color: var(--g-muted);
+    font-size: .8rem;
+    line-height: 1.8;
+}
+
+@media (max-width: 480px) {
+    .login-body .otp-input {
+        font-size: 1.4rem;
+        letter-spacing: .3em;
+    }
+
+    .login-body .otp-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

@@ -707,6 +707,17 @@ function repdoc_ensure_schema(PDO $db): void
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
+    $db->exec("CREATE TABLE IF NOT EXISTS login_otps (
+        id $id,
+        user_id INT NOT NULL,
+        code_hash CHAR(64) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        attempts INT NOT NULL DEFAULT 0,
+        used_at DATETIME NULL,
+        ip VARCHAR(64) DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )$suffix");
+
     // Bangladesh geo (divisions → districts → upazilas → unions), seeded from
     // genaretor/prottoyon/geo/*.json (nuhil/bangladesh-geocode dataset).
     $db->exec("CREATE TABLE IF NOT EXISTS geo_divisions (

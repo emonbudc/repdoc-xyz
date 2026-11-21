@@ -11,6 +11,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/nav.php';
+require_once dirname(__DIR__, 2) . '/src/login_otp.php';
 repdoc_security_headers();
 
 $next = (string) ($_GET['next'] ?? $_POST['next'] ?? '');
@@ -65,8 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ? 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'
                             : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
                     } else {
-                        login_user($user);
-                        redirect($next !== '' ? repdoc_safe_next($next) : repdoc_panel_home());
+                        $otp = repdoc_otp_start($user, $next);
+                        if (!$otp['ok']) {
+                            $error = (string) $otp['error'];
+                        } else {
+                            redirect(repdoc_url('public/verify/'));
+                        }
                     }
                 } else {
                     usleep(250000);
@@ -126,7 +131,7 @@ if ($flash && $error === '') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
 </head>
 <body class="apply-body login-body bdris-auth">

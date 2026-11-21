@@ -1274,3 +1274,8 @@ input:focus, select:focus, textarea:focus {
     html { scroll-behavior: auto; }
     .btn:hover, .tool:hover, .cat-file-card:hover { transform: none; }
 }
+
+@media (max-width: 1120px) {
+    .home-v2 .bdris-head .nav-toggle { display: inline-flex !important; }
+    .home-v2 .bdris-head .main-nav.is-open { display: flex !important; }
+}

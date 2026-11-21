@@ -61,9 +61,28 @@ function admin_nav_items(): array
         }
     }
 
+    $union = [
+        'label'    => 'My Union',
+        'icon'     => 'a-users',
+        'children' => [
+            'my-union.php?section=chairman'   => ['label' => 'Chairman',   'icon' => 'a-id',     'tag' => 'Soon'],
+            'my-union.php?section=members'    => ['label' => 'Members',    'icon' => 'a-users',  'tag' => 'Soon'],
+            'my-union.php?section=secretary'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
+            'my-union.php?section=udc'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
+            'my-union.php?section=grampolice' => ['label' => 'Grampolice', 'icon' => 'a-shield', 'tag' => 'Soon'],
+            'my-union.php?section=public'     => ['label' => 'Public',     'icon' => 'a-users',  'tag' => 'Soon'],
+        ],
+    ];
+
+    $unionAdded = false;
     foreach ($groups as $key => $group) {
         $items[$key] = $group;
+        if ($key === 'folder-tools') {
+            $items['my-union'] = $union;
+            $unionAdded = true;
+        }
     }
+    if (!$unionAdded) $items['my-union'] = $union;
 
     $items['logs'] = [
         'label'    => 'Logs',
@@ -325,13 +344,14 @@ function admin_page_start(string $title, string $active): void
     <link rel="manifest" href="../public/manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
     <link rel="stylesheet" href="../src/assets/css/admin.css?v=12">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=3">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
 </head>
@@ -426,6 +446,9 @@ function admin_page_start(string $title, string $active): void
                                                href="<?= e($childFile) ?>"<?= $childIsActive ? ' aria-current="page"' : '' ?>>
                                                 <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($child['icon']) ?>"/></svg>
                                                 <span><?= e($child['label']) ?></span>
+                                                <?php if (!empty($child['tag'])): ?>
+                                                    <span class="admin-soon"><?= e($child['tag']) ?></span>
+                                                <?php endif; ?>
                                                 <?php if (!empty($child['badge'])): $childCount = (int) ($badges[$child['badge']] ?? 0); ?>
                                                     <span class="admin-badge" data-live-badge="<?= e($child['badge']) ?>"<?= $childCount > 0 ? '' : ' hidden' ?>><?= $childCount ?></span>
                                                 <?php endif; ?>

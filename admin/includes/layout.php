@@ -77,8 +77,9 @@ function admin_nav_items(): array
                     'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield'],
                 ],
             ],
-            'my-union-files.php'  => ['label' => 'Files',  'icon' => 'a-file'],
-            'my-union-public.php' => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
+            'my-union-files.php'   => ['label' => 'Files',  'icon' => 'a-file'],
+            'my-union-public.php'  => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
+            'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'a-file', 'tag' => 'Soon'],
         ],
     ];
 

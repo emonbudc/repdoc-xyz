@@ -128,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
         flash_set($type, $message);
-        redirect('my-union.php?section=chairman');
+        redirect('my-union.php?section=chairman&program=' . rawurlencode((string) $added['id']));
     }
 
     if ($action === 'upload-program-files') {
@@ -140,7 +140,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $summary = repdoc_union_upload_result(repdoc_union_store_uploads($_FILES['files'] ?? [], $dir));
         flash_set($summary['type'], $summary['message']);
-        redirect('my-union.php?section=chairman');
+        redirect('my-union.php?section=chairman&program=' . rawurlencode($id));
     }
 
     if ($action === 'delete-program-file') {
@@ -161,7 +161,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             redirect('my-union.php?section=chairman');
         }
         flash_set('ok', 'File deleted: ' . basename($abs));
-        redirect('my-union.php?section=chairman');
+        redirect('my-union.php?section=chairman&program=' . rawurlencode($id));
     }
 
     if ($action === 'delete-program') {
@@ -181,8 +181,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash_set('ok', 'Program deleted: ' . $name);
         redirect('my-union.php?section=chairman');
     }
-
-    redirect('my-union.php?section=chairman');
 
     if ($action === 'mkdir') {
         $name = repdoc_union_safe_name((string) ($_POST['folder'] ?? ''));
@@ -265,6 +263,15 @@ if ($section === 'chairman') {
         $program['files'] = repdoc_union_program_files((string) $program['id']);
     }
     unset($program);
+
+    $activeProgram = null;
+    $programId = repdoc_union_normalize_path((string) ($_GET['program'] ?? ''));
+    foreach ($programs as $program) {
+        if ($program['id'] === $programId) {
+            $activeProgram = $program;
+            break;
+        }
+    }
 }
 ?>
 
@@ -336,19 +343,25 @@ if ($section === 'chairman') {
     .mu-empty-icon { background: var(--a-lilac); color: var(--a-lilac-deep); }
     .mu-empty-icon .icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-    .mu-program { padding: 16px 22px; border-top: 1px dashed var(--border-color); }
-    .mu-program:first-child { border-top: 0; }
-    .mu-program-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    .mu-program-name { font-size: .95rem; font-weight: 800; }
-    .mu-program-meta { margin-top: 2px; color: var(--text-muted); font-size: .74rem; }
-    .mu-program-head > form { margin-inline-start: auto; }
+    .mu-folders { display: grid; gap: 8px; padding: 14px 22px 18px; }
+    .mu-folder-card {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--border-color); border-radius: 12px;
+        background: var(--a-sky); color: var(--a-ink);
+    }
+    .mu-folder-card:hover { border-color: var(--a-sky-deep); background: #DDF0FA; text-decoration: none; }
+    .mu-folder-icon {
+        width: 38px; height: 38px; flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 10px; background: #fff; color: var(--a-sky-deep);
+    }
+    .mu-folder-icon .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .mu-folder-text { display: grid; gap: 2px; min-width: 0; }
+    .mu-folder-name { font-size: .92rem; font-weight: 800; overflow-wrap: anywhere; }
+    .mu-folder-meta { color: var(--text-muted); font-size: .72rem; font-weight: 600; }
+    .mu-folder-open { margin-inline-start: auto; font-size: .72rem; font-weight: 800; color: var(--a-sky-deep); }
     .mu-program-files { margin-top: 10px; }
-    .mu-program-add { margin-top: 10px; }
-    .mu-program-add summary { display: inline-flex; cursor: pointer; color: var(--a-sky-deep); font-size: .8rem; font-weight: 700; list-style: none; }
-    .mu-program-add summary::-webkit-details-marker { display: none; }
-    .mu-program-add summary::marker { content: ""; }
-    .mu-program-add form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-    .mu-program-add input[type="file"] { font-size: .74rem; max-width: 260px; }
 </style>
 
 <div class="admin-page-head">
@@ -441,96 +454,108 @@ if ($section === 'chairman') {
             <span class="count"><?= number_format(count($programs)) ?> programs</span>
         </div>
 
-        <div class="mu-toolbar">
-            <form method="post" action="my-union.php?section=chairman" enctype="multipart/form-data">
-                <?= csrf_field() ?>
-                <input type="hidden" name="section" value="chairman">
-                <input type="hidden" name="action" value="add-program">
-                <label>
-                    <span>Program name</span>
-                    <input type="text" name="program" maxlength="120" placeholder="Program name" required>
-                </label>
-                <label>
-                    <span>Related files — any type except php, py, bin</span>
-                    <input type="file" name="files[]" multiple>
-                </label>
-                <button type="submit" class="btn btn-primary">Add program</button>
-            </form>
-        </div>
+        <?php if ($activeProgram === null): ?>
+            <div class="mu-toolbar">
+                <form method="post" action="my-union.php?section=chairman" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="chairman">
+                    <input type="hidden" name="action" value="add-program">
+                    <label>
+                        <span>Program name</span>
+                        <input type="text" name="program" maxlength="120" placeholder="Program name" required>
+                    </label>
+                    <label>
+                        <span>Related files — any type except php, py, bin</span>
+                        <input type="file" name="files[]" multiple>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Add program</button>
+                </form>
+            </div>
 
-        <?php if ($programs === []): ?>
-            <div class="empty-state-sm" style="padding:18px 22px">No programs yet — add the first one above.</div>
-        <?php else: ?>
-            <div class="mu-programs">
-                <?php foreach ($programs as $program): ?>
-                    <div class="mu-program">
-                        <div class="mu-program-head">
-                            <div>
-                                <div class="mu-program-name"><?= e($program['name']) ?></div>
-                                <div class="mu-program-meta">
+            <?php if ($programs === []): ?>
+                <div class="empty-state-sm" style="padding:18px 22px">No programs yet — add the first one above.</div>
+            <?php else: ?>
+                <div class="mu-folders">
+                    <?php foreach ($programs as $program): ?>
+                        <a class="mu-folder-card" href="my-union.php?section=chairman&amp;program=<?= e(rawurlencode($program['id'])) ?>">
+                            <span class="mu-folder-icon">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-layout"/></svg>
+                            </span>
+                            <span class="mu-folder-text">
+                                <span class="mu-folder-name"><?= e($program['name']) ?></span>
+                                <span class="mu-folder-meta">
                                     <?= number_format(count($program['files'])) ?> file<?= count($program['files']) === 1 ? '' : 's' ?>
                                     <?php if ((int) $program['created'] > 0): ?> · created <?= e(date('d-m-Y', (int) $program['created'])) ?><?php endif; ?>
-                                </div>
-                            </div>
-                            <form method="post" action="my-union.php?section=chairman" onsubmit="return confirm('Delete this program and all its files?')">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="section" value="chairman">
-                                <input type="hidden" name="action" value="delete-program">
-                                <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete program</button>
-                            </form>
-                        </div>
-
-                        <?php if ($program['files'] !== []): ?>
-                            <div class="table-wrap mu-program-files">
-                                <table class="data">
-                                    <thead><tr><th>File</th><th>Size</th><th>Modified</th><th></th></tr></thead>
-                                    <tbody>
-                                    <?php foreach ($program['files'] as $file): ?>
-                                        <tr>
-                                            <td>
-                                                <span class="mu-file">
-                                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg><?= e($file['name']) ?>
-                                                </span>
-                                            </td>
-                                            <td class="balance"><?= e(repdoc_union_human_size($file['size'])) ?></td>
-                                            <td class="cell-sub"><?= $file['mtime'] > 0 ? e(date('d-m-Y H:i', $file['mtime'])) : '—' ?></td>
-                                            <td>
-                                                <div class="mu-row-actions">
-                                                    <a class="btn btn-secondary btn-sm" href="my-union-file.php?kind=program&amp;id=<?= e(rawurlencode($program['id'])) ?>&amp;file=<?= e(rawurlencode($file['name'])) ?>">Download</a>
-                                                    <form method="post" action="my-union.php?section=chairman" onsubmit="return confirm('Delete this file?')">
-                                                        <?= csrf_field() ?>
-                                                        <input type="hidden" name="section" value="chairman">
-                                                        <input type="hidden" name="action" value="delete-program-file">
-                                                        <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
-                                                        <input type="hidden" name="file" value="<?= e($file['name']) ?>">
-                                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                                    </form>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php else: ?>
-                            <div class="empty-state-sm" style="margin-top:8px">No files in this program yet.</div>
-                        <?php endif; ?>
-
-                        <details class="mu-program-add">
-                            <summary>Add files to this program</summary>
-                            <form method="post" action="my-union.php?section=chairman" enctype="multipart/form-data">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="section" value="chairman">
-                                <input type="hidden" name="action" value="upload-program-files">
-                                <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
-                                <input type="file" name="files[]" multiple required>
-                                <button type="submit" class="btn btn-secondary btn-sm">Upload files</button>
-                            </form>
-                        </details>
-                    </div>
-                <?php endforeach; ?>
+                                </span>
+                            </span>
+                            <span class="mu-folder-open">Open</span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        <?php else: ?>
+            <div class="mu-crumb">
+                <a href="my-union.php?section=chairman">Programs</a>
+                <span aria-hidden="true">/</span>
+                <strong><?= e($activeProgram['name']) ?></strong>
             </div>
+
+            <div class="mu-toolbar">
+                <form method="post" action="my-union.php?section=chairman" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="chairman">
+                    <input type="hidden" name="action" value="upload-program-files">
+                    <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
+                    <label>
+                        <span>Add files — any type except php, py, bin</span>
+                        <input type="file" name="files[]" multiple required>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Upload files</button>
+                </form>
+                <form method="post" action="my-union.php?section=chairman" onsubmit="return confirm('Delete this program and all its files?')" style="margin-inline-start:auto">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="chairman">
+                    <input type="hidden" name="action" value="delete-program">
+                    <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
+                    <button type="submit" class="btn btn-danger">Delete program</button>
+                </form>
+            </div>
+
+            <?php if ($activeProgram['files'] !== []): ?>
+                <div class="table-wrap mu-program-files">
+                    <table class="data">
+                        <thead><tr><th>File</th><th>Size</th><th>Modified</th><th></th></tr></thead>
+                        <tbody>
+                        <?php foreach ($activeProgram['files'] as $file): ?>
+                            <tr>
+                                <td>
+                                    <span class="mu-file">
+                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg><?= e($file['name']) ?>
+                                    </span>
+                                </td>
+                                <td class="balance"><?= e(repdoc_union_human_size($file['size'])) ?></td>
+                                <td class="cell-sub"><?= $file['mtime'] > 0 ? e(date('d-m-Y H:i', $file['mtime'])) : '—' ?></td>
+                                <td>
+                                    <div class="mu-row-actions">
+                                        <a class="btn btn-secondary btn-sm" href="my-union-file.php?kind=program&amp;id=<?= e(rawurlencode($activeProgram['id'])) ?>&amp;file=<?= e(rawurlencode($file['name'])) ?>">Download</a>
+                                        <form method="post" action="my-union.php?section=chairman" onsubmit="return confirm('Delete this file?')">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="section" value="chairman">
+                                            <input type="hidden" name="action" value="delete-program-file">
+                                            <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
+                                            <input type="hidden" name="file" value="<?= e($file['name']) ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <div class="empty-state-sm" style="padding:18px 22px">No files in this program yet — upload the first files above.</div>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 

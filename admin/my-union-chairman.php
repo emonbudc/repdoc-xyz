@@ -4,20 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/my_union.php';
 
-function repdoc_union_done(string $type, string $message, string $url): never
-{
-    if (admin_live_request()) {
-        admin_live_json([
-            'ok'      => $type !== 'error',
-            'message' => $message,
-            'refresh' => true,
-            'url'     => $url,
-        ]);
-    }
-    flash_set($type, $message);
-    redirect($url);
-}
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         repdoc_union_done('error', 'Session expired — please try again.', 'my-union-chairman.php');

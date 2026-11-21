@@ -70,7 +70,7 @@ function admin_nav_items(): array
             'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
             'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-shield', 'tag' => 'Soon'],
             'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
-            'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield', 'tag' => 'Soon'],
+            'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield'],
             'my-union-public.php'     => ['label' => 'Public',     'icon' => 'a-users',  'tag' => 'Soon'],
         ],
     ];

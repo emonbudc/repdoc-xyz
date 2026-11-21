@@ -392,3 +392,148 @@ if (!function_exists('repdoc_union_human_size')) {
         return number_format($bytes / (1024 * 1024 * 1024), 2) . ' GB';
     }
 }
+
+if (!function_exists('repdoc_union_done')) {
+    function repdoc_union_done(string $type, string $message, string $url): never
+    {
+        if (admin_live_request()) {
+            admin_live_json([
+                'ok'      => $type !== 'error',
+                'message' => $message,
+                'refresh' => true,
+                'url'     => $url,
+            ]);
+        }
+        flash_set($type, $message);
+        redirect($url);
+    }
+}
+
+if (!function_exists('repdoc_union_bn_digits')) {
+    function repdoc_union_bn_digits(string $value): string
+    {
+        return strtr($value, [
+            '0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+            '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯',
+        ]);
+    }
+}
+
+if (!function_exists('repdoc_union_grampolice_defaults')) {
+    function repdoc_union_grampolice_defaults(): array
+    {
+        return [
+            ['id' => 'gp-1',  'name' => 'শ্রীঃ নরেশ চন্দ্র দাস',  'designation' => 'দফাদার',     'union' => 'বালুয়া', 'nid' => '১০১৯৫১০৪২৩৬৭২', 'phone' => '০১৭৯৬৩৮৯০১৫', 'remark' => ''],
+            ['id' => 'gp-2',  'name' => 'শ্রীঃ গোপাল চন্দ্র দাস',  'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '১০১৯৫১০৪২৯৩৮৩', 'phone' => '০১৭৭৬৯২৩৮৮৩', 'remark' => ''],
+            ['id' => 'gp-3',  'name' => 'মোছাঃ আবেদা বেগম',        'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '১০১৯৫১০৪২৮৯৪৯', 'phone' => '০১৭২৯-৪০৫১৯২', 'remark' => ''],
+            ['id' => 'gp-4',  'name' => 'শ্রীঃ সুভাষ দাস',           'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '১০১৯৫১০৪২৮০৫৭', 'phone' => '০১৭৬৪-৫৬৮০৭১', 'remark' => ''],
+            ['id' => 'gp-5',  'name' => 'শ্রীঃ নির্মল রবিদাস',      'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '৫০৯৭২৮৩২৭৮',   'phone' => '০১৭১৯-০৯৪৩২৬', 'remark' => ''],
+            ['id' => 'gp-6',  'name' => 'শ্রীঃ নয়ন চন্দ্র দাস',     'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '২৩৯১০২৬৬৮৫',   'phone' => '০১৭৩৮১৩৫৭২৮', 'remark' => ''],
+            ['id' => 'gp-7',  'name' => 'শ্রীঃ বিমল চন্দ্র দাস',    'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '৩৭৫৯৯১১৫৪৮',   'phone' => '০১৮০৬-১৬০৮১০', 'remark' => ''],
+            ['id' => 'gp-8',  'name' => 'শ্রীঃ মহনলাল দাস',         'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '১০১৯৫১০৪২৮০১১', 'phone' => '০১৭৯৯০২৬৮৪৮', 'remark' => ''],
+            ['id' => 'gp-9',  'name' => 'শ্রীমতিঃ লক্ষ্মী রানী',     'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => '৫৫২০৮০৫৪৫৭',   'phone' => '০১৩০৮-১৭৩৫৩৩', 'remark' => ''],
+            ['id' => 'gp-10', 'name' => 'মৃতঃ মোঃ ছোলেমান আলী',    'designation' => 'মহল্লাদার', 'union' => 'বালুয়া', 'nid' => 'নাই',            'phone' => 'নাই',            'remark' => ''],
+        ];
+    }
+}
+
+if (!function_exists('repdoc_union_grampolice_file')) {
+    function repdoc_union_grampolice_file(): string
+    {
+        return repdoc_union_root() . '/grampolice.json';
+    }
+}
+
+if (!function_exists('repdoc_union_grampolice_all')) {
+    function repdoc_union_grampolice_all(): array
+    {
+        $file = repdoc_union_grampolice_file();
+        if (!is_file($file)) return repdoc_union_grampolice_defaults();
+
+        $decoded = json_decode((string) @file_get_contents($file), true);
+        if (!is_array($decoded)) return repdoc_union_grampolice_defaults();
+
+        $out = [];
+        foreach ($decoded as $row) {
+            if (!is_array($row)) continue;
+            $id = repdoc_union_safe_name((string) ($row['id'] ?? ''));
+            if ($id === '') continue;
+            $out[] = [
+                'id'          => $id,
+                'name'        => repdoc_union_clean((string) ($row['name'] ?? ''), 160),
+                'designation' => repdoc_union_clean((string) ($row['designation'] ?? ''), 80),
+                'union'       => repdoc_union_clean((string) ($row['union'] ?? ''), 80),
+                'nid'         => repdoc_union_clean((string) ($row['nid'] ?? ''), 60),
+                'phone'       => repdoc_union_clean((string) ($row['phone'] ?? ''), 60),
+                'remark'      => repdoc_union_clean((string) ($row['remark'] ?? ''), 200),
+            ];
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('repdoc_union_grampolice_save')) {
+    function repdoc_union_grampolice_save(array $rows): bool
+    {
+        $root = repdoc_union_root();
+        if (!is_dir($root) && !@mkdir($root, 0755, true)) return false;
+
+        $json = json_encode(array_values($rows), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        if ($json === false) return false;
+        return @file_put_contents(repdoc_union_grampolice_file(), $json . "\n") !== false;
+    }
+}
+
+if (!function_exists('repdoc_union_grampolice_upsert')) {
+    function repdoc_union_grampolice_upsert(string $id, array $input): array
+    {
+        $name = repdoc_union_clean((string) ($input['name'] ?? ''));
+        if ($name === '') return ['ok' => false, 'error' => 'Member name is required.'];
+
+        $data = [
+            'name'        => $name,
+            'designation' => repdoc_union_clean((string) ($input['designation'] ?? ''), 80),
+            'union'       => repdoc_union_clean((string) ($input['union'] ?? ''), 80),
+            'nid'         => repdoc_union_clean((string) ($input['nid'] ?? ''), 60),
+            'phone'       => repdoc_union_clean((string) ($input['phone'] ?? ''), 60),
+            'remark'      => repdoc_union_clean((string) ($input['remark'] ?? ''), 200),
+        ];
+
+        $id = repdoc_union_safe_name($id);
+        $rows = repdoc_union_grampolice_all();
+
+        if ($id !== '') {
+            foreach ($rows as $i => $row) {
+                if ($row['id'] !== $id) continue;
+                $rows[$i] = ['id' => $id] + $data;
+                if (!repdoc_union_grampolice_save($rows)) {
+                    return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+                }
+                return ['ok' => true, 'id' => $id];
+            }
+            return ['ok' => false, 'error' => 'Member not found.'];
+        }
+
+        $id = 'gp-' . bin2hex(random_bytes(4));
+        $rows[] = ['id' => $id] + $data;
+        if (!repdoc_union_grampolice_save($rows)) {
+            return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+        }
+        return ['ok' => true, 'id' => $id];
+    }
+}
+
+if (!function_exists('repdoc_union_grampolice_remove')) {
+    function repdoc_union_grampolice_remove(string $id): bool
+    {
+        $id = repdoc_union_safe_name($id);
+        if ($id === '') return false;
+
+        $rows = repdoc_union_grampolice_all();
+        $kept = array_values(array_filter($rows, static function (array $row) use ($id): bool {
+            return $row['id'] !== $id;
+        }));
+        if (count($kept) === count($rows)) return false;
+        return repdoc_union_grampolice_save($kept);
+    }
+}

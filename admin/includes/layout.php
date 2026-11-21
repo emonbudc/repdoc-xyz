@@ -65,13 +65,20 @@ function admin_nav_items(): array
         'label'    => 'My Union',
         'icon'     => 'a-users',
         'children' => [
-            'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'a-id'],
-            'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users'],
-            'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
-            'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-shield', 'tag' => 'Soon'],
-            'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
-            'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield'],
-            'my-union-public.php'     => ['label' => 'Public',     'icon' => 'a-users',  'tag' => 'Soon'],
+            'stuff' => [
+                'label'    => 'Stuff',
+                'icon'     => 'a-users',
+                'children' => [
+                    'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'a-id'],
+                    'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users'],
+                    'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
+                    'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-shield', 'tag' => 'Soon'],
+                    'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
+                    'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield'],
+                ],
+            ],
+            'my-union-files.php'  => ['label' => 'Files',  'icon' => 'a-file'],
+            'my-union-public.php' => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
         ],
     ];
 
@@ -129,6 +136,18 @@ function admin_nav_items(): array
     }
 
     return $flat;
+}
+
+/** True when the current page is a child (or nested child) of a nav group. */
+function admin_nav_child_active(array $children, string $active): bool
+{
+    foreach ($children as $childFile => $child) {
+        if ($childFile === $active) return true;
+        if (!empty($child['children']) && is_array($child['children']) && admin_nav_child_active($child['children'], $active)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /** Pending-approval counts for nav badges. Never throws — degrades to zeros. */
@@ -352,7 +371,7 @@ function admin_page_start(string $title, string $active): void
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=3">
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=4">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
 </head>
@@ -401,10 +420,9 @@ function admin_page_start(string $title, string $active): void
                     <?php foreach (admin_nav_items() as $file => $item): ?>
                         <?php if (!empty($item['children']) && is_array($item['children'])): ?>
                             <?php
-                            $childActive = false;
+                            $childActive = admin_nav_child_active($item['children'], $active);
                             $badgeSum = 0;
-                            foreach ($item['children'] as $childFile => $child) {
-                                if ($childFile === $active) $childActive = true;
+                            foreach ($item['children'] as $child) {
                                 if (!empty($child['badge'])) $badgeSum += (int) ($badges[$child['badge']] ?? 0);
                             }
                             $groupId = 'navgroup-' . preg_replace('/[^a-z0-9_-]/i', '', (string) $file);
@@ -441,20 +459,52 @@ function admin_page_start(string $title, string $active): void
                                 <?php endif; ?>
                                 <ul class="admin-sublinks" id="<?= e($groupId) ?>"<?= $childActive ? '' : ' hidden' ?>>
                                     <?php foreach ($item['children'] as $childFile => $child): ?>
-                                        <?php $childIsActive = $childFile === $active; ?>
-                                        <li<?= $childIsActive ? ' class="is-active"' : '' ?>>
-                                            <a class="admin-sublink<?= $childIsActive ? ' is-active' : '' ?>"
-                                               href="<?= e($childFile) ?>"<?= $childIsActive ? ' aria-current="page"' : '' ?>>
-                                                <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($child['icon']) ?>"/></svg>
-                                                <span><?= e($child['label']) ?></span>
-                                                <?php if (!empty($child['tag'])): ?>
-                                                    <span class="admin-soon"><?= e($child['tag']) ?></span>
-                                                <?php endif; ?>
-                                                <?php if (!empty($child['badge'])): $childCount = (int) ($badges[$child['badge']] ?? 0); ?>
-                                                    <span class="admin-badge" data-live-badge="<?= e($child['badge']) ?>"<?= $childCount > 0 ? '' : ' hidden' ?>><?= $childCount ?></span>
-                                                <?php endif; ?>
-                                            </a>
-                                        </li>
+                                        <?php if (!empty($child['children']) && is_array($child['children'])): ?>
+                                            <?php
+                                            $nestedActive = admin_nav_child_active($child['children'], $active);
+                                            $nestedId = 'navsub-' . preg_replace('/[^a-z0-9_-]/i', '', (string) $childFile);
+                                            ?>
+                                            <li class="admin-subgroup<?= $nestedActive ? ' is-current' : '' ?>">
+                                                <button type="button"
+                                                        class="admin-sublink admin-subtoggle<?= $nestedActive ? ' is-open' : '' ?>"
+                                                        aria-expanded="<?= $nestedActive ? 'true' : 'false' ?>"
+                                                        aria-controls="<?= e($nestedId) ?>">
+                                                    <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($child['icon']) ?>"/></svg>
+                                                    <span><?= e($child['label']) ?></span>
+                                                    <svg class="admin-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-chevron"/></svg>
+                                                </button>
+                                                <ul class="admin-sublinks admin-sublinks-nested" id="<?= e($nestedId) ?>"<?= $nestedActive ? '' : ' hidden' ?>>
+                                                    <?php foreach ($child['children'] as $subFile => $sub): ?>
+                                                        <?php $subIsActive = $subFile === $active; ?>
+                                                        <li<?= $subIsActive ? ' class="is-active"' : '' ?>>
+                                                            <a class="admin-sublink<?= $subIsActive ? ' is-active' : '' ?>"
+                                                               href="<?= e($subFile) ?>"<?= $subIsActive ? ' aria-current="page"' : '' ?>>
+                                                                <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($sub['icon']) ?>"/></svg>
+                                                                <span><?= e($sub['label']) ?></span>
+                                                                <?php if (!empty($sub['tag'])): ?>
+                                                                    <span class="admin-soon"><?= e($sub['tag']) ?></span>
+                                                                <?php endif; ?>
+                                                            </a>
+                                                        </li>
+                                                    <?php endforeach; ?>
+                                                </ul>
+                                            </li>
+                                        <?php else: ?>
+                                            <?php $childIsActive = $childFile === $active; ?>
+                                            <li<?= $childIsActive ? ' class="is-active"' : '' ?>>
+                                                <a class="admin-sublink<?= $childIsActive ? ' is-active' : '' ?>"
+                                                   href="<?= e($childFile) ?>"<?= $childIsActive ? ' aria-current="page"' : '' ?>>
+                                                    <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($child['icon']) ?>"/></svg>
+                                                    <span><?= e($child['label']) ?></span>
+                                                    <?php if (!empty($child['tag'])): ?>
+                                                        <span class="admin-soon"><?= e($child['tag']) ?></span>
+                                                    <?php endif; ?>
+                                                    <?php if (!empty($child['badge'])): $childCount = (int) ($badges[$child['badge']] ?? 0); ?>
+                                                        <span class="admin-badge" data-live-badge="<?= e($child['badge']) ?>"<?= $childCount > 0 ? '' : ' hidden' ?>><?= $childCount ?></span>
+                                                    <?php endif; ?>
+                                                </a>
+                                            </li>
+                                        <?php endif; ?>
                                     <?php endforeach; ?>
                                 </ul>
                             </li>
@@ -564,6 +614,16 @@ function admin_page_end(): void
         // Collapsible nav groups (the Logs group). The group holding the
         // current page starts open; toggling only changes this panel.
         document.querySelectorAll('.admin-group-toggle').forEach(function (toggle) {
+            var list = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!list) return;
+            toggle.addEventListener('click', function () {
+                var open = toggle.getAttribute('aria-expanded') === 'true';
+                toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+                toggle.classList.toggle('is-open', !open);
+                list.hidden = open;
+            });
+        });
+        document.querySelectorAll('.admin-subtoggle').forEach(function (toggle) {
             var list = document.getElementById(toggle.getAttribute('aria-controls'));
             if (!list) return;
             toggle.addEventListener('click', function () {

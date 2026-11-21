@@ -256,6 +256,34 @@
     color: rgba(255, 255, 255, .85);
 }
 
+.admin-body .admin-subgroup > .admin-subtoggle {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: .8125rem;
+    text-align: start;
+    cursor: pointer;
+}
+.admin-body .admin-subtoggle .admin-chevron {
+    width: 14px;
+    height: 14px;
+    margin-inline-start: auto;
+    transition: transform var(--transition-fast);
+}
+.admin-body .admin-subtoggle.is-open .admin-chevron { transform: rotate(180deg); }
+.admin-body .admin-sublinks-nested {
+    margin-inline-start: 24px;
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid rgba(255, 255, 255, .12);
+}
+.admin-body .admin-sublinks-nested .admin-sublink { margin-inline-start: 0; }
+.admin-body .admin-sublinks-nested .admin-sublink::before { display: none; }
+.admin-body .admin-sublinks-nested .admin-sublink.is-active {
+    margin-inline-end: 0;
+    border-radius: 4px;
+}
+
 .admin-body .admin-sublinks > li.is-active::before,
 .admin-body .admin-sublinks > li.is-active::after {
     content: none;

@@ -21,6 +21,7 @@ if (is_logged_in()) {
 }
 
 $error = '';
+$success = '';
 $email = '';
 $msg   = (string) ($_GET['msg'] ?? '');
 
@@ -30,6 +31,8 @@ if ($msg === 'logged_out') {
     $error = 'আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়, অথবা অ্যাক্সেস বন্ধ করা হয়েছে।';
 } elseif ($msg === 'expired') {
     $error = 'সেশন মেয়াদোত্তীর্ণ — আবার লগইন করুন।';
+} elseif ($msg === 'reset') {
+    $success = 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -76,7 +79,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $flash = flash_get();
 if ($flash && $error === '') {
-    $error = (string) $flash['message'];
+    if (($flash['type'] ?? '') === 'success') {
+        $success = (string) $flash['message'];
+    } else {
+        $error = (string) $flash['message'];
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -119,7 +126,7 @@ if ($flash && $error === '') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
 </head>
 <body class="apply-body login-body bdris-auth">
@@ -145,6 +152,10 @@ if ($flash && $error === '') {
         <div class="bdris-auth-formcol">
             <?php if ($error !== ''): ?>
                 <div class="alert alert-error" role="alert"><?= e($error) ?></div>
+            <?php endif; ?>
+
+            <?php if ($success !== ''): ?>
+                <div class="alert alert-success" role="status"><?= e($success) ?></div>
             <?php endif; ?>
 
             <?php if ($next !== ''): ?>
@@ -174,6 +185,7 @@ if ($flash && $error === '') {
                             <label for="password">পাসওয়ার্ড</label>
                             <input type="password" id="password" name="password"
                                    autocomplete="current-password" required>
+                            <a class="login-forgot" href="<?= e(repdoc_url('public/forgot/')) ?>">পাসওয়ার্ড ভুলে গেছেন?</a>
                         </div>
 
                         <button type="submit" class="btn btn-primary login-submit">

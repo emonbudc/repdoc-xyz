@@ -551,6 +551,7 @@ function repdoc_ensure_schema(PDO $db): void
     $id    = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     $text  = $mysql ? 'VARCHAR(255)' : 'TEXT';
     $suffix = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
+    $longtext = $mysql ? 'MEDIUMTEXT' : 'TEXT';
 
     $db->exec("CREATE TABLE IF NOT EXISTS users (
         id $id,
@@ -682,6 +683,28 @@ function repdoc_ensure_schema(PDO $db): void
         hits INT NOT NULL DEFAULT 0,
         window_start BIGINT NOT NULL,
         PRIMARY KEY (bucket, subject)
+    )$suffix");
+
+    $db->exec("CREATE TABLE IF NOT EXISTS password_resets (
+        id $id,
+        user_id INT NOT NULL,
+        token_hash CHAR(64) NOT NULL UNIQUE,
+        expires_at DATETIME NOT NULL,
+        used_at DATETIME NULL,
+        ip VARCHAR(64) DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )$suffix");
+
+    $db->exec("CREATE TABLE IF NOT EXISTS mail_log (
+        id $id,
+        user_id INT NOT NULL DEFAULT 0,
+        to_email VARCHAR(190) NOT NULL,
+        subject VARCHAR(255) NOT NULL DEFAULT '',
+        status VARCHAR(16) NOT NULL DEFAULT 'sent',
+        error VARCHAR(255) DEFAULT '',
+        body_html $longtext,
+        ip VARCHAR(64) DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
     // Bangladesh geo (divisions → districts → upazilas → unions), seeded from

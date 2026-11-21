@@ -5,6 +5,7 @@
 # Secrets / environment — never commit values
 .env
 love/hosting-config.php
+love/mail-config.php
 *.key
 *.pem
 

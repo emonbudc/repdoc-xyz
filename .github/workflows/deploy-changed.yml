@@ -64,7 +64,7 @@ jobs:
             [[ -z "$f" ]] && continue
             case "$f" in
               .github/*|scripts/*|tests/*|android/*|cgi-bin/*|tools/votersearch/data/*|tools/votersearch-V2/photos/*) continue ;;
-              love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/hosting-config.php|.env|php.ini|access_log|.DS_Store) continue ;;
+              love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/hosting-config.php|love/mail-config.php|.env|php.ini|access_log|.DS_Store) continue ;;
               *.md|*.log|*.zip|*.bak|*.old|*.backup) continue ;;
             esac
             [[ -f "$f" ]] || continue

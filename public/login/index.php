@@ -172,7 +172,7 @@ if ($flash && $error === '') {
                     <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
                     <div>
                         <h2 id="loginPanelTitle">অ্যাকাউন্টে প্রবেশ</h2>
-                        <p>ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।</p>
+                        <p>ইমেইল ও পাসওয়ার্ড দিন — এরপর ইমেইলে পাঠানো ৬ ডিজিটের কোড দিয়ে যাচাই করুন।</p>
                     </div>
                 </div>
                 <div class="panel-body">

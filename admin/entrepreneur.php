@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/src/entrepreneur_account.php';
 
 $db = repdoc_db();
 
@@ -131,6 +132,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                     flash_set('error', 'Application not found.');
                     break;
                 }
+                $appEmail = trim((string) ($app['email'] ?? ''));
+                if ($appEmail !== '' && empty($app['email_verified_at'])) {
+                    $verifyToken = repdoc_ent_issue_token($appId, 'verify', 172800);
+                    $verifySent = $verifyToken !== '' && repdoc_ent_send_verification($app, $verifyToken);
+                    flash_set($verifySent ? 'ok' : 'error', $verifySent
+                        ? 'Verification email sent. Approve again after the applicant verifies the email address.'
+                        : 'Applicant has not verified the email address yet.');
+                    break;
+                }
                 $db->prepare("UPDATE entrepreneur_apps SET status = 'approved' WHERE id = ?")->execute([$appId]);
                 // Link office profile when the login account already exists.
                 if (!empty($app['email'])) {
@@ -149,7 +159,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                         ]));
                     }
                 }
-                flash_set('ok', 'Application approved.');
+                $setupSent = false;
+                if ($appEmail !== '') {
+                    $setupToken = repdoc_ent_issue_token($appId, 'setup', 604800);
+                    $setupSent = $setupToken !== '' && repdoc_ent_send_setup($app, $setupToken);
+                }
+                flash_set('ok', 'Application approved.' . ($appEmail === '' ? '' : ($setupSent ? ' Setup email sent.' : ' Setup email could not be sent.')));
                 break;
 
             case 'toggle_archive':

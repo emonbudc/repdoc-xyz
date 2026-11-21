@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/nav.php';
+require_once dirname(__DIR__, 2) . '/src/entrepreneur_account.php';
 
 if (is_logged_in()) {
     redirect(repdoc_url('/'));
@@ -19,6 +20,7 @@ if (is_logged_in()) {
 
 $error   = '';
 $success = false;
+$verifySent = false;
 $fullname = '';
 $mobile   = '';
 $email    = '';
@@ -79,8 +81,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $identityType === 'office_staff' ? 'অফিস আইডি কার্ডের ছবি দিন।' : 'ট্রেড লাইসেন্সের ছবি দিন।';
     } elseif (repdoc_validate_image_upload($docFile) === '') {
         $error = 'ছবিটি JPG বা PNG হতে হবে (সর্বোচ্চ ২ MB)।';
-    } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'ইমেইল ঠিকানাটি সঠিক নয়।';
+    } elseif ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'ভেরিফিকেশনের জন্য সঠিক ইমেইল ঠিকানা দিন।';
     } elseif (!$db) {
         $error = 'ডেটাবেস পাওয়া যায়নি — একবার /src/setup.php চালান।';
     } else {
@@ -99,6 +101,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare('UPDATE entrepreneur_apps SET id_doc_path = ? WHERE id = ?')->execute([$stored['path'], $newAppId]);
             $db->commit();
             $success = true;
+            $verifyToken = repdoc_ent_issue_token($newAppId, 'verify', 172800);
+            $verifySent = $verifyToken !== '' && repdoc_ent_send_verification([
+                'fullname' => $fullname,
+                'email'    => $email,
+            ], $verifyToken);
         } catch (Throwable $ex) {
             if ($db->inTransaction()) $db->rollBack();
             if (($stored['path'] ?? '') !== '') entrepreneur_remove_identity_doc((string) $stored['path']);
@@ -149,7 +156,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <section class="panel success-panel" aria-labelledby="successTitle">
                         <span class="success-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span>
                         <h2 id="successTitle">আবেদন পৌঁছেছে</h2>
-                        <p>আপনার অপারেটর আবেদন অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে। যাচাই শেষে মোবাইলে জানানো হবে।</p>
+                        <?php if ($verifySent): ?>
+                            <p>আমরা আপনার ইমেইলে একটি ভেরিফিকেশন লিংক পাঠিয়েছি। লিংকটি খুলে ইমেইল যাচাই করুন — এরপর আপনার আবেদন অ্যাডমিনের অনুমোদনের অপেক্ষায় থাকবে।</p>
+                        <?php else: ?>
+                            <p>আপনার আবেদন জমা হয়েছে, তবে ভেরিফিকেশন ইমেইল পাঠানো যায়নি। support@repdoc.xyz এ যোগাযোগ করুন।</p>
+                        <?php endif; ?>
                         <div class="success-actions">
                             <a class="btn btn-primary" href="<?= e(repdoc_url('/')) ?>">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg>
@@ -236,9 +247,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                autocomplete="tel" required>
                                     </div>
                                     <div class="field">
-                                        <label for="email">ইমেইল <span class="optional">(ঐচ্ছিক)</span></label>
+                                        <label for="email">ইমেইল *</label>
                                         <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                                               autocomplete="email">
+                                               autocomplete="email" required>
                                     </div>
                                 </div>
                             </div>

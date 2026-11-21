@@ -620,6 +620,7 @@ function repdoc_ensure_schema(PDO $db): void
         id_address TEXT,
         id_doc_path VARCHAR(255) NOT NULL DEFAULT '',
         history_limit INT NOT NULL DEFAULT 5,
+        email_verified_at DATETIME NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
@@ -718,6 +719,17 @@ function repdoc_ensure_schema(PDO $db): void
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
+    $db->exec("CREATE TABLE IF NOT EXISTS entrepreneur_email_tokens (
+        id $id,
+        app_id INT NOT NULL,
+        purpose VARCHAR(16) NOT NULL,
+        token_hash CHAR(64) NOT NULL UNIQUE,
+        expires_at DATETIME NOT NULL,
+        used_at DATETIME NULL,
+        ip VARCHAR(64) DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )$suffix");
+
     // Bangladesh geo (divisions → districts → upazilas → unions), seeded from
     // genaretor/prottoyon/geo/*.json (nuhil/bangladesh-geocode dataset).
     $db->exec("CREATE TABLE IF NOT EXISTS geo_divisions (
@@ -784,6 +796,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['office_profiles', 'logo_path', 'ALTER TABLE office_profiles ADD COLUMN logo_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['office_profiles', 'stamp_path', 'ALTER TABLE office_profiles ADD COLUMN stamp_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['users', 'login_verified_at', 'ALTER TABLE users ADD COLUMN login_verified_at DATETIME NULL'],
+        ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {
         try {

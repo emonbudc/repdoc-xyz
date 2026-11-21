@@ -120,7 +120,7 @@ if (!function_exists('repdoc_otp_issue')) {
 
         $html = repdoc_mail_otp_html((string) $user['fullname'], $code, 10);
         $text = repdoc_mail_otp_text((string) $user['fullname'], $code, 10);
-        $sent = repdoc_send_logged_mail((string) $user['email'], 'Repdoc লগইন কোড', $html, $text, (int) $user['id']);
+        $sent = repdoc_send_logged_mail((string) $user['email'], 'Repdoc login verification code', $html, $text, (int) $user['id']);
         if (!$sent) {
             try {
                 $db->prepare('DELETE FROM login_otps WHERE user_id = ? AND used_at IS NULL')->execute([(int) $user['id']]);

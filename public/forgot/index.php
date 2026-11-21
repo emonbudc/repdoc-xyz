@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $link = repdoc_canonical('public/reset/?token=' . rawurlencode($token));
                         $html = repdoc_mail_reset_html((string) $user['fullname'], $link, $minutes);
                         $text = repdoc_mail_reset_text((string) $user['fullname'], $link, $minutes);
-                        if (!repdoc_send_logged_mail((string) $user['email'], 'Repdoc পাসওয়ার্ড রিসেট লিংক', $html, $text, $userId)) {
+                        if (!repdoc_send_logged_mail((string) $user['email'], 'Reset your Repdoc password', $html, $text, $userId)) {
                             $db->prepare('DELETE FROM password_resets WHERE token_hash = ?')->execute([$hash]);
                             error_log('Repdoc password reset mail failed for user id ' . $userId);
                         }

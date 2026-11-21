@@ -171,36 +171,36 @@ if (!function_exists('repdoc_smtp_send')) {
 if (!function_exists('repdoc_mail_reset_html')) {
     function repdoc_mail_reset_html(string $fullname, string $link, int $minutes): string
     {
-        $name = trim($fullname) !== '' ? $fullname : 'Repdoc ব্যবহারকারী';
+        $name = trim($fullname) !== '' ? $fullname : 'there';
         $safeName = e($name);
         $safeLink = e($link);
         $mins = (string) max(1, $minutes);
 
-        return '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">'
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-            . '<title>পাসওয়ার্ড রিসেট</title></head>'
-            . '<body style="margin:0;padding:0;background:#eef4fb;font-family:Inter,\'Noto Sans Bengali\',Arial,sans-serif;color:#0b1b3f;">'
+            . '<title>Reset your password</title></head>'
+            . '<body style="margin:0;padding:0;background:#eef4fb;font-family:Inter,Arial,sans-serif;color:#0b1b3f;">'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4fb;padding:32px 14px;">'
             . '<tr><td align="center">'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(15,40,80,.10);">'
             . '<tr><td style="padding:26px 30px;background:linear-gradient(135deg,#1d6ef5,#0b4fd6);color:#ffffff;">'
             . '<div style="font-size:22px;font-weight:800;letter-spacing:-.02em;">Repdoc</div>'
-            . '<div style="margin-top:4px;font-size:13px;opacity:.85;">পাসওয়ার্ড রিসেট অনুরোধ</div>'
+            . '<div style="margin-top:4px;font-size:13px;opacity:.85;">Password reset request</div>'
             . '</td></tr>'
             . '<tr><td style="padding:30px;">'
-            . '<p style="margin:0 0 14px;font-size:16px;font-weight:700;">প্রিয় ' . $safeName . ',</p>'
-            . '<p style="margin:0 0 18px;font-size:14px;line-height:1.8;color:#475569;">আপনার Repdoc অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার জন্য আমরা একটি অনুরোধ পেয়েছি। নিচের বাটনে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন।</p>'
+            . '<p style="margin:0 0 14px;font-size:16px;font-weight:700;">Hi ' . $safeName . ',</p>'
+            . '<p style="margin:0 0 18px;font-size:14px;line-height:1.8;color:#475569;">We received a request to reset the password for your Repdoc account. Click the button below to choose a new password.</p>'
             . '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td style="border-radius:12px;background:#1d6ef5;">'
-            . '<a href="' . $safeLink . '" style="display:inline-block;padding:15px 30px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:12px;">নতুন পাসওয়ার্ড সেট করুন</a>'
+            . '<a href="' . $safeLink . '" style="display:inline-block;padding:15px 30px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:12px;">Set a new password</a>'
             . '</td></tr></table>'
-            . '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#64748b;">এই লিংকটি ' . $mins . ' মিনিট পর্যন্ত সক্রিয় থাকবে এবং একবারই ব্যবহার করা যাবে।</p>'
-            . '<p style="margin:0 0 18px;font-size:13px;line-height:1.7;color:#64748b;">আপনি অনুরোধ না করে থাকলে এই ইমেইলটি উপেক্ষা করুন — আপনার পাসওয়ার্ড অপরিবর্তিত থাকবে।</p>'
+            . '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#64748b;">This link is valid for ' . $mins . ' minutes and can be used only once.</p>'
+            . '<p style="margin:0 0 18px;font-size:13px;line-height:1.7;color:#64748b;">If you did not request this, you can safely ignore this email. Your password will stay the same.</p>'
             . '<div style="padding:14px 16px;border-radius:12px;background:#f1f5fb;font-size:12px;line-height:1.7;color:#64748b;word-break:break-all;">'
-            . 'বাটন কাজ না করলে এই লিংকটি ব্রাউজারে খুলুন:<br><a href="' . $safeLink . '" style="color:#1d6ef5;">' . $safeLink . '</a>'
+            . 'If the button does not work, open this link in your browser:<br><a href="' . $safeLink . '" style="color:#1d6ef5;">' . $safeLink . '</a>'
             . '</div>'
             . '</td></tr>'
             . '<tr><td style="padding:18px 30px;background:#f8fafc;color:#94a3b8;font-size:12px;line-height:1.7;">'
-            . 'এটি একটি স্বয়ংক্রিয় ইমেইল — সরাসরি উত্তর দেবেন না। সহায়তার জন্য <a href="mailto:support@repdoc.xyz" style="color:#1d6ef5;">support@repdoc.xyz</a>'
+            . 'This is an automated email. Please do not reply. For help, contact <a href="mailto:support@repdoc.xyz" style="color:#1d6ef5;">support@repdoc.xyz</a>.'
             . '</td></tr>'
             . '</table></td></tr></table></body></html>';
     }
@@ -209,13 +209,13 @@ if (!function_exists('repdoc_mail_reset_html')) {
 if (!function_exists('repdoc_mail_reset_text')) {
     function repdoc_mail_reset_text(string $fullname, string $link, int $minutes): string
     {
-        $name = trim($fullname) !== '' ? $fullname : 'Repdoc ব্যবহারকারী';
+        $name = trim($fullname) !== '' ? $fullname : 'there';
         $mins = (string) max(1, $minutes);
-        return "প্রিয় {$name},\n\n"
-            . "আপনার Repdoc অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার জন্য একটি অনুরোধ পাওয়া গেছে।\n"
-            . "নতুন পাসওয়ার্ড সেট করতে এই লিংকটি খুলুন:\n{$link}\n\n"
-            . "লিংকটি {$mins} মিনিট পর্যন্ত সক্রিয় থাকবে এবং একবারই ব্যবহার করা যাবে।\n"
-            . "আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।\n\n"
+        return "Hi {$name},\n\n"
+            . "We received a request to reset the password for your Repdoc account.\n"
+            . "Open this link to set a new password:\n{$link}\n\n"
+            . "This link is valid for {$mins} minutes and can be used only once.\n"
+            . "If you did not request this, you can safely ignore this email.\n\n"
             . "Repdoc\nsupport@repdoc.xyz\n";
     }
 }
@@ -223,31 +223,31 @@ if (!function_exists('repdoc_mail_reset_text')) {
 if (!function_exists('repdoc_mail_otp_html')) {
     function repdoc_mail_otp_html(string $fullname, string $code, int $minutes): string
     {
-        $name = trim($fullname) !== '' ? $fullname : 'Repdoc ব্যবহারকারী';
+        $name = trim($fullname) !== '' ? $fullname : 'there';
         $safeName = e($name);
         $safeCode = e($code);
         $mins = (string) max(1, $minutes);
 
-        return '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">'
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-            . '<title>লগইন কোড</title></head>'
-            . '<body style="margin:0;padding:0;background:#eef4fb;font-family:Inter,\'Noto Sans Bengali\',Arial,sans-serif;color:#0b1b3f;">'
+            . '<title>Login verification code</title></head>'
+            . '<body style="margin:0;padding:0;background:#eef4fb;font-family:Inter,Arial,sans-serif;color:#0b1b3f;">'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4fb;padding:32px 14px;">'
             . '<tr><td align="center">'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(15,40,80,.10);">'
             . '<tr><td style="padding:26px 30px;background:linear-gradient(135deg,#1d6ef5,#0b4fd6);color:#ffffff;">'
             . '<div style="font-size:22px;font-weight:800;letter-spacing:-.02em;">Repdoc</div>'
-            . '<div style="margin-top:4px;font-size:13px;opacity:.85;">লগইন ভেরিফিকেশন</div>'
+            . '<div style="margin-top:4px;font-size:13px;opacity:.85;">Login verification</div>'
             . '</td></tr>'
             . '<tr><td style="padding:30px;">'
-            . '<p style="margin:0 0 14px;font-size:16px;font-weight:700;">প্রিয় ' . $safeName . ',</p>'
-            . '<p style="margin:0 0 18px;font-size:14px;line-height:1.8;color:#475569;">আপনার Repdoc অ্যাকাউন্টে লগইন করার জন্য এই ৬ ডিজিটের কোডটি ব্যবহার করুন।</p>'
+            . '<p style="margin:0 0 14px;font-size:16px;font-weight:700;">Hi ' . $safeName . ',</p>'
+            . '<p style="margin:0 0 18px;font-size:14px;line-height:1.8;color:#475569;">Use this 6-digit code to sign in to your Repdoc account.</p>'
             . '<div style="margin:0 0 20px;padding:18px;border-radius:14px;background:#f1f5fb;text-align:center;font-size:34px;font-weight:800;letter-spacing:.28em;color:#0b4fd6;font-family:Consolas,Menlo,monospace;">' . $safeCode . '</div>'
-            . '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#64748b;">কোডটি ' . $mins . ' মিনিট পর্যন্ত সক্রিয় থাকবে এবং একবারই ব্যবহার করা যাবে।</p>'
-            . '<p style="margin:0 0 18px;font-size:13px;line-height:1.7;color:#64748b;">আপনি লগইন না করে থাকলে এই ইমেইলটি উপেক্ষা করুন এবং আপনার পাসওয়ার্ড পরিবর্তন করুন।</p>'
+            . '<p style="margin:0 0 8px;font-size:13px;line-height:1.7;color:#64748b;">This code is valid for ' . $mins . ' minutes and can be used only once.</p>'
+            . '<p style="margin:0 0 18px;font-size:13px;line-height:1.7;color:#64748b;">If you did not try to sign in, ignore this email and change your password.</p>'
             . '</td></tr>'
             . '<tr><td style="padding:18px 30px;background:#f8fafc;color:#94a3b8;font-size:12px;line-height:1.7;">'
-            . 'এটি একটি স্বয়ংক্রিয় ইমেইল — সরাসরি উত্তর দেবেন না। সহায়তার জন্য <a href="mailto:support@repdoc.xyz" style="color:#1d6ef5;">support@repdoc.xyz</a>'
+            . 'This is an automated email. Please do not reply. For help, contact <a href="mailto:support@repdoc.xyz" style="color:#1d6ef5;">support@repdoc.xyz</a>.'
             . '</td></tr>'
             . '</table></td></tr></table></body></html>';
     }
@@ -256,12 +256,12 @@ if (!function_exists('repdoc_mail_otp_html')) {
 if (!function_exists('repdoc_mail_otp_text')) {
     function repdoc_mail_otp_text(string $fullname, string $code, int $minutes): string
     {
-        $name = trim($fullname) !== '' ? $fullname : 'Repdoc ব্যবহারকারী';
+        $name = trim($fullname) !== '' ? $fullname : 'there';
         $mins = (string) max(1, $minutes);
-        return "প্রিয় {$name},\n\n"
-            . "আপনার Repdoc অ্যাকাউন্টে লগইন করার কোড: {$code}\n\n"
-            . "কোডটি {$mins} মিনিট পর্যন্ত সক্রিয় থাকবে এবং একবারই ব্যবহার করা যাবে।\n"
-            . "আপনি লগইন না করে থাকলে এই ইমেইল উপেক্ষা করুন।\n\n"
+        return "Hi {$name},\n\n"
+            . "Your Repdoc login verification code: {$code}\n\n"
+            . "This code is valid for {$mins} minutes and can be used only once.\n"
+            . "If you did not try to sign in, ignore this email.\n\n"
             . "Repdoc\nsupport@repdoc.xyz\n";
     }
 }

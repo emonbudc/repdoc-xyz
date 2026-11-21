@@ -19,7 +19,7 @@ require_admin();
 function admin_nav_items(): array
 {
     $items = [
-        'index.php'        => ['label' => 'Dashboard',          'icon' => 'a-grid'],
+        'index.php'        => ['label' => 'Dashboard',          'icon' => 'a-home'],
         'changelog.php'    => ['label' => 'Changelog',          'icon' => 'a-log'],
         'seo-health.php'   => ['label' => 'SEO & Health',       'icon' => 'a-search'],
         'ads'              => [
@@ -63,23 +63,23 @@ function admin_nav_items(): array
 
     $union = [
         'label'    => 'My Union',
-        'icon'     => 'a-users',
+        'icon'     => 'a-target',
         'children' => [
             'stuff' => [
-                'label'    => 'Stuff',
+                'label'    => 'Staff',
                 'icon'     => 'a-users',
                 'children' => [
                     'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'a-id'],
                     'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users'],
                     'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
-                    'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-shield', 'tag' => 'Soon'],
+                    'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-link',   'tag' => 'Soon'],
                     'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
                     'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield'],
                 ],
             ],
-            'my-union-files.php'   => ['label' => 'Files',  'icon' => 'a-file'],
             'my-union-public.php'  => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
-            'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'a-file', 'tag' => 'Soon'],
+            'my-union-reports.php' => ['label' => 'Reports & Letters', 'icon' => 'a-file', 'tag' => 'Soon'],
+            'my-union-files.php'   => ['label' => 'Files',  'icon' => 'a-file'],
         ],
     ];
 
@@ -350,6 +350,26 @@ function admin_page_start(string $title, string $active): void
     repdoc_security_headers();
     $me = current_user();
     $badges = admin_pending_counts();
+
+    $navItems = admin_nav_items();
+    $navSections = [
+        ['label' => '', 'keys' => ['index.php', 'changelog.php']],
+        ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php', 'tool-psd-ai-files.php', 'tool-word-excel-files.php']],
+        ['label' => 'Services & Tools', 'keys' => ['folder-genaretor', 'folder-tools', 'tool-template-showcase.php', 'tool-entrepreneur-apply.php']],
+        ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'ads', 'important-links']],
+        ['label' => 'My Union', 'keys' => ['my-union'], 'pin' => true],
+        ['label' => 'System & Users', 'keys' => ['user-management', 'logs']],
+        ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
+    ];
+    $navAssigned = [];
+    foreach ($navSections as $navSection) {
+        foreach ($navSection['keys'] as $navKey) $navAssigned[$navKey] = true;
+    }
+    $navRest = [];
+    foreach ($navItems as $navKey => $navItem) {
+        if (!isset($navAssigned[$navKey])) $navRest[] = $navKey;
+    }
+    if ($navRest !== []) $navSections[] = ['label' => 'More', 'keys' => $navRest];
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -373,6 +393,10 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=4">
+    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=1">
+    <?php if (str_starts_with($active, 'my-union-')): ?>
+        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
+    <?php endif; ?>
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
 </head>
@@ -381,6 +405,9 @@ function admin_page_start(string $title, string $active): void
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <symbol id="a-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+            <symbol id="a-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+            <symbol id="a-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+            <symbol id="a-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></symbol>
             <symbol id="a-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
             <symbol id="a-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
             <symbol id="a-id" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5 16.5a3.6 3.6 0 0 1 7 0"/><line x1="14.5" y1="9.5" x2="19" y2="9.5"/><line x1="14.5" y1="13.5" x2="19" y2="13.5"/></symbol>
@@ -411,14 +438,42 @@ function admin_page_start(string $title, string $active): void
         <div class="admin-scrim" id="adminScrim" hidden></div>
 
         <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin panel">
-            <a class="admin-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
-                <img src="assets/image/logo.png" alt="Repdoc Admin" height="36">
-            </a>
+            <div class="admin-brand">
+                <a class="admin-brand-link" href="index.php" aria-label="Repdoc Admin — Dashboard">
+                    <img src="assets/image/logo.png" alt="Repdoc Admin" height="30">
+                </a>
+                <span class="admin-brand-tag">Admin</span>
+                <button type="button" class="admin-collapse" id="adminRailBtn2" aria-label="Collapse navigation" aria-controls="adminSidebar">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-chevron"/></svg>
+                </button>
+            </div>
 
-            <p class="admin-side-label">Manage</p>
+            <div class="admin-nav-search">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
+                <input type="search" id="adminNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="Search menu">
+                <kbd>/</kbd>
+            </div>
+
             <nav aria-label="Admin navigation">
-                <ul class="admin-links">
-                    <?php foreach (admin_nav_items() as $file => $item): ?>
+                <?php foreach ($navSections as $navSection): ?>
+                    <?php
+                    $sectionItems = [];
+                    foreach ($navSection['keys'] as $navKey) {
+                        if (isset($navItems[$navKey])) $sectionItems[$navKey] = $navItems[$navKey];
+                    }
+                    if ($sectionItems === []) continue;
+                    ?>
+                    <div class="admin-nav-section">
+                        <?php if (($navSection['label'] ?? '') !== ''): ?>
+                            <p class="admin-nav-label<?= !empty($navSection['pin']) ? ' has-pin' : '' ?>">
+                                <?php if (!empty($navSection['pin'])): ?>
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-pin"/></svg>
+                                <?php endif; ?>
+                                <span><?= e($navSection['label']) ?></span>
+                            </p>
+                        <?php endif; ?>
+                        <ul class="admin-links">
+                    <?php foreach ($sectionItems as $file => $item): ?>
                         <?php if (!empty($item['children']) && is_array($item['children'])): ?>
                             <?php
                             $childActive = admin_nav_child_active($item['children'], $active);
@@ -523,7 +578,9 @@ function admin_page_start(string $title, string $active): void
                             </li>
                         <?php endif; ?>
                     <?php endforeach; ?>
-                </ul>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
             </nav>
 
             <div class="admin-side-user">
@@ -664,6 +721,11 @@ function admin_page_end(): void
 
         paint();
         btn.addEventListener('click', function () {
+            setRail(!root.classList.contains('admin-rail'));
+        });
+
+        var btn2 = document.getElementById('adminRailBtn2');
+        if (btn2) btn2.addEventListener('click', function () {
             setRail(!root.classList.contains('admin-rail'));
         });
 
@@ -859,6 +921,46 @@ function admin_page_end(): void
 
         window.addEventListener('scroll', repositionMenus, { capture: true, passive: true });
         window.addEventListener('resize', repositionMenus);
+    })();
+    </script>
+
+    <script>
+    (function () {
+        var input = document.getElementById('adminNavSearch');
+        if (!input) return;
+
+        function filter() {
+            var query = input.value.trim().toLowerCase();
+            document.querySelectorAll('.admin-nav-section').forEach(function (section) {
+                var visible = 0;
+                section.querySelectorAll('.admin-links > li').forEach(function (item) {
+                    var match = query === '' || item.textContent.toLowerCase().indexOf(query) !== -1;
+                    item.hidden = !match;
+                    if (match) visible++;
+                    if (match && query !== '') {
+                        item.querySelectorAll('.admin-sublinks').forEach(function (sub) { sub.hidden = false; });
+                        item.querySelectorAll('.admin-group-toggle').forEach(function (toggle) {
+                            toggle.setAttribute('aria-expanded', 'true');
+                            toggle.classList.add('is-open');
+                        });
+                    }
+                });
+                section.querySelectorAll('.admin-sublinks > li').forEach(function (nested) {
+                    nested.hidden = query !== '' && nested.textContent.toLowerCase().indexOf(query) === -1;
+                });
+                section.hidden = query !== '' && visible === 0;
+            });
+        }
+
+        input.addEventListener('input', filter);
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            var target = ev.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+            ev.preventDefault();
+            input.focus();
+        });
     })();
     </script>
 </body>

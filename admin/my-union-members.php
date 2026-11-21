@@ -44,51 +44,57 @@ admin_page_start('My Union — Members', 'my-union-members.php');
 admin_notice();
 ?>
 
-<style>
-    .mp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; align-items: end; padding: 14px 22px; border-bottom: 1px dashed var(--border-color); }
-    .mp-form label { display: grid; gap: 5px; }
-    .mp-form label > span { color: var(--text-muted); font-size: .66rem; font-weight: 700; letter-spacing: .03em; }
-    .mp-form input { min-height: 40px; width: 100%; padding: 8px 11px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-primary); font: inherit; font-size: .84rem; }
-    .mp-form .mp-wide { grid-column: 1 / -1; }
-    .mp-form .mp-actions { display: flex; gap: 8px; align-items: center; }
-    .mp-address { max-width: 260px; }
-    .mp-empty { padding: 18px 22px; }
-    .mu-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
-    .mu-row-actions form { display: inline-flex; }
-</style>
+<div class="muf-page" id="muMembers">
+    <div class="muf-head">
+        <div class="muf-head-icon"><?= muf_icon('users') ?></div>
+        <div class="muf-head-text">
+            <h1>My Union – Members</h1>
+            <p>ইউনিয়ন পরিষদের সদস্যদের তথ্য পরিচালনা করুন</p>
+        </div>
+        <nav class="muf-crumb-pill" aria-label="Breadcrumb">
+            <a href="index.php" aria-label="Dashboard"><?= muf_icon('home') ?></a>
+            <span class="muf-sep"><?= muf_icon('chevron') ?></span>
+            <a href="my-union-chairman.php">My Union</a>
+            <span class="muf-sep"><?= muf_icon('chevron') ?></span>
+            <span class="muf-now">Members</span>
+        </nav>
+    </div>
 
-<div class="admin-page-head">
-    <h1 class="admin-title">My Union — Members</h1>
-</div>
-
-<div id="muMembers">
-    <div class="panel">
-        <div class="panel-head">
-            Union Parishad members
-            <span class="count"><?= number_format(count($members)) ?> members</span>
+    <div class="muf-card">
+        <div class="muf-card-head">
+            <span class="muf-tile muf-tile-blue"><?= muf_icon('user-plus') ?></span>
+            <h2 class="muf-card-title">Add member</h2>
         </div>
 
-        <form id="mpForm" class="mp-form" method="post" data-live action="my-union-members.php">
+        <form id="mpForm" class="muf-form-grid" method="post" data-live action="my-union-members.php">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="mp-save">
             <input type="hidden" name="id" value="">
-            <label><span>নাম</span><input type="text" name="name" maxlength="160" required></label>
-            <label><span>পদবী</span><input type="text" name="designation" maxlength="120" value="ইউনিয়ন পরিষদের মেম্বার"></label>
-            <label><span>ওয়ার্ড</span><input type="text" name="ward" maxlength="40"></label>
-            <label><span>মোবাইল নম্বর</span><input type="text" name="phone" maxlength="60"></label>
-            <label><span>মন্তব্য</span><input type="text" name="remark" maxlength="200"></label>
-            <label class="mp-wide"><span>ঠিকানা</span><input type="text" name="address" maxlength="300"></label>
-            <div class="mp-actions">
-                <button type="submit" class="btn btn-primary">Add member</button>
-                <button type="button" class="btn btn-secondary" data-mp-cancel hidden>Cancel</button>
+            <label class="muf-field"><span>নাম</span><input class="muf-input" type="text" name="name" maxlength="160" required></label>
+            <label class="muf-field"><span>পদবী</span><input class="muf-input" type="text" name="designation" maxlength="120" value="ইউনিয়ন পরিষদের মেম্বার"></label>
+            <label class="muf-field"><span>ওয়ার্ড</span><input class="muf-input" type="text" name="ward" maxlength="40"></label>
+            <label class="muf-field"><span>মোবাইল নম্বর</span><input class="muf-input" type="text" name="phone" maxlength="60"></label>
+            <label class="muf-field"><span>মন্তব্য</span><input class="muf-input" type="text" name="remark" maxlength="200"></label>
+            <label class="muf-field"><span>ঠিকানা</span><input class="muf-input" type="text" name="address" maxlength="300"></label>
+            <div class="muf-form-actions">
+                <button type="submit" class="muf-btn muf-btn-primary"><?= muf_icon('save') ?> Add member</button>
+                <button type="button" class="muf-btn muf-btn-outline" data-mp-cancel hidden>Cancel</button>
             </div>
         </form>
+    </div>
+
+    <div class="muf-card">
+        <div class="muf-card-head">
+            <span class="muf-tile muf-tile-cyan"><?= muf_icon('users') ?></span>
+            <h2 class="muf-card-title">Union Parishad members</h2>
+            <span class="muf-count-note"><?= number_format(count($members)) ?> members</span>
+        </div>
 
         <?php if ($members === []): ?>
-            <div class="mp-empty">No members yet — add the first one above.</div>
+            <div class="muf-empty">No members yet — add the first one above.</div>
         <?php else: ?>
-            <div class="table-wrap">
-                <table class="data">
+            <div class="muf-table-scroll">
+                <table class="muf-table muf-table-wide">
                     <thead>
                         <tr>
                             <th>ক্রমিক</th>
@@ -104,16 +110,16 @@ admin_notice();
                     <tbody>
                     <?php foreach ($members as $i => $member): ?>
                         <tr>
-                            <td class="balance"><?= e(repdoc_union_bn_digits(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT))) ?></td>
-                            <td><?= e($member['name']) ?></td>
+                            <td><?= e(repdoc_union_bn_digits(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT))) ?></td>
+                            <td><strong><?= e($member['name']) ?></strong></td>
                             <td><?= e($member['designation'] !== '' ? $member['designation'] : '—') ?></td>
                             <td><?= e($member['ward'] !== '' ? $member['ward'] : '—') ?></td>
                             <td><?= e($member['phone'] !== '' ? $member['phone'] : '—') ?></td>
-                            <td class="cell-sub mp-address"><?= e($member['address'] !== '' ? $member['address'] : '—') ?></td>
-                            <td class="cell-sub"><?= e($member['remark'] !== '' ? $member['remark'] : '—') ?></td>
-                            <td>
-                                <div class="mu-row-actions">
-                                    <button type="button" class="btn btn-secondary btn-sm"
+                            <td><?= e($member['address'] !== '' ? $member['address'] : '—') ?></td>
+                            <td><?= e($member['remark'] !== '' ? $member['remark'] : '—') ?></td>
+                            <td class="muf-actions-cell">
+                                <div class="muf-row-actions">
+                                    <button type="button" class="muf-btn muf-btn-sm muf-btn-outline"
                                             data-mp-edit
                                             data-id="<?= e($member['id']) ?>"
                                             data-name="<?= e($member['name']) ?>"
@@ -121,12 +127,12 @@ admin_notice();
                                             data-ward="<?= e($member['ward']) ?>"
                                             data-phone="<?= e($member['phone']) ?>"
                                             data-address="<?= e($member['address']) ?>"
-                                            data-remark="<?= e($member['remark']) ?>">Edit</button>
+                                            data-remark="<?= e($member['remark']) ?>"><?= muf_icon('edit') ?> Edit</button>
                                     <form method="post" data-live action="my-union-members.php" onsubmit="return confirm('Delete this member?')">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="mp-delete">
                                         <input type="hidden" name="id" value="<?= e($member['id']) ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        <button type="submit" class="muf-btn muf-btn-sm muf-btn-danger-soft"><?= muf_icon('trash') ?> Delete</button>
                                     </form>
                                 </div>
                             </td>

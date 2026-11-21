@@ -79,6 +79,9 @@ android/keystore.properties
 *.jks
 *.keystore
 
+# My Union runtime data — profile, photo and chairman files stay on the server
+love/my-union/*
+
 # Per-user BYOK encryption secret (generated at runtime)
 love/passport_keys.secret
 

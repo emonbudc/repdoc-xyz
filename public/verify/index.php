@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $result = repdoc_otp_verify((int) $pending['id'], $code);
                 if ($result['status'] === 'ok') {
                     $next = (string) ($_SESSION['repdoc_otp_next'] ?? '');
+                    repdoc_otp_mark_verified((int) $pending['id']);
                     repdoc_otp_clear_pending();
                     login_user($pending);
                     redirect($next !== '' ? $next : repdoc_panel_home());
@@ -162,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </a>
                     </div>
 
-                    <p class="otp-note">কোডটি ১০ মিনিট পর্যন্ত সক্রিয় থাকে। না পেলে স্প্যাম ফোল্ডার দেখুন।</p>
+                    <p class="otp-note">কোডটি ১০ মিনিট পর্যন্ত সক্রিয় থাকে। পরের ২৪ ঘণ্টা লগইনে কোড লাগবে না।</p>
                 </div>
             </section>
 

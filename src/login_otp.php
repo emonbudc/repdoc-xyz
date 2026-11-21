@@ -29,6 +29,29 @@ if (!function_exists('repdoc_otp_mask_email')) {
     }
 }
 
+if (!function_exists('repdoc_login_verified_recently')) {
+    function repdoc_login_verified_recently(array $user): bool
+    {
+        $verified = (string) ($user['login_verified_at'] ?? '');
+        if ($verified === '') return false;
+        $ts = strtotime($verified);
+        return $ts !== false && $ts >= time() - 86400;
+    }
+}
+
+if (!function_exists('repdoc_otp_mark_verified')) {
+    function repdoc_otp_mark_verified(int $userId): void
+    {
+        $db = repdoc_db();
+        if (!$db) return;
+        try {
+            $db->prepare('UPDATE users SET login_verified_at = ? WHERE id = ?')
+               ->execute([date('Y-m-d H:i:s'), $userId]);
+        } catch (Throwable $e) {
+        }
+    }
+}
+
 if (!function_exists('repdoc_otp_pending_user')) {
     function repdoc_otp_pending_user(): ?array
     {

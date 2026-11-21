@@ -783,6 +783,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['office_profiles', 'website', 'ALTER TABLE office_profiles ADD COLUMN website ' . ($mysql ? 'VARCHAR(190)' : 'TEXT')],
         ['office_profiles', 'logo_path', 'ALTER TABLE office_profiles ADD COLUMN logo_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['office_profiles', 'stamp_path', 'ALTER TABLE office_profiles ADD COLUMN stamp_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
+        ['users', 'login_verified_at', 'ALTER TABLE users ADD COLUMN login_verified_at DATETIME NULL'],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {
         try {

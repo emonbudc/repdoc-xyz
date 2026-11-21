@@ -65,6 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = $user['status'] === 'pending'
                             ? 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'
                             : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
+                    } elseif (repdoc_login_verified_recently($user)) {
+                        login_user($user);
+                        redirect($next !== '' ? repdoc_safe_next($next) : repdoc_panel_home());
                     } else {
                         $otp = repdoc_otp_start($user, $next);
                         if (!$otp['ok']) {
@@ -172,7 +175,7 @@ if ($flash && $error === '') {
                     <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
                     <div>
                         <h2 id="loginPanelTitle">অ্যাকাউন্টে প্রবেশ</h2>
-                        <p>ইমেইল ও পাসওয়ার্ড দিন — এরপর ইমেইলে পাঠানো ৬ ডিজিটের কোড দিয়ে যাচাই করুন।</p>
+                        <p>ইমেইল ও পাসওয়ার্ড দিন — প্রতি ২৪ ঘণ্টায় একবার ইমেইলে পাঠানো ৬ ডিজিটের কোড দিয়ে যাচাই করুন।</p>
                     </div>
                 </div>
                 <div class="panel-body">

@@ -231,7 +231,7 @@ admin_notice();
     <div class="panel-body quick-grid">
         <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users</a>
         <a class="quick-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Entrepreneur apps</a>
-        <a class="quick-link" href="tools.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-layout"/></svg>Tools</a>
+        <a class="quick-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-layout"/></svg>Tools &amp; Genaretor</a>
         <a class="quick-link" href="../tools/passport/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Passport Photo</a>
         <a class="quick-link" href="../tools/nid/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>NID Face</a>
         <a class="quick-link" href="files.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>File Packs</a>

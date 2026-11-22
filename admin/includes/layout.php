@@ -31,35 +31,16 @@ function admin_nav_items(): array
                 'ad-logs.php'        => ['label' => 'Logs', 'icon' => 'a-log'],
             ],
         ],
-        'important-links'  => [
-            'label'    => 'Important Links',
-            'icon'     => 'a-link',
-            'children' => [
-                'important-links.php'      => ['label' => 'Edit Links', 'icon' => 'a-link'],
-                'tool-important-links.php' => ['label' => 'Tool Settings', 'icon' => 'a-tag'],
-            ],
-        ],
+        'important-links.php' => ['label' => 'Important Links',  'icon' => 'a-link'],
+        'tool-manager.php' => ['label' => 'Tools & Genaretor',   'icon' => 'a-layout'],
+        'passport.php'     => ['label' => 'Passport Reviews',    'icon' => 'a-camera'],
+        'files.php'        => ['label' => 'File Packs',          'icon' => 'a-file'],
+        'maps.php'         => ['label' => 'Mouza Maps',          'icon' => 'a-grid'],
         'panel-marquee.php' => ['label' => 'Panel Marquee',      'icon' => 'a-tag'],
         'software.php'     => ['label' => 'Software Downloads', 'icon' => 'a-download'],
         'pricing.php'      => ['label' => 'Tool Prices',        'icon' => 'a-tag'],
         'document-archive.php' => ['label' => 'Document Archive', 'icon' => 'a-file'],
     ];
-
-    $groups = admin_nav_tool_groups();
-
-    if (isset($groups['folder-tools'])) {
-        $groups['folder-tools']['children'] = ['tools.php' => ['label' => 'All Tools', 'icon' => 'a-layout']]
-            + $groups['folder-tools']['children'];
-        $groups['folder-tools']['children']['files.php']    = ['label' => 'File Packs', 'icon' => 'a-file'];
-        $groups['folder-tools']['children']['maps.php']     = ['label' => 'Mouza Maps', 'icon' => 'a-grid'];
-        $groups['folder-tools']['children']['passport.php'] = ['label' => 'Passport Photo Reviews', 'icon' => 'a-camera'];
-        if (isset($groups['folder-tools']['children']['tool-passport-photo.php'])) {
-            $groups['folder-tools']['children']['tool-passport-photo.php']['label'] = 'Passport Tool Settings';
-        }
-        if (isset($groups['folder-tools']['children']['tool-nid-face.php'])) {
-            $groups['folder-tools']['children']['tool-nid-face.php']['label'] = 'NID Face Settings';
-        }
-    }
 
     $union = [
         'label'    => 'My Union',
@@ -83,15 +64,7 @@ function admin_nav_items(): array
         ],
     ];
 
-    $unionAdded = false;
-    foreach ($groups as $key => $group) {
-        $items[$key] = $group;
-        if ($key === 'folder-tools') {
-            $items['my-union'] = $union;
-            $unionAdded = true;
-        }
-    }
-    if (!$unionAdded) $items['my-union'] = $union;
+    $items['my-union'] = $union;
 
     $items['logs'] = [
         'label'    => 'Logs',
@@ -111,14 +84,6 @@ function admin_nav_items(): array
         'children' => [
             'users.php'        => ['label' => 'Users & Balance',   'icon' => 'a-users', 'badge' => 'users'],
             'entrepreneur.php' => ['label' => 'Entrepreneur Apps', 'icon' => 'a-id',    'badge' => 'entrepreneur'],
-        ],
-    ];
-
-    $items['folder-entrepreneur'] = [
-        'label'    => 'Entrepreneur',
-        'icon'     => 'a-id',
-        'children' => [
-            'tool-entrepreneur-apply.php' => ['label' => 'Application Form', 'icon' => 'a-id'],
         ],
     ];
 
@@ -169,7 +134,7 @@ function admin_pending_counts(): array
 /**
  * Every tool the panel knows about: name, category, url (relative to admin/)
  * and the entry file used to check that it really exists on disk.
- * admin/tools.php lists exactly this registry.
+ * admin/tool-manager.php lists exactly this registry.
  */
 function admin_tool_registry(): array
 {
@@ -199,24 +164,6 @@ function admin_tool_registry(): array
     ];
 }
 
-/** One registry entry by slug, or null. */
-function admin_tool_by_slug(string $slug): ?array
-{
-    foreach (admin_tool_registry() as $tool) {
-        if ((string) $tool['slug'] === $slug) {
-            $tool['live'] = is_file(dirname(__DIR__) . '/' . $tool['check']);
-            return $tool;
-        }
-    }
-    return null;
-}
-
-/** Admin control page for a tool (relative to admin/). */
-function admin_tool_page(array $tool): string
-{
-    return 'tool-' . $tool['slug'] . '.php';
-}
-
 /**
  * Price keys a tool is charged under: its own keys plus every price key that
  * matches its prefix (Prottoyon spans ~50 keys).
@@ -233,7 +180,7 @@ function admin_tool_price_keys(array $tool): array
     return array_values(array_unique($keys));
 }
 
-/** Icons per tool category (used by the sidebar list and the tool pages). */
+/** Icons per tool category (used by the tool manager). */
 function admin_tool_icon(string $category): string
 {
     $icons = [
@@ -243,51 +190,6 @@ function admin_tool_icon(string $category): string
         'Admin' => 'a-lock', 'Applications' => 'a-users',
     ];
     return $icons[$category] ?? 'a-grid';
-}
-
-/** Top-level folder a registry tool lives in, or '' for local admin pages. */
-function admin_tool_folder(string $url): string
-{
-    if (!str_starts_with($url, '../')) return '';
-    $rest = substr($url, 3);
-    $slash = strpos($rest, '/');
-    return $slash === false ? '' : substr($rest, 0, $slash);
-}
-
-/**
- * Sidebar groups split by the folder each tool lives in, so Genaretor, Tools,
- * Showcase, Offline Files, Office Files etc. are no longer one flat list.
- */
-function admin_nav_tool_groups(): array
-{
-    $folders = [
-        'genaretor'      => ['label' => 'Genaretor',      'icon' => 'a-layout'],
-        'tools'          => ['label' => 'Tools',          'icon' => 'a-grid'],
-        'showcase'       => ['label' => 'Showcase',       'icon' => 'a-layout'],
-        'offlinefiles'   => ['label' => 'Offline Files',  'icon' => 'a-file'],
-        'officefiles'    => ['label' => 'Office Files',   'icon' => 'a-file'],
-    ];
-
-    $children = [];
-    foreach (admin_tool_registry() as $tool) {
-        $folder = admin_tool_folder((string) $tool['url']);
-        if ($folder === '' || !isset($folders[$folder])) continue;
-        $children[$folder][admin_tool_page($tool)] = [
-            'label' => (string) $tool['name'],
-            'icon'  => admin_tool_icon((string) $tool['cat']),
-        ];
-    }
-
-    $groups = [];
-    foreach ($folders as $folder => $meta) {
-        if (empty($children[$folder])) continue;
-        $groups['folder-' . strtolower($folder)] = [
-            'label'    => $meta['label'],
-            'icon'     => $meta['icon'],
-            'children' => $children[$folder],
-        ];
-    }
-    return $groups;
 }
 
 /**
@@ -355,9 +257,9 @@ function admin_page_start(string $title, string $active): void
     $navItems = admin_nav_items();
     $navSections = [
         ['label' => '', 'keys' => ['index.php', 'changelog.php']],
-        ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php', 'tool-psd-ai-files.php', 'tool-word-excel-files.php']],
-        ['label' => 'Services & Tools', 'keys' => ['folder-genaretor', 'folder-tools', 'tool-template-showcase.php', 'tool-entrepreneur-apply.php']],
-        ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'ads', 'important-links']],
+        ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
+        ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'passport.php', 'files.php', 'maps.php']],
+        ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'ads', 'important-links.php']],
         ['label' => 'My Union', 'keys' => ['my-union'], 'pin' => true],
         ['label' => 'System & Users', 'keys' => ['user-management', 'logs']],
         ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
@@ -389,7 +291,7 @@ function admin_page_start(string $title, string $active): void
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
-    <link rel="stylesheet" href="../src/assets/css/admin.css?v=12">
+    <link rel="stylesheet" href="../src/assets/css/admin.css?v=13">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>

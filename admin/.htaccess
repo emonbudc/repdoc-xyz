@@ -1,0 +1,6 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !/tool-manager\.php$
+    RewriteRule ^tool-([a-z0-9-]+)\.php$ tool-manager.php?tool=$1 [L,QSA]
+    RewriteRule ^tools\.php$ tool-manager.php [L,R=302]
+</IfModule>

@@ -47,6 +47,39 @@ function tm_price_rows(array $tool, array $prices): array
     return $rows;
 }
 
+function tm_price_badge(array $tool, array $prices): array
+{
+    $rows = tm_price_rows($tool, $prices);
+    if ($rows === []) return ['label' => 'ফ্রি', 'class' => 'is-free'];
+
+    $active = 0;
+    foreach ($rows as $row) {
+        if ($row['active']) $active++;
+    }
+
+    if (count($rows) === 1) {
+        $row = reset($rows);
+        if (!$row['active']) return ['label' => 'বন্ধ', 'class' => 'is-off'];
+        return (int) $row['price'] > 0
+            ? ['label' => number_format((int) $row['price']) . ' cr', 'class' => 'is-paid']
+            : ['label' => 'ফ্রি', 'class' => 'is-free'];
+    }
+
+    return $active === count($rows)
+        ? ['label' => count($rows) . ' key', 'class' => 'is-multi']
+        : ['label' => $active . '/' . count($rows) . ' key', 'class' => 'is-off'];
+}
+
+function tm_group_meta(string $url): array
+{
+    return match (admin_tool_folder($url)) {
+        'genaretor' => ['genaretor', 'Genaretor', 'a-layout'],
+        'tools'     => ['tools', 'Tools', 'a-grid'],
+        ''          => ['admin', 'Admin', 'a-lock'],
+        default     => ['pages', 'Pages', 'a-file'],
+    };
+}
+
 $db      = repdoc_db();
 $prices  = tool_prices();
 $tools   = admin_tool_registry();
@@ -56,6 +89,8 @@ foreach ($tools as $index => &$tool) {
     $tool['live']       = is_file(__DIR__ . '/' . $tool['check']);
     $tool['price_rows'] = tm_price_rows($tool, $prices);
     $tool['keys']       = array_keys($tool['price_rows']);
+    $tool['group']      = tm_group_meta((string) $tool['url']);
+    $tool['badge']      = tm_price_badge($tool, $prices);
     foreach ($tool['keys'] as $key) $keyTool[$key] = $index;
 }
 unset($tool);
@@ -84,6 +119,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         ];
         if ($ok && $key !== '') {
             $fresh = tool_prices();
+            $index = $keyTool[$key];
             $payload['replace'] = [
                 'selector' => '#' . tm_row_id($key),
                 'html'     => tm_price_row(
@@ -93,16 +129,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     (int) ($fresh[$key]['active'] ?? 1) === 1
                 ),
             ];
+            $badge = tm_price_badge($tools[$index], $fresh);
+            $payload['tmBadge'] = [
+                'slug'  => (string) $tools[$index]['slug'],
+                'label' => $badge['label'],
+                'class' => $badge['class'],
+            ];
         }
         admin_live_json($payload + admin_live_counters($db));
     }
 
-    redirect('tool-manager.php');
+    $redirectTool = isset($keyTool[$key]) ? (string) $tools[$keyTool[$key]]['slug'] : '';
+    redirect('tool-manager.php' . ($redirectTool !== '' ? '?tool=' . rawurlencode($redirectTool) : ''));
 }
 
 $usage   = [];
 $credits = [];
-$recent  = [];
 
 if ($db) {
     try {
@@ -120,11 +162,9 @@ if ($db) {
                              FROM transactions WHERE delta < 0 GROUP BY tool_key') as $row) {
             $credits[(string) $row['tool_key']] = (int) $row['credits'];
         }
-        $recent = $db->query('SELECT l.*, u.email FROM usage_log l
-                              LEFT JOIN users u ON u.id = l.user_id
-                              ORDER BY l.id DESC LIMIT 15')->fetchAll();
     } catch (Throwable $e) {
-        $recent = [];
+        $usage = [];
+        $credits = [];
     }
 }
 
@@ -158,16 +198,56 @@ foreach ($tools as &$tool) {
 }
 unset($tool);
 
-$categories = [];
-foreach ($tools as $tool) {
-    $categories[(string) $tool['cat']] = true;
-}
-ksort($categories);
-
 $keyNames = [];
 foreach ($tools as $tool) {
     foreach ($tool['price_rows'] as $key => $row) $keyNames[$key] = (string) $row['name'];
 }
+
+$selectedSlug  = trim((string) ($_GET['tool'] ?? ''));
+$selectedIndex = null;
+foreach ($tools as $index => $tool) {
+    if ((string) $tool['slug'] === $selectedSlug) {
+        $selectedIndex = $index;
+        break;
+    }
+}
+if ($selectedIndex === null) {
+    $selectedIndex = 0;
+    $selectedSlug  = (string) ($tools[0]['slug'] ?? '');
+}
+$selected = $tools[$selectedIndex];
+
+$selectedRecent = [];
+if ($db && $selected['keys'] !== []) {
+    $placeholders = implode(',', array_fill(0, count($selected['keys']), '?'));
+    try {
+        $stmt = $db->prepare("SELECT l.*, u.email FROM usage_log l
+                              LEFT JOIN users u ON u.id = l.user_id
+                              WHERE l.tool_key IN ($placeholders)
+                              ORDER BY l.id DESC LIMIT 10");
+        $stmt->execute($selected['keys']);
+        $selectedRecent = $stmt->fetchAll();
+    } catch (Throwable $e) {
+        $selectedRecent = [];
+    }
+}
+
+$selectedActiveKeys = 0;
+foreach ($selected['price_rows'] as $row) {
+    if ($row['active']) $selectedActiveKeys++;
+}
+$selectedSuccess = $selected['calls'] > 0 ? (int) round($selected['ok_calls'] * 100 / $selected['calls']) : 0;
+
+$groupOrder = [
+    'genaretor' => ['Genaretor', 'a-layout'],
+    'tools'     => ['Tools', 'a-grid'],
+    'pages'     => ['Pages', 'a-file'],
+    'admin'     => ['Admin', 'a-lock'],
+];
+$grouped = [];
+foreach (array_keys($groupOrder) as $groupKey) $grouped[$groupKey] = [];
+foreach ($tools as $index => $tool) $grouped[$tool['group'][0]][] = $index;
+$groupCounts = array_map('count', $grouped);
 
 admin_page_start('Tools & Genaretor', 'tool-manager.php');
 admin_notice();
@@ -217,173 +297,254 @@ admin_notice();
     </div>
 </div>
 
-<div class="tm-toolbar">
-    <label class="tm-search">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
-        <input type="search" id="tmSearch" placeholder="টুল খুঁজুন..." autocomplete="off" aria-label="Search tools">
-    </label>
-    <select id="tmCategory" aria-label="Category">
-        <option value="">সব ক্যাটাগরি</option>
-        <?php foreach (array_keys($categories) as $cat): ?>
-            <option value="<?= e(strtolower((string) $cat)) ?>"><?= e((string) $cat) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <select id="tmStatus" aria-label="Status">
-        <option value="">সব স্ট্যাটাস</option>
-        <option value="live">লাইভ</option>
-        <option value="missing">ফাইল নেই</option>
-        <option value="priced">দামযুক্ত</option>
-        <option value="free">ফ্রি</option>
-    </select>
-    <span class="tm-count" id="tmCount"><?= number_format(count($tools)) ?> টুল</span>
-</div>
-
 <?php if (!$db): ?>
     <div class="alert alert-error" role="alert">ডেটাবেস unavailable — দাম এখন সেভ করা যাবে না, শুধু তালিকা দেখা যাবে।</div>
 <?php endif; ?>
 
-<div class="tm-grid" id="tmGrid">
-    <?php foreach ($tools as $tool): ?>
-        <?php
-        $cat  = (string) $tool['cat'];
-        $name = (string) $tool['name'];
-        $url  = (string) $tool['url'];
-        $keys = $tool['keys'];
-        ?>
-        <article class="tm-card" id="tool-<?= e((string) $tool['slug']) ?>"
-                 data-name="<?= e(strtolower($name . ' ' . $cat . ' ' . (string) $tool['slug'])) ?>"
-                 data-cat="<?= e(strtolower($cat)) ?>"
-                 data-status="<?= $tool['live'] ? 'live' : 'missing' ?>"
-                 data-priced="<?= $tool['has_price'] ? 'priced' : 'free' ?>">
-            <header class="tm-card-head">
-                <span class="tm-icon" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e(admin_tool_icon($cat)) ?>"/></svg>
-                </span>
-                <div class="tm-title">
-                    <h2><?= e($name) ?></h2>
-                    <p><?= e($cat) ?> · <code><?= e((string) $tool['check']) ?></code></p>
-                </div>
-                <span class="pill <?= $tool['live'] ? 'pill-approved' : 'pill-rejected' ?>"><?= $tool['live'] ? 'live' : 'missing' ?></span>
-            </header>
-
-            <div class="tm-stats">
-                <span class="tm-stat"><strong><?= number_format((int) $tool['calls']) ?></strong> ব্যবহার</span>
-                <span class="tm-stat"><strong><?= number_format((int) $tool['ok_calls']) ?></strong> সফল</span>
-                <span class="tm-stat"><strong><?= number_format((int) $tool['credits']) ?></strong> ক্রেডিট</span>
-                <span class="tm-stat tm-last">শেষ: <strong><?= $tool['last_use'] !== '' ? e((string) $tool['last_use']) : 'কখনো নয়' ?></strong></span>
+<div class="tm-layout">
+    <aside class="tm-list-panel" aria-label="Tool list">
+        <div class="tm-list-head">
+            <label class="tm-search">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
+                <input type="search" id="tmSearch" placeholder="টুল খুঁজুন..." autocomplete="off" aria-label="Search tools">
+            </label>
+            <div class="tm-chips" id="tmChips">
+                <button type="button" class="tm-chip is-active" data-group="all">সব <span class="n"><?= number_format(count($tools)) ?></span></button>
+                <?php foreach ($groupOrder as $groupKey => $groupMeta): ?>
+                    <?php if ($groupCounts[$groupKey] === 0) continue; ?>
+                    <button type="button" class="tm-chip" data-group="<?= e($groupKey) ?>"><?= e($groupMeta[0]) ?> <span class="n"><?= number_format($groupCounts[$groupKey]) ?></span></button>
+                <?php endforeach; ?>
             </div>
+            <div class="tm-list-tools">
+                <select id="tmStatus" aria-label="Status">
+                    <option value="">সব স্ট্যাটাস</option>
+                    <option value="live">লাইভ</option>
+                    <option value="missing">ফাইল নেই</option>
+                    <option value="priced">দামযুক্ত</option>
+                    <option value="free">ফ্রি</option>
+                </select>
+                <span class="tm-count" id="tmCount"><?= number_format(count($tools)) ?> টুল</span>
+            </div>
+        </div>
+        <div class="tm-list-scroll" id="tmList">
+            <?php foreach ($groupOrder as $groupKey => $groupMeta): ?>
+                <?php if (empty($grouped[$groupKey])) continue; ?>
+                <div class="tm-group" data-group="<?= e($groupKey) ?>">
+                    <p class="tm-group-label"><?= e($groupMeta[0]) ?></p>
+                    <?php foreach ($grouped[$groupKey] as $index): ?>
+                        <?php
+                        $tool = $tools[$index];
+                        $badge = $tool['badge'];
+                        ?>
+                        <a class="tm-item<?= $index === $selectedIndex ? ' is-active' : '' ?>"
+                           href="tool-manager.php?tool=<?= e((string) $tool['slug']) ?>"
+                           data-slug="<?= e((string) $tool['slug']) ?>"
+                           data-name="<?= e(strtolower((string) $tool['name'] . ' ' . $tool['cat'] . ' ' . $tool['slug'])) ?>"
+                           data-group="<?= e($groupKey) ?>"
+                           data-status="<?= $tool['live'] ? 'live' : 'missing' ?>"
+                           data-priced="<?= $tool['has_price'] ? 'priced' : 'free' ?>">
+                            <span class="tm-item-icon" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e(admin_tool_icon((string) $tool['cat'])) ?>"/></svg>
+                            </span>
+                            <span class="tm-item-text">
+                                <span class="tm-item-name"><?= e((string) $tool['name']) ?></span>
+                                <span class="tm-item-meta"><?= e((string) $tool['cat']) ?> · <?= number_format((int) $tool['calls']) ?> ব্যবহার</span>
+                            </span>
+                            <span class="tm-item-badge <?= e($badge['class']) ?>"><?= e($badge['label']) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endforeach; ?>
+            <p class="tm-list-empty" id="tmEmpty" hidden>কোনো টুল মেলেনি।</p>
+        </div>
+    </aside>
 
-            <?php if ($keys): ?>
-                <details class="tm-details"<?= count($keys) <= 4 ? ' open' : '' ?>>
-                    <summary>
-                        <span>ক্রেডিট ও অ্যাক্সেস</span>
-                        <span class="count"><?= count($keys) ?> key</span>
-                    </summary>
-                    <div class="tp-price-list">
-                        <?php foreach ($tool['price_rows'] as $key => $row): ?>
-                            <?= tm_price_row((string) $key, $row['name'], $row['price'], $row['active']) ?>
-                        <?php endforeach; ?>
-                    </div>
-                </details>
+    <section class="tm-detail" id="tool-detail" data-slug="<?= e($selectedSlug) ?>">
+        <header class="tm-detail-head">
+            <span class="tm-detail-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e(admin_tool_icon((string) $selected['cat'])) ?>"/></svg>
+            </span>
+            <div class="tm-detail-title">
+                <p class="kicker"><?= e((string) $selected['cat']) ?></p>
+                <h2><?= e((string) $selected['name']) ?></h2>
+                <p class="admin-sub"><code><?= e((string) $selected['check']) ?></code></p>
+            </div>
+            <span class="pill <?= $selected['live'] ? 'pill-approved' : 'pill-rejected' ?>"><?= $selected['live'] ? 'live' : 'missing' ?></span>
+            <div class="tm-detail-actions">
+                <a class="btn btn-primary btn-sm" href="<?= e((string) $selected['url']) ?>" target="_blank" rel="noopener">ভিজিট</a>
+            </div>
+        </header>
+
+        <div class="tm-metrics">
+            <div class="tm-metric">
+                <span>মোট ব্যবহার</span>
+                <strong><?= number_format((int) $selected['calls']) ?></strong>
+            </div>
+            <div class="tm-metric">
+                <span>সফল</span>
+                <strong><?= number_format((int) $selected['ok_calls']) ?></strong>
+                <small><?= $selectedSuccess ?>%</small>
+            </div>
+            <div class="tm-metric">
+                <span>সংগৃহীত ক্রেডিট</span>
+                <strong><?= number_format((int) $selected['credits']) ?></strong>
+            </div>
+            <div class="tm-metric">
+                <span>শেষ ব্যবহার</span>
+                <strong class="is-date"><?= $selected['last_use'] !== '' ? e(substr((string) $selected['last_use'], 0, 16)) : '—' ?></strong>
+            </div>
+        </div>
+
+        <div class="tm-section">
+            <div class="tm-section-head">
+                <h3>ক্রেডিট ও অ্যাক্সেস</h3>
+                <span class="count"><?= number_format(count($selected['price_rows'])) ?> key · <?= number_format($selectedActiveKeys) ?> চালু</span>
+                <a class="panel-link" href="pricing.php">সব দাম</a>
+            </div>
+            <?php if ($selected['price_rows']): ?>
+                <div class="tp-price-list">
+                    <?php foreach ($selected['price_rows'] as $key => $row): ?>
+                        <?= tm_price_row((string) $key, $row['name'], $row['price'], $row['active']) ?>
+                    <?php endforeach; ?>
+                </div>
+                <p class="tm-hint">প্রতি ব্যবহারে দাম · Off = মেইনটেন্যান্স</p>
             <?php else: ?>
                 <p class="tm-free">ফ্রি টুল — কোনো ক্রেডিট কাটা হয় না, তাই দাম সেট করার কিছু নেই।</p>
             <?php endif; ?>
-
-            <footer class="tm-foot">
-                <a class="btn btn-primary btn-sm" href="<?= e($url) ?>" target="_blank" rel="noopener">ভিজিট সাইট</a>
-                <?php if ($keys): ?>
-                    <span class="tm-hint">প্রতি ব্যবহারে দাম · Off = মেইনটেন্যান্স</span>
-                <?php endif; ?>
-            </footer>
-        </article>
-    <?php endforeach; ?>
-</div>
-
-<div class="tm-empty" id="tmEmpty" hidden>কোনো টুল মেলেনি।</div>
-
-<div class="panel" style="margin-top:22px">
-    <div class="panel-head">
-        শেষ ব্যবহার
-        <span class="count">শেষ ১৫</span>
-        <a class="panel-link" href="transactions.php">লেজার</a>
-    </div>
-    <?php if (!$recent): ?>
-        <div class="empty-state-sm" style="padding:18px 22px">কোনো ব্যবহার এখনো লগ হয়নি।</div>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead><tr><th>ইউজার</th><th>টুল</th><th>ফলাফল</th><th>বিস্তারিত</th><th>সময়</th></tr></thead>
-                <tbody>
-                    <?php foreach ($recent as $row): ?>
-                        <?php
-                        $status = (string) $row['status'];
-                        $cls = $status === 'ok' ? 'pill-approved' : (str_starts_with($status, 'denied') ? 'pill-pending' : 'pill-rejected');
-                        $label = $keyNames[(string) $row['tool_key']] ?? (string) $row['tool_key'];
-                        ?>
-                        <tr>
-                            <td><span class="cell-sub"><?= e((string) ($row['email'] ?? '—')) ?></span></td>
-                            <td>
-                                <span class="cell-name"><?= e($label) ?></span>
-                                <span class="cell-sub"><?= e((string) $row['tool_key']) ?></span>
-                            </td>
-                            <td><span class="pill <?= $cls ?>"><?= e($status) ?></span></td>
-                            <td><span class="cell-sub"><?= e((string) ($row['detail'] ?? '')) ?></span></td>
-                            <td><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
         </div>
-    <?php endif; ?>
+
+        <div class="tm-section">
+            <div class="tm-section-head">
+                <h3>শেষ ব্যবহার</h3>
+                <span class="count">শেষ ১০</span>
+                <a class="panel-link" href="transactions.php">লেজার</a>
+            </div>
+            <?php if (!$selectedRecent): ?>
+                <div class="empty-state-sm">এই টুলে কোনো ব্যবহার এখনো লগ হয়নি।</div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead><tr><th>ইউজার</th><th>কী</th><th>ফলাফল</th><th>বিস্তারিত</th><th>সময়</th></tr></thead>
+                        <tbody>
+                            <?php foreach ($selectedRecent as $row): ?>
+                                <?php
+                                $status = (string) $row['status'];
+                                $cls = $status === 'ok' ? 'pill-approved' : (str_starts_with($status, 'denied') ? 'pill-pending' : 'pill-rejected');
+                                ?>
+                                <tr>
+                                    <td><span class="cell-sub"><?= e((string) ($row['email'] ?? '—')) ?></span></td>
+                                    <td>
+                                        <span class="cell-name"><?= e($keyNames[(string) $row['tool_key']] ?? (string) $row['tool_key']) ?></span>
+                                        <span class="cell-sub"><?= e((string) $row['tool_key']) ?></span>
+                                    </td>
+                                    <td><span class="pill <?= $cls ?>"><?= e($status) ?></span></td>
+                                    <td><span class="cell-sub"><?= e((string) ($row['detail'] ?? '')) ?></span></td>
+                                    <td><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <footer class="tm-detail-foot">
+            <span>এন্ট্রি ফাইল: <code><?= e((string) $selected['check']) ?></code></span>
+            <span><?= $selected['live'] ? 'ফাইল আছে' : 'ফাইল পাওয়া যায়নি' ?></span>
+        </footer>
+    </section>
 </div>
 
 <script>
 (function () {
+    var list   = document.getElementById('tmList');
     var search = document.getElementById('tmSearch');
-    var cat    = document.getElementById('tmCategory');
     var status = document.getElementById('tmStatus');
-    var grid   = document.getElementById('tmGrid');
+    var chips  = Array.prototype.slice.call(document.querySelectorAll('.tm-chip'));
+    var items  = Array.prototype.slice.call(document.querySelectorAll('.tm-item'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.tm-group'));
     var empty  = document.getElementById('tmEmpty');
     var count  = document.getElementById('tmCount');
-    if (!search || !cat || !status || !grid) return;
+    if (!list || !search || !items.length) return;
 
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.tm-card'));
+    try {
+        var savedScroll = sessionStorage.getItem('tmListScroll');
+        if (savedScroll !== null) list.scrollTop = parseInt(savedScroll, 10) || 0;
+        list.addEventListener('scroll', function () {
+            sessionStorage.setItem('tmListScroll', String(list.scrollTop));
+        });
+    } catch (e) {}
 
-    function filter() {
+    var activeGroup = 'all';
+
+    items.forEach(function (item) {
+        item.addEventListener('click', function () {
+            try { sessionStorage.setItem('tmPageScroll', String(window.scrollY)); } catch (e) {}
+        });
+    });
+
+    function apply() {
         var q = search.value.trim().toLowerCase();
-        var c = cat.value;
-        var s = status.value;
+        var s = status ? status.value : '';
         var shown = 0;
 
-        cards.forEach(function (card) {
-            var okName = q === '' || (card.getAttribute('data-name') || '').indexOf(q) !== -1;
-            var okCat  = c === '' || card.getAttribute('data-cat') === c;
-            var okStatus = s === '' || card.getAttribute('data-status') === s || card.getAttribute('data-priced') === s;
-            var show = okName && okCat && okStatus;
-            card.hidden = !show;
+        items.forEach(function (item) {
+            var okName = q === '' || (item.getAttribute('data-name') || '').indexOf(q) !== -1;
+            var okGroup = activeGroup === 'all' || item.getAttribute('data-group') === activeGroup;
+            var okStatus = s === '' || item.getAttribute('data-status') === s || item.getAttribute('data-priced') === s;
+            var show = okName && okGroup && okStatus;
+            item.hidden = !show;
             if (show) shown++;
+        });
+
+        groups.forEach(function (group) {
+            group.hidden = !group.querySelector('.tm-item:not([hidden])');
         });
 
         if (count) count.textContent = shown + ' টুল';
         if (empty) empty.hidden = shown !== 0;
     }
 
-    search.addEventListener('input', filter);
-    cat.addEventListener('change', filter);
-    status.addEventListener('change', filter);
+    chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            activeGroup = chip.getAttribute('data-group') || 'all';
+            chips.forEach(function (item) { item.classList.toggle('is-active', item === chip); });
+            apply();
+        });
+    });
 
-    function focusTool(slug) {
-        if (!slug) return;
-        var card = document.getElementById('tool-' + slug.replace(/^#?tool-/, ''));
-        if (!card) return;
-        card.hidden = false;
-        card.querySelectorAll('details').forEach(function (d) { d.open = true; });
-        card.classList.add('is-focus');
-        card.scrollIntoView({ block: 'center' });
-    }
+    search.addEventListener('input', apply);
+    if (status) status.addEventListener('change', apply);
+    apply();
 
     var params = new URLSearchParams(window.location.search);
-    focusTool(params.get('tool') || window.location.hash);
+    var slug = params.get('tool');
+    if (slug && window.matchMedia('(min-width: 901px)').matches) {
+        try {
+            var pageY = sessionStorage.getItem('tmPageScroll');
+            if (pageY !== null) {
+                sessionStorage.removeItem('tmPageScroll');
+                window.scrollTo(0, parseInt(pageY, 10) || 0);
+            }
+        } catch (e) {}
+    }
+    if (!slug && location.hash.indexOf('#tool-') === 0 && location.hash !== '#tool-detail') {
+        location.replace('tool-manager.php?tool=' + encodeURIComponent(location.hash.slice(6)));
+        return;
+    }
+    if (slug && window.matchMedia('(max-width: 900px)').matches) {
+        var detail = document.getElementById('tool-detail');
+        if (detail) detail.scrollIntoView({ block: 'start' });
+    }
+
+    document.addEventListener('repdoc:live-applied', function (event) {
+        var badge = event.detail && event.detail.tmBadge;
+        if (!badge || !badge.slug) return;
+        var item = document.querySelector('.tm-item[data-slug="' + badge.slug + '"] .tm-item-badge');
+        if (!item) return;
+        item.textContent = badge.label;
+        item.className = 'tm-item-badge ' + badge.class;
+    });
 })();
 </script>
 

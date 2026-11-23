@@ -33,9 +33,6 @@ function admin_nav_items(): array
         ],
         'important-links.php' => ['label' => 'Important Links',  'icon' => 'a-link'],
         'tool-manager.php' => ['label' => 'Tools & Genaretor',   'icon' => 'a-layout'],
-        'passport.php'     => ['label' => 'Passport Reviews',    'icon' => 'a-camera'],
-        'files.php'        => ['label' => 'File Packs',          'icon' => 'a-file'],
-        'maps.php'         => ['label' => 'Mouza Maps',          'icon' => 'a-grid'],
         'panel-marquee.php' => ['label' => 'Panel Marquee',      'icon' => 'a-tag'],
         'software.php'     => ['label' => 'Software Downloads', 'icon' => 'a-download'],
         'pricing.php'      => ['label' => 'Tool Prices',        'icon' => 'a-tag'],
@@ -66,6 +63,16 @@ function admin_nav_items(): array
 
     $items['my-union'] = $union;
 
+    foreach (admin_nav_tool_groups() as $groupKey => $group) {
+        $items[$groupKey] = $group;
+    }
+
+    if (isset($items['folder-tools'])) {
+        $items['folder-tools']['children']['passport.php'] = ['label' => 'Passport Reviews', 'icon' => 'a-camera'];
+        $items['folder-tools']['children']['files.php']    = ['label' => 'File Packs',       'icon' => 'a-file'];
+        $items['folder-tools']['children']['maps.php']     = ['label' => 'Mouza Maps',       'icon' => 'a-grid'];
+    }
+
     $items['logs'] = [
         'label'    => 'Logs',
         'icon'     => 'a-log',
@@ -89,7 +96,7 @@ function admin_nav_items(): array
 
     $flat = [];
     foreach ($items as $key => $item) {
-        if (!empty($item['children']) && is_array($item['children']) && count($item['children']) === 1) {
+        if (!empty($item['children']) && is_array($item['children']) && empty($item['keep_group']) && count($item['children']) === 1) {
             $childKey = (string) array_key_first($item['children']);
             $child = (array) $item['children'][$childKey];
             $flat[$childKey] = [
@@ -106,11 +113,13 @@ function admin_nav_items(): array
 }
 
 /** True when the current page is a child (or nested child) of a nav group. */
-function admin_nav_child_active(array $children, string $active): bool
+function admin_nav_child_active(array $children, string $active, string $selectedTool = ''): bool
 {
     foreach ($children as $childFile => $child) {
+        $childFile = (string) $childFile;
         if ($childFile === $active) return true;
-        if (!empty($child['children']) && is_array($child['children']) && admin_nav_child_active($child['children'], $active)) {
+        if ($selectedTool !== '' && $childFile === 'tool-manager.php?tool=' . $selectedTool) return true;
+        if (!empty($child['children']) && is_array($child['children']) && admin_nav_child_active($child['children'], $active, $selectedTool)) {
             return true;
         }
     }
@@ -192,6 +201,48 @@ function admin_tool_icon(string $category): string
     return $icons[$category] ?? 'a-grid';
 }
 
+/** Top-level folder a registry tool lives in, or '' for local admin pages. */
+function admin_tool_folder(string $url): string
+{
+    $parts = explode('/', trim($url, '/'));
+    if (count($parts) < 2 || $parts[0] !== '..') return '';
+    return (string) $parts[1];
+}
+
+/** Sidebar groups for the folders tools live in. */
+function admin_nav_tool_groups(): array
+{
+    $folders = [
+        'genaretor'    => ['label' => 'Genaretor',    'icon' => 'a-layout'],
+        'tools'        => ['label' => 'Tools',        'icon' => 'a-grid'],
+        'showcase'     => ['label' => 'Showcase',     'icon' => 'a-layout'],
+        'offlinefiles' => ['label' => 'Offline Files', 'icon' => 'a-file'],
+        'officefiles'  => ['label' => 'Office Files',  'icon' => 'a-file'],
+    ];
+
+    $children = [];
+    foreach (admin_tool_registry() as $tool) {
+        $folder = admin_tool_folder((string) $tool['url']);
+        if (!isset($folders[$folder])) continue;
+        $children[$folder]['tool-manager.php?tool=' . $tool['slug']] = [
+            'label' => (string) $tool['name'],
+            'icon'  => admin_tool_icon((string) $tool['cat']),
+        ];
+    }
+
+    $groups = [];
+    foreach ($folders as $folder => $meta) {
+        if (empty($children[$folder])) continue;
+        $groups['folder-' . $folder] = [
+            'label'      => $meta['label'],
+            'icon'       => $meta['icon'],
+            'keep_group' => true,
+            'children'   => $children[$folder],
+        ];
+    }
+    return $groups;
+}
+
 /**
  * Live actions — the panel's forms post in the background and the page
  * updates in place; only switching sections reloads the whole page.
@@ -253,12 +304,13 @@ function admin_page_start(string $title, string $active): void
     repdoc_security_headers();
     $me = current_user();
     $badges = admin_pending_counts();
+    $selectedTool = $active === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
 
     $navItems = admin_nav_items();
     $navSections = [
         ['label' => '', 'keys' => ['index.php', 'changelog.php']],
         ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
-        ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'passport.php', 'files.php', 'maps.php']],
+        ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'folder-genaretor', 'folder-tools', 'folder-showcase', 'folder-offlinefiles', 'folder-officefiles']],
         ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'ads', 'important-links.php']],
         ['label' => 'My Union', 'keys' => ['my-union'], 'pin' => true],
         ['label' => 'System & Users', 'keys' => ['user-management', 'logs']],
@@ -291,7 +343,7 @@ function admin_page_start(string $title, string $active): void
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
-    <link rel="stylesheet" href="../src/assets/css/admin.css?v=13">
+    <link rel="stylesheet" href="../src/assets/css/admin.css?v=14">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
@@ -380,7 +432,7 @@ function admin_page_start(string $title, string $active): void
                     <?php foreach ($sectionItems as $file => $item): ?>
                         <?php if (!empty($item['children']) && is_array($item['children'])): ?>
                             <?php
-                            $childActive = admin_nav_child_active($item['children'], $active);
+                            $childActive = admin_nav_child_active($item['children'], $active, $selectedTool);
                             $badgeSum = 0;
                             foreach ($item['children'] as $child) {
                                 if (!empty($child['badge'])) $badgeSum += (int) ($badges[$child['badge']] ?? 0);
@@ -421,7 +473,7 @@ function admin_page_start(string $title, string $active): void
                                     <?php foreach ($item['children'] as $childFile => $child): ?>
                                         <?php if (!empty($child['children']) && is_array($child['children'])): ?>
                                             <?php
-                                            $nestedActive = admin_nav_child_active($child['children'], $active);
+                                            $nestedActive = admin_nav_child_active($child['children'], $active, $selectedTool);
                                             $nestedId = 'navsub-' . preg_replace('/[^a-z0-9_-]/i', '', (string) $childFile);
                                             ?>
                                             <li class="admin-subgroup<?= $nestedActive ? ' is-current' : '' ?>">
@@ -435,7 +487,7 @@ function admin_page_start(string $title, string $active): void
                                                 </button>
                                                 <ul class="admin-sublinks admin-sublinks-nested" id="<?= e($nestedId) ?>"<?= $nestedActive ? '' : ' hidden' ?>>
                                                     <?php foreach ($child['children'] as $subFile => $sub): ?>
-                                                        <?php $subIsActive = $subFile === $active; ?>
+                                                        <?php $subIsActive = $subFile === $active || ($selectedTool !== '' && $subFile === 'tool-manager.php?tool=' . $selectedTool); ?>
                                                         <li<?= $subIsActive ? ' class="is-active"' : '' ?>>
                                                             <a class="admin-sublink<?= $subIsActive ? ' is-active' : '' ?>"
                                                                href="<?= e($subFile) ?>"<?= $subIsActive ? ' aria-current="page"' : '' ?>>
@@ -450,7 +502,10 @@ function admin_page_start(string $title, string $active): void
                                                 </ul>
                                             </li>
                                         <?php else: ?>
-                                            <?php $childIsActive = $childFile === $active; ?>
+                                            <?php
+                                            $childIsActive = $childFile === $active || ($selectedTool !== '' && $childFile === 'tool-manager.php?tool=' . $selectedTool);
+                                            if ($childFile === 'tool-manager.php' && $selectedTool !== '') $childIsActive = false;
+                                            ?>
                                             <li<?= $childIsActive ? ' class="is-active"' : '' ?>>
                                                 <a class="admin-sublink<?= $childIsActive ? ' is-active' : '' ?>"
                                                    href="<?= e($childFile) ?>"<?= $childIsActive ? ' aria-current="page"' : '' ?>>
@@ -469,7 +524,10 @@ function admin_page_start(string $title, string $active): void
                                 </ul>
                             </li>
                         <?php else: ?>
-                            <?php $isActive = $file === $active; ?>
+                            <?php
+                            $isActive = $file === $active;
+                            if ($file === 'tool-manager.php' && $selectedTool !== '') $isActive = false;
+                            ?>
                             <li<?= $isActive ? ' class="is-active"' : '' ?>>
                                 <a class="admin-link<?= $isActive ? ' is-active' : '' ?>"
                                    href="<?= e($file) ?>" title="<?= e($item['label']) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>

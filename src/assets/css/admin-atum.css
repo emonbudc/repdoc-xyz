@@ -71,8 +71,8 @@
 
 .admin-body .admin-sidebar {
     position: sticky;
-    top: 0;
     inset-block: auto;
+    top: 0;
     inset-inline-start: auto;
     flex: 0 0 280px;
     width: 280px;

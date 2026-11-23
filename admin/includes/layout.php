@@ -347,8 +347,8 @@ function admin_page_start(string $title, string $active): void
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=4">
-    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=1">
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=5">
+    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=2">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
     <?php endif; ?>

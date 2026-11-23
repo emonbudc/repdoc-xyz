@@ -1127,6 +1127,23 @@
         }
     });
 
+    document.querySelectorAll('[data-mud-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            var name = tab.getAttribute('data-mud-tab');
+            document.querySelectorAll('[data-mud-tab]').forEach(function (item) {
+                var on = item === tab;
+                item.classList.toggle('is-active', on);
+                item.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-mud-panel]').forEach(function (panel) {
+                var on = panel.getAttribute('data-mud-panel') === name;
+                panel.classList.toggle('is-active', on);
+                panel.hidden = !on;
+            });
+        });
+    });
+
+    if ($('mudQatSave')) $('mudQatSave').addEventListener('click', commitSave);
     if ($('mudSave')) $('mudSave').addEventListener('click', commitSave);
     if ($('mudSearchGo')) $('mudSearchGo').addEventListener('click', doSearch);
     if ($('mudSearch')) $('mudSearch').addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } });

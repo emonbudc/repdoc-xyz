@@ -666,6 +666,152 @@
         if (first) selectPh(first);
     }
 
+    /* ---- Auto monthly birth/death statistics (Reports mode) ---- */
+    var rrState = { overrides: {}, html: '' };
+    var RR_FEM = ['খাতুন', 'বেগম', 'আক্তার', 'আকতার', 'আখতার', 'বিবি', 'রানী', 'রাণী', 'সৈয়দা', 'নুসরাত', 'জান্নাত', 'আয়েশা', 'ফাতেমা', 'সুলতানা', 'পারভীন', 'ইয়াসমিন', 'আফরোজ', 'নাছিমা', 'হালিমা', 'সাদিয়া', 'মুনতাহা', 'সাইমা', 'কন্যা', 'দেবী'];
+    var RR_MAL = ['মিয়া', 'হোসেন', 'ইসলাম', 'রহমান', 'আব্দুল', 'আবদুল', 'উদ্দিন', 'উদ্দীন', 'শেখ', 'মন্ডল', 'চন্দ্র', 'কুমার', 'আলী', 'আহম্মেদ', 'আহমেদ', 'বাবু', 'উল্লাহ', 'আলম'];
+    var RR_AGES = ['০-৪৫ দিন', '৪৬ হতে ১ বছর', '১-১৮ বছর', '১৮ বছরের উর্ধ্বে'];
+
+    function rrParseDate(s) {
+        var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((s || '').trim());
+        return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null;
+    }
+
+    function rrFmtDate(t) {
+        var d = new Date(t);
+        return bnNum(d.getUTCDate(), true) + '/' + bnNum(d.getUTCMonth() + 1, true) + '/' + bnNum(d.getUTCFullYear());
+    }
+
+    function rrGender(name) {
+        var n = String(name || '').replace(/[‌‍]/g, '').replace(/^মৃত\s*/, '').trim();
+        if (/^(মোছা|মোসা|মোছাম্মত|মোসাম্মত)/.test(n)) return 'F';
+        if (/^(মো[ঃ:ঃ]|মোহাম্মদ|মোহাম্মাদ|মুহাম্মদ|মো\s)/.test(n)) return 'M';
+        for (var i = 0; i < RR_FEM.length; i++) if (n.indexOf(RR_FEM[i]) > -1) return 'F';
+        for (var j = 0; j < RR_MAL.length; j++) if (n.indexOf(RR_MAL[j]) > -1) return 'M';
+        if (/ুল$/.test(n)) return 'M';
+        return null;
+    }
+
+    function rrBucket(ev, b) {
+        var days = Math.round((ev - b) / 864e5);
+        if (days <= 45) return 0;
+        var e = new Date(ev), d = new Date(b), y = e.getUTCFullYear() - d.getUTCFullYear();
+        var m = e.getUTCMonth() - d.getUTCMonth(), dd = e.getUTCDate() - d.getUTCDate();
+        var exact = (m === 0 && dd === 0);
+        if (m < 0 || (m === 0 && dd < 0)) y--;
+        if (y < 1) return 1;
+        if (y < 18 || (y === 18 && exact)) return 2;
+        return 3;
+    }
+
+    function rrParse(txt) {
+        var out = [];
+        String(txt || '').split(/\r?\n/).forEach(function (line) {
+            if (!line.trim()) return;
+            var c = line.indexOf('\t') > -1 ? line.split('\t') : line.split(/\s{2,}/);
+            c = c.map(function (x) { return x.trim(); });
+            if (c.length < 4) return;
+            var ev = rrParseDate(c[1]), b = rrParseDate(c[2]);
+            if (ev === null || b === null) return;
+            var st = ((c[6] || '').split(/\s+/)[0] || '').toUpperCase();
+            out.push({ id: c[0], ev: ev, b: b, name: c[3], st: st });
+        });
+        return out;
+    }
+
+    function rrCompute() {
+        var sts = [].slice.call(document.querySelectorAll('#mudRrSts input:checked')).map(function (x) { return x.value; });
+        var data = { birth: rrParse($('mudRrBirth').value), death: rrParse($('mudRrDeath').value) };
+        var f = $('mudRrFrom').value ? Date.parse($('mudRrFrom').value) : null;
+        var t = $('mudRrTo').value ? Date.parse($('mudRrTo').value) : null;
+        var res = {}, unk = [], mn = null, mx = null, totals = { birth: 0, death: 0 };
+        ['birth', 'death'].forEach(function (k) {
+            res[k] = [[0, 0], [0, 0], [0, 0], [0, 0]];
+            data[k].forEach(function (r, i) {
+                if (sts.length && sts.indexOf(r.st) < 0) return;
+                if (f !== null && r.ev < f) return;
+                if (t !== null && r.ev > t) return;
+                mn = mn === null ? r.ev : Math.min(mn, r.ev);
+                mx = mx === null ? r.ev : Math.max(mx, r.ev);
+                var key = k + ':' + r.id + ':' + i;
+                var g = rrState.overrides[key] || rrGender(r.name);
+                if (!g) { unk.push({ key: key, name: r.name, id: r.id }); return; }
+                res[k][rrBucket(r.ev, r.b)][g === 'F' ? 0 : 1]++;
+                totals[k]++;
+            });
+        });
+        function th(txt, a) { return '<th style="font-weight:400;text-align:center;vertical-align:middle"' + (a || '') + '>' + txt + '</th>'; }
+        function td(txt, a) { return '<td style="text-align:center;vertical-align:middle"' + (a || '') + '>' + txt + '</td>'; }
+        function cell(p) { return td(bnNum(p[0]) + '+' + bnNum(p[1]) + '<br>=' + bnNum(p[0] + p[1], true)); }
+        function hs() { return RR_AGES.map(function (x) { return th(x); }).join(''); }
+        function ws() { return RR_AGES.map(function () { return th('নারী+পুরুষ'); }).join(''); }
+        var a = f !== null ? f : mn, z = t !== null ? t : mx;
+        var range = a !== null && z !== null ? rrFmtDate(a) + ' থেকে ' + rrFmtDate(z) : ph('শুরুর তারিখ') + ' থেকে ' + ph('শেষ তারিখ');
+        var html = '<div class="land-mark" contenteditable="false" style="display:none"></div>' +
+            '<p style="text-align:center;line-height:1.5"><b><span style="font-size:2.3cqw">বালুয়া ইউনিয়ন পরিষদ</span></b><br>সোনাতলা, বগুড়া।<br>' +
+            range + '<br><b>জন্ম ও মৃত্যু নিবন্ধন পরিসংখ্যান</b></p>' +
+            '<table style="font-size:1.4cqw"><colgroup>' + [11, 11, 11, 11, 12, 11, 11, 11, 11].map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup>' +
+            '<tr>' + hs() + th('লক্ষ্যমাত্রা (মাসিক)', ' rowspan="2"') + hs() + '</tr>' +
+            '<tr>' + ws() + ws() + '</tr>' +
+            '<tr>' + res.birth.map(cell).join('') + td(ph('০')) + res.death.map(cell).join('') + '</tr></table>' +
+            '<p><br></p>';
+        return { html: html, unk: unk, totals: totals, parsed: { birth: data.birth.length, death: data.death.length } };
+    }
+
+    function rrRenderUnk(unk) {
+        var box = $('mudRrUnkBox'), list = $('mudRrUnk');
+        if (!box || !list) return;
+        list.innerHTML = '';
+        box.hidden = unk.length === 0;
+        $('mudRrUnkN').textContent = bnNum(unk.length);
+        unk.forEach(function (u) {
+            var row = document.createElement('div');
+            row.className = 'mud-rr-unk-row';
+            var label = document.createElement('span');
+            label.className = 'mud-rr-unk-name';
+            label.textContent = u.name;
+            var sel = document.createElement('select');
+            sel.innerHTML = '<option value="">—</option><option value="F">নারী</option><option value="M">পুরুষ</option>';
+            sel.addEventListener('change', function () {
+                if (sel.value) { rrState.overrides[u.key] = sel.value; rrGenerate(false); }
+            });
+            row.appendChild(label);
+            row.appendChild(sel);
+            list.appendChild(row);
+        });
+    }
+
+    function rrGenerate(resetOverrides) {
+        if (resetOverrides) rrState.overrides = {};
+        var out = rrCompute();
+        rrState.html = out.html;
+        rrRenderUnk(out.unk);
+        var summary = 'পঠিত: জন্ম ' + bnNum(out.parsed.birth) + 'টি, মৃত্যু ' + bnNum(out.parsed.death) + 'টি • ছকে বসেছে: জন্ম ' + bnNum(out.totals.birth) + 'টি, মৃত্যু ' + bnNum(out.totals.death) + 'টি';
+        if (out.unk.length) summary += ' • লিঙ্গ অজানা ' + bnNum(out.unk.length) + 'টি (উপরে বেছে নিন)';
+        $('mudRrSummary').textContent = summary;
+        $('mudRrInsert').disabled = false;
+    }
+
+    function rrOpen() { var m = $('mudRegrepModal'); if (m) m.hidden = false; }
+    function rrClose() { var m = $('mudRegrepModal'); if (m) m.hidden = true; }
+
+    function rrInsertNow() {
+        if (!rrState.html) return;
+        if (state.current) {
+            if (!confirm('এটি সংরক্ষিত স্মারকের চিঠি। রিপোর্ট বসালে নতুন চিঠি (নতুন স্মারক নং) হবে; সংরক্ষিত চিঠি অপরিবর্তিত থাকবে। এগিয়ে যাবেন?')) return;
+        } else if (hasContent() && !confirm('Replace the current letter text with this report?')) {
+            return;
+        }
+        setCur(null);
+        state.lastType = 'মাসিক জন্ম মৃত্যু রিপোর্ট';
+        body.innerHTML = rrState.html;
+        previewSerial();
+        changed();
+        rrClose();
+        body.focus();
+        status('অটো রিপোর্ট বসানো হয়েছে');
+    }
+
     function saveTemplate() {
         if (!hasContent()) {
             status('Write the letter first, then save it as a template.', true);
@@ -1151,6 +1297,17 @@
     if ($('mudSignature')) $('mudSignature').addEventListener('click', insertSignature);
     if ($('mudTemplate')) $('mudTemplate').addEventListener('change', function () { var value = this.value; this.value = ''; insertTemplate(value); });
     if ($('mudTemplateSave')) $('mudTemplateSave').addEventListener('click', saveTemplate);
+    if ($('mudRegrepOpen')) $('mudRegrepOpen').addEventListener('click', rrOpen);
+    if ($('mudRegrepClose')) $('mudRegrepClose').addEventListener('click', rrClose);
+    if ($('mudRegrepModal')) $('mudRegrepModal').addEventListener('click', function (event) { if (event.target === this) rrClose(); });
+    if ($('mudRrGo')) $('mudRrGo').addEventListener('click', function () { rrGenerate(true); });
+    if ($('mudRrInsert')) $('mudRrInsert').addEventListener('click', rrInsertNow);
+    ['mudRrBirth', 'mudRrDeath'].forEach(function (id) {
+        if ($(id)) $(id).addEventListener('input', function () { rrState.overrides = {}; });
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { var m = $('mudRegrepModal'); if (m && !m.hidden) rrClose(); }
+    });
     if ($('mudTableInsert')) $('mudTableInsert').addEventListener('click', insertTable);
     if ($('mudRowAdd')) $('mudRowAdd').addEventListener('click', function () { tableRow(false); });
     if ($('mudRowDel')) $('mudRowDel').addEventListener('click', function () { tableRow(true); });

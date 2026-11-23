@@ -129,6 +129,14 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                         </div>
                         <div class="mud-rgroup-label">Templates</div>
                     </div>
+                    <?php if ($mudMode === 'reports'): ?>
+                    <div class="mud-rgroup">
+                        <div class="mud-rgroup-body">
+                            <button type="button" class="mud-rbtn mud-rbtn-primary" id="mudRegrepOpen" title="ডাটা পেস্ট করে মাসিক জন্ম-মৃত্যু পরিসংখ্যান অটো তৈরি করুন">অটো মাসিক রিপোর্ট</button>
+                        </div>
+                        <div class="mud-rgroup-label">Auto Report</div>
+                    </div>
+                    <?php endif; ?>
                     <div class="mud-rgroup mud-rgroup-wide">
                         <div class="mud-rgroup-body">
                             <label>Rows <input type="number" id="mudRows" min="1" max="30" value="3"></label>
@@ -193,6 +201,42 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
             <span class="mud-status" id="mudStatus" aria-live="polite"></span>
             <span class="mud-zoom">100%</span>
         </div>
+
+        <?php if ($mudMode === 'reports'): ?>
+        <div class="mud-modal" id="mudRegrepModal" hidden>
+            <div class="mud-modal-box mud-rr-box" role="dialog" aria-modal="true" aria-labelledby="mudRegrepTitle">
+                <div class="mud-modal-head">
+                    <span id="mudRegrepTitle">জন্ম ও মৃত্যু নিবন্ধন পরিসংখ্যান — অটো রিপোর্ট</span>
+                    <button type="button" class="mud-modal-close" id="mudRegrepClose" aria-label="Close">✕</button>
+                </div>
+                <div class="mud-rr-body">
+                    <label class="mud-rr-label" for="mudRrBirth">জন্ম নিবন্ধনের ডাটা</label>
+                    <textarea id="mudRrBirth" class="mud-rr-text" placeholder="এখানে জন্ম নিবন্ধনের ডাটা পেস্ট করুন"></textarea>
+                    <label class="mud-rr-label" for="mudRrDeath">মৃত্যু নিবন্ধনের ডাটা (ঐচ্ছিক)</label>
+                    <textarea id="mudRrDeath" class="mud-rr-text" placeholder="এখানে মৃত্যু নিবন্ধনের ডাটা পেস্ট করুন"></textarea>
+                    <div class="mud-rr-row">
+                        <label class="mud-rr-field">শুরুর তারিখ <input type="date" id="mudRrFrom"></label>
+                        <label class="mud-rr-field">শেষ তারিখ <input type="date" id="mudRrTo"></label>
+                        <span class="mud-rr-sts" id="mudRrSts">
+                            <label><input type="checkbox" value="REGISTERED" checked> REGISTERED</label>
+                            <label><input type="checkbox" value="APPLIED"> APPLIED</label>
+                            <label><input type="checkbox" value="REJECTED"> REJECTED</label>
+                        </span>
+                    </div>
+                    <p class="mud-rr-hint">তারিখ ফাঁকা রাখলে ডাটার সব তারিখ ধরা হবে। বয়স হিসাব হয় নিবন্ধনের তারিখ (২য় কলাম) ও জন্মতারিখ (৩য় কলাম) থেকে। লিঙ্গ নাম থেকে অনুমান করা হয়; বোঝা না গেলে নিচে বেছে দেওয়ার তালিকা আসবে।</p>
+                    <div class="mud-rr-unk" id="mudRrUnkBox" hidden>
+                        <p class="mud-rr-unk-title">লিঙ্গ নির্ধারণ হয়নি (<span id="mudRrUnkN">০</span>টি) — বেছে নিন</p>
+                        <div id="mudRrUnk"></div>
+                    </div>
+                    <p class="mud-rr-summary" id="mudRrSummary" aria-live="polite"></p>
+                </div>
+                <div class="mud-modal-acts">
+                    <button type="button" class="mud-rbtn mud-rbtn-primary" id="mudRrGo">রিপোর্ট তৈরি করুন</button>
+                    <button type="button" class="mud-rbtn" id="mudRrInsert" disabled>এডিটরে বসান</button>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <div class="mud-modal" id="mudModal" hidden>
             <div class="mud-modal-box" role="dialog" aria-modal="true" aria-labelledby="mudModalTitle">

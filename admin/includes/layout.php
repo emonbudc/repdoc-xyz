@@ -56,7 +56,8 @@ function admin_nav_items(): array
                 ],
             ],
             'my-union-public.php'  => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
-            'my-union-reports.php' => ['label' => 'Reports & Letters', 'icon' => 'a-file', 'tag' => 'Soon'],
+            'my-union-offline-prottoyon.php' => ['label' => 'Offline Prottoyon', 'icon' => 'a-id'],
+            'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'a-file'],
             'my-union-files.php'   => ['label' => 'Files',  'icon' => 'a-file'],
         ],
     ];
@@ -351,6 +352,10 @@ function admin_page_start(string $title, string $active): void
     <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=2">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
+    <?php endif; ?>
+    <?php if (in_array($active, ['my-union-offline-prottoyon.php', 'my-union-reports.php'], true)): ?>
+        <link rel="stylesheet" href="../src/assets/css/my-union-docs.css?v=1">
+        <script defer src="../src/assets/js/my-union-docs.js?v=1"></script>
     <?php endif; ?>
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>

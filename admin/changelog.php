@@ -748,3 +748,5 @@ admin_notice();
 
 })();
 </script>
+
+<?php admin_page_end(); ?>

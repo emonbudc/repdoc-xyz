@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     } elseif (!repdoc_turnstile_verify($_POST['cf-turnstile-response'] ?? null, 'login')) {
-        $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন। [কারণ: ' . repdoc_turnstile_reason() . ']';
+        $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     } elseif ($email === '' || $password === '') {
         $error = 'ইমেইল ও পাসওয়ার্ড দুটোই দিতে হবে।';
     } else {

@@ -1657,6 +1657,10 @@ function repdoc_turnstile_keys(): array
 
 function repdoc_turnstile_enabled(): bool
 {
+    // TEMP break-glass (2026-11-24): captcha off so the admin can log in and
+    // fix the stored secret key (siteverify reported invalid-input-secret).
+    // Remove this line as soon as the secret is corrected.
+    return false;
     return repdoc_turnstile_keys()['source'] !== 'none';
 }
 

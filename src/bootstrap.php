@@ -118,13 +118,13 @@ if (!function_exists('repdoc_security_headers')) {
         // as fallback for browsers without nonce support.
         $nonce = repdoc_csp_nonce();
         $csp = "default-src 'self'; "
-            . "script-src 'nonce-" . $nonce . "' 'strict-dynamic' 'unsafe-inline' https://cdnjs.cloudflare.com https://bicea.org https://*.bicea.org; "
+            . "script-src 'nonce-" . $nonce . "' 'strict-dynamic' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://bicea.org https://*.bicea.org; "
             . "script-src-attr 'unsafe-inline'; "
             . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.maateen.me https://sonnetdp.github.io; "
             . "font-src 'self' data: https://fonts.gstatic.com https://fonts.maateen.me; "
             . "img-src 'self' data: blob: https:; "
-            . "connect-src 'self' https://bicea.org https://*.bicea.org; "
-            . "frame-src 'self' https://bicea.org https://*.bicea.org; "
+            . "connect-src 'self' https://challenges.cloudflare.com https://bicea.org https://*.bicea.org; "
+            . "frame-src 'self' https://challenges.cloudflare.com https://bicea.org https://*.bicea.org; "
             . "object-src 'none'; base-uri 'self'; form-action 'self'; "
             . "frame-ancestors 'self'";
         header('Content-Security-Policy: ' . $csp);

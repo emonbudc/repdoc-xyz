@@ -326,6 +326,8 @@
     }
 
     function parseResponse(response) {
+        var fresh = response.headers.get('X-CSRF-Token');
+        if (fresh) csrf = fresh; // CSRF tokens rotate per request; adopt the new one.
         return response.json().catch(function () { return { ok: false, error: 'Invalid server response.' }; }).then(function (data) {
             if (!response.ok || !data || data.ok === false) {
                 throw new Error((data && data.error) || ('Request failed (' + response.status + ').'));

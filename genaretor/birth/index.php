@@ -365,7 +365,7 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
         <div class="loading-text">সনদ তৈরি হচ্ছে…</div>
     </div>
 
-    <script src="js/form.js?v=5" defer></script>
+    <script src="js/form.js?v=6" defer></script>
 
 <?php if (!is_admin()): ?>
 <div id="adblockWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;">

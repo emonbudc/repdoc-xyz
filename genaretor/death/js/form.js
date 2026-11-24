@@ -476,6 +476,8 @@ async function doDirectFetch() {
 
     try {
         const resp = await fetch('api/fetch-death.php', { method: 'POST', body: formData });
+        const nt = resp.headers.get('X-CSRF-Token');
+        if (nt) { const m = document.querySelector('meta[name="csrf-token"]'); if (m) m.content = nt; }
         const data = await resp.json();
 
         if (!data.ok) {

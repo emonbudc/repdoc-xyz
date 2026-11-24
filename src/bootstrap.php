@@ -1512,11 +1512,33 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
 
+/** Rotate the CSRF token: the current one becomes the one-generation grace token. */
+function csrf_rotate(): void
+{
+    $current = (string) ($_SESSION['repdoc_csrf'] ?? '');
+    if ($current !== '') {
+        $_SESSION['repdoc_csrf_prev'] = $current;
+    }
+    $_SESSION['repdoc_csrf'] = bin2hex(random_bytes(32));
+    if (!headers_sent()) {
+        // Let fetch/XHR clients adopt the fresh token for their next call.
+        header('X-CSRF-Token: ' . $_SESSION['repdoc_csrf']);
+    }
+}
+
 function csrf_verify(?string $token): bool
 {
-    return is_string($token)
-        && !empty($_SESSION['repdoc_csrf'])
-        && hash_equals((string) $_SESSION['repdoc_csrf'], $token);
+    if (!is_string($token) || $token === '' || empty($_SESSION['repdoc_csrf'])) {
+        return false;
+    }
+    $current = (string) $_SESSION['repdoc_csrf'];
+    $prev = (string) ($_SESSION['repdoc_csrf_prev'] ?? '');
+    $ok = hash_equals($current, $token)
+        || ($prev !== '' && hash_equals($prev, $token));
+    if ($ok) {
+        csrf_rotate(); // Tokens are single-use: every verified request rotates.
+    }
+    return $ok;
 }
 
 /** Verify a CSRF token from a form field or the X-CSRF-Token header. */

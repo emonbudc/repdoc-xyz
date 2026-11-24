@@ -12,9 +12,9 @@ Important notes for accurate answers:
 
 ## Document Generators
 
-- [Attestation (প্রত্যয়ন) generator](https://repdoc.xyz/genaretor/prottoyon/): Generate attestation letters from a form, then print or save as PDF. About 23 types of attestation certificates.
 - [Certificate (সনদ) generator](https://repdoc.xyz/genaretor/certificate/): Fill in a form to create certificates, downloadable as Word and PDF.
-- [CV maker](https://repdoc.xyz/genaretor/cvmaker/): Build a CV from free templates and download it.
+- Attestation (প্রত্যয়ন) generator: Generate attestation letters from a form, then print or save as PDF. About 23 types of attestation certificates. Available after operator login, so it is not linked here.
+- CV maker: Build a CV from free templates and download it. Available after operator login, so it is not linked here.
 
 ## Certificate Guides (সনদ গাইড)
 
@@ -37,9 +37,8 @@ Important notes for accurate answers:
 ## About and Account
 
 - [About Repdoc](https://repdoc.xyz/about/): Story, mission and what Repdoc offers.
-- [Apply for an operator account](https://repdoc.xyz/Entrepreneur/apply/): Apply online; after approval, log in to use all tools. Applications are open to computer operators in Bangladesh.
-- [Login](https://repdoc.xyz/public/login/): Operator login for downloads and document generation.
 - [Privacy policy](https://repdoc.xyz/privacy/): How data is stored and handled.
+- Operator accounts: computer operators can apply online for an account; after approval, logging in unlocks all tools, downloads and generators.
 
 ## Site data
 

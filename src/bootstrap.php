@@ -1660,18 +1660,21 @@ function repdoc_turnstile_enabled(): bool
     return repdoc_turnstile_keys()['source'] !== 'none';
 }
 
-function repdoc_turnstile_widget(): string
+function repdoc_turnstile_widget(string $action = ''): string
 {
     if (!repdoc_turnstile_enabled()) return '';
     $key = htmlspecialchars(repdoc_turnstile_keys()['site'], ENT_QUOTES, 'UTF-8');
-    return '<div class="cf-turnstile" data-sitekey="' . $key . '" data-theme="auto" style="margin:0 0 14px"></div>'
+    $actionAttr = $action !== ''
+        ? ' data-action="' . htmlspecialchars($action, ENT_QUOTES, 'UTF-8') . '"'
+        : '';
+    return '<div class="cf-turnstile" data-sitekey="' . $key . '"' . $actionAttr . ' data-theme="auto" style="margin:0 0 14px"></div>'
         . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
 }
 
-function repdoc_turnstile_verify(?string $token): bool
+function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): bool
 {
     if (!repdoc_turnstile_enabled()) return true;
-    if ($token === null || trim($token) === '') return false;
+    if ($token === null || trim($token) === '' || strlen($token) > 2048) return false;
 
     $post = http_build_query([
         'secret'   => repdoc_turnstile_keys()['secret'],
@@ -1705,7 +1708,13 @@ function repdoc_turnstile_verify(?string $token): bool
     if (!is_string($raw) || $raw === '') return true; // API unreachable → fail open
     $data = json_decode($raw, true);
     if (!is_array($data) || !array_key_exists('success', $data)) return true;
-    return $data['success'] === true;
+    if ($data['success'] !== true) return false;
+    // Canonical checks: the token must have been solved on this site, and
+    // for the surface that asked for it (data-action set by the widget).
+    $hostname = (string) ($data['hostname'] ?? '');
+    if ($hostname !== '' && !in_array($hostname, ['repdoc.xyz', 'www.repdoc.xyz'], true)) return false;
+    if ($expectedAction !== '' && (string) ($data['action'] ?? '') !== $expectedAction) return false;
+    return true;
 }
 
 function flash_set(string $type, string $message): void

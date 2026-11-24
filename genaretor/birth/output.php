@@ -217,7 +217,8 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Birth
         }
 
         .bcxnxx {font-size:18px; font-family:DejaVuSerif; color:#000000;}
-        .brnox {font-size:18px; font-family:Nikosh; color:#000000;}
+        .brnox {font-size:17px; font-family:DejaVuSerif; color:#000000;}
+        .brdate {font-size:16px; font-family:DejaVuSerif; color:#000000;}
         .brnumber {font-size:17px; font-family:DejaVuSerif; color:#000000;}
         .xnxxok {font-size:17px; font-family:Helvetica; color:#000000;}
         .ft00 {font-size:15px; font-family:Helvetica; color:#000000;}
@@ -273,12 +274,12 @@ $pdf_basename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $pdf_basename) ?: 'Birth
     
     
     
-    <p style="position:absolute;top:363px;left:105px;white-space:nowrap;font-size:14px" class="fontv2">Date of Registration</p>
-    <p style="position:absolute;top:387px;left:105px;white-space:nowrap;font-size:14px" class="fontv2"><?php echo e(date('d/m/Y', strtotime($givendate ?? ''))); ?></p>
-    <p id="brn-label" style="font-weight: reguler;position:absolute;top:363px;left:353px;white-space:nowrap" class="brnox">Birth Registration Number</p>
-    <p style="position:absolute;top:363px;left:698px;white-space:nowrap;font-size:14px" class="fontv2">Date of Issuance</p>
-    <p style="position:absolute;top:387px;left:698px;white-space:nowrap;font-size:14px" class="fontv2"><?php echo e(date('d/m/Y', strtotime($issuedate ?? ''))); ?></p>
-    <p style="font-weight: bold;position:absolute;top:387px;left:379px;white-space:nowrap" class="brnumber"><?php echo e($birth_registration_number ?? ''); ?></p>
+    <p style="position:absolute;top:350px;left:105px;white-space:nowrap" class="brdate">Date of Registration</p>
+    <p style="position:absolute;top:374px;left:105px;white-space:nowrap" class="brdate"><?php echo e(date('d/m/Y', strtotime($givendate ?? ''))); ?></p>
+    <p id="brn-label" style="position:absolute;top:350px;left:0;width:100%;text-align:center;white-space:nowrap" class="brnox">Birth Registration Number</p>
+    <p style="position:absolute;top:350px;left:648px;white-space:nowrap" class="brdate">Date of Issuance</p>
+    <p style="position:absolute;top:374px;left:648px;white-space:nowrap" class="brdate"><?php echo e(date('d/m/Y', strtotime($issuedate ?? ''))); ?></p>
+    <p style="font-weight: bold;position:absolute;top:374px;left:0;width:100%;text-align:center;white-space:nowrap" class="brnumber"><?php echo e($birth_registration_number ?? ''); ?></p>
     <p style="position:absolute;top:588px;left:105px;white-space:nowrap" class="ft06">মাতা</p>
     <p style="position:absolute;top:633px;left:105px;white-space:nowrap" class="ft06">মাতার জাতীয়তা</p>
     <p style="position:absolute;top:723px;left:105px;white-space:nowrap" class="ft06">পিতার জাতীয়তা</p>

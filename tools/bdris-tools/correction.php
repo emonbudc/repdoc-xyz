@@ -263,10 +263,8 @@ function cp_info_labels(array $info): array
 function cp_correction_fields(): array
 {
     return [
-        'correctedFirstNameBn' => ['id' => 'personFirstNameBn', 'label' => 'নামের প্রথম অংশ (বাংলা)', 'type' => 'text', 'placeholder' => 'যেমন: মোছাঃ সুরাইয়া'],
-        'correctedLastNameBn' => ['id' => 'personLastNameBn', 'label' => 'নামের শেষ অংশ (বাংলা)', 'type' => 'text', 'placeholder' => 'যেমন: আকতার'],
-        'correctedFirstNameEn' => ['id' => 'personFirstNameEn', 'label' => 'নামের প্রথম অংশ (English)', 'type' => 'text', 'placeholder' => 'e.g. MOSSAH SURAIYA'],
-        'correctedLastNameEn' => ['id' => 'personLastNameEn', 'label' => 'নামের শেষ অংশ (English)', 'type' => 'text', 'placeholder' => 'e.g. AKTAR'],
+        'correctedNameBn' => ['id' => 'personNameBn', 'label' => 'পুরো নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'যেমন: মোছাঃ সুরাইয়া আকতার'],
+        'correctedNameEn' => ['id' => 'personNameEn', 'label' => 'পুরো নাম (English)', 'type' => 'text', 'placeholder' => 'e.g. MOSSAH SURAIYA AKTAR'],
         'correctedDob' => ['id' => 'personBirthDate', 'label' => 'জন্ম তারিখ', 'type' => 'date', 'placeholder' => 'DD/MM/YYYY'],
         'correctedGender' => ['id' => 'gender', 'label' => 'লিঙ্গ', 'type' => 'gender'],
         'correctedFatherBn' => ['id' => 'fatherNameBn', 'label' => 'পিতার নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'পিতার পূর্ণ নাম'],
@@ -681,10 +679,8 @@ function cp_correction_info(array $f, array $row): array
 {
     global $cpWards, $cpVoterAreas;
     $map = [
-        'correctedFirstNameBn' => 'personFirstNameBn',
-        'correctedLastNameBn' => 'personLastNameBn',
-        'correctedFirstNameEn' => 'personFirstNameEn',
-        'correctedLastNameEn' => 'personLastNameEn',
+        'correctedNameBn' => 'personNameBn',
+        'correctedNameEn' => 'personNameEn',
         'correctedDob' => 'personBirthDate',
         'correctedGender' => 'gender',
         'correctedFatherBn' => 'fatherNameBn',
@@ -730,9 +726,7 @@ function cp_correction_info(array $f, array $row): array
         $currentRaw = $id === 'personBirthDate'
             ? trim((string)($f['dob'] ?? ($row['personDob'] ?? '')))
             : trim((string)($row[$currentKey] ?? ''));
-        if (in_array($id, ['personFirstNameBn', 'personLastNameBn', 'personFirstNameEn', 'personLastNameEn'], true)) {
-            $currentRaw = cp_current_info($row, $f, $id);
-        }
+
         if ($currentRaw !== '') {
             if ($id === 'personBirthDate') {
                 if (cp_date($currentRaw) === $val) {
@@ -763,65 +757,6 @@ function cp_correction_info(array $f, array $row): array
             'current' => cp_current_info($row, $f, $id),
             'reason' => $reason,
         ];
-    }
-    foreach ([
-        ['personFirstNameBn', 'personLastNameBn', 'correctedFirstNameBn', 'correctedLastNameBn'],
-        ['personFirstNameEn', 'personLastNameEn', 'correctedFirstNameEn', 'correctedLastNameEn'],
-    ] as [$firstId, $lastId, $firstField, $lastField]) {
-        $firstItem = null;
-        $lastItem = null;
-        $firstIndex = null;
-        $lastIndex = null;
-        foreach ($info as $index => $item) {
-            $itemId = (string)($item['id'] ?? '');
-            if ($itemId === $firstId) {
-                $firstItem = $item;
-                $firstIndex = $index;
-            } elseif ($itemId === $lastId) {
-                $lastItem = $item;
-                $lastIndex = $index;
-            }
-        }
-        if (!$firstItem && !$lastItem) {
-            continue;
-        }
-        $reason = (string)(($firstItem['reason'] ?? $lastItem['reason'] ?? CP_REASON));
-        if (!$firstItem) {
-            $first = trim((string)($f[$firstField] ?? ''));
-            if ($first === '') {
-                $first = cp_current_info($row, $f, $firstId);
-            }
-            if ($first === '') {
-                continue;
-            }
-            $firstItem = [
-                'id' => $firstId,
-                'val' => $first,
-                'cause' => '2',
-                'label' => cp_info_label($firstId),
-                'current' => cp_current_info($row, $f, $firstId),
-                'reason' => $reason,
-            ];
-            array_splice($info, (int)$lastIndex, 0, [$firstItem]);
-        }
-        if (!$lastItem) {
-            $last = trim((string)($f[$lastField] ?? ''));
-            if ($last === '') {
-                $last = cp_current_info($row, $f, $lastId);
-            }
-            if ($last === '') {
-                continue;
-            }
-            $lastItem = [
-                'id' => $lastId,
-                'val' => $last,
-                'cause' => '2',
-                'label' => cp_info_label($lastId),
-                'current' => cp_current_info($row, $f, $lastId),
-                'reason' => $reason,
-            ];
-            array_splice($info, (int)$firstIndex + 1, 0, [$lastItem]);
-        }
     }
     if (!empty($f['birthPlaceCorrection'])) {
         $wardId = (string)($f['birthPlaceWard'] ?? '');
@@ -1270,7 +1205,7 @@ function cp_collect_form(): array
 function cp_form_state(array $f): array
 {
     $keys = [
-        'brn', 'dob', 'correctedFirstNameBn', 'correctedLastNameBn', 'correctedFirstNameEn', 'correctedLastNameEn', 'correctedDob', 'correctedGender',
+        'brn', 'dob', 'correctedNameBn', 'correctedNameEn', 'correctedDob', 'correctedGender',
         'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn',
         'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport',
         'correctedFatherNationality', 'correctedMotherNationality', 'correctionDetails',
@@ -1354,7 +1289,7 @@ function cp_form_errors(array &$f, array $st, bool $requireOtp = false): array
         $errors[] = 'পিতা-মাতার কততম সন্তান ১ থেকে ১৫ এর মধ্যে দিন';
     }
     $any = !empty($f['birthPlaceCorrection']) || !empty($f['permPresentCorrection']);
-    foreach (['correctedFirstNameBn', 'correctedLastNameBn', 'correctedFirstNameEn', 'correctedLastNameEn', 'correctedDob', 'correctedGender', 'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn', 'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality'] as $k) {
+    foreach (['correctedNameBn', 'correctedNameEn', 'correctedDob', 'correctedGender', 'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn', 'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality'] as $k) {
         if (trim((string)($f[$k] ?? '')) !== '') {
             $any = true;
             break;
@@ -1402,8 +1337,8 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
             'type_name' => (string)($a['name'] ?? ''),
         ];
     }
-    $correctedNameBn = trim((string)($f['correctedFirstNameBn'] ?? '') . ' ' . (string)($f['correctedLastNameBn'] ?? ''));
-    $correctedNameEn = trim((string)($f['correctedFirstNameEn'] ?? '') . ' ' . (string)($f['correctedLastNameEn'] ?? ''));
+    $correctedNameBn = trim((string)($f['correctedNameBn'] ?? ''));
+    $correctedNameEn = trim((string)($f['correctedNameEn'] ?? ''));
     return [
         'kind' => 'correction',
         'application' => $ref,
@@ -1426,10 +1361,6 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'corrections' => $info,
         'corrected_name_bn' => $correctedNameBn,
         'corrected_name_en' => $correctedNameEn,
-        'corrected_first_name_bn' => (string)($f['correctedFirstNameBn'] ?? ''),
-        'corrected_last_name_bn' => (string)($f['correctedLastNameBn'] ?? ''),
-        'corrected_first_name_en' => (string)($f['correctedFirstNameEn'] ?? ''),
-        'corrected_last_name_en' => (string)($f['correctedLastNameEn'] ?? ''),
         'corrected_dob' => (string)($f['correctedDob'] ?? ''),
         'corrected_father_bn' => (string)($f['correctedFatherBn'] ?? ''),
         'corrected_father_en' => (string)($f['correctedFatherEn'] ?? ''),
@@ -1627,10 +1558,8 @@ $cpDefaults = [
     'brn' => '',
     'dob' => '',
     'captchaAns' => '',
-    'correctedFirstNameBn' => '',
-    'correctedLastNameBn' => '',
-    'correctedFirstNameEn' => '',
-    'correctedLastNameEn' => '',
+    'correctedNameBn' => '',
+    'correctedNameEn' => '',
     'correctedDob' => '',
     'correctedGender' => '',
     'correctedFatherBn' => '',

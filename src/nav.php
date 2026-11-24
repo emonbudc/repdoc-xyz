@@ -11,17 +11,6 @@ if (!function_exists('repdoc_nav_tool_groups')) {
     {
         return [
             [
-                'label_bn' => 'পরিচয়',
-                'label_en' => 'Identity',
-                'items' => [
-                    ['key' => 'nid',       'label_bn' => 'জাতীয় পরিচয়পত্র (NID)', 'label_en' => 'National ID (NID)', 'url' => 'genaretor/nid/'],
-                    ['key' => 'birth',     'label_bn' => 'জন্ম নিবন্ধন',            'label_en' => 'Birth Certificate',  'url' => 'genaretor/birth/'],
-                    ['key' => 'death',     'label_bn' => 'মৃত্যু নিবন্ধন',           'label_en' => 'Death Certificate',  'url' => 'genaretor/death/'],
-                    ['key' => 'smartnid',  'label_bn' => 'স্মার্ট NID',             'label_en' => 'Smart NID',          'url' => 'genaretor/smartnid/'],
-                    ['key' => 'passport',  'label_bn' => 'পাসপোর্ট সাইজ ছবি',      'label_en' => 'Passport Photo',     'url' => 'tools/passport/'],
-                ],
-            ],
-            [
                 'label_bn' => 'শিক্ষা',
                 'label_en' => 'Education',
                 'items' => [
@@ -34,6 +23,7 @@ if (!function_exists('repdoc_nav_tool_groups')) {
                 'label_en' => 'Documents',
                 'items' => [
                     ['key' => 'cvmaker', 'label_bn' => 'সিভি মেকার',  'label_en' => 'CV Maker',     'url' => 'genaretor/cvmaker/'],
+                    ['key' => 'passport',  'label_bn' => 'পাসপোর্ট সাইজ ছবি', 'label_en' => 'Passport Photo', 'url' => 'tools/passport/'],
                     ['key' => 'land',    'label_bn' => 'ভূমি খতিয়ান', 'label_en' => 'Land Records', 'url' => 'tools/land/'],
                 ],
             ],
@@ -61,13 +51,9 @@ if (!function_exists('repdoc_render_tool_header')) {
 
         $links = [
             ['key' => 'home',      'url' => '/',                   'bn' => 'হোম',          'en' => 'Home'],
-            ['key' => 'nid',       'url' => 'genaretor/nid/',       'bn' => 'এনআইডি',       'en' => 'NID'],
-            ['key' => 'birth',     'url' => 'genaretor/birth/',     'bn' => 'জন্ম',          'en' => 'Birth'],
-            ['key' => 'death',     'url' => 'genaretor/death/',     'bn' => 'মৃত্যু',         'en' => 'Death'],
-            ['key' => 'smartnid',  'url' => 'genaretor/smartnid/',  'bn' => 'স্মার্ট এনআইডি', 'en' => 'Smart NID'],
             ['key' => 'cvmaker',   'url' => 'genaretor/cvmaker/',   'bn' => 'সিভি',          'en' => 'CV'],
             ['key' => 'prottoyon', 'url' => 'genaretor/prottoyon/', 'bn' => 'প্রত্যয়ন',      'en' => 'Attestation'],
-            ['key' => 'voter',     'url' => 'tools/votersearch-V2/find/',   'bn' => 'ভোটার',         'en' => 'Voter'],
+            ['key' => 'certificate', 'url' => 'genaretor/certificate/', 'bn' => 'শিক্ষা সনদ', 'en' => 'Certificates'],
         ];
         ?>
         <header class="site-head bdris-head">
@@ -189,11 +175,9 @@ if (!function_exists('repdoc_render_bdris_footer')) {
                 </div>
                 <nav class="footer-nav" aria-label="ফুটার মেনু">
                     <a href="<?= e(repdoc_url('/')) ?>">হোম</a>
-                    <a href="<?= e(repdoc_url('genaretor/nid/')) ?>">এনআইডি</a>
-                    <a href="<?= e(repdoc_url('genaretor/birth/')) ?>">জন্ম</a>
-                    <a href="<?= e(repdoc_url('genaretor/death/')) ?>">মৃত্যু</a>
                     <a href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">প্রত্যয়ন</a>
-                    <a href="<?= e(repdoc_url('tools/votersearch-V2/find/')) ?>">ভোটার</a>
+                    <a href="<?= e(repdoc_url('genaretor/cvmaker/')) ?>">সিভি</a>
+                    <a href="<?= e(repdoc_url('genaretor/certificate/')) ?>">শিক্ষা সনদ</a>
                 </nav>
                 <div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div>
             </div>

@@ -350,8 +350,8 @@
     gap: 12px;
     min-height: 56px;
     margin: 0;
-    padding: 0 24px;
-    background: var(--atum-navy);
+    padding: 0 20px;
+    background: var(--atum-navy-deep);
     border: 0;
     border-bottom: 1px solid rgba(255, 255, 255, .1);
     border-radius: 0;
@@ -381,8 +381,8 @@
 }
 
 .admin-body .admin-topbar-user .admin-avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     font-size: .8rem;
 }
 
@@ -395,29 +395,49 @@
 
 .admin-body .admin-topbar .icon-btn,
 .admin-body .admin-topbar > .icon-btn {
-    color: rgba(255, 255, 255, .8);
-    border-radius: 4px;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    color: #dbe4f0;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 8px;
+}
+
+.admin-body .admin-topbar .icon-btn .icon {
+    width: 19px;
+    height: 19px;
 }
 
 .admin-body .admin-topbar .icon-btn:hover {
     color: #fff;
-    background: rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .16);
+    border-color: rgba(255, 255, 255, .2);
 }
 
 .admin-body .pending-pill {
-    min-height: 30px;
-    padding: 2px 10px 2px 4px;
+    min-height: 32px;
+    padding: 3px 12px 3px 5px;
     border: 1px solid #ffe69c;
     background: #fff3cd;
     color: #664d03;
-    border-radius: 4px;
+    border-radius: 999px;
     font-size: .75rem;
     font-weight: 600;
 }
 
 .admin-body .pending-pill .admin-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
     background: #997404;
-    border-radius: 4px;
+    color: #fff;
+    border-radius: 999px;
+    font-size: .7rem;
+    line-height: 1;
 }
 
 .admin-body .admin-main {

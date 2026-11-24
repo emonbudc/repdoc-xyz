@@ -1,5 +1,6 @@
 .admin-body .admin-sidebar {
-    background: linear-gradient(180deg, #0a1529 0%, #0d1c36 48%, #0a1529 100%);
+    background: #0c1a2b;
+    background: var(--atum-navy-deep, #0c1a2b);
     border-inline-end: 1px solid rgba(148, 163, 184, .12);
     padding: 0 0 14px;
 }
@@ -8,10 +9,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    height: 56px;
     margin: 0;
-    padding: 18px 16px 12px;
+    padding: 0 16px;
     background: transparent;
     border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
     border-radius: 0;
     box-shadow: none;
 }
@@ -25,7 +28,7 @@
 }
 
 .admin-body .admin-brand img {
-    height: 26px;
+    height: 30px;
     width: auto;
     padding: 0;
     border-radius: 0;
@@ -34,11 +37,12 @@
 }
 
 .admin-body .admin-brand-tag {
-    padding: 4px 10px;
+    padding: 3px 8px;
+    border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 999px;
-    background: #2563eb;
-    color: #fff;
-    font-size: .68rem;
+    background: rgba(255, 255, 255, .1);
+    color: #dbe4f0;
+    font-size: .62rem;
     font-weight: 700;
     letter-spacing: .02em;
     line-height: 1.4;
@@ -52,9 +56,9 @@
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(148, 163, 184, .35);
+    border: 1px solid rgba(148, 163, 184, .5);
     border-radius: 50%;
-    background: rgba(255, 255, 255, .04);
+    background: rgba(255, 255, 255, .07);
     color: #cbd5e1;
     cursor: pointer;
     transition: background .15s ease, color .15s ease;

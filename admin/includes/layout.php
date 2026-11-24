@@ -348,8 +348,8 @@ function admin_page_start(string $title, string $active): void
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=5">
-    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=2">
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=6">
+    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=3">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
     <?php endif; ?>
@@ -580,7 +580,7 @@ function admin_page_start(string $title, string $active): void
                 <a class="admin-topbar-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
                     <img src="assets/image/logo.png" alt="Repdoc Admin" height="30">
                 </a>
-                <p class="admin-crumb">Admin <span aria-hidden="true">/</span> <?= e($title) ?></p>
+                <p class="admin-crumb"><?= e($title) ?></p>
                 <div class="admin-topbar-right">
                     <?php if (($badges['users'] + $badges['entrepreneur']) > 0): ?>
                         <a class="pending-pill" href="users.php?status=pending" data-live-pending-pill

@@ -1616,20 +1616,54 @@ function repdoc_rate_limit(string $bucket, string $subject, int $max, int $windo
 
 // ── Cloudflare Turnstile ────────────────────────────────────
 // Keys come from the environment (love/hosting-config.php, generated from
-// GitHub Secrets TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY at deploy time).
-// Until both keys are set the widget is not rendered and verification is a
-// no-op, so pages behave exactly as before. When Cloudflare's verify API
-// itself is unreachable, verification fails open — the rate limiter still
-// guards the form, and a Cloudflare outage must not lock everyone out.
+// GitHub Secrets TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY at deploy time)
+// or, when no env keys are set, from love/turnstile_settings.json, which the
+// admin page admin/turnstile.php writes. Until both keys are set the widget
+// is not rendered and verification is a no-op, so pages behave exactly as
+// before. When Cloudflare's verify API itself is unreachable, verification
+// fails open — the rate limiter still guards the form, and a Cloudflare
+// outage must not lock everyone out.
+function repdoc_turnstile_settings_file(): string
+{
+    return REPDOC_LOVE . DIRECTORY_SEPARATOR . 'turnstile_settings.json';
+}
+
+/** @return array{site:string,secret:string,source:string} */
+function repdoc_turnstile_keys(): array
+{
+    static $cache = null;
+    if ($cache !== null) return $cache;
+
+    $site = repdoc_env('TURNSTILE_SITE_KEY');
+    $secret = repdoc_env('TURNSTILE_SECRET_KEY');
+    if ($site !== '' && $secret !== '') {
+        return $cache = ['site' => $site, 'secret' => $secret, 'source' => 'env'];
+    }
+
+    $file = repdoc_turnstile_settings_file();
+    if (is_file($file)) {
+        $data = json_decode((string) @file_get_contents($file), true);
+        if (is_array($data)) {
+            $site = trim((string) ($data['site_key'] ?? ''));
+            $secret = trim((string) ($data['secret_key'] ?? ''));
+            if ($site !== '' && $secret !== '') {
+                return $cache = ['site' => $site, 'secret' => $secret, 'source' => 'file'];
+            }
+        }
+    }
+
+    return $cache = ['site' => '', 'secret' => '', 'source' => 'none'];
+}
+
 function repdoc_turnstile_enabled(): bool
 {
-    return repdoc_env('TURNSTILE_SITE_KEY') !== '' && repdoc_env('TURNSTILE_SECRET_KEY') !== '';
+    return repdoc_turnstile_keys()['source'] !== 'none';
 }
 
 function repdoc_turnstile_widget(): string
 {
     if (!repdoc_turnstile_enabled()) return '';
-    $key = htmlspecialchars(repdoc_env('TURNSTILE_SITE_KEY'), ENT_QUOTES, 'UTF-8');
+    $key = htmlspecialchars(repdoc_turnstile_keys()['site'], ENT_QUOTES, 'UTF-8');
     return '<div class="cf-turnstile" data-sitekey="' . $key . '" data-theme="auto" style="margin:0 0 14px"></div>'
         . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
 }
@@ -1640,7 +1674,7 @@ function repdoc_turnstile_verify(?string $token): bool
     if ($token === null || trim($token) === '') return false;
 
     $post = http_build_query([
-        'secret'   => repdoc_env('TURNSTILE_SECRET_KEY'),
+        'secret'   => repdoc_turnstile_keys()['secret'],
         'response' => trim($token),
         'remoteip' => repdoc_request_ip(),
     ]);

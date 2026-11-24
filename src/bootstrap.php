@@ -595,6 +595,36 @@ function repdoc_ensure_schema(PDO $db): void
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
+    // Subscriptions (src/subscription.php): manual-bKash purchase
+    // requests awaiting admin approval, and the append-only grant
+    // ledger — current expiry is MAX(expires_at) over a user's grants.
+    $db->exec("CREATE TABLE IF NOT EXISTS subscription_requests (
+        id $id,
+        user_id INT NOT NULL,
+        plan_key VARCHAR(32) NOT NULL DEFAULT '',
+        months INT NOT NULL DEFAULT 0,
+        price INT NOT NULL DEFAULT 0,
+        trx_id VARCHAR(64) NOT NULL DEFAULT '',
+        sender_phone VARCHAR(32) NOT NULL DEFAULT '',
+        status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        decided_at DATETIME NULL,
+        decided_by INT NOT NULL DEFAULT 0
+    )$suffix");
+
+    $db->exec("CREATE TABLE IF NOT EXISTS subscription_grants (
+        id $id,
+        user_id INT NOT NULL,
+        months INT NOT NULL DEFAULT 0,
+        price INT NOT NULL DEFAULT 0,
+        source VARCHAR(32) NOT NULL DEFAULT 'purchase',
+        ref VARCHAR(64) NOT NULL DEFAULT '',
+        starts_at DATETIME NOT NULL,
+        expires_at DATETIME NOT NULL,
+        created_by INT NOT NULL DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )$suffix");
+
     $db->exec("CREATE TABLE IF NOT EXISTS usage_log (
         id $id,
         user_id INT NOT NULL,
@@ -2313,12 +2343,33 @@ function charge_tool(string $toolKey, string $ref = ''): array
         return ['ok' => true, 'charged' => 0, 'balance' => $balance, 'reason' => 'admin', 'message' => ''];
     }
 
+    // An active subscription covers every generator — no per-use charge
+    // (src/subscription.php; loaded at the end of this file).
+    if (user_has_active_subscription($userId)) {
+        log_usage($userId, $toolKey, 'ok', 'subscription');
+        return ['ok' => true, 'charged' => 0, 'balance' => $balance, 'reason' => 'subscription', 'message' => ''];
+    }
+
     $price = tool_price($toolKey);
 
     // A price of 0 means the tool is free — no ledger noise.
     if ($price <= 0) {
         log_usage($userId, $toolKey, 'ok', 'free');
         return ['ok' => true, 'charged' => 0, 'balance' => $balance, 'reason' => 'free', 'message' => ''];
+    }
+
+    // Subscription-only mode (admin switch, after balance migration):
+    // without an active subscription the generator stays locked even
+    // when the user still holds credit balance.
+    if (repdoc_subscription_only()) {
+        log_usage($userId, $toolKey, 'denied_subscription', 'no-subscription');
+        return [
+            'ok'      => false,
+            'charged' => 0,
+            'balance' => $balance,
+            'reason'  => 'subscription',
+            'message' => 'এই টুলটি এখন সাবস্ক্রিপশন-ভিত্তিক। সাবস্ক্রিপশন কিনতে: ' . repdoc_url('public/subscribe/'),
+        ];
     }
 
     $db = repdoc_db();
@@ -2439,3 +2490,4 @@ function ledger(int $limit = 50, ?int $userId = null): array
 
 require_once __DIR__ . '/prottoyon.php';
 require_once __DIR__ . '/prottoyon_certificate.php';
+require_once __DIR__ . '/subscription.php';

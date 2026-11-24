@@ -309,11 +309,12 @@ function admin_page_start(string $title, string $active): void
 
     $navItems = admin_nav_items();
     $navSections = [
-        ['label' => '', 'keys' => ['index.php', 'changelog.php']],
-        ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
-        ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'folder-genaretor', 'folder-tools', 'folder-showcase', 'folder-offlinefiles', 'folder-officefiles']],
-        ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'ads', 'important-links.php']],
+        ['label' => '', 'keys' => ['index.php']],
         ['label' => 'My Union', 'keys' => ['my-union'], 'pin' => true],
+        ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'folder-genaretor', 'folder-tools', 'folder-showcase', 'folder-offlinefiles', 'folder-officefiles']],
+        ['label' => '', 'keys' => ['changelog.php']],
+        ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
+        ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'ads', 'important-links.php']],
         ['label' => 'System & Users', 'keys' => ['user-management', 'logs']],
         ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
     ];

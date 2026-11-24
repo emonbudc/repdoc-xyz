@@ -1674,7 +1674,10 @@ function repdoc_turnstile_widget(string $action = ''): string
 function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): bool
 {
     if (!repdoc_turnstile_enabled()) return true;
-    if ($token === null || trim($token) === '' || strlen($token) > 2048) return false;
+    if ($token === null || trim($token) === '' || strlen($token) > 2048) {
+        $GLOBALS['repdoc_ts_reason'] = 'no-token';
+        return false;
+    }
 
     $post = http_build_query([
         'secret'   => repdoc_turnstile_keys()['secret'],
@@ -1708,13 +1711,28 @@ function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): b
     if (!is_string($raw) || $raw === '') return true; // API unreachable → fail open
     $data = json_decode($raw, true);
     if (!is_array($data) || !array_key_exists('success', $data)) return true;
-    if ($data['success'] !== true) return false;
+    if ($data['success'] !== true) {
+        $codes = isset($data['error-codes']) && is_array($data['error-codes']) ? implode(',', array_map('strval', $data['error-codes'])) : 'unknown';
+        $GLOBALS['repdoc_ts_reason'] = 'cf:' . $codes;
+        return false;
+    }
     // Canonical checks: the token must have been solved on this site, and
     // for the surface that asked for it (data-action set by the widget).
     $hostname = (string) ($data['hostname'] ?? '');
-    if ($hostname !== '' && !in_array($hostname, ['repdoc.xyz', 'www.repdoc.xyz'], true)) return false;
-    if ($expectedAction !== '' && (string) ($data['action'] ?? '') !== $expectedAction) return false;
+    if ($hostname !== '' && !in_array($hostname, ['repdoc.xyz', 'www.repdoc.xyz'], true)) {
+        $GLOBALS['repdoc_ts_reason'] = 'hostname:' . $hostname;
+        return false;
+    }
+    if ($expectedAction !== '' && (string) ($data['action'] ?? '') !== $expectedAction) {
+        $GLOBALS['repdoc_ts_reason'] = 'action:' . (string) ($data['action'] ?? '');
+        return false;
+    }
     return true;
+}
+
+function repdoc_turnstile_reason(): string
+{
+    return (string) ($GLOBALS['repdoc_ts_reason'] ?? '');
 }
 
 function flash_set(string $type, string $message): void

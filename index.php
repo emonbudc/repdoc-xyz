@@ -260,20 +260,6 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .tool.s{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;padding:22px 28px}
 @media(max-width:820px){.c4,.c3,.c2{grid-column:span 6}.tool{min-height:0}}
 @media(min-width:821px) and (max-width:1000px){.c2{grid-column:span 3}}
-/* courses */
-.courses{max-width:1120px;margin:0 auto;padding:110px 24px 30px}
-.courses>h2{font-size:clamp(32px,5vw,56px);margin-bottom:10px}
-.disamb{background:var(--ink);color:#fff;border-radius:18px;padding:18px 22px;margin:22px 0 8px}
-.disamb strong{font-family:var(--lat)}
-.disamb p{color:rgba(255,255,255,.82);font-size:16px;margin-top:4px}
-.crow{display:grid;grid-template-columns:300px 1fr;gap:28px;padding:34px 0;border-bottom:1px solid var(--line);align-items:center}
-.crow:first-of-type{border-top:1px solid var(--line);margin-top:26px}
-.crow .fr{aspect-ratio:3/2}
-.crow .k{font:700 13px var(--lat);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
-.crow h3{font-size:clamp(26px,3.4vw,38px);margin:4px 0 8px}
-.crow h3 span{font-family:var(--lat);font-size:.82em}
-.crow p{color:var(--mute);max-width:36em}
-@media(max-width:820px){.crow{grid-template-columns:1fr}}
 /* why + proof */
 .why{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;max-width:1120px;margin:0 auto;padding:110px 24px 60px}
 .why aside>div{position:sticky;top:120px}.why aside h2{font-size:clamp(34px,5vw,60px);margin-bottom:22px}.why aside .fr{aspect-ratio:3/2}
@@ -517,17 +503,6 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<section class="courses" id="courses" aria-labelledby="courses-h">
-  <h2 id="courses-h">AI কোর্স — অপারেটর থেকে এগিয়ে</h2>
-  <p style="color:var(--mute);max-width:38em">ডকুমেন্টের কাজের পাশাপাশি নিজের দক্ষতা বাড়ান। চারটি ট্র্যাক, ধাপে ধাপে শেখার জন্য সাজানো।</p>
-  <div class="disamb"><strong>AI = Artificial Intelligence, Adobe Illustrator নয়।</strong><p>এই কোর্স অংশে AI মানে Artificial Intelligence। আর টুলস ও ফাইল ফরম্যাটে যেখানে (Ai) দেখবেন, সেটি Adobe Illustrator (Ai) ফাইল ফরম্যাট — দুটি এক নয়।</p></div>
-  <!-- Courses: stacked editorial rows, not a card grid -->
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-1.webp" data-par alt="Basic to Advance of AI কোর্সের ইলাস্ট্রেশন — ধাপে ধাপে শেখার পথ" loading="lazy"></div><div><div class="k">Track 01 · Foundation</div><h3><span>Basic to Advance of AI</span></h3><p>একদম শুরু থেকে — AI কী, কীভাবে ব্যবহার করবেন, প্রম্পট লেখা, দৈনন্দিন কাজে AI টুল, তারপর ধীরে ধীরে অ্যাডভান্সড ব্যবহার। যারা নতুন, তাদের জন্য প্রথম ট্র্যাক।</p></div></article>
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-2.webp" data-par alt="AI Development কোর্সের ইলাস্ট্রেশন — কোড ও নিউরাল নেটওয়ার্ক" loading="lazy"></div><div><div class="k">Track 02 · Build</div><h3><span>AI Development</span></h3><p>AI দিয়ে অ্যাপ ও টুল বানানো — API ব্যবহার, চ্যাটবট ও অটোমেশন তৈরি, নিজের কাজের জন্য ছোট AI প্রোডাক্ট ডেভেলপ করা।</p></div></article>
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-3.webp" data-par alt="AI Engineering কোর্সের ইলাস্ট্রেশন — সিস্টেম আর্কিটেকচার ও ডেটা ফ্লো" loading="lazy"></div><div><div class="k">Track 03 · Systems</div><h3><span>AI Engineering</span></h3><p>বড় পরিসরে AI সিস্টেম সাজানো — মডেল বাছাই, ডেটা পাইপলাইন, ডিপ্লয়মেন্ট ও নির্ভরযোগ্য প্রোডাকশন সেটআপের প্রকৌশল।</p></div></article>
-  <article class="crow"><div class="fr"><img src="/src/assets/image/repdocv2/course-4.webp" data-par alt="Reverse Engineering with AI কোর্সের ইলাস্ট্রেশন — অ্যাপের স্তর বিশ্লেষণ" loading="lazy"></div><div><div class="k">Track 04 · Analyse</div><h3><span>Reverse Engineering with AI</span></h3><p>AI-এর সাহায্যে সফটওয়্যার ও সিস্টেম কীভাবে কাজ করে তা বোঝা — স্তর ধরে বিশ্লেষণ, আচরণ পর্যবেক্ষণ ও শেখার জন্য ডিকনস্ট্রাকশন।</p></div></article>
-</section>
-
 <section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" data-par alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
   <div>
     <div class="wr"><h3>সব ফরম্যাট এক জায়গায়</h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai), PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</p></div>
@@ -569,7 +544,7 @@ html{scroll-padding-top:108px}
 <footer id="contact">
   <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="" width="512" height="512">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
   <div><h4>সেবাসমূহ</h4><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
-  <div><h4>সহায়তা</h4><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li><li><a href="#courses">AI কোর্স</a></li></ul></div>
+  <div><h4>সহায়তা</h4><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
   <div><h4>যোগাযোগ</h4><ul class="contact-list"><li><a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 1.695.57.42 1.605.42 1.305 2.22 0 1.605-.015 2.895-.015.58 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div></div>
   <div class="copy">© ২০২৬ Repdoc। বাংলাদেশ থেকে। স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</div>
 </footer>

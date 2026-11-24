@@ -1545,10 +1545,44 @@ function csrf_fail_json(): void
     exit;
 }
 
+function repdoc_ip_in_ranges(string $ip, array $ranges): bool
+{
+    $packed = @inet_pton($ip);
+    if ($packed === false) return false;
+    foreach ($ranges as $range) {
+        [$net, $bits] = array_pad(explode('/', $range, 2), 2, null);
+        $netPacked = @inet_pton((string) $net);
+        if ($netPacked === false || strlen($netPacked) !== strlen($packed)) continue;
+        $bits = $bits === null ? strlen($packed) * 8 : (int) $bits;
+        $bytes = intdiv($bits, 8);
+        $rest = $bits % 8;
+        if ($bytes > 0 && substr($packed, 0, $bytes) !== substr($netPacked, 0, $bytes)) continue;
+        if ($rest === 0) return true;
+        $mask = (0xFF << (8 - $rest)) & 0xFF;
+        if ((ord($packed[$bytes]) & $mask) === (ord($netPacked[$bytes]) & $mask)) return true;
+    }
+    return false;
+}
+
 function repdoc_request_ip(): string
 {
-    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+    $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    // Behind the Cloudflare proxy the direct peer is a Cloudflare edge IP and
+    // the real visitor IP arrives in CF-Connecting-IP. Trust that header only
+    // when the peer really is Cloudflare, so it cannot be spoofed otherwise.
+    static $cfRanges = [
+        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
+        '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20',
+        '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+        '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
+        '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+    ];
+    if ($remote !== '' && repdoc_ip_in_ranges($remote, $cfRanges)) {
+        $cf = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
+        if (filter_var($cf, FILTER_VALIDATE_IP)) return $cf;
+    }
+    return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : 'unknown';
 }
 
 /**

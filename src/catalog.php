@@ -709,7 +709,16 @@ if (!function_exists('repdoc_catalog_render')) {
                                         $actionRel = (string) ($f['action_rel'] ?? '');
                                         $actionTitle = 'নতুন ট্যাবে প্রকাশকের সাইটে খুলবে';
                                     } elseif ($downloads) {
-                                        if ($user === null) {
+                                        if ($user === null && in_array($meta['hub'] ?? '', ['officefiles', 'offlinefiles'], true)) {
+                                            // Free ad-gated downloads (2026-11-24): guests
+                                            // go straight to the endpoint, which runs the
+                                            // 15-second gate — no login wall on the card.
+                                            $actionUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']);
+                                            $actionLabel = 'ফ্রি ডাউনলোড';
+                                            $actionIcon = 'cat-i-download';
+                                            $actionClass = '';
+                                            $actionTitle = '১৫ সেকেন্ডের বিজ্ঞাপনের পর ফ্রি ডাউনলোড';
+                                        } elseif ($user === null) {
                                             $actionUrl = $login . '?next=' . rawurlencode($nextPath);
                                             $actionLabel = 'লগইন করে ডাউনলোড';
                                             $actionIcon = 'cat-i-lock';

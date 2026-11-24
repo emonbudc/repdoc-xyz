@@ -56,9 +56,9 @@ $modified  = date('c', (int) $row['mtime']);
 $steps     = repdoc_template_usage_steps($type);
 $related   = repdoc_template_related($type, (string) $row['name'], 6);
 
-$downloadUrl = $currentUser !== null
-    ? repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode($type) . '&file=' . rawurlencode((string) $row['name'])
-    : $loginUrl . '?next=' . rawurlencode($nextPath);
+// Free ad-gated downloads (2026-11-24): guests use the same endpoint —
+// it runs the 15-second gate and the daily cap; no login wall here.
+$downloadUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode($type) . '&file=' . rawurlencode((string) $row['name']);
 
 $crumbFormat = $type === 'word' || $type === 'excel' || $type === 'ppt' ? 'MS Office ফাইল' : 'PSD / AI / PLP ফাইল';
 
@@ -242,11 +242,11 @@ $ogHeight = $social['height'];
                         <p class="tpl-side-text">
                             <?= $currentUser !== null
                                 ? 'নিচের বাটনে ক্লিক করে ফাইলটি সরাসরি ডাউনলোড করুন।'
-                                : 'ডাউনলোড করতে অপারেটর অ্যাকাউন্টে লগ ইন করুন। এক অ্যাকাউন্টেই সব টেমপ্লেট ও টুল।' ?>
+                                : 'নিচের বাটনে ক্লিক করুন — মাত্র ১৫ সেকেন্ডের ছোট বিজ্ঞাপনের পর ফাইলটি সম্পূর্ণ ফ্রিতে ডাউনলোড হবে, লগ ইন লাগবে না।' ?>
                         </p>
                         <a class="btn btn-primary tpl-cta" href="<?= e($downloadUrl) ?>">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg>
-                            <span><?= $currentUser !== null ? 'ডাউনলোড করুন' : 'লগইন করে ডাউনলোড' ?></span>
+                            <span><?= $currentUser !== null ? 'ডাউনলোড করুন' : 'ফ্রি ডাউনলোড' ?></span>
                         </a>
                         <a class="tpl-text-link" href="<?= e($hubUrl) ?>">সব <?= e((string) $meta['label']) ?> ফাইল দেখুন</a>
                         <?php if ($currentUser === null): ?>

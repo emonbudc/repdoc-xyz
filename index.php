@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/src/bootstrap.php';
+require_once __DIR__ . '/src/seo.php';
 require_once __DIR__ . '/src/nav.php';
 
 $__homeUser = current_user();
@@ -15,8 +16,12 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repdoc — ফরম পূরণ করুন, ডকুমেন্ট নিন | ডকুমেন্ট টেমপ্লেট ও AI কোর্স</title>
-<link rel="canonical" href="https://repdoc.xyz/">
 <meta name="description" content="কম্পিউটার অপারেটরদের জন্য ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP। সঙ্গে AI কোর্স।">
+<?php repdoc_seo_head([
+    'title'       => 'Repdoc — ফরম পূরণ করুন, ডকুমেন্ট নিন | ডকুমেন্ট টেমপ্লেট ও AI কোর্স',
+    'description' => 'কম্পিউটার অপারেটরদের জন্য ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP। সঙ্গে AI কোর্স।',
+    'canonical'   => 'https://repdoc.xyz/',
+]); ?>
 <meta name="theme-color" content="#F4F7FC">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" href="/public/icon-512.png">

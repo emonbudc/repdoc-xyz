@@ -220,6 +220,13 @@ if (!function_exists('repdoc_seo_head')) {
         if (($opts['siteGraph'] ?? true) !== false) {
             repdoc_jsonld_site();
         }
+
+        if (function_exists('repdoc_meta_pixel_snippet')) {
+            $pixel = repdoc_meta_pixel_snippet();
+            if ($pixel !== '') {
+                echo '    ' . $pixel . "\n";
+            }
+        }
     }
 }
 

@@ -118,13 +118,13 @@ if (!function_exists('repdoc_security_headers')) {
         // as fallback for browsers without nonce support.
         $nonce = repdoc_csp_nonce();
         $csp = "default-src 'self'; "
-            . "script-src 'nonce-" . $nonce . "' 'strict-dynamic' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://bicea.org https://*.bicea.org; "
+            . "script-src 'nonce-" . $nonce . "' 'strict-dynamic' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://connect.facebook.net https://bicea.org https://*.bicea.org; "
             . "script-src-attr 'unsafe-inline'; "
             . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.maateen.me https://sonnetdp.github.io; "
             . "font-src 'self' data: https://fonts.gstatic.com https://fonts.maateen.me; "
             . "img-src 'self' data: blob: https:; "
-            . "connect-src 'self' https://challenges.cloudflare.com https://bicea.org https://*.bicea.org; "
-            . "frame-src 'self' https://challenges.cloudflare.com https://bicea.org https://*.bicea.org; "
+            . "connect-src 'self' https://challenges.cloudflare.com https://connect.facebook.net https://www.facebook.com https://bicea.org https://*.bicea.org; "
+            . "frame-src 'self' https://challenges.cloudflare.com https://www.facebook.com https://bicea.org https://*.bicea.org; "
             . "object-src 'none'; base-uri 'self'; form-action 'self'; "
             . "frame-ancestors 'self'";
         header('Content-Security-Policy: ' . $csp);
@@ -1789,6 +1789,43 @@ function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): b
 function repdoc_turnstile_reason(): string
 {
     return (string) ($GLOBALS['repdoc_ts_reason'] ?? '');
+}
+
+function repdoc_meta_pixel_settings_file(): string
+{
+    return REPDOC_LOVE . DIRECTORY_SEPARATOR . 'meta_pixel_settings.json';
+}
+
+/**
+ * Meta (Facebook) Pixel ID from the environment (META_PIXEL_ID) or the
+ * admin-saved settings file. Empty string when not configured; only a
+ * plain numeric ID is ever accepted.
+ */
+function repdoc_meta_pixel_id(): string
+{
+    $id = trim(repdoc_env('META_PIXEL_ID', ''));
+    if ($id === '' && is_file(repdoc_meta_pixel_settings_file())) {
+        $data = json_decode((string) @file_get_contents(repdoc_meta_pixel_settings_file()), true);
+        if (is_array($data)) {
+            $id = trim((string) ($data['pixel_id'] ?? ''));
+        }
+    }
+    return preg_match('/^\d{6,20}$/', $id) === 1 ? $id : '';
+}
+
+/** Meta Pixel base snippet (PageView), or '' when no Pixel ID is configured. */
+function repdoc_meta_pixel_snippet(): string
+{
+    $id = repdoc_meta_pixel_id();
+    if ($id === '') return '';
+    return '<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?'
+        . 'n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;'
+        . 'n.push=n;n.loaded=!0;n.version=\'2.0\';n.queue=[];t=b.createElement(e);t.async=!0;'
+        . 't.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}'
+        . '(window,document,\'script\',\'https://connect.facebook.net/en_US/fbevents.js\');'
+        . 'fbq(\'init\',\'' . $id . '\');fbq(\'track\',\'PageView\');</script>'
+        . '<noscript><img height="1" width="1" style="display:none" alt="" '
+        . 'src="https://www.facebook.com/tr?id=' . $id . '&ev=PageView&noscript=1"></noscript>';
 }
 
 function flash_set(string $type, string $message): void

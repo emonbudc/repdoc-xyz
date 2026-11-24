@@ -34,7 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         $code = preg_replace('/\D+/', '', (string) ($_POST['code'] ?? ''));
-        if (strlen($code) !== 6) {
+        if (!repdoc_turnstile_verify($_POST['cf-turnstile-response'] ?? null, 'verify')) {
+            $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+        } elseif (strlen($code) !== 6) {
             $error = '৬ ডিজিটের কোডটি দিন।';
         } else {
             $ipLimit = repdoc_rate_limit('login_otp_verify_ip', repdoc_request_ip(), 20, 900);
@@ -141,6 +143,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                    inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
                                    autocomplete="one-time-code" placeholder="000000" required autofocus>
                         </div>
+
+                        <?= repdoc_turnstile_widget('verify') ?>
 
                         <button type="submit" class="btn btn-primary login-submit">
                             যাচাই করুন

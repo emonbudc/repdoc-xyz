@@ -39,6 +39,8 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    } elseif (!repdoc_turnstile_verify($_POST['cf-turnstile-response'] ?? null, 'register')) {
+        $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     } elseif ($fullname === '' || $email === '' || $password === '') {
         $error = 'সব ঘর পূরণ করুন।';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -166,6 +168,8 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
                     </div>
                     </fieldset>
+
+                    <?= repdoc_turnstile_widget('register') ?>
 
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary" disabled aria-disabled="true">নিবন্ধন করুন</button>

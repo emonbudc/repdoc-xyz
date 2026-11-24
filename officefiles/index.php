@@ -15,8 +15,8 @@ require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
-$SEO_TITLE = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড — Word, Excel, PowerPoint টেমপ্লেট | Repdoc';
-$SEO_DESC  = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড করুন — আবেদনপত্র, চিঠি, রিপোর্টসহ বাংলা Word (doc/docx), Excel ও PowerPoint টেমপ্লেট সম্পূর্ণ ফ্রি, লগ ইন ছাড়াই। প্রতিটি ফাইলের বিবরণ ও প্রিভিউসহ।';
+$SEO_TITLE = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড — কম্পিউটার দোকান ও অফিসের জন্য ২০০+ এডিটঅ্যাবল বাংলা Word ফাইল | Repdoc';
+$SEO_DESC  = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড করুন — কম্পিউটার দোকান, ফটোস্ট্যাট ও অফিসের কাজের জন্য এডিটঅ্যাবল বাংলা Word (doc/docx) ফাইল: আবেদনপত্র, বায়োডাটা, চাকরির আবেদন, বিক্রয় দলিলসহ ২০০+ ফাইল সম্পূর্ণ ফ্রি, লগ ইন ছাড়াই। Free Bangla editable Word file download.';
 $CANON     = repdoc_canonical('officefiles/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');
@@ -133,9 +133,9 @@ foreach ($files as $i => $file) {
         'hero'        => [
             'kicker'             => 'MS Office ফাইল লাইব্রেরি',
             'kicker_no'          => 'Office',
-            'title'              => 'Word, Excel, PowerPoint',
-            'accent'             => 'অফিস ফাইল, প্রস্তুত',
-            'lead'               => 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড — চিঠি, আবেদনপত্র, রিপোর্ট ও বাজেটের জন্য রেডি Word, Excel ও PowerPoint টেমপ্লেট, লগ ইন ছাড়াই সম্পূর্ণ ফ্রি।',
+            'title'              => 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড',
+            'accent'             => 'কম্পিউটার দোকান ও অফিসের জন্য ২০০+ ফাইল',
+            'lead'               => 'আবেদনপত্র, বায়োডাটা, চাকরির আবেদন, কভার লেটার, বিক্রয় দলিলসহ কম্পিউটার দোকান ও অফিসের প্রতিদিনের কাজের ২০০+ এডিটঅ্যাবল বাংলা Word ফাইল — প্রতিটি সম্পূর্ণ ফ্রি ডাউনলোড, লগ ইন ছাড়াই।',
             'image_caption'      => 'Word · Excel · PowerPoint',
             'search_placeholder' => 'Word, Excel বা PowerPoint ফাইল খুঁজুন…',
         ],

@@ -11,20 +11,12 @@ if (!function_exists('repdoc_nav_tool_groups')) {
     {
         return [
             [
-                'label_bn' => 'শিক্ষা',
-                'label_en' => 'Education',
-                'items' => [
-                    ['key' => 'certificate', 'label_bn' => 'শিক্ষা সনদ', 'label_en' => 'Education Certificates', 'url' => 'genaretor/certificate/'],
-                    ['key' => 'prottoyon',   'label_bn' => 'প্রত্যয়ন',   'label_en' => 'Attestation',            'url' => 'genaretor/prottoyon/'],
-                ],
-            ],
-            [
                 'label_bn' => 'ডকুমেন্টস',
                 'label_en' => 'Documents',
                 'items' => [
+                    ['key' => 'prottoyon',   'label_bn' => 'প্রত্যয়ন',   'label_en' => 'Attestation',            'url' => 'genaretor/prottoyon/'],
                     ['key' => 'cvmaker', 'label_bn' => 'সিভি মেকার',  'label_en' => 'CV Maker',     'url' => 'genaretor/cvmaker/'],
                     ['key' => 'passport',  'label_bn' => 'পাসপোর্ট সাইজ ছবি', 'label_en' => 'Passport Photo', 'url' => 'tools/passport/'],
-                    ['key' => 'land',    'label_bn' => 'ভূমি খতিয়ান', 'label_en' => 'Land Records', 'url' => 'tools/land/'],
                 ],
             ],
             [
@@ -53,7 +45,6 @@ if (!function_exists('repdoc_render_tool_header')) {
             ['key' => 'home',      'url' => '/',                   'bn' => 'হোম',          'en' => 'Home'],
             ['key' => 'cvmaker',   'url' => 'genaretor/cvmaker/',   'bn' => 'সিভি',          'en' => 'CV'],
             ['key' => 'prottoyon', 'url' => 'genaretor/prottoyon/', 'bn' => 'প্রত্যয়ন',      'en' => 'Attestation'],
-            ['key' => 'certificate', 'url' => 'genaretor/certificate/', 'bn' => 'শিক্ষা সনদ', 'en' => 'Certificates'],
         ];
         ?>
         <header class="site-head bdris-head">
@@ -74,9 +65,7 @@ if (!function_exists('repdoc_render_tool_header')) {
                     <details class="main-nav-more">
                         <summary><?= $en ? 'More' : 'আরও' ?></summary>
                         <div class="main-nav-more-menu">
-                            <a href="<?= e(repdoc_url('genaretor/certificate/')) ?>"><?= $en ? 'Education certificates' : 'শিক্ষা সনদ' ?></a>
                             <a href="<?= e(repdoc_url('tools/passport/')) ?>"><?= $en ? 'Passport photo' : 'পাসপোর্ট ছবি' ?></a>
-                            <a href="<?= e(repdoc_url('tools/land/')) ?>"><?= $en ? 'Land records' : 'ভূমি খতিয়ান' ?></a>
                             <a href="<?= e(repdoc_url('showcase/')) ?>"><?= $en ? 'Template showcase' : 'টেমপ্লেট শোকেস' ?></a>
                             <a href="<?= e(repdoc_url('officefiles/')) ?>">Word / Excel</a>
                             <a href="<?= e(repdoc_url('offlinefiles/')) ?>">PSD / AI</a>
@@ -177,7 +166,6 @@ if (!function_exists('repdoc_render_bdris_footer')) {
                     <a href="<?= e(repdoc_url('/')) ?>">হোম</a>
                     <a href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">প্রত্যয়ন</a>
                     <a href="<?= e(repdoc_url('genaretor/cvmaker/')) ?>">সিভি</a>
-                    <a href="<?= e(repdoc_url('genaretor/certificate/')) ?>">শিক্ষা সনদ</a>
                 </nav>
                 <div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div>
             </div>

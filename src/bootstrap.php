@@ -1667,7 +1667,7 @@ function repdoc_turnstile_widget(string $action = ''): string
     $actionAttr = $action !== ''
         ? ' data-action="' . htmlspecialchars($action, ENT_QUOTES, 'UTF-8') . '"'
         : '';
-    return '<div class="cf-turnstile" data-sitekey="' . $key . '"' . $actionAttr . ' data-theme="auto"></div>'
+    return '<div class="cf-turnstile" data-sitekey="' . $key . '"' . $actionAttr . ' data-theme="light" data-size="flexible" style="margin:0 0 14px"></div>'
         . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
 }
 

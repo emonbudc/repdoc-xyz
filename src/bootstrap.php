@@ -1614,6 +1614,66 @@ function repdoc_rate_limit(string $bucket, string $subject, int $max, int $windo
     ];
 }
 
+// ── Cloudflare Turnstile ────────────────────────────────────
+// Keys come from the environment (love/hosting-config.php, generated from
+// GitHub Secrets TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY at deploy time).
+// Until both keys are set the widget is not rendered and verification is a
+// no-op, so pages behave exactly as before. When Cloudflare's verify API
+// itself is unreachable, verification fails open — the rate limiter still
+// guards the form, and a Cloudflare outage must not lock everyone out.
+function repdoc_turnstile_enabled(): bool
+{
+    return repdoc_env('TURNSTILE_SITE_KEY') !== '' && repdoc_env('TURNSTILE_SECRET_KEY') !== '';
+}
+
+function repdoc_turnstile_widget(): string
+{
+    if (!repdoc_turnstile_enabled()) return '';
+    $key = htmlspecialchars(repdoc_env('TURNSTILE_SITE_KEY'), ENT_QUOTES, 'UTF-8');
+    return '<div class="cf-turnstile" data-sitekey="' . $key . '" data-theme="auto" style="margin:0 0 14px"></div>'
+        . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+}
+
+function repdoc_turnstile_verify(?string $token): bool
+{
+    if (!repdoc_turnstile_enabled()) return true;
+    if ($token === null || trim($token) === '') return false;
+
+    $post = http_build_query([
+        'secret'   => repdoc_env('TURNSTILE_SECRET_KEY'),
+        'response' => trim($token),
+        'remoteip' => repdoc_request_ip(),
+    ]);
+    $url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+    $raw = false;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $post,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 5,
+            CURLOPT_CONNECTTIMEOUT => 3,
+        ]);
+        $raw = curl_exec($ch);
+        curl_close($ch);
+    } else {
+        $ctx = stream_context_create(['http' => [
+            'method'  => 'POST',
+            'header'  => "Content-Type: application/x-www-form-urlencoded\r\n",
+            'content' => $post,
+            'timeout' => 5,
+        ]]);
+        $raw = @file_get_contents($url, false, $ctx);
+    }
+
+    if (!is_string($raw) || $raw === '') return true; // API unreachable → fail open
+    $data = json_decode($raw, true);
+    if (!is_array($data) || !array_key_exists('success', $data)) return true;
+    return $data['success'] === true;
+}
+
 function flash_set(string $type, string $message): void
 {
     $_SESSION['repdoc_flash'] = ['type' => $type, 'message' => $message];

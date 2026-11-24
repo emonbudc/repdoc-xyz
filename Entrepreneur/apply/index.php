@@ -70,6 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    } elseif (!repdoc_turnstile_verify($_POST['cf-turnstile-response'] ?? null)) {
+        $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     } elseif (($applyWait = repdoc_apply_rate_wait()) > 0) {
         @header('Retry-After: ' . $applyWait);
         $error = 'অনেকবার আবেদন জমা হয়েছে। ' . max(1, (int) ceil($applyWait / 60)) . ' মিনিট পর আবার চেষ্টা করুন।';
@@ -350,6 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <span>সব আবশ্যক ঘর পূরণ করেছেন এবং ডকুমেন্টটি স্পষ্ট কিনা দেখে নিন।</span>
                             </div>
                             <div class="submit-actions">
+                                <?= repdoc_turnstile_widget() ?>
                                 <a class="btn btn-secondary" href="<?= e(repdoc_url('/')) ?>">
                                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg>
                                     হোমপেজ

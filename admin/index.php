@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /**
  * Repdoc — admin dashboard.
- * Overview of users, credits in circulation and recent wallet/tool activity.
+ * Overview of users and credits in circulation, plus launch cards for
+ * every tool, generator and the My Union document pages. No logs or
+ * history are shown here by design.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -17,11 +19,6 @@ $stats = [
     'balance'     => 0,
     'pendingApps' => 0,
 ];
-$recentTx    = [];
-$recentUsage = [];
-$topSpenders = [];
-$recentBad   = [];
-$badStats    = ['hits' => 0, 'unique' => 0, 'today' => 0, 'probes' => 0];
 
 if ($db) {
     try {
@@ -30,37 +27,41 @@ if ($db) {
         $stats['approved'] = (int) $db->query("SELECT COUNT(*) FROM users WHERE status = 'approved'")->fetchColumn();
         $stats['balance']  = (int) $db->query('SELECT COALESCE(SUM(balance), 0) FROM users')->fetchColumn();
         $stats['pendingApps'] = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'pending'")->fetchColumn();
-
-        $recentTx = $db->query('SELECT t.*, u.fullname, u.email FROM transactions t
-                                LEFT JOIN users u ON u.id = t.user_id
-                                ORDER BY t.id DESC LIMIT 8')->fetchAll();
-
-        $recentUsage = $db->query('SELECT g.*, u.fullname, u.email FROM usage_log g
-                                   LEFT JOIN users u ON u.id = g.user_id
-                                   ORDER BY g.id DESC LIMIT 8')->fetchAll();
-
-        $topSpenders = $db->query('SELECT u.id, u.fullname, u.email, u.balance,
-                                          COALESCE(-SUM(CASE WHEN t.delta < 0 THEN t.delta ELSE 0 END), 0) AS spent
-                                   FROM users u
-                                   LEFT JOIN transactions t ON t.user_id = u.id
-                                   GROUP BY u.id, u.fullname, u.email, u.balance
-                                   ORDER BY spent DESC LIMIT 5')->fetchAll();
-
-        try {
-            $badStats['hits']   = (int) $db->query('SELECT COALESCE(SUM(hits), 0) FROM bad_requests')->fetchColumn();
-            $badStats['unique'] = (int) $db->query('SELECT COUNT(*) FROM bad_requests')->fetchColumn();
-            $badStats['probes'] = (int) $db->query('SELECT COUNT(*) FROM bad_requests WHERE probe = 1')->fetchColumn();
-            $st = $db->prepare('SELECT COALESCE(SUM(hits), 0) FROM bad_requests WHERE last_seen >= ?');
-            $st->execute([date('Y-m-d 00:00:00')]);
-            $badStats['today'] = (int) $st->fetchColumn();
-            $recentBad = $db->query('SELECT * FROM bad_requests ORDER BY last_seen DESC, hits DESC LIMIT 8')->fetchAll();
-        } catch (Throwable $e) {
-            $recentBad = [];
-        }
     } catch (Throwable $e) {
         $db = null;
     }
 }
+
+/* Launch cards come straight from the tool registry: anything filed under
+   ../tools/ is a Tool, anything under ../genaretor/ is a Generator. */
+$dashTools      = [];
+$dashGenerators = [];
+foreach (admin_tool_registry() as $tool) {
+    $url = (string) ($tool['url'] ?? '');
+    if (str_starts_with($url, '../tools/')) {
+        $dashTools[] = $tool;
+    } elseif (str_starts_with($url, '../genaretor/')) {
+        $dashGenerators[] = $tool;
+    }
+}
+
+/** Dashboard icon per registry slug (SVG sprite ids from the layout). */
+$dashIcons = [
+    'birth-certificate'     => 'a-id',
+    'death-certificate'     => 'a-file',
+    'bdris-tools'           => 'a-layout',
+    'votersearch'           => 'a-search',
+    'votersearch-v2'        => 'a-search',
+    'nid'                   => 'a-id',
+    'smart-nid'             => 'a-id',
+    'passport-photo'        => 'a-camera',
+    'nid-face'              => 'a-shield',
+    'education-certificates' => 'a-file',
+    'prottoyon'             => 'a-check',
+    'cv-maker'              => 'a-file',
+    'land-records'          => 'a-target',
+    'dwamcbp'               => 'a-grid',
+];
 
 admin_page_start('Dashboard', 'index.php');
 admin_notice();
@@ -70,7 +71,7 @@ admin_notice();
     <div>
         <p class="kicker">Overview</p>
         <h1 class="admin-title">Dashboard</h1>
-        <p class="admin-sub">Users, credits and recent activity at a glance.</p>
+        <p class="admin-sub">Users, credits and quick access to every tool and generator.</p>
     </div>
     <?php if ($stats['pending'] + $stats['pendingApps'] > 0): ?>
         <a class="btn btn-primary btn-sm" href="users.php?status=pending">Review pending</a>
@@ -102,146 +103,60 @@ admin_notice();
     </div>
 </div>
 
-<div class="dash-grid">
-    <div class="dash-main">
-<div class="panel">
-    <div class="panel-head">
-        Recent transactions
-        <span class="count">Last 8</span>
-        <a class="panel-link" href="transactions.php">View all</a>
-    </div>
-    <?php if ($recentTx): ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead>
-                    <tr><th>User</th><th>Change</th><th>Balance</th><th>Reason</th><th>Time</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($recentTx as $tx): ?>
-                        <tr>
-                            <td>
-                                <span class="cell-name"><?= e($tx['fullname'] ?: '—') ?></span>
-                                <span class="cell-sub"><?= e($tx['email'] ?: '') ?></span>
-                            </td>
-                            <td class="<?= ((int) $tx['delta']) >= 0 ? 'delta-plus' : 'delta-minus' ?>">
-                                <?= ((int) $tx['delta']) >= 0 ? '+' : '' ?><?= (int) $tx['delta'] ?>
-                            </td>
-                            <td class="balance"><?= (int) $tx['balance_after'] ?></td>
-                            <td><?= e($tx['reason']) ?><?= $tx['tool_key'] ? ' · ' . e($tx['tool_key']) : '' ?></td>
-                            <td class="cell-sub"><?= e((string) $tx['created_at']) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+<?php
+$dashSections = [
+    ['title' => 'Tools', 'items' => $dashTools],
+    ['title' => 'Generators', 'items' => $dashGenerators],
+];
+?>
+<?php foreach ($dashSections as $section): ?>
+    <?php if ($section['items']): ?>
+    <section class="ld-section" aria-label="<?= e($section['title']) ?>">
+        <div class="ld-section-head">
+            <h2 class="ld-section-title"><?= e($section['title']) ?></h2>
+            <span class="ld-section-count"><?= count($section['items']) ?></span>
         </div>
-    <?php else: ?>
-        <div class="empty-state-sm">No transactions yet. (When a tool price is 0, no charge is made.)</div>
-    <?php endif; ?>
-</div>
-
-<div class="panel">
-    <div class="panel-head">
-        Tool usage log
-        <span class="count">Last 8</span>
-    </div>
-    <?php if ($recentUsage): ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead><tr><th>User</th><th>Tool</th><th>Result</th><th>Detail</th><th>Time</th></tr></thead>
-                <tbody>
-                    <?php foreach ($recentUsage as $row): ?>
-                        <tr>
-                            <td>
-                                <span class="cell-name"><?= e($row['fullname'] ?: '—') ?></span>
-                                <span class="cell-sub"><?= e($row['email'] ?: '') ?></span>
-                            </td>
-                            <td><?= e($row['tool_key']) ?></td>
-                            <td>
-                                <?php
-                                $status = (string) $row['status'];
-                                $cls = $status === 'ok' ? 'pill-approved' : ($status === 'denied_insufficient' ? 'pill-pending' : 'pill-rejected');
-                                $statusLabels = ['ok' => 'OK', 'denied_insufficient' => 'Insufficient', 'error' => 'Error'];
-                                ?>
-                                <span class="pill <?= $cls ?>"><?= e($statusLabels[$status] ?? ucfirst($status)) ?></span>
-                            </td>
-                            <td class="cell-sub"><?= e((string) $row['detail']) ?></td>
-                            <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+        <div class="ld-grid">
+            <?php foreach ($section['items'] as $tool): ?>
+                <?php $icon = $dashIcons[(string) ($tool['slug'] ?? '')] ?? 'a-grid'; ?>
+                <a class="ld-card" href="<?= e((string) $tool['url']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
+                    <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg></span>
+                    <span class="ld-meta">
+                        <span class="ld-name"><?= e((string) $tool['name']) ?></span>
+                        <span class="ld-cat"><?= e((string) ($tool['cat'] ?? '')) ?></span>
+                    </span>
+                    <span class="ld-arrow" aria-hidden="true">→</span>
+                </a>
+            <?php endforeach; ?>
         </div>
-    <?php else: ?>
-        <div class="empty-state-sm">No tool usage yet.</div>
+    </section>
     <?php endif; ?>
-</div>
-    </div><!-- /dash-main -->
+<?php endforeach; ?>
 
-    <div class="dash-side">
-<div class="panel">
-    <div class="panel-head">Needs attention</div>
-    <div class="panel-body attention-list">
-        <?php if ($stats['pending'] > 0): ?>
-            <a class="attention-row" href="users.php?status=pending">
-                <span class="attention-n"><?= number_format($stats['pending']) ?></span>
-                <span class="attention-t">users awaiting approval</span>
-                <span class="attention-go" aria-hidden="true">→</span>
-            </a>
-        <?php endif; ?>
-        <?php if ($stats['pendingApps'] > 0): ?>
-            <a class="attention-row" href="entrepreneur.php">
-                <span class="attention-n"><?= number_format($stats['pendingApps']) ?></span>
-                <span class="attention-t">entrepreneur apps awaiting review</span>
-                <span class="attention-go" aria-hidden="true">→</span>
-            </a>
-        <?php endif; ?>
-        <?php if ($stats['pending'] + $stats['pendingApps'] === 0): ?>
-            <p class="empty-state-sm" style="padding:8px 0">All clear — nothing needs review.</p>
-        <?php endif; ?>
+<section class="ld-section" aria-label="My Union">
+    <div class="ld-section-head">
+        <h2 class="ld-section-title">My Union</h2>
+        <span class="ld-section-count">2</span>
     </div>
-</div>
-
-<div class="panel">
-    <div class="panel-head">Top credit users <span class="count">Top 5</span></div>
-    <?php if ($topSpenders): ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead><tr><th>User</th><th>Credits used</th><th>Current balance</th></tr></thead>
-                <tbody>
-                    <?php foreach ($topSpenders as $row): ?>
-                        <tr>
-                            <td>
-                                <span class="cell-name"><?= e($row['fullname'] ?: '—') ?></span>
-                                <span class="cell-sub"><?= e($row['email'] ?: '') ?></span>
-                            </td>
-                            <td class="balance"><?= (int) $row['spent'] ?></td>
-                            <td class="balance"><?= (int) $row['balance'] ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php else: ?>
-        <div class="empty-state-sm">No data.</div>
-    <?php endif; ?>
-</div>
-
-<div class="panel">
-    <div class="panel-head">Quick links</div>
-    <div class="panel-body quick-grid">
-        <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users</a>
-        <a class="quick-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Entrepreneur apps</a>
-        <a class="quick-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-layout"/></svg>Tools &amp; Genaretor</a>
-        <a class="quick-link" href="../tools/passport/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Passport Photo</a>
-        <a class="quick-link" href="../tools/nid/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>NID Face</a>
-        <a class="quick-link" href="files.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>File Packs</a>
-        <a class="quick-link" href="software.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-download"/></svg>Software Downloads</a>
-        <a class="quick-link" href="important-links.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-link"/></svg>Important Links</a>
-        <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Pricing</a>
+    <div class="ld-grid ld-grid-feature">
+        <a class="ld-card ld-feature" href="my-union-offline-prottoyon.php" data-cat="Union">
+            <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
+            <span class="ld-meta">
+                <span class="ld-name">Offline Prottoyon</span>
+                <span class="ld-sub">অফলাইন প্রত্যয়ন তৈরি ও প্রিন্ট করুন</span>
+            </span>
+            <span class="ld-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="ld-card ld-feature" href="my-union-reports.php" data-cat="Union">
+            <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span>
+            <span class="ld-meta">
+                <span class="ld-name">Reports And Letters</span>
+                <span class="ld-sub">চিঠি, প্রতিবেদন ও আবেদন তৈরি করুন</span>
+            </span>
+            <span class="ld-arrow" aria-hidden="true">→</span>
+        </a>
     </div>
-</div>
-    </div><!-- /dash-side -->
-</div><!-- /dash-grid -->
+</section>
 
 <?php endif; ?>
 <?php admin_page_end(); ?>

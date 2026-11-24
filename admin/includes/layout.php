@@ -349,7 +349,7 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=6">
-    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=3">
+    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=4">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
     <?php endif; ?>

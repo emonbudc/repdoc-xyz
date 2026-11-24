@@ -9,6 +9,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: 0 0 auto;
     height: 56px;
     margin: 0;
     padding: 0 16px;
@@ -28,7 +29,7 @@
 }
 
 .admin-body .admin-brand img {
-    height: 30px;
+    height: 44px;
     width: auto;
     padding: 0;
     border-radius: 0;

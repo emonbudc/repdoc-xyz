@@ -289,7 +289,7 @@
                 '<tr>' + hs() + th('লক্ষ্যমাত্রা (মাসিক)', ' rowspan="2"') + hs() + '</tr>' +
                 '<tr>' + ws() + ws() + '</tr>' +
                 '<tr>' + cs() + td(ph('০')) + cs() + '</tr></table>' +
-                '<p style="margin:9cqw 3cqw 0 auto;width:max-content;text-align:center">হিসাব সহকারী কাম-কম্পিউটার অপারেটর<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া।</p><p><br></p>';
+                '<p style="margin:9cqw 3cqw 0 auto;width:max-content;text-align:center">মোঃ আবু জাকারিয়া<br>ইউপি প্রশাসনিক কর্মকর্তা<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া।</p><p><br></p>';
         },
         'জন্ম ও মৃত্যু নিবন্ধনের সাপ্তাহিক প্রতিবেদন': function () {
             function th(t, a) { return '<th style="font-weight:400;text-align:left;vertical-align:top"' + (a || '') + '>' + t + '</th>'; }

@@ -15,8 +15,8 @@ require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
-$SEO_TITLE = 'Word, Excel ও PowerPoint টেমপ্লেট — Repdoc';
-$SEO_DESC  = 'Repdoc ফাইল শোকেস: Microsoft Word, Excel ও PowerPoint টেমপ্লেট — প্রতিটি ফাইলের বিবরণসহ। ফ্রি ডাউনলোড করুন, লগ ইন লাগবে না।';
+$SEO_TITLE = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড — Word, Excel, PowerPoint টেমপ্লেট | Repdoc';
+$SEO_DESC  = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড করুন — আবেদনপত্র, চিঠি, রিপোর্টসহ বাংলা Word (doc/docx), Excel ও PowerPoint টেমপ্লেট সম্পূর্ণ ফ্রি, লগ ইন ছাড়াই। প্রতিটি ফাইলের বিবরণ ও প্রিভিউসহ।';
 $CANON     = repdoc_canonical('officefiles/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');
@@ -135,7 +135,7 @@ foreach ($files as $i => $file) {
             'kicker_no'          => 'Office',
             'title'              => 'Word, Excel, PowerPoint',
             'accent'             => 'অফিস ফাইল, প্রস্তুত',
-            'lead'               => 'চিঠি, রিপোর্ট, বাজেট ও প্রেজেন্টেশনের জন্য রেডি Microsoft Office টেমপ্লেট — পছন্দের ফাইল খুঁজে সম্পূর্ণ ফ্রিতে ডাউনলোড করুন।',
+            'lead'               => 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড — চিঠি, আবেদনপত্র, রিপোর্ট ও বাজেটের জন্য রেডি Word, Excel ও PowerPoint টেমপ্লেট, লগ ইন ছাড়াই সম্পূর্ণ ফ্রি।',
             'image_caption'      => 'Word · Excel · PowerPoint',
             'search_placeholder' => 'Word, Excel বা PowerPoint ফাইল খুঁজুন…',
         ],

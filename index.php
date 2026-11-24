@@ -407,10 +407,10 @@ html{scroll-padding-top:108px}
     <span class="hb-doc d2" data-depth="1.7" data-rot="9"><i class="hb-line s"></i><i class="hb-line"></i><i class="hb-line m"></i><i class="hb-line"></i><i class="hb-line xs"></i><span class="hb-seal"></span><span class="hb-qr"></span></span>
     <span class="hb-doc d3" data-depth=".6" data-rot="6"><i class="hb-line xs"></i><i class="hb-line m"></i><i class="hb-line s"></i><span class="hb-seal"></span></span>
   </div>
-  <div class="badge"><i aria-hidden="true"></i>শুধুমাত্র অনুমোদিত অপারেটরদের জন্য — ডাউনলোড ও জেনারেশন অনুমোদিত লগইনে</div>
+  <div class="badge"><i aria-hidden="true"></i>টেমপ্লেট ডাউনলোড সবার জন্য ফ্রি — জেনারেটর স্বল্পমূল্যের সাবস্ক্রিপশনে</div>
   <h1 class="term" aria-label="ফরম পূরণ করুন। ডকুমেন্ট নিন।"><span class="l"><i><span class="tp" aria-hidden="true">&gt;</span><span>ফরম পূরণ করুন। ডকুমেন্ট নিন।</span><span class="cur" aria-hidden="true"></span></i></span></h1>
   <p>প্রত্যয়ন, সনদ, সিভি, চুক্তিপত্র ও অফিস ফরম — তথ্য দিলেই তৈরি। অপারেটরদের জন্য, ঘষামাজা ছাড়াই।</p>
-  <p class="note"><strong>ব্রাউজ করতে অ্যাকাউন্ট লাগে না।</strong> টুল দিয়ে ডকুমেন্ট তৈরি ও ডাউনলোড করতে অনুমোদিত অপারেটর লগইন লাগবে — আলাদা কোনো ফ্রি অ্যাকাউন্ট নেই।</p>
+  <p class="note"><strong>ব্রাউজ ও টেমপ্লেট ডাউনলোড সম্পূর্ণ ফ্রি — অ্যাকাউন্ট লাগে না।</strong> ডকুমেন্ট তৈরির জেনারেটর নামমাত্র সাবস্ক্রিপশনে: মাসিক মাত্র ৩০০৳, ৬ মাস ৭০০৳, ১ বছর ১০০০৳।</p>
   <div class="acts">
     <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
     <a class="btn o" href="#tools">সব টুলস দেখুন</a>
@@ -514,25 +514,25 @@ html{scroll-padding-top:108px}
 <!-- TODO: Add confirmed plan details / features for each subscription tier when supplied by owner. Do not invent billing period or features. -->
 <section class="pricing" id="pricing" aria-labelledby="pricing-h">
   <h2 id="pricing-h">সাবস্ক্রিপশন</h2>
-  <p>আপনার প্রয়োজন অনুযায়ী প্ল্যান বেছে নিন।</p>
+  <p>টেমপ্লেট ডাউনলোড সবসময় ফ্রি। জেনারেটরের জন্য নামমাত্র সাবস্ক্রিপশন — মেয়াদজুড়ে সব জেনারেটর আনলিমিটেড, আর টেমপ্লেট ডাউনলোডেও বিজ্ঞাপন দেখতে হয় না।</p>
   <div class="price-grid">
     <article class="plan">
-      <h3><span>Starter</span></h3>
-      <div class="price">3,000৳</div>
-      <p class="plan-note">প্ল্যানের বিস্তারিত আসছে</p>
-      <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+      <h3><span>মাসিক</span></h3>
+      <div class="price">৩০০৳</div>
+      <p class="plan-note">১ মাস — সব জেনারেটর আনলিমিটেড</p>
+      <a class="btn p" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
     </article>
     <article class="plan">
-      <h3><span>Pro</span></h3>
-      <div class="price">5,000৳</div>
-      <p class="plan-note">প্ল্যানের বিস্তারিত আসছে</p>
-      <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+      <h3><span>৬ মাস</span></h3>
+      <div class="price">৭০০৳</div>
+      <p class="plan-note">মাসপ্রতি মাত্র ≈ ১১৭৳</p>
+      <a class="btn p" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
     </article>
     <article class="plan featured">
-      <h3><span>Lifetime</span></h3>
-      <div class="price">10,000৳</div>
-      <p class="plan-note">প্ল্যানের বিস্তারিত আসছে</p>
-      <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+      <h3><span>১ বছর</span></h3>
+      <div class="price">১০০০৳</div>
+      <p class="plan-note">মাসপ্রতি মাত্র ≈ ৮৩৳ — সেরা অফার</p>
+      <a class="btn p" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
     </article>
   </div>
 </section>

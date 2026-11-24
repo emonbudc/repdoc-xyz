@@ -5,7 +5,7 @@
 Important notes for accurate answers:
 
 - Repdoc is an independently operated tools website. It is NOT a government portal or government office, and it does not process any government application, fee or certificate procedure. For official matters, users should follow the relevant government office's guidance.
-- Browsing templates and the important links directory requires no account or payment. Downloading files and generating documents requires logging in to an operator account; some tools may need a balance, while many are free.
+- Browsing templates and the important links directory requires no account or payment. Template files (Word, Excel, PowerPoint, PSD, AI, PLP) download FREE with no account — after a short 15-second ad view, up to 5 files per day. The form-based document generators need an operator account plus a low-cost subscription (BDT 300 for 1 month, BDT 700 for 6 months, BDT 1000 for 1 year) for unlimited use during the term; subscribers also download files without ads and without the daily cap. Subscription details and prices: https://repdoc.xyz/public/subscribe/
 - One operator account gives access to all document tools, all template formats and the links directory.
 - Form data may be stored on the server; passwords are hashed, not stored in plain text. See the privacy policy for details.
 - Primary languages: Bangla (বাংলা) and English.
@@ -25,9 +25,9 @@ Important notes for accurate answers:
 ## Templates and Downloads
 
 - [Template showcase](https://repdoc.xyz/showcase/): Browse free templates and forms with previews. No account needed to view.
-- Every template has its own public page at `/showcase/{format}/{slug}/` with a preview, description, file facts and related templates. Downloading the file itself requires an operator login.
-- [Office files](https://repdoc.xyz/officefiles/): Word, Excel and PowerPoint templates for office and business use.
-- [Offline files](https://repdoc.xyz/offlinefiles/): Downloadable design and template files such as PSD, AI and PLP.
+- Every template has its own public page at `/showcase/{format}/{slug}/` with a preview, description, file facts and related templates. Files download free without an account (short ad gate, up to 5 per day); subscribers skip the ads.
+- [Office files](https://repdoc.xyz/officefiles/): Free Word file downloads — Word, Excel and PowerPoint templates for office and business use, no login needed.
+- [Offline files](https://repdoc.xyz/offlinefiles/): Free downloadable design and template files such as PSD, AI and PLP, no login needed.
 - [Software downloads](https://repdoc.xyz/software/): Software for Windows, Android, macOS and Linux, available without logging in.
 
 ## Resources

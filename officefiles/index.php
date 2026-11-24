@@ -16,7 +16,7 @@ require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
 $SEO_TITLE = 'Word, Excel ও PowerPoint টেমপ্লেট — Repdoc';
-$SEO_DESC  = 'Repdoc ফাইল শোকেস: Microsoft Word, Excel ও PowerPoint টেমপ্লেট — প্রতিটি ফাইলের বিবরণসহ। লগ ইন করে ডাউনলোড করুন।';
+$SEO_DESC  = 'Repdoc ফাইল শোকেস: Microsoft Word, Excel ও PowerPoint টেমপ্লেট — প্রতিটি ফাইলের বিবরণসহ। ফ্রি ডাউনলোড করুন, লগ ইন লাগবে না।';
 $CANON     = repdoc_canonical('officefiles/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');
@@ -135,19 +135,19 @@ foreach ($files as $i => $file) {
             'kicker_no'          => 'Office',
             'title'              => 'Word, Excel, PowerPoint',
             'accent'             => 'অফিস ফাইল, প্রস্তুত',
-            'lead'               => 'চিঠি, রিপোর্ট, বাজেট ও প্রেজেন্টেশনের জন্য রেডি Microsoft Office টেমপ্লেট — পছন্দের ফাইল খুঁজে লগ ইন করে ডাউনলোড করুন।',
+            'lead'               => 'চিঠি, রিপোর্ট, বাজেট ও প্রেজেন্টেশনের জন্য রেডি Microsoft Office টেমপ্লেট — পছন্দের ফাইল খুঁজে সম্পূর্ণ ফ্রিতে ডাউনলোড করুন।',
             'image_caption'      => 'Word · Excel · PowerPoint',
             'search_placeholder' => 'Word, Excel বা PowerPoint ফাইল খুঁজুন…',
         ],
         'empty_title' => 'Office ফাইল কালেকশন প্রস্তুত হচ্ছে',
-        'empty_text'  => 'খুব শীঘ্রই Word, Excel ও PowerPoint টেমপ্লেট এখানে যুক্ত হবে। অ্যাকাউন্ট নিলে নতুন ফাইল প্রকাশের সাথে সাথেই ডাউনলোড করতে পারবেন।',
+        'empty_text'  => 'খুব শীঘ্রই Word, Excel ও PowerPoint টেমপ্লেট এখানে যুক্ত হবে। নতুন ফাইল প্রকাশ হলেই এখান থেকে ফ্রিতে ডাউনলোড করতে পারবেন।',
         'guide'       => [
             ['icon' => 'cat-i-search',   'title' => 'ফাইল খুঁজুন',   'text' => 'Word, Excel বা PowerPoint বেছে নিন — নাম বা কীওয়ার্ড দিয়েও লাইভ সার্চ করতে পারেন।'],
-            ['icon' => 'cat-i-lock',     'title' => 'লগ ইন করুন',   'text' => 'একটি অপারেটর অ্যাকাউন্টেই সব Office ফাইল ও সব টুল আনলক হয়।'],
+            ['icon' => 'cat-i-lock',     'title' => 'বিজ্ঞাপন দেখুন',   'text' => 'মাত্র ১৫ সেকেন্ডের ছোট বিজ্ঞাপন দেখলেই ডাউনলোড সক্রিয় হবে — লগ ইন লাগবে না। সাবস্ক্রাইবারদের বিজ্ঞাপন দেখতে হয় না।'],
             ['icon' => 'cat-i-download', 'title' => 'ডাউনলোড করুন', 'text' => 'পছন্দের ফাইলে ক্লিক করুন — ফাইলটি সরাসরি আপনার ডিভাইসে ডাউনলোড হবে।'],
         ],
         'closing_title' => 'আপনার অফিস ফাইল, আরও দ্রুত',
-        'closing_text'  => 'অ্যাকাউন্ট খুলে Word, Excel ও PowerPoint টেমপ্লেট এক ক্লিকে ডাউনলোড করুন — একই অ্যাকাউন্টে সব টুল।',
+        'closing_text'  => 'Word, Excel ও PowerPoint টেমপ্লেট ফ্রিতে ডাউনলোড করুন — সাবস্ক্রিপশন থাকলে বিজ্ঞাপন ছাড়াই এক ক্লিকে।',
     ]);
     ?>
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>

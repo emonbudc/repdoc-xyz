@@ -578,7 +578,7 @@ if (!function_exists('repdoc_catalog_render')) {
                         <?php elseif ($user === null): ?>
                             <p class="cat-hero-note">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>
-                                <?= $downloads ? 'ডাউনলোড করতে' : 'ডাউনলোডের জন্য' ?> <a href="<?= e($login) ?>">লগ ইন</a> করুন — এক অ্যাকাউন্টেই সব টুল।
+                                ডাউনলোড সম্পূর্ণ ফ্রি — মাত্র ১৫ সেকেন্ডের বিজ্ঞাপনের পরই ফাইলটি পেয়ে যাবেন, লগ ইন লাগবে না। <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রাইবারদের</a> জন্য বিজ্ঞাপন ছাড়াই সরাসরি ডাউনলোড।
                             </p>
                         <?php endif; ?>
                     </div>

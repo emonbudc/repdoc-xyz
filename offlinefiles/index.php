@@ -16,7 +16,7 @@ require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
 $SEO_TITLE = 'PSD, AI ও PLP ডিজাইন টেমপ্লেট — Repdoc';
-$SEO_DESC  = 'Repdoc অফলাইন ফাইল: Adobe Photoshop (PSD), Illustrator (AI) ও PixelLab (PLP) টেমপ্লেট — প্রতিটি ফাইলের বিবরণসহ। লগ ইন করে ডাউনলোড করুন।';
+$SEO_DESC  = 'Repdoc অফলাইন ফাইল: Adobe Photoshop (PSD), Illustrator (AI) ও PixelLab (PLP) টেমপ্লেট — প্রতিটি ফাইলের বিবরণসহ। ফ্রি ডাউনলোড করুন, লগ ইন লাগবে না।';
 $CANON     = repdoc_canonical('offlinefiles/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');
@@ -140,10 +140,10 @@ foreach ($files as $i => $file) {
             'search_placeholder' => 'PSD, AI বা PLP ডিজাইন ফাইল খুঁজুন…',
         ],
         'empty_title' => 'ডিজাইন ফাইল কালেকশন প্রস্তুত হচ্ছে',
-        'empty_text'  => 'খুব শীঘ্রই PSD, AI ও PLP ডিজাইন ফাইল এখানে যুক্ত হবে। অ্যাকাউন্ট নিলে নতুন ফাইল প্রকাশের সাথে সাথেই ডাউনলোড করতে পারবেন।',
+        'empty_text'  => 'খুব শীঘ্রই PSD, AI ও PLP ডিজাইন ফাইল এখানে যুক্ত হবে। নতুন ফাইল প্রকাশ হলেই এখান থেকে ফ্রিতে ডাউনলোড করতে পারবেন।',
         'guide'       => [
             ['icon' => 'cat-i-search',   'title' => 'ডিজাইন বেছে নিন', 'text' => 'PSD, AI বা PLP ফিল্টার করে পছন্দের ডিজাইনের প্রিভিউ দেখে নিন।'],
-            ['icon' => 'cat-i-lock',     'title' => 'লগ ইন করুন',      'text' => 'একটি অপারেটর অ্যাকাউন্টেই সব ডিজাইন ফাইল ও সব টুল আনলক হয়।'],
+            ['icon' => 'cat-i-lock',     'title' => 'বিজ্ঞাপন দেখুন',      'text' => 'মাত্র ১৫ সেকেন্ডের ছোট বিজ্ঞাপন দেখলেই ডাউনলোড সক্রিয় হবে — লগ ইন লাগবে না। সাবস্ক্রাইবারদের বিজ্ঞাপন দেখতে হয় না।'],
             ['icon' => 'cat-i-download', 'title' => 'ডাউনলোড করুন',    'text' => 'ফাইল ডাউনলোড করে Photoshop, Illustrator বা PixelLab-এ খুলে এডিট করুন।'],
         ],
         'closing_title' => 'ডিজাইন শুরু হোক রেডি ফাইল দিয়ে',

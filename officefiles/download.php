@@ -4,19 +4,18 @@ declare(strict_types=1);
 /**
  * Repdoc — officefiles download endpoint.
  *
- * Login-gated file serve for Word / Excel / PowerPoint packs. Listing page
- * (officefiles/index.php) is public; the bytes require an approved
- * operator login — same contract as every other tool (one account,
- * every tool). Direct folder URLs still work on hosts without
- * .htaccess protection, so this proxy is the enforced path linked
- * from the UI.
+ * Free ad-gated file serve for Word / Excel / PowerPoint packs
+ * (owner decision, 2026-11-24): anyone may download after a 15-second
+ * ad gate, at most 5 files a day; subscribers and admins skip the gate.
+ * See src/downloadgate.php. Direct folder URLs still work on hosts
+ * without .htaccess protection, so this proxy is the enforced path
+ * linked from the UI.
  *
  * Usage: download.php?type=word&file=example.docx
  */
 
 require_once __DIR__ . '/../src/bootstrap.php';
-
-require_login();
+require_once __DIR__ . '/../src/downloadgate.php';
 
 $ALLOWED = [
     'word'  => ['doc', 'docx', 'rtf', 'odt', 'zip'],
@@ -59,6 +58,16 @@ if ($real === false || $root === false || !str_starts_with($real, $root) || !is_
         . '<p style="font:16px/1.7 system-ui,sans-serif;max-width:520px;margin:80px auto;text-align:center">'
         . 'ফাইল পাওয়া যায়নি। <a href="' . e(repdoc_url('officefiles/')) . '">ফিরে যান</a></p>';
     exit;
+}
+
+// Ad gate: subscribers/admins serve instantly; everyone else passes
+// the 15-second gate and the daily free cap (src/downloadgate.php).
+$gateStatus = repdoc_download_gate_status('officefiles:' . $type . ':' . $base);
+if ($gateStatus === 'gate') {
+    $self = repdoc_url('officefiles/download.php') . '?' . http_build_query(['type' => $type, 'file' => $base]);
+    repdoc_download_gate_render('officefiles:' . $type . ':' . $base, $base, $self, repdoc_url('officefiles/'));
+} elseif ($gateStatus === 'limit') {
+    repdoc_download_limit_render(repdoc_url('officefiles/'));
 }
 
 $user = current_user();

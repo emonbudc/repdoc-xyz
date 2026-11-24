@@ -488,7 +488,7 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ সবার জন্য খোলা; তৈরি ও ডাউনলোডে অনুমোদিত অপারেটর লগইন লাগে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" data-par alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
+<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ ও টেমপ্লেট ডাউনলোড সবার জন্য ফ্রি; ডকুমেন্ট তৈরি সাবস্ক্রিপশনে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" data-par alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
 
 <section class="sec" id="tools"><h2>সকল টুলস</h2><p>দরকারি ডকুমেন্ট, ফরম ও সফটওয়্যার — এক জায়গায়।</p>
   <div class="grid">

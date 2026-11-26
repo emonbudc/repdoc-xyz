@@ -178,6 +178,7 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
 
                         <form action="../birth/output.php" method="post" id="birthForm" novalidate>
                             <?= csrf_field() ?>
+                            <input type="hidden" name="generator_source" value="v2">
                             <div class="lock-note" id="formLockNote" role="status">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>
                                 <span>আগে উপরে “যাচাই করে ফিল করুন” সম্পন্ন করুন — যাচাই ছাড়া ফর্মে কিছু লেখা বা জমা দেওয়া যাবে না।</span>

@@ -1881,13 +1881,17 @@ function repdoc_turnstile_enabled(): bool
 function repdoc_turnstile_widget(string $action = ''): string
 {
     if (!repdoc_turnstile_enabled()) return '';
-    // Lazy Turnstile (2026-11-27 UX fix): the challenge script is NOT loaded
-    // at page load — on phones the always-on widget made typing lag/hang and
-    // intermittently failed to render on first load, trapping the form. Now
-    // api.js loads and the widget executes only when the form is submitted;
-    // the token callback then re-submits the form natively. Fixed size (not
-    // "flexible") so opening the on-screen keyboard cannot resize/re-render
-    // it. Server-side verification is unchanged.
+    // Lazy Turnstile v2 (2026-11-27): v1 loaded api.js only at submit and
+    // used execution:"execute" — on the owner's phone that path submitted
+    // without a valid token ("ক্যাপচা যাচাই ব্যর্থ"). v2 keeps the proven
+    // render-mode flow (widget fills cf-turnstile-response itself, form
+    // posts natively) but starts it on the user's FIRST interaction with
+    // the form instead of at page load, so the heavy challenge JS no longer
+    // runs while the page opens and the keyboard/first keystrokes stay
+    // smooth. Fixed size (not "flexible") avoids resize/re-render when the
+    // on-screen keyboard opens. If the user submits before the token is
+    // ready, the submit waits (with a status line) until the callback
+    // arrives, then re-submits natively.
     static $seq = 0;
     $seq++;
     $id = 'repdoc-ts-' . $seq;
@@ -1897,28 +1901,31 @@ function repdoc_turnstile_widget(string $action = ''): string
         . '<script>(function(){'
         . 'var slot=document.getElementById(' . json_encode($id) . ');if(!slot)return;'
         . 'var form=slot.closest("form");if(!form)return;'
-        . 'var wid=null,busy=false,ready=false,timer=null;'
+        . 'var wid=null,started=false,ready=false,waiting=false,poll=null;'
         . 'function msg(t){slot.textContent=t||"";}'
-        . 'function fail(){busy=false;clearTimeout(timer);msg("ক্যাপচা লোড হয়নি — আবার সাবমিট বোতাম চাপুন।");if(wid!==null&&window.turnstile){try{turnstile.reset(wid);}catch(e){}}}'
-        . 'function run(){'
-        . 'var opts={sitekey:' . $site . ',execution:"execute",theme:"light",size:"normal",'
-        . 'callback:function(){clearTimeout(timer);busy=false;ready=true;msg("");form.requestSubmit();},'
-        . '"error-callback":function(){fail();return true;},"timeout-callback":function(){fail();}};'
+        . 'function proceed(){if(!waiting||!ready)return;waiting=false;clearInterval(poll);msg("");form.requestSubmit();}'
+        . 'function fail(){waiting=false;clearInterval(poll);ready=false;msg("ক্যাপচা লোড হয়নি — আবার সাবমিট বোতাম চাপুন।");if(wid!==null&&window.turnstile){try{turnstile.reset(wid);}catch(e){}}}'
+        . 'function render(){'
+        . 'var opts={sitekey:' . $site . ',theme:"light",size:"normal",'
+        . 'callback:function(){ready=true;proceed();},'
+        . '"expired-callback":function(){ready=false;if(wid!==null&&window.turnstile){try{turnstile.reset(wid);}catch(e){}}},'
+        . '"error-callback":function(){if(waiting)fail();return true;}};'
         . 'if(' . $act . ')opts.action=' . $act . ';'
-        . 'if(wid===null){wid=turnstile.render(slot,opts);}else{turnstile.reset(wid);}'
-        . 'slot.style.minHeight="78px";turnstile.execute(wid);'
-        . 'timer=setTimeout(function(){if(busy)fail();},20000);}'
-        . 'function load(){'
-        . 'if(window.turnstile){run();return;}'
-        . 'if(window.__repdocTsLoading){var iv=setInterval(function(){if(window.turnstile){clearInterval(iv);run();}},200);setTimeout(function(){clearInterval(iv);if(busy&&!window.turnstile)fail();},15000);return;}'
+        . 'wid=turnstile.render(slot,opts);}'
+        . 'function init(){'
+        . 'if(started)return;started=true;'
+        . 'if(window.turnstile){render();return;}'
+        . 'if(window.__repdocTsLoading){var iv=setInterval(function(){if(window.turnstile){clearInterval(iv);render();}},200);setTimeout(function(){clearInterval(iv);if(waiting)fail();},15000);return;}'
         . 'window.__repdocTsLoading=true;'
         . 'var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;'
-        . 'sc.onload=function(){var iv=setInterval(function(){if(window.turnstile){clearInterval(iv);run();}},100);setTimeout(function(){clearInterval(iv);},10000);};'
-        . 'sc.onerror=function(){window.__repdocTsLoading=false;fail();};'
+        . 'sc.onload=function(){var iv=setInterval(function(){if(window.turnstile){clearInterval(iv);render();}},100);setTimeout(function(){clearInterval(iv);},10000);};'
+        . 'sc.onerror=function(){window.__repdocTsLoading=false;if(waiting)fail();};'
         . 'document.head.appendChild(sc);}'
+        . '["focusin","pointerdown","input"].forEach(function(ev){form.addEventListener(ev,init);});'
         . 'form.addEventListener("submit",function(ev){'
         . 'if(ready){ready=false;return;}'
-        . 'ev.preventDefault();if(busy)return;busy=true;msg("নিরাপত্তা যাচাই চলছে…");load();'
+        . 'ev.preventDefault();init();if(waiting)return;waiting=true;msg("নিরাপত্তা যাচাই চলছে…");'
+        . 'var n=0;clearInterval(poll);poll=setInterval(function(){n++;if(ready){proceed();}else if(n>80){fail();}},250);'
         . '});'
         . '})();</script>';
 }

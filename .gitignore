@@ -92,3 +92,8 @@ love/passport_keys.secret
 # VoterSearch private index data (local only; DB exceeds GitHub's 100 MB file limit)
 tools/votersearch/data/*
 !tools/votersearch/data/.htaccess
+# Pdf Tools runtime (installed on the host by the setup page; jobs are private uploads)
+love/pytools/pylibs/
+love/uploads/pdf-tools/
+
+__pycache__/

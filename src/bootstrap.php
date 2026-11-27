@@ -2155,6 +2155,8 @@ function repdoc_default_tools(): array
         'birth_export'    => 'Record export / download',
         'birth_detail'    => 'Record detail',
         'voter_search'    => 'Voter list search (V2)',
+        'pdf_voter_list'  => 'PDF: Voter list converter',
+        'pdf_birth_book'  => 'PDF: Birth book converter',
         'certificate'     => 'Education certificates',
         'cvmaker'         => 'CV maker',
         'nid'             => 'National ID card (NID)',

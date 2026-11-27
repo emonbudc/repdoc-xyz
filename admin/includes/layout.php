@@ -41,6 +41,7 @@ function admin_nav_items(): array
         'turnstile.php'    => ['label' => 'Turnstile Captcha', 'icon' => 'a-shield'],
         'subscriptions.php' => ['label' => 'Subscriptions', 'icon' => 'a-target'],
         'backup.php'       => ['label' => 'Backup',             'icon' => 'a-shield'],
+        'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'a-file'],
     ];
 
     $union = [
@@ -159,6 +160,8 @@ function admin_tool_registry(): array
         ['name' => 'BDRIS Tools', 'cat' => 'Birth', 'slug' => 'bdris-tools', 'url' => '../tools/bdris-tools/index.php', 'check' => '../tools/bdris-tools/index.php', 'keys' => ['birth_search', 'birth_export', 'birth_detail']],
         ['name' => 'Voter List Search', 'cat' => 'Voter', 'slug' => 'votersearch', 'url' => '../tools/votersearch/index.php', 'check' => '../tools/votersearch/index.php', 'keys' => []],
         ['name' => 'Voter Search V2', 'cat' => 'Voter', 'slug' => 'votersearch-v2', 'url' => '../tools/votersearch-V2/find/index.php', 'check' => '../tools/votersearch-V2/find/index.php', 'keys' => ['voter_search']],
+        ['name' => 'Voter List Converter (PDF)', 'cat' => 'PDF', 'slug' => 'pdf-voter-list', 'url' => '../tools/pdf-tools/voter-list/', 'check' => '../tools/pdf-tools/voter-list/index.php', 'keys' => ['pdf_voter_list']],
+        ['name' => 'Birth Book Converter (PDF)', 'cat' => 'PDF', 'slug' => 'pdf-birth-book', 'url' => '../tools/pdf-tools/birth-book/', 'check' => '../tools/pdf-tools/birth-book/index.php', 'keys' => ['pdf_birth_book']],
         ['name' => 'National ID Card (NID)', 'cat' => 'Identity', 'slug' => 'nid', 'url' => '../genaretor/nid/', 'check' => '../genaretor/nid/index.php', 'keys' => ['nid']],
         ['name' => 'Smart NID', 'cat' => 'Identity', 'slug' => 'smart-nid', 'url' => '../genaretor/smartnid/', 'check' => '../genaretor/smartnid/index.php', 'keys' => ['smartnid']],
         ['name' => 'Passport Size Photo', 'cat' => 'Identity', 'slug' => 'passport-photo', 'url' => '../tools/passport/', 'check' => '../tools/passport/index.php', 'keys' => ['passport_photo']],
@@ -201,6 +204,7 @@ function admin_tool_icon(string $category): string
     $icons = [
         'Birth' => 'a-id', 'Death' => 'a-file', 'Identity' => 'a-id', 'Education' => 'a-file', 'Documents' => 'a-file',
         'Voter' => 'a-users',
+        'PDF' => 'a-file',
         'Land' => 'a-grid', 'Templates' => 'a-layout', 'Public pages' => 'a-link',
         'Admin' => 'a-lock', 'Applications' => 'a-users',
     ];
@@ -322,7 +326,7 @@ function admin_page_start(string $title, string $active): void
         ['label' => '', 'keys' => ['changelog.php']],
         ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
         ['label' => 'SEO & Monetization', 'keys' => ['seo.php', 'ads', 'important-links.php']],
-        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php']],
+        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php', 'pdf-tools-setup.php']],
         ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
     ];
     $navAssigned = [];

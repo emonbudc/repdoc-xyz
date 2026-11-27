@@ -1,0 +1,4 @@
+<?php
+declare(strict_types=1);
+$pdfToolSlug = 'voter-list';
+require dirname(__DIR__) . '/tool.php';

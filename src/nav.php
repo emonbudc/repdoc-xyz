@@ -95,9 +95,9 @@ if (!function_exists('repdoc_render_tool_header')) {
                             </a>
                         <?php endif; ?>
 
-                        <a class="login-pill" href="<?= e(repdoc_url('public/logout.php')) ?>" aria-label="<?= $en ? 'Log out' : 'লগআউট' ?>">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-                            <span><?= $en ? 'Log out' : 'লগআউট' ?></span>
+                        <a class="login-pill" href="<?= e(repdoc_panel_home()) ?>" aria-label="<?= $en ? 'Dashboard' : 'ড্যাশবোর্ড' ?>">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                            <span><?= $en ? 'Dashboard' : 'ড্যাশবোর্ড' ?></span>
                         </a>
                     <?php else: ?>
                         <a class="login-pill" href="<?= e(repdoc_url('public/login/')) ?>" aria-label="<?= $en ? 'Log in' : 'লগ ইন' ?>">

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/seo_controls.php';
+require_once __DIR__ . '/seo_settings.php';
 require_once __DIR__ . '/sonod_guides.php';
 
 /**
@@ -131,11 +132,18 @@ if (!function_exists('repdoc_jsonld_site')) {
         if ($done) return;
         $done = true;
 
+        // Identity values come from love/seo_settings.json (admin SEO page)
+        // with defaults identical to the previously hardcoded values, so an
+        // absent settings file leaves this graph byte-for-byte unchanged.
+        $org = function_exists('repdoc_seo_org') ? repdoc_seo_org() : [];
+        $orgName  = trim((string) ($org['name'] ?? '')) !== '' ? (string) $org['name'] : 'Repdoc';
+        $orgImage = trim((string) ($org['og_image'] ?? '')) !== '' ? (string) $org['og_image'] : 'src/assets/image/og-cover.png';
+
         $base = repdoc_canonical();
         repdoc_jsonld([
             '@type'       => 'Organization',
             '@id'         => $base . '#org',
-            'name'        => 'Repdoc',
+            'name'        => $orgName,
             'url'         => $base,
             'logo'        => [
                 '@type'  => 'ImageObject',
@@ -144,19 +152,19 @@ if (!function_exists('repdoc_jsonld_site')) {
                 'width'  => 480,
                 'height' => 160,
             ],
-            'image'       => repdoc_canonical('src/assets/image/og-cover.png'),
+            'image'       => repdoc_canonical($orgImage),
             'description' => 'বাংলাদেশের কম্পিউটার অপারেটরদের জন্য স্বতন্ত্র ডকুমেন্ট-টেমপ্লেট টুলকিট।',
-            'email'       => 'support@repdoc.xyz',
-            'telephone'   => '+8801456151169',
+            'email'       => (string) ($org['email'] ?? 'support@repdoc.xyz'),
+            'telephone'   => (string) ($org['telephone'] ?? '+8801456151169'),
             'address'     => [
                 '@type'           => 'PostalAddress',
-                'addressLocality' => 'Bogura',
-                'addressRegion'   => 'Bogura, Bangladesh',
-                'addressCountry'  => 'BD',
+                'addressLocality' => (string) ($org['locality'] ?? 'Bogura'),
+                'addressRegion'   => (string) ($org['region'] ?? 'Bogura, Bangladesh'),
+                'addressCountry'  => (string) ($org['country'] ?? 'BD'),
             ],
             'areaServed'  => ['@type' => 'Country', 'name' => 'Bangladesh'],
             'audience'    => ['@type' => 'Audience', 'audienceType' => 'Computer operators with a business or job, Bangladesh'],
-            'sameAs'      => [
+            'sameAs'      => is_array($org['same_as'] ?? null) && $org['same_as'] !== [] ? array_values($org['same_as']) : [
                 'https://github.com/Repdoc-BD',
                 'https://t.me/Repdocbdofficial',
                 'https://www.youtube.com/@Repdocbdofficial',
@@ -194,7 +202,14 @@ if (!function_exists('repdoc_seo_head')) {
         $canonical   = (string) ($opts['canonical'] ?? repdoc_canonical());
         $type        = (string) ($opts['type'] ?? 'website');
         $imageGiven  = isset($opts['image']);
-        $image       = (string) ($opts['image'] ?? repdoc_canonical('src/assets/image/og-cover.png'));
+        $defaultOgImage = 'src/assets/image/og-cover.png';
+        if (function_exists('repdoc_seo_org')) {
+            $configuredOg = trim((string) (repdoc_seo_org()['og_image'] ?? ''));
+            if ($configuredOg !== '') {
+                $defaultOgImage = $configuredOg;
+            }
+        }
+        $image       = (string) ($opts['image'] ?? repdoc_canonical($defaultOgImage));
         $imageAlt    = (string) ($opts['imageAlt'] ?? $title);
         $imageWidth  = $opts['imageWidth'] ?? ($imageGiven ? null : 1200);
         $imageHeight = $opts['imageHeight'] ?? ($imageGiven ? null : 630);

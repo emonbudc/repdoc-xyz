@@ -266,7 +266,7 @@ $changelog = [
             'New admin page for SEO and health checks.',
         ],
         'links' => [
-            'SEO & Health' => 'seo-health.php',
+            'SEO & Health' => 'seo.php',
         ],
     ],
     [

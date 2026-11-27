@@ -22,8 +22,7 @@ function admin_nav_items(): array
         'index.php'        => ['label' => 'Dashboard',          'icon' => 'a-home'],
         'profile.php'      => ['label' => 'My Profile',         'icon' => 'a-id'],
         'changelog.php'    => ['label' => 'Changelog',          'icon' => 'a-log'],
-        'seo-health.php'   => ['label' => 'SEO & Health',       'icon' => 'a-search'],
-        'meta-pixel.php'   => ['label' => 'Meta Pixel',         'icon' => 'a-target'],
+        'seo.php'          => ['label' => 'SEO',                'icon' => 'a-search'],
         'ads'              => [
             'label'    => 'Adsterra Ads',
             'icon'     => 'a-tag',
@@ -322,7 +321,7 @@ function admin_page_start(string $title, string $active): void
         ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'folder-genaretor', 'folder-tools', 'folder-showcase', 'folder-offlinefiles', 'folder-officefiles']],
         ['label' => '', 'keys' => ['changelog.php']],
         ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
-        ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'meta-pixel.php', 'ads', 'important-links.php']],
+        ['label' => 'SEO & Monetization', 'keys' => ['seo.php', 'ads', 'important-links.php']],
         ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php']],
         ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
     ];

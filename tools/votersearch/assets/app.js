@@ -6,9 +6,11 @@
         q: "",
         union: "",
         area: "",
+        gender: "",
         page: 1,
         limit: 20,
         total: 0,
+        capped: false,
         items: [],
         filters: null,
         selectedId: null,
@@ -16,13 +18,7 @@
         searchSeq: 0,
         searchAbort: null,
         voterAbort: null,
-        live: true,
-        pdf: null,
-        pdfLoadSeq: 0,
-        pdfRenderSeq: 0,
-        loadingTask: null,
-        currentDoc: null,
-        advOpen: false,
+        searched: false,
         adv: {
             name: "", father: "", mother: "", voter_no: "",
             address: "", occupation: "", serial_min: "", serial_max: "", page_no: ""
@@ -37,32 +33,6 @@
 
     var els = {};
     var toastTimer = null;
-    var pdfJsPromise = null;
-
-    function ensurePdfJs() {
-        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-        if (pdfJsPromise) return pdfJsPromise;
-        pdfJsPromise = new Promise(function (resolve, reject) {
-            var script = document.createElement("script");
-            script.src = "assets/pdfjs/pdf.min.js";
-            script.onload = function () {
-                if (!window.pdfjsLib) {
-                    reject(new Error("PDF engine failed to load."));
-                    return;
-                }
-                if (window.pdfjsLib.GlobalWorkerOptions) {
-                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js";
-                }
-                resolve(window.pdfjsLib);
-            };
-            script.onerror = function () {
-                pdfJsPromise = null;
-                reject(new Error("PDF engine failed to load."));
-            };
-            document.head.appendChild(script);
-        });
-        return pdfJsPromise;
-    }
 
     function $(id) {
         return document.getElementById(id);
@@ -75,6 +45,24 @@
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+    }
+
+    function bn(value) {
+        var digits = "০১২৩৪৫৬৭৮৯";
+        return String(value === null || value === undefined ? "" : value).replace(/[0-9]/g, function (d) {
+            return digits.charAt(Number(d));
+        });
+    }
+
+    function fmt(value) {
+        var number = Number(value);
+        if (!isFinite(number)) return "—";
+        return bn(number.toLocaleString("en-US"));
+    }
+
+    function show(value) {
+        var s = String(value === null || value === undefined ? "" : value).trim();
+        return s === "" || s === "N/A" ? "—" : s;
     }
 
     function dobEn(value) {
@@ -95,10 +83,10 @@
         return m[3] + "1019510" + tail;
     }
 
-    function fmt(value) {
-        var number = Number(value);
-        if (!isFinite(number)) return "—";
-        return number.toLocaleString("en-US");
+    function genderLabel(value) {
+        if (value === "female") return "মহিলা";
+        if (value === "male") return "পুরুষ";
+        return "—";
     }
 
     function apiUrl(action, params) {
@@ -129,18 +117,6 @@
                 return payload;
             });
         });
-    }
-
-    function debounce(fn, wait) {
-        var timer = null;
-        return function () {
-            var args = arguments;
-            var self = this;
-            clearTimeout(timer);
-            timer = setTimeout(function () {
-                fn.apply(self, args);
-            }, wait);
-        };
     }
 
     function toast(message) {
@@ -177,24 +153,17 @@
 
     function cacheElements() {
         [
-            "searchForm", "q", "searchProgress", "unionFilter", "areaFilter",
-            "clearSearch", "stats", "workspace", "results",
-            "resultsScroll", "resultsTitle", "resultCount", "resultTime",
-            "loadMore", "emptyState", "suggestAreas", "viewerPanel", "viewerClose",
-            "viewerEmpty", "viewerBody", "backdrop", "toast",
-            "builtAt", "vAvatar", "vName", "vStatus", "vMeta",
-            "copyBtn", "dVoterNo", "dSerial", "dFather", "dMother", "dOccupation",
-            "dDob", "dNid", "dAddress", "dChips", "pdfFileName", "liveToggle",
-            "pdfToolbar", "pagePrev", "pageNext", "pageNow", "pageTotal",
-            "zoomIn", "zoomOut", "zoomFit", "jumpVoter", "pdfStage", "pdfOff",
-            "pdfLoading", "pdfError", "retryPdf", "enableLive", "pdfCanvasWrap",
-            "pdfCanvas", "pdfOverlay", "pdfHighlight", "hlTag",
-            "advToggle", "advPanel", "advCount", "advClear",
+            "searchForm", "q", "unionFilter", "areaFilter", "genderFilter",
+            "builtAt", "resultTitle", "resultMeta", "resultBody", "resultEmpty",
+            "pager", "pagerInfo", "pagerBtns", "perPage", "printBtn",
+            "suggestAreas", "detailDialog", "detailTop", "detailGrid",
+            "detailClose", "copyBtn", "toast",
             "advName", "advFather", "advMother", "advVoterNo", "advAddress",
             "advOccupation", "advSerialMin", "advSerialMax", "advPage"
         ].forEach(function (id) {
             els[id] = $(id);
         });
+        els.resultsSection = $("results");
     }
 
     function advUrlKey(field) {
@@ -206,10 +175,10 @@
         state.q = (params.get("q") || "").trim().slice(0, 120);
         state.union = params.get("union") || "";
         state.area = params.get("area") || "";
+        state.gender = params.get("gender") || "";
         ADV_FIELDS.forEach(function (pair) {
             state.adv[pair[0]] = (params.get(advUrlKey(pair[0])) || "").trim();
         });
-        state.advOpen = params.get("adv") === "1" || countAdv(state.adv) > 0;
         var id = parseInt(params.get("id") || "", 10);
         return isFinite(id) && id > 0 ? id : null;
     }
@@ -219,7 +188,7 @@
         if (state.q) params.set("q", state.q);
         if (state.union) params.set("union", state.union);
         if (state.area) params.set("area", state.area);
-        if (state.advOpen) params.set("adv", "1");
+        if (state.gender) params.set("gender", state.gender);
         ADV_FIELDS.forEach(function (pair) {
             var value = state.adv[pair[0]];
             if (value) params.set(advUrlKey(pair[0]), value);
@@ -228,16 +197,6 @@
         var query = params.toString();
         var next = window.location.pathname + (query ? "?" + query : "");
         window.history.replaceState(null, "", next);
-    }
-
-    function syncControls() {
-        els.q.value = state.q;
-        els.unionFilter.value = state.union;
-        populateAreas();
-        els.areaFilter.value = state.area;
-        syncAdvInputs();
-        setAdvOpen(state.advOpen);
-        updateClearButton();
     }
 
     function advFromInputs() {
@@ -254,30 +213,15 @@
         }).length;
     }
 
-    function updateAdvBadge() {
-        var count = countAdv(advFromInputs());
-        els.advCount.textContent = String(count);
-        els.advCount.hidden = count === 0;
-        updateClearButton();
-    }
-
-    function updateClearButton() {
-        var active = els.q.value.trim() !== "" || !!state.union || !!state.area ||
-            countAdv(advFromInputs()) > 0;
-        els.clearSearch.hidden = !active;
-    }
-
-    function setAdvOpen(open) {
-        state.advOpen = !!open;
-        els.advPanel.hidden = !state.advOpen;
-        els.advToggle.setAttribute("aria-expanded", state.advOpen ? "true" : "false");
-    }
-
-    function syncAdvInputs() {
+    function syncControls() {
+        els.q.value = state.q;
+        els.unionFilter.value = state.union;
+        populateAreas();
+        els.areaFilter.value = state.area;
+        els.genderFilter.value = state.gender;
         ADV_FIELDS.forEach(function (pair) {
             els[pair[1]].value = state.adv[pair[0]] || "";
         });
-        updateAdvBadge();
     }
 
     function loadMeta() {
@@ -327,6 +271,7 @@
             select.appendChild(option);
         });
         select.value = state.union;
+        populateAreas();
     }
 
     function areasForUnion(key) {
@@ -366,6 +311,10 @@
     function populateSuggestions() {
         var areas = areasForUnion("").slice(0, 5);
         els.suggestAreas.innerHTML = "";
+        if (!areas.length) return;
+        var label = document.createElement("span");
+        label.textContent = "জনপ্রিয় এলাকা:";
+        els.suggestAreas.appendChild(label);
         areas.forEach(function (area) {
             var button = document.createElement("button");
             button.type = "button";
@@ -374,8 +323,8 @@
                 state.area = area.area_no;
                 state.union = "";
                 syncControls();
-                state.page = 1;
-                runSearch(false, true);
+                runSearch(1);
+                scrollToResults();
             });
             els.suggestAreas.appendChild(button);
         });
@@ -383,113 +332,20 @@
 
     /* ---------- search ---------- */
 
-    function currentQuery() {
-        return els.q.value.trim();
-    }
-
     function hasFilters() {
-        if (state.union || state.area) return true;
+        if (state.union || state.area || state.gender) return true;
         return countAdv(state.adv) > 0;
     }
 
-    function skeleton() {
-        var html = "";
-        for (var i = 0; i < 6; i++) {
-            html += '<div class="skeleton-card"><span class="sk sk-avatar"></span><span>' +
-                '<span class="sk sk-line w60"></span><span class="sk sk-line w40"></span></span></div>';
-        }
-        els.results.innerHTML = html;
-        els.loadMore.hidden = true;
-        els.emptyState.classList.add("hidden");
-        els.resultsTitle.textContent = "Searching the index…";
-        els.resultCount.textContent = "—";
-        els.resultTime.textContent = "";
+    function scrollToResults() {
+        els.resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function searchHint(message) {
-        els.results.innerHTML = '<div class="no-results"><strong>Keep typing</strong><span>' +
-            esc(message) + "</span></div>";
-        els.loadMore.hidden = true;
-        els.emptyState.classList.add("hidden");
-        els.resultCount.textContent = "0";
-        els.resultTime.textContent = "";
-        els.resultsTitle.textContent = "Waiting for a better query";
-        hideWorkspace();
-    }
-
-    function runSearch(append, fromSubmit) {
-        var q = currentQuery();
-        state.q = q;
-        state.union = els.unionFilter.value;
-        state.area = els.areaFilter.value;
-        state.adv = advFromInputs();
-        updateClearButton();
-
-        var chars = Array.from(q).length;
-        if (!append) {
-            state.page = 1;
-        }
-        if (!q && !hasFilters()) {
-            resetResultsView();
-            writeUrl();
-            return;
-        }
-        if (q && chars < 2 && !hasFilters()) {
-            searchHint("কমপক্ষে ২টি অক্ষর লিখুন, অথবা একটি ইউনিয়ন বা এলাকা বাছুন।");
-            return;
-        }
-
-        if (state.searchAbort) state.searchAbort.abort();
-        state.searchAbort = new AbortController();
-        var seq = ++state.searchSeq;
-        var pageToLoad = append ? state.page + 1 : 1;
-        els.searchForm.classList.add("is-loading");
-        showWorkspace();
-        if (!append) skeleton();
-
-        var params = {
-            q: q,
-            union: state.union,
-            area: state.area,
-            page: pageToLoad,
-            limit: state.limit
-        };
-        ADV_FIELDS.forEach(function (pair) {
-            params[pair[0]] = state.adv[pair[0]];
-        });
-        var url = apiUrl("search", params);
-
-        fetchJson(url, state.searchAbort.signal).then(function (data) {
-            if (seq !== state.searchSeq) return;
-            state.page = data.page;
-            state.total = data.total;
-            state.capped = !!data.capped;
-            if (append) {
-                state.items = state.items.concat(data.items);
-            } else {
-                state.items = data.items;
-            }
-            renderResults();
-            writeUrl();
-            if (fromSubmit && data.items.length && !state.selectedId) {
-                selectVoter(data.items[0].id, false);
-            }
-        }).catch(function (error) {
-            if (error.name === "AbortError") return;
-            if (seq !== state.searchSeq) return;
-            els.results.innerHTML = '<div class="no-results"><strong>Search failed</strong><span>' +
-                esc(error.message || "Try again in a moment.") + "</span></div>";
-            els.emptyState.classList.add("hidden");
-            els.loadMore.hidden = true;
-            els.resultCount.textContent = "—";
-            els.resultTime.textContent = "";
-            els.resultsTitle.textContent = "Something went wrong";
-            toast(error.message || "Search failed.");
-        }).finally(function () {
-            if (seq === state.searchSeq) {
-                els.searchForm.classList.remove("is-loading");
-            }
-        });
+    function showMessage(title, text) {
+        els.resultBody.innerHTML = "";
+        els.resultEmpty.hidden = false;
+        els.resultEmpty.innerHTML = "<strong>" + esc(title) + "</strong>" + esc(text);
+        els.pager.hidden = true;
     }
 
     function resetResultsView() {
@@ -497,27 +353,87 @@
         state.total = 0;
         state.capped = false;
         state.page = 1;
-        els.results.innerHTML = "";
-        els.emptyState.classList.remove("hidden");
-        els.loadMore.hidden = true;
-        els.resultsTitle.textContent = "Ready when you are";
-        els.resultCount.textContent = "—";
-        els.resultTime.textContent = "";
-        hideWorkspace();
+        state.searched = false;
+        showMessage("অনুসন্ধান শুরু করুন", "নাম, ভোটার নম্বর, পিতা/মাতার নাম বা ঠিকানা দিয়ে খুঁজুন।");
+        els.resultTitle.textContent = "সার্চ ফলাফল";
+        els.resultMeta.textContent = "০ জন ভোটার";
     }
 
-    function showWorkspace() {
-        if (!els.workspace || !els.workspace.hidden) return;
-        els.workspace.hidden = false;
+    function setLoading(loading) {
+        els.resultsSection.classList.toggle("results-loading", loading);
+        if (loading) {
+            els.resultMeta.textContent = "খোঁজা হচ্ছে…";
+        }
     }
 
-    function hideWorkspace() {
-        if (!els.workspace) return;
-        els.workspace.hidden = true;
+    function runSearch(page) {
+        state.q = els.q.value.trim();
+        state.union = els.unionFilter.value;
+        state.area = els.areaFilter.value;
+        state.gender = els.genderFilter.value;
+        state.adv = advFromInputs();
+
+        var chars = Array.from(state.q).length;
+        if (!state.q && !hasFilters()) {
+            resetResultsView();
+            writeUrl();
+            return;
+        }
+        if (state.q && chars < 2 && !hasFilters()) {
+            showMessage("আরও লিখুন", "কমপক্ষে ২টি অক্ষর লিখুন, অথবা একটি ইউনিয়ন বা এলাকা বাছুন।");
+            els.resultTitle.textContent = "অনুসন্ধানের ফলাফল";
+            els.resultMeta.textContent = "০ জন ভোটার";
+            return;
+        }
+
+        page = Math.max(1, Number(page) || 1);
+        if (state.searchAbort) state.searchAbort.abort();
+        state.searchAbort = new AbortController();
+        var seq = ++state.searchSeq;
+        setLoading(true);
+
+        var params = {
+            q: state.q,
+            union: state.union,
+            area: state.area,
+            gender: state.gender,
+            page: page,
+            limit: state.limit
+        };
+        ADV_FIELDS.forEach(function (pair) {
+            params[pair[0]] = state.adv[pair[0]];
+        });
+
+        fetchJson(apiUrl("search", params), state.searchAbort.signal).then(function (data) {
+            if (seq !== state.searchSeq) return;
+            state.page = data.page;
+            state.total = data.total;
+            state.capped = !!data.capped;
+            state.items = data.items || [];
+            state.searched = true;
+            els.resultTitle.textContent = "অনুসন্ধানের ফলাফল";
+            var shown = state.capped && state.total >= 2000 ? fmt(state.total) + "+" : fmt(state.total);
+            els.resultMeta.textContent = shown + " জন ভোটার পাওয়া গেছে · " + bn(data.took_ms) + " মিলিসেকেন্ড";
+            renderRows();
+            renderPager();
+            writeUrl();
+        }).catch(function (error) {
+            if (error.name === "AbortError") return;
+            if (seq !== state.searchSeq) return;
+            state.items = [];
+            showMessage("অনুসন্ধান সম্পন্ন হয়নি", error.message || "আবার চেষ্টা করুন।");
+            els.resultTitle.textContent = "অনুসন্ধানের ফলাফল";
+            els.resultMeta.textContent = "সমস্যা হয়েছে";
+            toast(error.message || "Search failed.");
+        }).finally(function () {
+            if (seq === state.searchSeq) {
+                setLoading(false);
+            }
+        });
     }
 
     function highlightTokens() {
-        return currentQuery().split(/\s+/).filter(function (token) {
+        return state.q.split(/\s+/).filter(function (token) {
             return Array.from(token).length >= 2;
         });
     }
@@ -538,163 +454,136 @@
         }).join("");
     }
 
+    function renderRows() {
+        var rows = state.items;
+        if (!rows.length) {
+            showMessage("কোনো রেকর্ড পাওয়া যায়নি", "বানান বদলে দেখুন, অথবা ফিল্টার কমিয়ে আবার চেষ্টা করুন।");
+            return;
+        }
+        els.resultEmpty.hidden = true;
+        var tokens = highlightTokens();
+        var html = "";
+        rows.forEach(function (r, index) {
+            var cancelled = r.status !== "ok";
+            html += "<tr>";
+            html += '<td class="app">' + esc(show(r.voter_no_digits || r.voter_no)) + "</td>";
+            html += '<td class="name">' + markText(r.name || "নাম নেই", tokens) +
+                (cancelled ? '<span class="tag-no">বাতিল</span>' : "") + "</td>";
+            html += "<td>" + esc(show(r.serial_bn || r.serial)) + "</td>";
+            html += "<td>" + esc(show(r.father)) + "</td>";
+            html += "<td>" + esc(show(r.mother)) + "</td>";
+            html += '<td class="muted">' + esc(show(r.area)) + "</td>";
+            html += '<td class="muted">' + esc(show(r.union)) + "</td>";
+            html += "<td>" + esc(genderLabel(r.gender)) + "</td>";
+            html += '<td><button type="button" class="row-link link-btn" data-detail="' + index + '">বিস্তারিত</button></td>';
+            html += "</tr>";
+        });
+        els.resultBody.innerHTML = html;
+    }
+
+    function renderPager() {
+        var total = state.total;
+        var pages = Math.ceil(total / state.limit);
+        if (pages <= 1) {
+            els.pager.hidden = true;
+            return;
+        }
+        els.pager.hidden = false;
+        var page = state.page;
+        var from = (page - 1) * state.limit + 1;
+        var to = Math.min(total, page * state.limit);
+        els.pagerInfo.textContent = bn(from) + "–" + bn(to) + " / " + fmt(total) + " ভোটার";
+        var start = Math.max(1, page - 2);
+        var end = Math.min(pages, start + 4);
+        start = Math.max(1, end - 4);
+        var html = '<button type="button" class="pg" data-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">আগের</button>";
+        if (start > 1) {
+            html += '<button type="button" class="pg" data-page="1">১</button>';
+            if (start > 2) { html += '<button type="button" class="pg" disabled>…</button>'; }
+        }
+        for (var i = start; i <= end; i++) {
+            html += '<button type="button" class="pg' + (i === page ? " active" : "") + '" data-page="' + i + '">' + bn(i) + "</button>";
+        }
+        if (end < pages) {
+            if (end < pages - 1) { html += '<button type="button" class="pg" disabled>…</button>'; }
+            html += '<button type="button" class="pg" data-page="' + pages + '">' + bn(pages) + "</button>";
+        }
+        html += '<button type="button" class="pg" data-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">পরের</button>";
+        els.pagerBtns.innerHTML = html;
+    }
+
+    /* ---------- voter detail ---------- */
+
     function initialOf(name) {
         var chars = Array.from(String(name || "?").replace(/\s+/g, ""));
         return chars.length ? chars[0] : "?";
     }
 
-    function cardHtml(item, tokens) {
-        var cancelled = item.status !== "ok";
-        return '<button type="button" class="result-card" data-id="' + item.id + '"' +
-            (state.selectedId === item.id ? ' aria-pressed="true"' : "") + '>' +
-            '<span class="avatar" aria-hidden="true">' + esc(initialOf(item.name)) + "</span>" +
-            '<span class="rc-body">' +
-            '<span class="rc-name">' + markText(item.name || "নাম নেই", tokens) + "</span>" +
-            '<span class="rc-sub">' +
-            '<span class="vno">' + esc(item.voter_no_digits || item.voter_no || "—") + "</span>" +
-            '<span class="mini-dot"></span>' +
-            '<span class="trunc">' + esc(item.area || "—") + "</span>" +
-            '<span class="mini-dot union-name"></span>' +
-            '<span class="trunc union-name">' + esc(item.union || "") + "</span>" +
-            "</span></span>" +
-            '<span class="rc-right">' +
-            '<span class="status-tag ' + (cancelled ? "no" : "ok") + '">' +
-            (cancelled ? "বাতিল" : "সক্রিয়") + "</span>" +
-            '<svg class="rc-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">' +
-            '<path d="m8 5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-            "</span></button>";
+    function openDetail(index) {
+        var r = state.items[index];
+        if (!r) return;
+        selectVoter(r.id);
     }
 
-    function renderResults() {
-        var tokens = highlightTokens();
-        if (!state.items.length) {
-            els.results.innerHTML = '<div class="no-results"><strong>No voters found</strong>' +
-                "<span>বানান বদলে দেখুন, অথবা ফিল্টার কমিয়ে আবার চেষ্টা করুন।</span></div>";
-            els.emptyState.classList.add("hidden");
-            els.loadMore.hidden = true;
-        } else {
-            els.results.innerHTML = state.items.map(function (item) {
-                return cardHtml(item, tokens);
-            }).join("");
-            els.emptyState.classList.add("hidden");
-            els.loadMore.hidden = !(state.total > state.items.length);
-        }
-        var shown = state.capped && state.total >= 2000 ? fmt(state.total) + "+" : fmt(state.total);
-        els.resultCount.textContent = state.total === 1 ? "1 match" : shown + " matches";
-        els.resultTime.textContent = state.q || hasFilters() ? "indexed search" : "";
-        if (state.q) {
-            els.resultsTitle.textContent = 'Results for "' + state.q + '"';
-        } else if (state.area) {
-            els.resultsTitle.textContent = "Voters in this area";
-        } else if (state.union) {
-            els.resultsTitle.textContent = "Voters in this union";
-        } else {
-            els.resultsTitle.textContent = "Filtered voters";
-        }
-        var active = els.results.querySelector('.result-card[data-id="' + state.selectedId + '"]');
-        if (active) active.classList.add("is-active");
-    }
-
-    function markSelected(id) {
-        Array.prototype.forEach.call(els.results.querySelectorAll(".result-card"), function (card) {
-            var isActive = card.getAttribute("data-id") === String(id);
-            card.classList.toggle("is-active", isActive);
-            if (isActive) {
-                card.setAttribute("aria-pressed", "true");
-            } else {
-                card.removeAttribute("aria-pressed");
-            }
-        });
-    }
-
-    /* ---------- voter detail ---------- */
-
-    function selectVoter(id, openDrawer) {
+    function selectVoter(id) {
         if (state.voterAbort) state.voterAbort.abort();
         state.voterAbort = new AbortController();
         state.selectedId = id;
-        markSelected(id);
         writeUrl();
-        var cached = state.items.filter(function (item) { return item.id === id; })[0];
-        if (cached) {
-            els.viewerBody.hidden = false;
-            els.viewerEmpty.hidden = true;
-            els.vAvatar.textContent = initialOf(cached.name);
-            els.vName.textContent = cached.name || "—";
-            els.vStatus.textContent = cached.status === "ok" ? "Active" : "Cancelled";
-            els.vStatus.className = "badge " + (cached.status === "ok" ? "badge-ok" : "badge-no");
-            els.vMeta.textContent = [cached.area, cached.union, "পৃষ্ঠা " + cached.page].filter(Boolean).join(" · ");
-        }
-        if (openDrawer !== false) openViewer();
-
         fetchJson(apiUrl("voter", { id: id }), state.voterAbort.signal).then(function (data) {
             if (state.selectedId !== id) return;
             state.selected = data;
-            renderVoter(data);
-            if (state.live) loadPdf(data);
-            else showPdfOff();
+            renderDetail(data.voter);
+            openDialog();
         }).catch(function (error) {
             if (error.name === "AbortError") return;
             toast(error.message || "Could not load that voter.");
         });
     }
 
-    function renderVoter(data) {
-        var voter = data.voter;
-        els.viewerBody.hidden = false;
-        els.viewerEmpty.hidden = true;
-        els.vAvatar.textContent = initialOf(voter.name);
-        els.vName.textContent = voter.name || "নাম নেই";
-        els.vStatus.textContent = voter.status === "ok" ? "Active" : "Cancelled";
-        els.vStatus.className = "badge " + (voter.status === "ok" ? "badge-ok" : "badge-no");
-        els.vMeta.textContent = [
-            voter.area,
-            voter.union,
-            voter.gender === "female" ? "মহিলা তালিকা" : voter.gender === "male" ? "পুরুষ তালিকা" : ""
-        ].filter(Boolean).join(" · ");
-        els.dVoterNo.textContent = voter.voter_no || voter.voter_no_digits || "—";
-        els.dSerial.textContent = voter.serial_bn ? voter.serial_bn + " (" + voter.serial + ")" : String(voter.serial || "—");
-        els.dFather.textContent = voter.father || "—";
-        els.dMother.textContent = voter.mother || "—";
-        els.dOccupation.textContent = voter.occupation || "—";
-        els.dDob.textContent = dobEn(voter.dob) || "—";
-        els.dNid.textContent = nidOf(voter.dob, voter.voter_no_digits) || "—";
-        els.dAddress.textContent = voter.address || "—";
-        els.dChips.innerHTML = [
-            chip(voter.area, "এলাকা"),
-            chip(voter.union, "ইউনিয়ন"),
-            chip(voter.gender === "female" ? "মহিলা" : voter.gender === "male" ? "পুরুষ" : "—", "লিঙ্গ"),
-            chip("পৃষ্ঠা " + voter.page + " · কলাম " + voter.column, "")
-        ].join("");
-        els.pdfFileName.textContent = (voter.area || "Voter list") + " · " +
-            (data.pdf.pages || "?") + " pages · ছবি ছাড়া";
-        els.pageTotal.textContent = String(data.pdf.pages || "?");
-        els.pageNow.textContent = String(voter.page);
-        state.pdf = {
-            token: data.pdf.token,
-            pages: data.pdf.pages,
-            voterPage: voter.page,
-            currentPage: voter.page,
-            rect: data.rect,
-            zoom: 1,
-            fitScale: 1,
-            doc: null
-        };
-        els.pdfCanvasWrap.hidden = true;
-        els.pdfToolbar.hidden = true;
-        els.pdfError.hidden = true;
-        els.pdfLoading.hidden = true;
-        if (state.live) {
-            els.pdfOff.hidden = true;
-        } else {
-            showPdfOff();
-        }
+    function renderDetail(voter) {
+        var top = '<div class="avatar-initial" aria-hidden="true">' + esc(initialOf(voter.name)) + "</div>";
+        top += '<div class="detail-id"><strong>' + esc(show(voter.name)) + "</strong>" +
+            "<span>ভোটার নম্বর: " + esc(show(voter.voter_no || voter.voter_no_digits)) + "</span>" +
+            "<span>" + esc(show(voter.area)) + " · " + esc(show(voter.union)) + "</span></div>";
+        els.detailTop.innerHTML = top;
+        var fields = [
+            ["ভোটার নম্বর", voter.voter_no || voter.voter_no_digits],
+            ["এনআইডি", nidOf(voter.dob, voter.voter_no_digits)],
+            ["নাম", voter.name],
+            ["পিতার নাম", voter.father],
+            ["মাতার নাম", voter.mother],
+            ["জন্ম তারিখ", dobEn(voter.dob)],
+            ["লিঙ্গ", genderLabel(voter.gender)],
+            ["পেশা", voter.occupation],
+            ["ঠিকানা", voter.address],
+            ["ক্রমিক", voter.serial_bn ? voter.serial_bn + " (" + voter.serial + ")" : voter.serial],
+            ["তালিকার পৃষ্ঠা", voter.page ? bn(voter.page) : ""],
+            ["কলাম", voter.column ? bn(voter.column) : ""],
+            ["এলাকা", voter.area],
+            ["এলাকা নম্বর", voter.area_no],
+            ["ইউনিয়ন", voter.union],
+            ["উপজেলা", voter.upazila],
+            ["জেলা", voter.district],
+            ["ডাকঘর", voter.post_office],
+            ["পোস্টকোড", voter.postcode],
+            ["প্রকাশের তারিখ", voter.publish_date],
+            ["স্ট্যাটাস", voter.status === "ok" ? "সক্রিয়" : "বাতিল"]
+        ];
+        var html = "";
+        fields.forEach(function (f) {
+            html += '<div><span class="d-label">' + esc(f[0]) + '</span><span class="d-value">' + esc(show(f[1])) + "</span></div>";
+        });
+        els.detailGrid.innerHTML = html;
     }
 
-    function chip(value, label) {
-        if (!value) return "";
-        return '<span class="chip">' + (label ? "<b>" + esc(label) + "</b>" : "") +
-            (label ? '<span class="cdot"></span>' : "") + esc(value) + "</span>";
+    function openDialog() {
+        var dialog = els.detailDialog;
+        if (typeof dialog.showModal === "function") {
+            if (!dialog.open) dialog.showModal();
+        } else {
+            dialog.setAttribute("open", "open");
+        }
     }
 
     function copyDetails() {
@@ -717,9 +606,9 @@
         var text = lines.join("\n");
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function () {
-                toast("Voter details copied.");
+                toast("ভোটারের তথ্য কপি হয়েছে।");
             }).catch(function () {
-                toast("Copy failed.");
+                toast("কপি করা যায়নি।");
             });
         } else {
             var area = document.createElement("textarea");
@@ -728,208 +617,12 @@
             area.select();
             try {
                 document.execCommand("copy");
-                toast("Voter details copied.");
+                toast("ভোটারের তথ্য কপি হয়েছে।");
             } catch (error) {
-                toast("Copy failed.");
+                toast("কপি করা যায়নি।");
             }
             document.body.removeChild(area);
         }
-    }
-
-    function openViewer() {
-        els.viewerPanel.classList.add("is-open");
-        document.body.classList.add("viewer-open");
-        els.backdrop.hidden = false;
-        requestAnimationFrame(function () {
-            els.backdrop.classList.add("show");
-        });
-        if (window.matchMedia("(max-width: 1020px)").matches) {
-            els.pdfStage.scrollTop = 0;
-        }
-    }
-
-    function closeViewer() {
-        els.viewerPanel.classList.remove("is-open");
-        document.body.classList.remove("viewer-open");
-        els.backdrop.classList.remove("show");
-        setTimeout(function () {
-            els.backdrop.hidden = true;
-        }, 240);
-    }
-
-    /* ---------- live PDF ---------- */
-
-    function showPdfOff() {
-        els.pdfOff.hidden = false;
-        els.pdfToolbar.hidden = true;
-        els.pdfLoading.hidden = true;
-        els.pdfError.hidden = true;
-        els.pdfCanvasWrap.hidden = true;
-    }
-
-    function showPdfLoading() {
-        els.pdfOff.hidden = true;
-        els.pdfError.hidden = true;
-        els.pdfLoading.hidden = false;
-        els.pdfToolbar.hidden = true;
-        els.pdfCanvasWrap.hidden = true;
-    }
-
-    function showPdfError(message) {
-        els.pdfOff.hidden = true;
-        els.pdfLoading.hidden = true;
-        els.pdfToolbar.hidden = true;
-        els.pdfCanvasWrap.hidden = true;
-        els.pdfError.hidden = false;
-        if (message) {
-            els.pdfError.querySelector("p").textContent = message;
-        }
-    }
-
-    function destroyPdf() {
-        if (state.loadingTask) {
-            try { state.loadingTask.destroy(); } catch (error) { /* noop */ }
-            state.loadingTask = null;
-        }
-        if (state.currentDoc) {
-            try { state.currentDoc.destroy(); } catch (error) { /* noop */ }
-            state.currentDoc = null;
-        }
-    }
-
-    function loadPdf(data) {
-        var seq = ++state.pdfLoadSeq;
-        showPdfLoading();
-        destroyPdf();
-        els.pdfLoading.hidden = false;
-        els.pageNow.textContent = String(data.voter.page);
-        els.pageTotal.textContent = String(data.pdf.pages || "?");
-
-        var url = apiUrl("pdf", { t: data.pdf.token });
-        ensurePdfJs().then(function (lib) {
-            if (seq !== state.pdfLoadSeq) return;
-            var task = lib.getDocument({
-                url: url,
-                cMapUrl: "assets/pdfjs/cmaps/",
-                cMapPacked: true,
-                standardFontDataUrl: "assets/pdfjs/standard_fonts/"
-            });
-            state.loadingTask = task;
-            return task.promise.then(function (doc) {
-                if (seq !== state.pdfLoadSeq) {
-                    try { doc.destroy(); } catch (error) { /* noop */ }
-                    return;
-                }
-                state.currentDoc = doc;
-                state.pdf.doc = doc;
-                state.pdf.zoom = 1;
-                els.pdfLoading.hidden = true;
-                els.pdfToolbar.hidden = false;
-                els.pdfCanvasWrap.hidden = false;
-                renderPdfPage(data.voter.page, true);
-            });
-        }).catch(function (error) {
-            if (seq !== state.pdfLoadSeq) return;
-            showPdfError("The source PDF could not be loaded.");
-            toast(error && error.message ? error.message : "PDF load failed.");
-        });
-    }
-
-    function fitScaleFor(page) {
-        var base = page.getViewport({ scale: 1 });
-        var width = (els.pdfStage.clientWidth || 0) - 36;
-        if (width <= 0) return 1;
-        return Math.max(0.35, Math.min(2.2, width / base.width));
-    }
-
-    function renderPdfPage(pageNumber, autoScroll) {
-        if (!state.currentDoc || !state.pdf) return;
-        var doc = state.currentDoc;
-        var seq = ++state.pdfRenderSeq;
-        var target = Math.max(1, Math.min(state.pdf.pages || doc.numPages, pageNumber));
-        state.pdf.currentPage = target;
-        els.pageNow.textContent = String(target);
-        els.pagePrev.disabled = target <= 1;
-        els.pageNext.disabled = target >= doc.numPages;
-        els.jumpVoter.hidden = target === state.pdf.voterPage;
-
-        doc.getPage(target).then(function (page) {
-            if (seq !== state.pdfRenderSeq) return;
-            var fit = fitScaleFor(page);
-            state.pdf.fitScale = fit;
-            var scale = fit * (state.pdf.zoom || 1);
-            var viewport = page.getViewport({ scale: scale });
-            var dpr = Math.min(2, window.devicePixelRatio || 1);
-            var canvas = els.pdfCanvas;
-            var context = canvas.getContext("2d", { alpha: false });
-            canvas.width = Math.floor(viewport.width * dpr);
-            canvas.height = Math.floor(viewport.height * dpr);
-            canvas.style.width = Math.round(viewport.width) + "px";
-            canvas.style.height = Math.round(viewport.height) + "px";
-            els.pdfCanvasWrap.style.width = Math.round(viewport.width) + "px";
-            els.pdfLoading.hidden = false;
-            var renderTask = page.render({
-                canvasContext: context,
-                viewport: viewport,
-                transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null
-            });
-            return renderTask.promise.then(function () {
-                if (seq !== state.pdfRenderSeq) return;
-                els.pdfLoading.hidden = true;
-                els.pdfCanvasWrap.hidden = false;
-                positionHighlight(viewport);
-                if (autoScroll) scrollToHighlight();
-            });
-        }).catch(function () {
-            if (seq !== state.pdfRenderSeq) return;
-            showPdfError("That page could not be rendered.");
-        });
-    }
-
-    function positionHighlight(viewport) {
-        var highlight = els.pdfHighlight;
-        var pdf = state.pdf;
-        if (!pdf || !pdf.rect || pdf.currentPage !== pdf.voterPage) {
-            highlight.style.display = "none";
-            return;
-        }
-        var rect = pdf.rect;
-        var converted = viewport.convertToViewportRectangle([rect.x0, rect.y0, rect.x1, rect.y1]);
-        var left = Math.min(converted[0], converted[2]);
-        var top = Math.min(converted[1], converted[3]);
-        var width = Math.abs(converted[2] - converted[0]);
-        var height = Math.abs(converted[3] - converted[1]);
-        if (!isFinite(left) || !isFinite(top) || width <= 0 || height <= 0) {
-            highlight.style.display = "none";
-            return;
-        }
-        highlight.style.display = "block";
-        highlight.style.left = left + "px";
-        highlight.style.top = top + "px";
-        highlight.style.width = width + "px";
-        highlight.style.height = height + "px";
-        var voter = state.selected && state.selected.voter;
-        els.hlTag.textContent = voter
-            ? (voter.name || "Voter") + " · " + (voter.voter_no_digits || voter.voter_no || "")
-            : "Voter";
-        els.hlTag.classList.toggle("below", top < 40);
-    }
-
-    function scrollToHighlight() {
-        var wrap = els.pdfCanvasWrap;
-        var highlight = els.pdfHighlight;
-        if (highlight.style.display === "none") return;
-        var top = highlight.offsetTop;
-        var stage = els.pdfStage;
-        var desired = wrap.offsetTop + top - stage.clientHeight * 0.32;
-        stage.scrollTop = Math.max(0, desired);
-    }
-
-    function changeZoom(multiplier) {
-        if (!state.pdf || !state.currentDoc) return;
-        var next = multiplier === null ? 1 : (state.pdf.zoom || 1) * multiplier;
-        state.pdf.zoom = Math.max(0.55, Math.min(3, next));
-        renderPdfPage(state.pdf.currentPage, false);
     }
 
     /* ---------- events ---------- */
@@ -937,122 +630,71 @@
     function bindEvents() {
         els.searchForm.addEventListener("submit", function (event) {
             event.preventDefault();
-            runSearch(false, true);
+            runSearch(1);
+            scrollToResults();
         });
 
-        els.q.addEventListener("input", updateClearButton);
+        els.searchForm.addEventListener("reset", function () {
+            window.setTimeout(function () {
+                state.q = "";
+                state.union = "";
+                state.area = "";
+                state.gender = "";
+                state.adv = {
+                    name: "", father: "", mother: "", voter_no: "",
+                    address: "", occupation: "", serial_min: "", serial_max: "", page_no: ""
+                };
+                state.selectedId = null;
+                populateAreas();
+                resetResultsView();
+                writeUrl();
+            }, 0);
+        });
+
         els.unionFilter.addEventListener("change", function () {
             state.union = els.unionFilter.value;
             state.area = "";
             populateAreas();
-            updateClearButton();
         });
         els.areaFilter.addEventListener("change", function () {
             state.area = els.areaFilter.value;
-            updateClearButton();
         });
-        els.clearSearch.addEventListener("click", function () {
-            state.union = "";
-            state.area = "";
-            els.q.value = "";
-            state.q = "";
-            state.adv = {
-                name: "", father: "", mother: "", voter_no: "",
-                address: "", occupation: "", serial_min: "", serial_max: "", page_no: ""
-            };
-            syncControls();
-            resetResultsView();
+
+        els.perPage.addEventListener("change", function () {
+            state.limit = Number(els.perPage.value) || 20;
+            if (state.searched) runSearch(1);
+        });
+
+        els.pagerBtns.addEventListener("click", function (event) {
+            var button = event.target.closest("button[data-page]");
+            if (!button || button.disabled) return;
+            runSearch(Number(button.getAttribute("data-page")));
+            scrollToResults();
+        });
+
+        els.resultBody.addEventListener("click", function (event) {
+            var button = event.target.closest("button[data-detail]");
+            if (!button) return;
+            openDetail(Number(button.getAttribute("data-detail")));
+        });
+
+        els.detailClose.addEventListener("click", function () {
+            els.detailDialog.close();
+        });
+
+        els.detailDialog.addEventListener("click", function (event) {
+            if (event.target === els.detailDialog) els.detailDialog.close();
+        });
+
+        els.detailDialog.addEventListener("close", function () {
+            state.selectedId = null;
             writeUrl();
-            els.q.focus();
-        });
-
-        els.advToggle.addEventListener("click", function () {
-            setAdvOpen(!state.advOpen);
-            updateAdvBadge();
-            if (state.advOpen && window.matchMedia("(max-width: 1020px)").matches) {
-                setTimeout(function () {
-                    var top = els.advPanel.getBoundingClientRect().top + window.scrollY - 82;
-                    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-                }, 30);
-            }
-        });
-        ADV_FIELDS.forEach(function (pair) {
-            els[pair[1]].addEventListener("input", updateAdvBadge);
-            els[pair[1]].addEventListener("keydown", function (event) {
-                if (event.key === "Enter") {
-                    event.preventDefault();
-                    runSearch(false, true);
-                }
-            });
-        });
-        els.advClear.addEventListener("click", function () {
-            state.adv = {
-                name: "", father: "", mother: "", voter_no: "",
-                address: "", occupation: "", serial_min: "", serial_max: "", page_no: ""
-            };
-            syncAdvInputs();
-            els.advName.focus();
-        });
-
-        els.loadMore.addEventListener("click", function () {
-            els.loadMore.disabled = true;
-            els.loadMore.querySelector("span").textContent = "Loading more…";
-            runSearch(true, false);
-            setTimeout(function () {
-                els.loadMore.disabled = false;
-                els.loadMore.querySelector("span").textContent = "Load more results";
-            }, 800);
-        });
-
-        els.results.addEventListener("click", function (event) {
-            var card = event.target.closest(".result-card");
-            if (!card) return;
-            var id = parseInt(card.getAttribute("data-id"), 10);
-            if (isFinite(id)) selectVoter(id, true);
         });
 
         els.copyBtn.addEventListener("click", copyDetails);
-        els.viewerClose.addEventListener("click", closeViewer);
-        els.backdrop.addEventListener("click", closeViewer);
 
-        els.liveToggle.addEventListener("change", function () {
-            state.live = els.liveToggle.checked;
-            if (!state.live) {
-                showPdfOff();
-                return;
-            }
-            if (state.selected) {
-                if (!state.currentDoc || (state.pdf && state.pdf.token !== state.selected.pdf.token)) {
-                    loadPdf(state.selected);
-                } else {
-                    els.pdfOff.hidden = true;
-                    els.pdfToolbar.hidden = false;
-                    els.pdfCanvasWrap.hidden = false;
-                    renderPdfPage(state.pdf.voterPage, true);
-                }
-            }
-        });
-
-        els.enableLive.addEventListener("click", function () {
-            state.live = true;
-            els.liveToggle.checked = true;
-            if (state.selected) loadPdf(state.selected);
-        });
-
-        els.pagePrev.addEventListener("click", function () {
-            if (state.pdf) renderPdfPage(state.pdf.currentPage - 1, false);
-        });
-        els.pageNext.addEventListener("click", function () {
-            if (state.pdf) renderPdfPage(state.pdf.currentPage + 1, false);
-        });
-        els.jumpVoter.addEventListener("click", function () {
-            if (state.pdf) renderPdfPage(state.pdf.voterPage, true);
-        });
-        els.zoomIn.addEventListener("click", function () { changeZoom(1.2); });
-        els.zoomOut.addEventListener("click", function () { changeZoom(1 / 1.2); });
-        els.zoomFit.addEventListener("click", function () { changeZoom(null); });
-        els.retryPdf.addEventListener("click", function () {
-            if (state.selected) loadPdf(state.selected);
+        els.printBtn.addEventListener("click", function () {
+            window.print();
         });
 
         document.addEventListener("keydown", function (event) {
@@ -1062,32 +704,31 @@
                 event.preventDefault();
                 els.q.focus();
                 els.q.select();
-            } else if (event.key === "Escape") {
-                if (els.viewerPanel.classList.contains("is-open")) closeViewer();
-                else if (typing) active.blur();
             }
         });
-
-        window.addEventListener("resize", debounce(function () {
-            if (state.currentDoc && !
-                els.pdfCanvasWrap.hidden && state.pdf) {
-                renderPdfPage(state.pdf.currentPage, false);
-            }
-        }, 220));
     }
 
     function init() {
         cacheElements();
+        var dialog = els.detailDialog;
+        if (typeof dialog.showModal !== "function") {
+            dialog.style.display = "block";
+            dialog.style.position = "fixed";
+            dialog.style.left = "50%";
+            dialog.style.top = "50%";
+            dialog.style.transform = "translate(-50%,-50%)";
+            dialog.style.zIndex = "50";
+            dialog.style.background = "#fff";
+        }
         var initialId = readUrl();
         syncControls();
         bindEvents();
         loadMeta();
         if (state.q || hasFilters()) {
-            runSearch(false, false);
+            runSearch(1);
         }
         if (initialId) {
-            showWorkspace();
-            selectVoter(initialId, false);
+            selectVoter(initialId);
         }
     }
 

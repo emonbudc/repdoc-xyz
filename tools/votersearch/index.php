@@ -16,281 +16,56 @@ header(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f7fc">
+<meta name="theme-color" content="#0b57d0">
 <meta name="robots" content="noindex, nofollow">
-<title>Repdoc - ভোটার তথ্য অনুসন্ধান</title>
+<title>ভোটার তালিকা অনুসন্ধান — Repdoc</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../public/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../../public/favicon.png">
+<link rel="apple-touch-icon" href="../../public/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/app.css?v=2">
+<link rel="stylesheet" href="assets/app.css?v=3">
 </head>
 <body>
-<div class="atmosphere" aria-hidden="true">
-    <span class="orb orb-a"></span>
-    <span class="orb orb-b"></span>
-    <span class="orb orb-c"></span>
-    <span class="grid-glow"></span>
+<header class="site-head"><div class="wrap head-inner"><a class="brand" href="../../index.php" aria-label="Repdoc"><img src="../../src/assets/image/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>ভোটার ও এনআইডি তথ্য</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="../../index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="../nid/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M6 16c0-1.5 1-2.5 2-2.5s2 1 2 2.5"/><path d="M13 10h5M13 14h4"/></svg>এনআইডি টুল</a><a class="active" href="index.php" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>ভোটার সার্চ</a></nav><a class="login-pill" href="../votersearch-V2/find/index.php">ভোটার সার্চ V2</a></div></header>
+<section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1>ভোটার তালিকা<br>রেকর্ড খুঁজুন</h1><p>নাম, ভোটার নম্বর, পিতা-মাতার নাম বা ঠিকানা দিয়ে খুঁজুন — ফলাফলে "বিস্তারিত" চাপলেই কার্ডে সব তথ্য দেখা যাবে।</p><div class="hero-actions"><a class="btn btn-white" href="#search">সার্চ শুরু করুন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="#results">ফলাফল দেখুন</a></div></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><circle cx="150" cy="62" r="50" fill="rgba(255,255,255,.09)"/><rect x="80" y="20" width="110" height="110" rx="10" fill="#fff" opacity=".97"/><circle cx="113" cy="52" r="15" fill="#d9e7ff"/><path d="M89 101c0-13 11-21 24-21s24 8 24 21z" fill="#d9e7ff"/><rect x="146" y="38" width="32" height="6" rx="3" fill="#d9e7ff"/><rect x="146" y="52" width="26" height="5" rx="2.5" fill="#d9e7ff"/><rect x="146" y="64" width="30" height="5" rx="2.5" fill="#d9e7ff"/><rect x="146" y="76" width="22" height="5" rx="2.5" fill="#d9e7ff"/><circle cx="210" cy="58" r="33" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="5"/><path d="m234 82 24 24" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M196 58h28M210 44v28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></section>
+<div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><strong>সংরক্ষিত ভোটার তালিকা আর্কাইভ</strong><small id="builtAt">Local · private</small></div></div><div class="qb-links"><a class="qb-link" href="../nid/index.php">এনআইডি টুল</a><a class="qb-link primary" href="../votersearch-V2/find/index.php">ভোটার সার্চ V2</a></div></div></div>
+<main><div class="wrap">
+<div class="stats-grid">
+<div class="stat-card"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><span>মোট রেকর্ড</span><strong data-stat="records">—</strong></div></div>
+<div class="stat-card birth"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H19v-5"/><path d="M9 7h6M9 11h4"/></svg></span><div><span>ভোটার এলাকা</span><strong data-stat="areas">—</strong></div></div>
+<div class="stat-card death"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></span><div><span>ইউনিয়ন</span><strong data-stat="unions">—</strong></div></div>
+<div class="stat-card correction"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><div><span>PDF পৃষ্ঠা</span><strong data-stat="pages">—</strong></div></div>
 </div>
-
-<header class="topbar">
-    <div class="topbar-inner">
-        <a class="brand" href="./" aria-label="Repdoc home">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none">
-                    <path d="M20 4c-6.6 0-12 5.4-12 12v3.2c0 2.7.9 5.2 2.4 7.2" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M20 10c-3.9 0-7 3.1-7 7v2.4c0 2 .6 3.9 1.7 5.4" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M20 16c-1.8 0-3.2 1.4-3.2 3.2v1.6c0 1.6.7 3 1.8 4" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M24.5 12.5c4.2 1 7.2 4.7 7.2 9.2v2.1c0 5.9-4.1 10.8-9.6 12" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M26 21.7c0 5.1-3.8 9.3-8.7 9.9" stroke="url(#bm1)" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="20" cy="20" r="2.6" fill="#5aa2ff"/>
-                    <defs>
-                        <linearGradient id="bm1" x1="6" y1="4" x2="33" y2="36" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#5aa2ff"/>
-                            <stop offset="1" stop-color="#8bc0ff"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </span>
-            <span class="brand-text">
-                <strong>Repdoc</strong>
-            </span>
-        </a>
-        <div class="topbar-right">
-            <a class="topbar-meta" href="../../nid/index.php">এনআইডি টুল</a>
-            <a class="topbar-meta" href="../../votersearch-V2/find/index.php">ভোটার সার্চ V2</a>
-            <span class="topbar-meta" id="builtAt">Local · private</span>
-        </div>
-    </div>
-</header>
-
-<main class="shell">
-    <section class="hero">
-        <h1>Voter Search<br><span class="grad">One search away</span></h1>
-        <div class="filters" aria-label="Search filters">
-            <label class="field field-bare">
-                <div class="select-wrap">
-                    <select id="unionFilter"><option value="">সব ইউনিয়ন</option></select>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-                </div>
-            </label>
-            <label class="field field-bare">
-                <div class="select-wrap">
-                    <select id="areaFilter"><option value="">সব এলাকা</option></select>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
-                </div>
-            </label>
-        </div>
-
-        <form class="search" id="searchForm" role="search" autocomplete="off">
-            <span class="search-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </span>
-            <input id="q" name="q" type="search" placeholder="নাম, ভোটার নম্বর, পিতা/মাতা, বা ঠিকানা লিখুন…" aria-label="Search voters" spellcheck="false" maxlength="120">
-            <button type="button" class="search-clear" id="clearSearch" aria-label="Clear search" title="Clear search" hidden>
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </button>
-            <kbd class="search-kbd" aria-hidden="true">/</kbd>
-            <button class="search-btn" type="submit">
-                <span>Search</span>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <span class="search-progress" id="searchProgress" aria-hidden="true"></span>
-        </form>
-
-        <div class="adv-wrap">
-            <button type="button" class="adv-toggle" id="advToggle" aria-expanded="false" aria-controls="advPanel">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h9M16 6h1M3 14h3M10 14h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="6" r="2" stroke="currentColor" stroke-width="1.6"/><circle cx="7.5" cy="14" r="2" stroke="currentColor" stroke-width="1.6"/></svg>
-                <span>Advanced search</span>
-                <b class="adv-count" id="advCount" hidden>0</b>
-                <svg class="adv-chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="adv-panel" id="advPanel" hidden>
-                <div class="adv-grid">
-                    <label class="adv-field"><span>নাম</span><input id="advName" type="text" maxlength="80" placeholder="যেমন: মোনারুল" autocomplete="off"></label>
-                    <label class="adv-field"><span>পিতা</span><input id="advFather" type="text" maxlength="80" placeholder="পিতার নাম" autocomplete="off"></label>
-                    <label class="adv-field"><span>মাতা</span><input id="advMother" type="text" maxlength="80" placeholder="মাতার নাম" autocomplete="off"></label>
-                    <label class="adv-field"><span>ভোটার নম্বর</span><input id="advVoterNo" type="text" maxlength="40" inputmode="numeric" placeholder="যেমন: 101883000224" autocomplete="off"></label>
-                    <label class="adv-field"><span>ঠিকানা</span><input id="advAddress" type="text" maxlength="160" placeholder="গ্রাম বা পাড়া" autocomplete="off"></label>
-                    <label class="adv-field"><span>পেশা</span><input id="advOccupation" type="text" maxlength="80" placeholder="যেমন: কৃষি" autocomplete="off"></label>
-                    <label class="adv-field"><span>ক্রমিক (শুরু)</span><input id="advSerialMin" type="text" maxlength="12" inputmode="numeric" placeholder="যেমন: 100" autocomplete="off"></label>
-                    <label class="adv-field"><span>ক্রমিক (শেষ)</span><input id="advSerialMax" type="text" maxlength="12" inputmode="numeric" placeholder="যেমন: 500" autocomplete="off"></label>
-                    <label class="adv-field"><span>PDF পৃষ্ঠা</span><input id="advPage" type="text" maxlength="12" inputmode="numeric" placeholder="যেমন: 29" autocomplete="off"></label>
-                </div>
-                <div class="adv-actions">
-                    <span>সব ঘর একসাথে মিললে ফলাফল আসবে।</span>
-                    <button type="button" class="adv-clear" id="advClear">Clear advanced</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="stats" id="stats">
-            <div class="stat"><strong data-stat="records">—</strong><span>মোট রেকর্ড</span></div>
-            <div class="stat"><strong data-stat="areas">—</strong><span>ভোটার এলাকা</span></div>
-            <div class="stat"><strong data-stat="unions">—</strong><span>ইউনিয়ন</span></div>
-            <div class="stat"><strong data-stat="pages">—</strong><span>PDF পৃষ্ঠা</span></div>
-        </div>
-    </section>
-
-    <section class="workspace" id="workspace" hidden>
-        <div class="results-panel panel">
-            <div class="panel-head">
-                <div>
-                    <p class="panel-kicker">Search results</p>
-                    <h2 id="resultsTitle">Ready when you are</h2>
-                </div>
-                <div class="result-meta">
-                    <span id="resultCount" aria-live="polite">—</span>
-                    <span class="dot-sep"></span>
-                    <span id="resultTime"></span>
-                </div>
-            </div>
-
-            <div class="results-scroll" id="resultsScroll">
-                <div class="results-list" id="results" aria-live="polite"></div>
-                <button class="load-more" id="loadMore" type="button" hidden>
-                    <span>Load more results</span>
-                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-            </div>
-
-            <div class="empty" id="emptyState">
-                <div class="empty-art" aria-hidden="true">
-                    <svg viewBox="0 0 120 120" fill="none">
-                        <circle cx="60" cy="60" r="46" stroke="url(#eg1)" stroke-width="1.2" stroke-dasharray="2 7"/>
-                        <circle cx="60" cy="60" r="33" stroke="url(#eg1)" stroke-width="1.4" opacity=".6"/>
-                        <path d="M44 59.5 55 70l22-25" stroke="#5aa2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="60" cy="60" r="2.6" fill="#8bc0ff"/>
-                        <defs><linearGradient id="eg1" x1="20" y1="20" x2="100" y2="100"><stop stop-color="#5aa2ff" stop-opacity=".8"/><stop offset="1" stop-color="#8bc0ff" stop-opacity=".35"/></linearGradient></defs>
-                    </svg>
-                </div>
-                <h3>Start with a name.</h3>
-                <p>নাম, ১৩ ডিজিটের ভোটার নম্বর, পিতা/মাতার নাম বা ঠিকানা দিয়ে খুঁজুন। ফলাফল থেকে যেকোনো রেকর্ডে ক্লিক করলে মূল PDF পৃষ্ঠা লাইভ দেখা যাবে।</p>
-                <div class="suggest" id="suggestAreas"></div>
-            </div>
-        </div>
-
-        <aside class="viewer-panel panel" id="viewerPanel" aria-label="Voter details and live PDF">
-            <button class="viewer-close" id="viewerClose" type="button" aria-label="Close viewer">
-                <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </button>
-
-            <div class="viewer-empty" id="viewerEmpty">
-                <div class="scan-art" aria-hidden="true">
-                    <div class="scan-page">
-                        <span></span><span></span><span></span><span></span>
-                        <i class="scan-beam"></i>
-                    </div>
-                </div>
-                <h3>See it on the source.</h3>
-                <p>Select a voter from the results. We will render the original PDF and pin the exact card with a live highlight.</p>
-                <span class="privacy-note">
-                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 8V6a4 4 0 0 1 8 0v2M4 8h10v7H4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-                    Data served privately from this index — no third-party calls
-                </span>
-            </div>
-
-            <div class="viewer-body" id="viewerBody" hidden>
-                <div class="voter-head">
-                    <span class="avatar" id="vAvatar" aria-hidden="true">?</span>
-                    <div class="voter-id">
-                        <div class="voter-title-row">
-                            <h2 id="vName">—</h2>
-                            <span class="badge badge-ok" id="vStatus">Active</span>
-                        </div>
-                        <p id="vMeta">—</p>
-                    </div>
-                    <button class="icon-btn" id="copyBtn" type="button" title="Copy voter details" aria-label="Copy voter details">
-                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M13 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1" stroke="currentColor" stroke-width="1.5"/></svg>
-                    </button>
-                </div>
-
-                <div class="detail-grid">
-                    <div class="detail"><span>ভোটার নম্বর</span><strong id="dVoterNo" class="mono">—</strong></div>
-                    <div class="detail"><span>এনআইডি</span><strong id="dNid" class="mono">—</strong></div>
-                    <div class="detail"><span>ক্রমিক</span><strong id="dSerial">—</strong></div>
-                    <div class="detail"><span>পিতা</span><strong id="dFather">—</strong></div>
-                    <div class="detail"><span>মাতা</span><strong id="dMother">—</strong></div>
-                    <div class="detail"><span>পেশা</span><strong id="dOccupation">—</strong></div>
-                    <div class="detail"><span>জন্ম তারিখ</span><strong id="dDob">—</strong></div>
-                    <div class="detail detail-wide"><span>ঠিকানা</span><strong id="dAddress">—</strong></div>
-                </div>
-
-                <div class="chips" id="dChips"></div>
-
-                <div class="pdf-card">
-                    <div class="pdf-head">
-                        <div class="pdf-title">
-                            <span class="pdf-dot"></span>
-                            <div>
-                                <strong>Live source PDF</strong>
-                                <small id="pdfFileName">Election Commission · form-1</small>
-                            </div>
-                        </div>
-                        <label class="switch" title="Toggle live PDF view">
-                            <input type="checkbox" id="liveToggle" checked>
-                            <span class="switch-track"><span class="switch-thumb"></span></span>
-                            <span class="switch-label">Live</span>
-                        </label>
-                    </div>
-
-                    <div class="pdf-toolbar" id="pdfToolbar" hidden>
-                        <div class="pdf-nav">
-                            <button class="icon-btn sm" id="pagePrev" type="button" aria-label="Previous page">
-                                <svg viewBox="0 0 18 18" fill="none"><path d="M11 5 6 9l5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <span class="page-pill"><b id="pageNow">1</b><i>/</i><span id="pageTotal">1</span></span>
-                            <button class="icon-btn sm" id="pageNext" type="button" aria-label="Next page">
-                                <svg viewBox="0 0 18 18" fill="none"><path d="m7 5 5 4-5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                        </div>
-                        <button class="jump-btn" id="jumpVoter" type="button" hidden>Jump to voter</button>
-                        <div class="pdf-zoom">
-                            <button class="icon-btn sm" id="zoomOut" type="button" aria-label="Zoom out">
-                                <svg viewBox="0 0 18 18" fill="none"><path d="M5 9h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </button>
-                            <button class="zoom-pill" id="zoomFit" type="button" title="Fit to width">Fit</button>
-                            <button class="icon-btn sm" id="zoomIn" type="button" aria-label="Zoom in">
-                                <svg viewBox="0 0 18 18" fill="none"><path d="M9 5v8M5 9h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="pdf-stage" id="pdfStage">
-                        <div class="pdf-off" id="pdfOff" hidden>
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.4"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-                            <p>Live PDF view is off</p>
-                            <button type="button" class="ghost-btn" id="enableLive">Enable live view</button>
-                        </div>
-                        <div class="pdf-loading" id="pdfLoading" hidden>
-                            <span class="spinner"></span><p>Rendering source page…</p>
-                        </div>
-                        <div class="pdf-error" id="pdfError" hidden>
-                            <p>The PDF could not be rendered.</p>
-                            <button type="button" class="ghost-btn" id="retryPdf">Try again</button>
-                        </div>
-                        <div class="pdf-canvas-wrap" id="pdfCanvasWrap" hidden>
-                            <canvas id="pdfCanvas"></canvas>
-                            <div class="pdf-overlay" id="pdfOverlay">
-                                <div class="pdf-highlight" id="pdfHighlight">
-                                    <span class="hl-corner tl"></span><span class="hl-corner tr"></span>
-                                    <span class="hl-corner bl"></span><span class="hl-corner br"></span>
-                                    <span class="hl-tag" id="hlTag">Voter</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </aside>
-    </section>
-</main>
-
-<footer class="footer">
-    <span>Made with ❤️ by - Abdullah Al Emon</span>
-</footer>
-
+<section class="panel-card search-panel" id="search"><div class="panel-head"><div><span class="eyebrow">অনুসন্ধান</span><h2>ভোটার রেকর্ড খুঁজুন</h2><p>যতগুলো ঘর পূরণ করবেন, ফলাফল তত নির্দিষ্ট হবে</p></div></div>
+<form class="search-form" id="searchForm" autocomplete="off">
+<div class="field full"><label for="q">মূল অনুসন্ধান</label><input type="text" id="q" name="q" placeholder="নাম, ভোটার নম্বর, পিতা/মাতা, বা ঠিকানা লিখুন…" maxlength="120" spellcheck="false"></div>
+<div class="field"><label for="unionFilter">ইউনিয়ন</label><select id="unionFilter"><option value="">সব ইউনিয়ন</option></select></div>
+<div class="field"><label for="areaFilter">এলাকা</label><select id="areaFilter"><option value="">সব এলাকা</option></select></div>
+<div class="field"><label for="genderFilter">লিঙ্গ</label><select id="genderFilter"><option value="">সবাই</option><option value="male">পুরুষ</option><option value="female">মহিলা</option></select></div>
+<div class="field"><label for="advName">নাম</label><input type="text" id="advName" maxlength="80" placeholder="যেমন: মোনারুল"></div>
+<div class="field"><label for="advVoterNo">ভোটার নম্বর</label><input type="text" id="advVoterNo" maxlength="40" inputmode="numeric" placeholder="যেমন: 101883000224"></div>
+<div class="field"><label for="advFather">পিতার নাম</label><input type="text" id="advFather" maxlength="80" placeholder="পিতার নাম"></div>
+<div class="field"><label for="advMother">মাতার নাম</label><input type="text" id="advMother" maxlength="80" placeholder="মাতার নাম"></div>
+<div class="field"><label for="advAddress">ঠিকানা</label><input type="text" id="advAddress" maxlength="160" placeholder="গ্রাম বা পাড়া"></div>
+<div class="field"><label for="advOccupation">পেশা</label><input type="text" id="advOccupation" maxlength="80" placeholder="যেমন: কৃষি"></div>
+<div class="field"><label for="advSerialMin">ক্রমিক (শুরু)</label><input type="text" id="advSerialMin" maxlength="12" inputmode="numeric" placeholder="যেমন: 100"></div>
+<div class="field"><label for="advSerialMax">ক্রমিক (শেষ)</label><input type="text" id="advSerialMax" maxlength="12" inputmode="numeric" placeholder="যেমন: 500"></div>
+<div class="field"><label for="advPage">PDF পৃষ্ঠা</label><input type="text" id="advPage" maxlength="12" inputmode="numeric" placeholder="যেমন: 29"></div>
+<div class="form-actions"><button type="reset" class="btn btn-ghost" id="resetBtn">সব মুছুন</button><button type="submit" class="btn btn-main"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>খুঁজুন</button></div>
+</form>
+</section>
+<section class="panel-card" id="results"><div class="panel-head"><div><span class="eyebrow">ফলাফল</span><h2 id="resultTitle">সার্চ ফলাফল</h2><p id="resultMeta">০ জন ভোটার</p></div><div class="actions"><label for="perPage" class="muted" style="font-size:11.5px">প্রতি পৃষ্ঠায়</label><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option></select><button type="button" class="btn btn-ghost" id="printBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>প্রিন্ট</button></div></div>
+<div class="suggest" id="suggestAreas"></div>
+<div class="table-wrap"><table><thead><tr><th>ভোটার নম্বর</th><th>নাম</th><th>ক্রমিক</th><th>পিতা</th><th>মাতা</th><th>এলাকা</th><th>ইউনিয়ন</th><th>লিঙ্গ</th><th></th></tr></thead><tbody id="resultBody"></tbody></table></div>
+<div class="empty" id="resultEmpty"><strong>অনুসন্ধান শুরু করুন</strong>নাম, ভোটার নম্বর, পিতা/মাতার নাম বা ঠিকানা দিয়ে খুঁজুন।</div>
+<div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
+</section>
+<section class="cta-band"><div><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">এনআইডি টুল</span><h2>এনআইডি তথ্য যাচাই করুন</h2><p>ভোটার তালিকার তথ্য দিয়ে এনআইডি সংক্রান্ত যাচাই ও তথ্য দেখুন।</p></div><div class="cta-actions"><a class="btn btn-white" href="../nid/index.php">এনআইডি টুল<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="#search">আবার সার্চ</a></div></section>
+</div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../../src/assets/image/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>ভোটার তালিকা অনুসন্ধান</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="../nid/index.php">এনআইডি টুল</a><a href="index.php">ভোটার সার্চ</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+<dialog class="detail-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">ভোটারের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন">×</button></div><div class="detail-body"><div class="detail-top" id="detailTop"></div><div class="detail-grid" id="detailGrid"></div><div class="detail-actions"><button type="button" class="copy-btn" id="copyBtn">তথ্য কপি করুন</button></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<div class="backdrop" id="backdrop" hidden></div>
-
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>

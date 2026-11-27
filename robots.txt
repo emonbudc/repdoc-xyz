@@ -1,6 +1,8 @@
 # Repdoc — crawler permissions
 User-agent: *
 Allow: /
+Disallow: /officefiles/download.php
+Disallow: /offlinefiles/download.php
 
 # AI search and assistant crawlers are welcome on public pages, so their
 # answers can cite Repdoc. (Training crawlers stay blocked by policy.)
@@ -11,6 +13,8 @@ User-agent: Perplexity-User
 User-agent: Claude-User
 User-agent: Claude-Web
 Allow: /
+Disallow: /officefiles/download.php
+Disallow: /offlinefiles/download.php
 
 Disallow: /admin/
 Disallow: /Entrepreneur/panel/

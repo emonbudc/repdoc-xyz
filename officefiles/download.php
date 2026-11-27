@@ -17,6 +17,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/../src/bootstrap.php';
 require_once __DIR__ . '/../src/downloadgate.php';
 
+// This endpoint serves files, not a page: keep it — and the ad-gate
+// token variants of its URL — out of search indexes.
+header('X-Robots-Tag: noindex, nofollow');
+
 $ALLOWED = [
     'word'  => ['doc', 'docx', 'rtf', 'odt', 'zip'],
     'excel' => ['xls', 'xlsx', 'csv', 'zip'],

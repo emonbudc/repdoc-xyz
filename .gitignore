@@ -1,5 +1,6 @@
 # Repdoc — Git tracking rules
-# Required runtime DBs in love/ ARE tracked (see negations at bottom).
+# Runtime DBs in love/ are NOT tracked (security fix, 2026-11-27): the live
+# databases stay on the server only; see the explicit ignores below.
 # Only backups, logs, uploads, and local tooling are excluded.
 
 # Secrets / environment — never commit values
@@ -57,9 +58,10 @@ Thumbs.db
 
 # Explicitly keep required deployment assets (safety if wider rules are added later)
 !love/.htaccess
-!love/repdoc.db
-!love/birth_records.db
-!love/birth_register_src.db
+# Runtime databases — server-only, never committed (security fix, 2026-11-27)
+love/repdoc.db
+love/birth_records.db
+love/birth_register_src.db
 
 # SEO audit cache (regenerated on demand)
 love/seo-audit.json

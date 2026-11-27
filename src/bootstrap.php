@@ -1875,7 +1875,10 @@ function repdoc_turnstile_keys(): array
 
 function repdoc_turnstile_enabled(): bool
 {
-    return repdoc_turnstile_keys()['source'] !== 'none';
+    // TEMPORARY (2026-11-27, owner-approved diagnostic): Turnstile disabled
+    // site-wide while the tools login redirect issue is checked in a browser
+    // that cannot render the widget. Revert this commit to re-enable.
+    return false;
 }
 
 function repdoc_turnstile_widget(string $action = ''): string

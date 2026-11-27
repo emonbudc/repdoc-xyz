@@ -1875,21 +1875,52 @@ function repdoc_turnstile_keys(): array
 
 function repdoc_turnstile_enabled(): bool
 {
-    // TEMPORARY (2026-11-27, owner-approved diagnostic): Turnstile disabled
-    // site-wide while the tools login redirect issue is checked in a browser
-    // that cannot render the widget. Revert this commit to re-enable.
-    return false;
+    return repdoc_turnstile_keys()['source'] !== 'none';
 }
 
 function repdoc_turnstile_widget(string $action = ''): string
 {
     if (!repdoc_turnstile_enabled()) return '';
-    $key = htmlspecialchars(repdoc_turnstile_keys()['site'], ENT_QUOTES, 'UTF-8');
-    $actionAttr = $action !== ''
-        ? ' data-action="' . htmlspecialchars($action, ENT_QUOTES, 'UTF-8') . '"'
-        : '';
-    return '<div class="cf-turnstile" data-sitekey="' . $key . '"' . $actionAttr . ' data-theme="light" data-size="flexible" style="margin:0 0 14px"></div>'
-        . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+    // Lazy Turnstile (2026-11-27 UX fix): the challenge script is NOT loaded
+    // at page load — on phones the always-on widget made typing lag/hang and
+    // intermittently failed to render on first load, trapping the form. Now
+    // api.js loads and the widget executes only when the form is submitted;
+    // the token callback then re-submits the form natively. Fixed size (not
+    // "flexible") so opening the on-screen keyboard cannot resize/re-render
+    // it. Server-side verification is unchanged.
+    static $seq = 0;
+    $seq++;
+    $id = 'repdoc-ts-' . $seq;
+    $site = json_encode(repdoc_turnstile_keys()['site']);
+    $act = $action !== '' ? json_encode($action) : 'null';
+    return '<div id="' . $id . '" style="margin:0 0 14px;font-size:14px;color:#555"></div>'
+        . '<script>(function(){'
+        . 'var slot=document.getElementById(' . json_encode($id) . ');if(!slot)return;'
+        . 'var form=slot.closest("form");if(!form)return;'
+        . 'var wid=null,busy=false,ready=false,timer=null;'
+        . 'function msg(t){slot.textContent=t||"";}'
+        . 'function fail(){busy=false;clearTimeout(timer);msg("ক্যাপচা লোড হয়নি — আবার সাবমিট বোতাম চাপুন।");if(wid!==null&&window.turnstile){try{turnstile.reset(wid);}catch(e){}}}'
+        . 'function run(){'
+        . 'var opts={sitekey:' . $site . ',execution:"execute",theme:"light",size:"normal",'
+        . 'callback:function(){clearTimeout(timer);busy=false;ready=true;msg("");form.requestSubmit();},'
+        . '"error-callback":function(){fail();return true;},"timeout-callback":function(){fail();}};'
+        . 'if(' . $act . ')opts.action=' . $act . ';'
+        . 'if(wid===null){wid=turnstile.render(slot,opts);}else{turnstile.reset(wid);}'
+        . 'slot.style.minHeight="78px";turnstile.execute(wid);'
+        . 'timer=setTimeout(function(){if(busy)fail();},20000);}'
+        . 'function load(){'
+        . 'if(window.turnstile){run();return;}'
+        . 'if(window.__repdocTsLoading){var iv=setInterval(function(){if(window.turnstile){clearInterval(iv);run();}},200);setTimeout(function(){clearInterval(iv);if(busy&&!window.turnstile)fail();},15000);return;}'
+        . 'window.__repdocTsLoading=true;'
+        . 'var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;'
+        . 'sc.onload=function(){var iv=setInterval(function(){if(window.turnstile){clearInterval(iv);run();}},100);setTimeout(function(){clearInterval(iv);},10000);};'
+        . 'sc.onerror=function(){window.__repdocTsLoading=false;fail();};'
+        . 'document.head.appendChild(sc);}'
+        . 'form.addEventListener("submit",function(ev){'
+        . 'if(ready){ready=false;return;}'
+        . 'ev.preventDefault();if(busy)return;busy=true;msg("নিরাপত্তা যাচাই চলছে…");load();'
+        . '});'
+        . '})();</script>';
 }
 
 function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): bool

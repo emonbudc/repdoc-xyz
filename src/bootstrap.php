@@ -1946,20 +1946,15 @@ function repdoc_bn_digits(string $s): string
 
 function repdoc_math_captcha_field(): string
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        @session_start();
-    }
-    $a = random_int(1, 9);
-    $b = random_int(1, 9);
-    $op = random_int(0, 1) === 1 ? '+' : '−';
-    if ($op === '−' && $b > $a) {
-        $t = $a; $a = $b; $b = $t;
-    }
-    $ans = $op === '+' ? $a + $b : $a - $b;
-    $_SESSION['repdoc_math_captcha'] = ['ans' => $ans, 'exp' => time() + 1800];
-    $q = repdoc_bn_digits($a . ' ' . $op . ' ' . $b . ' = ?');
+    // The question itself is rendered as a dot-matrix image by
+    // public/captcha.php (BDRIS e-verify style), which also stores the
+    // answer in the session when the image is requested. Clicking the
+    // image loads a fresh question.
+    $url = repdoc_url('public/captcha.php');
     return '<div class="field repdoc-math-captcha">'
-        . '<label for="captcha_answer">নিরাপত্তা যাচাই: ' . $q . '</label>'
+        . '<label for="captcha_answer">নিরাপত্তা যাচাই (ছবির হিসাবটি করুন)</label>'
+        . '<div><img src="' . $url . '?r=' . random_int(100000, 999999) . '" alt="ক্যাপচা ছবি" title="নতুন ক্যাপচা পেতে ছবিতে ক্লিক করুন" '
+        . 'onclick="this.src=\'' . $url . '?r=\'+Math.random()" style="cursor:pointer;border:1px solid #d9d9e3;border-radius:6px;background:#fff;max-width:100%"></div>'
         . '<input type="text" id="captcha_answer" name="captcha_answer" inputmode="numeric" autocomplete="off" placeholder="উত্তর লিখুন" required>'
         . '</div>';
 }

@@ -20,6 +20,7 @@ function admin_nav_items(): array
 {
     $items = [
         'index.php'        => ['label' => 'Dashboard',          'icon' => 'a-home'],
+        'profile.php'      => ['label' => 'My Profile',         'icon' => 'a-id'],
         'changelog.php'    => ['label' => 'Changelog',          'icon' => 'a-log'],
         'seo-health.php'   => ['label' => 'SEO & Health',       'icon' => 'a-search'],
         'meta-pixel.php'   => ['label' => 'Meta Pixel',         'icon' => 'a-target'],
@@ -309,11 +310,13 @@ function admin_page_start(string $title, string $active): void
     repdoc_security_headers();
     $me = current_user();
     $badges = admin_pending_counts();
+    $photoUrl = repdoc_profile_photo_url((int) ($me['id'] ?? 0));
+    $avatarSrc = $photoUrl !== '' ? $photoUrl : 'assets/image/avatar.png?v=3';
     $selectedTool = $active === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
 
     $navItems = admin_nav_items();
     $navSections = [
-        ['label' => '', 'keys' => ['index.php']],
+        ['label' => '', 'keys' => ['index.php', 'profile.php']],
         ['label' => 'My Union', 'keys' => ['my-union'], 'pin' => true],
         ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'folder-genaretor', 'folder-tools', 'folder-showcase', 'folder-offlinefiles', 'folder-officefiles']],
         ['label' => '', 'keys' => ['changelog.php']],
@@ -559,7 +562,9 @@ function admin_page_start(string $title, string $active): void
             </nav>
 
             <div class="admin-side-user">
-                <img class="admin-avatar" src="assets/image/avatar.png?v=3" alt="" aria-hidden="true">
+                <a href="profile.php" aria-label="My Profile" title="My Profile">
+                    <img class="admin-avatar" src="<?= e($avatarSrc) ?>" alt="" aria-hidden="true">
+                </a>
                 <span class="who">
                     <strong><?= e($me['fullname'] !== '' ? $me['fullname'] : $me['email']) ?></strong>
                     <span><?= e($me['email']) ?></span>
@@ -598,7 +603,9 @@ function admin_page_start(string $title, string $active): void
                         </a>
                     <?php endif; ?>
                     <span class="admin-topbar-user" title="<?= e($me['email']) ?>">
-                        <img class="admin-avatar" src="assets/image/avatar.png?v=3" alt="" aria-hidden="true">
+                        <a href="profile.php" aria-label="My Profile" title="My Profile">
+                            <img class="admin-avatar" src="<?= e($avatarSrc) ?>" alt="" aria-hidden="true">
+                        </a>
                         <span class="who"><strong><?= e($me['fullname'] !== '' ? $me['fullname'] : $me['email']) ?></strong></span>
                     </span>
                     <a class="icon-btn" href="../public/logout.php" aria-label="Logout" title="Logout">

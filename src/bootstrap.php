@@ -291,6 +291,89 @@ function entrepreneur_identity_doc_full_path(string $path): string
     return $full;
 }
 
+/* ---------- Profile photos (users.photo) ---------- */
+
+/** Full user row by id, or null. */
+if (!function_exists('repdoc_user_by_id')) {
+    function repdoc_user_by_id(int $userId): ?array
+    {
+        $db = repdoc_db();
+        if (!$db) return null;
+        try {
+            $st = $db->prepare('SELECT * FROM users WHERE id = ?');
+            $st->execute([$userId]);
+            $row = $st->fetch();
+            return is_array($row) ? $row : null;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+}
+
+/** Stored profile-photo path (relative to the project root) for a user, or ''. */
+if (!function_exists('repdoc_user_photo_path')) {
+    function repdoc_user_photo_path(int $userId): string
+    {
+        static $cache = [];
+        if (isset($cache[$userId])) return $cache[$userId];
+        $row = repdoc_user_by_id($userId);
+        $cache[$userId] = $row ? trim((string) ($row['photo'] ?? '')) : '';
+        return $cache[$userId];
+    }
+}
+
+/** URL that serves the user's own profile photo, or '' when none is set. */
+if (!function_exists('repdoc_profile_photo_url')) {
+    function repdoc_profile_photo_url(int $userId): string
+    {
+        $path = repdoc_user_photo_path($userId);
+        if ($path === '') return '';
+        return repdoc_url('public/profile-photo.php') . '?v=' . substr(md5($path), 0, 10);
+    }
+}
+
+/** Absolute path of a stored profile photo, or '' when outside the allowed tree. */
+if (!function_exists('repdoc_profile_photo_full_path')) {
+    function repdoc_profile_photo_full_path(string $path, int $userId): string
+    {
+        if ($path === '' || $userId <= 0) return '';
+        $root = realpath(REPDOC_ROOT . '/love/uploads/profile/' . $userId);
+        if ($root === false) return '';
+        $full = realpath(REPDOC_ROOT . '/' . ltrim($path, '/'));
+        if ($full === false || !str_starts_with($full, $root . DIRECTORY_SEPARATOR) || !is_file($full)) return '';
+        return $full;
+    }
+}
+
+/** Store a new profile photo (JPG/PNG, max 2 MB) in the private uploads tree. */
+if (!function_exists('repdoc_store_profile_photo')) {
+    function repdoc_store_profile_photo(array $file, int $userId): array
+    {
+        $name = repdoc_validate_image_upload($file, 2 * 1024 * 1024);
+        if ($name === '') {
+            return ['ok' => false, 'path' => '', 'message' => 'প্রোফাইল ছবি JPG বা PNG হতে হবে (সর্বোচ্চ ২ MB)।'];
+        }
+        $rel = 'love/uploads/profile/' . $userId;
+        $dir = REPDOC_ROOT . '/' . $rel;
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+            return ['ok' => false, 'path' => '', 'message' => 'আপলোড ফোল্ডার তৈরি হয়নি।'];
+        }
+        if (!move_uploaded_file((string) ($file['tmp_name'] ?? ''), $dir . '/' . $name)) {
+            return ['ok' => false, 'path' => '', 'message' => 'ছবি সংরক্ষণ হয়নি — আবার চেষ্টা করুন।'];
+        }
+        return ['ok' => true, 'path' => $rel . '/' . $name, 'message' => ''];
+    }
+}
+
+/** Delete a stored profile photo file (after a replacement or removal). */
+if (!function_exists('repdoc_remove_profile_photo')) {
+    function repdoc_remove_profile_photo(string $path, int $userId): void
+    {
+        $full = repdoc_profile_photo_full_path($path, $userId);
+        if ($full !== '' && is_file($full)) @unlink($full);
+    }
+}
+
 /** True on a development machine: CLI, localhost/127.0.0.1/[::1], *.local, *.test. */
 function repdoc_is_local_request(): bool
 {
@@ -563,6 +646,7 @@ function repdoc_ensure_schema(PDO $db): void
         status VARCHAR(32) NOT NULL DEFAULT 'pending',
         balance INT NOT NULL DEFAULT 0,
         note TEXT,
+        photo $text NOT NULL DEFAULT '',
         last_login_at DATETIME NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
@@ -826,6 +910,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['office_profiles', 'logo_path', 'ALTER TABLE office_profiles ADD COLUMN logo_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['office_profiles', 'stamp_path', 'ALTER TABLE office_profiles ADD COLUMN stamp_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['users', 'login_verified_at', 'ALTER TABLE users ADD COLUMN login_verified_at DATETIME NULL'],
+        ['users', 'photo', "ALTER TABLE users ADD COLUMN photo VARCHAR(255) NOT NULL DEFAULT ''"],
         ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {

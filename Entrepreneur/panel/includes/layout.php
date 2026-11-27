@@ -102,6 +102,8 @@ function udc_nav_items(): array
 
     $items['office.php'] = ['label' => 'অফিস সেটিংস', 'icon' => 'a-lock', 'url' => 'Entrepreneur/panel/office.php'];
 
+    $items['profile.php'] = ['label' => 'প্রোফাইল', 'icon' => 'a-user', 'url' => 'Entrepreneur/panel/profile.php'];
+
     $flat = [];
     foreach ($items as $key => $item) {
         if (!empty($item['children']) && is_array($item['children']) && count($item['children']) === 1) {
@@ -125,6 +127,8 @@ function udc_page_start(string $title, string $active): void
     repdoc_security_headers();
     $me = current_user();
     $name = $me['fullname'] !== '' ? $me['fullname'] : $me['email'];
+    $photoUrl = repdoc_profile_photo_url((int) $me['id']);
+    $avatarSrc = $photoUrl !== '' ? $photoUrl : repdoc_url('src/assets/image/avatar-udc.png?v=3');
     ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -252,7 +256,9 @@ function udc_page_start(string $title, string $active): void
             </nav>
 
             <div class="admin-side-user">
-                <img class="admin-avatar" src="<?= e(repdoc_url('src/assets/image/avatar-udc.png?v=3')) ?>" alt="" aria-hidden="true">
+                <a href="<?= e(repdoc_url('Entrepreneur/panel/profile.php')) ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
+                    <img class="admin-avatar" src="<?= e($avatarSrc) ?>" alt="" aria-hidden="true">
+                </a>
                 <span class="who">
                     <strong><?= e($name) ?></strong>
                     <span><?= e($me['email']) ?></span>
@@ -284,7 +290,9 @@ function udc_page_start(string $title, string $active): void
                 <p class="admin-crumb">UDC <span aria-hidden="true">/</span> <?= e($title) ?></p>
                 <div class="admin-topbar-right">
                     <span class="admin-topbar-user" title="<?= e($me['email']) ?>">
-                        <img class="admin-avatar" src="<?= e(repdoc_url('src/assets/image/avatar-udc.png?v=3')) ?>" alt="" aria-hidden="true">
+                        <a href="<?= e(repdoc_url('Entrepreneur/panel/profile.php')) ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
+                            <img class="admin-avatar" src="<?= e($avatarSrc) ?>" alt="" aria-hidden="true">
+                        </a>
                         <span class="who"><strong><?= e($name) ?></strong></span>
                     </span>
                     <a class="icon-btn" href="<?= e(repdoc_url('public/logout.php')) ?>" aria-label="Logout" title="Logout">

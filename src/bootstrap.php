@@ -1805,7 +1805,7 @@ function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): b
     // Canonical checks: the token must have been solved on this site, and
     // for the surface that asked for it (data-action set by the widget).
     $hostname = (string) ($data['hostname'] ?? '');
-    if ($hostname !== '' && !in_array($hostname, ['repdoc.xyz', 'www.repdoc.xyz'], true)) {
+    if ($hostname !== '' && !in_array($hostname, ['repdoc.xyz', 'www.repdoc.xyz', 'tools.repdoc.xyz'], true)) {
         $GLOBALS['repdoc_ts_reason'] = 'hostname:' . $hostname;
         return false;
     }

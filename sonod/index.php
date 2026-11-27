@@ -172,6 +172,17 @@ $faqs = [
             </section>
         <?php endforeach; ?>
 
+        <section class="sonod-section" aria-labelledby="sonodTemplates">
+            <h2 id="sonodTemplates">Word ফরম্যাটে প্রত্যয়নপত্রের টেমপ্লেট</h2>
+            <p>গাইড পড়ার পর সরাসরি ফরম্যাট দরকার হলে — জনপ্রিয় প্রত্যয়নপত্রের এডিটযোগ্য Word টেমপ্লেট সম্পূর্ণ ফ্রি ডাউনলোড:</p>
+            <div class="sonod-related">
+                <a href="<?= e(repdoc_url('showcase/word/pattayan-income/')) ?>">আয়ের প্রত্যয়নপত্রের Word টেমপ্লেট</a>
+                <a href="<?= e(repdoc_url('showcase/word/pattayan-warish/')) ?>">ওয়ারিশ প্রত্যয়নপত্রের Word টেমপ্লেট</a>
+                <a href="<?= e(repdoc_url('showcase/word/pattayan-charitrik-sonod/')) ?>">চারিত্রিক সনদের Word টেমপ্লেট</a>
+                <a href="<?= e(repdoc_url('officefiles/')) ?>">Word ফরম্যাটে প্রত্যয়নপত্রের টেমপ্লেট — সব ফাইল</a>
+            </div>
+        </section>
+
         <section class="sonod-section" aria-labelledby="sonodHow">
             <h2 id="sonodHow">সঠিক সনদ খোঁজার সহজ ধাপ</h2>
             <ol>

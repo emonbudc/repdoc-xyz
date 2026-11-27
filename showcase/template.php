@@ -254,6 +254,18 @@ $ogHeight = $social['height'];
                         <?php endif; ?>
                     </div>
 
+                    <?php $guideLinks = repdoc_template_guide_links($type, $slug); ?>
+                    <?php if ($guideLinks !== []): ?>
+                    <div class="tpl-card">
+                        <h2>গাইড ও অনলাইন টুল</h2>
+                        <ul class="tpl-format-links">
+                            <?php foreach ($guideLinks as $guideLink): ?>
+                                <li><a href="<?= e((string) $guideLink['url']) ?>"><?= e((string) $guideLink['anchor']) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="tpl-card">
                         <h2>ফাইল তথ্য</h2>
                         <dl class="tpl-facts">

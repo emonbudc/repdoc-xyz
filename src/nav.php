@@ -70,6 +70,7 @@ if (!function_exists('repdoc_render_tool_header')) {
                             <a href="<?= e(repdoc_url('officefiles/')) ?>">Word / Excel</a>
                             <a href="<?= e(repdoc_url('offlinefiles/')) ?>">PSD / AI</a>
                             <a href="<?= e(repdoc_url('software/')) ?>"><?= $en ? 'Software' : 'সফটওয়্যার' ?></a>
+                            <a href="<?= e(repdoc_url('public/subscribe/')) ?>"><?= $en ? 'Subscription' : 'সাবস্ক্রিপশন' ?></a>
                         </div>
                     </details>
                 </nav>
@@ -164,8 +165,8 @@ if (!function_exists('repdoc_render_bdris_footer')) {
                 </div>
                 <nav class="footer-nav" aria-label="ফুটার মেনু">
                     <a href="<?= e(repdoc_url('/')) ?>">হোম</a>
-                    <a href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">প্রত্যয়ন</a>
-                    <a href="<?= e(repdoc_url('genaretor/cvmaker/')) ?>">সিভি</a>
+                    <a href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">প্রত্যয়ন জেনারেটর</a>
+                    <a href="<?= e(repdoc_url('genaretor/cvmaker/')) ?>">সিভি মেকার</a>
                 </nav>
                 <div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div>
             </div>

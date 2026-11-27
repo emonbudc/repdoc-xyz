@@ -67,7 +67,7 @@ if (!function_exists('repdoc_sonod_card')) {
         <a class="sonod-card" href="<?= e(repdoc_url('sonod/' . $slug . '/')) ?>">
             <strong><?= e((string) $guide['label']) ?></strong>
             <span><?= e((string) $guide['desc']) ?></span>
-            <em>গাইড পড়ুন →</em>
+            <em><?= e((string) $guide['label']) ?> গাইড পড়ুন →</em>
         </a>
         <?php
     }

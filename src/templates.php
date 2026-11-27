@@ -385,22 +385,45 @@ if (!function_exists('repdoc_template_files')) {
     }
 }
 
+if (!function_exists('repdoc_template_topic_family')) {
+    /**
+     * Coarse topic family from a file's slug (internal-linking plan B4):
+     * cv-*, pattayan-*, application-* … cluster by their first slug segment;
+     * anything sale/deed-shaped clusters together. Hashed tpl-* stems carry
+     * no topic signal, so each is its own family (no artificial boost).
+     */
+    function repdoc_template_topic_family(string $type, string $name): string
+    {
+        $slug = repdoc_template_base_slug($type, $name);
+        if (str_starts_with($slug, 'tpl-')) return $slug;
+        if (str_contains($slug, 'sale') || str_contains($slug, 'deed')) return 'sale-deed';
+        $first = explode('-', $slug)[0] ?? '';
+        return $first !== '' ? $first : $slug;
+    }
+}
+
 if (!function_exists('repdoc_template_related')) {
-    /** Same-format templates first, then other formats as filler. */
+    /** Same topic family first, then same format, then other formats as filler. */
     function repdoc_template_related(string $type, string $name, int $limit = 6): array
     {
         $index = repdoc_template_index();
         $formats = repdoc_template_formats();
         $type = strtolower(trim($type));
         $group = (string) ($formats[$type]['group'] ?? '');
+        $family = repdoc_template_topic_family($type, $name);
 
+        $sameTopic = [];
         $same = [];
         $groupOther = [];
         $rest = [];
         foreach ($index['files'] as $row) {
             if ($row['type'] === $type && $row['name'] === $name) continue;
             if ($row['type'] === $type) {
-                $same[] = $row;
+                if (repdoc_template_topic_family($type, (string) $row['name']) === $family) {
+                    $sameTopic[] = $row;
+                } else {
+                    $same[] = $row;
+                }
             } elseif ($group !== '' && (string) ($formats[$row['type']]['group'] ?? '') === $group) {
                 $groupOther[] = $row;
             } else {
@@ -408,8 +431,48 @@ if (!function_exists('repdoc_template_related')) {
             }
         }
 
-        $pick = array_slice(array_merge($same, $groupOther, $rest), 0, max(1, $limit));
+        $pick = array_slice(array_merge($sameTopic, $same, $groupOther, $rest), 0, max(1, $limit));
         return $pick;
+    }
+}
+
+if (!function_exists('repdoc_template_guide_links')) {
+    /**
+     * Internal-linking plan Batch B: topic links for a showcase detail page.
+     * The 8 verified pattayan/family topics link to their matching sonod
+     * guide; every pattayan-* page also links to the certificate generator
+     * and every cv-* page to the CV maker. Future files with those slug
+     * prefixes inherit the links automatically.
+     *
+     * @return array<int,array{url:string,anchor:string,kind:string}>
+     */
+    function repdoc_template_guide_links(string $type, string $slug): array
+    {
+        if (strtolower(trim($type)) !== 'word') return [];
+        $slug = strtolower(trim($slug));
+
+        $guideMap = [
+            'pattayan-income' => ['sonod/income-sonod/', 'আয় সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'pattayan-charitrik-sonod' => ['sonod/charitrik-sonod/', 'চারিত্রিক সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'pattayan-charitra-english' => ['sonod/charitrik-sonod/', 'চারিত্রিক সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'pattayan-warish' => ['sonod/warish-sonod/', 'ওয়ারিশ সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'pattayan-death-2015' => ['sonod/mrityu-pratyayon/', 'মৃত্যু প্রত্যয়ন পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'pattayan-death-english-2016' => ['sonod/mrityu-pratyayon/', 'মৃত্যু প্রত্যয়ন পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'pattayan-boyosko-disabled-person-2015' => ['sonod/protibondhi-sonod/', 'প্রতিবন্ধী সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            'application-family-certificate' => ['sonod/paribarik-sonod/', 'পারিবারিক সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+        ];
+
+        $links = [];
+        if (isset($guideMap[$slug])) {
+            $links[] = ['url' => repdoc_url($guideMap[$slug][0]), 'anchor' => $guideMap[$slug][1], 'kind' => 'guide'];
+        }
+        if (str_starts_with($slug, 'pattayan-')) {
+            $links[] = ['url' => repdoc_url('genaretor/certificate/'), 'anchor' => 'অনলাইনে প্রত্যয়নপত্র তৈরি করুন (জেনারেটর)', 'kind' => 'generator'];
+        }
+        if (str_starts_with($slug, 'cv-')) {
+            $links[] = ['url' => repdoc_url('genaretor/cvmaker/'), 'anchor' => 'এই ফরম্যাটে অনলাইনে সিভি বানান', 'kind' => 'generator'];
+        }
+        return $links;
     }
 }
 

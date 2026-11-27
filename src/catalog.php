@@ -696,6 +696,10 @@ if (!function_exists('repdoc_catalog_render')) {
                                         $sizeText = $bn(repdoc_catalog_human_size((int) $f['size']));
                                     }
 
+                                    $detailUrl = function_exists('repdoc_template_href')
+                                        ? repdoc_template_href((string) $f['type'], (string) $f['name'])
+                                        : '';
+
                                     $actionTarget = '';
                                     $actionRel = '';
                                     $actionTitle = '';
@@ -730,16 +734,19 @@ if (!function_exists('repdoc_catalog_render')) {
                                             $actionIcon = 'cat-i-download';
                                             $actionClass = '';
                                         }
+                                    } elseif ($detailUrl !== '') {
+                                        // Showcase mode (internal-linking plan C4): the card
+                                        // CTA goes to the file's own detail page, not the hub.
+                                        $actionUrl = $detailUrl;
+                                        $actionLabel = 'ফাইলের বিবরণ ও প্রিভিউ দেখুন';
+                                        $actionIcon = 'cat-i-arrow';
+                                        $actionClass = ' is-hub';
                                     } else {
                                         $actionUrl = repdoc_url($meta['hub'] . '/');
                                         $actionLabel = 'হাব খুলুন';
                                         $actionIcon = 'cat-i-arrow';
                                         $actionClass = ' is-hub';
                                     }
-
-                                    $detailUrl = function_exists('repdoc_template_href')
-                                        ? repdoc_template_href((string) $f['type'], (string) $f['name'])
-                                        : '';
                                 ?>
                                     <article class="cat-file-card"
                                              data-type="<?= e((string) $f['type']) ?>"

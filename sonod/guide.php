@@ -224,6 +224,13 @@ foreach ((array) $guide['related'] as $relatedSlug) {
             <section class="sonod-section" aria-labelledby="guide-repdoc">
                 <h2 id="guide-repdoc">Repdoc দিয়ে ড্রাফট বা প্রিন্ট কপি</h2>
                 <p><?= e((string) $guide['repdoc']) ?></p>
+                <?php if (!empty($guide['templates'])): ?>
+                    <div class="sonod-related">
+                        <?php foreach ((array) $guide['templates'] as $templateLink): ?>
+                            <a href="<?= e(repdoc_url((string) $templateLink['path'])) ?>"><?= e((string) $templateLink['anchor']) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
                 <div class="sonod-cta">
                     <a class="primary" href="<?= e($CERT) ?>">প্রত্যয়ন টেমপ্লেট দেখুন</a>
                     <a class="secondary" href="<?= e($VERIFY) ?>">সনদ যাচাই করুন</a>

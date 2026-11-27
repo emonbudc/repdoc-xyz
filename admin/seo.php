@@ -75,14 +75,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
         case 'gsc_connect':
             @set_time_limit(90);
             $token = trim((string) ($_POST['refresh_token'] ?? ''));
+            $clientId = trim((string) ($_POST['client_id'] ?? ''));
+            $clientSecret = trim((string) ($_POST['client_secret'] ?? ''));
             if ($token === '') {
                 flash_set('error', 'আগে refresh token পেস্ট করুন।');
+            } elseif (($clientId === '') !== ($clientSecret === '')) {
+                flash_set('error', 'Client ID ও Client secret দুটোই দিন, অথবা দুটোই খালি রাখুন।');
             } else {
-                $check = repdoc_gsc_validate($token);
+                $check = repdoc_gsc_validate($token, $clientId, $clientSecret);
                 if (!$check['ok']) {
                     flash_set('error', 'টোকেন গ্রহণ হয়নি: ' . $check['error']);
                 } else {
-                    $save = repdoc_gsc_token_save($token);
+                    $save = repdoc_gsc_token_save($token, $clientId, $clientSecret);
                     if (!$save['ok']) {
                         flash_set('error', $save['error']);
                     } else {
@@ -787,7 +791,9 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                         <strong>কানেক্ট করা নেই।</strong>
                         হোস্টে refresh token সেভ না থাকলে সার্ভার GSC ডেটা টানতে পারে না — তাই এখানে কোনো আনুমানিক সংখ্যা দেখানো হয় না।
                         <?= e(repdoc_gsc_site()) ?>-এর মালিক Google অ্যাকাউন্টের OAuth refresh token তৈরি করে নিচে পেস্ট করুন।
-                        টোকেন <code>love/gsc-oauth.json</code>-এ (0600, web-denied) থাকে; কোনো client secret সাইটে রাখা হয় না।
+                        সব তথ্য <code>love/gsc-oauth.json</code>-এ (0600, web-denied) থাকে।
+                        <strong>স্থায়ী কানেকশনের জন্য</strong> নিজের Google Cloud OAuth client-এর ID ও secret-ও দিন — Playground-এর টোকেন Google ~২৪ ঘণ্টা পর বাতিল করে দেয়, নিজের client-এর টোকেন বাতিল হয় না।
+                        Client ID/secret খালি রাখলে অস্থায়ী (Playground) মোডে কানেক্ট হবে।
                     </div>
                 </div>
                 <form method="post" action="seo.php?tab=ov" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
@@ -796,6 +802,14 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                     <div class="field" style="flex:1 1 300px;min-width:240px;margin:0">
                         <label for="gscRefresh">Refresh token</label>
                         <input id="gscRefresh" type="password" name="refresh_token" autocomplete="off" spellcheck="false" required>
+                    </div>
+                    <div class="field" style="flex:1 1 240px;min-width:200px;margin:0">
+                        <label for="gscClientId">Client ID (স্থায়ী হলে)</label>
+                        <input id="gscClientId" type="text" name="client_id" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="field" style="flex:1 1 240px;min-width:200px;margin:0">
+                        <label for="gscClientSecret">Client secret (স্থায়ী হলে)</label>
+                        <input id="gscClientSecret" type="password" name="client_secret" autocomplete="off" spellcheck="false">
                     </div>
                     <button class="btn btn-primary btn-sm" type="submit">যাচাই করে কানেক্ট করুন</button>
                 </form>
@@ -836,6 +850,8 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                 </div>
                 <div class="audit-meta" style="margin-bottom:12px">
                     <span>Property <code><?= e(repdoc_gsc_site()) ?></code></span>
+                    <?php $gscCreds = repdoc_gsc_credentials_load(); ?>
+                    <span>কানেকশন: <?= ($gscCreds && $gscCreds['client_id'] !== '') ? 'স্থায়ী (নিজস্ব OAuth client)' : 'অস্থায়ী (Playground — ~২৪ ঘণ্টা)' ?></span>
                     <span>Performance sync: <?= e($fmtWhen($gscSyncedAt)) ?></span>
                     <span>Coverage sync: <?= e($fmtWhen((int) ($gscEntries['inspect']['at'] ?? 0))) ?></span>
                 </div>

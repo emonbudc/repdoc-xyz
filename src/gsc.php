@@ -5,8 +5,15 @@ declare(strict_types=1);
  * Repdoc — Google Search Console client.
  *
  * Auth: one OAuth refresh token stored in love/gsc-oauth.json (0600, web-denied).
- * The token is exchanged for a short-lived access token through the Google
- * OAuth Playground endpoint, so no client secret ships with the site.
+ * Two refresh modes:
+ *  - Permanent: when the file also holds the operator's own Google Cloud
+ *    OAuth client_id + client_secret, the token is exchanged directly at
+ *    oauth2.googleapis.com/token. Tokens issued to the operator's own
+ *    client do not expire, so this is the long-lived connection.
+ *  - Temporary fallback: with no client credentials stored, the token is
+ *    exchanged through the Google OAuth Playground endpoint. Playground-
+ *    issued refresh tokens are revoked by Google after ~24 hours, so this
+ *    mode only suits a quick test.
  *
  * Responses are cached in love/gsc-cache.json; the admin page is cache-first
  * and only calls Google when the operator presses a refresh/inspect button.
@@ -133,12 +140,36 @@ if (!function_exists('repdoc_gsc_token_load')) {
     }
 }
 
+if (!function_exists('repdoc_gsc_credentials_load')) {
+    /** @return array{refresh_token:string,client_id:string,client_secret:string}|null */
+    function repdoc_gsc_credentials_load(): ?array
+    {
+        $file = REPDOC_GSC_TOKEN_FILE;
+        if (!is_file($file)) return null;
+        $raw = @file_get_contents($file);
+        $json = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($json)) return null;
+        $token = trim((string) ($json['refresh_token'] ?? ''));
+        if ($token === '') return null;
+        return [
+            'refresh_token' => $token,
+            'client_id'     => trim((string) ($json['client_id'] ?? '')),
+            'client_secret' => trim((string) ($json['client_secret'] ?? '')),
+        ];
+    }
+}
+
 if (!function_exists('repdoc_gsc_token_save')) {
-    function repdoc_gsc_token_save(string $refreshToken): array
+    function repdoc_gsc_token_save(string $refreshToken, string $clientId = '', string $clientSecret = ''): array
     {
         $refreshToken = trim($refreshToken);
+        $clientId = trim($clientId);
+        $clientSecret = trim($clientSecret);
         if ($refreshToken === '' || strlen($refreshToken) < 20) {
             return ['ok' => false, 'error' => 'That does not look like a refresh token.'];
+        }
+        if (($clientId === '') !== ($clientSecret === '')) {
+            return ['ok' => false, 'error' => 'Client ID and Client secret must be provided together, or both left empty.'];
         }
         $dir = dirname(REPDOC_GSC_TOKEN_FILE);
         if (!is_dir($dir) || !is_writable($dir)) {
@@ -146,6 +177,8 @@ if (!function_exists('repdoc_gsc_token_save')) {
         }
         $payload = json_encode([
             'refresh_token' => $refreshToken,
+            'client_id'     => $clientId,
+            'client_secret' => $clientSecret,
             'connected_at'  => time(),
             'property'      => repdoc_gsc_site(),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
@@ -175,8 +208,36 @@ if (!function_exists('repdoc_gsc_token_delete')) {
 
 if (!function_exists('repdoc_gsc_refresh')) {
     /** @return array{ok:bool,access_token:string,expires_in:int,error:string} */
-    function repdoc_gsc_refresh(string $refreshToken): array
+    function repdoc_gsc_refresh(string $refreshToken, string $clientId = '', string $clientSecret = ''): array
     {
+        if ($clientId !== '' && $clientSecret !== '') {
+            // Permanent mode: refresh directly at Google's token endpoint
+            // with the operator's own OAuth client credentials.
+            $body = http_build_query([
+                'client_id'     => $clientId,
+                'client_secret' => $clientSecret,
+                'refresh_token' => $refreshToken,
+                'grant_type'    => 'refresh_token',
+            ]);
+            $res = repdoc_gsc_http('POST', 'https://oauth2.googleapis.com/token', [
+                'Content-Type: application/x-www-form-urlencoded',
+                'Accept: application/json',
+            ], $body, 25);
+            $out = repdoc_gsc_decode($res);
+            $token = is_array($out['data']) ? (string) ($out['data']['access_token'] ?? '') : '';
+            if (!$out['ok'] || $token === '') {
+                $err = $out['error'];
+                $desc = is_array($out['data']) ? trim((string) ($out['data']['error_description'] ?? '')) : '';
+                if ($desc !== '') $err = $desc;
+                return ['ok' => false, 'access_token' => '', 'expires_in' => 0, 'error' => $err !== '' ? $err : 'No access token returned.'];
+            }
+            return [
+                'ok'           => true,
+                'access_token' => $token,
+                'expires_in'   => max(60, (int) ($out['data']['expires_in'] ?? 3600)),
+                'error'        => '',
+            ];
+        }
         $body = json_encode([
             'token_uri'     => 'https://oauth2.googleapis.com/token',
             'refresh_token' => $refreshToken,
@@ -211,11 +272,11 @@ if (!function_exists('repdoc_gsc_access')) {
                 return ['ok' => true, 'token' => (string) $cached['token'], 'error' => ''];
             }
         }
-        $refresh = repdoc_gsc_token_load();
-        if ($refresh === null) {
+        $creds = repdoc_gsc_credentials_load();
+        if ($creds === null) {
             return ['ok' => false, 'token' => '', 'error' => 'Search Console is not connected yet.'];
         }
-        $res = repdoc_gsc_refresh($refresh);
+        $res = repdoc_gsc_refresh($creds['refresh_token'], $creds['client_id'], $creds['client_secret']);
         if (!$res['ok']) {
             return ['ok' => false, 'token' => '', 'error' => $res['error']];
         }
@@ -270,9 +331,9 @@ if (!function_exists('repdoc_gsc_validate')) {
      * Exchange a pasted refresh token and confirm the property is visible.
      * @return array{ok:bool,error:string,permission:string,property:string}
      */
-    function repdoc_gsc_validate(string $refreshToken): array
+    function repdoc_gsc_validate(string $refreshToken, string $clientId = '', string $clientSecret = ''): array
     {
-        $res = repdoc_gsc_refresh($refreshToken);
+        $res = repdoc_gsc_refresh($refreshToken, $clientId, $clientSecret);
         if (!$res['ok']) {
             return ['ok' => false, 'error' => $res['error'], 'permission' => '', 'property' => ''];
         }

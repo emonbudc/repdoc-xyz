@@ -604,9 +604,11 @@
         padding: 14px 16px 2px;
     }
 
+    /* Stacked rows become plain block layout on phones: any flex
+       behaviour left over from the desktop row risks stretched or
+       spaced-out fields. */
     .apply-body .field-row {
-        flex-direction: column;
-        gap: 0;
+        display: block;
     }
 
     /* Stacked fields must size to their content: the desktop

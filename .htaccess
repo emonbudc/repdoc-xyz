@@ -39,6 +39,10 @@ Options -Indexes
     RewriteRule ^Llms\.txt$ https://repdoc.xyz/llms.txt [R=301,L]
 
     RewriteRule ^love/ - [F,L]
+    # Template payload folders: files are served ONLY through the ad-gated
+    # download.php endpoints (filesystem read), never by direct URL.
+    RewriteRule ^officefiles/(word|excel|ppt)/ - [F,L]
+    RewriteRule ^offlinefiles/(psd|ai|plp)/ - [F,L]
     RewriteRule ^SEARCH-VOTERLIST(?:/|$) - [F,L,NC]
     RewriteRule ^genaretor/birth/install\.php$ - [F,L]
     RewriteRule ^src/setup\.php$ - [L]

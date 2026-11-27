@@ -1,0 +1,8 @@
+# Repdoc — template payload folder.
+# Files here are served only through the ad-gated download.php endpoint
+# (which reads them from disk); direct web access is denied.
+AddDefaultCharset UTF-8
+
+<FilesMatch ".*">
+  Require all denied
+</FilesMatch>

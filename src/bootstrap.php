@@ -1930,6 +1930,57 @@ function repdoc_turnstile_widget(string $action = ''): string
         . '})();</script>';
 }
 
+// ── Self-hosted math captcha (2026-11-27) ───────────────────
+// Owner's own captcha, modelled on the BDRIS e-verify page: a one-digit
+// +/- one-digit question shown in Bengali numerals (e.g. ৬ + ১ = ?). No
+// external JS, so no phone hang and no third-party load time. The answer
+// lives server-side in the session, is single-use, and expires in 30
+// minutes. Answers are accepted in Bengali or English digits. This
+// replaces Turnstile on the public forms (login included); the Turnstile
+// helpers above stay dormant. The forms' rate limits remain the second
+// layer of defence.
+function repdoc_bn_digits(string $s): string
+{
+    return strtr($s, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+}
+
+function repdoc_math_captcha_field(): string
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        @session_start();
+    }
+    $a = random_int(1, 9);
+    $b = random_int(1, 9);
+    $op = random_int(0, 1) === 1 ? '+' : '−';
+    if ($op === '−' && $b > $a) {
+        $t = $a; $a = $b; $b = $t;
+    }
+    $ans = $op === '+' ? $a + $b : $a - $b;
+    $_SESSION['repdoc_math_captcha'] = ['ans' => $ans, 'exp' => time() + 1800];
+    $q = repdoc_bn_digits($a . ' ' . $op . ' ' . $b . ' = ?');
+    return '<div class="field repdoc-math-captcha">'
+        . '<label for="captcha_answer">নিরাপত্তা যাচাই: ' . $q . '</label>'
+        . '<input type="text" id="captcha_answer" name="captcha_answer" inputmode="numeric" autocomplete="off" placeholder="উত্তর লিখুন" required>'
+        . '</div>';
+}
+
+function repdoc_math_captcha_verify(?string $given): bool
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        @session_start();
+    }
+    $saved = $_SESSION['repdoc_math_captcha'] ?? null;
+    unset($_SESSION['repdoc_math_captcha']);
+    if (!is_array($saved) || $given === null || time() > (int) ($saved['exp'] ?? 0)) {
+        return false;
+    }
+    $norm = strtr(trim($given), ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+    if ($norm === '' || !ctype_digit($norm)) {
+        return false;
+    }
+    return (int) $norm === (int) $saved['ans'];
+}
+
 function repdoc_turnstile_verify(?string $token, string $expectedAction = ''): bool
 {
     if (!repdoc_turnstile_enabled()) return true;

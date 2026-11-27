@@ -44,6 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    } elseif (!repdoc_math_captcha_verify($_POST['captcha_answer'] ?? null)) {
+        $error = 'ক্যাপচার উত্তর ভুল হয়েছে — আবার চেষ্টা করুন।';
     } elseif ($email === '' || $password === '') {
         $error = 'ইমেইল ও পাসওয়ার্ড দুটোই দিতে হবে।';
     } else {
@@ -198,7 +200,7 @@ if ($flash && $error === '') {
                             <a class="login-forgot" href="<?= e(repdoc_url('public/forgot/')) ?>">পাসওয়ার্ড ভুলে গেছেন?</a>
                         </div>
 
-                        <?php // No Turnstile on login (2026-11-27 owner decision): the widget made phones hang while typing and intermittently failed verification. Login is guarded by the IP/email rate limits below; Turnstile stays on register/forgot/reset/apply. ?>
+                        <?= repdoc_math_captcha_field() ?>
 
                         <button type="submit" class="btn btn-primary login-submit">
                             লগইন

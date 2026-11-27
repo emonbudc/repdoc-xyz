@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         $code = preg_replace('/\D+/', '', (string) ($_POST['code'] ?? ''));
-        if (!repdoc_turnstile_verify($_POST['cf-turnstile-response'] ?? null, 'verify')) {
+        if (!repdoc_math_captcha_verify($_POST['captcha_answer'] ?? null)) {
             $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
         } elseif (strlen($code) !== 6) {
             $error = '৬ ডিজিটের কোডটি দিন।';
@@ -144,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                    autocomplete="one-time-code" placeholder="000000" required autofocus>
                         </div>
 
-                        <?= repdoc_turnstile_widget('verify') ?>
+                        <?= repdoc_math_captcha_field() ?>
 
                         <button type="submit" class="btn btn-primary login-submit">
                             যাচাই করুন

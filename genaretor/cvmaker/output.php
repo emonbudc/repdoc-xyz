@@ -26,14 +26,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !$isLive) {
 
 // ── Photo upload (optional, ≤2MB; skipped in live preview; server-side validated) ──
 $photoPath = '';
+$photoRel = '';
 if (!$isLive && isset($_FILES['photo']) && ($_FILES['photo']['error'] ?? 1) == 0) {
     $safe = repdoc_validate_image_upload($_FILES['photo'], 2 * 1024 * 1024);
     if ($safe !== '') {
-        $dir = __DIR__ . '/uploads/';
-        if (!is_dir($dir)) @mkdir($dir, 0755, true);
-        $photoPath = 'uploads/' . $safe;
-        if (!@move_uploaded_file($_FILES['photo']['tmp_name'], $dir . basename($photoPath))) {
-            $photoPath = '';
+        $photoRel = repdoc_generator_upload_rel('cvmaker', $safe);
+        if (@move_uploaded_file($_FILES['photo']['tmp_name'], repdoc_generator_upload_dir('cvmaker') . '/' . $safe)) {
+            $photoPath = repdoc_private_image_data_uri($photoRel);
+        } else {
+            $photoRel = '';
         }
     }
 }
@@ -146,7 +147,7 @@ if (in_array($preview, $CV_KEYS, true)) {
 // Full submission goes to the database (admin → Document Logs).
 if ($_SERVER["REQUEST_METHOD"] == "POST" && !$isLive) {
     log_document('cvmaker', $fullName, $dob,
-        $photoPath !== '' ? 'genaretor/cvmaker/' . $photoPath : '', '', $_POST);
+        $photoRel, '', $_POST);
 }
 
 $initials = mb_strtoupper(mb_substr(preg_replace('/\s+/', '', $fullName), 0, 2, 'UTF-8'), 'UTF-8');

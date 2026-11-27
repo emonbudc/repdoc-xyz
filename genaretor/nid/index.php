@@ -17,6 +17,8 @@ $json = null;
 $showFrom = true;
 $userPhotoPath = '';
 $userSignaturePath = '';
+$userPhotoRel = '';
+$userSignatureRel = '';
 $formError = '';
 
 $repdocAdminLog = isset($_GET['log']) && is_scalar($_GET['log'])
@@ -29,8 +31,10 @@ if ($repdocAdminRender) {
     if (is_array($repdocAdminData)) $_POST = array_merge($_POST, $repdocAdminData);
     $adminPhoto = (string) ($repdocAdminLog['photo'] ?? '');
     $adminSignature = (string) ($repdocAdminLog['signature'] ?? '');
-    $userPhotoPath = $adminPhoto !== '' ? repdoc_url($adminPhoto) : '';
-    $userSignaturePath = $adminSignature !== '' ? repdoc_url($adminSignature) : '';
+    // New logs store private love/ paths (rendered as data-URIs); older logs
+    // store web paths under genaretor/ and keep their direct URLs.
+    $userPhotoPath = $adminPhoto !== '' ? (str_starts_with($adminPhoto, 'love/') ? repdoc_private_image_data_uri($adminPhoto) : repdoc_url($adminPhoto)) : '';
+    $userSignaturePath = $adminSignature !== '' ? (str_starts_with($adminSignature, 'love/') ? repdoc_private_image_data_uri($adminSignature) : repdoc_url($adminSignature)) : '';
     $showFrom = false;
 }
 
@@ -53,9 +57,11 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($photoUploadError === UPLOAD_ERR_OK) {
             $safe = repdoc_validate_image_upload($_FILES['photo'], 2 * 1024 * 1024);
             if ($safe !== '') {
-                $userPhotoPath = 'uploads/' . $safe;
-                if (!@move_uploaded_file($_FILES['photo']['tmp_name'], __DIR__ . '/' . $userPhotoPath)) {
-                    $userPhotoPath = '';
+                $userPhotoRel = repdoc_generator_upload_rel('nid', $safe);
+                if (@move_uploaded_file($_FILES['photo']['tmp_name'], repdoc_generator_upload_dir('nid') . '/' . $safe)) {
+                    $userPhotoPath = repdoc_private_image_data_uri($userPhotoRel);
+                } else {
+                    $userPhotoRel = '';
                     $formError = "Could not save photo. Try again.";
                 }
             } else {
@@ -74,9 +80,11 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($signatureUploadError === UPLOAD_ERR_OK) {
             $safe = repdoc_validate_image_upload($_FILES['signature'], 2 * 1024 * 1024);
             if ($safe !== '') {
-                $userSignaturePath = 'uploads/' . $safe;
-                if (!@move_uploaded_file($_FILES['signature']['tmp_name'], __DIR__ . '/' . $userSignaturePath)) {
-                    $userSignaturePath = '';
+                $userSignatureRel = repdoc_generator_upload_rel('nid', $safe);
+                if (@move_uploaded_file($_FILES['signature']['tmp_name'], repdoc_generator_upload_dir('nid') . '/' . $safe)) {
+                    $userSignaturePath = repdoc_private_image_data_uri($userSignatureRel);
+                } else {
+                    $userSignatureRel = '';
                     $formError = "Could not save signature. Try again.";
                 }
             } else {
@@ -99,8 +107,8 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $repdocBalance = $charge['balance'];
             // Full submission goes to the database (admin → Document Logs).
             log_document('nid', (string) ($_POST['nid'] ?? ''), (string) ($_POST['dob'] ?? ''),
-                $userPhotoPath !== '' ? 'genaretor/nid/' . $userPhotoPath : '',
-                $userSignaturePath !== '' ? 'genaretor/nid/' . $userSignaturePath : '',
+                $userPhotoRel,
+                $userSignatureRel,
                 $_POST);
             $showFrom = false;
         }

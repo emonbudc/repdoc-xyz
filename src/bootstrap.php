@@ -291,6 +291,53 @@ function entrepreneur_identity_doc_full_path(string $path): string
     return $full;
 }
 
+/* ---------- Private generator uploads (love/uploads/genaretor/) ---------- */
+
+if (!function_exists('repdoc_generator_upload_dir')) {
+    /** Private per-tool upload directory under love/ (created on demand). */
+    function repdoc_generator_upload_dir(string $tool): string
+    {
+        $tool = preg_replace('/[^a-z0-9_-]/', '', strtolower($tool)) ?: 'misc';
+        $dir = REPDOC_LOVE . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'genaretor' . DIRECTORY_SEPARATOR . $tool;
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        return $dir;
+    }
+}
+
+if (!function_exists('repdoc_generator_upload_rel')) {
+    /** Root-relative love/ path for a generator upload (what document_logs stores). */
+    function repdoc_generator_upload_rel(string $tool, string $name): string
+    {
+        $tool = preg_replace('/[^a-z0-9_-]/', '', strtolower($tool)) ?: 'misc';
+        return 'love/uploads/genaretor/' . $tool . '/' . $name;
+    }
+}
+
+if (!function_exists('repdoc_private_image_data_uri')) {
+    /**
+     * Data-URI for an image stored under love/ (root-relative path), or ''
+     * when the path is not a love/ image or the file is gone. Lets private
+     * uploads render inside a page without any web-accessible URL.
+     */
+    function repdoc_private_image_data_uri(string $path): string
+    {
+        if ($path === '' || !str_starts_with($path, 'love/')) return '';
+        $root = realpath(REPDOC_LOVE);
+        $full = realpath(REPDOC_ROOT . '/' . ltrim($path, '/'));
+        if ($root === false || $full === false || !str_starts_with($full, $root . DIRECTORY_SEPARATOR) || !is_file($full)) return '';
+        $mime = '';
+        try {
+            if (class_exists('finfo')) {
+                $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file($full);
+            }
+        } catch (Throwable $e) {}
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) return '';
+        $bytes = @file_get_contents($full);
+        if ($bytes === false || $bytes === '') return '';
+        return 'data:' . $mime . ';base64,' . base64_encode($bytes);
+    }
+}
+
 /* ---------- Profile photos (users.photo) ---------- */
 
 /** Full user row by id, or null. */

@@ -42,13 +42,9 @@ if (!$repdocAdminRender && $_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-// Handle photo upload and processing (GD re-encode strips embedded scripts)
-if (!$repdocAdminRender) {
-    $upload_path = 'photos/uploads/';
-    if (!file_exists($upload_path)) {
-        mkdir($upload_path, 0755, true);
-    }
-}
+// Handle photo upload and processing (GD re-encode strips embedded scripts).
+// Processed images are stored privately under love/uploads/genaretor/smartnid/
+// and rendered as data-URIs — no web-accessible URL is ever created.
 
 function processImage($file, $maxWidth, $maxHeight) {
     if (($file['error'] ?? 1) !== 0) return false;
@@ -70,7 +66,7 @@ function processImage($file, $maxWidth, $maxHeight) {
     if ($imgInfo === false || !in_array($imgInfo[2] ?? 0, [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) return false;
     $extension = ($imgInfo[2] === IMAGETYPE_PNG) ? 'png' : 'jpg';
     $new_name = uniqid('img_', true) . '.' . $extension;
-    $upload_file = 'photos/uploads/' . $new_name;
+    $upload_file = repdoc_generator_upload_dir('smartnid') . DIRECTORY_SEPARATOR . $new_name;
 
     // Suppress warnings for PNG color profile issues
     $source = null;
@@ -131,24 +127,30 @@ function processImage($file, $maxWidth, $maxHeight) {
     imagedestroy($source);
     imagedestroy($processed_image);
     
-    return $success ? $upload_file : false;
+    return $success ? repdoc_generator_upload_rel('smartnid', $new_name) : false;
 }
 
 $photo_path = '';
 $signature_path = '';
+$photo_rel = '';
+$signature_rel = '';
 
 if ($repdocAdminRender) {
     $adminPhoto = (string) ($repdocAdminLog['photo'] ?? '');
     $adminSignature = (string) ($repdocAdminLog['signature'] ?? '');
-    $photo_path = $adminPhoto !== '' ? repdoc_url($adminPhoto) : '';
-    $signature_path = $adminSignature !== '' ? repdoc_url($adminSignature) : '';
+    // New logs store private love/ paths (data-URI render); older logs keep
+    // their web URLs under genaretor/.
+    $photo_path = $adminPhoto !== '' ? (str_starts_with($adminPhoto, 'love/') ? repdoc_private_image_data_uri($adminPhoto) : repdoc_url($adminPhoto)) : '';
+    $signature_path = $adminSignature !== '' ? (str_starts_with($adminSignature, 'love/') ? repdoc_private_image_data_uri($adminSignature) : repdoc_url($adminSignature)) : '';
 } else {
     if (isset($_FILES['photo']) && $_FILES['photo']['error'] == 0) {
-        $photo_path = processImage($_FILES['photo'], 300, 300);
+        $photo_rel = (string) (processImage($_FILES['photo'], 300, 300) ?: '');
+        $photo_path = $photo_rel !== '' ? repdoc_private_image_data_uri($photo_rel) : '';
     }
 
     if (isset($_FILES['signature']) && $_FILES['signature']['error'] == 0) {
-        $signature_path = processImage($_FILES['signature'], 300, 80);
+        $signature_rel = (string) (processImage($_FILES['signature'], 300, 80) ?: '');
+        $signature_path = $signature_rel !== '' ? repdoc_private_image_data_uri($signature_rel) : '';
     }
 }
 
@@ -168,8 +170,8 @@ $pin = isset($_POST['pin']) ? $_POST['pin'] : "19905678901000007";
 // Full submission goes to the database (admin → Document Logs).
 if (!$repdocAdminRender && $_SERVER["REQUEST_METHOD"] == "POST") {
     log_document('smartnid', (string) $nidno, (string) $dob,
-        !empty($photo_path) ? 'genaretor/smartnid/' . $photo_path : '',
-        !empty($signature_path) ? 'genaretor/smartnid/' . $signature_path : '',
+        $photo_rel,
+        $signature_rel,
         $_POST);
 }
 

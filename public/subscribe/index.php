@@ -71,6 +71,30 @@ $daysLeft = $active && $until ? max(0, (int) ceil(((int) strtotime((string) $unt
 $SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — সব জেনারেটর মাসিক ৩০০ টাকা থেকে';
 $SEO_DESC  = 'Repdoc-এর ফরম-ভিত্তিক ডকুমেন্ট জেনারেটরের সাবস্ক্রিপশন প্ল্যান: মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা। মেয়াদে সব জেনারেটর আনলিমিটেড।';
 $CANON     = repdoc_url('public/subscribe/');
+
+/* The page's visible FAQ section and its FAQPage JSON-LD share this one
+ * source, so the schema can never drift from what visitors read. 'a' is
+ * the plain-text answer (used verbatim in the schema); 'a_html' is set
+ * only where the visible answer carries markup (the support mailto). */
+$SUB_FAQS = [
+    [
+        'q' => 'সাবস্ক্রিপশন চালু হতে কতক্ষণ লাগে?',
+        'a' => 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয় — সাধারণত কয়েক ঘণ্টার মধ্যে চালু হয়ে যায়। চালু হলে আপনার প্রোফাইল পেজে মেয়াদ দেখতে পাবেন, আর সব জেনারেটর সঙ্গে সঙ্গে ব্যবহার করা যাবে।',
+    ],
+    [
+        'q' => 'মেয়াদ থাকতেই আবার কিনলে কী হবে?',
+        'a' => 'নতুন মেয়াদ বর্তমান মেয়াদের শেষে যোগ হয়ে যায় — আগেভাগে কিনলেও একদিনও নষ্ট হয় না।',
+    ],
+    [
+        'q' => 'টেমপ্লেট ডাউনলোড কি সাবস্ক্রিপশন ছাড়া করা যায়?',
+        'a' => 'হ্যাঁ — সব টেমপ্লেট ফাইল ফ্রি ডাউনলোড করা যায়, শুধু ১৫ সেকেন্ডের অ্যাড দেখতে হয় আর দিনে সর্বোচ্চ ৫টি ডাউনলোড করা যায়। সাবস্ক্রাইবারদের জন্য অ্যাডও নেই, লিমিটও নেই।',
+    ],
+    [
+        'q' => 'ভুল ট্রান্সাকশন আইডি জমা দিলে কী হবে?',
+        'a' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন: support@repdoc.xyz',
+        'a_html' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a>',
+    ],
+];
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -86,6 +110,27 @@ $CANON     = repdoc_url('public/subscribe/');
         'canonical'   => $CANON,
         'type'        => 'website',
         'locale'      => 'bn_BD',
+    ]);
+    repdoc_jsonld([
+        '@type'       => 'WebPage',
+        '@id'         => repdoc_canonical('public/subscribe/') . '#page',
+        'name'        => $SEO_TITLE,
+        'url'         => repdoc_canonical('public/subscribe/'),
+        'description' => $SEO_DESC,
+        'inLanguage'  => 'bn',
+        'isPartOf'    => ['@id' => repdoc_canonical() . '#website'],
+    ]);
+    repdoc_jsonld([
+        '@type'      => 'FAQPage',
+        '@id'        => repdoc_canonical('public/subscribe/') . '#faq',
+        'mainEntity' => array_map(
+            static fn(array $item): array => [
+                '@type'          => 'Question',
+                'name'           => $item['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['a']],
+            ],
+            $SUB_FAQS
+        ),
     ]);
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
@@ -327,22 +372,12 @@ $CANON     = repdoc_url('public/subscribe/');
 
         <h2 class="sub-h">সাধারণ জিজ্ঞাসা</h2>
         <div class="faq">
+            <?php foreach ($SUB_FAQS as $faq): ?>
             <details>
-                <summary>সাবস্ক্রিপশন চালু হতে কতক্ষণ লাগে?</summary>
-                <p>পেমেন্ট ম্যানুয়ালি যাচাই করা হয় — সাধারণত কয়েক ঘণ্টার মধ্যে চালু হয়ে যায়। চালু হলে আপনার প্রোফাইল পেজে মেয়াদ দেখতে পাবেন, আর সব জেনারেটর সঙ্গে সঙ্গে ব্যবহার করা যাবে।</p>
+                <summary><?= e($faq['q']) ?></summary>
+                <p><?= isset($faq['a_html']) ? $faq['a_html'] : e($faq['a']) ?></p>
             </details>
-            <details>
-                <summary>মেয়াদ থাকতেই আবার কিনলে কী হবে?</summary>
-                <p>নতুন মেয়াদ বর্তমান মেয়াদের শেষে যোগ হয়ে যায় — আগেভাগে কিনলেও একদিনও নষ্ট হয় না।</p>
-            </details>
-            <details>
-                <summary>টেমপ্লেট ডাউনলোড কি সাবস্ক্রিপশন ছাড়া করা যায়?</summary>
-                <p>হ্যাঁ — সব টেমপ্লেট ফাইল ফ্রি ডাউনলোড করা যায়, শুধু ১৫ সেকেন্ডের অ্যাড দেখতে হয় আর দিনে সর্বোচ্চ ৫টি ডাউনলোড করা যায়। সাবস্ক্রাইবারদের জন্য অ্যাডও নেই, লিমিটও নেই।</p>
-            </details>
-            <details>
-                <summary>ভুল ট্রান্সাকশন আইডি জমা দিলে কী হবে?</summary>
-                <p>যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>
-            </details>
+            <?php endforeach; ?>
         </div>
 
         <p class="support-line">যেকোনো সাহায্যে লিখুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>

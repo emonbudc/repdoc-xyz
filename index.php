@@ -16,10 +16,10 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড — Word, PDF, PSD | Repdoc</title>
-<meta name="description" content="ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে, লগ ইন ছাড়াই।">
+<meta name="description" content="ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।">
 <?php repdoc_seo_head([
     'title'       => 'ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড — Word, PDF, PSD | Repdoc',
-    'description' => 'ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে, লগ ইন ছাড়াই।',
+    'description' => 'ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।',
     'canonical'   => 'https://repdoc.xyz/',
 ]); ?>
 <meta name="theme-color" content="#F4F7FC">
@@ -29,9 +29,6 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"Repdoc","email":"support@repdoc.xyz","telephone":"+8801456151169","address":{"@type":"PostalAddress","addressLocality":"Bogura","addressCountry":"BD","addressRegion":"Bogura, Bangladesh"},"url":"https://repdoc.xyz/","sameAs":["https://t.me/Repdocbdofficial","https://www.facebook.com/Repdocbdofficial","https://github.com/Repdoc-BD"]}
-</script>
 <style>
 :root{--paper:#F3F6FC;--card:#fff;--ink:#0E1626;--mute:#566178;--line:#DAE1EE;--blue:#1E4FE0;--blue-d:#1840B8;--mint:#E0E8FF;--stamp:#C8323F;--seal:#1A9E54;--seal-d:#128544;--r:22px;--head:'Anek Bangla','Hind Siliguri',sans-serif;--body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;--lat:'Sora',sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -543,7 +540,7 @@ html{scroll-padding-top:108px}
 </main>
 
 <footer id="contact">
-  <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="" width="512" height="512">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
+  <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="Repdoc লোগো" width="512" height="512">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
   <div><h4>সেবাসমূহ</h4><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
   <div><h4>সনদ গাইড</h4><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই</a></li></ul></div>
   <div><h4>সহায়তা</h4><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>

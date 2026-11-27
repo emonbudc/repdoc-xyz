@@ -6,7 +6,8 @@ declare(strict_types=1);
  *
  * Route: /showcase/{format}/{slug}/ → showcase/template.php?type=…&slug=…
  * (see .htaccess). Public and indexable: the preview, description and file
- * facts are visible; the download bytes stay behind the hub's login gate.
+ * facts are visible; the download runs through the hub's free 15-second
+ * ad gate with a daily cap — no login needed.
  */
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
@@ -112,7 +113,7 @@ $ogHeight = $social['height'];
         'thumbnailUrl'        => $ogImage,
         'image'               => $ogImage,
         'inLanguage'          => 'bn',
-        'isAccessibleForFree' => false,
+        'isAccessibleForFree' => true,
         'isPartOf'            => ['@id' => repdoc_canonical($meta['hub'] . '/') . '#files'],
         'provider'            => ['@id' => repdoc_canonical() . '#org'],
     ]);
@@ -125,6 +126,21 @@ $ogHeight = $social['height'];
             ['@type' => 'ListItem', 'position' => 3, 'name' => $crumbFormat, 'item' => repdoc_canonical($meta['hub'] . '/')],
             ['@type' => 'ListItem', 'position' => 4, 'name' => $title, 'item' => $canonical],
         ],
+    ]);
+    repdoc_jsonld([
+        '@type'      => 'HowTo',
+        '@id'        => $canonical . '#howto',
+        'name'       => 'কীভাবে ব্যবহার করবেন: ' . $title,
+        'inLanguage' => 'bn',
+        'step'       => array_map(
+            static fn(string $text, int $idx): array => [
+                '@type'    => 'HowToStep',
+                'position' => $idx + 1,
+                'text'     => $text,
+            ],
+            array_values($steps),
+            array_keys(array_values($steps))
+        ),
     ]);
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">

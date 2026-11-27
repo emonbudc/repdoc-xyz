@@ -136,6 +136,14 @@ if (!function_exists('repdoc_jsonld_site')) {
                 'height' => 160,
             ],
             'description' => 'বাংলাদেশের কম্পিউটার অপারেটরদের জন্য স্বতন্ত্র ডকুমেন্ট-টেমপ্লেট টুলকিট।',
+            'email'       => 'support@repdoc.xyz',
+            'telephone'   => '+8801456151169',
+            'address'     => [
+                '@type'           => 'PostalAddress',
+                'addressLocality' => 'Bogura',
+                'addressRegion'   => 'Bogura, Bangladesh',
+                'addressCountry'  => 'BD',
+            ],
             'areaServed'  => ['@type' => 'Country', 'name' => 'Bangladesh'],
             'audience'    => ['@type' => 'Audience', 'audienceType' => 'Computer operators with a business or job, Bangladesh'],
             'sameAs'      => [

@@ -33,7 +33,7 @@ admin_page_start('Pdf Tools Setup', 'pdf-tools-setup.php');
         <table class="data">
             <tr><td>Python</td><td><?= e($st['python'] !== '' ? $st['python'] : 'পাওয়া যায়নি') ?></td></tr>
             <tr><td>PyPDF2 (ভোটার কনভার্টার)</td><td><?= $st['pypdf_ok'] ? '✅ ' . e($st['pypdf']) : '❌ বসানো নেই' ?></td></tr>
-            <tr><td>pdfminer.six (জন্ম বই কনভার্টার)</td><td><?= $st['pdfminer_ok'] ? '✅ ' . e($st['pdfminer']) : '❌ বসানো নেই' ?></td></tr>
+            <tr><td>PyMuPDF / fitz (জন্ম বই কনভার্টার)</td><td><?= $st['fitz_ok'] ? '✅ ' . e($st['fitz']) : '❌ বসানো নেই' ?></td></tr>
             <tr><td>আপলোড ফোল্ডার লেখা যায়</td><td><?= $st['jobs_writable'] ? '✅ হ্যাঁ' : '❌ না' ?></td></tr>
             <tr><td>PHP আপলোড সীমা</td><td>upload <?= e((string) $st['upload_max']) ?> · post <?= e((string) $st['post_max']) ?> (টুলের ক্যাপ 50 MB)</td></tr>
             <tr><td>শেষ সেটআপ</td><td><?= e((string) ($st['state']['installed_at'] ?? 'কখনো নয়')) ?></td></tr>
@@ -46,7 +46,7 @@ admin_page_start('Pdf Tools Setup', 'pdf-tools-setup.php');
     <div class="panel-head">লাইব্রেরি ইন্সটল / মেরামত</div>
     <div class="panel-body">
         <p style="margin:0 0 12px;line-height:1.7">
-            pip দিয়ে <code>PyPDF2 2.12.1</code> ও <code>pdfminer.six 20201018</code> (হোস্টের Python 3.6-এ চলা সংস্করণ)
+            pip দিয়ে <code>PyPDF2 2.12.1</code> ও <code>PyMuPDF 1.18.19</code> (হোস্টের Python 3.6-এ চলা সংস্করণ)
             <code>love/pytools/pylibs</code> ফোল্ডারে বসানো হয়। ইন্সটলে আধা মিনিট পর্যন্ত লাগতে পারে।
         </p>
         <form method="post">

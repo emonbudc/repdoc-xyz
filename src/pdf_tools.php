@@ -227,7 +227,7 @@ function pdf_tools_convert(array $user, string $slug, string $jobId): array
         return ['ok' => false, 'error' => 'আপলোড করা ফাইল পাওয়া যায়নি। আবার আপলোড করুন।'];
     }
     $status = pdf_tools_status();
-    $libReady = $slug === 'birth-book' ? $status['pdfminer_ok'] : $status['pypdf_ok'];
+    $libReady = $slug === 'birth-book' ? $status['fitz_ok'] : $status['pypdf_ok'];
     if (!$status['python'] || !$libReady) {
         return ['ok' => false, 'error' => 'কনভার্টার এখনো প্রস্তুত নয় — Admin → Pdf Tools Setup থেকে সেটআপ চালান।'];
     }
@@ -281,7 +281,7 @@ function pdf_tools_status(): array
     $env = 'PYTHONPATH=' . escapeshellarg($libs . ':' . pdf_tools_py_dir());
     $py = trim((string) @shell_exec('python3 --version 2>&1'));
     $pypdf = trim((string) @shell_exec($env . ' python3 -c "import PyPDF2; print(PyPDF2.__version__)" 2>&1'));
-    $miner = trim((string) @shell_exec($env . ' python3 -c "import pdfminer; print(pdfminer.__version__)" 2>&1'));
+    $miner = trim((string) @shell_exec($env . ' python3 -c "import fitz; print(getattr(fitz, \'VersionBind\', \'ok\'))" 2>&1'));
     $stateFile = pdf_tools_py_dir() . '/setup_state.json';
     $state = is_file($stateFile) ? json_decode((string) file_get_contents($stateFile), true) : null;
 
@@ -289,9 +289,11 @@ function pdf_tools_status(): array
     return [
         'python' => $py,
         'pypdf' => $pypdf,
+        'fitz' => $miner,
         'pdfminer' => $miner,
         'pypdf_ok' => $pypdf !== '' && stripos($pypdf, 'error') === false && stripos($pypdf, 'Traceback') === false,
         'pdfminer_ok' => $miner !== '' && stripos($miner, 'error') === false && stripos($miner, 'Traceback') === false,
+        'fitz_ok' => $miner !== '' && stripos($miner, 'error') === false && stripos($miner, 'Traceback') === false,
         'jobs_writable' => $jobsOk && is_writable(pdf_tools_jobs_dir()),
         'upload_max' => ini_get('upload_max_filesize'),
         'post_max' => ini_get('post_max_size'),
@@ -310,14 +312,14 @@ function pdf_tools_install(): array
     $libs = pdf_tools_libs_dir();
     if (!is_dir($libs)) @mkdir($libs, 0770, true);
     $cmd = 'python3 -m pip install --no-cache-dir --target ' . escapeshellarg($libs)
-         . ' "PyPDF2==2.12.1" "pdfminer.six==20201018" 2>&1 | tail -5';
+         . ' "PyPDF2==2.12.1" "PyMuPDF==1.18.19" 2>&1 | tail -5';
     $log = trim((string) shell_exec($cmd));
     $status = pdf_tools_status();
     file_put_contents(pdf_tools_py_dir() . '/setup_state.json', json_encode([
         'installed_at' => date('Y-m-d H:i:s'),
         'python' => $status['python'],
         'pypdf' => $status['pypdf_ok'] ? $status['pypdf'] : '',
-        'pdfminer' => $status['pdfminer_ok'] ? $status['pdfminer'] : '',
+        'fitz' => $status['fitz_ok'] ? $status['fitz'] : '',
         'log_tail' => mb_substr($log, -500),
     ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     return ['log' => $log, 'status' => $status];

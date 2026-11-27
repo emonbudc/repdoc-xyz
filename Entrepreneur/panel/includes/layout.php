@@ -24,7 +24,6 @@ function udc_tools(): array
         ['key' => 'birth',      'name' => 'Birth Certificate Generator', 'nav' => 'জন্ম নিবন্ধন', 'cat' => 'Birth', 'icon' => 'a-file', 'url' => 'genaretor/birth/', 'check' => 'genaretor/birth/index.php'],
         ['key' => 'birth-v2',   'name' => 'Birth Certificate Generator V2', 'nav' => 'জন্ম নিবন্ধন V2', 'cat' => 'Birth', 'icon' => 'a-file', 'url' => 'genaretor/birth-v2/', 'check' => 'genaretor/birth-v2/index.php'],
         ['key' => 'death',      'name' => 'Death Certificate Generator', 'nav' => 'মৃত্যু নিবন্ধন', 'cat' => 'Death', 'icon' => 'a-file', 'url' => 'genaretor/death/', 'check' => 'genaretor/death/index.php'],
-        ['key' => 'death-v2',   'name' => 'Death Certificate Generator V2', 'nav' => 'মৃত্যু নিবন্ধন V2', 'cat' => 'Death', 'icon' => 'a-file', 'url' => 'genaretor/death-v2/', 'check' => 'genaretor/death-v2/index.php'],
         ['key' => 'bdris-tools', 'name' => 'BDRIS Tools', 'nav' => 'বিডিআরআইএস টুলস', 'cat' => 'Birth', 'icon' => 'a-file', 'url' => 'tools/bdris-tools/', 'check' => 'tools/bdris-tools/index.php', 'admin_only' => true],
         ['key' => 'votersearch', 'name' => 'Voter List Search', 'nav' => 'ভোটার সার্চ', 'cat' => 'Voter', 'icon' => 'a-users', 'url' => 'tools/votersearch/', 'check' => 'tools/votersearch/index.php'],
         ['key' => 'votersearch-v2', 'name' => 'Voter Search V2', 'nav' => 'ভোটার সার্চ V2', 'cat' => 'Voter', 'icon' => 'a-users', 'url' => 'tools/votersearch-V2/find/', 'check' => 'tools/votersearch-V2/find/index.php', 'price_key' => 'voter_search', 'admin_only' => true],

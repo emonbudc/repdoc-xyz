@@ -15,11 +15,6 @@ if ($repdocAdminRender) {
     $_SERVER['REQUEST_METHOD'] = 'POST';
 }
 
-// Which generator the form came from: the V2 form also posts here (shared
-// renderer), and its "create new" / back links must return to V2, not V1.
-$generatorSource = (($_POST['generator_source'] ?? '') === 'v2') ? 'v2' : 'v1';
-$generatorFormUrl = $generatorSource === 'v2' ? '../death-v2/' : 'index.php';
-
 if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     header('Location: index.php');
     exit;
@@ -39,7 +34,7 @@ if (!$repdocAdminRender) {
         echo '<!doctype html><meta charset="utf-8"><title>ব্যালেন্স পর্যাপ্ত নয়</title>'
            . '<p style="font:16px/1.7 system-ui,sans-serif;max-width:520px;margin:80px auto;text-align:center">'
            . e($charge['message'])
-           . '<br><br><a href="' . e($generatorFormUrl) . '">ফর্মে ফিরে যান</a></p>';
+           . '<br><br><a href="index.php">ফর্মে ফিরে যান</a></p>';
         exit;
     }
 }
@@ -168,7 +163,6 @@ if ($marks !== '') {
 }
 
 $pdf_basename_json = json_encode($pdf_basename, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-$pdf_back_url_json = json_encode($generatorFormUrl, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 $pdf_view = <<<HTML
 <style>
     #page-container {
@@ -199,7 +193,6 @@ $pdf_view = <<<HTML
 <script>
 repdocExportPdf({
     target: '#pf1',
-    backUrl: {$pdf_back_url_json},
     filename: {$pdf_basename_json},
     fonts: ['18px DejaVuSerif', '18px Bangla', '18px Kalpurush']
 });

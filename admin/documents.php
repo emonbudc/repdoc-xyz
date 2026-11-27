@@ -82,10 +82,15 @@ if ($db) {
 }
 
 /** Render a stored project-relative file as a thumbnail link (or — when empty). */
-function doc_file_cell(string $path): string
+function doc_file_cell(array $row, string $kind): string
 {
+    $path = (string) ($row[$kind] ?? '');
     if ($path === '') return '—';
-    $url = repdoc_url($path);
+    // Files under love/ are blocked from direct web access — stream them
+    // through the admin-only endpoint instead of linking the dead URL.
+    $url = str_starts_with($path, 'love/')
+        ? repdoc_url('admin/document-file.php?log=' . (int) $row['id'] . '&kind=' . $kind)
+        : repdoc_url($path);
     return '<a href="' . e($url) . '" target="_blank" rel="noopener">'
          . '<img src="' . e($url) . '" alt="" loading="lazy" style="height:44px;max-width:70px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);display:block">'
          . '</a>';
@@ -172,8 +177,8 @@ admin_notice();
                         <td><span class="pill pill-approved"><?= e($allowedTools[$row['tool_key']] ?? $row['tool_key']) ?></span></td>
                         <td class="balance"><?= e((string) $row['ref']) ?: '—' ?></td>
                         <td class="cell-sub"><?= e((string) $row['dob']) ?: '—' ?></td>
-                        <td><?= doc_file_cell((string) $row['photo']) ?></td>
-                        <td><?= doc_file_cell((string) $row['signature']) ?></td>
+                        <td><?= doc_file_cell($row, 'photo') ?></td>
+                        <td><?= doc_file_cell($row, 'signature') ?></td>
                         <td>
                             <?php if ($info): ?>
                                 <details>

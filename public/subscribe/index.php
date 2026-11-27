@@ -109,6 +109,9 @@ $SUB_FAQS = [
         'description' => $SEO_DESC,
         'canonical'   => $CANON,
         'type'        => 'website',
+        'image'       => repdoc_canonical('src/assets/image/og-subscribe.png'),
+        'imageWidth'  => 1200,
+        'imageHeight' => 630,
         'locale'      => 'bn_BD',
     ]);
     repdoc_jsonld([

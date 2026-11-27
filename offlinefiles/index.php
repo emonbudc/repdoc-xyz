@@ -55,9 +55,9 @@ foreach ($files as $i => $file) {
         'description' => $SEO_DESC,
         'canonical'   => $CANON,
         'type'        => 'website',
-        'image'       => repdoc_canonical('src/assets/image/officefiles-hero.png'),
-        'imageWidth'  => 600,
-        'imageHeight' => 378,
+        'image'       => repdoc_canonical('src/assets/image/og-templates.png'),
+        'imageWidth'  => 1200,
+        'imageHeight' => 630,
         'imageAlt'    => 'Repdoc PSD, AI and PLP file showcase',
         'locale'      => 'bn_BD',
     ]);

@@ -66,6 +66,15 @@ $crumbFormat = $type === 'word' || $type === 'excel' || $type === 'ppt' ? 'MS Of
 $ogImage = $social['url'];
 $ogWidth = $social['width'];
 $ogHeight = $social['height'];
+
+// Topical social cards (2026-11-27): templates without a per-file
+// thumbnail used to share the generic cover — give them the templates
+// card, or the CV card for cv-* templates.
+if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
+    $ogImage  = repdoc_canonical('src/assets/image/' . (str_starts_with($slug, 'cv-') ? 'og-cv.png' : 'og-templates.png'));
+    $ogWidth  = 1200;
+    $ogHeight = 630;
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn">

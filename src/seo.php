@@ -69,17 +69,24 @@ if (!function_exists('repdoc_page_registry')) {
                     ['path' => 'src/assets/image/cta-start.webp', 'title' => 'শুরু করতে প্রস্তুত', 'caption' => 'ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও প্রতিবেদনের টেমপ্লেট।'],
                     ['path' => 'src/assets/image/boyfromwhole.png', 'title' => 'কোনো টুল পাওয়া যায়নি', 'caption' => 'সার্চে কোনো টুল না মিললে দেখানো ইলাস্ট্রেশন।'],
                     ['path' => 'src/assets/image/logo.png', 'title' => 'Repdoc লোগো', 'caption' => 'Repdoc — বাংলাদেশের কম্পিউটার অপারেটরদের ডকুমেন্ট টুলকিট।'],
+                    ['path' => 'src/assets/image/og-cover.png', 'title' => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড', 'caption' => 'Word, Excel, PDF, PSD, AI ও PLP ফরম্যাটের ফ্রি বাংলা ডকুমেন্ট টেমপ্লেট ও ফরম।'],
                 ],
             ],
             ['path' => 'about/', 'file' => 'about/index.php', 'label' => 'About', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.5', 'image' => 'src/assets/image/hero.webp'],
-            ['path' => 'showcase/', 'file' => 'showcase/index.php', 'label' => 'Template Showcase', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/officefiles-hero.png'],
+            ['path' => 'showcase/', 'file' => 'showcase/index.php', 'label' => 'Template Showcase', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/officefiles-hero.png', 'images' => [
+                ['path' => 'src/assets/image/og-templates.png', 'title' => 'ফ্রি ডকুমেন্ট টেমপ্লেট লাইব্রেরি — Repdoc', 'caption' => 'Word, Excel, PSD, AI, PDF ও PLP ফরম্যাটের তৈরি টেমপ্লেট ফাইল।'],
+                ['path' => 'src/assets/image/officefiles-hero.png', 'title' => 'Template Showcase — Repdoc', 'caption' => 'Template Showcase'],
+            ]],
             ['path' => 'officefiles/', 'file' => 'officefiles/index.php', 'label' => 'Office Files', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/officefiles-hero.png'],
             ['path' => 'offlinefiles/', 'file' => 'offlinefiles/index.php', 'label' => 'Offline Files', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/officefiles-hero.png'],
             ['path' => 'software/', 'file' => 'software/index.php', 'label' => 'Software', 'indexable' => false, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'importantlinks/', 'file' => 'importantlinks/index.php', 'label' => 'Important Links', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.6', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'privacy/', 'file' => 'privacy/index.php', 'label' => 'Privacy', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'yearly', 'priority' => '0.3', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'genaretor/certificate/', 'file' => 'genaretor/certificate/index.php', 'label' => 'Certificate Generator', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
-            ['path' => 'public/subscribe/', 'file' => 'public/subscribe/index.php', 'label' => 'Subscription', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.6', 'image' => 'src/assets/image/hero.webp'],
+            ['path' => 'public/subscribe/', 'file' => 'public/subscribe/index.php', 'label' => 'Subscription', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.6', 'image' => 'src/assets/image/hero.webp', 'images' => [
+                ['path' => 'src/assets/image/og-subscribe.png', 'title' => 'সব টুল, এক সাবস্ক্রিপশনে — Repdoc', 'caption' => 'মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা — সব জেনারেটর টুল এক সাবস্ক্রিপশনে।'],
+                ['path' => 'src/assets/image/hero.webp', 'title' => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম', 'caption' => 'ফরম পূরণ করে যেকোনো ডকুমেন্ট তৈরি করুন — Word, Excel, PDF, PSD, AI ও PLP।'],
+            ]],
             ['path' => 'public/login/', 'file' => 'public/login/index.php', 'label' => 'Login', 'indexable' => true, 'sitemap' => false, 'changefreq' => 'monthly', 'priority' => '0.5', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'public/register/', 'file' => 'public/register/index.php', 'label' => 'Register', 'indexable' => true, 'sitemap' => false, 'changefreq' => 'monthly', 'priority' => '0.5', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'Entrepreneur/apply/', 'locked' => true, 'file' => 'Entrepreneur/apply/index.php', 'label' => 'Entrepreneur Apply', 'indexable' => false, 'sitemap' => false, 'changefreq' => 'monthly', 'priority' => '0.3', 'image' => ''],
@@ -92,7 +99,9 @@ if (!function_exists('repdoc_page_registry')) {
             ['path' => 'tools/passport/', 'locked' => true, 'file' => 'tools/passport/index.php', 'label' => 'Passport Photo', 'indexable' => false, 'sitemap' => false, 'changefreq' => 'monthly', 'priority' => '0.3', 'image' => ''],
         ];
 
-        $pages[] = ['path' => 'sonod/', 'file' => 'sonod/index.php', 'label' => 'Sonod Guides', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.9', 'image' => ''];
+        $pages[] = ['path' => 'sonod/', 'file' => 'sonod/index.php', 'label' => 'Sonod Guides', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.9', 'image' => '', 'images' => [
+            ['path' => 'src/assets/image/og-guides.png', 'title' => 'সনদ ও প্রত্যয়নের ধাপে ধাপে গাইড — Repdoc', 'caption' => 'নাগরিক, ওয়ারিশ, চারিত্রিক, আয়সহ ১২টি সনদের কাগজপত্র ও আবেদনের নিয়ম — সহজ বাংলায়।'],
+        ]];
         foreach (repdoc_sonod_guides() as $slug => $guide) {
             $pages[] = [
                 'path'       => 'sonod/' . $slug . '/',
@@ -135,6 +144,7 @@ if (!function_exists('repdoc_jsonld_site')) {
                 'width'  => 480,
                 'height' => 160,
             ],
+            'image'       => repdoc_canonical('src/assets/image/og-cover.png'),
             'description' => 'বাংলাদেশের কম্পিউটার অপারেটরদের জন্য স্বতন্ত্র ডকুমেন্ট-টেমপ্লেট টুলকিট।',
             'email'       => 'support@repdoc.xyz',
             'telephone'   => '+8801456151169',

@@ -558,9 +558,64 @@ if (!function_exists('repdoc_template_bangla_subject')) {
     }
 }
 
-if (!function_exists('repdoc_template_meta_title')) {
-    function repdoc_template_meta_title(string $title, string $formatFull, string $description = '', string $type = ''): string
+if (!function_exists('repdoc_template_title_overrides')) {
+    /**
+     * Per-file meta-title subjects for the files whose description-derived
+     * subject collides with another file's (SEO follow-up, 2026-11-27).
+     * Keyed by "type:slug"; the value is the Bangla subject, taken from the
+     * file's own description, and is used with the standard free-download
+     * suffix. Files not listed here keep the derived subject. Within each
+     * formerly-duplicated group the plain/base file keeps the shared title
+     * as its anchor and only the specific variants are listed here:
+     * CV-Marriage-English (base), Resign-Letter-Asad (base) and Shop Sale
+     * (সাধারণ ফরম্যাট) therefore do not appear.
+     *
+     * @return array<string,string>
+     */
+    function repdoc_template_title_overrides(): array
     {
+        return [
+            // বিক্রয় দলিল group — subject is the item sold, per each description.
+            'word:3-p-motor-cycle-anisuzzaman'                  => 'থ্রি-হুইলার মোটরসাইকেল বিক্রয় দলিল',
+            'word:auto-cng-2'                                   => 'অটো সিএনজি বিক্রয় দলিল',
+            'word:bakery-sale-did-ponir'                        => 'বেকারি ব্যবসা বিক্রয় দলিল',
+            'word:car-parking-sale-deed-joynal-abedin'          => 'কার পার্কিং স্থান বিক্রয় দলিল',
+            'word:land-sale-araihajar-narayangonj-khaja-to-asma-begum' => 'আরাইহাজার জমি বিক্রয় দলিল',
+            'word:motor-cycle-sale-mithu-2-mozammel-hoque'      => 'মোটরসাইকেল বিক্রয় দলিল',
+            'word:rickshaw-number-sale-deed-zakir-hossain'      => 'রিকশার নম্বর হস্তান্তর দলিল',
+            'word:share-sale-deed'                              => 'কোম্পানির শেয়ার হস্তান্তর দলিল',
+            // বিবাহের জীবনবৃত্তান্ত (ইংরেজি) group — the numbered variant.
+            'word:cv-marriage-english-1'                        => 'বিবাহের জীবনবৃত্তান্ত (ইংরেজি) নমুনা',
+            // হলফনামা (ইংরেজি) group — subject is what the affidavit declares.
+            'word:christianity-to-muslim-english-tjan'          => 'ধর্ম গ্রহণের হলফনামা (ইংরেজি)',
+            'word:date-of-birth-n-relationship-eng-siddiqur-rahman' => 'জন্মতারিখের হলফনামা (ইংরেজি)',
+            'word:name-in-english-ssc-rejwan-ahmed-shohan'      => 'এসএসসি নামের হলফনামা (ইংরেজি)',
+            // পাওয়ার অব অ্যাটর্নি group — subject is the power's purpose.
+            'word:power-biddut'                                 => 'বিদ্যুৎ সংযোগের পাওয়ার অব অ্যাটর্নি',
+            'word:power-rajia-rashid-deed'                      => 'সম্পত্তির পাওয়ার অব অ্যাটর্নি',
+            // পদত্যাগপত্র — আসাদ group — the notice variant.
+            'word:resign-letter-asad-1'                         => 'পদত্যাগপত্র — আসাদ (নোটিশসহ)',
+            // দোকান বিক্রয় দলিল group — the contract with boundary/price fields.
+            'word:shop-sale-masud-rana-and-apon'                => 'দোকান বিক্রয় দলিল (সীমানা ও মূল্যসহ)',
+        ];
+    }
+}
+
+if (!function_exists('repdoc_template_meta_title')) {
+    function repdoc_template_meta_title(string $title, string $formatFull, string $description = '', string $type = '', string $slug = ''): string
+    {
+        // Per-file override subjects (duplicate-title fix, 2026-11-27):
+        // same suffix and 75-char cap as the derived formula.
+        if ($slug !== '') {
+            $override = repdoc_template_title_overrides()[strtolower(trim($type)) . ':' . strtolower(trim($slug))] ?? null;
+            if ($override !== null) {
+                $suffix = ' — ফ্রি ' . repdoc_template_format_short($type, $formatFull) . ' টেমপ্লেট ডাউনলোড | Repdoc';
+                $full = $override . $suffix;
+                if (mb_strlen($full, 'UTF-8') <= 75) return $full;
+                return repdoc_template_trim($override, 75 - mb_strlen($suffix, 'UTF-8')) . $suffix;
+            }
+        }
+
         // SEO audit formula (2026-11-27): Bangla subject first, then the
         // free-download phrase. A file whose own name is already Bangla
         // keeps that name as its subject (it is the document's real name);

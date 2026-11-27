@@ -122,12 +122,7 @@ async function handleQrFile(file) {
         qrPreview.src = previewUrl;
         qrPreview.hidden = false;
         dropzone.classList.add('has-code');
-        setDecodeStatus('QR decoded. Firing now...', 'ok');
-        window.setTimeout(() => {
-            if (!runBtn.disabled) {
-                form.requestSubmit();
-            }
-        }, 350);
+        setDecodeStatus('QR decoded — link filled in. Attach the face photo, then press the run button.', 'ok');
     } catch (error) {
         setDecodeStatus(error.message || 'That QR could not be read.', 'bad');
     }

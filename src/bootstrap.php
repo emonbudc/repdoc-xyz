@@ -1967,21 +1967,22 @@ function repdoc_math_captcha_field(): string
         $stylesPrinted = true;
         $style = <<<'CSS'
 <style>
-.repdoc-math-captcha .rdcap-card{background:var(--bg-muted,#EEF4FF);border:1px solid var(--border-color,#DFE7F2);border-radius:14px;padding:14px}
-.repdoc-math-captcha .rdcap-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.repdoc-math-captcha .rdcap-card{background:var(--bg-muted,#EEF4FF);border:1px solid var(--border-color,#DFE7F2);border-radius:14px;padding:12px}
+.repdoc-math-captcha .rdcap-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .repdoc-math-captcha .rdcap-head label{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--text-primary,#12233F);margin:0;cursor:pointer}
 .repdoc-math-captcha .rdcap-head label svg{flex:none;color:var(--primary,#0B57D0)}
 .repdoc-math-captcha .rdcap-refresh{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 13px;background:#fff;border:1px solid var(--border-strong,#CFDCF0);border-radius:999px;color:var(--primary,#0B57D0);font:600 13px var(--font-sans,'Inter','Noto Sans Bengali',sans-serif);cursor:pointer;transition:border-color .15s,transform .1s}
 .repdoc-math-captcha .rdcap-refresh:hover{border-color:var(--primary,#0B57D0)}
 .repdoc-math-captcha .rdcap-refresh:active{transform:scale(.96)}
 .repdoc-math-captcha .rdcap-refresh:focus-visible,.repdoc-math-captcha .rdcap-imgwrap:focus-visible{outline:2px solid var(--border-focus,#0B57D0);outline-offset:2px}
-.repdoc-math-captcha .rdcap-imgwrap{display:flex;align-items:center;justify-content:center;width:100%;min-height:106px;padding:8px;background:#fff;border:1px solid var(--border-color,#DFE7F2);border-radius:10px;cursor:pointer}
-.repdoc-math-captcha .rdcap-imgwrap img{height:88px;max-width:100%;transition:opacity .2s}
+.repdoc-math-captcha .rdcap-main{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.repdoc-math-captcha .rdcap-imgwrap{display:flex;align-items:center;justify-content:center;flex:0 0 158px;min-height:82px;padding:6px;background:#fff;border:1px solid var(--border-color,#DFE7F2);border-radius:10px;cursor:pointer}
+.repdoc-math-captcha .rdcap-imgwrap img{height:64px;max-width:100%;transition:opacity .2s}
 .repdoc-math-captcha .rdcap-err{display:none;align-items:center;gap:8px;color:var(--danger,#B42318);font-size:13.5px;font-weight:500;text-align:center}
-.repdoc-math-captcha .rdcap-answer{position:relative;margin-top:10px}
+.repdoc-math-captcha .rdcap-answer{position:relative;flex:1 1 140px}
 .repdoc-math-captcha .rdcap-answer .rdcap-eq{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--text-muted,#66758C);pointer-events:none}
 .repdoc-math-captcha .rdcap-answer input{padding-left:36px;font-size:16px}
-.repdoc-math-captcha .rdcap-hint{margin:8px 2px 0;font-size:12.5px;line-height:1.55;color:var(--text-muted,#66758C)}
+.repdoc-math-captcha .rdcap-hint{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--text-muted,#66758C)}
 </style>
 CSS;
     }
@@ -1993,6 +1994,7 @@ CSS;
     <label for="captcha_answer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>নিরাপত্তা যাচাই</label>
     <button type="button" class="rdcap-refresh" onclick="__REFRESH__" aria-label="নতুন ক্যাপচা আনুন"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>নতুন ক্যাপচা</button>
   </div>
+  <div class="rdcap-main">
   <button type="button" class="rdcap-imgwrap" onclick="__REFRESH__" title="নতুন ক্যাপচা পেতে ক্লিক করুন" aria-label="নতুন ক্যাপচা আনুন">
     <img id="captcha_img" src="__URL__?r=__RAND__" alt="ক্যাপচা ছবি — ছবিতে একটি গাণিতিক প্রশ্ন আছে" onload="this.style.opacity='1'" onerror="this.style.display='none';document.getElementById('captcha_err').style.display='flex'">
     <span class="rdcap-err" id="captcha_err">ক্যাপচা ছবি লোড হয়নি — "নতুন ক্যাপচা" বোতামে চাপ দিন।</span>
@@ -2000,6 +2002,7 @@ CSS;
   <div class="rdcap-answer">
     <span class="rdcap-eq" aria-hidden="true">=</span>
     <input type="text" id="captcha_answer" name="captcha_answer" inputmode="numeric" autocomplete="off" placeholder="ছবির হিসাবের উত্তর লিখুন" required>
+  </div>
   </div>
   <p class="rdcap-hint">ছবির হিসাবটি করে উত্তর লিখুন। ছবি পড়তে অসুবিধা হলে "নতুন ক্যাপচা" বোতামে চাপ দিলেই নতুন প্রশ্ন আসবে।</p>
 </div>

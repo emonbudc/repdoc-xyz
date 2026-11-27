@@ -280,21 +280,53 @@ if ($flash && $error === '') {
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>
+    <div class="login-pop-overlay" id="loginPop" hidden>
+        <div class="login-pop" role="alertdialog" aria-modal="true" aria-labelledby="loginPopMsg">
+            <span class="login-pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+            <p class="login-pop-msg" id="loginPopMsg"></p>
+            <button type="button" class="btn btn-primary login-pop-btn" id="loginPopBtn">ঠিক আছে</button>
+        </div>
+    </div>
+    <style>
+    .login-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+    .login-pop-overlay[hidden]{display:none}
+    .login-pop{background:var(--bg-surface,#fff);border-radius:18px;box-shadow:var(--shadow-lg,0 18px 40px rgba(15,23,42,.25));max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:loginPopIn .18s ease}
+    @keyframes loginPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+    .login-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--danger-bg,#FEF5F4);color:var(--danger,#B42318);margin-bottom:12px}
+    .login-pop-icon svg{width:26px;height:26px}
+    .login-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--text-primary,#12233F)}
+    .login-pop-btn{width:100%}
+    </style>
     <script>
     (function () {
         var form = document.getElementById('loginForm');
         if (!form || !window.fetch || !window.FormData) return;
-        var errBox = document.getElementById('loginError');
         var btn = form.querySelector('.login-submit');
         var btnHtml = btn ? btn.innerHTML : '';
+        var pop = document.getElementById('loginPop');
+        var popMsg = document.getElementById('loginPopMsg');
+        var popBtn = document.getElementById('loginPopBtn');
 
+        // Errors open a popup over the page — the page itself never
+        // scrolls or moves.
         function showError(msg) {
-            if (!errBox) return;
-            errBox.textContent = msg;
-            errBox.style.display = '';
-            errBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            if (!pop || !popMsg) return;
+            popMsg.textContent = msg;
+            pop.hidden = false;
+            document.body.style.overflow = 'hidden';
+            if (popBtn) popBtn.focus();
         }
-        function hideError() { if (errBox) errBox.style.display = 'none'; }
+        function closePop() {
+            if (!pop) return;
+            pop.hidden = true;
+            document.body.style.overflow = '';
+            var ans = document.getElementById('captcha_answer');
+            if (ans) ans.focus();
+        }
+        if (popBtn) popBtn.addEventListener('click', closePop);
+        if (pop) pop.addEventListener('click', function (ev) { if (ev.target === pop) closePop(); });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && pop && !pop.hidden) closePop(); });
+        function hideError() { /* server-rendered banner stays as-is */ }
         function refreshCaptcha() {
             // The captcha answer is single-use: every attempt consumes it,
             // so a failed try always needs a fresh image.

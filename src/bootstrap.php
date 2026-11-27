@@ -1950,7 +1950,15 @@ function repdoc_math_captcha_field(): string
     // public/captcha.php (BDRIS e-verify style), which also stores the
     // answer in the session when the image is requested. Clicking the
     // image loads a fresh question.
-    $url = repdoc_url('public/captcha.php');
+    // The tools subdomain sits behind a login guard that only lets the
+    // auth pages through, so on tools.* the image is loaded from the apex
+    // host instead — the session cookie is shared on .repdoc.xyz, so the
+    // answer stored by the apex request is the one the form POST checks.
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $host = (string) preg_replace('/:\\d+$/', '', $host);
+    $url = ($host !== '' && $host !== 'repdoc.xyz' && str_ends_with($host, '.repdoc.xyz'))
+        ? 'https://repdoc.xyz/public/captcha.php'
+        : repdoc_url('public/captcha.php');
     return '<div class="field repdoc-math-captcha">'
         . '<label for="captcha_answer">নিরাপত্তা যাচাই (ছবির হিসাবটি করুন)</label>'
         . '<div><img src="' . $url . '?r=' . random_int(100000, 999999) . '" alt="ক্যাপচা ছবি" title="নতুন ক্যাপচা পেতে ছবিতে ক্লিক করুন" '

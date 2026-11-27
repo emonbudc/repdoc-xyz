@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $photoUrl = repdoc_profile_photo_url($userId);
-$avatarSrc = $photoUrl !== '' ? $photoUrl : 'assets/image/avatar.png?v=3';
+$avatarSrc = $photoUrl !== '' ? $photoUrl : 'assets/image/avatar.svg?v=1';
 $fmtDate = static function ($value): string {
     $ts = strtotime((string) ($value ?? ''));
     return $ts ? date('d M Y', $ts) : '—';

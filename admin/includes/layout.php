@@ -311,7 +311,7 @@ function admin_page_start(string $title, string $active): void
     $me = current_user();
     $badges = admin_pending_counts();
     $photoUrl = repdoc_profile_photo_url((int) ($me['id'] ?? 0));
-    $avatarSrc = $photoUrl !== '' ? $photoUrl : 'assets/image/avatar.png?v=3';
+    $avatarSrc = $photoUrl !== '' ? $photoUrl : 'assets/image/avatar.svg?v=1';
     $selectedTool = $active === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
 
     $navItems = admin_nav_items();

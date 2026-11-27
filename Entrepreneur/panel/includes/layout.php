@@ -128,7 +128,7 @@ function udc_page_start(string $title, string $active): void
     $me = current_user();
     $name = $me['fullname'] !== '' ? $me['fullname'] : $me['email'];
     $photoUrl = repdoc_profile_photo_url((int) $me['id']);
-    $avatarSrc = $photoUrl !== '' ? $photoUrl : repdoc_url('src/assets/image/avatar-udc.png?v=3');
+    $avatarSrc = $photoUrl !== '' ? $photoUrl : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
     ?>
 <!DOCTYPE html>
 <html lang="bn">

@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $photoUrl = repdoc_profile_photo_url($userId);
-$avatarSrc = $photoUrl !== '' ? $photoUrl : repdoc_url('src/assets/image/avatar-udc.png?v=3');
+$avatarSrc = $photoUrl !== '' ? $photoUrl : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
 $office = office_profile($userId);
 $subUntil = user_subscription_until($userId);
 $hasSub = $subUntil !== null && strtotime((string) $subUntil) >= time();

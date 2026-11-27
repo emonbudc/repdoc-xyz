@@ -251,4 +251,6 @@ udc_notice();
     </div>
 </form>
 
+<?php if (function_exists('repdoc_pw_toggle_script')) echo repdoc_pw_toggle_script(); ?>
+
 <?php udc_page_end(); ?>

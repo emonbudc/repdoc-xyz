@@ -111,7 +111,7 @@ if (!function_exists('repdoc_security_headers')) {
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
         header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
-        header('Cross-Origin-Resource-Policy: same-origin');
+        header('Cross-Origin-Resource-Policy: same-site');
         header('X-Permitted-Cross-Domain-Policies: none');
         // Script elements must carry the request nonce (injected by repdoc_nonce_buffer).
         // 'strict-dynamic' lets trusted ad/QR loaders inject scripts; host allowlists stay

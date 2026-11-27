@@ -21,11 +21,18 @@ if (!defined('REPDOC_GSC_TOKEN_FILE')) {
 }
 
 if (!function_exists('repdoc_gsc_site')) {
-    /** Verified GSC property: canonical origin with a trailing slash. */
+    /**
+     * Verified GSC property identifier.
+     *
+     * repdoc.xyz is verified as a Domain property, so the Search Console API
+     * lists and addresses it as "sc-domain:repdoc.xyz" — there is no
+     * "https://repdoc.xyz/" URL-prefix property on the account, and using
+     * that form makes every API call (validate, sitemaps, performance,
+     * inspection) miss the real property.
+     */
     function repdoc_gsc_site(): string
     {
-        $base = function_exists('repdoc_canonical') ? repdoc_canonical() : 'https://repdoc.xyz/';
-        return rtrim($base, '/') . '/';
+        return 'sc-domain:repdoc.xyz';
     }
 }
 
@@ -306,7 +313,8 @@ if (!function_exists('repdoc_gsc_sitemaps')) {
 if (!function_exists('repdoc_gsc_sitemap_submit')) {
     function repdoc_gsc_sitemap_submit(): array
     {
-        $feed = repdoc_gsc_site() . 'sitemap.xml';
+        $base = function_exists('repdoc_canonical') ? rtrim((string) repdoc_canonical(), '/') : 'https://repdoc.xyz';
+        $feed = $base . '/sitemap.xml';
         $url  = 'https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode(repdoc_gsc_site()) . '/sitemaps/' . rawurlencode($feed);
         return repdoc_gsc_api('PUT', $url);
     }

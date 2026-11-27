@@ -15,8 +15,8 @@ require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
-$SEO_TITLE = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড — কম্পিউটার দোকান ও অফিসের জন্য ২০০+ এডিটঅ্যাবল বাংলা Word ফাইল | Repdoc';
-$SEO_DESC  = 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড করুন — কম্পিউটার দোকান, ফটোস্ট্যাট ও অফিসের কাজের জন্য এডিটঅ্যাবল বাংলা Word (doc/docx) ফাইল: আবেদনপত্র, বায়োডাটা, চাকরির আবেদন, বিক্রয় দলিলসহ ২০০+ ফাইল সম্পূর্ণ ফ্রি, লগ ইন ছাড়াই। Free Bangla editable Word file download.';
+$SEO_TITLE = 'বাংলা Word ফাইল ডাউনলোড — ২০০+ ফ্রি এডিটেবল ফরম ও টেমপ্লেট | Repdoc';
+$SEO_DESC  = 'আবেদনপত্র, বায়োডাটা, চাকরির আবেদন, প্রত্যয়ন ও বিক্রয় দলিলসহ ২০০+ এডিটেবল বাংলা Word ফাইল ফ্রি ডাউনলোড করুন — কম্পিউটার দোকান ও অফিসের কাজের জন্য, লগ ইন ছাড়াই।';
 $CANON     = repdoc_canonical('officefiles/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');

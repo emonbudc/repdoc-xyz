@@ -68,7 +68,7 @@ foreach ($plans as $i => $p) {
 }
 $daysLeft = $active && $until ? max(0, (int) ceil(((int) strtotime((string) $until) - time()) / 86400)) : 0;
 
-$SEO_TITLE = 'সাবস্ক্রিপশন — Repdoc জেনারেটর প্ল্যান';
+$SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — সব জেনারেটর মাসিক ৩০০ টাকা থেকে';
 $SEO_DESC  = 'Repdoc-এর ফরম-ভিত্তিক ডকুমেন্ট জেনারেটরের সাবস্ক্রিপশন প্ল্যান: মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা। মেয়াদে সব জেনারেটর আনলিমিটেড।';
 $CANON     = repdoc_url('public/subscribe/');
 ?>
@@ -77,6 +77,8 @@ $CANON     = repdoc_url('public/subscribe/');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($SEO_TITLE) ?></title>
+    <meta name="description" content="<?= e($SEO_DESC) ?>">
     <?php
     repdoc_seo_head([
         'title'       => $SEO_TITLE,

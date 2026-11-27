@@ -470,9 +470,141 @@ if (!function_exists('repdoc_template_trim')) {
     }
 }
 
-if (!function_exists('repdoc_template_meta_title')) {
-    function repdoc_template_meta_title(string $title, string $formatFull): string
+if (!function_exists('repdoc_template_format_short')) {
+    /** Short format name for meta copy ("Word", "PSD", …), per the SEO audit formula. */
+    function repdoc_template_format_short(string $type, string $formatFull): string
     {
+        $map = [
+            'word'  => 'Word',
+            'excel' => 'Excel',
+            'ppt'   => 'PowerPoint',
+            'psd'   => 'PSD',
+            'ai'    => 'AI',
+            'plp'   => 'PLP',
+        ];
+        $key = strtolower(trim($type));
+        if (isset($map[$key])) return $map[$key];
+
+        $short = trim(str_replace('Microsoft ', '', $formatFull));
+        return $short !== '' ? $short : $formatFull;
+    }
+}
+
+if (!function_exists('repdoc_template_bangla_subject')) {
+    /**
+     * Bangla subject for a template's meta title, derived from the file's own
+     * description (SEO audit, 2026-11-27): the subject is the description's
+     * head phrase before the "—", qualified by the description's own
+     * distinguishing clause where one exists — "বিক্রয় দলিল — জমি বিক্রির …"
+     * becomes "জমি বিক্রয় দলিল", "জয়েনিং লেটার — শিক্ষক পদের …" becomes
+     * "শিক্ষকের জয়েনিং লেটার", and a "নমুনা ১"-type clause is kept so
+     * numbered variants stay distinct. Returns null when the description has
+     * no usable Bangla subject (the caller then falls back to the filename
+     * title). A head containing a long Latin word (e.g. the generic format
+     * notes' "Microsoft Word") is not a per-file subject, so it is rejected.
+     */
+    function repdoc_template_bangla_subject(string $description): ?string
+    {
+        $description = trim((string) preg_replace('/\s+/u', ' ', $description));
+        if ($description === '' || !preg_match('/\p{Bengali}/u', $description)) return null;
+
+        $parts = preg_split('/\s+—\s+/u', $description, 2);
+        $head  = trim((string) ($parts[0] ?? ''));
+        $rest  = trim((string) ($parts[1] ?? ''));
+
+        // Drop Latin-only parentheticals such as "(CV)"; Bengali ones stay.
+        $head = trim((string) preg_replace('/\s*\([A-Za-z][^)]*\)/u', '', $head));
+        if ($head === '' || !preg_match('/\p{Bengali}/u', $head)) return null;
+        if (preg_match('/[A-Za-z]{3,}/', $head)) return null;
+
+        $clause = trim((string) (preg_split('/[;।]/u', $rest, 2)[0] ?? ''));
+        if ($clause !== '') {
+            $tokens = preg_split('/\s+/u', $clause) ?: [];
+            $first  = (string) ($tokens[0] ?? '');
+            $second = (string) ($tokens[1] ?? '');
+
+            // "শিক্ষক পদের …" → possessive qualifier: "শিক্ষকের জয়েনিং লেটার".
+            // (Checked first: "পদের" also ends in র, so the rule below would
+            // otherwise claim it.)
+            if (in_array($second, ['পদের', 'বিষয়ক', 'সংক্রান্ত'], true)
+                && preg_match('/^\p{Bengali}+$/u', $first)) {
+                $suffix = preg_match('/(া|ি|ী|ু|ূ|ৃ|ে|ৈ|ো|ৌ|ং)$/u', $first) ? 'র' : 'ের';
+                return $first . $suffix . ' ' . $head;
+            }
+
+            // "জমি বিক্রির …" → qualify the head with the bare noun: "জমি বিক্রয় দলিল".
+            if (count($tokens) >= 2
+                && preg_match('/^\p{Bengali}+$/u', $first)
+                && mb_strlen($first, 'UTF-8') <= 8
+                && !preg_match('/(র|এর|তে|য়|শে|কে)$/u', $first)
+                && str_ends_with($second, 'র')) {
+                return $first . ' ' . $head;
+            }
+
+            // "নমুনা ১" → keep the variant marker: "দুই পৃষ্ঠার সিভি নমুনা ১".
+            if (preg_match('/^নমুনা\s+\S+$/u', $clause)) {
+                return $head . ' ' . $clause;
+            }
+
+            // Any other short distinguishing clause (a name, a variant,
+            // the subject matter) is appended so files sharing one head
+            // keep distinct titles.
+            if (mb_strlen($clause, 'UTF-8') <= 30) {
+                return $head . ' — ' . $clause;
+            }
+        }
+
+        return $head;
+    }
+}
+
+if (!function_exists('repdoc_template_meta_title')) {
+    function repdoc_template_meta_title(string $title, string $formatFull, string $description = '', string $type = ''): string
+    {
+        // SEO audit formula (2026-11-27): Bangla subject first, then the
+        // free-download phrase. A file whose own name is already Bangla
+        // keeps that name as its subject (it is the document's real name);
+        // other files derive the subject from their description. Falls
+        // back to the filename title when neither gives a Bangla subject.
+        $subject = null;
+        $fileTitle = trim($title);
+        if ($fileTitle !== '' && preg_match('/\p{Bengali}/u', $fileTitle) && !preg_match('/[A-Za-z]{3,}/', $fileTitle)) {
+            $subject = $fileTitle;
+        } elseif ($description !== '') {
+            $subject = repdoc_template_bangla_subject($description);
+        }
+        if ($subject !== null) {
+            $suffix = ' — ফ্রি ' . repdoc_template_format_short($type, $formatFull) . ' টেমপ্লেট ডাউনলোড | Repdoc';
+            $full = $subject . $suffix;
+            if (mb_strlen($full, 'UTF-8') <= 75) return $full;
+
+            // Too long with the distinguishing clause appended: first cut
+            // the clause itself at a word boundary to fit (keeping at
+            // least its first word, which carries the distinction), then
+            // fall back to the bare head subject, then to a hard trim.
+            $parts = preg_split('/\s+—\s+/u', $subject, 2);
+            if (count($parts) === 2) {
+                [$headPart, $clausePart] = $parts;
+                $room = 75 - mb_strlen($suffix, 'UTF-8') - mb_strlen($headPart, 'UTF-8') - 3;
+                $cut = '';
+                foreach (preg_split('/\s+/u', $clausePart) ?: [] as $word) {
+                    $try = $cut === '' ? $word : $cut . ' ' . $word;
+                    if ($cut !== '' && mb_strlen($try, 'UTF-8') > $room) break;
+                    $cut = $try;
+                }
+                if ($cut !== '') {
+                    $full = $headPart . ' — ' . $cut . $suffix;
+                    if (mb_strlen($full, 'UTF-8') <= 78) return $full;
+                }
+                $subject = $headPart;
+                $full = $subject . $suffix;
+                if (mb_strlen($full, 'UTF-8') <= 75) return $full;
+            }
+
+            $room = 75 - mb_strlen($suffix, 'UTF-8');
+            return repdoc_template_trim($subject, $room) . $suffix;
+        }
+
         $title = trim($title);
         $withFormat = $title . ' — ' . $formatFull . ' টেমপ্লেট | Repdoc';
         if (mb_strlen($withFormat, 'UTF-8') <= 60) return $withFormat;
@@ -484,15 +616,17 @@ if (!function_exists('repdoc_template_meta_title')) {
 }
 
 if (!function_exists('repdoc_template_meta_description')) {
-    function repdoc_template_meta_description(string $description, string $formatFull): string
+    function repdoc_template_meta_description(string $description, string $formatFull, string $type = ''): string
     {
         $description = trim((string) preg_replace('/\s+/u', ' ', $description));
-        $suffix = ' — Repdoc-এর ফ্রি ' . $formatFull . ' টেমপ্লেট, লগ ইন করে ডাউনলোড করুন।';
+        // SEO audit formula (2026-11-27): downloads are free with no login —
+        // the suffix says exactly that (the old one wrongly asked for login).
+        $suffix = 'Repdoc থেকে ফ্রি ডাউনলোড করুন — লগ ইন লাগবে না, '
+            . repdoc_template_format_short($type, $formatFull) . '-এ এডিট করে ব্যবহার করুন।';
 
-        if ($description === '') $description = ltrim($suffix, ' —');
-        if (mb_strlen($description, 'UTF-8') < 70) $description .= $suffix;
+        if ($description === '') return repdoc_template_trim($suffix, 160);
 
-        return repdoc_template_trim($description, 160);
+        return repdoc_template_trim($description . ' ' . $suffix, 160);
     }
 }
 

@@ -15,8 +15,8 @@ require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
-$SEO_TITLE = 'PSD, AI ও PLP ডিজাইন টেমপ্লেট — Repdoc';
-$SEO_DESC  = 'Repdoc অফলাইন ফাইল: Adobe Photoshop (PSD), Illustrator (AI) ও PixelLab (PLP) টেমপ্লেট — প্রতিটি ফাইলের বিবরণসহ। ফ্রি ডাউনলোড করুন, লগ ইন লাগবে না।';
+$SEO_TITLE = 'PSD, AI ও PLP ফাইল ডাউনলোড — ফ্রি ডিজাইন টেমপ্লেট | Repdoc';
+$SEO_DESC  = 'Photoshop (PSD), Illustrator (AI) ও PixelLab (PLP) ডিজাইন টেমপ্লেট ফ্রি ডাউনলোড করুন — প্রতিটি ফাইলের প্রিভিউ ও বিবরণসহ, লগ ইন ছাড়াই। এডিট করে সরাসরি ব্যবহার করুন।';
 $CANON     = repdoc_canonical('offlinefiles/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');

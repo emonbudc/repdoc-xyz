@@ -16,7 +16,7 @@ require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 
-$SEO_TITLE = 'টেমপ্লেট শোকেস — ফ্রি Word, Excel, PDF টেমপ্লেট | Repdoc';
+$SEO_TITLE = 'টেমপ্লেট শোকেস — ফ্রি Word, Excel, PSD ও PLP টেমপ্লেট | Repdoc';
 $SEO_DESC  = 'Repdoc টেমপ্লেট শোকেস: Word, PDF, Excel, PSD, AI ও PLP ফরম্যাটের রেডি-টু-ইউজ টেমপ্লেট ও ফরম — প্রতিটির প্রিভিউ ও বিবরণসহ, সব ফ্রি ডাউনলোড, লগ ইন ছাড়াই।';
 $CANON     = repdoc_canonical('showcase/');
 $HOME      = repdoc_url('/');

@@ -44,8 +44,8 @@ $currentUser = current_user();
 $dashUrl     = $currentUser !== null ? repdoc_panel_home() : $loginUrl;
 $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id']) : 0;
 
-$seoTitle = repdoc_template_meta_title($title, (string) $meta['full']);
-$seoDesc  = repdoc_template_meta_description($description, (string) $meta['full']);
+$seoTitle = repdoc_template_meta_title($title, (string) $meta['full'], $description, $type);
+$seoDesc  = repdoc_template_meta_description($description, (string) $meta['full'], $type);
 $social   = repdoc_template_social_image($row);
 
 $extLabel  = strtoupper((string) $row['ext']);

@@ -16,8 +16,8 @@ require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/sonod_guides.php';
 require_once __DIR__ . '/../prottoyon/types.php';
 
-$SEO_TITLE = 'সনদ (Sonod) — ২৩ ধরনের প্রত্যয়ন — Repdoc';
-$SEO_DESC  = 'প্রত্যয়ন জেনারেটর থেকে ২৩ ধরনের সনদ তৈরি করুন — তথ্য দিন, প্রিন্ট করুন বা PDF হিসেবে সংরক্ষণ করুন। UDC উদ্যোক্তাদের টুলকিট।';
+$SEO_TITLE = 'প্রত্যয়ন পত্র তৈরি — ২৩ ধরনের সনদ জেনারেটর | Repdoc';
+$SEO_DESC  = 'ইউনিয়ন পরিষদের প্রত্যয়ন পত্রসহ ২৩ ধরনের সনদ অনলাইনে তৈরি করুন — তথ্য পূরণ করুন, প্রিন্ট করুন বা PDF ডাউনলোড করুন। UDC উদ্যোক্তা ও কম্পিউটার অপারেটরদের জন্য।';
 $CANON     = repdoc_canonical('genaretor/certificate/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');

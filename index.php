@@ -15,11 +15,11 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repdoc — ফরম পূরণ করুন, ডকুমেন্ট নিন | ডকুমেন্ট টেমপ্লেট ও AI কোর্স</title>
-<meta name="description" content="কম্পিউটার অপারেটরদের জন্য ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP। সঙ্গে AI কোর্স।">
+<title>ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড — Word, PDF, PSD | Repdoc</title>
+<meta name="description" content="ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে, লগ ইন ছাড়াই।">
 <?php repdoc_seo_head([
-    'title'       => 'Repdoc — ফরম পূরণ করুন, ডকুমেন্ট নিন | ডকুমেন্ট টেমপ্লেট ও AI কোর্স',
-    'description' => 'কম্পিউটার অপারেটরদের জন্য ডকুমেন্ট টেমপ্লেট, প্রত্যয়ন, সনদ, CV, চুক্তিপত্র ও অফিস ফরম। Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP। সঙ্গে AI কোর্স।',
+    'title'       => 'ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড — Word, PDF, PSD | Repdoc',
+    'description' => 'ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে, লগ ইন ছাড়াই।',
     'canonical'   => 'https://repdoc.xyz/',
 ]); ?>
 <meta name="theme-color" content="#F4F7FC">

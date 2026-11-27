@@ -41,6 +41,7 @@ function admin_nav_items(): array
         'document-archive.php' => ['label' => 'Document Archive', 'icon' => 'a-file'],
         'turnstile.php'    => ['label' => 'Turnstile Captcha', 'icon' => 'a-shield'],
         'subscriptions.php' => ['label' => 'Subscriptions', 'icon' => 'a-target'],
+        'backup.php'       => ['label' => 'Backup',             'icon' => 'a-shield'],
     ];
 
     $union = [
@@ -322,7 +323,7 @@ function admin_page_start(string $title, string $active): void
         ['label' => '', 'keys' => ['changelog.php']],
         ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
         ['label' => 'SEO & Monetization', 'keys' => ['seo-health.php', 'meta-pixel.php', 'ads', 'important-links.php']],
-        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php']],
+        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php']],
         ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
     ];
     $navAssigned = [];

@@ -59,6 +59,7 @@ Thumbs.db
 # Explicitly keep required deployment assets (safety if wider rules are added later)
 !love/.htaccess
 # Runtime databases — server-only, never committed (security fix, 2026-11-27)
+love/backups/
 love/repdoc.db
 love/birth_records.db
 love/birth_register_src.db

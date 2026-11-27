@@ -553,7 +553,7 @@
 
 @media (max-width: 640px) {
     .apply-body .apply-main {
-        padding: 20px 12px 40px;
+        padding: 14px 12px 28px;
     }
 
     .apply-body .apply-topbar {
@@ -577,7 +577,7 @@
     .apply-body .perk-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-        margin: 18px 0 22px;
+        margin: 14px 0 16px;
     }
 
     .apply-body .perk {
@@ -590,7 +590,7 @@
     }
 
     .apply-body .panel-head {
-        padding: 16px;
+        padding: 13px 16px;
         gap: 12px;
     }
 
@@ -601,7 +601,7 @@
     }
 
     .apply-body .panel-body {
-        padding: 18px 16px 4px;
+        padding: 14px 16px 2px;
     }
 
     .apply-body .field-row {
@@ -609,8 +609,33 @@
         gap: 0;
     }
 
+    /* Stacked fields must size to their content: the desktop
+       flex: 1 1 220px basis becomes a 220px-tall box in a column,
+       leaving ~135px of empty space under each paired field. */
+    .apply-body .field-row > * {
+        flex: 0 0 auto;
+    }
+
+    .apply-body .panel {
+        margin-bottom: 14px;
+    }
+
+    .apply-body .kicker {
+        margin-bottom: 8px;
+    }
+
+    .apply-body .apply-foot {
+        margin-top: 18px;
+    }
+
+    .apply-body .bdris-footer {
+        margin-top: 20px;
+        padding: 20px 0;
+    }
+
     .apply-body .submit-panel {
-        padding: 16px;
+        margin-top: 16px;
+        padding: 14px;
         border-radius: 22px;
     }
 

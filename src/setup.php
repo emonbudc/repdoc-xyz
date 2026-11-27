@@ -18,18 +18,21 @@ require_once __DIR__ . '/bootstrap.php';
 
 // Once an administrator exists this page stops exposing anything: only a
 // logged-in admin sees details. First run (no admin yet) stays open so the
-// site can be bootstrapped at all.
-$existingAdmins = 0;
+// site can be bootstrapped at all. The check FAILS CLOSED: when the admin
+// count cannot be confirmed (database down / query error), the page treats
+// setup as done — otherwise a database hiccup would briefly re-open the
+// first-run flow, default-admin creation included.
+$existingAdmins = null;
 $probe = repdoc_db();
 if ($probe) {
     try {
         $existingAdmins = (int) $probe->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
     } catch (Throwable $e) {
-        $existingAdmins = 0;
+        $existingAdmins = null;
     }
 }
 
-if ($existingAdmins > 0 && !is_admin()) {
+if ($existingAdmins !== 0 && !is_admin()) {
     http_response_code(403);
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="bn"><meta charset="utf-8"><title>403</title>'

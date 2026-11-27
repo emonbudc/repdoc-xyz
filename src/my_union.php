@@ -117,6 +117,58 @@ if (!function_exists('repdoc_union_ext_blocked')) {
     }
 }
 
+if (!function_exists('repdoc_union_upload_max_bytes')) {
+    /** Per-file size cap for My Union uploads (20 MB). */
+    function repdoc_union_upload_max_bytes(): int
+    {
+        return 20 * 1024 * 1024;
+    }
+}
+
+if (!function_exists('repdoc_union_ext_allowed')) {
+    /**
+     * Allowlist for My Union uploads: images, PDF, office documents, zip
+     * and plain text. Everything else — scripts, executables, svg, html —
+     * is refused. (Replaces the old php/py/bin-only blocklist.)
+     */
+    function repdoc_union_ext_allowed(string $name): bool
+    {
+        $ext = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'txt'], true);
+    }
+}
+
+if (!function_exists('repdoc_union_mime_ok')) {
+    /**
+     * Content check for the types whose risk is in the bytes, not the name:
+     * images and PDF must really be what their extension claims. Office
+     * documents, zip and txt pass on the extension allowlist alone (their
+     * finfo types are ambiguous). When finfo is unavailable the allowlist
+     * still applies and the file is let through.
+     */
+    function repdoc_union_mime_ok(string $name, string $tmp): bool
+    {
+        $ext = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
+        $expect = match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png'         => 'image/png',
+            'gif'         => 'image/gif',
+            'webp'        => 'image/webp',
+            'pdf'         => 'application/pdf',
+            default       => null,
+        };
+        if ($expect === null || $tmp === '' || !is_file($tmp) || !class_exists('finfo')) {
+            return true;
+        }
+        try {
+            $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+        } catch (Throwable $e) {
+            return true;
+        }
+        return $mime === $expect;
+    }
+}
+
 if (!function_exists('repdoc_union_normalize_path')) {
     function repdoc_union_normalize_path(string $raw): string
     {
@@ -189,7 +241,12 @@ if (!function_exists('repdoc_union_store_uploads')) {
                 $out['failed']++;
                 continue;
             }
-            if (repdoc_union_ext_blocked($safe)) {
+            if ((int) ($incoming['size'][$i] ?? 0) > repdoc_union_upload_max_bytes()) {
+                $out['too_big'] = true;
+                continue;
+            }
+            $tmp = (string) ($incoming['tmp_name'][$i] ?? '');
+            if (!repdoc_union_ext_allowed($safe) || !repdoc_union_mime_ok($safe, $tmp)) {
                 $out['blocked'][] = $safe;
                 continue;
             }
@@ -224,10 +281,10 @@ if (!function_exists('repdoc_union_upload_result')) {
             $parts[] = $result['saved'] . ' file' . ($result['saved'] === 1 ? '' : 's') . ' uploaded';
         }
         if ($result['blocked'] !== []) {
-            $parts[] = 'refused (php, py, bin): ' . implode(', ', $result['blocked']);
+            $parts[] = 'refused (file type not allowed): ' . implode(', ', $result['blocked']);
         }
         if ($result['too_big']) {
-            $parts[] = 'file too large for the server (max ' . ini_get('upload_max_filesize') . ')';
+            $parts[] = 'file too large (max 20 MB per file; server limit ' . ini_get('upload_max_filesize') . ')';
         }
         if ($result['failed'] > 0) {
             $parts[] = $result['failed'] . ' failed';

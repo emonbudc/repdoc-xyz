@@ -285,7 +285,7 @@ admin_notice();
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-program-files">
                     <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
-                    <span class="muf-tool-label">Add files — any type except php, py, bin</span>
+                    <span class="muf-tool-label">Add files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</span>
                     <label class="muf-filepick">
                         <input class="muf-file-input" type="file" name="files[]" multiple required>
                         <span class="muf-filepick-btn">Choose files</span>
@@ -348,7 +348,7 @@ admin_notice();
                     <input class="muf-input" id="mufProgramName" type="text" name="program" maxlength="120" placeholder="Program name" required>
                 </div>
                 <div class="muf-field">
-                    <label>Related files — any type except php, py, bin</label>
+                    <label>Related files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</label>
                     <label class="muf-filepick">
                         <input class="muf-file-input" type="file" name="files[]" multiple>
                         <span class="muf-filepick-btn">Choose files</span>
@@ -455,7 +455,7 @@ admin_notice();
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-files">
                     <input type="hidden" name="path" value="<?= e($path) ?>">
-                    <span class="muf-tool-label">Upload files — any type except php, py, bin</span>
+                    <span class="muf-tool-label">Upload files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</span>
                     <label class="muf-filepick">
                         <input class="muf-file-input" type="file" name="files[]" multiple required>
                         <span class="muf-filepick-btn">Choose files</span>

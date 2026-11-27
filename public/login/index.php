@@ -38,6 +38,18 @@ if ($msg === 'logged_out') {
     $success = 'আপনার অ্যাকাউন্ট প্রস্তুত। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
 }
 
+// AJAX login: the page's script posts with ajax=1 and expects JSON back,
+// so a wrong captcha or password shows inline instead of reloading the
+// page. Without the flag the classic POST/redirect flow is untouched.
+$isAjax = ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['ajax'] ?? '') === '1'));
+$ajaxJson = static function (array $payload): void {
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    exit;
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim((string) ($_POST['email'] ?? ''));
     $password = (string) ($_POST['password'] ?? '');
@@ -71,13 +83,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
                     } elseif (repdoc_login_verified_recently($user)) {
                         login_user($user);
-                        redirect($next !== '' ? repdoc_safe_next($next) : repdoc_panel_home());
+                        $dest = $next !== '' ? repdoc_safe_next($next) : repdoc_panel_home();
+                        if ($isAjax) {
+                            $ajaxJson(['ok' => true, 'redirect' => $dest]);
+                        }
+                        redirect($dest);
                     } else {
                         $otp = repdoc_otp_start($user, $next);
                         if (!$otp['ok']) {
                             $error = (string) $otp['error'];
                         } else {
-                            redirect(repdoc_url('public/verify/'));
+                            $dest = repdoc_url('public/verify/');
+                            if ($isAjax) {
+                                $ajaxJson(['ok' => true, 'redirect' => $dest]);
+                            }
+                            redirect($dest);
                         }
                     }
                 } else {
@@ -87,6 +107,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+}
+
+if ($isAjax) {
+    $ajaxJson([
+        'ok'    => false,
+        'error' => $error !== '' ? $error : 'কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করুন।',
+        'csrf'  => csrf_token(),
+    ]);
 }
 
 $flash = flash_get();
@@ -162,9 +190,7 @@ if ($flash && $error === '') {
 
     <main class="bdris-auth-shell">
         <div class="bdris-auth-formcol">
-            <?php if ($error !== ''): ?>
-                <div class="alert alert-error" role="alert"><?= e($error) ?></div>
-            <?php endif; ?>
+            <div class="alert alert-error" role="alert" id="loginError"<?= $error === '' ? ' style="display:none"' : '' ?>><?= e($error) ?></div>
 
             <?php if ($success !== ''): ?>
                 <div class="alert alert-success" role="status"><?= e($success) ?></div>
@@ -183,7 +209,7 @@ if ($flash && $error === '') {
                     </div>
                 </div>
                 <div class="panel-body">
-                    <form method="post" novalidate>
+                    <form method="post" novalidate id="loginForm">
                         <?= csrf_field() ?>
                         <input type="hidden" name="next" value="<?= e($next) ?>">
 
@@ -254,5 +280,60 @@ if ($flash && $error === '') {
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>
+    <script>
+    (function () {
+        var form = document.getElementById('loginForm');
+        if (!form || !window.fetch || !window.FormData) return;
+        var errBox = document.getElementById('loginError');
+        var btn = form.querySelector('.login-submit');
+        var btnHtml = btn ? btn.innerHTML : '';
+
+        function showError(msg) {
+            if (!errBox) return;
+            errBox.textContent = msg;
+            errBox.style.display = '';
+            errBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+        function hideError() { if (errBox) errBox.style.display = 'none'; }
+        function refreshCaptcha() {
+            // The captcha answer is single-use: every attempt consumes it,
+            // so a failed try always needs a fresh image.
+            var img = document.getElementById('captcha_img');
+            var ans = document.getElementById('captcha_answer');
+            if (img) {
+                img.style.opacity = '.3';
+                img.src = img.src.split('?')[0] + '?r=' + Math.random();
+            }
+            if (ans) { ans.value = ''; ans.focus(); }
+        }
+
+        form.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            if (btn && btn.disabled) return;
+            if (btn) { btn.disabled = true; btn.innerHTML = 'অপেক্ষা করুন…'; }
+            hideError();
+            var fd = new FormData(form);
+            fd.set('ajax', '1');
+            fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    // CSRF tokens rotate per attempt — keep the form current.
+                    if (data.csrf) {
+                        var t = form.querySelector('input[name="csrf_token"]');
+                        if (t) t.value = data.csrf;
+                    }
+                    if (data.ok && data.redirect) { location.href = data.redirect; return; }
+                    showError(data.error || 'কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করুন।');
+                    refreshCaptcha();
+                    if (btn) { btn.disabled = false; btn.innerHTML = btnHtml; }
+                })
+                .catch(function () {
+                    // Network hiccup or non-JSON reply: fall back to the
+                    // classic submit so the user is never stuck.
+                    form.submit();
+                });
+        });
+    })();
+    </script>
 </body>
 </html>

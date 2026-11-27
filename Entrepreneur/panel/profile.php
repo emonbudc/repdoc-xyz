@@ -112,6 +112,23 @@ $avatarSrc = $photoUrl !== '' ? $photoUrl : repdoc_url('src/assets/image/avatar-
 $office = office_profile($userId);
 $subUntil = user_subscription_until($userId);
 $hasSub = $subUntil !== null && strtotime((string) $subUntil) >= time();
+$pendingReq = repdoc_subscription_user_pending_request($userId);
+$latestGrant = null;
+$gdb = repdoc_db();
+if ($gdb) {
+    try {
+        $gst = $gdb->prepare('SELECT months, price, starts_at, expires_at, source FROM subscription_grants WHERE user_id = ? ORDER BY expires_at DESC LIMIT 1');
+        $gst->execute([$userId]);
+        $grow = $gst->fetch();
+        if (is_array($grow)) $latestGrant = $grow;
+    } catch (Throwable $e) {}
+}
+$daysLeft = $hasSub ? max(0, (int) ceil(((int) strtotime((string) $subUntil) - time()) / 86400)) : 0;
+$pendingPlanLabel = '';
+if ($pendingReq) {
+    $pp = repdoc_subscription_plan((string) ($pendingReq['plan_key'] ?? ''));
+    $pendingPlanLabel = $pp ? (string) $pp['label'] : ((int) ($pendingReq['months'] ?? 0)) . ' মাস';
+}
 $fmtDate = static function ($value): string {
     $ts = strtotime((string) ($value ?? ''));
     return $ts ? date('d M Y', $ts) : '—';
@@ -137,6 +154,30 @@ udc_notice();
             <span style="display:block;color:#66758c;font-size:12.5px"><?= e((string) ($row['email'] ?? '')) ?></span>
             <span style="display:block;color:#66758c;font-size:12.5px">উদ্যোক্তা (UDC) · <?= ($row['status'] ?? '') === 'approved' ? 'অনুমোদিত' : e((string) ($row['status'] ?? '')) ?></span>
         </div>
+    </div>
+</div>
+
+<div class="panel" style="margin-bottom:16px">
+    <div class="panel-head">সাবস্ক্রিপশন</div>
+    <div class="panel-body">
+        <?php if ($hasSub): ?>
+            <p style="margin:0 0 10px"><strong style="color:#047857">সক্রিয়</strong> — মেয়াদ শেষ: <strong><?= e($fmtDate($subUntil)) ?></strong> (আরও <?= $daysLeft ?> দিন বাকি)</p>
+        <?php elseif ($latestGrant): ?>
+            <p style="margin:0 0 10px"><strong style="color:#b45309">মেয়াদ শেষ</strong> — সর্বশেষ সাবস্ক্রিপশন শেষ হয়েছে <?= e($fmtDate($latestGrant['expires_at'])) ?>।</p>
+        <?php else: ?>
+            <p style="margin:0 0 10px"><strong style="color:#b45309">কোনো সাবস্ক্রিপশন নেই</strong> — জেনারেটর টুলগুলো পুরোপুরি ব্যবহার করতে সাবস্ক্রিপশন কিনুন।</p>
+        <?php endif; ?>
+        <?php if ($latestGrant): ?>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-bottom:12px">
+                <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">সর্বশেষ প্ল্যান</span><strong><?= (int) $latestGrant['months'] ?> মাস — ৳<?= (int) $latestGrant['price'] ?></strong></div>
+                <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">শুরু</span><strong><?= e($fmtDate($latestGrant['starts_at'])) ?></strong></div>
+            </div>
+        <?php endif; ?>
+        <?php if ($pendingReq): ?>
+            <p style="margin:0 0 12px;padding:10px 12px;background:#fff7e6;border:1px solid #f0dfae;border-radius:10px;font-size:12.5px;color:#7a5b12">আপনার একটি সাবস্ক্রিপশন অনুরোধ যাচাইয়ের অপেক্ষায় আছে — প্ল্যান: <?= e($pendingPlanLabel) ?>, TrxID: <?= e((string) ($pendingReq['trx_id'] ?? '')) ?> (<?= e($fmtDate($pendingReq['created_at'] ?? '')) ?>)।</p>
+        <?php endif; ?>
+        <a class="btn btn-primary" href="<?= e(repdoc_url('public/subscribe/')) ?>"><?= $hasSub ? 'সাবস্ক্রিপশন বাড়ান' : 'সাবস্ক্রিপশন কিনুন' ?></a>
+        <p style="margin:12px 0 0;font-size:12.5px;color:#66758c">ওই পেজে প্ল্যান বেছে bKash-এ টাকা পাঠিয়ে Trx ID জমা দিলেই অ্যাডমিন যাচাই করে মেয়াদ বাড়িয়ে দেবেন — নতুন মেয়াদ বর্তমান মেয়াদের শেষে যোগ হয়, আগে কিনলেও দিন নষ্ট হয় না।</p>
     </div>
 </div>
 
@@ -178,7 +219,6 @@ udc_notice();
     <div class="panel-body">
         <div class="detail-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px">
             <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">ব্যালেন্স</span><strong><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">সাবস্ক্রিপশন</span><strong><?= $hasSub ? 'সক্রিয় — মেয়াদ ' . e($fmtDate($subUntil)) . ' পর্যন্ত' : 'নেই' ?></strong></div>
             <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">অফিস</span><strong><?= e((string) ($office['office_name'] ?? '') !== '' ? (string) $office['office_name'] : '—') ?></strong></div>
             <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">এলাকা</span><strong><?= e(trim((string) ($office['upazila'] ?? '') . ', ' . (string) ($office['district'] ?? ''), ', ') ?: '—') ?></strong></div>
             <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">যোগদান</span><strong><?= e($fmtDate($row['created_at'] ?? '')) ?></strong></div>

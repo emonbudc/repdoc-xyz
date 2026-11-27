@@ -336,7 +336,9 @@ if ($flash && $error === '') {
                 img.style.opacity = '.3';
                 img.src = img.src.split('?')[0] + '?r=' + Math.random();
             }
-            if (ans) { ans.value = ''; ans.focus(); }
+            // No focus here: focusing could scroll the page while the
+            // popup is open. closePop() focuses the field on dismissal.
+            if (ans) { ans.value = ''; }
         }
 
         form.addEventListener('submit', function (ev) {

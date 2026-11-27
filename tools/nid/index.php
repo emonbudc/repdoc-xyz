@@ -23,6 +23,9 @@ $toolRow = $toolPrices[$toolKey] ?? ['price' => 0, 'active' => 1];
 $price = (int) ($toolRow['price'] ?? 0);
 $toolActive = (int) ($toolRow['active'] ?? 1) === 1;
 $balance = user_balance($userId);
+$hasSub = user_has_active_subscription($userId);
+$subUntil = $hasSub ? user_subscription_until($userId) : null;
+$subOnly = repdoc_subscription_only();
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 $csrfOk = !$isPost || csrf_verify((string)($_POST['csrf_token'] ?? ''));
 $urlValue = $isPost ? trim((string)($_POST['url'] ?? '')) : '';
@@ -35,7 +38,7 @@ if (!$toolActive) {
     $error = null;
 }
 $result = null;
-$canRun = $toolActive && ($isAdmin || $price <= 0 || $balance >= $price);
+$canRun = $toolActive && ($isAdmin || $hasSub || (!$subOnly && ($price <= 0 || $balance >= $price)));
 
 if ($isPost && $csrfOk && $toolActive) {
     set_time_limit(180);
@@ -412,7 +415,7 @@ td.name{font-weight:600;min-width:150px}
 <section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1>এনআইডি ফেস<br>ভেরিফিকেশন</h1><p>ওয়ালেট লিংক পেস্ট করুন বা QR স্ক্রিনশট আপলোড করুন — ফেস ফটোসহ লাইভ স্ট্যাটাস পান।</p><div class="hero-actions"><a class="btn btn-white" href="#runPanel">রান শুরু করুন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="../../votersearch-V2/find/index.php">ভোটার সার্চ</a></div></div></div></section>
 <div class="wrap">
 <div class="stats-grid">
-<div class="stat-card"><div><span>প্রতি রান</span><strong><?= $price > 0 ? e(number_format($price)) . ' ক্রেডিট' : 'ফ্রি' ?></strong></div></div>
+<div class="stat-card"><div><span>প্রতি রান</span><strong><?= $hasSub ? 'সাবস্ক্রিপশন' : ($price > 0 ? e(number_format($price)) . ' ক্রেডিট' : 'ফ্রি') ?></strong></div></div>
 <div class="stat-card"><div><span>ব্যালেন্স</span><strong><?= $isAdmin ? 'অ্যাডমিন' : e(number_format($balance)) ?></strong></div></div>
 <div class="stat-card"><div><span>টুল স্ট্যাটাস</span><strong><?= $toolActive ? 'চালু' : 'বন্ধ' ?></strong></div></div>
 </div>
@@ -421,7 +424,9 @@ td.name{font-weight:600;min-width:150px}
 <div style="padding:18px">
 <?php if ($error && !$result): ?>
 <div class="form-error" role="alert"><?= h($error) ?></div>
-<?php elseif ($price > 0 && !$isAdmin && $balance < $price): ?>
+<?php elseif ($subOnly && !$isAdmin && !$hasSub): ?>
+<div class="form-error" role="alert">এই টুলটি এখন সাবস্ক্রিপশন-ভিত্তিক — <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন কিনুন</a></div>
+<?php elseif ($price > 0 && !$isAdmin && !$hasSub && $balance < $price): ?>
 <div class="form-error" role="alert">ব্যালেন্স যথেষ্ট নয় — প্রতি রানে <?= number_format($price) ?> ক্রেডিট লাগবে; আপনার ব্যালেন্স <?= number_format($balance) ?>।</div>
 <?php endif; ?>
 <form method="post" action="index.php" enctype="multipart/form-data" id="runForm" novalidate autocomplete="off">
@@ -453,9 +458,13 @@ td.name{font-weight:600;min-width:150px}
 <label class="ghost-btn" for="photoInput">পরিবর্তন</label>
 <input type="file" id="photoInput" name="photo" accept="image/jpeg" hidden>
 </div>
-<div class="cost-line<?= ($price > 0 && !$isAdmin && $balance < $price) ? ' warn' : '' ?>">
+<div class="cost-line<?= (($price > 0 && !$isAdmin && !$hasSub && $balance < $price) || ($subOnly && !$isAdmin && !$hasSub)) ? ' warn' : '' ?>">
 <?php if ($isAdmin): ?>
 অ্যাডমিন — কোনো চার্জ নেই
+<?php elseif ($hasSub): ?>
+সাবস্ক্রিপশন চালু আছে — প্রতি রানে কোনো চার্জ নেই<?php if ($subUntil): ?> · মেয়াদ <strong><?= e(date('d M Y', (int) strtotime((string) $subUntil))) ?></strong> পর্যন্ত<?php endif; ?>
+<?php elseif ($subOnly): ?>
+এই টুলটি সাবস্ক্রিপশন-ভিত্তিক — <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন কিনুন</a>
 <?php elseif ($price > 0): ?>
 প্রতি সাবমিটে <strong><?= number_format($price) ?></strong> ক্রেডিট · ব্যালেন্স <strong><?= number_format($balance) ?></strong>
 <?php else: ?>

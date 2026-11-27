@@ -24,6 +24,8 @@ $me      = current_user();
 $userId  = (int) $me['id'];
 $price   = tool_price('passport_photo');
 $balance = user_balance($userId);
+$hasSub  = user_has_active_subscription($userId);
+$subOnly = repdoc_subscription_only();
 
 passport_cleanup($userId);
 
@@ -88,7 +90,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($_FILES['photo']) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
             $error = 'আপলোডটি সার্ভারের সীমার চেয়ে বড়। ছোট একটি ছবি দিয়ে আবার চেষ্টা করুন।';
-        } elseif (!is_admin() && $price > 0 && $balance < $price) {
+        } elseif (!is_admin() && !$hasSub && $subOnly) {
+            $error = 'এই টুলটি এখন সাবস্ক্রিপশন-ভিত্তিক — সাবস্ক্রিপশন কিনতে: ' . repdoc_url('public/subscribe/');
+        } elseif (!is_admin() && !$hasSub && $price > 0 && $balance < $price) {
             $error = 'ব্যালেন্স পর্যাপ্ত নয় — প্রয়োজন ' . number_format($price) . ', আছে ' . number_format($balance) . '।';
         } else {
             $saved = passport_save_upload($_FILES['photo'] ?? [], $userId);
@@ -363,7 +367,7 @@ $resultModel = $result !== null ? (string) ($result['model'] ?? '') : '';
             </p>
             <div class="pp-stat">
                 <span>ব্যালেন্স: <b><?= number_format($balance) ?></b></span>
-                <span>মূল্য: <b><?= is_admin() ? 'অ্যাডমিন ফ্রি' : ($price > 0 ? number_format($price) . ' ক্রেডিট' : 'ফ্রি') ?></b></span>
+                <span>মূল্য: <b><?= is_admin() ? 'অ্যাডমিন ফ্রি' : ($hasSub ? 'সাবস্ক্রিপশন' : ($price > 0 ? number_format($price) . ' ক্রেডিট' : 'ফ্রি')) ?></b></span>
                 <span>মডেল: <b><?= $aiReady ? e(passport_provider_label((string) ($chain[0] ?? 'basic'))) : 'Basic crop' ?></b></span>
             </div>
         </div>

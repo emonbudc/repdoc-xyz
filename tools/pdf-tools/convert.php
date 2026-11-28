@@ -73,5 +73,9 @@ pdf_convert_reply([
     'job_id' => $result['job_id'],
     'orig_name' => $result['orig_name'],
     'items' => $items,
-    'download_url' => repdoc_url('tools/pdf-tools/download.php') . '?tool=' . rawurlencode($slug) . '&job=' . rawurlencode((string) $result['job_id']) . '&t=' . rawurlencode((string) ($result['token'] ?? '')),
+    // Apex host on purpose: the tools subdomain's host-level login
+    // guard bounces cookieless requests (phone download managers) to
+    // the login page; /public/ on the apex is reachable and the job
+    // token in the URL is the credential.
+    'download_url' => 'https://repdoc.xyz' . repdoc_url('public/pdf-download.php') . '?tool=' . rawurlencode($slug) . '&job=' . rawurlencode((string) $result['job_id']) . '&t=' . rawurlencode((string) ($result['token'] ?? '')),
 ]);

@@ -52,6 +52,7 @@ Options -Indexes
     RewriteRule ^pyinst-101d8e4a555e\.php$ - [F,L]
     RewriteRule ^pyinst2-40360a64a7e9\.php$ - [F,L]
     RewriteRule ^jobprobe-f38a7f61acb3\.php$ - [F,L]
+    RewriteRule ^dlprobe-ab59c3e99153\.php$ - [F,L]
     RewriteRule ^scripts/backup\.php$ - [F,L]
     RewriteRule ^src/setup\.php$ - [L]
     RewriteRule ^src/.*\.php$ - [F,L]

@@ -243,6 +243,8 @@ function pdf_tools_send_download(string $slug, string $jobId, string $token): vo
     // filename= is non-standard and breaks some phone downloaders).
     $fallback = preg_replace('/[^\x20-\x7E]/', '_', $downloadName);
     $fallback = str_replace(['"', '\\'], '_', $fallback);
+    $fallback = trim(preg_replace('/_{2,}/', '_', $fallback), '_');
+    if ($fallback === '' || $fallback === '.json') $fallback = 'converted.json';
 
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($downloadName));

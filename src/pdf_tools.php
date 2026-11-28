@@ -97,9 +97,14 @@ function pdf_tools_ensure_table(): void
     $db = repdoc_db();
     if (!$db) return;
     try {
+        // The live host runs MySQL, local dev SQLite — pick the id
+        // column dialect the same way bootstrap.php does.
+        $idCol = ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql')
+            ? 'INT AUTO_INCREMENT PRIMARY KEY'
+            : 'INTEGER PRIMARY KEY AUTOINCREMENT';
         $db->exec(
             'CREATE TABLE IF NOT EXISTS pdf_conversions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id ' . $idCol . ',
                 user_id INTEGER NOT NULL,
                 tool_key TEXT NOT NULL,
                 filename TEXT NOT NULL,
@@ -168,6 +173,17 @@ function pdf_tools_job_dir(int $userId, string $jobId): ?string
     return is_dir($dir) ? $dir : null;
 }
 
+/** Locate a job folder by id alone (for token downloads). Returns [user_id, dir] or null. */
+function pdf_tools_find_job(string $jobId): ?array
+{
+    if (!preg_match('/^[a-f0-9]{16}$/', $jobId)) return null;
+    foreach (glob(pdf_tools_jobs_dir() . '/*', GLOB_ONLYDIR) ?: [] as $udir) {
+        $dir = $udir . '/' . $jobId;
+        if (is_dir($dir)) return [(int) basename($udir), $dir];
+    }
+    return null;
+}
+
 /**
  * Validate and store one uploaded PDF in a fresh private job folder.
  * Returns [ok, job_id, orig_name, size, error].
@@ -208,6 +224,9 @@ function pdf_tools_store_upload(int $userId, array $file): array
         'orig_name' => $orig,
         'size' => $size,
         'created' => time(),
+        // One-time download token: lets phone download managers that
+        // don't carry the session cookie still fetch the result.
+        'token' => bin2hex(random_bytes(16)),
     ], JSON_UNESCAPED_UNICODE));
     return ['ok' => true, 'job_id' => $jobId, 'orig_name' => $orig, 'size' => $size];
 }
@@ -268,6 +287,7 @@ function pdf_tools_convert(array $user, string $slug, string $jobId): array
         'stats' => $stats,
         'meta' => $meta,
         'orig_name' => $orig,
+        'token' => (string) ($jobMeta['token'] ?? ''),
     ];
 }
 

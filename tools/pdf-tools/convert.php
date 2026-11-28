@@ -73,5 +73,5 @@ pdf_convert_reply([
     'job_id' => $result['job_id'],
     'orig_name' => $result['orig_name'],
     'items' => $items,
-    'download_url' => repdoc_url('tools/pdf-tools/download.php') . '?tool=' . rawurlencode($slug) . '&job=' . rawurlencode((string) $result['job_id']),
+    'download_url' => repdoc_url('tools/pdf-tools/download.php') . '?tool=' . rawurlencode($slug) . '&job=' . rawurlencode((string) $result['job_id']) . '&t=' . rawurlencode((string) ($result['token'] ?? '')),
 ]);

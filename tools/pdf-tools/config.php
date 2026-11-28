@@ -21,12 +21,16 @@ require_once REPDOC_ROOT . '/src/pdf_tools.php';
 
 if (!is_logged_in()) {
     $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
-    if (str_ends_with($script, '/convert.php') || str_ends_with($script, '/download.php')) {
+    if (str_ends_with($script, '/convert.php')) {
         http_response_code(401);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
         echo json_encode(['ok' => false, 'error' => 'লগইন প্রয়োজন।'], JSON_UNESCAPED_UNICODE);
         exit;
     }
-    require_login();
+    // download.php does its own auth: session owner OR the job's
+    // one-time token (phone download managers fetch without cookies).
+    if (!str_ends_with($script, '/download.php')) {
+        require_login();
+    }
 }

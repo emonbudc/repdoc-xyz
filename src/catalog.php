@@ -356,6 +356,7 @@ if (!function_exists('repdoc_catalog_footer')) {
                         <li><a href="<?= e(repdoc_url('officefiles/')) ?>">MS Office ফাইল</a></li>
                         <li><a href="<?= e(repdoc_url('offlinefiles/')) ?>">PSD / AI / PLP ফাইল</a></li>
                         <li><a href="<?= e(repdoc_url('software/')) ?>">সফটওয়্যার ডাউনলোড</a></li>
+                        <li><a href="<?= e(repdoc_url('app/')) ?>">Android অ্যাপ ডাউনলোড</a></li>
                         <li><a href="<?= e($home) ?>#how">কীভাবে কাজ করে</a></li>
                     </ul>
                 </nav>

@@ -1,0 +1,5 @@
+# Serve the Android package with the correct MIME type everywhere.
+AddType application/vnd.android.package-archive .apk
+<Files "repdoc.apk">
+    Header set Content-Disposition "attachment; filename=Repdoc.apk"
+</Files>

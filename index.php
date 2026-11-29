@@ -659,6 +659,8 @@ else{var m=clamp((p-.84)/.06),ms=m*m*(3-2*m),d=clamp((p-.85)/.15),de=d*d*(3-2*d)
 [[howH,.76,.84],[stepsEl,.79,.87],[barEl,.82,.90],[formEl,.85,.93]].forEach(function(pair){var el=pair[0];if(!el)return;var t=clamp((p-pair[1])/(pair[2]-pair[1]));if(t<=0){el.style.opacity='';el.style.transform='';el.style.pointerEvents=''}else{var e=t*t*(3-2*t);el.style.opacity=(1-e).toFixed(3);el.style.transform='translate3d(0,'+(-14*e).toFixed(1)+'px,0)';el.style.pointerEvents=t>=1?'none':''}})}}
 var wr=$$('.wr');var fill=$('#fill');fill.innerHTML=fill.textContent.trim().split(/\s+/).map(function(w){return '<span>'+w+'</span>'}).join(' ');var fw=$$('#fill span');if(reduce)fw.forEach(function(x){x.classList.add('on')});
 var hw=$('#hw'),hi=$('#hi'),par=$$('[data-par]'),hs=$('#hs'),htrack=$('#htrack'),hbar=$('#hbar'),col=$('#collage'),cards=$$('.cc');
+/* hero image lock: #hi's transform is a pure function of scrollY, so it is only recomputed when scrollY actually changes (resize resets the lock below). Without this, the post-load fonts.ready update() re-measured #hw after the webfont swap and nudged the scale (e.g. .983 -> .984) seconds after first paint — a transform-only change (CLS stays 0) that still re-fired Largest Contentful Paint and pinned LCP at the font-swap moment (~2.7s) even though the image itself had loaded in ~60ms. Frozen while idle, the hero paints at its final size in the first frame. */
+var hiLockY=null;
 var CC=[[-260,70,-8],[0,-90,5],[260,100,9]];
 /* mobile scatter offsets for the same About cards when stacked: sideways shift kept to 14px (inside the 24px page padding even once rotation widens the bounding box), scatter carried mainly by vertical offset + rotation so no card overflows or leaves the viewport sideways */
 var MCC=[[-14,64,-4],[14,88,3.5],[-14,72,-3.5]];
@@ -686,7 +688,7 @@ if(reduce){return}
   if(paperTilt){var tp=clamp(1-sp/.82,0,1);paperTilt.style.transform=(fine&&tp>.01)?('rotateX('+(-pmy*3.4*tp).toFixed(2)+'deg) rotateY('+(pmx*4.8*tp).toFixed(2)+'deg)'):''}
   rows.forEach(function(el,i){var w=W[i]||1,d=(y*.35)%w;el.style.transform='translate3d('+(el.dataset.dir==='1'?-d:d-w)+'px,0,0)'});
   wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.92,1).toFixed(2);el.style.transform='translate3d(0,'+((b.top+b.height/2-vh*.5)/vh*-26).toFixed(1)+'px,0)'});
-  (function(){var b=R.hw,p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='translate3d(0,'+((1-q)*26).toFixed(1)+'px,0) scale('+(.85+.15*q).toFixed(3)+')'})();
+  (function(){if(hiLockY===y)return;hiLockY=y;var b=R.hw,p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='translate3d(0,'+((1-q)*26).toFixed(1)+'px,0) scale('+(.85+.15*q).toFixed(3)+')'})();
   par.forEach(function(im){var b=im.parentElement.getBoundingClientRect();if(b.bottom<-80||b.top>vh+80)return;var p=clamp((vh-b.top)/(vh+b.height));im.style.transform='translate3d(0,'+((p-.5)*-60).toFixed(1)+'px,0) scale(1.08)'});
   (function(){var b=R.fill,p=clamp((vh*.8-b.top)/(b.height+vh*.35)),n=p*fw.length;fw.forEach(function(x,i){x.classList.toggle('on',i<n)})})();
   (function(){var b=R.hs,p=clamp((-b.top/(b.height-vh)-.06)/.88),m=Math.max(0,htrack.scrollWidth-window.innerWidth);htrack.style.transform='translate3d('+(-p*m).toFixed(1)+'px,0,0)';hbar.style.transform='scaleX('+p+')'})();
@@ -697,7 +699,7 @@ if(reduce){return}
 }
 function req(){if(!tick){tick=true;requestAnimationFrame(update)}}
 if(fine){window.addEventListener('pointermove',function(e){tmx=(e.clientX/window.innerWidth-.5)*2;tmy=(e.clientY/window.innerHeight-.5)*2;req()},{passive:true});window.addEventListener('pointerleave',function(){tmx=0;tmy=0;req()},{passive:true})}
-window.addEventListener('scroll',req,{passive:true});var __rzT;window.addEventListener('resize',function(){clearTimeout(__rzT);__rzT=setTimeout(function(){W=rowsW();tabGeo=null;req()},120)});
+window.addEventListener('scroll',req,{passive:true});var __rzT;window.addEventListener('resize',function(){clearTimeout(__rzT);__rzT=setTimeout(function(){W=rowsW();tabGeo=null;hiLockY=null;req()},120)});
 if(document.fonts)document.fonts.ready.then(function(){W=rowsW();tabGeo=null;req()});
 if(reduce)render(1);
 update();

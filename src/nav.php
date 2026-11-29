@@ -50,7 +50,7 @@ if (!function_exists('repdoc_render_tool_header')) {
         <header class="site-head bdris-head">
             <div class="wrap head-inner">
                 <a class="brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — <?= $en ? 'Home' : 'হোম' ?>">
-                    <img src="<?= e(repdoc_url('tools/bdris-tools/assets/repdoc/logo.png')) ?>" alt="Repdoc" width="120" height="40" decoding="async">
+                    <img src="<?= e(repdoc_url('tools/bdris-tools/assets/repdoc/logo.webp')) ?>" alt="Repdoc" width="120" height="40" fetchpriority="high" decoding="async">
                     <span class="brand-copy">
                         <strong>Repdoc</strong>
                         <small><?= e($subtitle) ?></small>
@@ -76,7 +76,7 @@ if (!function_exists('repdoc_render_tool_header')) {
                 </nav>
 
                 <div class="head-actions">
-                    <button type="button" class="icon-btn theme-toggle" id="themeToggle" onclick="toggleTheme()"
+                    <button type="button" class="icon-btn theme-toggle" id="themeToggle"
                             aria-label="<?= $en ? 'Toggle theme' : 'থিম পরিবর্তন' ?>" title="<?= $en ? 'Toggle theme' : 'থিম পরিবর্তন' ?>">
                         <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                         <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -107,7 +107,7 @@ if (!function_exists('repdoc_render_tool_header')) {
                         </a>
                     <?php endif; ?>
 
-                    <button type="button" class="icon-btn nav-toggle" onclick="toggleNav()"
+                    <button type="button" class="icon-btn nav-toggle"
                             aria-label="<?= $en ? 'Open menu' : 'মেনু খুলুন' ?>" aria-expanded="false" aria-controls="siteNav">
                         <svg class="icon nav-toggle-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                         <svg class="icon nav-toggle-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -144,6 +144,10 @@ if (!function_exists('repdoc_render_tool_header')) {
                     try { localStorage.setItem('siteTheme', next); } catch (e) {}
                 };
             }
+            var __themeBtn = document.getElementById('themeToggle');
+            if (__themeBtn) __themeBtn.addEventListener('click', function () { window.toggleTheme(); });
+            var __navBtn = document.querySelector('.bdris-head .nav-toggle');
+            if (__navBtn) __navBtn.addEventListener('click', function () { window.toggleNav(); });
         </script>
         <?php
     }
@@ -182,7 +186,7 @@ if (!function_exists('repdoc_pw_toggle_script')) {
 if (!function_exists('repdoc_render_bdris_footer')) {
     function repdoc_render_bdris_footer(): void
     {
-        $logo = repdoc_url('tools/bdris-tools/assets/repdoc/logo.png');
+        $logo = repdoc_url('tools/bdris-tools/assets/repdoc/logo.webp');
         ?>
         <footer class="site-footer bdris-footer">
             <div class="wrap footer-inner">

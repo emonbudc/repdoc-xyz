@@ -27,7 +27,11 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <link rel="icon" type="image/png" href="/public/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" fetchpriority="high" imagesrcset="/src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" imagesizes="(max-width:820px) 100vw, 1120px">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<link id="gfonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap"></noscript>
+<script>document.getElementById('gfonts').addEventListener('load',function(){this.media='all'});</script>
 <link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">
 <style>
 :root{--paper:#F3F6FC;--card:#fff;--ink:#0E1626;--mute:#566178;--line:#DAE1EE;--blue:#1E4FE0;--blue-d:#1840B8;--mint:#E0E8FF;--stamp:#C8323F;--seal:#1A9E54;--seal-d:#128544;--r:22px;--head:'Anek Bangla','Hind Siliguri',sans-serif;--body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;--lat:'Sora',sans-serif}
@@ -42,6 +46,7 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 26px;border-radius:999px;font:600 17px var(--body);text-decoration:none;border:1.5px solid var(--ink);transition:transform .2s,background .2s;cursor:pointer;background:#fff}
 .btn:hover{transform:translateY(-2px)}
 .btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.hero .acts .btn{transition:background .2s,border-color .2s,color .2s}
 .btn.w{background:#fff;border-color:#fff;color:var(--blue)}
 .btn.o{background:transparent}
 .btn.ow{border-color:rgba(255,255,255,.55);color:#fff;background:transparent}
@@ -122,7 +127,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .body{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;min-height:0}
 .form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
 .tabs{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.tabs span{position:relative;z-index:1;padding:4px 16px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card);transition:background .3s,border-color .3s,color .3s,box-shadow .3s;will-change:transform}
+.tabs span{position:relative;z-index:1;padding:4px 16px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card);transition:background .3s,color .3s,box-shadow .3s;will-change:transform}
 .tabs span.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 18px -8px rgba(30,79,224,.55)}
 .tabs span.sel-cursor{position:absolute;left:0;top:0;z-index:6;width:24px;height:24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;pointer-events:none;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 4px 7px rgba(14,22,38,.35))}
 .sel-cursor svg{display:block;width:100%;height:100%}
@@ -147,7 +152,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .paper.go h3{opacity:1;transform:none}
 .v{font-weight:600;border-bottom:1px dotted var(--blue);color:var(--blue)}
 .v:empty::before{content:"\00a0\00a0\00a0\00a0\00a0\00a0"}
-.wm{position:absolute;inset:0;display:grid;place-items:center;font:800 26cqw var(--head);color:rgba(30,79,224,.06);transform:rotate(-24deg);pointer-events:none}
+.wm{position:absolute;inset:0;display:grid;place-items:center;font:800 26cqw var(--head);color:rgba(30,79,224,.12);transform:rotate(-24deg);pointer-events:none}
 .qr{position:absolute;left:8cqw;bottom:7cqw;width:16cqw;aspect-ratio:1;background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/4cqw 4cqw;opacity:.14;transition:opacity .5s}
 .paper.done .qr{opacity:.85}
 .sig{position:absolute;right:9cqw;bottom:10cqw;width:30cqw;border-top:1px solid var(--ink);text-align:center;font-size:2.8cqw;padding-top:1cqw}
@@ -214,7 +219,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .ev.on .ic{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.1)}
 .ev.on .ic::after{content:"";position:absolute;inset:-2px;border-radius:50%;animation:ring .9s ease-out}
 @keyframes ring{from{box-shadow:0 0 0 0 rgba(30,79,224,.5)}to{box-shadow:0 0 0 24px rgba(30,79,224,0)}}
-.ev .bd{padding-top:6px;opacity:.3;transform:translateX(18px);transition:opacity .5s,transform .5s}
+.ev .bd{padding-top:6px;opacity:.85;transform:translateX(18px);transition:opacity .5s,transform .5s}
 .ev.on .bd{opacity:1;transform:none}
 .ev h3{font-size:clamp(22px,2.6vw,28px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .ev h3 span{font:600 14px var(--body);padding:0 12px;border-radius:999px;background:var(--mint);color:var(--blue)}
@@ -232,7 +237,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 @media(max-width:820px){.about-block{padding-top:90px}}
 .fillsec{max-width:1120px;margin:0 auto;padding:150px 24px 30px}
 #fill{font:700 clamp(26px,4.4vw,50px)/1.55 var(--head)}
-#fill span{opacity:.16;transition:opacity .25s}
+#fill span{opacity:.55;transition:opacity .25s}
 #fill span.on{opacity:1}
 .fillsec .btn{margin-top:32px}
 .about3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1120px;margin:0 auto;padding:70px 24px 20px}
@@ -259,7 +264,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 /* why + proof */
 .why{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;max-width:1120px;margin:0 auto;padding:110px 24px 60px}
 .why aside>div{position:sticky;top:120px}.why aside h2{font-size:clamp(34px,5vw,60px);margin-bottom:22px}.why aside .fr{aspect-ratio:3/2}
-.wr{padding:44px 0;border-top:1px solid var(--line);opacity:.2}
+.wr{padding:44px 0;border-top:1px solid var(--line);opacity:.85}
 .wr h3{font-size:clamp(28px,3.6vw,42px);margin-bottom:8px}
 .wr p{color:var(--mute);font-size:19px;max-width:30em}
 @media(max-width:820px){.why{grid-template-columns:1fr;gap:20px}.why aside>div{position:static}}
@@ -311,7 +316,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .join li{padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:500}
 @media(max-width:820px){.join{grid-template-columns:1fr;margin-inline:12px}}
 footer{max-width:1120px;margin:0 auto;padding:80px 24px 40px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:30px;font-size:16px}
-footer h4{font:700 17px var(--head);margin-bottom:10px}
+footer h4,footer .ftr-h{font:700 17px var(--head);margin-bottom:10px}
 footer ul{list-style:none;padding:0}
 footer li a,footer li{color:var(--mute);text-decoration:none;line-height:2}
 footer li a:hover{color:var(--ink)}
@@ -387,6 +392,7 @@ html{scroll-padding-top:108px}
 }
 </style>
 <link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">
+<style>html:not([data-theme="dark"]) body.home-v2{--mute:#4A5A74}</style>
 </head>
 <body class="home-v2">
 <a class="skip" href="#tools">মূল কন্টেন্টে যান</a>
@@ -414,7 +420,7 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<div class="hw" id="hw"><div class="fr hi" id="hi"><img src="/src/assets/image/repdocv2/hero.webp" alt="Repdoc — ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" fetchpriority="high"></div></div>
+<div class="hw" id="hw"><div class="fr hi" id="hi"><img src="/src/assets/image/repdocv2/hero.webp" srcset="/src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" sizes="(max-width:820px) 100vw, 1120px" width="1280" height="853" alt="Repdoc — ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" fetchpriority="high"></div></div>
 
 <div class="rows" aria-hidden="true" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 
@@ -456,9 +462,9 @@ html{scroll-padding-top:108px}
 <section class="hs" id="hs" aria-label="তিন ধাপে কাজ">
   <div class="hpin"><div class="htrack" id="htrack">
       <div class="hp intro"><h2>তিন ধাপে কাজ শেষ</h2><p>ফোন বা ল্যাপটপ — যেটাতেই কাজ করুন, ধাপ একই।</p></div>
-      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-1.webp" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" loading="lazy"></div><div class="meta"><span class="n">১</span><div><h3>টুল বেছে নিন</h3><p>দরকারি ডকুমেন্টস টুল খুলুন।</p></div></div></article>
-      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-2.webp" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" loading="lazy"></div><div class="meta"><span class="n">২</span><div><h3>তথ্য দিন</h3><p>ফরমে আপনার তথ্য পূরণ করুন।</p></div></div></article>
-      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-3.webp" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" loading="lazy"></div><div class="meta"><span class="n">৩</span><div><h3>ডাউনলোড করুন</h3><p>Word ও PDF আকারে ফাইল নিন — প্রিন্ট বা ডাউনলোড করুন।</p></div></div></article>
+      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-1.webp" srcset="/src/assets/image/repdocv2/how-step-1-800.webp 800w, /src/assets/image/repdocv2/how-step-1.webp 1280w" sizes="(max-width:820px) 76vw, 620px" width="1280" height="853" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" loading="lazy"></div><div class="meta"><span class="n">১</span><div><h3>টুল বেছে নিন</h3><p>দরকারি ডকুমেন্টস টুল খুলুন।</p></div></div></article>
+      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-2.webp" srcset="/src/assets/image/repdocv2/how-step-2-800.webp 800w, /src/assets/image/repdocv2/how-step-2.webp 1280w" sizes="(max-width:820px) 76vw, 620px" width="1280" height="853" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" loading="lazy"></div><div class="meta"><span class="n">২</span><div><h3>তথ্য দিন</h3><p>ফরমে আপনার তথ্য পূরণ করুন।</p></div></div></article>
+      <article class="hp"><div class="fr"><img src="/src/assets/image/repdocv2/how-step-3.webp" srcset="/src/assets/image/repdocv2/how-step-3-800.webp 800w, /src/assets/image/repdocv2/how-step-3.webp 1280w" sizes="(max-width:820px) 76vw, 620px" width="1280" height="853" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" loading="lazy"></div><div class="meta"><span class="n">৩</span><div><h3>ডাউনলোড করুন</h3><p>Word ও PDF আকারে ফাইল নিন — প্রিন্ট বা ডাউনলোড করুন।</p></div></div></article>
     </div><div class="hbar" aria-hidden="true"><i id="hbar"></i></div></div>
 </section>
 
@@ -466,9 +472,9 @@ html{scroll-padding-top:108px}
   <h2 id="fill">এক ছাদের নিচে সকল দরকারি টুলস এবং রিসোর্স সরবরাহই আমাদের উদ্দেশ্য।</h2>
   <a class="btn o" href="/about">আমাদের সম্পর্কে আরও জানুন</a>
   <div class="about3" id="collage">
-    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-1.webp" alt="এলোমেলো কাগজের স্তূপের পাশে গোছানো ডিজিটাল ডকুমেন্ট" loading="lazy"></div><figcaption>বারবার ফাইল হারানোর ভয় নেই।</figcaption></figure>
-    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-2.webp" alt="ডকুমেন্ট তৈরির ধাপগুলো একসঙ্গে চলছে এমন একটি কাজের দৃশ্য" loading="lazy"></div><figcaption>নির্ভুল ও দ্রুত সেবা প্রদানের নিশ্চয়তা।</figcaption></figure>
-    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-3.webp" alt="Repdoc থেকে প্রত্যয়ন, সনদ ও ফরম Word ও PDF আকারে বের হচ্ছে" loading="lazy"></div><figcaption>নানা ফরম্যাটের ফাইল — Word, Excel, PSD ও Adobe Illustrator (Ai)।</figcaption></figure>
+    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-1.webp" srcset="/src/assets/image/repdocv2/about-1-800.webp 800w, /src/assets/image/repdocv2/about-1.webp 1280w" sizes="(max-width:820px) 100vw, 360px" width="1280" height="853" alt="এলোমেলো কাগজের স্তূপের পাশে গোছানো ডিজিটাল ডকুমেন্ট" loading="lazy"></div><figcaption>বারবার ফাইল হারানোর ভয় নেই।</figcaption></figure>
+    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-2.webp" srcset="/src/assets/image/repdocv2/about-2-800.webp 800w, /src/assets/image/repdocv2/about-2.webp 1280w" sizes="(max-width:820px) 100vw, 360px" width="1280" height="853" alt="ডকুমেন্ট তৈরির ধাপগুলো একসঙ্গে চলছে এমন একটি কাজের দৃশ্য" loading="lazy"></div><figcaption>নির্ভুল ও দ্রুত সেবা প্রদানের নিশ্চয়তা।</figcaption></figure>
+    <figure class="cc"><div class="fr"><img src="/src/assets/image/repdocv2/about-3.webp" srcset="/src/assets/image/repdocv2/about-3-800.webp 800w, /src/assets/image/repdocv2/about-3.webp 1280w" sizes="(max-width:820px) 100vw, 360px" width="1280" height="853" alt="Repdoc থেকে প্রত্যয়ন, সনদ ও ফরম Word ও PDF আকারে বের হচ্ছে" loading="lazy"></div><figcaption>নানা ফরম্যাটের ফাইল — Word, Excel, PSD ও Adobe Illustrator (Ai)।</figcaption></figure>
   </div>
   <p class="tag">সহজ, দ্রুত, নির্ভরযোগ্য।</p>
 </section>
@@ -485,7 +491,7 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ ও টেমপ্লেট ডাউনলোড সবার জন্য ফ্রি; ডকুমেন্ট তৈরি সাবস্ক্রিপশনে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" data-par alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
+<section class="feat" id="featured"><div><h2>জনপ্রিয় টুলস</h2><p>টেমপ্লেট ও ফরম — Word ও PDF আকারে। ব্রাউজ ও টেমপ্লেট ডাউনলোড সবার জন্য ফ্রি; ডকুমেন্ট তৈরি সাবস্ক্রিপশনে।</p><a class="btn p" href="/showcase/">খুলুন</a></div><div class="fr"><img src="/src/assets/image/repdocv2/featured.webp" srcset="/src/assets/image/repdocv2/featured-800.webp 800w, /src/assets/image/repdocv2/featured.webp 1280w" sizes="(max-width:820px) 100vw, 660px" width="1280" height="853" data-par alt="Repdoc-এর জনপ্রিয় ডকুমেন্ট টুলস — প্রত্যয়ন, সনদ, CV ও অফিস ফরম" loading="lazy"></div></section>
 
 <section class="sec" id="tools"><h2>সকল টুলস</h2><p>দরকারি ডকুমেন্ট, ফরম ও সফটওয়্যার — এক জায়গায়।</p>
   <div class="grid">
@@ -533,7 +539,7 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" data-par alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
+<section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" srcset="/src/assets/image/repdocv2/why-800.webp 800w, /src/assets/image/repdocv2/why.webp 1280w" sizes="(max-width:820px) 100vw, 430px" width="1280" height="853" data-par alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
   <div>
     <div class="wr"><h3>সব ফরম্যাট এক জায়গায়</h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai), PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</p></div>
     <div class="wr"><h3>এক অ্যাকাউন্টেই সব</h3><p>একটি অনুমোদিত লগইনে সব টুল, সব টেমপ্লেট, সব ফরম্যাট খোলা।</p></div>
@@ -568,15 +574,15 @@ html{scroll-padding-top:108px}
 </section>
 
 <section class="join"><div><h2>সারা দেশ থেকেই আবেদন চলছে</h2><p>কম্পিউটার অপারেটর বা অফিস হিসেবে আবেদন করুন। দ্রুত অনুমোদনের জন্য প্রতিষ্ঠানের প্রমাণক যুক্ত করুন — অনুমোদনের পর সব টুল ব্যবহার করতে পারবেন।</p><div class="acts"><a class="btn w" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a><a class="btn ow" href="<?= e($__homeAccountUrl) ?>"><?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?></a></div></div>
-<aside><div class="fr"><img src="/src/assets/image/repdocv2/join.webp" data-par alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও টেমপ্লেট" loading="lazy" style="position:absolute;top:0;height:100%"></div><ul><li>রেডি টেমপ্লেট</li><li>নিরাপদ লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul></aside></section>
+<aside><div class="fr"><img src="/src/assets/image/repdocv2/join.webp" srcset="/src/assets/image/repdocv2/join-800.webp 800w, /src/assets/image/repdocv2/join.webp 1280w" sizes="(max-width:820px) 100vw, 400px" width="1280" height="853" data-par alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও টেমপ্লেট" loading="lazy" style="position:absolute;top:0;height:100%"></div><ul><li>রেডি টেমপ্লেট</li><li>নিরাপদ লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul></aside></section>
 </main>
 
 <footer id="contact">
-  <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-512.png" alt="Repdoc লোগো" width="512" height="512">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
-  <div><h4>সেবাসমূহ</h4><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
-  <div><h4>সনদ গাইড</h4><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই</a></li></ul></div>
-  <div><h4>সহায়তা</h4><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
-  <div><h4>যোগাযোগ</h4><ul class="contact-list"><li><a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 1.695.57.42 1.605.42 1.305 2.22 0 1.605-.015 2.895-.015.58 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div></div>
+  <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-192.webp" alt="Repdoc লোগো" width="192" height="192">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
+  <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
+  <div><p class="ftr-h">সনদ গাইড</p><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই গাইড</a></li></ul></div>
+  <div><p class="ftr-h">সহায়তা</p><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
+  <div><p class="ftr-h">যোগাযোগ</p><ul class="contact-list"><li><a class="js-mail" href="#" data-u="support" data-d="repdoc.xyz">support [at] repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 1.695.57.42 1.605.42 1.305 2.22 0 1.605-.015 2.895-.015.58 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div></div>
   <div class="copy">© ২০২৬ Repdoc। স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</div>
 </footer>
 
@@ -602,6 +608,9 @@ rows.forEach(function(r){r.innerHTML=Array(4).fill(fm.map(function(x){var mark=B
 function seg(t){if(window.Intl&&Intl.Segmenter){try{return Array.from(new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(t),function(s){return s.segment})}catch(e){}}return Array.from(t)}
 var F=[['মো. রাকিব হাসান',.30,.42],['মো. আব্দুল করিম',.42,.54],['রামপুর',.54,.62],['নেত্রকোনা',.62,.70]].map(function(x){return{g:seg(x[0]),a:x[1],b:x[2]}});
 var inp=$$('.inp'),vals=$$('.v'),steps=$$('#steps li'),tabs=$$('#tabs > span:not(.sel-cursor)'),selCursor=$('#selCursor');
+/* tab geometry is measured once (and re-measured on resize/font load) so render() never reads layout right after writing classes/styles - that read-after-write was the forced-reflow source */
+var tabGeo=null;
+function measureTabs(){tabGeo=tabs.map(function(t){return{l:t.offsetLeft,w:t.offsetWidth,tp:t.offsetTop,h:t.offsetHeight}})}
 var paper=$('#paper'),dl=$('#dl'),prog=$('#prog'),stage=$('#how'),paperDl=$('#paperDl'),paperDlTxt=$('#paperDlTxt'),howH=$('#how-h'),stepsEl=$('#steps'),barEl=$('.bar'),formEl=$('.form');
 /* on-screen keyboard: keys built once, presses driven purely by scroll progress in render() */
 var kb=$('#kb'),keyEls=[],lastHit=-1;
@@ -620,7 +629,7 @@ function render(p){var s=p<.3?0:p<.7?1:2;steps.forEach(function(li,i){li.classLi
 /* tool selection — phase 1 only (p 0-.30, step 1 active): the four tabs highlight in sequence, driven purely by scroll progress (no timers). A cursor glides to each tab and presses it; the sequence settles on প্রত্যয়ন (tab 0), matching the document filled next. Scrolling back reverses it. */
 var SEQ=[0,1,2,3,0];
 if(reduce){tabs.forEach(function(t,i){t.classList.toggle('on',i===0);t.style.transform=''});if(selCursor)selCursor.style.opacity='0'}
-else{var q=clamp(p/.30),sf=q*5,slot=Math.min(4,Math.floor(sf)),sl=q>=1?1:(sf-slot),act=SEQ[slot],prev=slot===0?SEQ[0]:SEQ[slot-1];var press=(sl>.68&&sl<1)?Math.sin((sl-.68)/.32*Math.PI):0;tabs.forEach(function(t,i){t.classList.toggle('on',i===act);t.style.transform=(i===act&&press>0)?('scale('+(1-.07*press).toFixed(3)+')'):''});if(selCursor&&tabs[prev]&&tabs[act]){var g=clamp(sl/.35),ge=g*g*(3-2*g);var px=tabs[prev].offsetLeft+tabs[prev].offsetWidth/2,cx=tabs[act].offsetLeft+tabs[act].offsetWidth/2,py=tabs[prev].offsetTop+tabs[prev].offsetHeight,cy=tabs[act].offsetTop+tabs[act].offsetHeight;var x=px+(cx-px)*ge,y=py+(cy-py)*ge-Math.sin(ge*Math.PI)*5+press*3;var co=clamp(p/.02)*(1-clamp((p-.275)/.025));selCursor.style.opacity=co.toFixed(3);selCursor.style.transform='translate3d('+(x-3).toFixed(1)+'px,'+(y-6).toFixed(1)+'px,0) scale('+(1-.16*press).toFixed(3)+')'}else if(selCursor){selCursor.style.opacity='0'}}
+else{var q=clamp(p/.30),sf=q*5,slot=Math.min(4,Math.floor(sf)),sl=q>=1?1:(sf-slot),act=SEQ[slot],prev=slot===0?SEQ[0]:SEQ[slot-1];var press=(sl>.68&&sl<1)?Math.sin((sl-.68)/.32*Math.PI):0;tabs.forEach(function(t,i){t.classList.toggle('on',i===act);t.style.transform=(i===act&&press>0)?('scale('+(1-.07*press).toFixed(3)+')'):''});if(selCursor&&tabs[prev]&&tabs[act]){var g=clamp(sl/.35),ge=g*g*(3-2*g);if(!tabGeo)measureTabs();var pg=tabGeo[prev],ag=tabGeo[act];var px=pg.l+pg.w/2,cx=ag.l+ag.w/2,py=pg.tp+pg.h,cy=ag.tp+ag.h;var x=px+(cx-px)*ge,y=py+(cy-py)*ge-Math.sin(ge*Math.PI)*5+press*3;var co=clamp(p/.02)*(1-clamp((p-.275)/.025));selCursor.style.opacity=co.toFixed(3);selCursor.style.transform='translate3d('+(x-3).toFixed(1)+'px,'+(y-6).toFixed(1)+'px,0) scale('+(1-.16*press).toFixed(3)+')'}else if(selCursor){selCursor.style.opacity='0'}}
 paper.classList.toggle('go',p>.12);var pressing=false,curG=null;F.forEach(function(f,i){var k=clamp((p-f.a)/(f.b-f.a));var n=Math.round(f.g.length*k);if(k>0&&k<1){pressing=true;if(n>0)curG=f.g[n-1]}var txt=f.g.slice(0,n).join('');if(inp[i])inp[i].firstElementChild.textContent=txt;vals[i].textContent=txt;if(inp[i])inp[i].classList.toggle('t',k>0&&k<1)});
 /* keyboard: visible only while typing; the lit key is the Bijoy key of the grapheme being typed at this same p (keyFor above) — it follows the text being typed, never the order of keys on the keyboard */
 var kbO=reduce?0:clamp((p-.27)/.03)*(1-clamp((p-.695)/.025));kb.style.opacity=kbO.toFixed(3);kb.style.transform='translate3d(0,'+((1-kbO)*8).toFixed(1)+'px,0)';var hit=pressing?keyFor(curG):-1;if(hit!==lastHit){if(lastHit>=0&&keyEls[lastHit])keyEls[lastHit].classList.remove('hit');if(hit>=0)keyEls[hit].classList.add('hit');lastHit=hit}
@@ -651,28 +660,31 @@ if(y<=120){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
 else if(y>lastY+4){if(!navHidden){navHidden=true;navEl.classList.add('hide')}lastY=y}
 else if(y<lastY-4){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
 if(reduce){return}
-  (function(){if(!heroBg)return;var bw=heroBg.clientWidth,bh=heroBg.clientHeight,hr=hero.getBoundingClientRect();if(hr.bottom<-120)return;if(glowEl)glowEl.style.transform='translate3d('+(bw*.5+pmx*bw*.18).toFixed(1)+'px,'+(bh*.44+pmy*bh*.14).toFixed(1)+'px,0) translate(-50%,-50%)';hbDocs.forEach(function(el){var d=parseFloat(el.getAttribute('data-depth')||'1'),ro=parseFloat(el.getAttribute('data-rot')||'0'),sy=(-hr.top)*d*.055;el.style.transform='translate3d('+(pmx*d*18).toFixed(1)+'px,'+(pmy*d*12+sy).toFixed(1)+'px,0) rotate('+(ro+pmx*d*1.8).toFixed(2)+'deg)'})})();
-  (function(){var b=hero.getBoundingClientRect(),q=clamp(-b.top/(b.height*.6));function f(k,d){return Math.max(0,1-clamp((q-(d||0))*k))}h1.style.opacity=f(1.5).toFixed(3);h1.style.transform='translate3d('+(pmx*9).toFixed(1)+'px,'+(-q*80+pmy*6).toFixed(1)+'px,0) scale('+(1-q*.06).toFixed(3)+')';h1.style.filter=q>.02?('blur('+(q*8).toFixed(1)+'px)') : '';if(badgeEl)badgeEl.style.transform='translate3d('+(-pmx*12).toFixed(1)+'px,'+(-pmy*8).toFixed(1)+'px,0)';hp.style.opacity=f(1.9).toFixed(3);hp.style.transform='translate3d('+(pmx*4).toFixed(1)+'px,'+(-q*50).toFixed(1)+'px,0)';var x=q*window.innerWidth*.6;hb.forEach(function(el,i){el.style.transform='translate3d('+(((i?1:-1)*x).toFixed(1))+'px,0,0)';el.style.opacity=f(1.6,.25).toFixed(3);el.style.pointerEvents=q>.7?'none':''})})();
-  (function(){var b=tl.getBoundingClientRect(),pt=vh*.6,h=clamp(pt-b.top,0,b.height),r=h/b.height;fl.style.transform='scaleY('+r.toFixed(3)+')';evs.forEach(function(e){e.classList.toggle('on',e.getBoundingClientRect().top+29<pt)});ver.textContent=bn((Math.round(r*20)/10).toFixed(1))})();
-  var r=stage.getBoundingClientRect(),sp=clamp(-r.top/(r.height-vh));render(sp);
+  var R={hero:hero.getBoundingClientRect(),tl:tl.getBoundingClientRect(),stage:stage.getBoundingClientRect(),hw:hw.getBoundingClientRect(),fill:fill.getBoundingClientRect(),hs:hs.getBoundingClientRect(),col:col.getBoundingClientRect()};
+  (function(){if(!heroBg)return;var bw=heroBg.clientWidth,bh=heroBg.clientHeight,hr=R.hero;if(hr.bottom<-120)return;if(glowEl)glowEl.style.transform='translate3d('+(bw*.5+pmx*bw*.18).toFixed(1)+'px,'+(bh*.44+pmy*bh*.14).toFixed(1)+'px,0) translate(-50%,-50%)';hbDocs.forEach(function(el){var d=parseFloat(el.getAttribute('data-depth')||'1'),ro=parseFloat(el.getAttribute('data-rot')||'0'),sy=(-hr.top)*d*.055;el.style.transform='translate3d('+(pmx*d*18).toFixed(1)+'px,'+(pmy*d*12+sy).toFixed(1)+'px,0) rotate('+(ro+pmx*d*1.8).toFixed(2)+'deg)'})})();
+  (function(){var b=R.hero,q=clamp(-b.top/(b.height*.6));function f(k,d){return Math.max(0,1-clamp((q-(d||0))*k))}h1.style.opacity=f(1.5).toFixed(3);h1.style.transform='translate3d('+(pmx*9).toFixed(1)+'px,'+(-q*80+pmy*6).toFixed(1)+'px,0) scale('+(1-q*.06).toFixed(3)+')';h1.style.filter=q>.02?('blur('+(q*8).toFixed(1)+'px)') : '';if(badgeEl)badgeEl.style.transform='translate3d('+(-pmx*12).toFixed(1)+'px,'+(-pmy*8).toFixed(1)+'px,0)';hp.style.opacity=f(1.9).toFixed(3);hp.style.transform='translate3d('+(pmx*4).toFixed(1)+'px,'+(-q*50).toFixed(1)+'px,0)';var x=q*window.innerWidth*.6;hb.forEach(function(el,i){el.style.transform='translate3d('+(((i?1:-1)*x).toFixed(1))+'px,0,0)';el.style.opacity=f(1.6,.25).toFixed(3);el.style.pointerEvents=q>.7?'none':''})})();
+  (function(){var b=R.tl,pt=vh*.6,h=clamp(pt-b.top,0,b.height),r=h/b.height;fl.style.transform='scaleY('+r.toFixed(3)+')';evs.forEach(function(e){e.classList.toggle('on',e.getBoundingClientRect().top+29<pt)});ver.textContent=bn((Math.round(r*20)/10).toFixed(1))})();
+  var r=R.stage,sp=clamp(-r.top/(r.height-vh));render(sp);
   if(paperTilt){var tp=clamp(1-sp/.82,0,1);paperTilt.style.transform=(fine&&tp>.01)?('rotateX('+(-pmy*3.4*tp).toFixed(2)+'deg) rotateY('+(pmx*4.8*tp).toFixed(2)+'deg)'):''}
   rows.forEach(function(el,i){var w=W[i]||1,d=(y*.35)%w;el.style.transform='translate3d('+(el.dataset.dir==='1'?-d:d-w)+'px,0,0)'});
-  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.2,1).toFixed(2);el.style.transform='translate3d(0,'+((b.top+b.height/2-vh*.5)/vh*-26).toFixed(1)+'px,0)'});
-  (function(){var b=hw.getBoundingClientRect(),p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='translate3d(0,'+((1-q)*26).toFixed(1)+'px,0) scale('+(.85+.15*q).toFixed(3)+')'})();
+  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.85,1).toFixed(2);el.style.transform='translate3d(0,'+((b.top+b.height/2-vh*.5)/vh*-26).toFixed(1)+'px,0)'});
+  (function(){var b=R.hw,p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='translate3d(0,'+((1-q)*26).toFixed(1)+'px,0) scale('+(.85+.15*q).toFixed(3)+')'})();
   par.forEach(function(im){var b=im.parentElement.getBoundingClientRect();if(b.bottom<-80||b.top>vh+80)return;var p=clamp((vh-b.top)/(vh+b.height));im.style.transform='translate3d(0,'+((p-.5)*-60).toFixed(1)+'px,0) scale(1.08)'});
-  (function(){var b=fill.getBoundingClientRect(),p=clamp((vh*.8-b.top)/(b.height+vh*.35)),n=p*fw.length;fw.forEach(function(x,i){x.classList.toggle('on',i<n)})})();
-  (function(){var b=hs.getBoundingClientRect(),p=clamp((-b.top/(b.height-vh)-.06)/.88),m=Math.max(0,htrack.scrollWidth-window.innerWidth);htrack.style.transform='translate3d('+(-p*m).toFixed(1)+'px,0,0)';hbar.style.transform='scaleX('+p+')'})();
-  if(!reduce){var hv=window.innerWidth*.5;hpCards.forEach(function(card){if(card.classList.contains('intro'))return;var cb=card.getBoundingClientRect(),dist=Math.abs(cb.left+cb.width/2-hv)/(hv*.95),dep=clamp(1-dist);dep=dep*dep*(3-2*dep);card.style.transform='translate3d(0,'+((1-dep)*24).toFixed(1)+'px,0) rotate('+((1-dep)*(cb.left<hv?2.2:-2.2)).toFixed(2)+'deg)';card.style.opacity=(.5+.5*dep).toFixed(3);var im=card.querySelector('.fr img');if(im)im.style.transform='translate3d('+((dep-.5)*-34).toFixed(1)+'px,0,0) scale(1.06)'})}
+  (function(){var b=R.fill,p=clamp((vh*.8-b.top)/(b.height+vh*.35)),n=p*fw.length;fw.forEach(function(x,i){x.classList.toggle('on',i<n)})})();
+  (function(){var b=R.hs,p=clamp((-b.top/(b.height-vh)-.06)/.88),m=Math.max(0,htrack.scrollWidth-window.innerWidth);htrack.style.transform='translate3d('+(-p*m).toFixed(1)+'px,0,0)';hbar.style.transform='scaleX('+p+')'})();
+  if(!reduce){var hv=window.innerWidth*.5;hpCards.forEach(function(card){if(card.classList.contains('intro'))return;var cb=card.getBoundingClientRect(),dist=Math.abs(cb.left+cb.width/2-hv)/(hv*.95),dep=clamp(1-dist);dep=dep*dep*(3-2*dep);card.style.transform='translate3d(0,'+((1-dep)*24).toFixed(1)+'px,0) rotate('+((1-dep)*(cb.left<hv?2.2:-2.2)).toFixed(2)+'deg)';card.style.opacity=(.85+.15*dep).toFixed(3);var im=card.querySelector('.fr img');if(im)im.style.transform='translate3d('+((dep-.5)*-34).toFixed(1)+'px,0,0) scale(1.06)'})}
   (function(){if(window.innerWidth<=820){/* mobile: the three cards stack vertically, so a single group progress finished before the lower cards ever entered the viewport and their scatter was never seen. Each card now runs the desktop scatter -> assemble on its own scroll progress instead: same entry point (top at 95% of the viewport), same .7vh travel, same cubic ease-out and the same .35 -> 1 opacity ramp, measured on the card's untransformed layout top and driven purely by scroll position, so scrolling back reverses it exactly like desktop. The assembled end state (progress 1) applies no offset at all, leaving the current stacked mobile layout untouched. */
-    cards.forEach(function(c,i){var top=docTop(c)-y,p=clamp((vh*.95-top)/(vh*.7)),q=1-Math.pow(1-p,3),v=MCC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.35+.65*q).toFixed(2)})}
-    else{var b=col.getBoundingClientRect(),p=clamp((vh*.95-b.top)/(vh*.7)),q=1-Math.pow(1-p,3);cards.forEach(function(c,i){var v=CC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.35+.65*q).toFixed(2)})}})();
+    cards.forEach(function(c,i){var top=docTop(c)-y,p=clamp((vh*.95-top)/(vh*.7)),q=1-Math.pow(1-p,3),v=MCC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.85+.15*q).toFixed(2)})}
+    else{var b=R.col,p=clamp((vh*.95-b.top)/(vh*.7)),q=1-Math.pow(1-p,3);cards.forEach(function(c,i){var v=CC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.85+.15*q).toFixed(2)})}})();
 }
 function req(){if(!tick){tick=true;requestAnimationFrame(update)}}
 if(fine){window.addEventListener('pointermove',function(e){tmx=(e.clientX/window.innerWidth-.5)*2;tmy=(e.clientY/window.innerHeight-.5)*2;req()},{passive:true});window.addEventListener('pointerleave',function(){tmx=0;tmy=0;req()},{passive:true})}
-window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',function(){W=rowsW();req()});
-if(document.fonts)document.fonts.ready.then(function(){W=rowsW();req()});
+window.addEventListener('scroll',req,{passive:true});var __rzT;window.addEventListener('resize',function(){clearTimeout(__rzT);__rzT=setTimeout(function(){W=rowsW();tabGeo=null;req()},120)});
+if(document.fonts)document.fonts.ready.then(function(){W=rowsW();tabGeo=null;req()});
 if(reduce)render(1);
 update();
+/* contact email assembled in JS so Cloudflare's email-obfuscation rewrite (and its CSP-blocked decode script) is never triggered on this page */
+$$('.js-mail').forEach(function(a){var addr=a.getAttribute('data-u')+'@'+a.getAttribute('data-d');a.href='mailto:'+addr;a.textContent=addr});
 /* page-load intro (hero only): designer cursors assemble the first screen, strictly one cursor per element — every hero element starts offset and transparent, its own paired Figma-style cursor glides in with it, places it into its final spot with a small settle, then merges into the element itself (shrinks and fades at the element's own position, never wandering off). There are no ambient or random cursors. Quick staggered cascade (~2.2s). Purely decorative: the cursor layer is pointer-events:none, and every animation uses WAAPI fill:'backwards' only, so the moment an element's animation ends it is back to exactly its natural state and the existing scroll-driven hero motion takes over untouched. Skipped entirely under prefers-reduced-motion, and skipped if the page loads already scrolled. */
 (function(){
 if(reduce||window.scrollY>120||!Element.prototype.animate)return;

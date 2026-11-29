@@ -68,6 +68,57 @@ if (!function_exists('lactating_bn_words')) {
     }
 }
 
+if (!function_exists('lactating_bn_month_name')) {
+    function lactating_bn_month_name(int $m): string
+    {
+        $names = [1 => 'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+                  'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        return $names[$m] ?? '';
+    }
+}
+
+if (!function_exists('lactating_month_label')) {
+    /** '2025-12' → 'ডিসেম্বর/২০২৫' (the label printed in the documents). */
+    function lactating_month_label(string $ym): string
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})$/', $ym, $m)) return '';
+        return lactating_bn_month_name((int) $m[2]) . '/' . repdoc_bn_digits($m[1]);
+    }
+}
+
+if (!function_exists('lactating_fy_for_ym')) {
+    /** Bangladesh FY runs Jul–Jun: '2026-11' → '২০২৬-২৭'. */
+    function lactating_fy_for_ym(string $ym): string
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})$/', $ym, $m)) return '';
+        $start = ((int) $m[2] >= 7) ? (int) $m[1] : (int) $m[1] - 1;
+        return repdoc_bn_digits((string) $start) . '-' . repdoc_bn_digits(substr((string) ($start + 1), -2));
+    }
+}
+
+if (!function_exists('lactating_fiscal_years')) {
+    /** The 10 fiscal-year options for the form's dropdown. */
+    function lactating_fiscal_years(): array
+    {
+        $out = [];
+        for ($y = 2026; $y <= 2035; $y++) {
+            $out[] = repdoc_bn_digits((string) $y) . '-' . repdoc_bn_digits(substr((string) ($y + 1), -2));
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('lactating_fmt_date')) {
+    /** ISO '2026-01-08' → '০৮/০১/২০২৬'; free text passes through with Bangla digits. */
+    function lactating_fmt_date(string $v): string
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m)) {
+            return repdoc_bn_digits($m[3] . '/' . $m[2] . '/' . $m[1]);
+        }
+        return repdoc_bn_digits($v);
+    }
+}
+
 if (!function_exists('lactating_count_phrase')) {
     /** "১০ (দশ)" — Bangla digits + words, as used in the sample documents. */
     function lactating_count_phrase(int $n): string
@@ -131,15 +182,17 @@ if (!function_exists('lactating_defaults')) {
             $beneficiaries[] = ['name' => '', 'nid' => '', 'mobile' => '', 'pregnancy' => '', 'remark' => ''];
         }
 
+        $ymNow = date('Y-m');
         return [
-            'fiscal_year'    => '২০২৫-২৬',
-            'month_label'    => '',
+            'fiscal_year'    => lactating_fy_for_ym($ymNow),
+            'month_ym'       => $ymNow,
+            'month_label'    => lactating_month_label($ymNow),
             'union_no'       => '০২নং',
             'union_name'     => 'বালুয়া',
             'upazila'        => 'সোনাতলা',
             'district'       => 'বগুড়া',
             'chairman_name'  => $chairmanName,
-            'meeting_date'   => '',
+            'meeting_date'   => date('Y-m-d'),
             'meeting_time'   => 'সকাল ১০:০০',
             'meeting_place'  => '',
             'agenda'         => [
@@ -150,7 +203,7 @@ if (!function_exists('lactating_defaults')) {
             'beneficiaries'  => $beneficiaries,
             'attendees'      => $attendees,
             'memo_no'        => '',
-            'memo_date'      => '',
+            'memo_date'      => date('Y-m-d'),
             'recipient'      => 'উপজেলা মহিলা বিষয়ক কর্মকর্তা',
             'certifier_name'   => '',
             'certifier_title'  => 'পরিবার কল্যাণ পরিদর্শিকা',
@@ -164,12 +217,16 @@ if (!function_exists('lactating_normalize')) {
     function lactating_normalize(array $in): array
     {
         $d = lactating_defaults();
-        foreach (['fiscal_year', 'month_label', 'union_no', 'union_name', 'upazila', 'district',
+        foreach (['fiscal_year', 'month_ym', 'month_label', 'union_no', 'union_name', 'upazila', 'district',
                   'chairman_name', 'meeting_date', 'meeting_time', 'meeting_place',
                   'memo_no', 'memo_date', 'recipient',
                   'certifier_name', 'certifier_title', 'certifier_mobile'] as $k) {
             if (isset($in[$k])) $d[$k] = lactating_clean((string) $in[$k], 200);
         }
+        // The month picker is the single source: wherever it is set,
+        // the printed Bangla label is derived from it.
+        $label = lactating_month_label((string) $d['month_ym']);
+        if ($label !== '') $d['month_label'] = $label;
         if (isset($in['agenda']) && is_array($in['agenda'])) {
             foreach ([0, 1, 2] as $i) {
                 if (isset($in['agenda'][$i])) $d['agenda'][$i] = lactating_clean((string) $in['agenda'][$i], 300);
@@ -338,13 +395,14 @@ if (!function_exists('lactating_render_resolution')) {
         $agenda2 = $d['agenda'][1] !== '' ? $d['agenda'][1]
             : 'মাতৃত্বকালীন ভাতার আওতায় ' . $d['month_label'] . ' মাসের বরাদ্দকৃত উপকারভোগীদের নাম তালিকা প্রেরণ প্রসঙ্গে।';
         $year = '';
-        if (preg_match('/(\d{4})/', $d['meeting_date'], $m)) $year = repdoc_bn_digits($m[1]);
+        $enDate = strtr($d['meeting_date'], ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        if (preg_match('/(\d{4})/', $enDate, $m)) $year = repdoc_bn_digits($m[1]);
 
         $h = '<div class="lac-page">';
         $h .= '<div class="lac-title">সভার কার্যবিবরণীর অনুলিপি</div>';
         $h .= '<div class="lac-subtitle">সাধারণ/বিশেষ অধিবেশন</div>';
         $h .= '<div class="lac-meta"><span>স্থান: ' . e($place) . '</span><span>সময়: ' . e($d['meeting_time']) . '</span></div>';
-        $h .= '<div class="lac-meta"><span>তারিখ: ' . e(repdoc_bn_digits($d['meeting_date'])) . '</span>'
+        $h .= '<div class="lac-meta"><span>তারিখ: ' . e(lactating_fmt_date($d['meeting_date'])) . '</span>'
             . ($year !== '' ? '<span>সন: ' . e($year) . ' ইং</span>' : '') . '</div>';
 
         $h .= '<div class="lac-h">উপস্থিত সভ্যগণের নাম:</div>';
@@ -391,7 +449,7 @@ if (!function_exists('lactating_render_forwarding')) {
         // our own, just blank space where the pad's header sits.
         $h .= '<div class="lac-pad-space"></div>';
         if ($d['memo_no'] !== '' || $d['memo_date'] !== '') {
-            $h .= '<div class="lac-meta"><span>স্মারক নং: ' . e($d['memo_no']) . '</span><span>তারিখ: ' . e(repdoc_bn_digits($d['memo_date'])) . '</span></div>';
+            $h .= '<div class="lac-meta"><span>স্মারক নং: ' . e($d['memo_no']) . '</span><span>তারিখ: ' . e(lactating_fmt_date($d['memo_date'])) . '</span></div>';
         }
         $h .= '<div class="lac-block"><div class="lac-h">প্রাপক,</div>'
             . '<p class="lac-p">' . e($d['recipient']) . ',<br>' . e($d['upazila']) . ', ' . e($d['district']) . '</p></div>';

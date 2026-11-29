@@ -570,7 +570,16 @@ if (!function_exists('repdoc_session')) {
         @session_start();
     }
 }
-repdoc_session();
+// A page may opt out of the automatic session start by defining
+// REPDOC_NO_AUTO_SESSION before including this file. Only the guest
+// homepage (index.php) does this, and only when the request carries no
+// session cookie, so Cloudflare can edge-cache the guest response: with
+// no session_start() there is no Set-Cookie and no no-store cache
+// limiter. Anything that truly needs a session (captcha verify, login)
+// starts it explicitly itself, as it already does.
+if (!defined('REPDOC_NO_AUTO_SESSION') || !REPDOC_NO_AUTO_SESSION) {
+    repdoc_session();
+}
 
 // Count public page views for the homepage counter. No-op for CLI, admin
 // panels, bots and non-GET requests (see repdoc_track_view()).

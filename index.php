@@ -1,6 +1,17 @@
 <?php
 declare(strict_types=1);
 
+// Guest page-cache readiness: when the request carries no session cookie
+// (cookie name set in repdoc_session(), src/bootstrap.php), the visitor
+// is a guest and the rendered page contains nothing per-user — so skip
+// the session entirely (no Set-Cookie, no no-store limiter) and mark the
+// response edge-cacheable for the Cloudflare guest cache rule. Requests
+// WITH the cookie keep the exact previous behaviour (session, no-store).
+$__homeGuestCache = !isset($_COOKIE['repdoc_sid']) || (string) $_COOKIE['repdoc_sid'] === '';
+if ($__homeGuestCache) {
+    define('REPDOC_NO_AUTO_SESSION', true);
+}
+
 require_once __DIR__ . '/src/bootstrap.php';
 require_once __DIR__ . '/src/seo.php';
 require_once __DIR__ . '/src/nav.php';
@@ -9,6 +20,10 @@ $__homeUser = current_user();
 $__homeLoggedIn = is_array($__homeUser);
 $__homeAccountUrl = $__homeLoggedIn ? repdoc_panel_home() : repdoc_url('public/login/');
 $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
+
+if ($__homeGuestCache && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=3600');
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn">

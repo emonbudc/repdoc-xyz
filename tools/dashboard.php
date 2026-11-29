@@ -67,7 +67,8 @@ foreach ($tools as $t) {
 
 $hour = (int) (new DateTime('now', new DateTimeZone('Asia/Dhaka')))->format('H');
 $greet = $hour < 12 ? 'শুভ সকাল' : ($hour < 16 ? 'শুভ দুপুর' : ($hour < 19 ? 'শুভ বিকেল' : 'শুভ সন্ধ্যা'));
-$displayName = trim((string) ($user['name'] ?? '')) !== '' ? (string) $user['name'] : (string) ($user['email'] ?? 'অপারেটর');
+$displayName = trim((string) ($user['fullname'] ?? '')) !== '' ? (string) $user['fullname']
+    : (trim((string) ($user['name'] ?? '')) !== '' ? (string) $user['name'] : (string) ($user['email'] ?? 'অপারেটর'));
 $profileUrl = $admin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $untilBn = $subUntil ? repdoc_bn_digits(date('d M Y', (int) strtotime($subUntil))) : '';
 ?>

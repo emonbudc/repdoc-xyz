@@ -10,6 +10,29 @@ declare(strict_types=1);
  * links to the relevant local authority process.
  */
 
+if (!function_exists('repdoc_sonod_updated_iso')) {
+    /**
+     * Single source for the guides' last-revision date. The Article
+     * schema (sonod/guide.php) and the visible "আপডেট" lines on the
+     * guide and hub pages all derive from this one value, so they can
+     * never drift apart — bump it here when the guides are revised.
+     */
+    function repdoc_sonod_updated_iso(): string
+    {
+        return '2026-10-31';
+    }
+}
+
+if (!function_exists('repdoc_sonod_updated_bn')) {
+    /** Bangla display form of repdoc_sonod_updated_iso(), e.g. "৩১ অক্টোবর ২০২৬". */
+    function repdoc_sonod_updated_bn(): string
+    {
+        $months = [1 => 'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        [$y, $m, $d] = array_map('intval', explode('-', repdoc_sonod_updated_iso()));
+        return repdoc_bn_digits((string) $d) . ' ' . ($months[$m] ?? '') . ' ' . repdoc_bn_digits((string) $y);
+    }
+}
+
 if (!function_exists('repdoc_sonod_groups')) {
     function repdoc_sonod_groups(): array
     {

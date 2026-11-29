@@ -74,7 +74,7 @@ $CANON     = repdoc_canonical('sonod/' . $slug . '/');
 $SEO_TITLE = (string) $guide['seo_title'];
 $SEO_DESC  = (string) $guide['desc'];
 $label     = (string) $guide['label'];
-$updated   = '2026-10-31';
+$updated   = repdoc_sonod_updated_iso();
 $faqs      = $guide['faqs'];
 $related   = [];
 foreach ((array) $guide['related'] as $relatedSlug) {
@@ -196,7 +196,7 @@ foreach ((array) $guide['related'] as $relatedSlug) {
                 <?php if (!empty($guide['aka'])): ?>
                     <p class="sonod-aka"><strong>যেভাবেও খোঁজা হয়:</strong> <?= e((string) $guide['aka']) ?></p>
                 <?php endif; ?>
-                <p class="sonod-meta"><span>আপডেট: ৩১ অক্টোবর ২০২৬</span><span>পড়ার সময়: প্রায় ৪ মিনিট</span><span>সরকারি সনদ নয় — সাধারণ তথ্য</span></p>
+                <p class="sonod-meta"><span>আপডেট: <?= e(repdoc_sonod_updated_bn()) ?></span><span>পড়ার সময়: প্রায় ৪ মিনিট</span><span>সরকারি সনদ নয় — সাধারণ তথ্য</span></p>
             </header>
 
             <?php repdoc_sonod_disclaimer(); ?>

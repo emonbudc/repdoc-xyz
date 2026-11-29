@@ -151,7 +151,7 @@ $faqs = [
             <span class="sonod-kicker">Bangla certificate guides</span>
             <h1 id="sonodHubTitle">সনদ গাইড: কী লাগে, কোথায় আবেদন করবেন, কীভাবে যাচাই করবেন</h1>
             <p class="sonod-lead">নাগরিক, ওয়ারিশ, চারিত্রিক, আয়, ভূমিহীন, প্রতিবন্ধী, মৃত্যু ও ট্রেড লাইসেন্সসহ সাধারণ সনদের জন্য বাংলা চেকলিস্ট। প্রতিটি গাইডে সাধারণ কাগজপত্র, আবেদনের ধাপ এবং সচরাচর জিজ্ঞাসা এক জায়গায় সাজানো হয়েছে।</p>
-            <p class="sonod-meta"><span><?= e((string) count($guides)) ?>টি গাইড</span><span>সর্বশেষ হালনাগাদ: ৩১ অক্টোবর ২০২৬</span><span>পড়তে কোনো লগইন লাগে না</span></p>
+            <p class="sonod-meta"><span><?= e((string) count($guides)) ?>টি গাইড</span><span>সর্বশেষ হালনাগাদ: <?= e(repdoc_sonod_updated_bn()) ?></span><span>পড়তে কোনো লগইন লাগে না</span></p>
         </section>
 
         <?php repdoc_sonod_disclaimer(); ?>

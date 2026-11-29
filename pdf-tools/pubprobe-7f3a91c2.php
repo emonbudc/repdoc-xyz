@@ -23,6 +23,22 @@ if (($_GET['cleanup'] ?? '') === '1') {
     exit;
 }
 
+if (($_GET['debug'] ?? '') === '1') {
+    $jobId = (string) ($_GET['job'] ?? '');
+    $dir = pdf_pub_job_dir($jobId);
+    $script = pdf_tools_py_dir() . '/pdftool.py';
+    echo 'script exists: ' . (is_file($script) ? 'yes ' . filesize($script) : 'NO') . "\n";
+    if ($dir !== null) {
+        @mkdir($dir . '/out2', 0770, true);
+        $cmd = 'PYTHONPATH=' . escapeshellarg(pdf_tools_libs_dir() . ':' . pdf_tools_py_dir())
+            . ' timeout 60 python3 ' . escapeshellarg($script) . ' merge --out ' . escapeshellarg($dir . '/out2')
+            . ' --options ' . escapeshellarg('{}')
+            . ' ' . escapeshellarg($dir . '/in/01.pdf') . ' ' . escapeshellarg($dir . '/in/02.pdf') . ' 2>&1';
+        echo "RAW ENGINE OUTPUT:\n" . (string) shell_exec($cmd) . "\n";
+    }
+    exit;
+}
+
 // 1) Fixture: a 2-page PDF made with the host's own PyMuPDF.
 $mk = 'PYTHONPATH=' . escapeshellarg(pdf_tools_libs_dir())
     . ' python3 -c ' . escapeshellarg('import fitz; d = fitz.open(); [d.new_page() for _ in range(2)]; d.save(' . var_export($fixture, true) . ')')

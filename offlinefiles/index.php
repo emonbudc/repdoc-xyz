@@ -14,6 +14,8 @@ require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
+require_once dirname(__DIR__) . '/src/pdf_tools.php';
+require_once dirname(__DIR__) . '/src/pdf_tools_public.php';
 
 $SEO_TITLE = 'PSD, AI ও PLP ফাইল ডাউনলোড — ফ্রি ডিজাইন টেমপ্লেট | Repdoc';
 $SEO_DESC  = 'Photoshop (PSD), Illustrator (AI) ও PixelLab (PLP) ডিজাইন টেমপ্লেট ফ্রি ডাউনলোড করুন — প্রতিটি ফাইলের প্রিভিউ ও বিবরণসহ, লগ ইন ছাড়াই। এডিট করে সরাসরি ব্যবহার করুন।';
@@ -146,6 +148,7 @@ foreach ($files as $i => $file) {
             ['icon' => 'cat-i-lock',     'title' => 'বিজ্ঞাপন দেখুন',      'text' => 'মাত্র ১৫ সেকেন্ডের ছোট বিজ্ঞাপন দেখলেই ডাউনলোড সক্রিয় হবে — লগ ইন লাগবে না। সাবস্ক্রাইবারদের বিজ্ঞাপন দেখতে হয় না।'],
             ['icon' => 'cat-i-download', 'title' => 'ডাউনলোড করুন',    'text' => 'ফাইল ডাউনলোড করে Photoshop, Illustrator বা PixelLab-এ খুলে এডিট করুন।'],
         ],
+        'promo_html'    => repdoc_pdf_tools_promo_html(),
         'closing_title' => 'ডিজাইন শুরু হোক রেডি ফাইল দিয়ে',
         'closing_text'  => 'পোস্টার, ব্যানার, বিজনেস কার্ড বা ব্র্যান্ড লোগো — প্রস্তুত ফাইল ডাউনলোড করে শুধু নিজের তথ্য বসান।',
     ]);

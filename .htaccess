@@ -35,6 +35,10 @@ Options -Indexes
     RewriteRule ^sonod/([a-z0-9-]+)$ https://repdoc.xyz/sonod/$1/ [R=301,L]
     RewriteRule ^sonod/([a-z0-9-]+)/?$ sonod/guide.php?slug=$1 [L,QSA]
 
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteRule ^pdf-tools/([a-z-]+)$ https://repdoc.xyz/pdf-tools/$1/ [R=301,L]
+    RewriteRule ^pdf-tools/([a-z-]+)/?$ pdf-tools/tool.php?tool=$1 [L,QSA]
+
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^Llms\.txt$ https://repdoc.xyz/llms.txt [R=301,L]
 

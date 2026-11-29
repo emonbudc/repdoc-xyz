@@ -903,6 +903,10 @@ if (!function_exists('repdoc_catalog_render')) {
                 </div>
             </section>
 
+            <?php if (!empty($args['promo_html'])): ?>
+                <?= $args['promo_html'] ?>
+            <?php endif; ?>
+
             <section class="cat-closing-band" aria-labelledby="catClosingHeading">
                 <div class="container">
                     <div class="cat-closing">

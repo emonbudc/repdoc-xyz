@@ -501,6 +501,38 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
+<section class="sec" id="pdf-tools"><h2>Pdf Tools</h2><p>PDF নিয়ে প্রতিদিনের কাজের ১৫টি ফ্রি অনলাইন টুল — লগইন ছাড়াই, ফাইল সার্ভারে জমা থাকে না।</p>
+<style>
+.pdf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.pdf-card{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:inherit}
+.pdf-card:hover{border-color:var(--blue)}
+.pdf-card b{font-size:16px}
+.pdf-card span{color:var(--mute);font-size:13.5px;line-height:1.5}
+.pdf-card em{font-style:normal;color:var(--blue);font-weight:600;font-size:13.5px;margin-top:6px}
+.pdf-hub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:16px;margin-bottom:10px;text-decoration:none}
+.pdf-hub b{font-size:18px}.pdf-hub span{color:#B9C8E8;font-size:14px}
+.pdf-hub em{font-style:normal;background:var(--blue);color:#fff;padding:9px 18px;border-radius:999px;font-weight:600}
+</style>
+  <a class="pdf-hub" href="/pdf-tools/"><div><b>সব Pdf Tools এক জায়গায়</b><br><span>মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, ওয়াটারমার্ক, পাসওয়ার্ড — সম্পূর্ণ ফ্রি</span></div><em>হাব খুলুন →</em></a>
+  <div class="pdf-grid">
+    <a class="pdf-card" href="/pdf-tools/merge/"><b>PDF মার্জ</b><span>একাধিক PDF এক ফাইলে জোড়া দিন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/split/"><b>PDF স্প্লিট</b><span>পৃষ্ঠা অনুযায়ী ভাগ করুন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/extract-pages/"><b>পৃষ্ঠা বের করুন</b><span>শুধু দরকারি পৃষ্ঠা নিন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/remove-pages/"><b>পৃষ্ঠা মুছুন</b><span>অদরকারি পৃষ্ঠা বাদ দিন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/organize/"><b>পৃষ্ঠা সাজান</b><span>নিজের ক্রমে পৃষ্ঠা সাজান</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/compress/"><b>PDF কমপ্রেস</b><span>PDF-এর সাইজ কমান</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/repair/"><b>PDF রিপেয়ার</b><span>নষ্ট PDF সারিয়ে নিন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/pdf-to-jpg/"><b>PDF থেকে JPG</b><span>পৃষ্ঠা ছবি হিসেবে নিন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/jpg-to-pdf/"><b>JPG থেকে PDF</b><span>ছবি দিয়ে PDF বানান</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/rotate/"><b>PDF রোটেট</b><span>উল্টো পৃষ্ঠা সোজা করুন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/watermark/"><b>ওয়াটারমার্ক</b><span>পৃষ্ঠায় নামের স্ট্যাম্প</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/page-numbers/"><b>পৃষ্ঠা নম্বর</b><span>প্রতি পৃষ্ঠায় নম্বর বসান</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/crop/"><b>PDF ক্রপ</b><span>অতিরিক্ত মার্জিন কাটুন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/unlock/"><b>PDF আনলক</b><span>জানা পাসওয়ার্ড তুলুন</span><em>খুলুন →</em></a>
+    <a class="pdf-card" href="/pdf-tools/protect/"><b>PDF প্রোটেক্ট</b><span>PDF-তে পাসওয়ার্ড বসান</span><em>খুলুন →</em></a>
+  </div>
+</section>
+
 <section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" data-par alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
   <div>
     <div class="wr"><h3>সব ফরম্যাট এক জায়গায়</h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai), PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</p></div>

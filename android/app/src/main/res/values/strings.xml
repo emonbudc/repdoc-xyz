@@ -11,4 +11,5 @@
     <string name="storage_permission_needed">ডাউনলোড সেভ করতে স্টোরেজ অনুমতি দিন</string>
     <string name="secure_connection_failed">নিরাপদ সংযোগ ব্যর্থ হয়েছে</string>
     <string name="file_picker_failed">ফাইল পিকার পাওয়া যায়নি</string>
+    <string name="print_failed">প্রিন্ট করা যায়নি</string>
 </resources>

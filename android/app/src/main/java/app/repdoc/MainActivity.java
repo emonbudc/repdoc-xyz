@@ -20,6 +20,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
@@ -78,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String HOME_URL = "https://repdoc.xyz/";
     private static final String OFFLINE_URL = "file:///android_asset/offline.html";
     private static final String JS_BRIDGE_NAME = "RepdocAndroid";
-    private static final String APP_UA_SUFFIX = " RepdocAndroid/1.0";
+    private static final String APP_UA_SUFFIX = " RepdocAndroid/1.1";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERMISSION = 1002;
     private static final int REQ_STORAGE_DOWNLOAD = 1003;
@@ -212,6 +214,20 @@ public class MainActivity extends AppCompatActivity {
         webView.loadUrl(HOME_URL);
     }
 
+    private void printWebView() {
+        if (webView == null) return;
+        PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+        if (manager == null) {
+            toast(getString(R.string.print_failed));
+            return;
+        }
+        String title = webView.getTitle();
+        String jobName = (title == null || title.trim().isEmpty()
+                ? getString(R.string.app_name) : title.trim()) + " — Repdoc";
+        manager.print(jobName, webView.createPrintDocumentAdapter(jobName),
+                new PrintAttributes.Builder().build());
+    }
+
     private void showOffline() {
         if (showingOffline) return;
         showingOffline = true;
@@ -264,6 +280,7 @@ public class MainActivity extends AppCompatActivity {
         String value = host.toLowerCase(Locale.ROOT);
         return value.equals("repdoc.xyz")
                 || value.equals("www.repdoc.xyz")
+                || value.equals("tools.repdoc.xyz")
                 || value.equals("repdoc.freedev.app");
     }
 
@@ -701,6 +718,11 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void saveBlob(String base64, String mime, String filename) {
             MainActivity.this.saveBlob(base64, mime, filename);
+        }
+
+        @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(MainActivity.this::printWebView);
         }
 
         @JavascriptInterface

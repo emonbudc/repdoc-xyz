@@ -340,16 +340,28 @@ function pdf_pub_run(string $slug, string $jobId, string $engine, array $options
 
     $script = pdf_tools_py_dir() . '/pdftool.py';
     $env = 'PYTHONPATH=' . escapeshellarg(pdf_tools_libs_dir() . ':' . pdf_tools_py_dir());
+    // The engine expects a JSON object — an empty PHP array encodes as [].
+    $optionsJson = (string) json_encode($options === [] ? new stdClass : $options, JSON_UNESCAPED_UNICODE);
     $cmd = $env . ' timeout 110 python3 ' . escapeshellarg($script)
          . ' ' . escapeshellarg($engine)
          . ' --out ' . escapeshellarg($outDir)
-         . ' --options ' . escapeshellarg((string) json_encode($options, JSON_UNESCAPED_UNICODE))
+         . ' --options ' . escapeshellarg($optionsJson)
          . ' ' . implode(' ', array_map('escapeshellarg', $inputs)) . ' 2>&1';
     $output = (string) shell_exec($cmd);
     $lines = array_values(array_filter(array_map('trim', explode("\n", $output))));
     $last = $lines !== [] ? (string) end($lines) : '';
     $res = json_decode($last, true);
     if (!is_array($res) || empty($res['ok']) || !is_array($res['outputs'] ?? null) || $res['outputs'] === []) {
+        $engineError = is_array($res) ? (string) ($res['error'] ?? '') : '';
+        $known = [
+            'wrong password' => 'পাসওয়ার্ড ভুল — সঠিক পাসওয়ার্ড দিয়ে আবার চেষ্টা করুন।',
+            'no images'      => 'এই PDF-তে কোনো ছবি পাওয়া যায়নি।',
+        ];
+        foreach ($known as $needle => $message) {
+            if ($engineError !== '' && stripos($engineError, $needle) !== false) {
+                return ['ok' => false, 'error' => $message];
+            }
+        }
         return ['ok' => false, 'error' => 'প্রসেস করা যায়নি — ফাইলটি এই টুলের উপযোগী কিনা যাচাই করুন।'];
     }
     $outputs = array_values(array_filter(array_map('basename', $res['outputs']), static fn($o) => is_file($outDir . '/' . $o)));

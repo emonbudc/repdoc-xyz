@@ -80,11 +80,10 @@ a{color:inherit}
 .hero h1{font-size:clamp(17px,5.3vw,64px);letter-spacing:-.01em;line-height:1.45}
 .hero h1.term{display:inline-flex;max-width:100%;padding:clamp(10px,1.1vw,15px) clamp(14px,1.6vw,24px);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 38%),#0B1424;border:1px solid rgba(126,231,135,.24);box-shadow:0 30px 70px -38px rgba(7,18,40,.9),inset 0 1px 0 rgba(255,255,255,.08);color:#F2F7FF;text-align:left;vertical-align:middle}
 .hero h1.term .l{display:inline-flex;overflow:hidden;padding:.02em 0 .12em}
-.hero h1.term .l i{display:flex;align-items:center;gap:.42em;font-style:normal;white-space:nowrap;transform:translateY(105%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1.term .l i{display:flex;align-items:center;gap:.42em;font-style:normal;white-space:nowrap}
 .term .tp{flex:none;color:#7EE787;font:700 .68em/1 ui-monospace,'Sora',monospace;text-shadow:0 0 14px rgba(126,231,135,.35)}
 .term .cur{flex:none;width:.46em;height:1.04em;border-radius:2px;background:#7EE787;box-shadow:0 0 14px rgba(126,231,135,.55);animation:cur .95s steps(1) infinite}
 @keyframes cur{0%,55%{opacity:1}56%,100%{opacity:.18}}
-@keyframes up{to{transform:none}}
 .hero p{max-width:36em;margin:22px auto 12px;color:var(--mute);font-size:19px}
 .hero .note{font-size:15.5px;color:var(--mute);max-width:40em;margin:0 auto 26px}
 .hero .note strong{color:var(--ink)}
@@ -113,11 +112,6 @@ a{color:inherit}
 .paper-tilt{position:relative;perspective:1200px;transform-style:preserve-3d;will-change:transform;transition:transform .28s cubic-bezier(.22,.9,.26,1)}
 .fr img[data-par]{will-change:transform}
 .hero h1,.hero p,.hero .acts .btn{will-change:transform,opacity}
-#introC{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
-.intro-cur{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform,opacity;filter:drop-shadow(0 3px 5px rgba(14,22,38,.3))}
-.intro-cur svg{display:block;width:100%;height:100%}
-body.intro-lock .hero h1 .l i{animation:none;transform:none}
-@media(max-width:820px){.intro-cur{width:17px;height:17px}}
 .rows{display:flex;flex-direction:column;gap:12px;margin:16px 0 36px;overflow:hidden}
 .row{display:flex;gap:12px;width:max-content;will-change:transform}
 .pill{display:flex;align-items:center;gap:12px;padding:8px 26px 8px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font:700 26px var(--head);white-space:nowrap}
@@ -351,7 +345,7 @@ footer .brand p{color:var(--mute);max-width:24em;margin-top:8px}
 @media(max-width:820px){footer{grid-template-columns:1fr 1fr}.brand{grid-column:1/-1}}
 .pin h2,.steps,.bar,.form{will-change:opacity,transform}
 @media(max-width:820px){body{font-size:15.5px;line-height:1.65}.badge{font-size:13.5px;padding:6px 12px}.hero{padding:118px 16px 40px}.hero p{font-size:16px;line-height:1.6}.hero .note{font-size:14px;line-height:1.6}.btn{font-size:15px;padding:10px 20px}.pill{font-size:19px;padding:6px 18px 6px 12px;gap:8px}.rows .fmt-badge{width:20px;height:20px;border-radius:5px}.rows .pill{gap:8px}.rows .pill b{width:8px;height:8px}.pin{padding:74px 16px 16px;gap:14px}.pin h2{font-size:26px}.sec>h2,.courses>h2,.proof>h2{font-size:29px}.cl h2,.feat h2,.why aside h2,.join h2,.hp.intro h2{font-size:29px}.hp h3{font-size:22px}.hp .n{font-size:48px}.tool h3{font-size:21px}.tool p{font-size:15px}.tool.d h3{font-size:27px}.crow h3{font-size:23px}.crow p,.feat p,.sec>p,.proof>p{font-size:15.5px}.wr h3{font-size:23px}.wr p{font-size:16px}.ev h3{font-size:20px}.ev p{font-size:15.5px}#fill{font-size:23px;line-height:1.5}.tag{font-size:30px;padding:50px 16px 8px}.ver{font-size:72px}footer{font-size:14.5px;padding:60px 16px 32px}.join{padding:28px 20px}.join p{font-size:15.5px}.disamb p{font-size:14.5px}.pcard h3{font-size:21px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero h1 .l i{animation:none;transform:none}.sel-cursor{display:none!important}.tabs span{transition:none}.kb{display:none}.stage{height:auto}.pin{position:static;height:auto;padding-top:40px}.hs{height:auto}.hpin{position:static;height:auto;padding:60px 0}.htrack{overflow-x:auto;width:auto;padding-top:0;max-width:100vw}.wr{opacity:1}.inp.t::after{animation:none}.ev .bd{opacity:1;transform:none}.ev .ic{background:var(--blue);border-color:var(--blue);color:#fff}.tl .fl{transform:none}#fill span{opacity:1}.hi{transform:none}#introC{display:none}.nav{transition:none}.hb-aurora{animation:none}.hb-glow{display:none}.paper-tilt{transition:none}.term .cur{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sel-cursor{display:none!important}.tabs span{transition:none}.kb{display:none}.stage{height:auto}.pin{position:static;height:auto;padding-top:40px}.hs{height:auto}.hpin{position:static;height:auto;padding:60px 0}.htrack{overflow-x:auto;width:auto;padding-top:0;max-width:100vw}.wr{opacity:1}.inp.t::after{animation:none}.ev .bd{opacity:1;transform:none}.ev .ic{background:var(--blue);border-color:var(--blue);color:#fff}.tl .fl{transform:none}#fill span{opacity:1}.hi{transform:none}.nav{transition:none}.hb-aurora{animation:none}.hb-glow{display:none}.paper-tilt{transition:none}.term .cur{animation:none;opacity:1}}
 
 html{scroll-padding-top:108px}
 .home-v2 .bdris-head{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1200px,calc(100% - 24px));background:linear-gradient(135deg,rgba(7,36,99,.88),rgba(11,87,208,.72) 48%,rgba(45,130,240,.78));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.24);border-radius:24px;box-shadow:0 24px 60px -24px rgba(6,28,84,.6),0 8px 24px rgba(6,28,84,.2),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.12);z-index:120;transition:translate .38s cubic-bezier(.22,.9,.26,1),box-shadow .3s,background .3s}
@@ -679,7 +673,7 @@ function rowsW(){return rows.map(function(r){return r.scrollWidth/4})}var W=rows
 var tick=false;
 var navEl=$('.bdris-head'),lastY=window.scrollY,navHidden=false;
 function update(){tick=false;if(fine){var ddx=Math.abs(tmx-pmx),ddy=Math.abs(tmy-pmy);pmx+=(tmx-pmx)*.14;pmy+=(tmy-pmy)*.14;if(ddx>.001||ddy>.001)req()}var y=window.scrollY,vh=window.innerHeight;navEl.classList.toggle('s',y>20);
-/* auto-hide header: the hide offset lives on the independent CSS translate property, so it composes with — never fights — the intro's WAAPI transform animation on this same element. Past 120px, scrolling down slides the header away; any upward scroll brings it back; at the top it is always visible. 4px dead zone avoids jitter. Runs before the reduced-motion return so the toggle still applies there, where the CSS transition is disabled and the switch is instant. */
+/* auto-hide header: the hide offset lives on the independent CSS translate property, so it composes with — never fights — any transform animation on this same element. Past 120px, scrolling down slides the header away; any upward scroll brings it back; at the top it is always visible. 4px dead zone avoids jitter. Runs before the reduced-motion return so the toggle still applies there, where the CSS transition is disabled and the switch is instant. */
 if(y<=120){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
 else if(y>lastY+4){if(!navHidden){navHidden=true;navEl.classList.add('hide')}lastY=y}
 else if(y<lastY-4){if(navHidden){navHidden=false;navEl.classList.remove('hide')}lastY=y}
@@ -709,53 +703,7 @@ if(reduce)render(1);
 update();
 /* contact email assembled in JS so Cloudflare's email-obfuscation rewrite (and its CSP-blocked decode script) is never triggered on this page */
 $$('.js-mail').forEach(function(a){var addr=a.getAttribute('data-u')+'@'+a.getAttribute('data-d');a.href='mailto:'+addr;a.textContent=addr});
-/* page-load intro (hero only): designer cursors assemble the first screen, strictly one cursor per element — every hero element starts offset and transparent, its own paired Figma-style cursor glides in with it, places it into its final spot with a small settle, then merges into the element itself (shrinks and fades at the element's own position, never wandering off). There are no ambient or random cursors. Quick staggered cascade (~2.2s). Purely decorative: the cursor layer is pointer-events:none, and every animation uses WAAPI fill:'backwards' only, so the moment an element's animation ends it is back to exactly its natural state and the existing scroll-driven hero motion takes over untouched. Skipped entirely under prefers-reduced-motion, and skipped if the page loads already scrolled. */
-(function(){
-if(reduce||window.scrollY>120||!Element.prototype.animate)return;
-document.body.classList.add('intro-lock');
-var layer=document.createElement('div');layer.id='introC';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);
-var COLORS=['#1E4FE0','#F24E1E','#A259FF','#1ABCFE','#0FA958','#FF7262','#FFC24B','#FF3D8A','#00C2A8','#7B61FF'];
-var PATH='M5 2.5 L20.5 13.2 L13.4 14.6 L16.2 21.6 L13.3 23 L10.5 16 L6.2 20.4 Z';
-function mkCur(c){var d=document.createElement('div');d.className='intro-cur';d.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><path d="'+PATH+'" fill="'+c+'" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';layer.appendChild(d);return d}
-var ease='cubic-bezier(.22,.9,.26,1)';
-function P(x,y,s){return 'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+((s===undefined?1:s).toFixed(2))+')'}
-function place(el,dx,dy,delay,dur,ci,pre){
-  if(!el)return;pre=pre||'';
-  var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;
-  el.animate([
-    {transform:pre+'translate3d('+dx+'px,'+dy+'px,0) scale(.94)',opacity:'0'},
-    {transform:pre+'translate3d('+(dx*.55)+'px,'+(dy*.55)+'px,0) scale(.965)',opacity:'1',offset:.38},
-    {transform:pre+'translate3d('+(dx*.14)+'px,'+(dy*.14)+'px,0) scale(.995)',opacity:'1',offset:.74},
-    {transform:pre+'translate3d(0,0,0) scale(1.014)',opacity:'1',offset:.9},
-    {transform:pre+'translate3d(0,0,0) scale(1)',opacity:'1'}
-  ],{duration:dur,delay:delay,easing:ease,fill:'backwards'});
-  var gx=r.left+r.width/2-2,gy=r.top+r.height/2-2;
-  var cur=mkCur(COLORS[ci%COLORS.length]);
-  var T=delay+dur+360;
-  function f(t){return Math.min(.999,Math.max(0,t/T))}
-  cur.animate([
-    {transform:P(gx+dx*1.45,gy+dy*1.45-10),opacity:'0',offset:0},
-    {transform:P(gx+dx,gy+dy),opacity:'1',offset:f(delay*.7)},
-    {transform:P(gx+dx*.45,gy+dy*.45),opacity:'1',offset:f(delay+dur*.5)},
-    {transform:P(gx,gy),opacity:'1',offset:f(delay+dur)},
-    {transform:P(gx,gy,.78),opacity:'1',offset:f(delay+dur+70)},
-    {transform:P(gx,gy,.92),opacity:'1',offset:f(delay+dur+150)},
-    {transform:P(gx,gy,.28),opacity:'0',offset:1}
-  ],{duration:T,easing:ease,fill:'backwards'});
-}
-var lines=$$('.hero h1 .l');
-place($('.bdris-head'),0,-36,60,750,0,'translateX(-50%) ');
-place($('.hero .badge'),-48,-20,150,700,1);
-place(lines[0],-66,12,240,780,2);
-place(lines[1],66,12,340,780,3);
-place(hp,0,46,450,720,4);
-place($('.hero .note'),0,42,540,700,5);
-place(hb[0],-54,32,630,680,6);
-place(hb[1],54,32,710,680,7);
-place(hw,0,92,790,850,8);
-place($('#rows'),0,64,910,800,9);
-setTimeout(function(){if(layer.parentNode)layer.parentNode.removeChild(layer);update()},2600);
-})();
+/* page-load intro removed: hero content must paint fully visible in the first frame (the staggered WAAPI reveal kept every hero element at opacity:0 via fill:backwards for up to ~1.7s, which intermittently produced NO_LCP under Lighthouse throttling). The hero now relies on the CSS/scroll motion only. */
 })();
 </script>
 </body>

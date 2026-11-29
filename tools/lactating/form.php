@@ -375,7 +375,7 @@ form.addEventListener('submit', function(ev){
         document.getElementById('printAll').href = res.print_url + '&doc=all';
         pc.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
-        document.getElementById('ajaxFlash').innerHTML = '<div class="flash err">' + (res.error || 'সেভ করা যায়নি।') + ' আপনার লেখা তথ্য ফরমেই আছে।</div>';
+        document.getElementById('ajaxFlash').innerHTML = '<div class="flash err">' + (res.error || 'সেভ করা যায়নি — আপনার লেখা তথ্য ফরমেই আছে, আবার চেষ্টা করুন।') + '</div>';
         state.textContent = '';
         saveDraft();
       }

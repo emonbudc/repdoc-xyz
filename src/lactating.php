@@ -20,9 +20,14 @@ if (!function_exists('lactating_ensure_table')) {
         $db = repdoc_db();
         if (!$db) return;
         try {
-            $idCol = ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql')
+            $mysql = ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql');
+            $idCol = $mysql
                 ? 'INT AUTO_INCREMENT PRIMARY KEY'
                 : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+            // The utf8mb4 suffix matters: without it the table inherits the
+            // database default charset (latin1 on this host), and every
+            // insert holding Bangla text fails with SQLSTATE 22007/1366.
+            $suffix = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
             $db->exec(
                 'CREATE TABLE IF NOT EXISTS lactating_packages (
                     id ' . $idCol . ',
@@ -32,8 +37,15 @@ if (!function_exists('lactating_ensure_table')) {
                     data_json TEXT NOT NULL,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL
-                )'
+                )' . $suffix
             );
+            if ($mysql) {
+                // Repair a table created before the charset fix.
+                $coll = $db->query("SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'lactating_packages'")->fetchColumn();
+                if ($coll !== false && stripos((string) $coll, 'utf8mb4') !== 0) {
+                    $db->exec('ALTER TABLE lactating_packages CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+                }
+            }
         } catch (Throwable $e) {}
     }
 }

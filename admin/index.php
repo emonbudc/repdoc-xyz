@@ -136,7 +136,7 @@ $dashSections = [
 <section class="ld-section" aria-label="My Union">
     <div class="ld-section-head">
         <h2 class="ld-section-title">My Union</h2>
-        <span class="ld-section-count">2</span>
+        <span class="ld-section-count">3</span>
     </div>
     <div class="ld-grid ld-grid-feature">
         <a class="ld-card ld-feature" href="my-union-offline-prottoyon.php" data-cat="Union">
@@ -152,6 +152,14 @@ $dashSections = [
             <span class="ld-meta">
                 <span class="ld-name">Reports And Letters</span>
                 <span class="ld-sub">চিঠি, প্রতিবেদন ও আবেদন তৈরি করুন</span>
+            </span>
+            <span class="ld-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="ld-card ld-feature" href="my-union-lactating.php" data-cat="Union">
+            <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span>
+            <span class="ld-meta">
+                <span class="ld-name">মাতৃত্বকালীন ভাতা</span>
+                <span class="ld-sub">রেজোলিউশন, ফরওয়ার্ডিং ও প্রত্যয়ন একসাথে তৈরি করুন</span>
             </span>
             <span class="ld-arrow" aria-hidden="true">→</span>
         </a>

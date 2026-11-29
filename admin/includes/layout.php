@@ -63,6 +63,7 @@ function admin_nav_items(): array
             'my-union-public.php'  => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
             'my-union-offline-prottoyon.php' => ['label' => 'Offline Prottoyon', 'icon' => 'a-id'],
             'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'a-file'],
+            'my-union-lactating.php' => ['label' => 'মাতৃত্বকালীন ভাতা', 'icon' => 'a-users'],
             'my-union-files.php'   => ['label' => 'Files',  'icon' => 'a-file'],
         ],
     ];
@@ -171,6 +172,7 @@ function admin_tool_registry(): array
         ['name' => 'CV Maker', 'cat' => 'Documents', 'slug' => 'cv-maker', 'url' => '../genaretor/cvmaker/', 'check' => '../genaretor/cvmaker/index.php', 'keys' => ['cvmaker']],
         ['name' => 'Land Record Search (Khatiyan)', 'cat' => 'Land', 'slug' => 'land-records', 'url' => '../tools/land/', 'check' => '../tools/land/index.php', 'keys' => []],
         ['name' => 'DWAMCBP', 'cat' => 'Documents', 'slug' => 'dwamcbp', 'url' => '../tools/dwamcbp/', 'check' => '../tools/dwamcbp/index.php', 'keys' => []],
+        ['name' => 'মাতৃত্বকালীন ভাতা (Lactating)', 'cat' => 'Union / Allowance', 'slug' => 'lactating-allowance', 'url' => '../tools/lactating/', 'check' => '../tools/lactating/index.php', 'keys' => []],
         ['name' => 'Template Showcase', 'cat' => 'Templates', 'slug' => 'template-showcase', 'url' => '../showcase/', 'check' => '../showcase/index.php', 'keys' => []],
         ['name' => 'PSD / AI / PLP Files', 'cat' => 'Templates', 'slug' => 'psd-ai-files', 'url' => '../offlinefiles/', 'check' => '../offlinefiles/index.php', 'keys' => []],
         ['name' => 'Word / Excel Files', 'cat' => 'Templates', 'slug' => 'word-excel-files', 'url' => '../officefiles/', 'check' => '../officefiles/index.php', 'keys' => []],
@@ -204,6 +206,7 @@ function admin_tool_icon(string $category): string
     $icons = [
         'Birth' => 'a-id', 'Death' => 'a-file', 'Identity' => 'a-id', 'Education' => 'a-file', 'Documents' => 'a-file',
         'Voter' => 'a-users',
+        'Union / Allowance' => 'a-users',
         'PDF' => 'a-file',
         'Land' => 'a-grid', 'Templates' => 'a-layout', 'Public pages' => 'a-link',
         'Admin' => 'a-lock', 'Applications' => 'a-users',

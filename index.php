@@ -557,6 +557,30 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
   </div>
 </section>
 
+<?php if (!str_contains((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 'RepdocAndroid')): ?>
+<section class="sec" id="app-download"><h2>Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। সম্পূর্ণ ফ্রি, মাত্র ৩.৩ MB।</p>
+<style>
+.app-band{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:16px;padding:18px;margin-top:14px}
+.app-band img{width:72px;height:72px;border-radius:18px;flex:0 0 auto}
+.app-band .app-band-copy{flex:1 1 260px}
+.app-band b{font-size:18px}
+.app-band span{color:#B9C8E8;font-size:14px;line-height:1.5}
+.app-band .app-band-btns{display:flex;flex-wrap:wrap;gap:10px}
+.app-band a{text-decoration:none;font-weight:600;padding:10px 20px;border-radius:999px}
+.app-band a.app-dl{background:#0E9F6E;color:#fff}
+.app-band a.app-more{background:transparent;color:#fff;border:1px solid #B9C8E8}
+</style>
+  <div class="app-band">
+    <img src="/app/icon.png" alt="Repdoc অ্যাপ আইকন" width="72" height="72" loading="lazy">
+    <div class="app-band-copy"><b>Repdoc অ্যাপ ডাউনলোড করুন</b><br><span>ভার্সন ১.১.০ · Android ৭.০ বা তার উপরে চলবে · লগইন করলেই টুলস ড্যাশবোর্ড</span></div>
+    <div class="app-band-btns">
+      <a class="app-dl" href="/app/repdoc.apk" download="Repdoc.apk">APK ডাউনলোড</a>
+      <a class="app-more" href="/app/">বিস্তারিত ও ইনস্টল নির্দেশনা →</a>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="why" id="why"><aside><div><h2>কেন Repdoc</h2><div class="fr"><img src="/src/assets/image/repdocv2/why.webp" srcset="/src/assets/image/repdocv2/why-800.webp 800w, /src/assets/image/repdocv2/why.webp 1280w" sizes="(max-width:820px) 100vw, 430px" width="1280" height="853" data-par alt="PDF, Word, Excel, PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাট এবং Repdoc-এর মোবাইল ও ডেস্কটপ ইন্টারফেস" loading="lazy"></div></div></aside>
   <div>
     <div class="wr"><h3>সব ফরম্যাট এক জায়গায়</h3><p>PDF, Word, Excel, PSD — Photoshop সোর্স ফাইল, Adobe Illustrator (Ai), PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</p></div>

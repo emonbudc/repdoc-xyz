@@ -27,12 +27,12 @@ $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
 <link rel="icon" type="image/png" href="/public/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" fetchpriority="high" imagesrcset="/src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" imagesizes="(max-width:820px) 100vw, 1120px">
+<link rel="preload" as="image" fetchpriority="high" imagesrcset="/src/assets/image/repdocv2/hero-640.webp 640w, /src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" imagesizes="(max-width:820px) 100vw, 1120px">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
 <link id="gfonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap"></noscript>
 <script>document.getElementById('gfonts').addEventListener('load',function(){this.media='all'});</script>
-<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">
+<?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
 <style>
 :root{--paper:#F3F6FC;--card:#fff;--ink:#0E1626;--mute:#566178;--line:#DAE1EE;--blue:#1E4FE0;--blue-d:#1840B8;--mint:#E0E8FF;--stamp:#C8323F;--seal:#1A9E54;--seal-d:#128544;--r:22px;--head:'Anek Bangla','Hind Siliguri',sans-serif;--body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;--lat:'Sora',sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -138,21 +138,21 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .inp.t::after{content:"";width:2px;height:1.2em;margin-left:2px;background:var(--blue);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .dl{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dl .pill{font-size:15px;padding:4px 14px 4px 10px;gap:8px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;font-family:var(--body);font-weight:600}
+.dl .pill{font-size:15px;padding:4px 14px 4px 10px;gap:8px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .4s,transform .4s,visibility .4s;font-family:var(--body);font-weight:600}
 .dl .pill b{width:9px;height:9px}
-.dl.on .pill{opacity:1;transform:none}
+.dl.on .pill{opacity:1;visibility:visible;transform:none}
 .dl.on .pill:nth-child(2){transition-delay:.06s}.dl.on .pill:nth-child(3){transition-delay:.12s}.dl.on .pill:nth-child(4){transition-delay:.18s}.dl.on .pill:nth-child(5){transition-delay:.24s}.dl.on .pill:nth-child(6){transition-delay:.3s}
-.dl .btn{padding:6px 22px;margin-left:auto;opacity:.35;transition:opacity .4s}
-.dl.on .btn{opacity:1}
+.dl .btn{padding:6px 22px;margin-left:auto;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.dl.on .btn{opacity:1;visibility:visible}
 .paper{position:relative;justify-self:center;height:min(62vh,560px);aspect-ratio:210/297;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 30px 60px -30px rgba(15,26,21,.35);overflow:hidden}
 .pc{container-type:inline-size;position:absolute;inset:0}
 .pi{padding:7cqw 8cqw;font-size:4.5cqw;line-height:1.85}
 .paper .top{display:flex;justify-content:space-between;color:var(--mute);font-size:3cqw}
-.paper h3{text-align:center;font-size:8cqw;margin:6cqw 0 4cqw;opacity:0;transform:translateY(2cqw);transition:all .5s}
-.paper.go h3{opacity:1;transform:none}
+.paper h3{text-align:center;font-size:8cqw;margin:6cqw 0 4cqw;opacity:0;visibility:hidden;transform:translateY(2cqw);transition:all .5s}
+.paper.go h3{opacity:1;visibility:visible;transform:none}
 .v{font-weight:600;border-bottom:1px dotted var(--blue);color:var(--blue)}
 .v:empty::before{content:"\00a0\00a0\00a0\00a0\00a0\00a0"}
-.wm{position:absolute;inset:0;display:grid;place-items:center;font:800 26cqw var(--head);color:rgba(30,79,224,.12);transform:rotate(-24deg);pointer-events:none}
+.wm{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20150%27%3E%3Ctext%20x%3D%27200%27%20y%3D%27103%27%20font-family%3D%27sans-serif%27%20font-size%3D%2796%27%20font-weight%3D%27800%27%20fill%3D%27%230B57D0%27%20fill-opacity%3D%270.12%27%20text-anchor%3D%27middle%27%3E%E0%A6%A8%E0%A6%AE%E0%A7%81%E0%A6%A8%E0%A6%BE%3C%2Ftext%3E%3C%2Fsvg%3E") center/82% auto no-repeat;transform:rotate(-24deg) scale(1.15);pointer-events:none}
 .qr{position:absolute;left:8cqw;bottom:7cqw;width:16cqw;aspect-ratio:1;background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/4cqw 4cqw;opacity:.14;transition:opacity .5s}
 .paper.done .qr{opacity:.85}
 .sig{position:absolute;right:9cqw;bottom:10cqw;width:30cqw;border-top:1px solid var(--ink);text-align:center;font-size:2.8cqw;padding-top:1cqw}
@@ -219,7 +219,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 .ev.on .ic{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.1)}
 .ev.on .ic::after{content:"";position:absolute;inset:-2px;border-radius:50%;animation:ring .9s ease-out}
 @keyframes ring{from{box-shadow:0 0 0 0 rgba(30,79,224,.5)}to{box-shadow:0 0 0 24px rgba(30,79,224,0)}}
-.ev .bd{padding-top:6px;opacity:.85;transform:translateX(18px);transition:opacity .5s,transform .5s}
+.ev .bd{padding-top:6px;opacity:.92;transform:translateX(18px);transition:opacity .5s,transform .5s}
 .ev.on .bd{opacity:1;transform:none}
 .ev h3{font-size:clamp(22px,2.6vw,28px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .ev h3 span{font:600 14px var(--body);padding:0 12px;border-radius:999px;background:var(--mint);color:var(--blue)}
@@ -237,8 +237,8 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 @media(max-width:820px){.about-block{padding-top:90px}}
 .fillsec{max-width:1120px;margin:0 auto;padding:150px 24px 30px}
 #fill{font:700 clamp(26px,4.4vw,50px)/1.55 var(--head)}
-#fill span{opacity:.55;transition:opacity .25s}
-#fill span.on{opacity:1}
+#fill span{color:#55677F;transition:color .25s}
+#fill span.on{color:var(--ink)}
 .fillsec .btn{margin-top:32px}
 .about3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1120px;margin:0 auto;padding:70px 24px 20px}
 .cc .fr{aspect-ratio:3/2}
@@ -264,7 +264,7 @@ body.intro-lock .hero h1 .l i{animation:none;transform:none}
 /* why + proof */
 .why{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;max-width:1120px;margin:0 auto;padding:110px 24px 60px}
 .why aside>div{position:sticky;top:120px}.why aside h2{font-size:clamp(34px,5vw,60px);margin-bottom:22px}.why aside .fr{aspect-ratio:3/2}
-.wr{padding:44px 0;border-top:1px solid var(--line);opacity:.85}
+.wr{padding:44px 0;border-top:1px solid var(--line);opacity:.92}
 .wr h3{font-size:clamp(28px,3.6vw,42px);margin-bottom:8px}
 .wr p{color:var(--mute);font-size:19px;max-width:30em}
 @media(max-width:820px){.why{grid-template-columns:1fr;gap:20px}.why aside>div{position:static}}
@@ -391,8 +391,17 @@ html{scroll-padding-top:108px}
 .home-v2 .bdris-head .icon-btn{width:38px;height:38px;border-radius:11px}
 }
 </style>
-<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">
-<style>html:not([data-theme="dark"]) body.home-v2{--mute:#4A5A74}</style>
+<?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
+<style>
+/* Round 2 contrast pass (light theme only; dark theme untouched). public-theme styles most homepage
+   muted text through var(--pub-muted) (#66758C = 4.36:1 on the page background), which the Round 1
+   --mute override never reached; redefining both tokens here (after public-theme in the cascade)
+   darkens every muted text on the page to #4A5A74 (6.33-6.99:1 on paper/white/mint/surface-alt). */
+html:not([data-theme="dark"]) body.home-v2{--mute:#4A5A74;--pub-muted:#4A5A74}
+/* public-theme's .home-v2 .tabs span rule also recoloured the ACTIVE tab's text to muted grey on the
+   blue pill (1.36:1); restore white text (6.39:1) for the active tab and step pills. */
+html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
+</style>
 </head>
 <body class="home-v2">
 <a class="skip" href="#tools">মূল কন্টেন্টে যান</a>
@@ -420,7 +429,7 @@ html{scroll-padding-top:108px}
   </div>
 </section>
 
-<div class="hw" id="hw"><div class="fr hi" id="hi"><img src="/src/assets/image/repdocv2/hero.webp" srcset="/src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" sizes="(max-width:820px) 100vw, 1120px" width="1280" height="853" alt="Repdoc — ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" fetchpriority="high"></div></div>
+<div class="hw" id="hw"><div class="fr hi" id="hi"><img src="/src/assets/image/repdocv2/hero.webp" srcset="/src/assets/image/repdocv2/hero-640.webp 640w, /src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" sizes="(max-width:820px) 100vw, 1120px" width="1280" height="853" alt="Repdoc — ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" fetchpriority="high"></div></div>
 
 <div class="rows" aria-hidden="true" id="rows"><div class="row" data-dir="1"></div><div class="row" data-dir="-1"></div></div>
 
@@ -449,7 +458,7 @@ html{scroll-padding-top:108px}
           <span class="btn p">ডাউনলোড</span>
         </div>
       </div>
-      <div class="pwrap"><div class="paper-tilt" id="paperTilt"><div class="paper" id="paper"><div class="pc"><div class="wm">নমুনা</div>
+      <div class="pwrap"><div class="paper-tilt" id="paperTilt"><div class="paper" id="paper"><div class="pc"><div class="wm" aria-hidden="true"></div>
         <div class="pi"><div class="top"><span>Repdoc নমুনা ফরম</span><span>তারিখ: ১৮/১১/২০২৬</span></div>
         <h3>প্রত্যয়ন পত্র</h3>
         <p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <span class="v" data-i="0"></span>, পিতা <span class="v" data-i="1"></span>, গ্রাম <span class="v" data-i="2"></span>, জেলা <span class="v" data-i="3"></span>-এর একজন স্থায়ী বাসিন্দা।</p></div>
@@ -667,15 +676,15 @@ if(reduce){return}
   var r=R.stage,sp=clamp(-r.top/(r.height-vh));render(sp);
   if(paperTilt){var tp=clamp(1-sp/.82,0,1);paperTilt.style.transform=(fine&&tp>.01)?('rotateX('+(-pmy*3.4*tp).toFixed(2)+'deg) rotateY('+(pmx*4.8*tp).toFixed(2)+'deg)'):''}
   rows.forEach(function(el,i){var w=W[i]||1,d=(y*.35)%w;el.style.transform='translate3d('+(el.dataset.dir==='1'?-d:d-w)+'px,0,0)'});
-  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.85,1).toFixed(2);el.style.transform='translate3d(0,'+((b.top+b.height/2-vh*.5)/vh*-26).toFixed(1)+'px,0)'});
+  wr.forEach(function(el){var b=el.getBoundingClientRect();var d=Math.abs(b.top+b.height/2-vh*.5)/vh;el.style.opacity=clamp(1-d*1.7,.92,1).toFixed(2);el.style.transform='translate3d(0,'+((b.top+b.height/2-vh*.5)/vh*-26).toFixed(1)+'px,0)'});
   (function(){var b=R.hw,p=clamp((vh-b.top)/(vh*.85)),q=1-Math.pow(1-p,3);hi.style.transform='translate3d(0,'+((1-q)*26).toFixed(1)+'px,0) scale('+(.85+.15*q).toFixed(3)+')'})();
   par.forEach(function(im){var b=im.parentElement.getBoundingClientRect();if(b.bottom<-80||b.top>vh+80)return;var p=clamp((vh-b.top)/(vh+b.height));im.style.transform='translate3d(0,'+((p-.5)*-60).toFixed(1)+'px,0) scale(1.08)'});
   (function(){var b=R.fill,p=clamp((vh*.8-b.top)/(b.height+vh*.35)),n=p*fw.length;fw.forEach(function(x,i){x.classList.toggle('on',i<n)})})();
   (function(){var b=R.hs,p=clamp((-b.top/(b.height-vh)-.06)/.88),m=Math.max(0,htrack.scrollWidth-window.innerWidth);htrack.style.transform='translate3d('+(-p*m).toFixed(1)+'px,0,0)';hbar.style.transform='scaleX('+p+')'})();
-  if(!reduce){var hv=window.innerWidth*.5;hpCards.forEach(function(card){if(card.classList.contains('intro'))return;var cb=card.getBoundingClientRect(),dist=Math.abs(cb.left+cb.width/2-hv)/(hv*.95),dep=clamp(1-dist);dep=dep*dep*(3-2*dep);card.style.transform='translate3d(0,'+((1-dep)*24).toFixed(1)+'px,0) rotate('+((1-dep)*(cb.left<hv?2.2:-2.2)).toFixed(2)+'deg)';card.style.opacity=(.85+.15*dep).toFixed(3);var im=card.querySelector('.fr img');if(im)im.style.transform='translate3d('+((dep-.5)*-34).toFixed(1)+'px,0,0) scale(1.06)'})}
+  if(!reduce){var hv=window.innerWidth*.5;hpCards.forEach(function(card){if(card.classList.contains('intro'))return;var cb=card.getBoundingClientRect(),dist=Math.abs(cb.left+cb.width/2-hv)/(hv*.95),dep=clamp(1-dist);dep=dep*dep*(3-2*dep);card.style.transform='translate3d(0,'+((1-dep)*24).toFixed(1)+'px,0) rotate('+((1-dep)*(cb.left<hv?2.2:-2.2)).toFixed(2)+'deg)';card.style.opacity=(.92+.08*dep).toFixed(3);var im=card.querySelector('.fr img');if(im)im.style.transform='translate3d('+((dep-.5)*-34).toFixed(1)+'px,0,0) scale(1.06)'})}
   (function(){if(window.innerWidth<=820){/* mobile: the three cards stack vertically, so a single group progress finished before the lower cards ever entered the viewport and their scatter was never seen. Each card now runs the desktop scatter -> assemble on its own scroll progress instead: same entry point (top at 95% of the viewport), same .7vh travel, same cubic ease-out and the same .35 -> 1 opacity ramp, measured on the card's untransformed layout top and driven purely by scroll position, so scrolling back reverses it exactly like desktop. The assembled end state (progress 1) applies no offset at all, leaving the current stacked mobile layout untouched. */
-    cards.forEach(function(c,i){var top=docTop(c)-y,p=clamp((vh*.95-top)/(vh*.7)),q=1-Math.pow(1-p,3),v=MCC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.85+.15*q).toFixed(2)})}
-    else{var b=R.col,p=clamp((vh*.95-b.top)/(vh*.7)),q=1-Math.pow(1-p,3);cards.forEach(function(c,i){var v=CC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.85+.15*q).toFixed(2)})}})();
+    cards.forEach(function(c,i){var top=docTop(c)-y,p=clamp((vh*.95-top)/(vh*.7)),q=1-Math.pow(1-p,3),v=MCC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.92+.08*q).toFixed(2)})}
+    else{var b=R.col,p=clamp((vh*.95-b.top)/(vh*.7)),q=1-Math.pow(1-p,3);cards.forEach(function(c,i){var v=CC[i];c.style.transform='translate3d('+(v[0]*(1-q)).toFixed(1)+'px,'+(v[1]*(1-q)).toFixed(1)+'px,0) rotate('+(v[2]*(1-q)).toFixed(2)+'deg)';c.style.opacity=(.92+.08*q).toFixed(2)})}})();
 }
 function req(){if(!tick){tick=true;requestAnimationFrame(update)}}
 if(fine){window.addEventListener('pointermove',function(e){tmx=(e.clientX/window.innerWidth-.5)*2;tmy=(e.clientY/window.innerHeight-.5)*2;req()},{passive:true});window.addEventListener('pointerleave',function(){tmx=0;tmy=0;req()},{passive:true})}

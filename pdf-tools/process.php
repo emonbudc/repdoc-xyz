@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Public Pdf Tools — AJAX process endpoint (guest).
- * Guards: CSRF + own math captcha + per-IP rate limit.
+ * Guards: CSRF + per-IP rate limit. (No captcha — removed at the
+ * owner's instruction 2026-11-29; the rate limit is the abuse layer.)
  */
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
@@ -25,9 +26,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 if (!csrf_verify((string) ($_POST['csrf_token'] ?? ''))) {
     pub_reply(['ok' => false, 'error' => 'সেশন মেয়াদোত্তীর্ণ — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।']);
-}
-if (!repdoc_math_captcha_verify(isset($_POST['captcha_answer']) ? (string) $_POST['captcha_answer'] : null)) {
-    pub_reply(['ok' => false, 'error' => 'ক্যাপচার উত্তর ভুল হয়েছে — আবার চেষ্টা করুন।']);
 }
 $ip = function_exists('repdoc_request_ip') ? (string) repdoc_request_ip() : (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 $limit = repdoc_rate_limit('pdf_pub', $ip, 15, 3600);

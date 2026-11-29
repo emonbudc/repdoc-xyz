@@ -140,8 +140,6 @@ repdoc_jsonld([
       </div>
     <?php endif; ?>
 
-    <?= repdoc_math_captcha_field() ?>
-
     <button class="pub-btn pub-btn-big" id="pubSubmit" type="submit" disabled>প্রসেস করুন</button>
     <p class="pub-note" id="pubNote" hidden>প্রসেস হচ্ছে — বড় ফাইলে কিছুটা সময় লাগতে পারে…</p>
   </form>

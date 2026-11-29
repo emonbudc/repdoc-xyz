@@ -9,6 +9,13 @@ $__homeUser = current_user();
 $__homeLoggedIn = is_array($__homeUser);
 $__homeAccountUrl = $__homeLoggedIn ? repdoc_panel_home() : repdoc_url('public/login/');
 $__homeBalance = $__homeLoggedIn ? user_balance((int) $__homeUser['id']) : 0;
+
+// Tools subdomain home: logged-in operators land on the tools dashboard
+// instead of the marketing homepage (the apex homepage is unaffected).
+if ($__homeLoggedIn && strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')) === 'tools.repdoc.xyz') {
+    require __DIR__ . '/tools/dashboard.php';
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn">

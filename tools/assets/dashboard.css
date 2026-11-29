@@ -1,0 +1,67 @@
+/* Repdoc — tools subdomain dashboard. Brand tokens mirror the homepage:
+   paper #F3F6FC, ink #0E1626, blue #1E4FE0, radius 22, Anek Bangla heads,
+   Hind Siliguri body. Mobile-first for operator phones. */
+:root{
+    --paper:#F3F6FC; --card:#fff; --ink:#0E1626; --mute:#566178; --line:#DAE1EE;
+    --blue:#1E4FE0; --blue-d:#1840B8; --navy:#0B1424; --seal:#1A9E54; --seal-bg:#E4F6EC;
+    --warn-bg:#FDECEA; --warn:#B3261E; --r:22px;
+    --head:'Anek Bangla','Hind Siliguri',sans-serif;
+    --body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+.td-body{background:var(--paper);color:var(--ink);font:400 16.5px/1.65 var(--body);-webkit-font-smoothing:antialiased}
+.td-body h1,.td-body h2{font-family:var(--head);line-height:1.25}
+.td-body a{color:inherit}
+.td-body :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+
+.td-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;padding:10px 16px}
+.td-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:800;font-size:20px}
+.td-brand img{border-radius:9px;display:block}
+.td-brand em{font-style:normal;color:#8FB0FF}
+.td-actions{display:flex;gap:4px;align-items:center}
+.td-actions a{color:#C9D6F2;text-decoration:none;padding:7px 11px;border-radius:999px;font-size:15px}
+.td-actions a:hover{background:rgba(255,255,255,.1);color:#fff}
+.td-actions .td-logout{background:#C8323F;color:#fff;font-weight:600}
+
+.td-wrap{max-width:1060px;margin:0 auto;padding:20px 16px 34px}
+.td-hello{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.td-greet{color:var(--mute);font-size:15px}
+.td-hello h1{font-size:27px;font-weight:800;margin:2px 0 10px}
+.td-pills{display:flex;flex-wrap:wrap;gap:8px}
+.td-pill{border-radius:999px;padding:5px 13px;font-size:14.5px;font-weight:600}
+.td-pill-admin{background:#E0E8FF;color:var(--blue-d)}
+.td-pill-ok{background:var(--seal-bg);color:var(--seal)}
+.td-pill-off{background:var(--warn-bg);color:var(--warn)}
+.td-pill-bal{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.td-cta{background:var(--blue);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 22px;white-space:nowrap}
+.td-cta:hover{background:var(--blue-d)}
+
+.td-search{display:block;margin-top:16px}
+.td-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.td-search input{width:100%;font:400 16.5px var(--body);padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.td-search input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.td-empty{margin-top:14px;color:var(--mute);text-align:center}
+
+.td-cat{margin-top:26px}
+.td-cat h2{font-size:20px;font-weight:700;margin-bottom:11px}
+.td-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:11px}
+.td-card{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:16px;padding:14px 16px;text-decoration:none;transition:border-color .15s,transform .15s}
+.td-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.td-card-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.td-card-body strong{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-card-body span{color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-card-arrow{margin-left:auto;color:var(--blue);font-weight:700;font-size:19px}
+
+.td-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.td-links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.td-links a:hover{border-color:var(--blue);color:var(--blue)}
+.td-foot{border-top:1px solid var(--line);background:var(--card);color:var(--mute);text-align:center;font-size:14px;padding:18px 16px 26px}
+
+@media (max-width:560px){
+    .td-hello h1{font-size:23px}
+    .td-grid{grid-template-columns:1fr 1fr}
+    .td-card{padding:12px}
+    .td-card-body strong{font-size:15.5px;white-space:normal}
+    .td-card-body span{display:none}
+    .td-actions a{padding:6px 8px;font-size:14px}
+}

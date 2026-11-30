@@ -146,7 +146,7 @@ function tcb_page_head(string $title, int $step = 0): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261201-3">
+<link rel="stylesheet" href="assets/style.css?v=20261201-4">
 </head>
 <body>
 <header class="topbar">

@@ -58,34 +58,74 @@
   // কার্ডের নিচের Code 128 বারকোডে Beneficiary ID থাকে — jsQR বারকোড
   // পড়ে না, তাই ZXing দিয়ে আলাদা করে পড়া হয়। বারকোডের অংশটুকু
   // আসল রেজোলিউশনে ক্রপ করে দিলে তবেই ZXing পড়তে পারে (পুরো ছবি
-  // ছোট করে দিলে বারকোডের দাগ মিলিয়ে যায়)।
-  function decodeBarcodeCanvas(cv) {
-    var source = new ZXing.HTMLCanvasElementLuminanceSource(cv);
-    var bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source));
-    var hints = new Map();
-    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]);
-    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-    var reader = new ZXing.MultiFormatReader();
-    reader.setHints(hints);
-    var res = reader.decode(bitmap);
-    return res && res.getText ? String(res.getText()).trim() : '';
+  // ছোট করে দিলে বারকোডের দাগ মিলিয়ে যায়)। ফোনের আসল ছবি (বড়
+  // রেজোলিউশন/আলাদা ফ্রেমিং) সামলাতে কয়েকভাবে চেষ্টা করা হয়:
+  // দুই বাইনারাইজার × কয়েকটি ব্যান্ড × উল্টো দিক।
+  function zxingRead(source) {
+    var binarizers = [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer];
+    for (var b = 0; b < binarizers.length; b++) {
+      try {
+        var bitmap = new ZXing.BinaryBitmap(new binarizers[b](source));
+        var hints = new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        var reader = new ZXing.MultiFormatReader();
+        reader.setHints(hints);
+        var res = reader.decode(bitmap);
+        var t = res && res.getText ? String(res.getText()).trim() : '';
+        if (/^[0-9]+$/.test(t)) return t;
+      } catch (e) { /* এইভাবে মেলেনি — পরেরটা */ }
+    }
+    return '';
+  }
+
+  function canvasSource(cv) {
+    var cx = cv.getContext('2d');
+    var id = cx.getImageData(0, 0, cv.width, cv.height);
+    var px = id.data;
+    var argb = new Int32Array(cv.width * cv.height);
+    for (var i = 0; i < argb.length; i++) {
+      var o = i * 4;
+      argb[i] = 0xFF000000 | ((px[o] & 0xff) << 16) | ((px[o + 1] & 0xff) << 8) | (px[o + 2] & 0xff);
+    }
+    return new ZXing.RGBLuminanceSource(argb, cv.width, cv.height);
+  }
+
+  function cropCanvas(img, fy0, fy1, flip) {
+    var y0 = Math.floor(img.height * fy0);
+    var y1 = Math.floor(img.height * fy1);
+    var cv = document.createElement('canvas');
+    cv.width = img.width;
+    cv.height = y1 - y0;
+    var cx = cv.getContext('2d');
+    if (flip) {
+      cx.translate(cv.width, cv.height);
+      cx.rotate(Math.PI);
+    }
+    cx.drawImage(img, 0, y0, img.width, y1 - y0, 0, 0, cv.width, cv.height);
+    return cv;
   }
 
   function findBeneficiaryId(img) {
     if (!window.ZXing || !benField || benField.value) return '';
-    var bands = [[0.55, 0.90], [0.60, 0.84]];
-    for (var i = 0; i < bands.length; i++) {
+    var tries = [
+      cropCanvas(img, 0.55, 0.90, false),
+      cropCanvas(img, 0.60, 0.84, false),
+      cropCanvas(img, 0.50, 0.95, false),
+      cropCanvas(img, 0.55, 0.90, true)
+    ];
+    if (img.width * img.height <= 8000000) {
+      var full = document.createElement('canvas');
+      full.width = img.width;
+      full.height = img.height;
+      full.getContext('2d').drawImage(img, 0, 0);
+      tries.push(full);
+    }
+    for (var i = 0; i < tries.length; i++) {
       try {
-        var y0 = Math.floor(img.height * bands[i][0]);
-        var y1 = Math.floor(img.height * bands[i][1]);
-        var cv = document.createElement('canvas');
-        cv.width = img.width;
-        cv.height = y1 - y0;
-        var cx = cv.getContext('2d');
-        cx.drawImage(img, 0, y0, img.width, y1 - y0, 0, 0, cv.width, cv.height);
-        var t = decodeBarcodeCanvas(cv);
-        if (/^[0-9]+$/.test(t)) return t;
-      } catch (e) { /* এই ব্যান্ডে বারকোড মেলেনি — পরেরটা দেখুন */ }
+        var t = zxingRead(canvasSource(tries[i]));
+        if (t) return t;
+      } catch (e) { /* পরের চেষ্টা */ }
     }
     return '';
   }
@@ -162,11 +202,11 @@
         } else if (qrFilled) {
           qrNote.textContent = !window.ZXing
             ? 'QR পাওয়া গেছে, তবে বারকোড রিডার লোড হয়নি — Beneficiary ID লিখে বোতাম চাপুন।'
-            : 'QR পাওয়া গেছে, কিন্তু বারকোড পড়া যায়নি — Beneficiary ID লিখে বোতাম চাপুন।';
+            : 'QR পাওয়া গেছে, কিন্তু বারকোড পড়া যায়নি — Beneficiary ID লিখে বোতাম চাপুন। (ছবি: ' + img.width + '×' + img.height + ')';
         } else if (text) {
           qrNote.textContent = 'QR পড়া গেছে, কিন্তু ভেতরের ফরম্যাট চেনা যায়নি — তথ্য হাতে লিখুন। QR-এর লেখা: ' + text;
         } else {
-          qrNote.textContent = 'ছবিতে QR/বারকোড পড়া যায়নি — আরেকটা স্পষ্ট ছবি দিন, অথবা তথ্য হাতে লিখুন।';
+          qrNote.textContent = 'ছবিতে QR/বারকোড পড়া যায়নি — আরেকটা স্পষ্ট ছবি দিন, অথবা তথ্য হাতে লিখুন। (ছবি: ' + img.width + '×' + img.height + ')';
         }
       }
     };

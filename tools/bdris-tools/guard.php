@@ -18,7 +18,8 @@ require_once REPDOC_ROOT . '/src/bdris_tools.php';
  * Per-user saved applications (2026-11-30): every saved application is
  * stamped with its owner's user_id/user_name. saved.php and the tool
  * dashboard only ever show the signed-in user's own applications;
- * admins review other users' applications from admin/bdris-tools.php.
+ * admins review other users' applications from the Tool Manager
+ * (admin/tool-manager.php?tool=bdris-tools).
  */
 function bt_app_owner(): array
 {

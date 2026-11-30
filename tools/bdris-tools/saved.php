@@ -161,7 +161,7 @@ function sv_apps_index(): array
     });
     // Per-user scoping: this page only ever lists the signed-in user's
     // own applications (admins included — cross-user review lives in
-    // admin/bdris-tools.php).
+    // the Tool Manager, admin/tool-manager.php?tool=bdris-tools).
     $myId = bt_my_user_id();
     $items = array_values(array_filter($items, function ($it) use ($myId) {
         return (int)($it['user_id'] ?? 0) === $myId;
@@ -183,7 +183,7 @@ function sv_app_load(string $key): ?array
         return null;
     }
     // Ownership: only the owner may open a saved application. The one
-    // exception is an admin arriving from admin/bdris-tools.php with
+    // exception is an admin arriving from the Tool Manager with
     // admin_view=1 (view/print review of another user's application).
     if ((int)($j['user_id'] ?? 0) !== bt_my_user_id()) {
         if (!(is_admin() && (string)($_GET['admin_view'] ?? '') === '1')) {
@@ -930,7 +930,7 @@ if ($viewId !== '') {
     ?>
     </div></div>
     <?php } ?>
-    <div class="actions" style="margin-top:18px"><?php if ($kind === 'birth') { ?><button type="button" class="btn btn-main" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="btn btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><?php } ?><a class="btn btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a><?php if (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') { ?><a class="btn btn-ghost" href="https://repdoc.xyz/admin/bdris-tools.php?user=<?php echo (int)($app['user_id'] ?? 0); ?>">Admin তালিকায় ফিরুন</a><?php } ?><a class="btn btn-ghost" href="<?php echo $kind === 'death' ? 'death.php' : ($kind === 'correction' ? 'correction.php' : 'form.php'); ?>">নতুন আবেদন</a></div>
+    <div class="actions" style="margin-top:18px"><?php if ($kind === 'birth') { ?><button type="button" class="btn btn-main" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="btn btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><?php } ?><a class="btn btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a><?php if (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') { ?><a class="btn btn-ghost" href="https://repdoc.xyz/admin/tool-manager.php?tool=bdris-tools&user=<?php echo (int)($app['user_id'] ?? 0); ?>">Admin তালিকায় ফিরুন</a><?php } ?><a class="btn btn-ghost" href="<?php echo $kind === 'death' ? 'death.php' : ($kind === 'correction' ? 'correction.php' : 'form.php'); ?>">নতুন আবেদন</a></div>
     </div></div>
     </div>
     <?php if ($kind === 'birth') { ?>

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/src/bdris_tools.php';
 
 function tm_row_id(string $key): string
 {
@@ -94,6 +95,23 @@ foreach ($tools as $index => &$tool) {
     foreach ($tool['keys'] as $key) $keyTool[$key] = $index;
 }
 unset($tool);
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'fake_down') {
+    // BDRIS Tools "Fake Server Down" toggle (lives in this tool's detail).
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        flash_set('error', 'Security token mismatch — please try again.');
+    } else {
+        $fdOn = !empty($_POST['fake_down']);
+        if (bdris_tools_settings_save(['fake_down' => $fdOn])) {
+            flash_set('ok', $fdOn
+                ? 'Fake Server Down চালু করা হয়েছে।'
+                : 'Fake Server Down বন্ধ করা হয়েছে — এখন সবাই স্বাভাবিকভাবে OTP পাঠাতে পারবে।');
+        } else {
+            flash_set('error', 'সেটিং সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।');
+        }
+    }
+    redirect('tool-manager.php?tool=bdris-tools');
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $key    = (string) ($_POST['tool_key'] ?? '');
@@ -230,6 +248,72 @@ if ($db && $selected['keys'] !== []) {
     } catch (Throwable $e) {
         $selectedRecent = [];
     }
+}
+
+// BDRIS Tools detail extras: Fake Server Down state + the per-user
+// saved-applications review (moved here from the old admin/bdris-tools.php
+// page on 2026-12-01 — everything for a tool lives in the Tool Manager).
+$tmApps = null;
+if ($selectedSlug === 'bdris-tools') {
+    $appsDir = dirname(__DIR__) . '/tools/bdris-tools/cache/apps';
+    $appRows = [];
+    $idxFile = $appsDir . '/index.json';
+    if (is_file($idxFile)) {
+        $idx = json_decode((string) @file_get_contents($idxFile), true);
+        if (is_array($idx)) {
+            foreach ($idx as $r) {
+                if (!is_array($r) || empty($r['key'])) continue;
+                $appRows[] = [
+                    'key'         => (string) $r['key'],
+                    'kind'        => (string) ($r['kind'] ?? ''),
+                    'person_name' => (string) ($r['person_name'] ?? ''),
+                    'saved_at'    => (string) ($r['saved_at'] ?? ''),
+                    'user_id'     => (int) ($r['user_id'] ?? 0),
+                    'user_name'   => (string) ($r['user_name'] ?? ''),
+                ];
+            }
+        }
+    }
+    usort($appRows, static fn($a, $b) => strcmp((string) $b['saved_at'], (string) $a['saved_at']));
+    if ($db) {
+        try {
+            $names = [];
+            foreach ($db->query('SELECT id, fullname, email FROM users') as $u) {
+                $names[(int) $u['id']] = trim((string) ($u['fullname'] ?? '')) !== '' ? (string) $u['fullname'] : (string) $u['email'];
+            }
+            foreach ($appRows as &$r) {
+                if ($r['user_name'] === '' && isset($names[$r['user_id']])) $r['user_name'] = $names[$r['user_id']];
+            }
+            unset($r);
+        } catch (Throwable $e) {
+            // Stored snapshots still label the rows.
+        }
+    }
+    $owners = [];
+    foreach ($appRows as $r) {
+        $uid = $r['user_id'];
+        if (!isset($owners[$uid])) {
+            $owners[$uid] = ['name' => $r['user_name'] !== '' ? $r['user_name'] : ('User #' . $uid), 'count' => 0];
+        }
+        $owners[$uid]['count']++;
+    }
+    uasort($owners, static fn($a, $b) => $b['count'] <=> $a['count']);
+    $fUser = isset($_GET['user']) && $_GET['user'] !== '' ? (int) $_GET['user'] : null;
+    $fKind = (string) ($_GET['kind'] ?? '');
+    if (!in_array($fKind, ['birth', 'death', 'correction'], true)) $fKind = '';
+    $shownApps = array_values(array_filter($appRows, static function ($r) use ($fUser, $fKind) {
+        if ($fUser !== null && $r['user_id'] !== $fUser) return false;
+        if ($fKind !== '' && $r['kind'] !== $fKind) return false;
+        return true;
+    }));
+    $tmApps = [
+        'all'      => $appRows,
+        'owners'   => $owners,
+        'shown'    => $shownApps,
+        'fUser'    => $fUser,
+        'fKind'    => $fKind,
+        'fakeDown' => bdris_fake_down_enabled(),
+    ];
 }
 
 $selectedActiveKeys = 0;
@@ -412,6 +496,75 @@ admin_notice();
                 <p class="tm-free">ফ্রি টুল — কোনো ক্রেডিট কাটা হয় না, তাই দাম সেট করার কিছু নেই।</p>
             <?php endif; ?>
         </div>
+
+        <?php if ($tmApps !== null): ?>
+        <div class="tm-section">
+            <div class="tm-section-head">
+                <h3>Fake Server Down</h3>
+                <span class="count"><?= $tmApps['fakeDown'] ? 'চালু আছে (ON)' : 'বন্ধ আছে (OFF)' ?></span>
+            </div>
+            <p class="tm-hint">চালু থাকলে OTP পাঠানোর সময় Entrepreneur ইউজাররা "BDRIS সার্ভার সাময়িকভাবে ডাউন আছে" বার্তা দেখবে — আসল OTP BDRIS-এ যাবে না। Admin-এর ক্ষেত্রে সবসময় স্বাভাবিক।</p>
+            <form method="post" action="tool-manager.php?tool=bdris-tools">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="fake_down">
+                <label style="display:flex;gap:8px;align-items:center">
+                    <input type="checkbox" name="fake_down" value="1"<?= $tmApps['fakeDown'] ? ' checked' : '' ?>>
+                    Fake Server Down চালু রাখুন
+                </label>
+                <p><button type="submit" class="btn btn-secondary btn-sm">সংরক্ষণ করুন</button></p>
+            </form>
+        </div>
+
+        <div class="tm-section">
+            <div class="tm-section-head">
+                <h3>সেভ করা আবেদনসমূহ</h3>
+                <span class="count">মোট <?= number_format(count($tmApps['all'])) ?>টি</span>
+            </div>
+            <form method="get" action="tool-manager.php">
+                <input type="hidden" name="tool" value="bdris-tools">
+                <div class="filters">
+                    <label>ইউজার
+                        <select name="user">
+                            <option value="">সব ইউজার</option>
+                            <?php foreach ($tmApps['owners'] as $uid => $o): ?>
+                                <option value="<?= (int) $uid ?>"<?= $tmApps['fUser'] === (int) $uid ? ' selected' : '' ?>><?= e($o['name']) ?> (<?= number_format($o['count']) ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>ধরন
+                        <select name="kind">
+                            <option value="">সব</option>
+                            <option value="birth"<?= $tmApps['fKind'] === 'birth' ? ' selected' : '' ?>>জন্ম</option>
+                            <option value="death"<?= $tmApps['fKind'] === 'death' ? ' selected' : '' ?>>মৃত্যু</option>
+                            <option value="correction"<?= $tmApps['fKind'] === 'correction' ? ' selected' : '' ?>>সংশোধন</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn btn-secondary btn-sm">ফিল্টার</button>
+                </div>
+            </form>
+            <?php if (!$tmApps['shown']): ?>
+                <div class="empty-state-sm">কোনো আবেদন পাওয়া যায়নি।</div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead><tr><th>নাম</th><th>ধরন</th><th>মালিক</th><th>সময়</th><th></th></tr></thead>
+                        <tbody>
+                            <?php foreach ($tmApps['shown'] as $r): ?>
+                                <?php $viewUrl = 'https://tools.repdoc.xyz/tools/bdris-tools/saved.php?id=' . rawurlencode($r['key']) . '&admin_view=1'; ?>
+                                <tr>
+                                    <td><span class="cell-name"><?= e($r['person_name'] !== '' ? $r['person_name'] : '—') ?></span><span class="cell-sub"><?= e($r['key']) ?></span></td>
+                                    <td><?= $r['kind'] === 'death' ? 'মৃত্যু' : ($r['kind'] === 'correction' ? 'সংশোধন' : 'জন্ম') ?></td>
+                                    <td><span class="cell-name"><?= e($r['user_name'] !== '' ? $r['user_name'] : '—') ?></span><span class="cell-sub">#<?= (int) $r['user_id'] ?></span></td>
+                                    <td><span class="cell-sub"><?= e($r['saved_at']) ?></span></td>
+                                    <td><a href="<?= e($viewUrl) ?>" target="_blank" rel="noopener">দেখুন</a> · <a href="<?= e($viewUrl . '&print=1') ?>" target="_blank" rel="noopener">প্রিন্ট</a></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
 
         <div class="tm-section">
             <div class="tm-section-head">

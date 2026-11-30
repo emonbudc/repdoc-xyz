@@ -2,212 +2,23 @@
 declare(strict_types=1);
 
 /**
- * Repdoc — admin: BDRIS Tools saved applications, per user.
+ * Repdoc — legacy redirect stub.
  *
- * Saved BDRIS applications (birth / death / correction) are private to
- * the user who submitted them: tools/bdris-tools/saved.php only ever
- * lists the signed-in user's own. This page is the admin's review
- * window — pick any user as a filter and view/print their applications
- * (read-only; deleting stays with the owner).
+ * The BDRIS Tools admin page (Fake Server Down toggle + per-user saved
+ * applications review) moved into the Tool Manager on 2026-12-01:
+ * admin/tool-manager.php?tool=bdris-tools. This stub keeps old links
+ * and bookmarks working; the admin guard still applies via the layout
+ * include. The file is kept (not deleted) because the host deploy does
+ * not propagate GitHub file deletions.
  */
 
 require_once __DIR__ . '/includes/layout.php';
-require_once dirname(__DIR__) . '/src/bdris_tools.php';
 
-$fakeDownNotice = '';
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'fake_down') {
-    if (csrf_verify($_POST['csrf_token'] ?? null)) {
-        $on = !empty($_POST['fake_down']);
-        if (bdris_tools_settings_save(['fake_down' => $on])) {
-            $fakeDownNotice = $on
-                ? 'Fake Server Down চালু করা হয়েছে।'
-                : 'Fake Server Down বন্ধ করা হয়েছে — এখন সবাই স্বাভাবিকভাবে OTP পাঠাতে পারবে।';
-        } else {
-            $fakeDownNotice = 'সেটিং সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।';
-        }
-    } else {
-        $fakeDownNotice = 'CSRF যাচাই ব্যর্থ — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
-    }
+$q = ['tool' => 'bdris-tools'];
+if (isset($_GET['user']) && $_GET['user'] !== '') {
+    $q['user'] = (string) $_GET['user'];
 }
-$fakeDown = bdris_fake_down_enabled();
-
-function ba_apps_dir(): string
-{
-    return dirname(__DIR__) . '/tools/bdris-tools/cache/apps/';
+if (isset($_GET['kind']) && $_GET['kind'] !== '') {
+    $q['kind'] = (string) $_GET['kind'];
 }
-
-function ba_apps(): array
-{
-    $dir = ba_apps_dir();
-    $rows = [];
-    $indexPath = $dir . 'index.json';
-    if (is_file($indexPath)) {
-        $j = json_decode((string) @file_get_contents($indexPath), true);
-        if (is_array($j)) {
-            foreach ($j as $key => $row) {
-                if (!is_array($row)) {
-                    continue;
-                }
-                $row['key'] = (string) $key;
-                $rows[] = $row;
-            }
-        }
-    }
-    if (!$rows && is_dir($dir)) {
-        foreach (glob($dir . '*.json') ?: [] as $file) {
-            $name = basename($file);
-            if ($name === 'index.json') {
-                continue;
-            }
-            $d = json_decode((string) @file_get_contents($file), true);
-            if (!is_array($d)) {
-                continue;
-            }
-            $d['key'] = preg_replace('/\.json$/', '', $name);
-            $rows[] = $d;
-        }
-    }
-    usort($rows, function ($a, $b) {
-        return strcmp(
-            (string) ($b['submitted_iso'] ?? $b['submitted_at'] ?? ''),
-            (string) ($a['submitted_iso'] ?? $a['submitted_at'] ?? '')
-        );
-    });
-    return $rows;
-}
-
-$apps = ba_apps();
-
-// Owner labels: prefer the live users table, fall back to the name
-// snapshot stored with each application.
-$userNames = [];
-try {
-    $st = db()->query('SELECT id, fullname, email FROM users');
-    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $u) {
-        $label = trim((string) ($u['fullname'] ?? ''));
-        $userNames[(int) $u['id']] = $label !== '' ? $label : (string) ($u['email'] ?? '');
-    }
-} catch (Throwable $e) {
-    $userNames = [];
-}
-$ownerCounts = [];
-foreach ($apps as $row) {
-    $uid = (int) ($row['user_id'] ?? 0);
-    $ownerCounts[$uid] = ($ownerCounts[$uid] ?? 0) + 1;
-    if (!isset($userNames[$uid]) && trim((string) ($row['user_name'] ?? '')) !== '') {
-        $userNames[$uid] = (string) $row['user_name'];
-    }
-}
-uksort($ownerCounts, function ($a, $b) use ($ownerCounts) {
-    return $ownerCounts[$b] <=> $ownerCounts[$a];
-});
-
-$filterUser = (int) ($_GET['user'] ?? 0);
-$typeFilter = (string) ($_GET['type'] ?? 'all');
-if (!in_array($typeFilter, ['all', 'birth', 'death', 'correction'], true)) {
-    $typeFilter = 'all';
-}
-$kindLabels = ['birth' => 'জন্ম নিবন্ধন', 'death' => 'মৃত্যু নিবন্ধন', 'correction' => 'সংশোধন আবেদন'];
-
-$shown = array_values(array_filter($apps, function ($row) use ($filterUser, $typeFilter) {
-    if ($filterUser > 0 && (int) ($row['user_id'] ?? 0) !== $filterUser) {
-        return false;
-    }
-    if ($typeFilter !== 'all' && (string) ($row['kind'] ?? 'birth') !== $typeFilter) {
-        return false;
-    }
-    return true;
-}));
-
-admin_page_start('BDRIS Tools — আবেদনসমূহ', 'bdris-tools.php');
-?>
-
-<div class="panel">
-    <div class="panel-head">সেটিংস — Fake Server Down</div>
-    <div class="panel-body">
-        <?php if ($fakeDownNotice !== ''): ?>
-            <p><strong><?= e($fakeDownNotice) ?></strong></p>
-        <?php endif; ?>
-        <p>বর্তমান অবস্থা: <strong><?= $fakeDown ? 'চালু আছে (ON)' : 'বন্ধ আছে (OFF)' ?></strong></p>
-        <p>চালু থাকলে OTP পাঠানোর সময় Entrepreneur ইউজাররা "BDRIS সার্ভার সাময়িকভাবে ডাউন আছে" বার্তা দেখবে — আসল OTP BDRIS-এ যাবে না। Admin-এর ক্ষেত্রে সবসময় স্বাভাবিক থাকবে।</p>
-        <form method="post">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="fake_down">
-            <label style="display:flex;gap:8px;align-items:center">
-                <input type="checkbox" name="fake_down" value="1"<?= $fakeDown ? ' checked' : '' ?>>
-                Fake Server Down চালু রাখুন
-            </label>
-            <p><button type="submit" class="btn">সংরক্ষণ করুন</button></p>
-        </form>
-    </div>
-</div>
-
-<div class="panel">
-    <div class="panel-head">ইউজার ফিল্টার</div>
-    <div class="panel-body">
-        <p>মোট সংরক্ষিত আবেদন: <strong><?= e(repdoc_bn_digits((string) count($apps))) ?></strong>টি।
-            প্রতিটি ইউজার টুলস পেজে শুধু নিজের আবেদনই দেখেন — এখানে আপনি যেকোনো ইউজারের আবেদন দেখে প্রিন্ট করতে পারবেন (শুধু view/print; মোছা যাবে না)।</p>
-        <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-            <label>ইউজার
-                <select name="user">
-                    <option value="0"<?= $filterUser === 0 ? ' selected' : '' ?>>সব ইউজার (<?= e(repdoc_bn_digits((string) count($apps))) ?>)</option>
-                    <?php foreach ($ownerCounts as $uid => $cnt): ?>
-                        <option value="<?= (int) $uid ?>"<?= $filterUser === (int) $uid ? ' selected' : '' ?>>
-                            <?= e($userNames[(int) $uid] ?? ('ইউজার #' . (int) $uid)) ?> (<?= e(repdoc_bn_digits((string) $cnt)) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>ধরন
-                <select name="type">
-                    <option value="all"<?= $typeFilter === 'all' ? ' selected' : '' ?>>সব ধরন</option>
-                    <?php foreach ($kindLabels as $k => $label): ?>
-                        <option value="<?= e($k) ?>"<?= $typeFilter === $k ? ' selected' : '' ?>><?= e($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <button type="submit" class="btn">ফিল্টার করুন</button>
-        </form>
-    </div>
-</div>
-
-<div class="panel">
-    <div class="panel-head">আবেদনসমূহ (<?= e(repdoc_bn_digits((string) count($shown))) ?>টি)</div>
-    <div class="panel-body">
-        <?php if (!$shown): ?>
-            <p>এই ফিল্টারে কোনো আবেদন পাওয়া যায়নি।</p>
-        <?php else: ?>
-            <table class="data">
-                <tr>
-                    <th>ধরন</th><th>আবেদন নং</th><th>নাম</th><th>জন্ম / মৃত্যু</th>
-                    <th>জমার সময়</th><th>অফিস</th><th>মালিক</th><th></th>
-                </tr>
-                <?php foreach ($shown as $row): ?>
-                    <?php
-                    $kind = (string) ($row['kind'] ?? 'birth');
-                    $ownerId = (int) ($row['user_id'] ?? 0);
-                    $when = (string) ($row['submitted_at'] ?? '');
-                    if ($when === '' && !empty($row['submitted_iso'])) {
-                        $ts = strtotime((string) $row['submitted_iso']);
-                        $when = $ts ? date('d/m/Y, h:i A', $ts) : '';
-                    }
-                    $viewUrl = 'https://tools.repdoc.xyz/tools/bdris-tools/saved.php?id='
-                        . rawurlencode((string) ($row['key'] ?? '')) . '&admin_view=1';
-                    ?>
-                    <tr>
-                        <td><?= e($kindLabels[$kind] ?? $kindLabels['birth']) ?></td>
-                        <td><?= e((string) ($row['application'] ?? '')) ?></td>
-                        <td><?= e(trim((string) ($row['name_bn'] ?? '') . ' ' . (string) ($row['name_en'] ?? ''))) ?></td>
-                        <td><?= e($kind === 'death' ? (string) ($row['dod'] ?? '') : (string) ($row['dob'] ?? '')) ?></td>
-                        <td><?= e($when) ?></td>
-                        <td><?= e((string) ($row['office'] ?? '')) ?></td>
-                        <td><?= e($userNames[$ownerId] ?? ('#' . $ownerId)) ?></td>
-                        <td><a href="<?= e($viewUrl) ?>" target="_blank" rel="noopener">দেখুন / প্রিন্ট</a></td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
-        <?php endif; ?>
-    </div>
-</div>
-
-<?php admin_page_end(); ?>
+redirect('tool-manager.php?' . http_build_query($q));

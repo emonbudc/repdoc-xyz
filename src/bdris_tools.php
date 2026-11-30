@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Repdoc — BDRIS Tools settings.
  *
  * Stored in love/bdris_tools_settings.json (same pattern as
- * subscription_settings.json), edited from admin/bdris-tools.php.
+ * subscription_settings.json), edited from the Tool Manager
+ * (admin/tool-manager.php?tool=bdris-tools).
  *
  * Current setting:
  *   fake_down (bool) — the "Fake Server Down" toggle. While ON, the

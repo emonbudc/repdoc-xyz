@@ -12,6 +12,24 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/src/bdris_tools.php';
+
+$fakeDownNotice = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'fake_down') {
+    if (csrf_verify($_POST['csrf_token'] ?? null)) {
+        $on = !empty($_POST['fake_down']);
+        if (bdris_tools_settings_save(['fake_down' => $on])) {
+            $fakeDownNotice = $on
+                ? 'Fake Server Down চালু করা হয়েছে।'
+                : 'Fake Server Down বন্ধ করা হয়েছে — এখন সবাই স্বাভাবিকভাবে OTP পাঠাতে পারবে।';
+        } else {
+            $fakeDownNotice = 'সেটিং সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।';
+        }
+    } else {
+        $fakeDownNotice = 'CSRF যাচাই ব্যর্থ — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+    }
+}
+$fakeDown = bdris_fake_down_enabled();
 
 function ba_apps_dir(): string
 {
@@ -103,6 +121,26 @@ $shown = array_values(array_filter($apps, function ($row) use ($filterUser, $typ
 
 admin_page_start('BDRIS Tools — আবেদনসমূহ', 'bdris-tools.php');
 ?>
+
+<div class="panel">
+    <div class="panel-head">সেটিংস — Fake Server Down</div>
+    <div class="panel-body">
+        <?php if ($fakeDownNotice !== ''): ?>
+            <p><strong><?= e($fakeDownNotice) ?></strong></p>
+        <?php endif; ?>
+        <p>বর্তমান অবস্থা: <strong><?= $fakeDown ? 'চালু আছে (ON)' : 'বন্ধ আছে (OFF)' ?></strong></p>
+        <p>চালু থাকলে OTP পাঠানোর সময় Entrepreneur ইউজাররা "BDRIS সার্ভার সাময়িকভাবে ডাউন আছে" বার্তা দেখবে — আসল OTP BDRIS-এ যাবে না। Admin-এর ক্ষেত্রে সবসময় স্বাভাবিক থাকবে।</p>
+        <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="fake_down">
+            <label style="display:flex;gap:8px;align-items:center">
+                <input type="checkbox" name="fake_down" value="1"<?= $fakeDown ? ' checked' : '' ?>>
+                Fake Server Down চালু রাখুন
+            </label>
+            <p><button type="submit" class="btn">সংরক্ষণ করুন</button></p>
+        </form>
+    </div>
+</div>
 
 <div class="panel">
     <div class="panel-head">ইউজার ফিল্টার</div>

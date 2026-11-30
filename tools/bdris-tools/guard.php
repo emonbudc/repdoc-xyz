@@ -12,6 +12,7 @@ if (!defined('REPDOC_ROOT')) {
     define('REPDOC_ROOT', dirname(__DIR__, 2));
 }
 require_once REPDOC_ROOT . '/src/bootstrap.php';
+require_once REPDOC_ROOT . '/src/bdris_tools.php';
 
 /**
  * Per-user saved applications (2026-11-30): every saved application is

@@ -1055,10 +1055,10 @@ function ff_otp_query(array $c, string $withOtp = '', string $otp = ''): string
 
 function ff_action_send_otp(string $sid, array $state): array
 {
-    // TEMPORARY (owner request, 2026-11-30): fake BDRIS outage at OTP-send
-    // time for everyone except admin — no real OTP request reaches BDRIS.
-    // To restore, delete this block.
-    if (!is_admin()) {
+    // Fake BDRIS outage at OTP-send time, controlled by the
+    // "Fake Server Down" toggle in Admin → BDRIS Tools: while on, no
+    // real OTP request reaches BDRIS for non-admin users.
+    if (bdris_fake_down_blocks_user()) {
         return ['ok' => false, 'error' => 'server_down', 'message' => 'BDRIS সার্ভার সাময়িকভাবে ডাউন আছে। OTP পাঠানো যাচ্ছে না — অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।'];
     }
     $in = ff_input();

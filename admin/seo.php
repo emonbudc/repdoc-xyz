@@ -10,6 +10,8 @@ declare(strict_types=1);
  *   - audit + health   → src/seo_audit.php (cached in love/seo-audit.json)
  *   - index controls   → src/seo_controls.php (love/seo-controls.json)
  *   - Search Console   → src/gsc.php (refresh token in love/gsc-oauth.json)
+ *   - IndexNow         → src/indexnow.php (key file at site root,
+ *                        state in love/indexnow_settings.json)
  *   - Meta Pixel       → love/meta_pixel_settings.json (unchanged)
  *   - Org identity, GSC/Bing snapshot, work log
  *                      → src/seo_settings.php (love/seo_settings.json,
@@ -23,6 +25,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/seo_audit.php';
 require_once dirname(__DIR__) . '/src/gsc.php';
+require_once dirname(__DIR__) . '/src/indexnow.php';
 require_once dirname(__DIR__) . '/src/seo_settings.php';
 require_once dirname(__DIR__) . '/src/sitemap.php';
 
@@ -202,6 +205,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
                 flash_set('ok', 'Sitemap Search Console-এ জমা দেওয়া হয়েছে।');
             } else {
                 flash_set('error', 'Sitemap জমা ব্যর্থ: ' . $submit['error']);
+            }
+            redirect('seo.php?tab=ov');
+
+        case 'indexnow_submit':
+            @set_time_limit(120);
+            $inResult = repdoc_indexnow_submit_all();
+            if ($inResult['ok']) {
+                $inMsg = 'IndexNow-তে ' . $inResult['count'] . 'টি URL পাঠানো হয়েছে (' . $inResult['endpoint'] . ', HTTP ' . $inResult['status'] . ')।';
+                if ($inResult['key_remote'] === false) {
+                    $inMsg .= ' সতর্কতা: লাইভ key ফাইল যাচাই মেলেনি — ডিপ্লয় সম্পূর্ণ হয়েছে কিনা দেখুন।';
+                }
+                flash_set('ok', $inMsg);
+            } else {
+                flash_set('error', 'IndexNow সাবমিশন ব্যর্থ: ' . $inResult['error'] . ($inResult['status'] > 0 ? ' (HTTP ' . $inResult['status'] . ')' : ''));
             }
             redirect('seo.php?tab=ov');
 
@@ -396,6 +413,10 @@ $gscPages = $gscEntries['pages']['data'] ?? null;
 $inspectData = $gscEntries['inspect']['data'] ?? null;
 $inspectItems = is_array($inspectData['items'] ?? null) ? $inspectData['items'] : [];
 $gscSyncedAt = (int) ($gscEntries['totals']['at'] ?? 0);
+
+$indexnowKey = repdoc_indexnow_key();
+$indexnowFileOk = repdoc_indexnow_key_file_ok();
+$indexnowLastRun = repdoc_indexnow_last_run();
 
 /* Keyword coverage — same counting as the old Keywords tab. */
 $kwFile = REPDOC_ROOT . '/repdoc_keyword_database.csv';
@@ -914,6 +935,26 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                 <a class="btn btn-secondary btn-sm" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing WMT খুলুন ↗</a>
                 <a class="btn btn-secondary btn-sm" href="seo.php?tab=reports">স্ন্যাপশট হালনাগাদ করুন</a>
             </p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">IndexNow (Bing)</div>
+        <div class="panel-body">
+            <p class="cell-sub" style="margin-top:0">সাইটম্যাপ ক্রলের অপেক্ষা না করে সব পেজের URL সরাসরি Bing ও অংশীদার ইঞ্জিনগুলোকে জানিয়ে দেয়। এটি নোটিফিকেশন — ইনডেক্সের গ্যারান্টি নয়।</p>
+            <div class="table-wrap">
+                <table class="data audit-table">
+                    <tbody>
+                        <tr><td>Key ফাইল</td><td class="cell-sub"><?php if ($indexnowKey === ''): ?>পাওয়া যায়নি — key ফাইল ডিপ্লয় হয়নি<?php elseif ($indexnowFileOk): ?>আছে — <a href="<?= e(repdoc_indexnow_key_location()) ?>" target="_blank" rel="noopener"><?= e('/' . $indexnowKey . '.txt') ?></a><?php else: ?>ফাইল আছে, কিন্তু key মিলছে না<?php endif; ?></td></tr>
+                        <tr><td>শেষ সাবমিশন</td><td class="cell-sub"><?php if ($indexnowLastRun === null): ?>এখনো পাঠানো হয়নি<?php else: ?><?= e(date('j M Y · H:i', (int) ($indexnowLastRun['at'] ?? 0))) ?> — <?= $bn(number_format((int) ($indexnowLastRun['count'] ?? 0))) ?>টি URL · <?= !empty($indexnowLastRun['ok']) ? 'সফল (HTTP ' . (int) ($indexnowLastRun['status'] ?? 0) . ')' : 'ব্যর্থ — ' . e((string) ($indexnowLastRun['error'] ?? '')) ?><?php endif; ?></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <form method="post" style="margin:12px 0 0">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="indexnow_submit">
+                <button type="submit" class="btn btn-secondary btn-sm" <?= $indexnowKey === '' ? 'disabled' : '' ?>>সব পেজ IndexNow-তে পাঠান (<?= $bn(number_format($sitemapCount)) ?>টি)</button>
+            </form>
         </div>
     </div>
 </div>

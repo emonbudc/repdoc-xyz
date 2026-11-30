@@ -48,6 +48,7 @@ $tools = [
     ['nav' => 'টেমপ্লেট শোকেস',          'name' => 'Template Showcase',              'cat' => 'Templates', 'url' => 'showcase/',                  'check' => 'showcase/index.php'],
     ['nav' => 'Word / Excel ফাইল',       'name' => 'Word / Excel Files',             'cat' => 'Templates', 'url' => 'officefiles/',              'check' => 'officefiles/index.php'],
     ['nav' => 'PSD / AI / PLP ফাইল',     'name' => 'PSD / AI / PLP Files',           'cat' => 'Templates', 'url' => 'offlinefiles/',             'check' => 'offlinefiles/index.php'],
+    ['nav' => 'TCB কার্ড অ্যাক্টিভেশন',   'name' => 'TCB Card Activation',            'cat' => 'TCB',       'url' => 'tools/tcb-card/',           'check' => 'tools/tcb-card/index.php', 'admin_only' => true],
 ];
 $cats = [
     'Birth'     => 'জন্ম ও মৃত্যু নিবন্ধন',
@@ -57,6 +58,7 @@ $cats = [
     'Education' => 'সনদ ও প্রত্যয়ন',
     'Documents' => 'ডকুমেন্ট',
     'Templates' => 'টেমপ্লেট ও ফাইল',
+    'TCB'       => 'TCB কার্ড',
 ];
 $visible = [];
 foreach ($tools as $t) {

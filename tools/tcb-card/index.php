@@ -1,0 +1,42 @@
+<?php
+/**
+ * ধাপ ০ — স্বাগতম
+ * TCB Card Sheba অ্যাপের public card activation ফ্লো-র ওয়েব সংস্করণ।
+ */
+declare(strict_types=1);
+
+require_once __DIR__ . '/lib/helpers.php';
+
+tcb_session_start();
+
+// আবার শুরু (সব মুছে নতুন সেশন)
+if (isset($_GET['reset'])) {
+    tcb_reset_flow();
+    header('Location: index.php');
+    exit;
+}
+
+tcb_page_head('TCB কার্ড অ্যাক্টিভেশন', 1);
+
+if (isset($_GET['err']) && $_GET['err'] === 'session_expired') {
+    echo '<div class="alert">সার্ভার সেশন শেষ করেছে (419)। আবার শুরু করুন।</div>';
+}
+tcb_show_flash();
+?>
+<div class="card">
+  <p><strong>গুরুত্বপূর্ণ তথ্য</strong> — এই পাতা দিয়ে আপনার TCB কার্ডটি নিজে নিজে
+     অ্যাক্টিভ করতে পারবেন। অ্যাপের মতোই ৫টি ধাপ: ক্যাপচা → কার্ডের ছবি →
+     OTP → মুখের ছবি → সম্পন্ন।</p>
+  <p>যা যা লাগবে:</p>
+  <ul>
+    <li>আপনার TCB কার্ডটি (ছবি তুলতে হবে)</li>
+    <li>কার্ডের QR-এ থাকা NID নম্বর (QR না পড়লে হাতে লিখতে পারবেন)</li>
+    <li>উপকারভোগীর মোবাইলে আসা OTP (সার্ভার SMS পাঠায়)</li>
+    <li>মুখের একটি পরিষ্কার ছবি (হাসিমুখ, চোখ খোলা, মুখ কাছে রেখে)</li>
+  </ul>
+  <div class="note">লক্ষ্য করুন: কার্ড ও মুখের ছবি শুধু যাচাইয়ের জন্য সার্ভারে
+    পাঠানো হয়; এই সাইটে সেগুলো স্থায়ীভাবে রাখা হয় না — ফ্লো শেষে মুছে ফেলা হয়।</div>
+  <a class="btn" href="captcha.php">শুরু করুন →</a>
+</div>
+<?php
+tcb_page_foot();

@@ -110,6 +110,6 @@ if ($error !== null) {
 </div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=20261201-2"></script>
 <?php
 tcb_page_foot();

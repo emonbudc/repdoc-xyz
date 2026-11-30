@@ -147,7 +147,9 @@
         } else if (benFilled) {
           qrNote.textContent = 'বারকোড থেকে Beneficiary ID পাওয়া গেছে — মিলিয়ে নিন। NID নম্বর হাতে লিখুন।';
         } else if (qrFilled) {
-          qrNote.textContent = 'QR থেকে তথ্য পাওয়া গেছে — Beneficiary ID হাতে লিখুন (কার্ডের নিচের বারকোডে থাকে)।';
+          qrNote.textContent = !window.ZXing
+            ? 'QR থেকে তথ্য পাওয়া গেছে — তবে বারকোড রিডার লোড হয়নি, Beneficiary ID হাতে লিখুন।'
+            : 'QR থেকে তথ্য পাওয়া গেছে — Beneficiary ID হাতে লিখুন (কার্ডের নিচের বারকোডে থাকে)।';
         } else if (text) {
           qrNote.textContent = 'QR পড়া গেছে, কিন্তু ভেতরের ফরম্যাট চেনা যায়নি — তথ্য হাতে লিখুন। QR-এর লেখা: ' + text;
         } else {

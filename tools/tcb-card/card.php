@@ -28,6 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($cardPath === null) {
             $error = $uploadError ?? 'কার্ডের ছবি আপলোড হয়নি।';
         } else {
+            // API ছবি নেয় সর্বোচ্চ 500 KB — বড় ছবি ছোট করে পাঠানো হয়
+            $sendPath = tcb_shrink_image($cardPath);
             $result = tcb_api_post('activation-beneficiary-search', [
                 'multipart' => [
                     'fields' => [
@@ -36,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'captcha'        => $_SESSION['captcha_answer'],
                         'captcha_key'    => $_SESSION['captcha_key'],
                     ],
-                    'files' => ['card_image' => $cardPath],
+                    'files' => ['card_image' => $sendPath],
                 ],
             ]);
             tcb_handle_419($result);
@@ -59,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // বৈধ কার্ড — OTP ধাপে
                 $_SESSION['beneficiary_id'] = $benId;
                 $_SESSION['qr_nid_number'] = $qrNid;
-                $_SESSION['card_image_path'] = $cardPath;
+                $_SESSION['card_image_path'] = $sendPath;
                 // অ্যাপের মতো প্রতিটি সার্চের পর ক্যাপচা রিফ্রেশ হয়
                 unset($_SESSION['captcha_key'], $_SESSION['captcha_img'], $_SESSION['captcha_img_mime'], $_SESSION['captcha_answer']);
                 header('Location: otp.php');
@@ -68,6 +70,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // ব্যর্থ — ছবি মুছে ক্যাপচা আবার নিতে বলা (অ্যাপও সার্চের পর ক্যাপচা রিফ্রেশ করে)
             @unlink($cardPath);
+            if ($sendPath !== $cardPath) {
+                @unlink($sendPath);
+            }
             unset($_SESSION['captcha_key'], $_SESSION['captcha_img'], $_SESSION['captcha_img_mime'], $_SESSION['captcha_answer']);
             $searchDebug = ['http' => (int) ($result['http'] ?? 0), 'raw' => (string) ($result['raw'] ?? '')];
             $error = tcb_server_message($result, 'কার্ড খুঁজে পাওয়া যায়নি। তথ্য মিলিয়ে আবার চেষ্টা করুন।');

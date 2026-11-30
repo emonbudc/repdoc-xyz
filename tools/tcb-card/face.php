@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $uploadError ?? 'মুখের ছবি আপলোড হয়নি।';
     } else {
         $cardPath = $_SESSION['card_image_path'];
+        // API ছবি নেয় সর্বোচ্চ 500 KB — দুটো ছবিই ছোট করে পাঠানো হয়
+        $faceSend = tcb_shrink_image($facePath);
+        $cardSend = tcb_shrink_image($cardPath);
         $result = tcb_api_post('activation-face-verification', [
             'multipart' => [
                 'fields' => [
@@ -29,8 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'otp_code'       => $_SESSION['otp_code'],
                 ],
                 'files' => [
-                    'face_image' => $facePath,
-                    'card_image' => $cardPath,
+                    'face_image' => $faceSend,
+                    'card_image' => $cardSend,
                 ],
             ],
         ]);

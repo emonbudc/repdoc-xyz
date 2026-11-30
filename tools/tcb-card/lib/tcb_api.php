@@ -228,6 +228,55 @@ function tcb_clear_uploads(): void
  * সার্ভারের রেসপন্স থেকে দেখানোর মতো বার্তা বের করা।
  * (অ্যাপ OTP-তে 404 হলে data["message"] দেখায়।)
  */
+/**
+ * API-র ছবির সীমা 500 KB — ফোনের ছবি তার চেয়ে বড় হয়। পাঠানোর আগে
+ * GD দিয়ে ছোট করে (প্রস্থ ধাপে ধাপে কমিয়ে, JPEG) ওই সীমার নিচে
+ * নামানো হয়। ছোট থাকলে/সম্ভব না হলে আসল পথই ফেরত যায়।
+ */
+function tcb_shrink_image(string $path, int $maxBytes = 450000): string
+{
+    $size = @filesize($path);
+    if ($size === false || $size <= $maxBytes || !function_exists('imagecreatefromjpeg')) {
+        return $path;
+    }
+    $info = @getimagesize($path);
+    if ($info === false) {
+        return $path;
+    }
+    $img = null;
+    if ($info[2] === IMAGETYPE_JPEG) {
+        $img = @imagecreatefromjpeg($path);
+    } elseif ($info[2] === IMAGETYPE_PNG) {
+        $img = @imagecreatefrompng($path);
+    }
+    if (!$img) {
+        return $path;
+    }
+    $w = imagesx($img);
+    $h = imagesy($img);
+    $out = $path . '-web.jpg';
+    foreach ([1600, 1280, 1024, 800] as $maxW) {
+        $nw = min($w, $maxW);
+        $nh = max(1, (int) round($h * $nw / $w));
+        $canvas = imagecreatetruecolor($nw, $nh);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        imagefill($canvas, 0, 0, $white);
+        imagecopyresampled($canvas, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        foreach ([82, 70, 58] as $q) {
+            imagejpeg($canvas, $out, $q);
+            clearstatcache(true, $out);
+            if ((int) filesize($out) <= $maxBytes) {
+                imagedestroy($canvas);
+                imagedestroy($img);
+                return $out;
+            }
+        }
+        imagedestroy($canvas);
+    }
+    imagedestroy($img);
+    return is_file($out) ? $out : $path;
+}
+
 function tcb_server_message(array $result, string $fallback): string
 {
     $data = $result['data'] ?? null;
@@ -241,6 +290,15 @@ function tcb_server_message(array $result, string $fallback): string
             foreach (['message', 'error'] as $k) {
                 if (!empty($data['data'][$k]) && is_string($data['data'][$k])) {
                     return (string) $data['data'][$k];
+                }
+            }
+            // validation-ধাঁচের উত্তর: {"data":{"card_image":["..."]}}
+            foreach ($data['data'] as $v) {
+                if (is_string($v) && $v !== '') {
+                    return $v;
+                }
+                if (is_array($v) && !empty($v[0]) && is_string($v[0])) {
+                    return $v[0];
                 }
             }
         }

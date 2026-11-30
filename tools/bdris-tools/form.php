@@ -267,6 +267,9 @@ function ff_app_save(array $details): void
     if (!is_dir($dir) || !is_writable($dir)) {
         return;
     }
+    $owner = bt_app_owner();
+    $details['user_id'] = $owner['user_id'];
+    $details['user_name'] = $owner['user_name'];
     $app = preg_replace('/[^0-9A-Za-z_-]/', '', (string)($details['application'] ?? ''));
     $iso = (string)($details['submitted_iso'] ?? date('c'));
     $key = $app !== '' ? $app : 'app-' . date('Ymd-His', strtotime($iso) ?: time());
@@ -293,6 +296,8 @@ function ff_app_save(array $details): void
     }
     $index[$key] = [
         'kind' => 'birth',
+        'user_id' => (int)($details['user_id'] ?? 0),
+        'user_name' => (string)($details['user_name'] ?? ''),
         'application' => (string)($details['application'] ?? ''),
         'submitted_at' => (string)($details['submitted_at'] ?? ''),
         'submitted_iso' => $iso,

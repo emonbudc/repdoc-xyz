@@ -51,6 +51,12 @@ function ix_apps(): array
 }
 
 $apps = ix_apps();
+// Per-user scoping: counts and recent list cover only the signed-in
+// user's own applications.
+$ixMyId = bt_my_user_id();
+$apps = array_values(array_filter($apps, function ($row) use ($ixMyId) {
+    return (int)($row['user_id'] ?? 0) === $ixMyId;
+}));
 $total = count($apps);
 $birthCount = 0;
 $deathCount = 0;

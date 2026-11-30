@@ -108,6 +108,9 @@ function cp_save(array $details): bool
     if ($ref === '' || !is_dir($dir) || !is_writable($dir)) {
         return false;
     }
+    $owner = bt_app_owner();
+    $details['user_id'] = $owner['user_id'];
+    $details['user_name'] = $owner['user_name'];
     $payload = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     if ($payload === false) {
         return false;
@@ -132,6 +135,8 @@ function cp_save(array $details): bool
     }
     $index[$ref] = [
         'kind' => 'correction',
+        'user_id' => (int)($details['user_id'] ?? 0),
+        'user_name' => (string)($details['user_name'] ?? ''),
         'application' => $ref,
         'submitted_at' => (string)($details['submitted_at'] ?? ''),
         'submitted_iso' => (string)($details['submitted_iso'] ?? ''),

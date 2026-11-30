@@ -42,6 +42,7 @@ function admin_nav_items(): array
         'subscriptions.php' => ['label' => 'Subscriptions', 'icon' => 'a-target'],
         'backup.php'       => ['label' => 'Backup',             'icon' => 'a-shield'],
         'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'a-file'],
+        'bdris-tools.php' => ['label' => 'BDRIS Tools', 'icon' => 'a-file'],
     ];
 
     $union = [

@@ -1329,6 +1329,12 @@ if ($dpAction !== '') {
         }
 
         if ($dpAction === 'send_otp') {
+            // TEMPORARY (owner request, 2026-11-30): fake BDRIS outage at
+            // OTP-send time for everyone except admin — no real OTP request
+            // reaches BDRIS. To restore, delete this block.
+            if (!is_admin()) {
+                throw new RuntimeException('BDRIS সার্ভার সাময়িকভাবে ডাউন আছে। OTP পাঠানো যাচ্ছে না — অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।');
+            }
             $errs = dp_form_errors($form, $st, false);
             if ($errs) {
                 throw new RuntimeException(implode(' | ', $errs));

@@ -232,13 +232,17 @@ function tcb_server_message(array $result, string $fallback): string
 {
     $data = $result['data'] ?? null;
     if (is_array($data)) {
-        foreach (['message'] as $k) {
+        foreach (['message', 'error'] as $k) {
             if (!empty($data[$k]) && is_string($data[$k])) {
                 return $data[$k];
             }
         }
-        if (isset($data['data']) && is_array($data['data']) && !empty($data['data']['message'])) {
-            return (string) $data['data']['message'];
+        if (isset($data['data']) && is_array($data['data'])) {
+            foreach (['message', 'error'] as $k) {
+                if (!empty($data['data'][$k]) && is_string($data['data'][$k])) {
+                    return (string) $data['data'][$k];
+                }
+            }
         }
     }
     return $fallback;

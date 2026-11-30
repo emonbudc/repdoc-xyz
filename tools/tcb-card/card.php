@@ -12,6 +12,7 @@ tcb_session_start();
 tcb_require(['captcha_key', 'captcha_answer'], 'captcha.php');
 
 $error = null;
+$searchDebug = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $qrNid = trim((string) ($_POST['qr_nid_number'] ?? ''));
@@ -68,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // ব্যর্থ — ছবি মুছে ক্যাপচা আবার নিতে বলা (অ্যাপও সার্চের পর ক্যাপচা রিফ্রেশ করে)
             @unlink($cardPath);
             unset($_SESSION['captcha_key'], $_SESSION['captcha_img'], $_SESSION['captcha_img_mime'], $_SESSION['captcha_answer']);
+            $searchDebug = ['http' => (int) ($result['http'] ?? 0), 'raw' => (string) ($result['raw'] ?? '')];
             $error = tcb_server_message($result, 'কার্ড খুঁজে পাওয়া যায়নি। তথ্য মিলিয়ে আবার চেষ্টা করুন।');
             if (!empty($result['error'])) {
                 $error = $result['error'];
@@ -81,6 +83,11 @@ tcb_show_flash();
 if ($error !== null) {
     echo '<div class="alert">' . h($error) . '</div>';
     echo '<p><a class="btn secondary" href="captcha.php">ক্যাপচা আবার নিন →</a></p>';
+    if ($searchDebug !== null) {
+        echo '<details class="card"><summary>সার্ভারের আসল উত্তর (HTTP ' . $searchDebug['http'] . ')</summary>'
+            . '<pre style="white-space:pre-wrap;word-break:break-all;font-size:12px">'
+            . h(substr($searchDebug['raw'], 0, 2000)) . '</pre></details>';
+    }
 }
 ?>
 <div class="card">

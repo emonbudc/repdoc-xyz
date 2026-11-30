@@ -80,6 +80,6 @@ if ($error !== null) {
     <button class="btn" type="submit">যাচাই করুন →</button>
   </form>
 </div>
-<script src="assets/app.js?v=20261201-2"></script>
+<script src="assets/app.js?v=20261201-3"></script>
 <?php
 tcb_page_foot();

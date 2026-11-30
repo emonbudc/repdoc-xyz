@@ -94,22 +94,24 @@ if ($error !== null) {
     <p class="hint">দুটোভাবেই দিতে পারবেন — ক্যামেরায় তুলে, বা গ্যালারি/ফাইল থেকে। কার্ডটি পরিষ্কারভাবে, আলোতে তুলুন। JPG/PNG, সর্বোচ্চ ৫ MB।</p>
     <p class="file-name" id="card_file_name"></p>
     <img id="card_preview" class="preview" alt="কার্ডের ছবির প্রিভিউ">
+    <p class="hint" id="qr_note">ছবি দিলেই QR ও বারকোড পড়ে কার্ড স্বয়ংক্রিয়ভাবে খুঁজে পরের ধাপে নিয়ে যাওয়া হবে — কিছু লিখতে হবে না।</p>
 
-    <label for="qr_nid_number">QR-এর লেখা (পুরো স্ট্রিং)</label>
-    <input type="text" id="qr_nid_number" name="qr_nid_number"
-           placeholder="QR-এর পুরো লেখা, কমাসহ" required>
-    <p class="hint" id="qr_note">ছবিতে QR থাকলে তার পুরো লেখাটা (কমাসহ) এখানে নিজে থেকেই বসবে।</p>
+    <div id="manual_fields" style="display:none">
+      <label for="qr_nid_number">QR-এর লেখা (পুরো স্ট্রিং)</label>
+      <input type="text" id="qr_nid_number" name="qr_nid_number"
+             placeholder="QR-এর পুরো লেখা, কমাসহ">
 
-    <label for="beneficiary_id">Beneficiary ID</label>
-    <input type="text" id="beneficiary_id" name="beneficiary_id"
-           placeholder="কার্ডের নিচের বারকোডের নম্বর" required>
-    <p class="hint">কার্ডের নিচের 1D বারকোড (কালো দাগের স্ট্রিপ) থেকে আসে — ছাপা ফ্যামিলি কার্ড নম্বর নয়।</p>
+      <label for="beneficiary_id">Beneficiary ID</label>
+      <input type="text" id="beneficiary_id" name="beneficiary_id"
+             placeholder="কার্ডের নিচের বারকোডের নম্বর">
+      <p class="hint">কার্ডের নিচের 1D বারকোড (কালো দাগের স্ট্রিপ) থেকে আসে — ছাপা ফ্যামিলি কার্ড নম্বর নয়।</p>
 
-    <button class="btn" type="submit">কার্ড খুঁজুন →</button>
+      <button class="btn" type="submit">কার্ড খুঁজুন →</button>
+    </div>
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script src="assets/app.js?v=20261201-2"></script>
+<script src="assets/app.js?v=20261201-3"></script>
 <?php
 tcb_page_foot();

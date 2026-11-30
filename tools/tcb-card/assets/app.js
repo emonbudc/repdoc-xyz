@@ -93,6 +93,7 @@
   qrInput.addEventListener('change', function () {
     var file = qrInput.files && qrInput.files[0];
     if (!file) return;
+    if (qrNote) qrNote.textContent = 'ছবি পড়া হচ্ছে…';
     var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function () {
@@ -141,19 +142,31 @@
         benFilled = true;
       }
 
+      // দুটোই পাওয়া গেলে নিজে থেকেই সাবমিট — পরের ধাপে চলে যাবে
+      if (qrFilled && benFilled) {
+        if (qrNote) qrNote.textContent = 'কার্ড পাওয়া গেছে — যাচাই করে পরের ধাপে নেওয়া হচ্ছে…';
+        var form = qrInput.form;
+        if (form) {
+          if (form.requestSubmit) form.requestSubmit();
+          else form.submit();
+        }
+        return;
+      }
+
+      // কিছু পাওয়া যায়নি/অর্ধেক পাওয়া গেছে — হাতে লেখার ঘর দেখান
+      var manual = document.getElementById('manual_fields');
+      if (manual) manual.style.display = '';
       if (qrNote) {
-        if (qrFilled && benFilled) {
-          qrNote.textContent = 'QR ও বারকোড থেকে তথ্য পাওয়া গেছে — ঠিক আছে কি না মিলিয়ে নিন।';
-        } else if (benFilled) {
-          qrNote.textContent = 'বারকোড থেকে Beneficiary ID পাওয়া গেছে — মিলিয়ে নিন। NID নম্বর হাতে লিখুন।';
+        if (benFilled) {
+          qrNote.textContent = 'বারকোড থেকে Beneficiary ID পাওয়া গেছে — QR-এর লেখাটা লিখে বোতাম চাপুন।';
         } else if (qrFilled) {
           qrNote.textContent = !window.ZXing
-            ? 'QR থেকে তথ্য পাওয়া গেছে — তবে বারকোড রিডার লোড হয়নি, Beneficiary ID হাতে লিখুন।'
-            : 'QR থেকে তথ্য পাওয়া গেছে — Beneficiary ID হাতে লিখুন (কার্ডের নিচের বারকোডে থাকে)।';
+            ? 'QR পাওয়া গেছে, তবে বারকোড রিডার লোড হয়নি — Beneficiary ID লিখে বোতাম চাপুন।'
+            : 'QR পাওয়া গেছে, কিন্তু বারকোড পড়া যায়নি — Beneficiary ID লিখে বোতাম চাপুন।';
         } else if (text) {
           qrNote.textContent = 'QR পড়া গেছে, কিন্তু ভেতরের ফরম্যাট চেনা যায়নি — তথ্য হাতে লিখুন। QR-এর লেখা: ' + text;
         } else {
-          qrNote.textContent = 'ছবিতে QR/বারকোড পাওয়া যায়নি — NID নম্বর ও Beneficiary ID হাতে লিখুন।';
+          qrNote.textContent = 'ছবিতে QR/বারকোড পড়া যায়নি — আরেকটা স্পষ্ট ছবি দিন, অথবা তথ্য হাতে লিখুন।';
         }
       }
     };

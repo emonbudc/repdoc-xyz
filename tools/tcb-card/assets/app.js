@@ -1,59 +1,54 @@
 /**
- * TCB Card PHP — ব্রাউজার-সাইড ছোট সহায়ক স্ক্রিপ্ট।
+ * TCB Card PHP — ব্রাউজার-সাইড সহায়ক স্ক্রিপ্ট।
  *
- * কাজ: কার্ডের ছবি বাছলে QR পড়ার চেষ্টা (jsQR, CDN থেকে — না
- * পাওয়া গেলে হাতে লেখা ফিল্ডই ভরসা), কার্ডের নিচের Code 128
- * বারকোড থেকে Beneficiary ID পড়া (ZXing, CDN থেকে), আর ছবির
- * প্রিভিউ দেখানো।
+ * কাজ: ছবির প্রিভিউ, ক্যামেরা/আপলোড বোতাম, কার্ডের ছবি বাছলে QR
+ * পড়া (jsQR, CDN থেকে) ও কার্ডের নিচের Code 128 বারকোড থেকে
+ * Beneficiary ID পড়া (ZXing, CDN থেকে) — দুটো মিললে ফর্ম নিজে
+ * থেকেই সাবমিট হয়।
+ * সব লিসেনার document-এ delegation দিয়ে বাঁধা, যাতে AJAX-এ
+ * (flow.js) ধাপের HTML বদলে গেলেও হ্যান্ডলারগুলো কাজ করে।
  * কোনো গোপন কোড বা সার্ভার-কল এখানে নেই — সব API কল PHP দিয়ে হয়।
  */
 (function () {
   'use strict';
 
   // ছবির প্রিভিউ + বাছা ফাইলের নাম
-  function bindPreview(inputId, imgId) {
-    var input = document.getElementById(inputId);
-    var img = document.getElementById(imgId);
-    if (!input || !img) return;
-    input.addEventListener('change', function () {
-      var file = input.files && input.files[0];
-      var nameEl = document.getElementById(inputId.replace('_image', '_file_name'));
-      if (!file) { img.style.display = 'none'; if (nameEl) nameEl.textContent = ''; return; }
-      if (nameEl) nameEl.textContent = 'বাছা ফাইল: ' + file.name;
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        img.src = e.target.result;
-        img.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-  bindPreview('card_image', 'card_preview');
-  bindPreview('face_image', 'face_preview');
+  document.addEventListener('change', function (ev) {
+    var input = ev.target;
+    if (!input || (input.id !== 'card_image' && input.id !== 'face_image')) return;
+    var img = document.getElementById(input.id.replace('_image', '_preview'));
+    var nameEl = document.getElementById(input.id.replace('_image', '_file_name'));
+    var file = input.files && input.files[0];
+    if (!file) {
+      if (img) img.style.display = 'none';
+      if (nameEl) nameEl.textContent = '';
+      return;
+    }
+    if (nameEl) nameEl.textContent = 'বাছা ফাইল: ' + file.name;
+    if (!img) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      img.src = e.target.result;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
 
   // ছবি দেওয়ার দুই অপশন: ক্যামেরা / আপলোড
   // (একটাই file input; বাটন চাপলে capture অ্যাট্রিবিউট বসিয়ে/সরিয়ে খোলা হয়)
   var captureValues = { card_image: 'environment', face_image: 'user' };
-  var fileButtons = document.querySelectorAll('[data-file-target]');
-  Array.prototype.forEach.call(fileButtons, function (btn) {
-    btn.addEventListener('click', function () {
-      var input = document.getElementById(btn.getAttribute('data-file-target'));
-      if (!input) return;
-      if (btn.getAttribute('data-file-mode') === 'capture') {
-        input.setAttribute('capture', captureValues[input.id] || 'environment');
-      } else {
-        input.removeAttribute('capture');
-      }
-      input.click();
-    });
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-file-target]') : null;
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute('data-file-target'));
+    if (!input) return;
+    if (btn.getAttribute('data-file-mode') === 'capture') {
+      input.setAttribute('capture', captureValues[input.id] || 'environment');
+    } else {
+      input.removeAttribute('capture');
+    }
+    input.click();
   });
-
-  // QR (jsQR) + বারকোড (ZXing) পড়ার চেষ্টা
-  var qrInput = document.getElementById('card_image');
-  var qrNote = document.getElementById('qr_note');
-  var nidField = document.getElementById('qr_nid_number');
-  var benField = document.getElementById('beneficiary_id');
-  if (!qrInput) return;
 
   // কার্ডের নিচের Code 128 বারকোডে Beneficiary ID থাকে — jsQR বারকোড
   // পড়ে না, তাই ZXing দিয়ে আলাদা করে পড়া হয়। বারকোডের অংশটুকু
@@ -108,7 +103,7 @@
     return cv;
   }
 
-  function findBeneficiaryId(img) {
+  function findBeneficiaryId(img, benField) {
     if (!window.ZXing || !benField || benField.value) return '';
     // বাস্তব কার্ডের ছবিতে দেখা গেছে: আসল রেজোলিউশনে ZXing মাঝে
     // মাঝে বারকোড ধরতে পারে না, কিন্তু একই অংশ ১২০০px-এ নামিয়ে
@@ -139,7 +134,13 @@
     return '';
   }
 
-  qrInput.addEventListener('change', function () {
+  // কার্ডের ছবি বাছলে QR + বারকোড পড়া (delegation)
+  document.addEventListener('change', function (ev) {
+    var qrInput = ev.target;
+    if (!qrInput || qrInput.id !== 'card_image') return;
+    var qrNote = document.getElementById('qr_note');
+    var nidField = document.getElementById('qr_nid_number');
+    var benField = document.getElementById('beneficiary_id');
     var file = qrInput.files && qrInput.files[0];
     if (!file) return;
     if (qrNote) qrNote.textContent = 'ছবি পড়া হচ্ছে…';
@@ -147,7 +148,7 @@
     var img = new Image();
     img.onload = function () {
       // আগে বারকোড (আসল রেজোলিউশনের ছবি লাগে), পরে QR
-      var benText = findBeneficiaryId(img);
+      var benText = findBeneficiaryId(img, benField);
 
       var code = null;
       if (window.jsQR) {

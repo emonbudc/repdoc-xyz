@@ -32,6 +32,19 @@ require_once __DIR__ . '/tcb_api.php';
         session_write_close();
     }
     session_name('TCBSESSID');
+    // The session ID must change too, not just the name: otherwise the
+    // TCB session resumes the Repdoc session's ID and both share one
+    // session file — tcb_reset_flow() then wipes the Repdoc login as
+    // well (the "another card logs me out" bug). A TCB cookie holding
+    // the old shared ID is rejected for the same reason.
+    $repdocSid = session_id();
+    $tcbSid = $_COOKIE['TCBSESSID'] ?? '';
+    if (is_string($tcbSid) && $tcbSid !== $repdocSid
+        && preg_match('/^[A-Za-z0-9,-]{22,256}$/', $tcbSid)) {
+        session_id($tcbSid);
+    } else {
+        session_id(bin2hex(random_bytes(16)));
+    }
 })();
 
 /** সেশন শুরু + কুকি সুরক্ষা। */
@@ -146,7 +159,7 @@ function tcb_page_head(string $title, int $step = 0): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261201-5">
+<link rel="stylesheet" href="assets/style.css?v=20261201-6">
 </head>
 <body>
 <header class="topbar">
@@ -155,7 +168,7 @@ function tcb_page_head(string $title, int $step = 0): void
     <span class="brand-sub">TCB Card Sheba — পাবলিক কার্ড অ্যাক্টিভেশন (ওয়েব)</span>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="tcb_main">
 <?php if ($step > 0): ?>
   <ol class="steps">
     <?php foreach ($steps as $i => $label): $n = $i + 1; ?>
@@ -181,6 +194,10 @@ function tcb_page_foot(): void
     <p><a href="index.php?reset=1">আবার শুরু করুন</a></p>
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="assets/app.js?v=20261201-6"></script>
+<script src="assets/flow.js?v=20261201-6"></script>
 </body>
 </html>
 <?php

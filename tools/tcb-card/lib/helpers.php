@@ -159,7 +159,8 @@ function tcb_page_head(string $title, int $step = 0): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261201-6">
+<link rel="stylesheet" href="assets/style.css?v=20261201-7">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body>
 <header class="topbar">
@@ -189,8 +190,6 @@ function tcb_page_foot(): void
 </main>
 <footer class="footer">
   <div class="wrap">
-    <p>এটি TCB Card Sheba অ্যাপের পাবলিক কার্ড অ্যাক্টিভেশন ফ্লো-র ওয়েব সংস্করণ।
-       আপনার তথ্য শুধু এই সেশনে ব্যবহৃত হয়; ফ্লো শেষে আপলোড করা ছবি মুছে ফেলা হয়।</p>
     <p><a href="index.php?reset=1">আবার শুরু করুন</a></p>
   </div>
 </footer>

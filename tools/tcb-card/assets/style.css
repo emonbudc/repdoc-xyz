@@ -189,3 +189,8 @@ input:focus { outline: none; background: #fff; border-color: #8db4ea; box-shadow
   background: #1f2937; color: #fff; padding: 9px 18px; border-radius: 999px;
   font-size: 14px; z-index: 60; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
 }
+
+/* Google Material Icons (emoji-র বদলে) */
+.material-icons { vertical-align: middle; }
+.btn .material-icons { font-size: 19px; margin-right: 5px; }
+.success-icon .material-icons { font-size: 56px; }

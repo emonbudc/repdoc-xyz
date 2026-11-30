@@ -73,8 +73,8 @@ if ($error !== null) {
   <form method="post" action="face.php" enctype="multipart/form-data">
     <label>মুখের ছবি</label>
     <div class="btn-row">
-      <button class="btn" type="button" data-file-target="face_image" data-file-mode="capture">📷 ক্যামেরায় ছবি তোলো</button>
-      <button class="btn secondary" type="button" data-file-target="face_image" data-file-mode="upload">📁 গ্যালারি থেকে আপলোড করো</button>
+      <button class="btn" type="button" data-file-target="face_image" data-file-mode="capture"><span class="material-icons">photo_camera</span> ক্যামেরায় ছবি তোলো</button>
+      <button class="btn secondary" type="button" data-file-target="face_image" data-file-mode="upload"><span class="material-icons">upload_file</span> গ্যালারি থেকে আপলোড করো</button>
     </div>
     <input type="file" id="face_image" name="face_image" accept="image/*" class="file-hidden" required>
     <p class="hint">দুটোভাবেই দিতে পারবেন — ক্যামেরায় তুলে, বা গ্যালারি/ফাইল থেকে। JPG/PNG, সর্বোচ্চ ৫ MB।</p>

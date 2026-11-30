@@ -26,7 +26,7 @@ tcb_reset_flow();
 tcb_page_head($delivered ? 'কার্ড ইতিমধ্যে ডেলিভারি হয়েছে' : 'কার্ড অ্যাক্টিভেশন সম্পন্ন', 6);
 ?>
 <div class="card">
-  <div class="success-icon">✅</div>
+  <div class="success-icon"><span class="material-icons">check_circle</span></div>
   <?php if ($delivered): ?>
     <p>এই কার্ডটি <strong>ইতিমধ্যে ডেলিভারি হয়ে গেছে</strong>, তাই নতুন করে
        অ্যাক্টিভ করার দরকার নেই।</p>

@@ -2,7 +2,9 @@
  * TCB Card PHP — ব্রাউজার-সাইড ছোট সহায়ক স্ক্রিপ্ট।
  *
  * কাজ: কার্ডের ছবি বাছলে QR পড়ার চেষ্টা (jsQR, CDN থেকে — না
- * পাওয়া গেলে হাতে লেখা ফিল্ডই ভরসা), আর ছবির প্রিভিউ দেখানো।
+ * পাওয়া গেলে হাতে লেখা ফিল্ডই ভরসা), কার্ডের নিচের Code 128
+ * বারকোড থেকে Beneficiary ID পড়া (ZXing, CDN থেকে), আর ছবির
+ * প্রিভিউ দেখানো।
  * কোনো গোপন কোড বা সার্ভার-কল এখানে নেই — সব API কল PHP দিয়ে হয়।
  */
 (function () {
@@ -46,12 +48,47 @@
     });
   });
 
-  // QR পড়ার চেষ্টা (jsQR থাকলে)
+  // QR (jsQR) + বারকোড (ZXing) পড়ার চেষ্টা
   var qrInput = document.getElementById('card_image');
   var qrNote = document.getElementById('qr_note');
   var nidField = document.getElementById('qr_nid_number');
   var benField = document.getElementById('beneficiary_id');
-  if (!qrInput || !window.jsQR) return;
+  if (!qrInput) return;
+
+  // কার্ডের নিচের Code 128 বারকোডে Beneficiary ID থাকে — jsQR বারকোড
+  // পড়ে না, তাই ZXing দিয়ে আলাদা করে পড়া হয়। বারকোডের অংশটুকু
+  // আসল রেজোলিউশনে ক্রপ করে দিলে তবেই ZXing পড়তে পারে (পুরো ছবি
+  // ছোট করে দিলে বারকোডের দাগ মিলিয়ে যায়)।
+  function decodeBarcodeCanvas(cv) {
+    var source = new ZXing.HTMLCanvasElementLuminanceSource(cv);
+    var bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source));
+    var hints = new Map();
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    var reader = new ZXing.MultiFormatReader();
+    reader.setHints(hints);
+    var res = reader.decode(bitmap);
+    return res && res.getText ? String(res.getText()).trim() : '';
+  }
+
+  function findBeneficiaryId(img) {
+    if (!window.ZXing || !benField || benField.value) return '';
+    var bands = [[0.55, 0.90], [0.60, 0.84]];
+    for (var i = 0; i < bands.length; i++) {
+      try {
+        var y0 = Math.floor(img.height * bands[i][0]);
+        var y1 = Math.floor(img.height * bands[i][1]);
+        var cv = document.createElement('canvas');
+        cv.width = img.width;
+        cv.height = y1 - y0;
+        var cx = cv.getContext('2d');
+        cx.drawImage(img, 0, y0, img.width, y1 - y0, 0, 0, cv.width, cv.height);
+        var t = decodeBarcodeCanvas(cv);
+        if (/^[0-9]+$/.test(t)) return t;
+      } catch (e) { /* এই ব্যান্ডে বারকোড মেলেনি — পরেরটা দেখুন */ }
+    }
+    return '';
+  }
 
   qrInput.addEventListener('change', function () {
     var file = qrInput.files && qrInput.files[0];
@@ -59,44 +96,63 @@
     var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function () {
-      var canvas = document.createElement('canvas');
-      var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      var ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      // আগে বারকোড (আসল রেজোলিউশনের ছবি লাগে), পরে QR
+      var benText = findBeneficiaryId(img);
+
       var code = null;
-      try { code = window.jsQR(data.data, data.width, data.height); } catch (e) { code = null; }
+      if (window.jsQR) {
+        var canvas = document.createElement('canvas');
+        var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        try { code = window.jsQR(data.data, data.width, data.height); } catch (e) { code = null; }
+      }
       URL.revokeObjectURL(url);
-      if (!code || !code.data) {
-        if (qrNote) qrNote.textContent = 'ছবিতে QR পাওয়া যায়নি — NID নম্বর ও Beneficiary ID হাতে লিখুন।';
-        return;
-      }
-      var text = String(code.data).trim();
-      var filled = false;
-      // QR-এর ভেতর JSON থাকলে beneficiary_id / nid খোঁজা
-      try {
-        var obj = JSON.parse(text);
-        if (obj && typeof obj === 'object') {
-          var nid = obj.qr_nid_number || obj.nid_number || obj.nid || obj.NID || '';
-          var ben = obj.beneficiary_id || obj.beneficiaryId || obj.beneficiary || '';
-          if (nid && nidField && !nidField.value) { nidField.value = String(nid); filled = true; }
-          if (ben && benField && !benField.value) { benField.value = String(ben); filled = true; }
+
+      var qrFilled = false;
+      var benFilled = false;
+      var text = code && code.data ? String(code.data).trim() : '';
+      if (text) {
+        // QR-এর ভেতর JSON থাকলে beneficiary_id / nid খোঁজা
+        try {
+          var obj = JSON.parse(text);
+          if (obj && typeof obj === 'object') {
+            var nid = obj.qr_nid_number || obj.nid_number || obj.nid || obj.NID || '';
+            var ben = obj.beneficiary_id || obj.beneficiaryId || obj.beneficiary || '';
+            if (nid && nidField && !nidField.value) { nidField.value = String(nid); qrFilled = true; }
+            if (ben && benField && !benField.value) { benField.value = String(ben); benFilled = true; }
+          }
+        } catch (e) { /* JSON নয় — নিচে দেখুন */ }
+        // TCB কার্ডের QR: "সংখ্যা,সংখ্যা" — পুরো স্ট্রিংটাই qr_nid_number-এ যায়
+        if (!qrFilled && /^[0-9]+,[0-9]+$/.test(text)) {
+          if (nidField && !nidField.value) { nidField.value = text; qrFilled = true; }
         }
-      } catch (e) { /* JSON নয় — নিচে দেখুন */ }
-      // TCB কার্ডের QR: "সংখ্যা,সংখ্যা" — পুরো স্ট্রিংটাই qr_nid_number-এ যায়
-      if (!filled && /^[0-9]+,[0-9]+$/.test(text)) {
-        if (nidField && !nidField.value) { nidField.value = text; filled = true; }
+        // শুধু সংখ্যা হলে NID ধরা
+        if (!qrFilled && /^[0-9]{10,17}$/.test(text)) {
+          if (nidField && !nidField.value) { nidField.value = text; qrFilled = true; }
+        }
       }
-      // শুধু সংখ্যা হলে NID ধরা
-      if (!filled && /^[0-9]{10,17}$/.test(text)) {
-        if (nidField && !nidField.value) { nidField.value = text; filled = true; }
+      // বারকোড থেকে Beneficiary ID (JSON-এ না পেলে)
+      if (!benFilled && benText && benField && !benField.value) {
+        benField.value = benText;
+        benFilled = true;
       }
+
       if (qrNote) {
-        qrNote.textContent = filled
-          ? 'QR থেকে তথ্য পাওয়া গেছে — ঠিক আছে কি না মিলিয়ে নিন।'
-          : 'QR পড়া গেছে, কিন্তু ভেতরের ফরম্যাট চেনা যায়নি — তথ্য হাতে লিখুন। QR-এর লেখা: ' + text;
+        if (qrFilled && benFilled) {
+          qrNote.textContent = 'QR ও বারকোড থেকে তথ্য পাওয়া গেছে — ঠিক আছে কি না মিলিয়ে নিন।';
+        } else if (benFilled) {
+          qrNote.textContent = 'বারকোড থেকে Beneficiary ID পাওয়া গেছে — মিলিয়ে নিন। NID নম্বর হাতে লিখুন।';
+        } else if (qrFilled) {
+          qrNote.textContent = 'QR থেকে তথ্য পাওয়া গেছে — Beneficiary ID হাতে লিখুন (কার্ডের নিচের বারকোডে থাকে)।';
+        } else if (text) {
+          qrNote.textContent = 'QR পড়া গেছে, কিন্তু ভেতরের ফরম্যাট চেনা যায়নি — তথ্য হাতে লিখুন। QR-এর লেখা: ' + text;
+        } else {
+          qrNote.textContent = 'ছবিতে QR/বারকোড পাওয়া যায়নি — NID নম্বর ও Beneficiary ID হাতে লিখুন।';
+        }
       }
     };
     img.onerror = function () { URL.revokeObjectURL(url); };

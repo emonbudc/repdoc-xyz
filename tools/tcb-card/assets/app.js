@@ -91,29 +91,38 @@
     return new ZXing.RGBLuminanceSource(argb, cv.width, cv.height);
   }
 
-  function cropCanvas(img, fy0, fy1, flip) {
+  function cropCanvas(img, fy0, fy1, flip, targetW) {
     var y0 = Math.floor(img.height * fy0);
     var y1 = Math.floor(img.height * fy1);
+    var w = targetW && targetW < img.width ? targetW : img.width;
+    var h = Math.round((y1 - y0) * (w / img.width));
     var cv = document.createElement('canvas');
-    cv.width = img.width;
-    cv.height = y1 - y0;
+    cv.width = w;
+    cv.height = h;
     var cx = cv.getContext('2d');
     if (flip) {
-      cx.translate(cv.width, cv.height);
+      cx.translate(w, h);
       cx.rotate(Math.PI);
     }
-    cx.drawImage(img, 0, y0, img.width, y1 - y0, 0, 0, cv.width, cv.height);
+    cx.drawImage(img, 0, y0, img.width, y1 - y0, 0, 0, w, h);
     return cv;
   }
 
   function findBeneficiaryId(img) {
     if (!window.ZXing || !benField || benField.value) return '';
-    var tries = [
-      cropCanvas(img, 0.55, 0.90, false),
-      cropCanvas(img, 0.60, 0.84, false),
-      cropCanvas(img, 0.50, 0.95, false),
-      cropCanvas(img, 0.55, 0.90, true)
-    ];
+    // বাস্তব কার্ডের ছবিতে দেখা গেছে: আসল রেজোলিউশনে ZXing মাঝে
+    // মাঝে বারকোড ধরতে পারে না, কিন্তু একই অংশ ১২০০px-এ নামিয়ে
+    // দিলে পড়ে — তাই প্রতি ব্যান্ডে আসল + ছোট দুই সাইজেই চেষ্টা।
+    var bands = [[0.55, 0.90], [0.60, 0.84], [0.50, 0.95]];
+    var tries = [];
+    for (var bi = 0; bi < bands.length; bi++) {
+      tries.push(cropCanvas(img, bands[bi][0], bands[bi][1], false, 0));
+      if (img.width > 1300) {
+        tries.push(cropCanvas(img, bands[bi][0], bands[bi][1], false, 1200));
+        tries.push(cropCanvas(img, bands[bi][0], bands[bi][1], false, 900));
+      }
+    }
+    tries.push(cropCanvas(img, 0.55, 0.90, true, 0));
     if (img.width * img.height <= 8000000) {
       var full = document.createElement('canvas');
       full.width = img.width;

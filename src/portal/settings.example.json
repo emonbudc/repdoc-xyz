@@ -1,0 +1,1 @@
+{"_comment":"Copy this shape into love/portal_settings.json (web-denied, never commit that file). The token value is pasted by the owner on the server only — it is never shown in the portal, only used as a Bearer header for read-only Cloudflare API calls.","cloudflare":{"token":"","zone_id":"56a5e3bc2234bc6fc90b13116534510b"}}

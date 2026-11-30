@@ -42,6 +42,17 @@ function admin_nav_items(): array
         'subscriptions.php' => ['label' => 'Subscriptions', 'icon' => 'a-target'],
         'backup.php'       => ['label' => 'Backup',             'icon' => 'a-shield'],
         'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'a-file'],
+        'portal'           => [
+            'label'    => 'Site Portal',
+            'icon'     => 'a-pulse',
+            'href'     => 'portal/index.php',
+            'children' => [
+                'portal/index.php'      => ['label' => 'Overview',          'icon' => 'a-home'],
+                'portal/cloudflare.php' => ['label' => 'Cloudflare',        'icon' => 'a-grid'],
+                'portal/security.php'   => ['label' => 'Security Center',   'icon' => 'a-shield'],
+                'portal/domain.php'     => ['label' => 'Domain & Hosting',  'icon' => 'a-pin'],
+            ],
+        ],
     ];
 
     $union = [
@@ -331,7 +342,7 @@ function admin_page_start(string $title, string $active): void
         ['label' => '', 'keys' => ['changelog.php']],
         ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
         ['label' => 'SEO & Monetization', 'keys' => ['seo.php', 'ads', 'important-links.php']],
-        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php', 'pdf-tools-setup.php']],
+        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php', 'pdf-tools-setup.php', 'portal']],
         ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
     ];
     $navAssigned = [];
@@ -349,6 +360,9 @@ function admin_page_start(string $title, string $active): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?php if (str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/portal/')): ?>
+        <base href="../">
+    <?php endif; ?>
     <title><?= e($title) ?> — Repdoc Admin</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="assets/favicon.png">

@@ -1,0 +1,25 @@
+DirectoryIndex index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^(?:love|scripts|tests|android|\.git|\.github|\.kiro)(?:/|$) - [F,L,NC]
+    RewriteRule \.(?:md|csv|bak|sql|db|log|ini|sh|env)$ - [F,L,NC]
+    RewriteRule ^(?:gate|setup-links)\.php$ - [F,L,NC]
+    RewriteRule ^src/.*\.php$ - [F,L,NC]
+
+    # This docroot serves only the portal itself: the four portal pages
+    # (at the root and under portal/, where the admin layout's relative
+    # links land), static assets under src/ + assets/, the favicon, and
+    # public/ (login/logout, reached through symlinks into the main
+    # tree). Anything else — e.g. sidebar links to other admin pages —
+    # belongs to the main admin, so send it there.
+    RewriteCond %{REQUEST_URI} !^/(?:index\.php|cloudflare\.php|security\.php|domain\.php)?$
+    RewriteCond %{REQUEST_URI} !^/portal(?:/|$)
+    RewriteCond %{REQUEST_URI} !^/(?:src|public|assets)(?:/|$)
+    RewriteCond %{REQUEST_URI} !^/favicon\.ico$
+    RewriteRule ^ https://repdoc.xyz/admin%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+php_value auto_prepend_file /home/repdocxy/public_html/portal.repdoc.xyz/gate.php

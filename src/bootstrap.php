@@ -2160,9 +2160,9 @@ function repdoc_default_tools(): array
     return [
         'birth_generator' => 'Birth certificate generator',
         'death_generator' => 'Death certificate generator',
-        'birth_search'    => 'Birth record search',
-        'birth_export'    => 'Record export / download',
-        'birth_detail'    => 'Record detail',
+        // BDRIS Tools (search / detail / export) is free by the owner's
+        // decision (2026-12-01) — its keys are intentionally absent here
+        // and filtered out in tool_prices(), so it can never be priced.
         'voter_search'    => 'Voter list search (V2)',
         'pdf_voter_list'  => 'PDF: Voter list converter',
         'pdf_birth_book'  => 'PDF: Birth book converter',
@@ -2260,6 +2260,9 @@ function tool_prices(): array
             }
         } catch (Throwable $e) {}
     }
+    // BDRIS Tools is never priceable (owner's decision, 2026-12-01):
+    // drop any legacy rows the tools table may still hold for it.
+    unset($out['birth_search'], $out['birth_export'], $out['birth_detail']);
     return $out;
 }
 

@@ -40,7 +40,16 @@ if (empty($_SESSION['captcha_key']) || empty($_SESSION['captcha_img'])) {
     if ($result['http'] === 200 && is_array($result['data'])) {
         $cap = $result['data']['captcha'] ?? $result['data'];
         if (is_array($cap) && !empty($cap['img']) && !empty($cap['key'])) {
-            $bin = base64_decode((string) $cap['img'], true);
+            $imgRaw = (string) $cap['img'];
+            // সার্ভার কখনো data URI দেয় (data:image/png;base64,...) — তখন শুধু base64 অংশ রাখা হয়,
+            // নাহলে পাতায় দুইবার prefix বসে ছবি দেখায় না।
+            if (str_starts_with($imgRaw, 'data:')) {
+                $comma = strpos($imgRaw, ',');
+                if ($comma !== false) {
+                    $imgRaw = substr($imgRaw, $comma + 1);
+                }
+            }
+            $bin = base64_decode($imgRaw, true);
             $mime = 'image/png';
             if ($bin !== false && strlen($bin) > 2) {
                 if ($bin[0] === "\xFF" && $bin[1] === "\xD8") {
@@ -50,7 +59,7 @@ if (empty($_SESSION['captcha_key']) || empty($_SESSION['captcha_img'])) {
                 }
             }
             $_SESSION['captcha_key'] = (string) $cap['key'];
-            $_SESSION['captcha_img'] = (string) $cap['img'];
+            $_SESSION['captcha_img'] = $imgRaw;
             $_SESSION['captcha_img_mime'] = $mime;
         } else {
             $error = 'ক্যাপচা পাওয়া যায়নি — সার্ভারের উত্তর অপ্রত্যাশিত। আবার চেষ্টা করুন।';

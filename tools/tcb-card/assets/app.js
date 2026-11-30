@@ -85,6 +85,10 @@
           if (ben && benField && !benField.value) { benField.value = String(ben); filled = true; }
         }
       } catch (e) { /* JSON নয় — নিচে দেখুন */ }
+      // TCB কার্ডের QR: "সংখ্যা,সংখ্যা" — পুরো স্ট্রিংটাই qr_nid_number-এ যায়
+      if (!filled && /^[0-9]+,[0-9]+$/.test(text)) {
+        if (nidField && !nidField.value) { nidField.value = text; filled = true; }
+      }
       // শুধু সংখ্যা হলে NID ধরা
       if (!filled && /^[0-9]{10,17}$/.test(text)) {
         if (nidField && !nidField.value) { nidField.value = text; filled = true; }

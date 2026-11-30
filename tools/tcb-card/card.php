@@ -19,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($qrNid === '' || $benId === '') {
         $error = 'NID নম্বর ও Beneficiary ID — দুটোই লিখুন।';
-    } elseif (!preg_match('/^[0-9]+$/', $qrNid)) {
-        $error = 'NID নম্বরে শুধু সংখ্যা লিখুন।';
+    } elseif (!preg_match('/^[0-9,]+$/', $qrNid)) {
+        $error = 'QR-এর লেখায় শুধু সংখ্যা ও কমা লিখুন।';
     } else {
         $uploadError = null;
         $cardPath = tcb_save_upload('card_image', 'card', $uploadError);
@@ -40,7 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             tcb_handle_419($result);
 
-            if ($result['http'] === 200 && is_array($result['data'])) {
+            // অ্যাপ 201-কে বৈধ কার্ড ধরে (200 = ইতিমধ্যে ডেলিভারি), তাই
+            // 200 ও 201 — দুটোই সাফল্য হিসেবে নেওয়া হয়।
+            if (in_array($result['http'], [200, 201], true) && is_array($result['data'])) {
                 $data = $result['data']['data'] ?? $result['data'];
                 // ইতিমধ্যে ডেলিভারি হয়ে গেছে কি না — delivery তথ্য থাকলেই তাই ধরা হয়।
                 $deliveredBy = is_array($data) ? ($data['card_delivery_by'] ?? null) : null;
@@ -93,15 +95,15 @@ if ($error !== null) {
     <p class="file-name" id="card_file_name"></p>
     <img id="card_preview" class="preview" alt="কার্ডের ছবির প্রিভিউ">
 
-    <label for="qr_nid_number">NID নম্বর (কার্ডের QR থেকে)</label>
-    <input type="text" id="qr_nid_number" name="qr_nid_number" inputmode="numeric"
-           placeholder="যেমন: 1234567890" required>
-    <p class="hint" id="qr_note">ছবিতে QR থাকলে তা থেকে NID নম্বর নিজে থেকেই বসার চেষ্টা করা হবে।</p>
+    <label for="qr_nid_number">QR-এর লেখা (পুরো স্ট্রিং)</label>
+    <input type="text" id="qr_nid_number" name="qr_nid_number"
+           placeholder="QR-এর পুরো লেখা, কমাসহ" required>
+    <p class="hint" id="qr_note">ছবিতে QR থাকলে তার পুরো লেখাটা (কমাসহ) এখানে নিজে থেকেই বসবে।</p>
 
     <label for="beneficiary_id">Beneficiary ID</label>
     <input type="text" id="beneficiary_id" name="beneficiary_id"
-           placeholder="QR-এর তথ্য অনুযায়ী" required>
-    <p class="hint">QR-এ Beneficiary ID না থাকলে কার্ডে/কাগজে দেওয়া ID-টি লিখুন।</p>
+           placeholder="কার্ডের নিচের বারকোডের নম্বর" required>
+    <p class="hint">কার্ডের নিচের 1D বারকোড (কালো দাগের স্ট্রিপ) থেকে আসে — ছাপা ফ্যামিলি কার্ড নম্বর নয়।</p>
 
     <button class="btn" type="submit">কার্ড খুঁজুন →</button>
   </form>

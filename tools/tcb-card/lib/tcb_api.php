@@ -83,12 +83,14 @@ function tcb_frontend_basic_auth(): string
 /**
  * প্রতি সেশনে একবার তৈরি করা ডিভাইস পরিচয়।
  * (লাইভ পরীক্ষায় দেখা গেছে captcha-get-এ সার্ভার deviceSerial /
- * api-info কঠোরভাবে যাচাই করে না।)
+ * api-info কঠোরভাবে যাচাই করে না। তবে সার্চ ধাপে 403 আসছে —
+ * তাই deviceSerial আসল Android ID-র মতো রাখা হলো: ১৬ hex অক্ষর,
+ * কোনো WEB- prefix ছাড়া, যাতে ফরম্যাট যাচাই থাকলেও না আটকায়।)
  */
 function tcb_device_identity(): array
 {
     if (empty($_SESSION['tcb_device_serial'])) {
-        $_SESSION['tcb_device_serial'] = 'WEB-' . bin2hex(random_bytes(8));
+        $_SESSION['tcb_device_serial'] = bin2hex(random_bytes(8));
     }
     if (empty($_SESSION['tcb_api_info'])) {
         $_SESSION['tcb_api_info'] = 'Android 13 (SDK 33); Manufacturer: Generic; '
@@ -149,7 +151,15 @@ function tcb_api_post(string $endpoint, array $options = []): array
                 curl_close($ch);
                 return ['http' => 0, 'data' => null, 'raw' => '', 'error' => "ফাইল পাওয়া যায়নি: {$field}"];
             }
-            $postFields[$field] = new CURLFile($path);
+            // সার্ভারে পাঠানো ফাইলের নাম হবে শুধু basename (পথের '..' বা '/'
+            // যাবে না) আর MIME হবে আসল ছবির ধরন। নইলে আপলোডের পথে থাকা
+            // '..' ফাইলের নামে চলে যায়, সার্ভার সেটাকে পাথ-ট্রাভার্সাল
+            // সন্দেহে 403 দিতে পারে; MIME না দিলে octet-stream যায়।
+            $mime = @mime_content_type($path);
+            if ($mime === false || $mime === '') {
+                $mime = 'application/octet-stream';
+            }
+            $postFields[$field] = new CURLFile($path, $mime, basename($path));
         }
         // multipart-এ Content-Type curl নিজে (boundary-সহ) বসায়।
     }

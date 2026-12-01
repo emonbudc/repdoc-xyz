@@ -149,16 +149,20 @@
 .about-do-link:hover { text-decoration: underline; }
 .about-do-link .icon { width: 15px; height: 15px; }
 
-/* First card is featured: deep navy, so the three cards are not identical. */
-.about-do-card-featured {
+/* First card is featured: deep navy, so the three cards are not identical.
+   High-specificity selectors on purpose: public-theme.css loads AFTER this
+   file and its plain .about-do-card / .about-do-icon rules would otherwise
+   win the cascade and wash the navy background out. */
+.cat-about .about-do-grid .about-do-card-featured {
     border-color: #102844;
     background: #102844;
     color: #fff;
 }
-.about-do-card-featured:hover { border-color: #102844; }
-.about-do-card-featured .about-do-icon { background: rgba(255, 255, 255, .12); color: #8BC0FF; }
-.about-do-card-featured p { color: rgba(255, 255, 255, .84); }
-.about-do-card-featured .about-do-link { color: #8BC0FF; }
+.cat-about .about-do-grid .about-do-card-featured:hover { border-color: #102844; }
+.cat-about .about-do-grid .about-do-card-featured h3 { color: #fff; }
+.cat-about .about-do-grid .about-do-card-featured .about-do-icon { background: rgba(255, 255, 255, .12); color: #8BC0FF; }
+.cat-about .about-do-grid .about-do-card-featured p { color: rgba(255, 255, 255, .84); }
+.cat-about .about-do-grid .about-do-card-featured .about-do-link { color: #8BC0FF; }
 
 /* ── How it works: step cards joined by a line (desktop) ─────── */
 .cat-about .how-card .step-num { position: relative; z-index: 1; background: var(--bg-surface); }

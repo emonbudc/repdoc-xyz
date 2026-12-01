@@ -12,104 +12,316 @@ require_admin();
 /**
  * Navigation entries.
  *
- * file => [label, icon, optional badge key] — a parent item may instead carry
- * a `children` map (file => [label, icon]) and renders as a collapsible group
- * with sub-items (the Logs group).
+ * file => [label, icon (a Google Material Icons name), optional badge key] —
+ * a parent item may instead carry a `children` map and renders as a
+ * collapsible group. The টুলস / জেনারেটর groups are built from the tool
+ * registry, organised by service sub-category (see admin_nav_service_group()).
  */
+
+/** Material Icon name per tool category (tool manager + dashboard cards). */
+function admin_tool_icon(string $category): string
+{
+    $icons = [
+        'Birth' => 'child_care', 'Death' => 'description', 'Identity' => 'badge', 'Education' => 'school',
+        'Documents' => 'article', 'Voter' => 'how_to_vote', 'Land' => 'map', 'Templates' => 'view_module',
+        'Public pages' => 'link', 'Admin' => 'lock', 'Applications' => 'storefront',
+        'TCB' => 'credit_card', 'PDF' => 'picture_as_pdf', 'Union / Allowance' => 'favorite',
+    ];
+    return $icons[$category] ?? 'build';
+}
+
+/**
+ * True when the BDRIS Tools "Fake Server Down" toggle is ON.
+ * Loads the real src/bdris_tools.php helper (bdris_fake_down_enabled())
+ * when it is not already loaded; the JSON read below is only a last
+ * resort for trees without the helper. Never throws.
+ */
+function admin_bdris_fake_down_on(): bool
+{
+    try {
+        if (!function_exists('bdris_fake_down_enabled')) {
+            $helper = dirname(__DIR__, 2) . '/src/bdris_tools.php';
+            if (is_file($helper)) require_once $helper;
+        }
+        if (function_exists('bdris_fake_down_enabled')) {
+            return (bool) bdris_fake_down_enabled();
+        }
+        $file = REPDOC_LOVE . DIRECTORY_SEPARATOR . 'bdris_tools_settings.json';
+        if (is_file($file)) {
+            $data = json_decode((string) @file_get_contents($file), true);
+            if (is_array($data) && array_key_exists('fake_down', $data)) {
+                return !empty($data['fake_down']);
+            }
+            return true; // the helper's default when the file exists
+        }
+    } catch (Throwable $e) {}
+    return false;
+}
+
+/**
+ * Status dot for one registry tool: ok = entry file exists, warn = BDRIS
+ * fake-down currently ON, missing = registry check file not on disk.
+ *
+ * @return array{state:string,title:string}
+ */
+function admin_tool_status(array $tool): array
+{
+    $slug  = (string) ($tool['slug'] ?? '');
+    $check = (string) ($tool['check'] ?? '');
+    $live  = $check !== '' && is_file(dirname(__DIR__) . '/' . $check);
+    if ($slug === 'bdris-tools' && $live && admin_bdris_fake_down_on()) {
+        return ['state' => 'warn', 'title' => 'Fake Server Down চালু আছে — সাধারণ ব্যবহারকারীর OTP পাঠানো বন্ধ'];
+    }
+    if ($live) {
+        return ['state' => 'ok', 'title' => 'চালু আছে'];
+    }
+    return ['state' => 'missing', 'title' => 'ফাইল পাওয়া যায়নি'];
+}
+
+/** Service sub-categories inside the টুলস section, in display order. */
+function admin_nav_tools_subcats(): array
+{
+    return [
+        'nid'       => ['label' => 'NID',               'icon' => 'badge'],
+        'birthcert' => ['label' => 'Birth Certificate', 'icon' => 'child_care'],
+        'bdris'     => ['label' => 'BDRIS',             'icon' => 'travel_explore'],
+        'voter'     => ['label' => 'Voter',             'icon' => 'how_to_vote'],
+        'land'      => ['label' => 'Land',              'icon' => 'map'],
+        'tcb'       => ['label' => 'TCB',               'icon' => 'credit_card'],
+        'pdf-files' => ['label' => 'PDF ও ফাইল',        'icon' => 'picture_as_pdf'],
+    ];
+}
+
+/** Service sub-categories inside the জেনারেটর section, in display order. */
+function admin_nav_generators_subcats(): array
+{
+    return [
+        'birth-death' => ['label' => 'জন্ম ও মৃত্যু',    'icon' => 'family_restroom'],
+        'nid-id'      => ['label' => 'NID ও পরিচয়',      'icon' => 'badge'],
+        'cert'        => ['label' => 'সনদ ও প্রত্যয়ন',   'icon' => 'verified'],
+        'docs'        => ['label' => 'ডকুমেন্ট',          'icon' => 'article'],
+    ];
+}
+
+/**
+ * Where each registry tool belongs in the new sidebar:
+ * slug => [area ('tools'|'generators'), sub-category key].
+ * Tools whose URL is an admin page itself (maps.php, files.php) link
+ * straight to that page; everything else links to its Tool Manager detail.
+ */
+function admin_nav_tool_map(): array
+{
+    return [
+        // টুলস
+        'nid-face'          => ['tools', 'nid'],
+        'passport-photo'    => ['tools', 'nid'],
+        'bdris-tools'       => ['tools', 'bdris'],
+        'votersearch'       => ['tools', 'voter'],
+        'votersearch-v2'    => ['tools', 'voter'],
+        'land-records'      => ['tools', 'land'],
+        'mouza-maps'        => ['tools', 'land'],
+        'tcb-card'          => ['tools', 'tcb'],
+        'pdf-voter-list'    => ['tools', 'pdf-files'],
+        'pdf-birth-book'    => ['tools', 'pdf-files'],
+        'file-packs'        => ['tools', 'pdf-files'],
+        'template-showcase' => ['tools', 'pdf-files'],
+        'psd-ai-files'      => ['tools', 'pdf-files'],
+        'word-excel-files'  => ['tools', 'pdf-files'],
+        // জেনারেটর
+        'birth-certificate'    => ['generators', 'birth-death'],
+        'birth-certificate-v2' => ['generators', 'birth-death'],
+        'death-certificate'    => ['generators', 'birth-death'],
+        'nid'                  => ['generators', 'nid-id'],
+        'smart-nid'            => ['generators', 'nid-id'],
+        'prottoyon'            => ['generators', 'cert'],
+        'education-certificates' => ['generators', 'cert'],
+        'lactating-allowance'  => ['generators', 'cert'],
+        'cv-maker'             => ['generators', 'docs'],
+        'dwamcbp'              => ['generators', 'docs'],
+    ];
+}
+
+/**
+ * Tools that newer trees register but this worktree's registry may lack.
+ * A nav entry is only added when the tool's entry file actually exists,
+ * so no dead links ever appear.
+ */
+function admin_nav_extra_tools(): array
+{
+    $extras = [
+        ['name' => 'TCB Card Activation', 'cat' => 'TCB', 'slug' => 'tcb-card', 'url' => '../tools/tcb-card/index.php', 'check' => '../tools/tcb-card/index.php', 'keys' => []],
+        ['name' => 'Voter List Converter (PDF)', 'cat' => 'PDF', 'slug' => 'pdf-voter-list', 'url' => '../tools/pdf-tools/voter-list/', 'check' => '../tools/pdf-tools/voter-list/index.php', 'keys' => ['pdf_voter_list']],
+        ['name' => 'Birth Book Converter (PDF)', 'cat' => 'PDF', 'slug' => 'pdf-birth-book', 'url' => '../tools/pdf-tools/birth-book/', 'check' => '../tools/pdf-tools/birth-book/index.php', 'keys' => ['pdf_birth_book']],
+    ];
+    $known = array_column(admin_tool_registry(), 'slug');
+    $out = [];
+    foreach ($extras as $tool) {
+        if (in_array($tool['slug'], $known, true)) continue;
+        if (!is_file(dirname(__DIR__) . '/' . $tool['check'])) continue;
+        $out[] = $tool;
+    }
+    return $out;
+}
+
+/**
+ * Build one service-organised nav group (টুলস / জেনারেটর) from the tool
+ * registry: children are sub-category groups, each holding Tool Manager
+ * detail links (or the tool's own admin page where the URL is one).
+ */
+function admin_nav_service_group(string $area, array $subcats, array $extraChildren = []): array
+{
+    $map = admin_nav_tool_map();
+    $bySub = [];
+    $tools = [];
+    foreach (array_merge(admin_tool_registry(), admin_nav_extra_tools()) as $tool) {
+        $tools[(string) ($tool['slug'] ?? '')] = $tool;
+    }
+    foreach ($map as $slug => $dest) {
+        if ($dest[0] !== $area || !isset($tools[$slug])) continue;
+        $tool = $tools[$slug];
+        $sub = $dest[1];
+        $url = (string) ($tool['url'] ?? '');
+        $href = (!str_starts_with($url, '../') && $url !== '')
+            ? $url
+            : 'tool-manager.php?tool=' . $slug;
+        $status = admin_tool_status($tool);
+        $bySub[$sub][$href] = [
+            'label'     => (string) $tool['name'],
+            'icon'      => admin_tool_icon((string) ($tool['cat'] ?? '')),
+            'dot'       => $status['state'],
+            'dot_title' => $status['title'],
+        ];
+    }
+    foreach ($extraChildren as $sub => $children) {
+        foreach ($children as $href => $child) {
+            $bySub[$sub][$href] = $child;
+        }
+    }
+
+    $children = [];
+    foreach ($subcats as $sub => $meta) {
+        if (empty($bySub[$sub])) continue;
+        $children['sub-' . $area . '-' . $sub] = [
+            'label'    => $meta['label'],
+            'icon'     => $meta['icon'],
+            'children' => $bySub[$sub],
+        ];
+    }
+    return $children;
+}
+
 function admin_nav_items(): array
 {
     $items = [
-        'index.php'        => ['label' => 'Dashboard',          'icon' => 'a-home'],
-        'profile.php'      => ['label' => 'My Profile',         'icon' => 'a-id'],
-        'changelog.php'    => ['label' => 'Changelog',          'icon' => 'a-log'],
-        'seo.php'          => ['label' => 'SEO',                'icon' => 'a-search'],
+        'index.php'        => ['label' => 'Dashboard',          'icon' => 'dashboard'],
+        'profile.php'      => ['label' => 'My Profile',         'icon' => 'person'],
+        'users.php'        => ['label' => 'Users & Balance',    'icon' => 'group',       'badge' => 'users'],
+        'entrepreneur.php' => ['label' => 'Entrepreneur Apps',  'icon' => 'storefront',  'badge' => 'entrepreneur'],
+        'subscriptions.php' => ['label' => 'Subscriptions',     'icon' => 'card_membership'],
+        'transactions.php' => ['label' => 'Transactions',       'icon' => 'receipt_long'],
+        'pricing.php'      => ['label' => 'Tool Prices',        'icon' => 'payments'],
+        'changelog.php'    => ['label' => 'Changelog',          'icon' => 'update'],
+        'seo.php'          => ['label' => 'SEO',                'icon' => 'travel_explore'],
+        'seo-health.php'   => ['label' => 'SEO Health',         'icon' => 'monitor_heart'],
+        'meta-pixel.php'   => ['label' => 'Meta Pixel',         'icon' => 'ads_click'],
         'ads'              => [
             'label'    => 'Adsterra Ads',
-            'icon'     => 'a-tag',
+            'icon'     => 'campaign',
             'children' => [
-                'ads.php'            => ['label' => 'Ad Manager', 'icon' => 'a-tag'],
-                'ad-positions.php'   => ['label' => 'Placements', 'icon' => 'a-layout'],
-                'ad-logs.php'        => ['label' => 'Logs', 'icon' => 'a-log'],
+                'ads.php'            => ['label' => 'Ad Manager', 'icon' => 'campaign'],
+                'ad-positions.php'   => ['label' => 'Placements', 'icon' => 'view_quilt'],
+                'ad-settings.php'    => ['label' => 'Settings',   'icon' => 'tune'],
+                'ad-logs.php'        => ['label' => 'Logs', 'icon' => 'receipt_long'],
             ],
         ],
-        'important-links.php' => ['label' => 'Important Links',  'icon' => 'a-link'],
-        'tool-manager.php' => ['label' => 'Tools & Genaretor',   'icon' => 'a-layout'],
-        'panel-marquee.php' => ['label' => 'Panel Marquee',      'icon' => 'a-tag'],
-        'software.php'     => ['label' => 'Software Downloads', 'icon' => 'a-download'],
-        'pricing.php'      => ['label' => 'Tool Prices',        'icon' => 'a-tag'],
-        'document-archive.php' => ['label' => 'Document Archive', 'icon' => 'a-file'],
-        'turnstile.php'    => ['label' => 'Turnstile Captcha', 'icon' => 'a-shield'],
-        'subscriptions.php' => ['label' => 'Subscriptions', 'icon' => 'a-target'],
-        'backup.php'       => ['label' => 'Backup',             'icon' => 'a-shield'],
-        'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'a-file'],
+        'important-links.php' => ['label' => 'Important Links',  'icon' => 'link'],
+        'panel-marquee.php' => ['label' => 'Panel Marquee',      'icon' => 'view_day'],
+        'software.php'     => ['label' => 'Software Downloads', 'icon' => 'download'],
+        'document-archive.php' => ['label' => 'Document Archive', 'icon' => 'archive'],
+        'documents.php'    => ['label' => 'Document Log',   'icon' => 'badge'],
+        'prottoyon.php'    => ['label' => 'Prottoyon Log',  'icon' => 'description'],
+        'emails.php'       => ['label' => 'Sent Emails',    'icon' => 'mail'],
+        'bad-requests.php' => ['label' => 'Bad Requests',   'icon' => 'gpp_bad'],
+        'turnstile.php'    => ['label' => 'Turnstile Captcha', 'icon' => 'verified_user'],
+        'backup.php'       => ['label' => 'Backup',             'icon' => 'backup'],
+        'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
         'portal'           => [
             'label'    => 'Site Portal',
-            'icon'     => 'a-pulse',
+            'icon'     => 'monitor_heart',
             'href'     => 'portal/index.php',
             'children' => [
-                'portal/index.php'      => ['label' => 'Overview',          'icon' => 'a-home'],
-                'portal/cloudflare.php' => ['label' => 'Cloudflare',        'icon' => 'a-grid'],
-                'portal/security.php'   => ['label' => 'Security Center',   'icon' => 'a-shield'],
-                'portal/domain.php'     => ['label' => 'Domain & Hosting',  'icon' => 'a-pin'],
+                'portal/index.php'      => ['label' => 'Overview',          'icon' => 'dashboard'],
+                'portal/cloudflare.php' => ['label' => 'Cloudflare',        'icon' => 'cloud'],
+                'portal/security.php'   => ['label' => 'Security Center',   'icon' => 'security'],
+                'portal/domain.php'     => ['label' => 'Domain & Hosting',  'icon' => 'language'],
             ],
         ],
     ];
 
     $union = [
         'label'    => 'My Union',
-        'icon'     => 'a-target',
+        'icon'     => 'account_balance',
         'children' => [
+            'my-union.php' => ['label' => 'Overview', 'icon' => 'account_balance'],
             'stuff' => [
                 'label'    => 'Staff',
-                'icon'     => 'a-users',
+                'icon'     => 'groups',
                 'children' => [
-                    'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'a-id'],
-                    'my-union-members.php'    => ['label' => 'Members',    'icon' => 'a-users'],
-                    'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'a-file',   'tag' => 'Soon'],
-                    'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'a-link',   'tag' => 'Soon'],
-                    'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'a-shield', 'tag' => 'Soon'],
-                    'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'a-shield'],
+                    'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'person'],
+                    'my-union-members.php'    => ['label' => 'Members',    'icon' => 'groups'],
+                    'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'description',   'tag' => 'Soon'],
+                    'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'link',   'tag' => 'Soon'],
+                    'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'verified_user', 'tag' => 'Soon'],
+                    'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'local_police'],
                 ],
             ],
-            'my-union-public.php'  => ['label' => 'Public', 'icon' => 'a-users', 'tag' => 'Soon'],
-            'my-union-offline-prottoyon.php' => ['label' => 'Offline Prottoyon', 'icon' => 'a-id'],
-            'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'a-file'],
-            'my-union-lactating.php' => ['label' => 'মাতৃত্বকালীন ভাতা', 'icon' => 'a-users'],
-            'my-union-files.php'   => ['label' => 'Files',  'icon' => 'a-file'],
+            'my-union-public.php'  => ['label' => 'Public', 'icon' => 'public', 'tag' => 'Soon'],
+            'my-union-offline-prottoyon.php' => ['label' => 'Offline Prottoyon', 'icon' => 'badge'],
+            'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'article'],
+            'my-union-lactating.php' => ['label' => 'মাতৃত্বকালীন ভাতা', 'icon' => 'favorite'],
+            'my-union-files.php'   => ['label' => 'Files',  'icon' => 'folder'],
         ],
     ];
-
+    // The union overview page itself only exists in newer trees; link the
+    // group header there when present, else keep it a pure toggle.
+    if (is_file(dirname(__DIR__) . '/my-union.php')) {
+        $union['href'] = 'my-union.php';
+    } else {
+        unset($union['children']['my-union.php']);
+    }
     $items['my-union'] = $union;
 
-    foreach (admin_nav_tool_groups() as $groupKey => $group) {
-        $items[$groupKey] = $group;
-    }
-
-    if (isset($items['folder-tools'])) {
-        $items['folder-tools']['children']['passport.php'] = ['label' => 'Passport Reviews', 'icon' => 'a-camera'];
-        $items['folder-tools']['children']['files.php']    = ['label' => 'File Packs',       'icon' => 'a-file'];
-        $items['folder-tools']['children']['maps.php']     = ['label' => 'Mouza Maps',       'icon' => 'a-grid'];
-    }
-
-    $items['logs'] = [
-        'label'    => 'Logs',
-        'icon'     => 'a-log',
-        'children' => [
-            'documents.php'    => ['label' => 'Document Log',   'icon' => 'a-id'],
-            'prottoyon.php'    => ['label' => 'Prottoyon Log',  'icon' => 'a-file'],
-            'transactions.php' => ['label' => 'Transactions',   'icon' => 'a-wallet'],
-            'bad-requests.php' => ['label' => 'Bad Requests',   'icon' => 'a-shield'],
-            'emails.php'       => ['label' => 'Sent Emails',    'icon' => 'a-mail'],
+    // টুলস — Tool Manager first, then service sub-categories from the registry.
+    $toolsChildren = [
+        'tool-manager.php' => ['label' => 'Tool Manager', 'icon' => 'build'],
+    ];
+    $toolsExtra = [
+        'nid' => [
+            'passport.php' => ['label' => 'Passport Reviews', 'icon' => 'photo_camera'],
+        ],
+        'birthcert' => [
+            'tool-manager.php?tool=bdris-tools' => ['label' => 'Birth Search / Records / Export', 'icon' => 'search'],
+        ],
+        'bdris' => [
+            '../tools/bdris-tools/saved.php' => ['label' => 'Saved Applications', 'icon' => 'folder'],
         ],
     ];
+    foreach (admin_nav_service_group('tools', admin_nav_tools_subcats(), $toolsExtra) as $key => $child) {
+        $toolsChildren[$key] = $child;
+    }
+    $items['tools-nav'] = [
+        'label'      => 'সব টুলস',
+        'icon'       => 'build',
+        'keep_group' => true,
+        'children'   => $toolsChildren,
+    ];
 
-    $items['user-management'] = [
-        'label'    => 'User Management',
-        'icon'     => 'a-users',
-        'children' => [
-            'users.php'        => ['label' => 'Users & Balance',   'icon' => 'a-users', 'badge' => 'users'],
-            'entrepreneur.php' => ['label' => 'Entrepreneur Apps', 'icon' => 'a-id',    'badge' => 'entrepreneur'],
-        ],
+    // জেনারেটর — service sub-categories from the registry.
+    $items['generators-nav'] = [
+        'label'      => 'সব জেনারেটর',
+        'icon'       => 'auto_fix_high',
+        'keep_group' => true,
+        'children'   => admin_nav_service_group('generators', admin_nav_generators_subcats()),
     ];
 
     $flat = [];
@@ -212,61 +424,12 @@ function admin_tool_price_keys(array $tool): array
     return array_values(array_unique($keys));
 }
 
-/** Icons per tool category (used by the tool manager). */
-function admin_tool_icon(string $category): string
-{
-    $icons = [
-        'Birth' => 'a-id', 'Death' => 'a-file', 'Identity' => 'a-id', 'Education' => 'a-file', 'Documents' => 'a-file',
-        'Voter' => 'a-users',
-        'Union / Allowance' => 'a-users',
-        'TCB' => 'a-id',
-        'PDF' => 'a-file',
-        'Land' => 'a-grid', 'Templates' => 'a-layout', 'Public pages' => 'a-link',
-        'Admin' => 'a-lock', 'Applications' => 'a-users',
-    ];
-    return $icons[$category] ?? 'a-grid';
-}
-
 /** Top-level folder a registry tool lives in, or '' for local admin pages. */
 function admin_tool_folder(string $url): string
 {
     $parts = explode('/', trim($url, '/'));
     if (count($parts) < 2 || $parts[0] !== '..') return '';
     return (string) $parts[1];
-}
-
-/** Sidebar groups for the folders tools live in. */
-function admin_nav_tool_groups(): array
-{
-    $folders = [
-        'genaretor'    => ['label' => 'Genaretor',    'icon' => 'a-layout'],
-        'tools'        => ['label' => 'Tools',        'icon' => 'a-grid'],
-        'showcase'     => ['label' => 'Showcase',     'icon' => 'a-layout'],
-        'offlinefiles' => ['label' => 'Offline Files', 'icon' => 'a-file'],
-        'officefiles'  => ['label' => 'Office Files',  'icon' => 'a-file'],
-    ];
-
-    $children = [];
-    foreach (admin_tool_registry() as $tool) {
-        $folder = admin_tool_folder((string) $tool['url']);
-        if (!isset($folders[$folder])) continue;
-        $children[$folder]['tool-manager.php?tool=' . $tool['slug']] = [
-            'label' => (string) $tool['name'],
-            'icon'  => admin_tool_icon((string) $tool['cat']),
-        ];
-    }
-
-    $groups = [];
-    foreach ($folders as $folder => $meta) {
-        if (empty($children[$folder])) continue;
-        $groups['folder-' . $folder] = [
-            'label'      => $meta['label'],
-            'icon'       => $meta['icon'],
-            'keep_group' => true,
-            'children'   => $children[$folder],
-        ];
-    }
-    return $groups;
 }
 
 /**
@@ -335,25 +498,28 @@ function admin_page_start(string $title, string $active): void
     $selectedTool = $active === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
 
     $navItems = admin_nav_items();
+    /* Merit order (owner-approved redesign, 2026-12-01): daily work first,
+       settings last. My Profile lives in the fixed bottom block, not here.
+       There is deliberately no "More" bucket: anything unassigned falls
+       into the last section so no destination can silently disappear. */
     $navSections = [
-        ['label' => '', 'keys' => ['index.php', 'profile.php']],
-        ['label' => 'My Union', 'keys' => ['my-union'], 'pin' => true],
-        ['label' => 'Services & Tools', 'keys' => ['tool-manager.php', 'folder-genaretor', 'folder-tools', 'folder-showcase', 'folder-offlinefiles', 'folder-officefiles']],
-        ['label' => '', 'keys' => ['changelog.php']],
-        ['label' => 'Content & Publishing', 'keys' => ['document-archive.php', 'panel-marquee.php']],
-        ['label' => 'SEO & Monetization', 'keys' => ['seo.php', 'ads', 'important-links.php']],
-        ['label' => 'System & Users', 'keys' => ['user-management', 'logs', 'turnstile.php', 'subscriptions.php', 'backup.php', 'pdf-tools-setup.php', 'portal']],
-        ['label' => 'Resources', 'keys' => ['software.php', 'pricing.php']],
+        ['label' => '', 'icon' => '', 'keys' => ['index.php']],
+        ['label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union']],
+        ['label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php', 'pricing.php']],
+        ['label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
+        ['label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generators-nav']],
+        ['label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
+        ['label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
+        ['label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
+        ['label' => 'সিস্টেম ও পোর্টাল', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'changelog.php']],
     ];
-    $navAssigned = [];
+    $navAssigned = ['profile.php' => true];
     foreach ($navSections as $navSection) {
         foreach ($navSection['keys'] as $navKey) $navAssigned[$navKey] = true;
     }
-    $navRest = [];
     foreach ($navItems as $navKey => $navItem) {
-        if (!isset($navAssigned[$navKey])) $navRest[] = $navKey;
+        if (!isset($navAssigned[$navKey])) $navSections[count($navSections) - 1]['keys'][] = $navKey;
     }
-    if ($navRest !== []) $navSections[] = ['label' => 'More', 'keys' => $navRest];
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -372,7 +538,7 @@ function admin_page_start(string $title, string $active): void
     <link rel="manifest" href="../public/manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Anek+Bangla:wght@500;600;700;800&amp;family=Hind+Siliguri:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
     <link rel="stylesheet" href="../src/assets/css/admin.css?v=14">
@@ -380,7 +546,7 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=6">
-    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=4">
+    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=5">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=1">
     <?php endif; ?>
@@ -393,6 +559,7 @@ function admin_page_start(string $title, string $active): void
     <?php endif; ?>
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body class="admin-body">
     <!-- Inline SVG sprite: outline icons only, decorative here. -->
@@ -439,12 +606,12 @@ function admin_page_start(string $title, string $active): void
                 </a>
                 <span class="admin-brand-tag">Admin</span>
                 <button type="button" class="admin-collapse" id="adminRailBtn2" aria-label="Collapse navigation" aria-controls="adminSidebar">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-chevron"/></svg>
+                    <span class="material-icons admin-mi" aria-hidden="true">chevron_left</span>
                 </button>
             </div>
 
             <div class="admin-nav-search">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
+                <span class="material-icons admin-mi" aria-hidden="true">search</span>
                 <input type="search" id="adminNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="Search menu">
                 <kbd>/</kbd>
             </div>
@@ -461,10 +628,13 @@ function admin_page_start(string $title, string $active): void
                     <div class="admin-nav-section">
                         <?php if (($navSection['label'] ?? '') !== ''): ?>
                             <p class="admin-nav-label<?= !empty($navSection['pin']) ? ' has-pin' : '' ?>">
-                                <?php if (!empty($navSection['pin'])): ?>
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-pin"/></svg>
+                                <?php if (!empty($navSection['icon'])): ?>
+                                    <span class="material-icons admin-mi-label" aria-hidden="true"><?= e($navSection['icon']) ?></span>
                                 <?php endif; ?>
                                 <span><?= e($navSection['label']) ?></span>
+                                <?php if (!empty($navSection['pin'])): ?>
+                                    <span class="material-icons admin-mi-label admin-pin-ic" aria-hidden="true">push_pin</span>
+                                <?php endif; ?>
                             </p>
                         <?php endif; ?>
                         <ul class="admin-links">
@@ -483,7 +653,7 @@ function admin_page_start(string $title, string $active): void
                                 <?php if ($href !== ''): ?>
                                     <div class="admin-link-row">
                                         <a class="admin-link" href="<?= e($href) ?>" title="<?= e($item['label']) ?>"<?= $href === $active ? ' aria-current="page"' : '' ?>>
-                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($item['icon']) ?>"/></svg>
+                                            <span class="material-icons admin-mi" aria-hidden="true"><?= e($item['icon']) ?></span>
                                             <span class="admin-link-label"><?= e($item['label']) ?></span>
                                         </a>
                                         <button type="button"
@@ -492,7 +662,7 @@ function admin_page_start(string $title, string $active): void
                                                 aria-expanded="<?= $childActive ? 'true' : 'false' ?>"
                                                 aria-controls="<?= e($groupId) ?>"
                                                 aria-label="<?= e($item['label']) ?> — list">
-                                            <svg class="admin-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-chevron"/></svg>
+                                            <span class="material-icons admin-chevron" aria-hidden="true">expand_more</span>
                                         </button>
                                     </div>
                                 <?php else: ?>
@@ -502,10 +672,10 @@ function admin_page_start(string $title, string $active): void
                                             id="<?= e($groupId) ?>-btn"
                                             aria-expanded="<?= $childActive ? 'true' : 'false' ?>"
                                             aria-controls="<?= e($groupId) ?>">
-                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($item['icon']) ?>"/></svg>
+                                        <span class="material-icons admin-mi" aria-hidden="true"><?= e($item['icon']) ?></span>
                                         <span class="admin-link-label"><?= e($item['label']) ?></span>
                                         <span class="admin-badge" data-live-badge="all"<?= $badgeSum > 0 ? '' : ' hidden' ?>><?= $badgeSum ?></span>
-                                        <svg class="admin-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-chevron"/></svg>
+                                        <span class="material-icons admin-chevron" aria-hidden="true">expand_more</span>
                                     </button>
                                 <?php endif; ?>
                                 <ul class="admin-sublinks" id="<?= e($groupId) ?>"<?= $childActive ? '' : ' hidden' ?>>
@@ -520,9 +690,9 @@ function admin_page_start(string $title, string $active): void
                                                         class="admin-sublink admin-subtoggle<?= $nestedActive ? ' is-open' : '' ?>"
                                                         aria-expanded="<?= $nestedActive ? 'true' : 'false' ?>"
                                                         aria-controls="<?= e($nestedId) ?>">
-                                                    <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($child['icon']) ?>"/></svg>
+                                                    <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($child['icon']) ?></span>
                                                     <span><?= e($child['label']) ?></span>
-                                                    <svg class="admin-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-chevron"/></svg>
+                                                    <span class="material-icons admin-chevron" aria-hidden="true">expand_more</span>
                                                 </button>
                                                 <ul class="admin-sublinks admin-sublinks-nested" id="<?= e($nestedId) ?>"<?= $nestedActive ? '' : ' hidden' ?>>
                                                     <?php foreach ($child['children'] as $subFile => $sub): ?>
@@ -530,8 +700,11 @@ function admin_page_start(string $title, string $active): void
                                                         <li<?= $subIsActive ? ' class="is-active"' : '' ?>>
                                                             <a class="admin-sublink<?= $subIsActive ? ' is-active' : '' ?>"
                                                                href="<?= e($subFile) ?>"<?= $subIsActive ? ' aria-current="page"' : '' ?>>
-                                                                <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($sub['icon']) ?>"/></svg>
+                                                                <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($sub['icon']) ?></span>
                                                                 <span><?= e($sub['label']) ?></span>
+                                                                <?php if (!empty($sub['dot'])): ?>
+                                                                    <span class="tool-dot is-<?= e($sub['dot']) ?>" title="<?= e($sub['dot_title'] ?? '') ?>" aria-label="<?= e($sub['dot_title'] ?? '') ?>"></span>
+                                                                <?php endif; ?>
                                                                 <?php if (!empty($sub['tag'])): ?>
                                                                     <span class="admin-soon"><?= e($sub['tag']) ?></span>
                                                                 <?php endif; ?>
@@ -548,8 +721,11 @@ function admin_page_start(string $title, string $active): void
                                             <li<?= $childIsActive ? ' class="is-active"' : '' ?>>
                                                 <a class="admin-sublink<?= $childIsActive ? ' is-active' : '' ?>"
                                                    href="<?= e($childFile) ?>"<?= $childIsActive ? ' aria-current="page"' : '' ?>>
-                                                    <svg class="icon-sub" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($child['icon']) ?>"/></svg>
+                                                    <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($child['icon']) ?></span>
                                                     <span><?= e($child['label']) ?></span>
+                                                    <?php if (!empty($child['dot'])): ?>
+                                                        <span class="tool-dot is-<?= e($child['dot']) ?>" title="<?= e($child['dot_title'] ?? '') ?>" aria-label="<?= e($child['dot_title'] ?? '') ?>"></span>
+                                                    <?php endif; ?>
                                                     <?php if (!empty($child['tag'])): ?>
                                                         <span class="admin-soon"><?= e($child['tag']) ?></span>
                                                     <?php endif; ?>
@@ -570,7 +746,7 @@ function admin_page_start(string $title, string $active): void
                             <li<?= $isActive ? ' class="is-active"' : '' ?>>
                                 <a class="admin-link<?= $isActive ? ' is-active' : '' ?>"
                                    href="<?= e($file) ?>" title="<?= e($item['label']) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($item['icon']) ?>"/></svg>
+                                    <span class="material-icons admin-mi" aria-hidden="true"><?= e($item['icon']) ?></span>
                                     <span class="admin-link-label"><?= e($item['label']) ?></span>
                                     <?php if (!empty($item['badge'])): $itemCount = (int) ($badges[$item['badge']] ?? 0); ?>
                                         <span class="admin-badge" data-live-badge="<?= e($item['badge']) ?>"<?= $itemCount > 0 ? '' : ' hidden' ?>><?= $itemCount ?></span>
@@ -594,10 +770,10 @@ function admin_page_start(string $title, string $active): void
                 </span>
                 <span class="admin-side-actions">
                     <a class="icon-btn" href="../index.php" aria-label="View site" title="View site">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
+                        <span class="material-icons admin-mi" aria-hidden="true">open_in_new</span>
                     </a>
                     <a class="icon-btn" href="../public/logout.php" aria-label="Logout" title="Logout">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-login"/></svg>
+                        <span class="material-icons admin-mi" aria-hidden="true">logout</span>
                     </a>
                 </span>
             </div>
@@ -607,11 +783,11 @@ function admin_page_start(string $title, string $active): void
             <header class="admin-topbar">
                 <button type="button" class="icon-btn" id="adminMenuBtn"
                         aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-menu"/></svg>
+                    <span class="material-icons admin-mi" aria-hidden="true">menu</span>
                 </button>
                 <button type="button" class="icon-btn admin-rail-toggle" id="adminRailBtn"
                         aria-label="Hide navigation" title="Show / hide the sidebar" aria-pressed="false">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-sidebar"/></svg>
+                    <span class="material-icons admin-mi" aria-hidden="true">view_sidebar</span>
                 </button>
                 <a class="admin-topbar-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
                     <img src="assets/image/logo.png" alt="Repdoc Admin" height="30">
@@ -632,7 +808,7 @@ function admin_page_start(string $title, string $active): void
                         <span class="who"><strong><?= e($me['fullname'] !== '' ? $me['fullname'] : $me['email']) ?></strong></span>
                     </span>
                     <a class="icon-btn" href="../public/logout.php" aria-label="Logout" title="Logout">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-login"/></svg>
+                        <span class="material-icons admin-mi" aria-hidden="true">logout</span>
                     </a>
                 </div>
             </header>
@@ -651,6 +827,27 @@ function admin_page_end(): void
     </div>
 
     <div class="admin-toasts" id="adminToasts" aria-live="polite"></div>
+
+    <?php
+    /* Mobile quick bar (≤860px only, styled in admin-sidebar.css): the four
+       most-used destinations, reachable without opening the drawer. */
+    $qbScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $qbTool = $qbScript === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
+    ?>
+    <nav class="admin-quickbar" aria-label="Quick access">
+        <a class="admin-quick-item<?= $qbScript === 'users.php' ? ' is-active' : '' ?>" href="users.php">
+            <span class="material-icons" aria-hidden="true">group</span><span>Users</span>
+        </a>
+        <a class="admin-quick-item<?= $qbTool === 'bdris-tools' ? ' is-active' : '' ?>" href="tool-manager.php?tool=bdris-tools">
+            <span class="material-icons" aria-hidden="true">travel_explore</span><span>BDRIS Tools</span>
+        </a>
+        <a class="admin-quick-item<?= str_starts_with($qbScript, 'my-union') ? ' is-active' : '' ?>" href="my-union.php">
+            <span class="material-icons" aria-hidden="true">account_balance</span><span>My Union</span>
+        </a>
+        <a class="admin-quick-item<?= $qbScript === 'backup.php' ? ' is-active' : '' ?>" href="backup.php">
+            <span class="material-icons" aria-hidden="true">backup</span><span>Backup</span>
+        </a>
+    </nav>
 
     <script>
     (function () {
@@ -681,6 +878,17 @@ function admin_page_end(): void
             if (!list) return;
             toggle.addEventListener('click', function () {
                 var open = toggle.getAttribute('aria-expanded') === 'true';
+                if (!open) {
+                    /* One-open accordion: opening a top-level group closes
+                       the other top-level groups in the sidebar. */
+                    document.querySelectorAll('.admin-links > li .admin-group-toggle[aria-expanded="true"]').forEach(function (other) {
+                        if (other === toggle) return;
+                        var otherList = document.getElementById(other.getAttribute('aria-controls'));
+                        other.setAttribute('aria-expanded', 'false');
+                        other.classList.remove('is-open');
+                        if (otherList) otherList.hidden = true;
+                    });
+                }
                 toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
                 toggle.classList.toggle('is-open', !open);
                 list.hidden = open;

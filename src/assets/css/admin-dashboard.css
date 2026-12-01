@@ -117,3 +117,32 @@
 @media (max-width: 480px) {
     .admin-body .ld-grid { grid-template-columns: 1fr; }
 }
+
+/* ── "মনোযোগ দরকার" attention row (2026-12-01 redesign) ───────── */
+.admin-body .attn-section { margin-bottom: var(--space-6); }
+.admin-body .attn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+.admin-body .attn-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-inline-start: 3px solid #D97706;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #0B1F3A;
+}
+.admin-body .attn-card:hover { border-color: #B9C8E2; background: #F8FAFF; }
+.admin-body .attn-icon {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; flex: 0 0 auto;
+    border-radius: 10px;
+    background: #DCE7FD; color: #1E4FE0;
+}
+.admin-body .attn-meta { display: flex; flex-direction: column; min-width: 0; }
+.admin-body .attn-value { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+.admin-body .attn-label { font-size: .8rem; color: #5B6B82; }
+.admin-body .attn-arrow { margin-inline-start: auto; color: #94A3B8; font-size: 18px; }

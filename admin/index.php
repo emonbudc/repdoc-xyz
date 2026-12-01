@@ -63,6 +63,41 @@ $dashIcons = [
     'dwamcbp'               => 'a-grid',
 ];
 
+/* "মনোযোগ দরকার" row — every number below comes from a real, existing
+   source: the dashboard's own pending counts, subscription_grants
+   expiries, and the backup module's last-run record. A card is only
+   shown when its source has something to say. */
+$attention = [];
+if ($db) {
+    if ($stats['pending'] > 0) {
+        $attention[] = ['icon' => 'group', 'value' => number_format($stats['pending']), 'label' => 'ব্যবহারকারী অনুমোদনের অপেক্ষায়', 'href' => 'users.php?status=pending'];
+    }
+    if ($stats['pendingApps'] > 0) {
+        $attention[] = ['icon' => 'storefront', 'value' => number_format($stats['pendingApps']), 'label' => 'Entrepreneur আবেদন অপেক্ষায়', 'href' => 'entrepreneur.php?status=pending'];
+    }
+    try {
+        $untils = $db->query('SELECT MAX(expires_at) AS until FROM subscription_grants GROUP BY user_id')->fetchAll(PDO::FETCH_COLUMN);
+        $now = time();
+        $expiring = 0;
+        foreach ($untils as $until) {
+            $t = strtotime((string) $until);
+            if ($t !== false && $t > $now && $t <= $now + 7 * 86400) $expiring++;
+        }
+        if ($expiring > 0) {
+            $attention[] = ['icon' => 'card_membership', 'value' => number_format($expiring), 'label' => 'Subscription ৭ দিনে শেষ হবে', 'href' => 'subscriptions.php'];
+        }
+    } catch (Throwable $e) {}
+}
+try {
+    if (!function_exists('repdoc_backup_last_run')) {
+        require_once dirname(__DIR__) . '/src/backup.php';
+    }
+    $lastRun = repdoc_backup_last_run();
+    if (is_array($lastRun) && !empty($lastRun['at'])) {
+        $attention[] = ['icon' => 'backup', 'value' => date('d M, h:i A', (int) strtotime((string) $lastRun['at'])), 'label' => 'শেষ ব্যাকআপ', 'href' => 'backup.php'];
+    }
+} catch (Throwable $e) {}
+
 admin_page_start('Dashboard', 'index.php');
 admin_notice();
 ?>
@@ -102,6 +137,27 @@ admin_notice();
         <span class="stat-text"><span class="k">Credits in circulation</span><span class="v"><?= number_format($stats['balance']) ?></span><span class="s">across all users</span></span>
     </div>
 </div>
+
+<?php if ($attention): ?>
+<section class="attn-section" aria-label="মনোযোগ দরকার">
+    <div class="ld-section-head">
+        <h2 class="ld-section-title">মনোযোগ দরকার</h2>
+        <span class="ld-section-count"><?= count($attention) ?></span>
+    </div>
+    <div class="attn-grid">
+        <?php foreach ($attention as $attn): ?>
+            <a class="attn-card" href="<?= e($attn['href']) ?>">
+                <span class="attn-icon" aria-hidden="true"><span class="material-icons"><?= e($attn['icon']) ?></span></span>
+                <span class="attn-meta">
+                    <span class="attn-value"><?= e($attn['value']) ?></span>
+                    <span class="attn-label"><?= e($attn['label']) ?></span>
+                </span>
+                <span class="material-icons attn-arrow" aria-hidden="true">arrow_forward</span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
 
 <?php
 $dashSections = [

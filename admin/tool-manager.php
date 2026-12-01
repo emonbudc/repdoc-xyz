@@ -428,12 +428,14 @@ admin_notice();
                            data-status="<?= $tool['live'] ? 'live' : 'missing' ?>"
                            data-priced="<?= $tool['has_price'] ? 'priced' : 'free' ?>">
                             <span class="tm-item-icon" aria-hidden="true">
-                                <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e(admin_tool_icon((string) $tool['cat'])) ?>"/></svg>
+                                <span class="material-icons" aria-hidden="true"><?= e(admin_tool_icon((string) $tool['cat'])) ?></span>
                             </span>
                             <span class="tm-item-text">
                                 <span class="tm-item-name"><?= e((string) $tool['name']) ?></span>
                                 <span class="tm-item-meta"><?= e((string) $tool['cat']) ?> · <?= number_format((int) $tool['calls']) ?> ব্যবহার</span>
                             </span>
+                            <?php $tmStatus = admin_tool_status($tool); ?>
+                            <span class="tool-dot is-<?= e($tmStatus['state']) ?>" title="<?= e($tmStatus['title']) ?>" aria-label="<?= e($tmStatus['title']) ?>"></span>
                             <span class="tm-item-badge <?= e($badge['class']) ?>"><?= e($badge['label']) ?></span>
                         </a>
                     <?php endforeach; ?>
@@ -446,7 +448,7 @@ admin_notice();
     <section class="tm-detail" id="tool-detail" data-slug="<?= e($selectedSlug) ?>">
         <header class="tm-detail-head">
             <span class="tm-detail-icon" aria-hidden="true">
-                <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e(admin_tool_icon((string) $selected['cat'])) ?>"/></svg>
+                <span class="material-icons" aria-hidden="true"><?= e(admin_tool_icon((string) $selected['cat'])) ?></span>
             </span>
             <div class="tm-detail-title">
                 <p class="kicker"><?= e((string) $selected['cat']) ?></p>
@@ -454,6 +456,8 @@ admin_notice();
                 <p class="admin-sub"><code><?= e((string) $selected['check']) ?></code></p>
             </div>
             <span class="pill <?= $selected['live'] ? 'pill-approved' : 'pill-rejected' ?>"><?= $selected['live'] ? 'live' : 'missing' ?></span>
+            <?php $selStatus = admin_tool_status($selected); ?>
+            <span class="tool-dot is-<?= e($selStatus['state']) ?>" title="<?= e($selStatus['title']) ?>" aria-label="<?= e($selStatus['title']) ?>"></span>
             <div class="tm-detail-actions">
                 <a class="btn btn-primary btn-sm" href="<?= e((string) $selected['url']) ?>" target="_blank" rel="noopener">ভিজিট</a>
             </div>

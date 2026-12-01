@@ -142,21 +142,6 @@ foreach ((array) $guide['related'] as $relatedSlug) {
             $faqs
         ),
     ]);
-    repdoc_jsonld([
-        '@type'      => 'HowTo',
-        '@id'        => $CANON . '#howto',
-        'name'       => (string) $guide['title'],
-        'inLanguage' => 'bn',
-        'step'       => array_map(
-            static fn(string $text, int $idx): array => [
-                '@type'    => 'HowToStep',
-                'position' => $idx + 1,
-                'text'     => $text,
-            ],
-            array_values(array_map('strval', (array) $guide['steps'])),
-            array_keys(array_values((array) $guide['steps']))
-        ),
-    ]);
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">

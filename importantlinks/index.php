@@ -152,7 +152,7 @@ foreach ($links as $i => $link) {
             <div class="container cat-hero-inner">
                 <div class="cat-hero-copy">
                     <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true">Links</span>দরকারি লিংক ডিরেক্টরি</p>
-                    <h1 class="reg-title cat-title" id="linkHeroTitle">গুরুত্বপূর্ণ লিংক<span class="reg-title-accent">এক জায়গায়</span></h1>
+                    <h1 class="reg-title cat-title" id="linkHeroTitle">গুরুত্বপূর্ণ লিংক <span class="reg-title-accent">এক জায়গায়</span></h1>
                     <span class="reg-rule cat-rule" aria-hidden="true"></span>
                     <p class="cat-lead">সরকারি সেবা, শিক্ষা, চাকরি, ইউটিলিটি ও স্বাস্থ্যসেবার দরকারি ঠিকানা — ক্যাটাগরি বেছে নিন, নাম দিয়ে খুঁজুন, এক ক্লিকে নতুন ট্যাবে খুলুন।</p>
 

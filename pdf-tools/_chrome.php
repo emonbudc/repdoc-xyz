@@ -10,7 +10,7 @@ function pdf_pub_topbar(): string
     $login = e(repdoc_url('public/login/'));
     return <<<HTML
 <header class="pub-top">
-  <a class="pub-brand" href="{$home}"><img src="/public/icon-512.png" alt="" width="34" height="34"> Repdoc</a>
+  <a class="pub-brand" href="{$home}"><img src="/public/icon-68.png" alt="" width="34" height="34"> Repdoc</a>
   <nav class="pub-nav">
     <a href="{$hub}">Pdf Tools</a>
     <a href="{$home}#tools">সব টুলস</a>

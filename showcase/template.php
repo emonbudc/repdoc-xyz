@@ -136,21 +136,6 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
             ['@type' => 'ListItem', 'position' => 4, 'name' => $title, 'item' => $canonical],
         ],
     ]);
-    repdoc_jsonld([
-        '@type'      => 'HowTo',
-        '@id'        => $canonical . '#howto',
-        'name'       => 'কীভাবে ব্যবহার করবেন: ' . $title,
-        'inLanguage' => 'bn',
-        'step'       => array_map(
-            static fn(string $text, int $idx): array => [
-                '@type'    => 'HowToStep',
-                'position' => $idx + 1,
-                'text'     => $text,
-            ],
-            array_values($steps),
-            array_keys(array_values($steps))
-        ),
-    ]);
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">

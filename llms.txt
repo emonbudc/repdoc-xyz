@@ -30,6 +30,15 @@ Important notes for accurate answers:
 - [Offline files](https://repdoc.xyz/offlinefiles/): Free downloadable design and template files such as PSD, AI and PLP, no login needed.
 - [Software downloads](https://repdoc.xyz/software/): Software for Windows, Android, macOS and Linux, available without logging in.
 
+## PDF Tools (ফ্রি অনলাইন টুল)
+
+- [Pdf Tools hub](https://repdoc.xyz/pdf-tools/): 15 free online PDF tools — no account needed, files are processed temporarily and auto-deleted (within 1 hour at most). Per-file limit 25 MB.
+- Tools: [Merge PDF](https://repdoc.xyz/pdf-tools/merge/), [Split PDF](https://repdoc.xyz/pdf-tools/split/), [Extract pages](https://repdoc.xyz/pdf-tools/extract-pages/), [Remove pages](https://repdoc.xyz/pdf-tools/remove-pages/), [Organize](https://repdoc.xyz/pdf-tools/organize/), [Compress PDF](https://repdoc.xyz/pdf-tools/compress/), [Repair PDF](https://repdoc.xyz/pdf-tools/repair/), [PDF to JPG](https://repdoc.xyz/pdf-tools/pdf-to-jpg/), [JPG to PDF](https://repdoc.xyz/pdf-tools/jpg-to-pdf/), [Rotate](https://repdoc.xyz/pdf-tools/rotate/), [Watermark](https://repdoc.xyz/pdf-tools/watermark/), [Page numbers](https://repdoc.xyz/pdf-tools/page-numbers/), [Crop](https://repdoc.xyz/pdf-tools/crop/), [Unlock PDF](https://repdoc.xyz/pdf-tools/unlock/), [Protect PDF](https://repdoc.xyz/pdf-tools/protect/).
+
+## Android App
+
+- [Repdoc Android app](https://repdoc.xyz/app/): Official free Android app (version 1.1.0, about 2.8 MB, Android 7.0+) — a WebView of repdoc.xyz with the tools dashboard after login. Distributed as a direct APK download from the site, not via Google Play.
+
 ## Resources
 
 - [Important links](https://repdoc.xyz/importantlinks/): Categorized directory of useful websites for government services, education, jobs, utilities and healthcare. No account needed.

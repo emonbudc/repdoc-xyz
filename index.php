@@ -558,7 +558,7 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
 </section>
 
 <?php if (!str_contains((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 'RepdocAndroid')): ?>
-<section class="sec" id="app-download"><h2>Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। সম্পূর্ণ ফ্রি, মাত্র ৩.৩ MB।</p>
+<section class="sec" id="app-download"><h2>Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। সম্পূর্ণ ফ্রি, মাত্র ২.৮ MB।</p>
 <style>
 .app-band{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:16px;padding:18px;margin-top:14px}
 .app-band img{width:72px;height:72px;border-radius:18px;flex:0 0 auto}

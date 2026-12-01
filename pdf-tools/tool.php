@@ -72,17 +72,6 @@ repdoc_jsonld([
     ],
 ]);
 repdoc_jsonld([
-    '@type'      => 'HowTo',
-    '@id'        => $CANON . '#howto',
-    'name'       => $def['title'] . ' — কীভাবে করবেন',
-    'inLanguage' => 'bn',
-    'step'       => [
-        ['@type' => 'HowToStep', 'position' => 1, 'text' => 'ফাইল আপলোড করুন'],
-        ['@type' => 'HowToStep', 'position' => 2, 'text' => 'অপশন বেছে "প্রসেস করুন" চাপুন'],
-        ['@type' => 'HowToStep', 'position' => 3, 'text' => 'তৈরি ফাইল ডাউনলোড করুন'],
-    ],
-]);
-repdoc_jsonld([
     '@type'      => 'FAQPage',
     '@id'        => $CANON . '#faq',
     'mainEntity' => [

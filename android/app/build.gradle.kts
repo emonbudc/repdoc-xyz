@@ -14,6 +14,20 @@ android {
         versionName = "1.1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            // Credentials come from the environment only — never from the repo:
+            // REPDOC_KEYSTORE_FILE / REPDOC_KEYSTORE_PASSWORD / REPDOC_KEY_ALIAS / REPDOC_KEY_PASSWORD
+            val ksFile = System.getenv("REPDOC_KEYSTORE_FILE")
+            if (ksFile != null) {
+                storeFile = file(ksFile)
+                storePassword = System.getenv("REPDOC_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("REPDOC_KEY_ALIAS") ?: "repdoc"
+                keyPassword = System.getenv("REPDOC_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -21,6 +35,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (System.getenv("REPDOC_KEYSTORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

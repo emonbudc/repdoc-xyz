@@ -195,6 +195,99 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
             font-weight: 600;
         }
 
+        /* ── Redesign additions (prefixed for specificity: public-theme.css loads later) ── */
+        .privacy-page .pp-page {
+            max-width: 50rem;
+        }
+
+        .privacy-page .pp-updated {
+            margin-bottom: 16px;
+        }
+
+        .privacy-page .pp-toc {
+            position: sticky;
+            top: 12px;
+            z-index: 20;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 8px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: #FFFFFF;
+            box-shadow: 0 10px 30px -22px rgba(16, 40, 68, .45);
+        }
+
+        .privacy-page .pp-toc a {
+            padding: 6px 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: #EEF4FF;
+            color: var(--primary);
+            font-size: .82rem;
+            font-weight: 600;
+            line-height: 1.5;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .privacy-page .pp-toc a:hover {
+            border-color: var(--primary);
+        }
+
+        .privacy-page .pp-section {
+            padding: 32px 0;
+            scroll-margin-top: 132px;
+        }
+
+        .privacy-page .pp-section p,
+        .privacy-page .pp-section li {
+            line-height: 1.85;
+        }
+
+        .privacy-page .pp-section h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .privacy-page .pp-section h2 .icon {
+            flex: none;
+            width: 21px;
+            height: 21px;
+            color: var(--primary);
+        }
+
+        .privacy-page .pp-summary {
+            margin: 0 0 16px;
+            padding: 13px 16px;
+            border: 1px solid #D9E8FF;
+            border-inline-start: 4px solid var(--primary);
+            border-radius: 8px;
+            background: #EEF4FF;
+            color: var(--text-primary);
+            line-height: 1.8;
+        }
+
+        .privacy-page .pp-summary strong {
+            color: var(--primary);
+        }
+
+        @media (max-width: 600px) {
+            .privacy-page .pp-toc {
+                position: static;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .privacy-page .pp-section {
+                padding: 26px 0;
+                scroll-margin-top: 24px;
+            }
+        }
+
         @media (max-width: 600px) {
             .pp-page {
                 padding: 24px 16px 40px;
@@ -253,9 +346,9 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
                 <h1 class="reg-title cat-title" id="privacyHeroTitle">গোপনীয়তা নীতি</h1>
                 <span class="reg-rule cat-rule" aria-hidden="true"></span>
                 <p class="cat-lead">
-                    আপনার তথ্যের গোপনীয়তা ও নিরাপত্তা আমাদের কাছে অত্যন্ত গুরুত্বপূর্ণ।
-                    Repdoc-এ আমরা আপনার তথ্য সুরক্ষিত রাখা, অননুমোদিত প্রবেশ প্রতিরোধ করা
-                    এবং আপনার তথ্যের যথাযথ ব্যবহার নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ।
+                    আপনার তথ্য কোথায় যায়, কে দেখতে পারে, আর আপনি কী করতে পারেন — সবটা
+                    সহজ ভাষায়, লুকোছাপা ছাড়া এখানে লেখা আছে। পড়তে পাঁচ মিনিট লাগবে;
+                    সেই পাঁচ মিনিটই আপনার তথ্যের ওপর আপনার নিয়ন্ত্রণ।
                 </p>
             </div>
         </div>
@@ -270,15 +363,27 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
                 </nav>
 
                 <p class="pp-updated">
-                    সর্বশেষ হালনাগাদ: ১৬ অক্টোবর ২০২৬
+                    সর্বশেষ হালনাগাদ: ২ ডিসেম্বর ২০২৬
                 </p>
+
+                <nav class="pp-toc" aria-label="এই পৃষ্ঠার সূচি">
+                    <a href="#pp-safe">নিরাপত্তা</a>
+                    <a href="#pp-flow">ফর্ম ও ডকুমেন্ট</a>
+                    <a href="#pp-access">কারা দেখতে পারেন</a>
+                    <a href="#pp-cookies">কুকি ও তৃতীয় পক্ষ</a>
+                    <a href="#pp-rights">আপনার অধিকার</a>
+                    <a href="#pp-updates">নীতির পরিবর্তন</a>
+                </nav>
 
         <!-- Section 1: Information security -->
         <section class="pp-section" aria-labelledby="pp-safe">
 
             <h2 id="pp-safe">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>
                 ১. আপনার তথ্যের নিরাপত্তা
             </h2>
+
+            <p class="pp-summary"><strong>এক কথায়:</strong> আপনার তথ্য সুরক্ষিত রাখতে আমরা যথাসাধ্য ব্যবস্থা নিই, পাসওয়ার্ড কখনো সরাসরি রাখি না — তবে শতভাগ নিরাপত্তার গ্যারান্টি কেউ দিতে পারে না, আমরাও দিই না।</p>
 
             <p>
                 আপনার তথ্যের গোপনীয়তা রক্ষা করা Repdoc-এর
@@ -324,26 +429,24 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         <section class="pp-section" aria-labelledby="pp-flow">
 
             <h2 id="pp-flow">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>
                 ২. ফর্ম ও ডকুমেন্ট তৈরির প্রক্রিয়া
             </h2>
 
+            <p class="pp-summary"><strong>এক কথায়:</strong> ফর্মে দেওয়া তথ্য আমাদের সার্ভারে পৌঁছাতে ও সংরক্ষিত হতে পারে — “তথ্য কখনো সার্ভারে যায় না” এমন দাবি আমরা করি না।</p>
+
             <p>
-                Repdoc-এর ফর্মগুলো এমনভাবে তৈরি করা হয়েছে,
-                যাতে ব্যবহারকারী একটি অ্যাকাউন্টে লগইন করে
-                প্রয়োজনীয় তথ্য প্রদান, ডকুমেন্ট তৈরি এবং
-                Word ও PDF ফরম্যাটে ডাউনলোডের কাজ একই
-                প্ল্যাটফর্মে সম্পন্ন করতে পারেন।
+                Repdoc-এর ফর্মগুলো এমনভাবে তৈরি, যাতে আপনি
+                একটি অ্যাকাউন্টে লগইন করে তথ্য দেওয়া, ডকুমেন্ট
+                তৈরি আর Word ও PDF ফরম্যাটে ডাউনলোড — সব কাজ
+                একই প্ল্যাটফর্মে শেষ করতে পারেন। ফর্ম পূরণ থেকে
+                ডকুমেন্ট তৈরি ও ডাউনলোড পর্যন্ত পুরো প্রক্রিয়াটি
+                একটি সমন্বিত কার্যপ্রবাহে, একই সেবার অংশ হিসেবে
+                পরিচালিত হয়।
             </p>
 
             <p>
-                আমাদের ফর্মগুলো একটি সমন্বিত কার্যপ্রবাহে
-                রেন্ডার ও পরিচালিত হয়। ফর্ম পূরণ থেকে
-                ডকুমেন্ট তৈরি ও ডাউনলোড পর্যন্ত প্রক্রিয়াটি
-                একই সেবার অংশ হিসেবে পরিচালিত হয়।
-            </p>
-
-            <p>
-                তবে <span class="pp-emphasis">End-to-end rendering</span>
+                তবে একটা কথা পরিষ্কার করে বলা দরকার: <span class="pp-emphasis">End-to-end rendering</span>
                 এবং <span class="pp-emphasis">End-to-end encryption</span>
                 এক বিষয় নয়। ফর্ম রেন্ডার করা বা ডকুমেন্ট
                 তৈরি করার অর্থ এই নয় যে তথ্য পুরো প্রক্রিয়ায়
@@ -364,8 +467,11 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         <section class="pp-section" aria-labelledby="pp-access">
 
             <h2 id="pp-access">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-user"/></svg>
                 ৩. আপনার তথ্য কারা দেখতে পারেন?
             </h2>
+
+            <p class="pp-summary"><strong>এক কথায়:</strong> আপনি নিজে, আর সাইট চালানোর দায়িত্বে থাকা অনুমোদিত অ্যাডমিন — এর বাইরে কারও কাছে আপনার তথ্য বিক্রি বা প্রকাশ করা হয় না।</p>
 
             <p>
                 আপনার তথ্যের প্রবেশাধিকার অনুমোদিত
@@ -405,8 +511,11 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         <section class="pp-section" aria-labelledby="pp-cookies">
 
             <h2 id="pp-cookies">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-link"/></svg>
                 ৪. কুকি ও তৃতীয় পক্ষের সেবা
             </h2>
+
+            <p class="pp-summary"><strong>এক কথায়:</strong> আমরা শুধু লগইন চালু রাখার সেশন কুকি ব্যবহার করি; বিজ্ঞাপন বা ট্র্যাকিং কুকি ব্যবহার না করাই আমাদের নীতি।</p>
 
             <p>
                 লগইন অবস্থা বজায় রাখা এবং সাইটের প্রয়োজনীয়
@@ -435,8 +544,11 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         <section class="pp-section" aria-labelledby="pp-rights">
 
             <h2 id="pp-rights">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg>
                 ৫. আপনার অধিকার ও তথ্য সংশোধন
             </h2>
+
+            <p class="pp-summary"><strong>এক কথায়:</strong> তথ্য বদলাতে, সহায়তা পেতে বা অ্যাকাউন্ট মুছে ফেলতে চাইলে লগইন করে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</p>
 
             <p>
                 আপনি আপনার তথ্য সংশোধন, অ্যাকাউন্ট-সংক্রান্ত
@@ -464,8 +576,11 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         <section class="pp-section" aria-labelledby="pp-updates">
 
             <h2 id="pp-updates">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-clock"/></svg>
                 ৬. গোপনীয়তা নীতির পরিবর্তন
             </h2>
+
+            <p class="pp-summary"><strong>এক কথায়:</strong> নীতি বদলালে এই পেজেই নতুন নীতি আর হালনাগাদের তারিখ প্রকাশ পাবে।</p>
 
             <p>
                 সেবার কার্যক্রম, নিরাপত্তাব্যবস্থা বা

@@ -24,6 +24,7 @@ Options -Indexes
     RewriteRule ^index\.php$ https://repdoc.xyz/ [R=301,L]
 
     RewriteCond %{REQUEST_URI} !^/genaretor/prottoyon/api/
+    RewriteCond %{REQUEST_URI} !^/genaretor/certificate/?$
     RewriteRule ^(?:tools|genaretor)(?:/.*)?$ https://tools.repdoc.xyz%{REQUEST_URI} [R=301,L]
 
     RewriteCond %{REQUEST_URI} !/$

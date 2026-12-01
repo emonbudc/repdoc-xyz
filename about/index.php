@@ -367,6 +367,36 @@ $faqs = [
             </div>
         </section>
 
+        <section class="section" id="contact" aria-labelledby="contactHeading">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">পরিচালনা ও যোগাযোগ</p>
+                        <h2 id="contactHeading">কারা চালায়, কোথায় পাবেন</h2>
+                        <p class="section-sub">Repdoc বাংলাদেশ থেকে স্বতন্ত্রভাবে পরিচালিত একটি টুলস সাইট — কম্পিউটার অপারেটর ও ইউনিয়ন পরিষদ পর্যায়ের দৈনন্দিন ডকুমেন্ট-কাজের বাস্তব অভিজ্ঞতা থেকে তৈরি। কোনো সরকারি দপ্তরের সঙ্গে এর সম্পর্ক নেই।</p>
+                    </div>
+                </div>
+                <div class="about-do-grid">
+                    <article class="about-do-card">
+                        <h3>যোগাযোগ</h3>
+                        <p>
+                            ইমেইল: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a><br>
+                            ফোন: <a href="tel:+8801456151169">+880 145-6151169</a><br>
+                            ঠিকানা: বগুড়া, বাংলাদেশ
+                        </p>
+                    </article>
+                    <article class="about-do-card">
+                        <h3>সোশ্যালে Repdoc</h3>
+                        <p>
+                            <a href="https://www.facebook.com/Repdocbdofficial" target="_blank" rel="noopener">Facebook পেজ — Repdocbdofficial</a><br>
+                            <a href="https://t.me/Repdocbdofficial" target="_blank" rel="noopener">Telegram — Repdocbdofficial</a>
+                        </p>
+                        <p>টেমপ্লেট বা টুল নিয়ে পরামর্শ, ভুল তথ্য চোখে পড়লে জানানো, কিংবা নতুন টুলের অনুরোধ — যেকোনো মাধ্যমেই লিখতে পারেন।</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
         <section class="section section-alt" id="faq" aria-labelledby="faqHeading">
             <div class="container">
                 <div class="section-head">

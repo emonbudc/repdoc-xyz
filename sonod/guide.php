@@ -181,7 +181,7 @@ foreach ((array) $guide['related'] as $relatedSlug) {
                 <?php if (!empty($guide['aka'])): ?>
                     <p class="sonod-aka"><strong>যেভাবেও খোঁজা হয়:</strong> <?= e((string) $guide['aka']) ?></p>
                 <?php endif; ?>
-                <p class="sonod-meta"><span>আপডেট: <?= e(repdoc_sonod_updated_bn()) ?></span><span>পড়ার সময়: প্রায় ৪ মিনিট</span><span>সরকারি সনদ নয় — সাধারণ তথ্য</span></p>
+                <p class="sonod-meta"><span>সম্পাদনা: Repdoc সম্পাদনা টিম</span><span>আপডেট: <?= e(repdoc_sonod_updated_bn()) ?></span><span>পড়ার সময়: প্রায় ৪ মিনিট</span><span>সরকারি সনদ নয় — সাধারণ তথ্য</span></p>
             </header>
 
             <?php repdoc_sonod_disclaimer(); ?>
@@ -260,7 +260,7 @@ foreach ((array) $guide['related'] as $relatedSlug) {
             <?php endif; ?>
         </article>
 
-        <p class="sonod-source">তথ্যসূত্র: সংশ্লিষ্ট স্থানীয় সরকার প্রতিষ্ঠান ও দপ্তরের প্রকাশিত সাধারণ প্রক্রিয়া। এই গাইড কোনো সরকারি অফিসের প্রতিনিধিত্ব করে না এবং আইনি পরামর্শ নয়।</p>
+        <p class="sonod-source">তথ্যসূত্র: সংশ্লিষ্ট স্থানীয় সরকার প্রতিষ্ঠান ও দপ্তরের প্রকাশিত সাধারণ প্রক্রিয়া। সরকারি সেবার হালনাগাদ তথ্যের জন্য দেখুন <a href="https://bangladesh.gov.bd" target="_blank" rel="noopener">জাতীয় তথ্য বাতায়ন</a> ও <a href="https://lgd.gov.bd" target="_blank" rel="noopener">স্থানীয় সরকার বিভাগ</a>। এই গাইড কোনো সরকারি অফিসের প্রতিনিধিত্ব করে না এবং আইনি পরামর্শ নয়।</p>
     </main>
 
     <?php

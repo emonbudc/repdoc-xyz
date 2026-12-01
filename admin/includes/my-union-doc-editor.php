@@ -159,6 +159,12 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                             <span class="mud-rnote">A4</span>
                             <button type="button" class="mud-rbtn" id="mudPrint">Print</button>
                             <button type="button" class="mud-rbtn" id="mudDownload">Save .html</button>
+                            <?php if ($mudMode === 'prottoyon'): ?>
+                            <label class="mud-lh-toggle" title="ছাপানো লেটারহেড প্যাডে প্রিন্টের জন্য লেটারহেড, রুল, ওয়াটারমার্ক ও ফুটার লুকানো থাকবে; লেখার জায়গা একই থাকবে">
+                                <input type="checkbox" id="mudLhHide">
+                                <span>লেটারহেড লুকান (প্যাডে প্রিন্টের জন্য)</span>
+                            </label>
+                            <?php endif; ?>
                         </div>
                         <div class="mud-rgroup-label">Page Setup</div>
                     </div>

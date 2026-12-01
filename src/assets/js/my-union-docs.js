@@ -438,6 +438,9 @@
         var land = !!body.querySelector('.land-mark');
         page.classList.toggle('land', land);
         page.classList.toggle('plain', !!body.querySelector('.plain-mark'));
+        page.classList.toggle('no-lh', !!body.querySelector('.lh-hide-mark'));
+        var lhSw = $('mudLhHide');
+        if (lhSw) lhSw.checked = page.classList.contains('no-lh');
         var style = document.getElementById('mudPrintStyle');
         if (!style) {
             style = document.createElement('style');
@@ -1320,6 +1323,17 @@
     if ($('mudPrint')) $('mudPrint').addEventListener('click', function () {
         if (hasContent()) commitSave().finally(function () { window.print(); });
         else window.print();
+    });
+    if ($('mudLhHide')) $('mudLhHide').addEventListener('change', function () {
+        body.querySelectorAll('.lh-hide-mark').forEach(function (el) { el.remove(); });
+        if (this.checked) {
+            var lhMark = document.createElement('div');
+            lhMark.className = 'lh-hide-mark';
+            lhMark.setAttribute('contenteditable', 'false');
+            lhMark.style.display = 'none';
+            body.insertBefore(lhMark, body.firstChild);
+        }
+        changed();
     });
     if ($('mudDownload')) $('mudDownload').addEventListener('click', downloadHtml);
     if ($('mudNew')) $('mudNew').addEventListener('click', function () {

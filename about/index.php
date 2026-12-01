@@ -16,7 +16,7 @@ require_once dirname(__DIR__) . '/src/catalog.php';
 require_once dirname(__DIR__) . '/src/links.php';
 
 $SEO_TITLE = 'Repdoc সম্পর্কে — ডকুমেন্ট টেমপ্লেট ও অপারেটর টুলকিট';
-$SEO_DESC  = 'Repdoc কী, কাদের জন্য এবং কীভাবে কাজ করে জানুন। বাংলাদেশের কম্পিউটার অপারেটরদের জন্য স্বতন্ত্র ডকুমেন্ট টুলকিট — প্রত্যয়ন, সনদ, সিভি ও দরকারি ফাইল তৈরি করুন।';
+$SEO_DESC  = 'Repdoc কী, কাদের জন্য এবং কীভাবে কাজ করে জানুন। একবার তথ্য দিলেই প্রত্যয়ন, সনদ ও সিভি তৈরি — বাংলাদেশের কম্পিউটার অপারেটর, দোকান ও ছোট ব্যবসার স্বতন্ত্র ডকুমেন্ট টুলকিট।';
 
 $CANON     = repdoc_canonical('about/');
 $HOME      = repdoc_url('/');
@@ -36,23 +36,23 @@ $bn = static fn(int $value): string => repdoc_catalog_bn_digits((string) $value)
 $faqs = [
     [
         'q' => 'Repdoc কি কোনো সরকারি ওয়েবসাইট?',
-        'a' => 'না। Repdoc একটি স্বতন্ত্র ডকুমেন্ট-টেমপ্লেট টুলকিট, সরকারি পোর্টাল নয়। সরকারি ফি, আবেদন বা সনদ সংক্রান্ত কোনো প্রক্রিয়ার জন্য সংশ্লিষ্ট সরকারি দপ্তরের নির্দেশনা ও ওয়েবসাইট অনুসরণ করুন।',
+        'a' => 'না। Repdoc স্বতন্ত্র একটি ডকুমেন্ট-টেমপ্লেট টুলকিট, কোনো সরকারি পোর্টাল নয়। সরকারি ফি, আবেদন বা সনদসংক্রান্ত কাজের জন্য সংশ্লিষ্ট সরকারি দপ্তরের নির্দেশনা আর ওয়েবসাইটই অনুসরণ করুন।',
     ],
     [
         'q' => 'সব টুল ব্যবহার করতে কি টাকা লাগে?',
-        'a' => 'টেমপ্লেট দেখা ও ডাউনলোড সম্পূর্ণ ফ্রি — অ্যাকাউন্ট লাগে না; ডাউনলোডের সময় শুধু ১৫ সেকেন্ডের ছোট বিজ্ঞাপন দেখতে হয় (দৈনিক সর্বোচ্চ ৫টি ফাইল)। ডকুমেন্ট তৈরির জেনারেটরগুলোর জন্য অপারেটর অ্যাকাউন্ট ও নামমাত্র সাবস্ক্রিপশন লাগে — মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা। মেয়াদ চলাকালীন সব জেনারেটর আনলিমিটেড, আর টেমপ্লেট ডাউনলোডেও বিজ্ঞাপন দেখতে হয় না।',
+        'a' => 'টেমপ্লেট দেখা আর ডাউনলোড পুরোপুরি ফ্রি, অ্যাকাউন্টও লাগে না — ডাউনলোডের সময় শুধু ১৫ সেকেন্ডের একটা ছোট বিজ্ঞাপন আসে, দিনে সর্বোচ্চ ৫টি ফাইল। ডকুমেন্ট তৈরির জেনারেটরগুলোর জন্য লাগে অপারেটর অ্যাকাউন্ট আর সাবস্ক্রিপশন: মাসিক ৩০০ টাকা, ৬ মাসে ৭০০, এক বছরে ১০০০। মেয়াদ চলাকালীন সব জেনারেটর আনলিমিটেড, আর টেমপ্লেট ডাউনলোডেও বিজ্ঞাপন আসে না।',
     ],
     [
         'q' => 'এক অ্যাকাউন্টে কী কী পাওয়া যায়?',
-        'a' => 'একটি অপারেটর অ্যাকাউন্টে সব ডকুমেন্ট টুল, সব টেমপ্লেট ফরম্যাট (Word, Excel, PowerPoint, PSD, AI, PLP) এবং গুরুত্বপূর্ণ লিংক ডিরেক্টরি — এক লগইনেই ব্যবহার করা যায়। আর টেমপ্লেট ডাউনলোড অ্যাকাউন্ট ছাড়াই সবার জন্য ফ্রি।',
+        'a' => 'সব ডকুমেন্ট টুল, ছয় ফরম্যাটের টেমপ্লেট (Word, Excel, PowerPoint, PSD, AI, PLP) আর গুরুত্বপূর্ণ লিংকের পুরো ডিরেক্টরি — এক লগ ইনেই। আর টেমপ্লেট ডাউনলোড তো অ্যাকাউন্ট ছাড়াই সবার জন্য ফ্রি।',
     ],
     [
         'q' => 'আমার তথ্য কীভাবে সংরক্ষণ করা হয়?',
-        'a' => 'ফরমের তথ্য সার্ভারে সংরক্ষিত হতে পারে এবং পাসওয়ার্ড হ্যাশ করে রাখা হয়, প্লেইন টেক্সটে নয়। বিস্তারিত জানতে গোপনীয়তা নীতি পড়ুন।',
+        'a' => 'ফরমের তথ্য সার্ভারে সংরক্ষিত হতে পারে, আর পাসওয়ার্ড রাখা হয় হ্যাশ করে — প্লেইন টেক্সটে কখনোই নয়। বিস্তারিত জানতে গোপনীয়তা নীতি পড়ুন।',
     ],
     [
         'q' => 'নতুন অ্যাকাউন্ট কীভাবে খুলব?',
-        'a' => 'অপারেটর অ্যাকাউন্টের জন্য অনলাইনে আবেদন করুন। অনুমোদনের পর লগ ইন করে সব জেনারেটর ও সুবিধা ব্যবহার করতে পারবেন। শুধু টেমপ্লেট ডাউনলোডের জন্য অ্যাকাউন্ট লাগে না — ওটা সবার জন্য ফ্রি।',
+        'a' => 'অনলাইনে অপারেটর অ্যাকাউন্টের জন্য আবেদন করুন। অনুমোদন পেলেই লগ ইন করে সব জেনারেটর ব্যবহার করতে পারবেন। শুধু টেমপ্লেট নামাতে চাইলে অ্যাকাউন্টের দরকার নেই — ওটা সবার জন্য ফ্রি।',
     ],
 ];
 ?>
@@ -114,7 +114,7 @@ $faqs = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
 </head>
 <body class="catalog-page cat-about">
@@ -137,12 +137,13 @@ $faqs = [
             <div class="container cat-hero-inner">
                 <div class="cat-hero-copy">
                     <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true">About</span>আমাদের সম্পর্কে</p>
-                    <h1 class="reg-title cat-title term" id="aboutHeroTitle" aria-label="ডকুমেন্টের কাজ এখন আর ঝামেলার নয়"><span class="term-line"><span class="term-prompt" aria-hidden="true">&gt;</span><span>ডকুমেন্টের কাজ এখন আর ঝামেলার নয়</span><span class="term-cursor" aria-hidden="true"></span></span></h1>
+                    <h1 class="reg-title cat-title" id="aboutHeroTitle">একই নাম-ঠিকানা আর কতবার টাইপ করবেন?</h1>
                     <span class="reg-rule cat-rule" aria-hidden="true"></span>
                     <p class="cat-lead">
-                        Repdoc বাংলাদেশের কম্পিউটার অপারেটর, দোকান ও ছোট ব্যবসার জন্য একটি স্বতন্ত্র
-                        ডকুমেন্ট টুলকিট। ফরম পূরণ করেই প্রত্যয়ন, সনদ, সিভি ও দরকারি ফাইল তৈরি করুন
-                        Word, Excel ও PDF-এ — সঙ্গে রেডি টেমপ্লেট আর দরকারি লিংকের ডিরেক্টরি।
+                        Repdoc সেই পুনরাবৃত্তির কাজটাই শেষ করে দেয়। বাংলাদেশের কম্পিউটার অপারেটর,
+                        দোকান আর ছোট ব্যবসার জন্য তৈরি এই টুলকিটে একবার তথ্য দিলেই প্রত্যয়ন, সনদ
+                        আর সিভি তৈরি — Word, Excel আর PDF-এ। সঙ্গে রেডি টেমপ্লেট আর দরকারি সব
+                        লিংক, এক ঠিকানায়।
                     </p>
 
                     <div class="cat-hero-stats" role="list" aria-label="Repdoc এক নজরে">
@@ -174,7 +175,7 @@ $faqs = [
                     <span class="cat-art-frame">
                         <img src="<?= e(repdoc_url('src/assets/image/hero.webp')) ?>" alt="Repdoc-এর ডকুমেন্ট টুলকিট — ফরম, সনদ ও প্রত্যয়ন" width="900" height="600" fetchpriority="high" decoding="async">
                     </span>
-                    <span class="cat-art-tag">প্রস্তুত · প্রিন্ট · ডেলিভারি</span>
+                    <span class="cat-art-tag">তথ্য দিন · ফাইল তৈরি · প্রিন্ট করে ডেলিভারি</span>
                 </figure>
             </div>
         </section>
@@ -184,17 +185,23 @@ $faqs = [
                 <div class="about-story">
                     <div class="about-story-copy">
                         <p class="kicker">আমাদের গল্প</p>
-                        <h2 id="storyHeading">কম সময়ে, বেশি কাজ</h2>
+                        <h2 id="storyHeading">বিকেল চারটার ভিড় থেকে Repdoc-এর শুরু</h2>
                         <p>
-                            দোকানের কাগজের স্তূপ, একই তথ্য বারবার টাইপ করা, প্রিন্টারের সামনে অপেক্ষা —
-                            ডকুমেন্টের কাজে সবচেয়ে বেশি সময় নষ্ট হয় এই পুনরাবৃত্তিতে। Repdoc শুরু
-                            হয়েছিল সেই ঝামেলা কমানোর জন্য: একবার তথ্য দিন, পছন্দের টেমপ্লেট বেছে নিন,
-                            আর ফাইল প্রস্তুত।
+                            বিকেল চারটা। দোকানে লাইন জমেছে, প্রিন্টার গরম হয়ে উঠেছে, আর কাউন্টারের
+                            ওপাশে একজন অপারেটর তৃতীয়বারের মতো একই নাম-ঠিকানা টাইপ করছেন — এবার
+                            একটা প্রত্যয়ন পত্রে, এর আগে সনদে, তার আগে আবেদনে। ডকুমেন্টের কাজে সময়
+                            যায় কাজে নয়, যায় এই একই তথ্য বারবার লিখতে গিয়ে।
                         </p>
                         <p>
-                            আমরা চেয়েছি টুলগুলো হোক সহজ, দ্রুত এবং বাংলাদেশের দৈনন্দিন কাজের সঙ্গে
-                            মানানসই। তাই টেমপ্লেটগুলো বাংলা-বান্ধব, মোবাইলেও ব্যবহারযোগ্য, আর সব
-                            সুবিধা এক অ্যাকাউন্টে — বাড়তি সফটওয়্যার বা জটিল সেটআপ ছাড়াই।
+                            Repdoc জন্ম নিয়েছে ঠিক এই জায়গাটা থেকে। এখানে তথ্য দিতে হয় একবারই —
+                            তারপর টেমপ্লেট বেছে নিলেই ফাইল তৈরি, প্রিন্ট-রেডি। যে কাজে লাগত
+                            আধঘণ্টা, সেটা শেষ হয় কয়েক মিনিটে, আর সেই বাঁচানো সময়টা যায় পরের
+                            গ্রাহকের কাছে।
+                        </p>
+                        <p>
+                            আমরা টুলগুলো বানিয়েছি বাংলাদেশের দৈনন্দিন কাজের মাপে: বাংলা-বান্ধব
+                            টেমপ্লেট, ফোন থেকেও চালানো যায়, আর সব সুবিধা একটাই অ্যাকাউন্টে —
+                            আলাদা সফটওয়্যার কেনা বা জটিল সেটআপের ঝামেলা ছাড়াই।
                         </p>
                         <ul class="about-points" aria-label="Repdoc-এর বৈশিষ্ট্য">
                             <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg>বাংলা-বান্ধব টেমপ্লেট</li>
@@ -207,7 +214,7 @@ $faqs = [
                         <span class="about-shot">
                             <img src="<?= e(repdoc_url('src/assets/image/about1.webp')) ?>" alt="এলোমেলো কাগজের স্তূপের পাশে গোছানো ডিজিটাল ডকুমেন্ট" width="760" height="316" loading="lazy" decoding="async">
                         </span>
-                        <figcaption>এলোমেলো কাগজ থেকে গোছানো ফাইল</figcaption>
+                        <figcaption>এলোমেলো কাগজের স্তূপ থেকে গোছানো ফাইল — এই পথটাই Repdoc</figcaption>
                     </figure>
                 </div>
             </div>
@@ -218,18 +225,18 @@ $faqs = [
                 <div class="section-head">
                     <div>
                         <p class="kicker">আমরা কী করি</p>
-                        <h2 id="whatHeading">এক টুলকিট, তিন ধরনের সুবিধা</h2>
-                        <p class="section-sub">ডকুমেন্ট তৈরি, রেডি টেমপ্লেট ডাউনলোড আর দরকারি ওয়েবসাইট — সব এক জায়গায় সাজানো।</p>
+                        <h2 id="whatHeading">এক ঠিকানায় তিন রকমের কাজ</h2>
+                        <p class="section-sub">ডকুমেন্ট বানানো, রেডি টেমপ্লেট নামানো, আর দরকারি ওয়েবসাইট খুঁজে পাওয়া — তিনটাই এক জায়গায়, যাতে কাজের মাঝখানে ঠিকানা খুঁজতে না হয়।</p>
                     </div>
                 </div>
 
                 <div class="about-do-grid">
-                    <article class="about-do-card">
+                    <article class="about-do-card about-do-card-featured">
                         <span class="about-do-icon" aria-hidden="true">
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-user"/></svg>
                         </span>
                         <h3>ডকুমেন্ট জেনারেটর</h3>
-                        <p>প্রত্যয়ন, সনদ, সিভি, জন্ম ও এনআইডি ফরম — ফরম পূরণ করে সরাসরি Word ও PDF আকারে ডাউনলোড করুন।</p>
+                        <p>প্রত্যয়ন, সনদ, সিভি, চিঠি আর রিপোর্ট: ফরমে তথ্য বসালেই Word ও PDF ফাইল হাতে। প্রতিবার শূন্য থেকে সাজানোর দিন শেষ।</p>
                         <a class="about-do-link" href="<?= e($HOME) ?>#tools">
                             টুল দেখুন
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-arrow"/></svg>
@@ -241,7 +248,7 @@ $faqs = [
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-file"/></svg>
                         </span>
                         <h3>রেডি টেমপ্লেট লাইব্রেরি</h3>
-                        <p>Word, Excel, PowerPoint, PSD, AI ও PLP — অফিস, ব্যবসা ও ডিজাইনের জন্য প্রস্তুত টেমপ্লেট, প্রিভিউসহ।</p>
+                        <p>Word, Excel, PowerPoint, PSD, AI আর PLP: অফিস, ব্যবসা আর ডিজাইনের প্রস্তুত টেমপ্লেট, ডাউনলোডের আগে প্রিভিউ দেখে নেওয়ার সুবিধাসহ।</p>
                         <a class="about-do-link" href="<?= e(repdoc_url('showcase/')) ?>">
                             শোকেস দেখুন
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-arrow"/></svg>
@@ -253,7 +260,7 @@ $faqs = [
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-link"/></svg>
                         </span>
                         <h3>গুরুত্বপূর্ণ লিংক ডিরেক্টরি</h3>
-                        <p>সরকারি সেবা, শিক্ষা, চাকরি, ইউটিলিটি ও স্বাস্থ্যসেবার দরকারি ওয়েবসাইট — ক্যাটাগরি করে এক জায়গায়।</p>
+                        <p>সরকারি সেবা, শিক্ষা, চাকরি, ইউটিলিটি আর স্বাস্থ্যের দরকারি ওয়েবসাইটগুলো ক্যাটাগরি করে সাজানো — বুকমার্কের ভিড়ে হারিয়ে যাওয়া লিংক আর খুঁজতে হয় না।</p>
                         <a class="about-do-link" href="<?= e(repdoc_url('importantlinks/')) ?>">
                             লিংক দেখুন
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-arrow"/></svg>
@@ -268,7 +275,7 @@ $faqs = [
                 <div class="section-head">
                     <div>
                         <p class="kicker">প্রক্রিয়া</p>
-                        <h2 id="howHeading">কীভাবে কাজ করে</h2>
+                        <h2 id="howHeading">তিন ধাপেই ফাইল হাতে</h2>
                     </div>
                 </div>
                 <ol class="how-grid">
@@ -277,24 +284,24 @@ $faqs = [
                             <img src="<?= e(repdoc_url('src/assets/image/step1.webp')) ?>" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" width="675" height="567" loading="lazy" decoding="async">
                         </figure>
                         <span class="step-num" aria-hidden="true">১</span>
-                        <h3>টুল বা টেমপ্লেট বেছে নিন</h3>
-                        <p>দরকারি ডকুমেন্টের টুল খুলুন, অথবা টেমপ্লেট শোকেস থেকে পছন্দের ফরম্যাট বেছে নিন।</p>
+                        <h3>বেছে নিন</h3>
+                        <p>যে ডকুমেন্টটা দরকার, তার টুলটা খুলুন। টেমপ্লেট লাগলে শোকেস থেকে পছন্দের ফরম্যাটটা নিন।</p>
                     </li>
                     <li class="how-card">
                         <figure class="how-figure">
                             <img src="<?= e(repdoc_url('src/assets/image/step2.webp')) ?>" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" width="760" height="1266" loading="lazy" decoding="async">
                         </figure>
                         <span class="step-num" aria-hidden="true">২</span>
-                        <h3>তথ্য দিন</h3>
-                        <p>ফরমে নাম, ঠিকানা ও প্রয়োজনীয় তথ্য পূরণ করুন — লাইভ প্রিভিউয়ে মিলিয়ে নিন।</p>
+                        <h3>তথ্য বসান</h3>
+                        <p>নাম, ঠিকানা আর দরকারি তথ্য ফরমে লিখুন। পাশে লাইভ প্রিভিউ আছে — ডাউনলোডের আগেই দেখে নিন সব ঠিক আছে কিনা।</p>
                     </li>
                     <li class="how-card">
                         <figure class="how-figure">
                             <img src="<?= e(repdoc_url('src/assets/image/step3.webp')) ?>" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" width="760" height="1026" loading="lazy" decoding="async">
                         </figure>
                         <span class="step-num" aria-hidden="true">৩</span>
-                        <h3>ডাউনলোড করুন</h3>
-                        <p>Word ও PDF আকারে ফাইল নিন — প্রিন্ট করুন, ডেলিভারি দিন, আর কাজ এগিয়ে নিন।</p>
+                        <h3>নামিয়ে নিন</h3>
+                        <p>Word বা PDF ফাইল ডাউনলোড করুন, প্রিন্ট করুন, গ্রাহকের হাতে তুলে দিন। পরের কাজে এগিয়ে যান।</p>
                     </li>
                 </ol>
             </div>
@@ -305,7 +312,7 @@ $faqs = [
                 <div class="section-head">
                     <div>
                         <p class="kicker">আস্থা</p>
-                        <h2 id="whyHeading">কেন Repdoc</h2>
+                        <h2 id="whyHeading">অপারেটররা কেন ফিরে আসেন</h2>
                     </div>
                 </div>
                 <figure class="why-banner">
@@ -316,19 +323,19 @@ $faqs = [
                         <span class="trust-icon" aria-hidden="true">
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-grid"/></svg>
                         </span>
-                        <span><strong>সব ফরম্যাট এক জায়গায়</strong>Word, Excel, PowerPoint, PSD, AI ও PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, সব টেমপ্লেট।</span>
+                        <span><strong>সব ফরম্যাট, এক ছাদের নিচে</strong>Word, Excel, PowerPoint, PSD, AI, PLP — রেডি-টু-ইউজ থেকে প্রিন্ট-রেডি, যা লাগে তাই এখানে।</span>
                     </li>
                     <li class="trust-tile">
                         <span class="trust-icon" aria-hidden="true">
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-shield"/></svg>
                         </span>
-                        <span><strong>এক অ্যাকাউন্টেই সব</strong>একটি লগইনে সব টুল, সব টেমপ্লেট আর দরকারি লিংক — আলাদা সাবস্ক্রিপশনের ঝামেলা নেই।</span>
+                        <span><strong>এক অ্যাকাউন্ট, সব দরজা</strong>একবার লগ ইন করলেই সব টুল, সব টেমপ্লেট, সব লিংক। কাজভেদে আলাদা সাবস্ক্রিপশনের হিসাব রাখতে হয় না।</span>
                     </li>
                     <li class="trust-tile">
                         <span class="trust-icon" aria-hidden="true">
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-mobile"/></svg>
                         </span>
-                        <span><strong>যেকোনো ডিভাইসে</strong>ফোন, ট্যাবলেট বা ডেস্কটপ — যেখান থেকে খুশি কাজ করুন, ফাইল একই থাকে।</span>
+                        <span><strong>যে ডিভাইস হাতে, সেটাতেই কাজ</strong>দোকানের ডেস্কটপ হোক বা পকেটের ফোন — ফাইল আর কাজ একই থাকে।</span>
                     </li>
                 </ul>
             </div>
@@ -339,29 +346,29 @@ $faqs = [
                 <div class="section-head">
                     <div>
                         <p class="kicker">কাদের জন্য</p>
-                        <h2 id="audienceHeading">যারা প্রতিদিন ডকুমেন্ট নিয়ে কাজ করেন</h2>
+                        <h2 id="audienceHeading">যাদের দিন কাটে ডকুমেন্টের টেবিলে</h2>
                     </div>
                 </div>
                 <div class="about-audience">
                     <article class="about-audience-card">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-user"/></svg>
                         <h3>কম্পিউটার অপারেটর</h3>
-                        <p>প্রত্যয়ন, সনদ, আবেদন ও ফরম — প্রতিদিনের কাজ দ্রুত শেষ করুন।</p>
+                        <p>প্রত্যয়ন, সনদ, আবেদন, ফরম — সারাদিনের লাইনটা দ্রুত এগিয়ে নিন।</p>
                     </article>
                     <article class="about-audience-card">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-folder"/></svg>
                         <h3>দোকান ও ছোট ব্যবসা</h3>
-                        <p>চিঠি, নোটিশ, হিসাব ও লেটারহেড — গ্রাহককে সময়মতো ডেলিভারি দিন।</p>
+                        <p>চিঠি, নোটিশ, হিসাব আর লেটারহেড — গ্রাহককে কথা দেওয়া সময়েই ডেলিভারি দিন।</p>
                     </article>
                     <article class="about-audience-card">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>
                         <h3>শিক্ষার্থী ও চাকরিপ্রার্থী</h3>
-                        <p>সিভি, সনদ ও আবেদনের রেডি টেমপ্লেট — নিজের তথ্য বসিয়ে ব্যবহার করুন।</p>
+                        <p>সিভি আর আবেদনের রেডি টেমপ্লেট — নিজের তথ্য বসালেই নিজের ডকুমেন্ট।</p>
                     </article>
                     <article class="about-audience-card">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-link"/></svg>
                         <h3>সাধারণ ব্যবহারকারী</h3>
-                        <p>সরকারি সেবা, শিক্ষা, চাকরি ও স্বাস্থ্যের দরকারি লিংক — এক ক্লিকে।</p>
+                        <p>সরকারি সেবা, শিক্ষা, চাকরি আর স্বাস্থ্যের দরকারি লিংক — খোঁজাখুঁজি ছাড়াই এক ক্লিকে।</p>
                     </article>
                 </div>
             </div>
@@ -435,9 +442,9 @@ $faqs = [
                             </span>
                             সহজ · দ্রুত · নির্ভরযোগ্য
                         </p>
-                        <h2 id="aboutCtaHeading">শুরু করতে প্রস্তুত?</h2>
-                        <p class="cta-lead">অপারেটর অ্যাকাউন্টের জন্য আবেদন করুন, লগ ইন করে যেকোনো টুল খুলুন।</p>
-                        <p class="cta-note">টেমপ্লেট দেখতে ও ডাউনলোড করতে অ্যাকাউন্ট লাগে না — সম্পূর্ণ ফ্রি। শুধু ডকুমেন্ট তৈরির জেনারেটরের জন্য অ্যাকাউন্ট ও সাবস্ক্রিপশন লাগে।</p>
+                        <h2 id="aboutCtaHeading">পরের ডকুমেন্টটা হোক Repdoc-এ</h2>
+                        <p class="cta-lead">অপারেটর অ্যাকাউন্টের জন্য আবেদন করুন, লগ ইন করুন, প্রথম টুলটা খুলুন — বাকিটা নিজেই বুঝে যাবেন।</p>
+                        <p class="cta-note">টেমপ্লেট দেখা আর ডাউনলোডে অ্যাকাউন্ট লাগে না, সম্পূর্ণ ফ্রি। অ্যাকাউন্ট আর সাবস্ক্রিপশন শুধু ডকুমেন্ট তৈরির জেনারেটরের জন্য।</p>
                         <ul class="cta-perks">
                             <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>রেডি টেমপ্লেট</li>
                             <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>নিরাপদ লগইন</li>

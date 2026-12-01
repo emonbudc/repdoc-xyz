@@ -1,0 +1,317 @@
+/* ═══════════════════════════════════════════════════════════════
+   Repdoc — Admin content polish (Phase 3, 2026-12-01).
+   Brings the inner pages (tables, forms, buttons, panels, alerts)
+   onto the same design tokens as the Phase 1+2 sidebar/dashboard:
+   Ink Navy #0B1F3A, Repdoc Blue #1E4FE0, Sky Tint #DCE7FD,
+   Paper #F4F7FB, Slate #5B6B82, Amber #D97706 for pending only.
+   Loaded LAST in the admin <head> (after admin-sidebar.css), so
+   these rules win over the older pastel (admin.css) and Atum
+   (admin-atum.css) skins at equal specificity. No class is renamed
+   or removed — this file only repaints shared classes.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Token alignment (content scope) ─────────────────────────── */
+.admin-body {
+    --primary:       #1E4FE0;
+    --primary-hover: #1A43BE;
+    --primary-light: #DCE7FD;
+
+    --bg-base:      #F4F7FB;
+    --bg-muted:     #EDF2F9;
+    --bg-surface:   #FFFFFF;
+    --bg-elevated:  #FFFFFF;
+
+    --text-primary: #12233F;
+    --text-muted:   #5B6B82;
+
+    --border-color: #DFE7F2;
+    --border-strong:#C9D4E6;
+    --border-focus: #1E4FE0;
+
+    --warning:      #D97706;
+    --warning-bg:   #FDF3E3;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    --shadow-sm: 0 1px 2px rgba(11, 31, 58, .06);
+    --shadow-md: 0 8px 24px -12px rgba(11, 31, 58, .18);
+    --shadow-lg: 0 18px 40px -18px rgba(11, 31, 58, .28);
+}
+
+/* ── Headings / page head ────────────────────────────────────── */
+.admin-body h3 {
+    font-family: "Anek Bangla", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+}
+.admin-body .admin-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: var(--space-5);
+}
+.admin-body .admin-sub { color: var(--text-muted); }
+.admin-body .kicker {
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.admin-body .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-weight: 600;
+    box-shadow: none;
+}
+.admin-body .btn .material-icons { font-size: 18px; line-height: 1; }
+.admin-body .btn .icon { width: 17px; height: 17px; }
+.admin-body .btn-sm {
+    min-height: 32px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: .82rem;
+}
+.admin-body .btn-sm .material-icons { font-size: 16px; }
+.admin-body .btn-sm .icon { width: 15px; height: 15px; }
+.admin-body .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 16px -10px rgba(30, 79, 224, .75);
+}
+.admin-body .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.admin-body .btn-secondary {
+    background: #fff;
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+.admin-body .btn-secondary:hover { background: var(--bg-muted); border-color: var(--text-muted); }
+.admin-body .btn-danger {
+    background: var(--danger-bg);
+    border-color: transparent;
+    color: var(--danger);
+}
+.admin-body .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.admin-body input[type="checkbox"],
+.admin-body input[type="radio"] { accent-color: var(--primary); }
+
+/* ── Forms ───────────────────────────────────────────────────── */
+.admin-body .field label { color: var(--text-primary); }
+.admin-body .field input,
+.admin-body .field select,
+.admin-body .field textarea {
+    min-height: 42px;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+}
+.admin-body .field textarea { min-height: 96px; }
+.admin-body .field input:focus,
+.admin-body .field select:focus,
+.admin-body .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 79, 224, .16);
+}
+.admin-body .filter-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ── Panels / cards ──────────────────────────────────────────── */
+.admin-body .panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.admin-body .panel-head {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+.admin-body .panel-body { padding: 20px; }
+.admin-body .panel-link { color: var(--primary); }
+.admin-body .panel-link:hover { color: var(--primary-hover); }
+
+/* Stat cards: one surface for all — the pastel rotation goes away. */
+.admin-body .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+.admin-body .stat-grid .stat-card:nth-child(4n+1),
+.admin-body .stat-grid .stat-card:nth-child(4n+2),
+.admin-body .stat-grid .stat-card:nth-child(4n+3),
+.admin-body .stat-grid .stat-card:nth-child(4n+4) { background: var(--bg-surface); }
+.admin-body .stat-icon {
+    background: var(--primary-light);
+    color: var(--primary);
+    box-shadow: none;
+}
+.admin-body .stat-text .k { color: var(--text-muted); }
+.admin-body .stat-text .v { color: var(--text-primary); }
+.admin-body .stat-text .s { color: var(--text-muted); }
+
+/* Users-page quick links: sky tint icons for every tile. */
+.admin-body .quick-link { border-radius: var(--radius-md); }
+.admin-body .quick-link .icon { background: var(--primary-light); color: var(--primary); }
+.admin-body .quick-link:nth-child(3n+1) .icon,
+.admin-body .quick-link:nth-child(3n+2) .icon,
+.admin-body .quick-link:nth-child(3n+3) .icon { background: var(--primary-light); color: var(--primary); }
+
+/* ── Tables ──────────────────────────────────────────────────── */
+.admin-body .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+.admin-body table.data th {
+    background: #EDF2F9;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-strong);
+}
+.admin-body table.data td { border-bottom: 1px solid var(--border-color); }
+.admin-body table.data tbody tr:hover td { background: rgba(220, 231, 253, .45); }
+.admin-body table.data th.num,
+.admin-body table.data td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.admin-body .cell-sub { color: var(--text-muted); }
+
+/* ── Alerts / pills / empty states ───────────────────────────── */
+.admin-body .alert {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    font-weight: 500;
+}
+.admin-body .pill { border-radius: 999px; }
+.admin-body .pill-approved { background: var(--success-bg); color: var(--success); }
+.admin-body .pill-pending  { background: var(--warning-bg); color: var(--warning); }
+.admin-body .pill-rejected { background: var(--danger-bg);  color: var(--danger); }
+.admin-body .pill-admin    { background: var(--primary-light); color: var(--primary); }
+.admin-body .pill-user     { background: var(--bg-muted); color: var(--text-muted); }
+.admin-body .empty-state-sm { color: var(--text-muted); }
+
+/* ── Dialogs (entrepreneur create / edit) ────────────────────── */
+.admin-body .ent-dialog {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+.admin-body .ent-dialog::backdrop { background: rgba(11, 31, 58, .55); }
+
+/* ── Focus / motion ──────────────────────────────────────────── */
+.admin-body a:focus-visible,
+.admin-body button:focus-visible,
+.admin-body .btn:focus-visible,
+.admin-body input:focus-visible,
+.admin-body select:focus-visible,
+.admin-body textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-body *,
+    .admin-body *::before,
+    .admin-body *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ── Mobile ──────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+    .admin-body .admin-page-head { flex-direction: column; align-items: stretch; }
+    .admin-body .panel-body { padding: 16px; }
+    .admin-body .panel-head { padding: 13px 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Phase 4 — "সাইডবার সাজান" page (admin/nav-order.php)
+   ═══════════════════════════════════════════════════════════════ */
+.admin-body .navord-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.admin-body .navord-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+.admin-body .navord-row.is-dragging { opacity: .45; }
+.admin-body .navord-row.is-locked { background: var(--bg-muted); }
+.admin-body .navord-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 38px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: grab;
+    touch-action: none;
+    flex: 0 0 auto;
+}
+.admin-body .navord-handle:active { cursor: grabbing; }
+.admin-body .navord-handle .material-icons { font-size: 20px; }
+.admin-body .navord-ic { color: var(--primary); font-size: 20px; flex: 0 0 auto; }
+.admin-body .navord-name { font-weight: 600; font-size: .92rem; flex: 1 1 auto; min-width: 0; }
+.admin-body .navord-tag {
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    border-radius: 999px;
+    padding: 3px 9px;
+    flex: 0 0 auto;
+}
+.admin-body .navord-move {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; height: 38px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-primary);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+.admin-body .navord-move .material-icons { font-size: 19px; }
+.admin-body .navord-move:disabled { opacity: .35; cursor: default; }
+.admin-body .navord-items {
+    margin: 4px 0 14px 20px;
+    padding: 10px;
+    background: var(--bg-base);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+}
+.admin-body .navord-items .navord-row { padding: 6px 8px; }
+.admin-body .navord-items .navord-name { font-size: .87rem; font-weight: 500; }
+.admin-body .navord-toggle[aria-expanded="true"] .material-icons { transform: rotate(180deg); }

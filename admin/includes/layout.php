@@ -244,6 +244,7 @@ function admin_nav_items(): array
         'bad-requests.php' => ['label' => 'Bad Requests',   'icon' => 'gpp_bad'],
         'turnstile.php'    => ['label' => 'Turnstile Captcha', 'icon' => 'verified_user'],
         'backup.php'       => ['label' => 'Backup',             'icon' => 'backup'],
+        'nav-order.php'    => ['label' => 'Sidebar সাজান',      'icon' => 'reorder'],
         'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
         'portal'           => [
             'label'    => 'Site Portal',
@@ -340,6 +341,113 @@ function admin_nav_items(): array
     }
 
     return $flat;
+}
+
+/** Where the owner-arranged sidebar order lives (Phase 4). */
+function admin_nav_order_file(): string
+{
+    return REPDOC_LOVE . DIRECTORY_SEPARATOR . 'admin_nav_order.json';
+}
+
+/**
+ * The saved sidebar order from admin/nav-order.php, or null when the
+ * owner has never arranged it (the built-in merit order then applies).
+ * Shape: ['sections' => [sectionKey, ...], 'items' => [sectionKey => [itemKey, ...]]].
+ * Never throws — a broken file simply falls back to the default order.
+ */
+function admin_nav_saved_order(): ?array
+{
+    try {
+        $file = admin_nav_order_file();
+        if (!is_file($file)) return null;
+        $data = json_decode((string) @file_get_contents($file), true);
+        if (!is_array($data)) return null;
+        $sections = [];
+        foreach ((array) ($data['sections'] ?? []) as $key) {
+            if (is_string($key) && $key !== '') $sections[] = $key;
+        }
+        $items = [];
+        foreach ((array) ($data['items'] ?? []) as $sec => $list) {
+            if (!is_array($list)) continue;
+            $clean = [];
+            foreach ($list as $key) {
+                if (is_string($key) && $key !== '') $clean[] = $key;
+            }
+            $items[(string) $sec] = $clean;
+        }
+        if ($sections === [] && $items === []) return null;
+        return ['sections' => $sections, 'items' => $items];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/**
+ * The sidebar sections in display order: the built-in merit order
+ * (owner-approved redesign, 2026-12-01 — daily work first, settings
+ * last), with the owner's saved order from love/admin_nav_order.json
+ * applied on top when present. Sections/items named in the saved file
+ * come first in that order; anything new in code but missing from the
+ * file keeps its default relative order at the end, so a new feature
+ * can never vanish. The Dashboard strip ('top') always stays first,
+ * and My Profile lives in the fixed bottom block, not in a section.
+ * There is deliberately no "More" bucket: anything unassigned falls
+ * into the last section so no destination can silently disappear.
+ */
+function admin_nav_sections_resolved(array $navItems): array
+{
+    $sections = [
+        ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php']],
+        ['key' => 'my-union',   'label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union']],
+        ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php', 'pricing.php']],
+        ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
+        ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generators-nav']],
+        ['key' => 'content',    'label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
+        ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
+        ['key' => 'seo',        'label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
+        ['key' => 'system',     'label' => 'সিস্টেম ও পোর্টাল', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
+    ];
+
+    $assigned = ['profile.php' => true];
+    foreach ($sections as $section) {
+        foreach ($section['keys'] as $key) $assigned[$key] = true;
+    }
+    $last = count($sections) - 1;
+    foreach ($navItems as $key => $item) {
+        if (!isset($assigned[$key])) {
+            $sections[$last]['keys'][] = $key;
+            $assigned[$key] = true;
+        }
+    }
+
+    $saved = admin_nav_saved_order();
+    if ($saved === null) return $sections;
+
+    // Section order ('top' is pinned first).
+    $rank = array_flip($saved['sections']);
+    $decorated = [];
+    foreach ($sections as $i => $section) {
+        $r = $section['key'] === 'top' ? -1 : (int) ($rank[$section['key']] ?? PHP_INT_MAX);
+        $decorated[] = [$r, $i, $section];
+    }
+    usort($decorated, static fn (array $a, array $b): int => ($a[0] <=> $b[0]) ?: ($a[1] <=> $b[1]));
+    $sections = array_map(static fn (array $row): array => $row[2], $decorated);
+
+    // Item order within each section.
+    foreach ($sections as &$section) {
+        $savedItems = $saved['items'][$section['key']] ?? null;
+        if (!is_array($savedItems) || $savedItems === []) continue;
+        $itemRank = array_flip($savedItems);
+        $rows = [];
+        foreach ($section['keys'] as $i => $key) {
+            $rows[] = [(int) ($itemRank[$key] ?? PHP_INT_MAX), $i, $key];
+        }
+        usort($rows, static fn (array $a, array $b): int => ($a[0] <=> $b[0]) ?: ($a[1] <=> $b[1]));
+        $section['keys'] = array_map(static fn (array $row): string => $row[2], $rows);
+    }
+    unset($section);
+
+    return $sections;
 }
 
 /** True when the current page is a child (or nested child) of a nav group. */
@@ -498,28 +606,9 @@ function admin_page_start(string $title, string $active): void
     $selectedTool = $active === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
 
     $navItems = admin_nav_items();
-    /* Merit order (owner-approved redesign, 2026-12-01): daily work first,
-       settings last. My Profile lives in the fixed bottom block, not here.
-       There is deliberately no "More" bucket: anything unassigned falls
-       into the last section so no destination can silently disappear. */
-    $navSections = [
-        ['label' => '', 'icon' => '', 'keys' => ['index.php']],
-        ['label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union']],
-        ['label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php', 'pricing.php']],
-        ['label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
-        ['label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generators-nav']],
-        ['label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
-        ['label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
-        ['label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
-        ['label' => 'সিস্টেম ও পোর্টাল', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'changelog.php']],
-    ];
-    $navAssigned = ['profile.php' => true];
-    foreach ($navSections as $navSection) {
-        foreach ($navSection['keys'] as $navKey) $navAssigned[$navKey] = true;
-    }
-    foreach ($navItems as $navKey => $navItem) {
-        if (!isset($navAssigned[$navKey])) $navSections[count($navSections) - 1]['keys'][] = $navKey;
-    }
+    /* Merit order by default; the owner's arrangement from
+       admin/nav-order.php (love/admin_nav_order.json) wins when saved. */
+    $navSections = admin_nav_sections_resolved($navItems);
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -547,6 +636,7 @@ function admin_page_start(string $title, string $active): void
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=6">
     <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=5">
+    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=1">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=1">
     <?php endif; ?>

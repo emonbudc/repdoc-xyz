@@ -46,7 +46,7 @@ if ($post === null) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=2')) ?>">
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
@@ -232,7 +232,7 @@ if ($faqItems) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=2')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>

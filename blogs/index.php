@@ -38,17 +38,20 @@ if (($catSlug !== '' && $category === null) || ($tagSlug !== '' && $tag === null
 
 $catId = $category ? (int) $category['id'] : 0;
 $tagId = $tag ? (int) $tag['id'] : 0;
-[$posts, $total] = $notFound ? [[], 0] : blog_posts_query($page, $perPage, $catId, $tagId, $q, $sort);
+/* Featured is resolved BEFORE the list query so the grid can exclude it —
+   the same post must never appear twice on the blog home. */
+$featured = (!$notFound && $page === 1 && $catId === 0 && $tagId === 0 && $q === '') ? blog_featured_post() : null;
+[$posts, $total] = $notFound ? [[], 0] : blog_posts_query($page, $perPage, $catId, $tagId, $q, $sort, $featured ? (int) $featured['id'] : 0);
 $totalPages = max(1, (int) ceil($total / $perPage));
 if (!$notFound && $page > $totalPages && $total > 0) {
     http_response_code(404);
     $notFound = true;
+    $featured = null;
 }
 
 $categories = blog_categories();
 $allTags    = blog_all_tags();
 $popular    = blog_popular_posts(5);
-$featured   = (!$notFound && $page === 1 && $catId === 0 && $tagId === 0 && $q === '') ? blog_featured_post() : null;
 
 /* ---------- per-type SEO ---------- */
 $basePath = 'blogs/';
@@ -167,7 +170,7 @@ if (!$notFound) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=2')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -306,7 +309,7 @@ if (!$notFound) {
   </nav>
   <?php endif; ?>
 
-  <div class="blog-grid" style="margin-top:34px">
+  <div class="blog-grid blog-grid-start" style="margin-top:34px">
     <div class="blog-sidebox blog-rv">
       <h3>জনপ্রিয় পোস্ট</h3>
       <ul>

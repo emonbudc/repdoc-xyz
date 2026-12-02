@@ -220,13 +220,14 @@ if (!function_exists('blog_posts_query')) {
      * Published posts, newest first. Filters: cat (category id), tag
      * (tag id), q (search). Returns [rows, total].
      */
-    function blog_posts_query(int $page = 1, int $perPage = 9, int $catId = 0, int $tagId = 0, string $q = '', string $sort = 'new'): array
+    function blog_posts_query(int $page = 1, int $perPage = 9, int $catId = 0, int $tagId = 0, string $q = '', string $sort = 'new', int $excludeId = 0): array
     {
         blog_ensure_tables();
         $db = repdoc_db();
         if (!$db) return [[], 0];
         $where = ["p.status = 'published'"];
         $args = [];
+        if ($excludeId > 0) { $where[] = 'p.id != ?'; $args[] = $excludeId; }
         if ($catId > 0) { $where[] = 'p.category_id = ?'; $args[] = $catId; }
         if ($tagId > 0) { $where[] = 'p.id IN (SELECT post_id FROM blog_post_tags WHERE tag_id = ?)'; $args[] = $tagId; }
         if ($q !== '') {

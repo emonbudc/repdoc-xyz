@@ -589,15 +589,16 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
 .blog-band{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
 .blog-band a{background:#fff;border:1px solid #E2E9F5;border-radius:16px;overflow:hidden;text-decoration:none;color:#0E1626;transition:transform .2s,box-shadow .2s;display:block}
 .blog-band a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(11,20,36,.13)}
-.blog-band img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.blog-band .bb-t{padding:14px 16px}
+.blog-band .bb-img{display:block;aspect-ratio:16/9;overflow:hidden}
+.blog-band .bb-img img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.blog-band .bb-t{display:block;padding:14px 16px}
 .blog-band .bb-t small{color:#1E4FE0;font-weight:600}
 .blog-band .bb-t b{display:block;margin-top:4px;line-height:1.5}
 @media(max-width:820px){.blog-band{grid-template-columns:1fr}}
 </style>
   <div class="blog-band">
     <?php foreach ($__blogLatest as $__bp): ?>
-    <a href="/blogs/<?= e((string) $__bp['slug']) ?>/"><img src="/<?= e((string) $__bp['cover_image']) ?>" alt="<?= e((string) $__bp['cover_alt']) ?>" width="1280" height="720" loading="lazy"><span class="bb-t"><small><?= e((string) ($__bp['cat_name'] ?? 'ব্লগ')) ?></small><b><?= e((string) $__bp['title']) ?></b></span></a>
+    <a href="/blogs/<?= e((string) $__bp['slug']) ?>/"><span class="bb-img"><img src="/<?= e((string) $__bp['cover_image']) ?>" alt="<?= e((string) $__bp['cover_alt']) ?>" width="1280" height="720" loading="lazy"></span><span class="bb-t"><small><?= e((string) ($__bp['cat_name'] ?? 'ব্লগ')) ?></small><b><?= e((string) $__bp['title']) ?></b></span></a>
     <?php endforeach; ?>
   </div>
   <a class="pdf-hub" href="/blogs/"><div><b>সব ব্লগ পোস্ট পড়ুন</b><br><span>টুল গাইড · টিপস ও টিউটোরিয়াল · ইউনিয়ন পরিষদ · আপডেট</span></div><em>ব্লগ খুলুন →</em></a>

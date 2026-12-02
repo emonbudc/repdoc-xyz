@@ -54,6 +54,7 @@ Options -Indexes
     RewriteRule ^pdf-tools/pubprobe-[a-z0-9]+\.php$ - [F,L]
     RewriteRule ^lacprobe-[a-z0-9]+\.php$ - [F,L]
     RewriteRule ^tcbprobe-[a-z0-9]+\.php$ - [F,L]
+    RewriteRule ^tmprobe-[a-z0-9]+\.php$ - [F,L]
     RewriteRule ^pyprobe-21d959ea8e0c\.php$ - [F,L]
     RewriteRule ^pypip-bd1b40d34d59\.php$ - [F,L]
     RewriteRule ^pyalt-13bf9dec4bcf\.php$ - [F,L]

@@ -54,6 +54,25 @@ function tm_http(string $method, string $path, ?array $body = null, ?string $tok
     return ['status' => $status, 'json' => $json, 'error' => null];
 }
 
+/**
+ * List payloads arrive in two shapes depending on content negotiation:
+ * Accept: application/json gives a bare array, application/ld+json gives
+ * a Hydra wrapper with hydra:member. Accept either.
+ */
+function tm_members($json): array
+{
+    if (!is_array($json)) {
+        return [];
+    }
+    if (isset($json['hydra:member']) && is_array($json['hydra:member'])) {
+        return $json['hydra:member'];
+    }
+    if (array_is_list($json)) {
+        return $json;
+    }
+    return [];
+}
+
 function tm_domains_cache_file(): string
 {
     return dirname(__DIR__) . '/love/temp_mail_domains.json';
@@ -75,8 +94,8 @@ function tm_domains(): array
     }
     $r = tm_http('GET', '/domains');
     $out = [];
-    if ($r['status'] === 200 && is_array($r['json'])) {
-        foreach (($r['json']['hydra:member'] ?? []) as $m) {
+    if ($r['status'] === 200) {
+        foreach (tm_members($r['json']) as $m) {
             if (!empty($m['domain']) && !empty($m['isActive']) && empty($m['isPrivate'])) {
                 $out[] = (string) $m['domain'];
             }
@@ -235,11 +254,11 @@ function tm_messages(): array
         return ['ok' => false, 'code' => 'noaccount', 'error' => 'আগে একটি অ্যাড্রেস তৈরি করুন।'];
     }
     $r = tm_get('/messages?page=1');
-    if ($r['status'] !== 200 || !is_array($r['json'])) {
+    if ($r['status'] !== 200) {
         return ['ok' => false, 'error' => 'ইনবক্স লোড করা যাচ্ছে না — একটু পরে আবার চেষ্টা করুন।'];
     }
     $out = [];
-    foreach (($r['json']['hydra:member'] ?? []) as $m) {
+    foreach (tm_members($r['json']) as $m) {
         $out[] = [
             'id'      => (string) ($m['id'] ?? ''),
             'from'    => (string) ($m['from']['address'] ?? ''),

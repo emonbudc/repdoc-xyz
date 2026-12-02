@@ -1,0 +1,85 @@
+/* Repdoc — Public Temp Mail. Blue theme, mobile-first (chrome mirrors Pdf Tools). */
+.pub-body{margin:0;background:#F4F7FC;color:#0E1626;font:400 16px/1.65 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pub-body *{box-sizing:border-box}
+.pub-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#0B1424;color:#fff}
+.pub-brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:700;font-size:19px}
+.pub-brand img{border-radius:8px;display:block}
+.pub-nav{display:flex;gap:6px;align-items:center}
+.pub-nav a{color:#C9D6F2;text-decoration:none;padding:7px 11px;border-radius:999px;font-size:15px}
+.pub-nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.pub-nav .pub-login{background:#1E4FE0;color:#fff;font-weight:600}
+.pub-wrap{max-width:860px;margin:0 auto;padding:22px 16px 40px}
+.pub-hero{padding:18px 0 6px}
+.pub-kicker{color:#1E4FE0;font-weight:700;letter-spacing:.02em;margin:0 0 6px;font-size:14px;text-transform:uppercase}
+.pub-hero h1{font-size:34px;line-height:1.2;margin:0 0 8px;font-weight:800}
+.pub-lead{color:#45536E;font-size:17px;margin:0;max-width:640px}
+.pub-panel{background:#fff;border:1px solid #DAE1EE;border-radius:20px;padding:20px;margin:18px 0}
+.pub-steps{margin-top:16px;background:#fff;border:1px solid #DAE1EE;border-radius:18px;padding:18px 20px}
+.pub-steps h2{font-size:21px;margin:0 0 12px;font-weight:700}
+.pub-steps ol{margin:8px 0 0;padding-left:20px;color:#33415C}
+.pub-steps li{margin:5px 0}
+.pub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:11px 22px;font:600 16px 'Hind Siliguri',sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.pub-btn:hover{background:#1840B8}
+.pub-btn[disabled]{opacity:.5;cursor:not-allowed}
+.pub-btn-big{display:flex;width:100%;padding:14px;font-size:17px;margin-top:14px}
+.pub-foot{border-top:1px solid #DAE1EE;padding:22px 16px 30px;text-align:center;color:#566178;font-size:14.5px;background:#fff}
+.pub-foot a{color:#1E4FE0}
+.pub-pop{position:fixed;inset:0;z-index:50;background:rgba(8,15,30,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+.pub-pop[hidden]{display:none}
+.pub-pop-card{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 18px 50px rgba(8,15,30,.35)}
+.pub-pop-card p{font-size:16.5px;margin:0 0 16px}
+.material-icons{font-size:20px;line-height:1;vertical-align:-4px}
+
+/* Temp Mail tool */
+.tm-label{display:block;font-weight:600;margin:0 0 8px}
+.tm-name-row{display:flex;gap:0;align-items:stretch}
+.tm-name-row input{flex:1 1 auto;min-width:0;font:400 16px 'Hind Siliguri',sans-serif;padding:11px 12px;border:1px solid #C4CFE3;border-radius:12px 0 0 12px;background:#fff;color:#0E1626}
+.tm-name-row input:focus{outline:2px solid #1E4FE0;outline-offset:1px}
+.tm-suffix{display:flex;align-items:center;padding:0 12px;background:#EEF3FF;border:1px solid #C4CFE3;border-left:0;border-radius:0 12px 12px 0;color:#22335A;font-weight:600;white-space:nowrap}
+.tm-hint{color:#7A8699;font-size:13.5px;margin:8px 0 0}
+.tm-or{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:#7A8699;font-size:14px}
+.tm-or::before,.tm-or::after{content:"";flex:1;border-top:1px solid #DAE1EE}
+.tm-ghost-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #C4CFE3;color:#22335A;border-radius:999px;padding:9px 18px;font:600 15px 'Hind Siliguri',sans-serif;cursor:pointer}
+.tm-ghost-btn:hover{border-color:#1E4FE0;color:#1E4FE0}
+.tm-ghost-btn[disabled]{opacity:.5;cursor:not-allowed}
+.tm-danger{color:#B3261E;border-color:#EBC5C2}
+.tm-danger:hover{border-color:#B3261E;color:#B3261E}
+.tm-addr-row{display:flex;align-items:center;gap:10px;background:#F8FAFF;border:1px solid #C9D6F2;border-radius:14px;padding:10px 12px}
+.tm-addr{flex:1 1 auto;min-width:0;font-weight:700;font-size:17px;color:#0B2A6B;overflow-wrap:anywhere}
+.tm-icon-btn{display:inline-flex;align-items:center;justify-content:center;background:#1E4FE0;color:#fff;border:0;border-radius:10px;width:38px;height:38px;cursor:pointer;flex:0 0 auto}
+.tm-icon-btn:hover{background:#1840B8}
+.tm-icon-btn .material-icons{vertical-align:0}
+.tm-icon-btn.spinning .material-icons{animation:tmspin 0.9s linear infinite}
+@keyframes tmspin{to{transform:rotate(360deg)}}
+.tm-addr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tm-inbox-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px;border-top:1px solid #E1E8F5;padding-top:16px}
+.tm-inbox-head h2{font-size:20px;margin:0}
+.tm-inbox-status{color:#7A8699;font-size:13.5px;flex:1 1 auto}
+.tm-empty{color:#566178;text-align:center;padding:22px 10px;background:#F8FAFF;border:1px dashed #C9D6F2;border-radius:14px;margin:0}
+.tm-empty .material-icons{font-size:34px;color:#1E4FE0;vertical-align:0}
+.tm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tm-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid #DAE1EE;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.tm-item:hover{border-color:#1E4FE0}
+.tm-item.unread{border-left:4px solid #1E4FE0;background:#F8FAFF}
+.tm-item-top{display:flex;justify-content:space-between;gap:10px}
+.tm-item-from{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-item-time{color:#7A8699;font-size:13px;white-space:nowrap}
+.tm-item-subject{font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.tm-item.unread .tm-item-subject{color:#0B2A6B}
+.tm-item-intro{color:#566178;font-size:14px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tmMsgView{margin-top:6px}
+#tmMsgView h3{font-size:20px;margin:14px 0 4px;overflow-wrap:anywhere}
+.tm-msg-meta{color:#7A8699;font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}
+.tm-codes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#EEF3FF;border:1px solid #C9D6F2;border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.tm-codes-label{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#22335A}
+.tm-code-chip{display:inline-flex;align-items:center;gap:6px;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 17px 'Hind Siliguri',sans-serif;letter-spacing:.08em;cursor:pointer;margin:2px}
+.tm-code-chip .material-icons{font-size:16px;vertical-align:0}
+.tm-msg-body{border:1px solid #E1E8F5;border-radius:14px;padding:16px;background:#fff;overflow-wrap:anywhere}
+.tm-msg-body pre{margin:0;white-space:pre-wrap;font:400 15.5px/1.7 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+.tm-msg-body iframe{width:100%;min-height:340px;border:0}
+.tm-caution{margin-top:16px;background:#FFF8EC;border:1px solid #F0D9A8;border-radius:18px;padding:18px 20px}
+.tm-caution h2{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:#7A4D00}
+.tm-caution p{margin:0;color:#5C4303}
+.tm-faq-q{font-size:16.5px;margin:16px 0 4px}
+.tm-faq-a{margin:0;color:#45536E}
+@media (max-width:560px){.pub-hero h1{font-size:28px}.tm-name-row{flex-direction:column;gap:8px}.tm-name-row input{border-radius:12px}.tm-suffix{border:1px solid #C4CFE3;border-radius:12px;padding:8px 12px}}

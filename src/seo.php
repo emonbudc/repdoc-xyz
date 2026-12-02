@@ -89,6 +89,7 @@ if (!function_exists('repdoc_page_registry')) {
                 ['path' => 'src/assets/image/hero.webp', 'title' => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম', 'caption' => 'ফরম পূরণ করে যেকোনো ডকুমেন্ট তৈরি করুন — Word, Excel, PDF, PSD, AI ও PLP।'],
             ]],
             ['path' => 'pdf-tools/', 'file' => 'pdf-tools/index.php', 'label' => 'Pdf Tools', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
+            ['path' => 'temp-mail/', 'file' => 'temp-mail/index.php', 'label' => 'Temp Mail', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'app/', 'file' => 'app/index.php', 'label' => 'Android App', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.7', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'pdf-tools/merge/', 'file' => 'pdf-tools/tool.php', 'label' => 'Merge PDF', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.7', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'pdf-tools/split/', 'file' => 'pdf-tools/tool.php', 'label' => 'Split PDF', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.7', 'image' => 'src/assets/image/hero.webp'],

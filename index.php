@@ -557,6 +557,10 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
   </div>
 </section>
 
+<section class="sec" id="temp-mail"><h2>Temp Mail</h2><p>সাইনআপ আর OTP-র জন্য ফ্রি টেম্পরারি ইমেইল — নিজের পছন্দের নামে ডিসপোজেবল অ্যাড্রেস বানান, আসল ইমেইল ঠিকানা গোপন রাখুন। লগইন লাগবে না।</p>
+  <a class="pdf-hub" href="/temp-mail/"><div><b>টেম্পরারি ইনবক্স খুলুন</b><br><span>কাস্টম নামে অ্যাড্রেস · অটো-রিফ্রেশ ইনবক্স · OTP কোড আলাদা করে দেখায়</span></div><em>ইনবক্স খুলুন →</em></a>
+</section>
+
 <?php if (!str_contains((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 'RepdocAndroid')): ?>
 <section class="sec" id="app-download"><h2>Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। সম্পূর্ণ ফ্রি, মাত্র ২.৮ MB।</p>
 <style>

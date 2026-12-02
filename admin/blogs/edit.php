@@ -1,0 +1,247 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Repdoc Admin — Blog: post editor.
+ * Self-hosted TinyMCE (src/assets/vendor/tinymce — no external CDN),
+ * cover upload converted to WebP, autosave of the draft fields to
+ * localStorage, and a live SEO preview. Scheduled posts are stored with
+ * status 'scheduled' + a future published_at; the public queries only
+ * expose 'published', and blog_promote_scheduled() flips due posts.
+ */
+
+require_once dirname(__DIR__) . '/includes/layout.php';
+require_once dirname(__DIR__, 2) . '/src/blog.php';
+
+blog_ensure_tables();
+$db = repdoc_db();
+
+$id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+$post = null;
+if ($id > 0 && $db) {
+    $st = $db->prepare('SELECT * FROM blog_posts WHERE id = ?');
+    $st->execute([$id]);
+    $post = $st->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
+$notice = '';
+$noticeOk = true;
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!csrf_verify((string) ($_POST['csrf_token'] ?? ''))) {
+        $notice = 'CSRF যাচাই ব্যর্থ — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
+        $noticeOk = false;
+    } else {
+        $data = [
+            'title'        => (string) ($_POST['title'] ?? ''),
+            'slug'         => (string) ($_POST['slug'] ?? ''),
+            'excerpt'      => (string) ($_POST['excerpt'] ?? ''),
+            'content_html' => (string) ($_POST['content_html'] ?? ''),
+            'cover_image'  => (string) ($_POST['cover_image'] ?? ($post['cover_image'] ?? '')),
+            'cover_alt'    => (string) ($_POST['cover_alt'] ?? ''),
+            'category_id'  => (int) ($_POST['category_id'] ?? 0),
+            'status'       => (string) ($_POST['status'] ?? 'draft'),
+            'featured'     => !empty($_POST['featured']),
+            'meta_title'   => (string) ($_POST['meta_title'] ?? ''),
+            'meta_desc'    => (string) ($_POST['meta_desc'] ?? ''),
+            'tags'         => (string) ($_POST['tags'] ?? ''),
+            'published_at' => '',
+        ];
+        if ($data['status'] === 'scheduled') {
+            $when = trim((string) ($_POST['scheduled_at'] ?? ''));
+            $data['published_at'] = $when !== '' ? str_replace('T', ' ', $when) . ':00' : '';
+            if ($data['published_at'] === '' || strtotime($data['published_at']) === false) {
+                $data['status'] = 'draft';
+                $data['published_at'] = '';
+            }
+        }
+        if (!empty($_FILES['cover_file']) && ($_FILES['cover_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $path = blog_handle_cover_upload($_FILES['cover_file']);
+            if ($path !== '') $data['cover_image'] = $path;
+            else { $notice = 'কভার ছবি আপলোড করা যায়নি (JPG/PNG/WebP, সর্বোচ্চ 5 MB)। বাকি তথ্য সংরক্ষণের চেষ্টা চলছে।'; $noticeOk = false; }
+        }
+        $savedId = blog_admin_save_post($data, $id);
+        if ($savedId > 0) {
+            header('Location: edit.php?id=' . $savedId . '&saved=1');
+            exit;
+        }
+        if ($notice === '') { $notice = 'সংরক্ষণ করা যায়নি।'; $noticeOk = false; }
+        $post = array_merge((array) $post, $data);
+        $id = $savedId;
+    }
+}
+if (isset($_GET['saved'])) { $notice = 'পোস্ট সংরক্ষিত হয়েছে।'; $noticeOk = true; }
+
+if ($id > 0 && $db && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    $st = $db->prepare('SELECT * FROM blog_posts WHERE id = ?');
+    $st->execute([$id]);
+    $post = $st->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+$postTags = '';
+if ($post) {
+    $names = array_map(fn($t) => (string) $t['name'], blog_post_tags((int) $post['id']));
+    $postTags = implode(', ', $names);
+}
+$categories = blog_categories(false);
+$v = fn(string $k) => e((string) ($post[$k] ?? ''));
+
+admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — নতুন পোস্ট', 'blogs/edit.php');
+?>
+
+<div class="panel">
+    <div class="panel-head"><?= $post ? 'পোস্ট এডিট করুন' : 'নতুন পোস্ট লিখুন' ?></div>
+    <div class="panel-body">
+        <?php if ($notice !== ''): ?>
+            <p style="margin:0 0 12px;font-weight:600;color:<?= $noticeOk ? '#0E7A3D' : '#B3261E' ?>"><?= e($notice) ?></p>
+        <?php endif; ?>
+        <form method="post" enctype="multipart/form-data" id="blog-edit-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int) ($post['id'] ?? 0) ?>">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start">
+                <div>
+                    <p style="margin:0 0 12px">
+                        <label><strong>শিরোনাম</strong></label><br>
+                        <input type="text" name="title" id="f-title" value="<?= $v('title') ?>" required style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:17px">
+                    </p>
+                    <p style="margin:0 0 12px">
+                        <label><strong>মূল লেখা</strong></label><br>
+                        <textarea name="content_html" id="f-content" rows="22" style="width:100%"><?= $v('content_html') ?></textarea>
+                    </p>
+                    <p style="margin:0 0 12px">
+                        <label><strong>সারাংশ (excerpt)</strong> — তালিকা ও মেটা ডেসক্রিপশনে যায়</label><br>
+                        <textarea name="excerpt" id="f-excerpt" rows="3" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px"><?= $v('excerpt') ?></textarea>
+                    </p>
+                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                        <legend><strong>SEO</strong></legend>
+                        <p style="margin:0 0 10px"><label>Meta title (খালি রাখলে পোস্টের শিরোনাম)</label><br>
+                        <input type="text" name="meta_title" id="f-mtitle" value="<?= $v('meta_title') ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                        <p style="margin:0"><label>Meta description (খালি রাখলে সারাংশ)</label><br>
+                        <textarea name="meta_desc" id="f-mdesc" rows="2" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"><?= $v('meta_desc') ?></textarea></p>
+                        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;margin-top:12px">
+                            <small style="color:#64748B">Google প্রিভিউ</small>
+                            <div id="seo-prev-title" style="color:#1A0DAB;font-size:17px;line-height:1.3"></div>
+                            <div style="color:#006621;font-size:13px">repdoc.xyz › blogs › <span id="seo-prev-slug"></span></div>
+                            <div id="seo-prev-desc" style="color:#545454;font-size:14px"></div>
+                        </div>
+                    </fieldset>
+                </div>
+                <div>
+                    <p style="margin:0 0 12px"><label><strong>স্ট্যাটাস</strong></label><br>
+                        <select name="status" id="f-status" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                            <?php foreach (['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled', 'archived' => 'Archived'] as $sv => $sl): ?>
+                            <option value="<?= $sv ?>"<?= (($post['status'] ?? 'draft') === $sv) ? ' selected' : '' ?>><?= $sl ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </p>
+                    <p style="margin:0 0 12px" id="sched-wrap" hidden><label><strong>প্রকাশের সময় (Scheduled)</strong></label><br>
+                        <input type="datetime-local" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                    </p>
+                    <p style="margin:0 0 12px"><label><strong>Slug</strong> (ইংরেজি, ছোট)</label><br>
+                        <input type="text" name="slug" id="f-slug" value="<?= $v('slug') ?>" placeholder="খালি রাখলে শিরোনাম থেকে তৈরি হবে" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                    </p>
+                    <p style="margin:0 0 12px"><label><strong>ক্যাটাগরি</strong></label><br>
+                        <select name="category_id" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                            <option value="0">— বেছে নিন —</option>
+                            <?php foreach ($categories as $c): ?>
+                            <option value="<?= (int) $c['id'] ?>"<?= ((int) ($post['category_id'] ?? 0) === (int) $c['id']) ? ' selected' : '' ?>><?= e((string) $c['name_bn']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </p>
+                    <p style="margin:0 0 12px"><label><strong>ট্যাগ</strong> (কমা দিয়ে)</label><br>
+                        <input type="text" name="tags" value="<?= e($postTags) ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                    </p>
+                    <p style="margin:0 0 12px"><label><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>> <strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</label></p>
+                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                        <legend><strong>কভার ছবি</strong></legend>
+                        <?php if (!empty($post['cover_image'])): ?>
+                            <img src="../../<?= e((string) $post['cover_image']) ?>" alt="" style="width:100%;border-radius:8px;margin-bottom:10px">
+                        <?php endif; ?>
+                        <input type="hidden" name="cover_image" value="<?= $v('cover_image') ?>">
+                        <p style="margin:0 0 8px"><input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/gif"> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></p>
+                        <p style="margin:0"><label>Alt text (SEO — বাধ্যতামূলকভাবে অর্থবহ)</label><br>
+                        <input type="text" name="cover_alt" value="<?= $v('cover_alt') ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                    </fieldset>
+                    <p style="margin:0 0 10px"><button class="btn" type="submit" style="width:100%">সংরক্ষণ করুন</button></p>
+                    <?php if ($post && $post['status'] === 'published'): ?>
+                    <p style="margin:0"><a class="btn" href="../../blogs/<?= e((string) $post['slug']) ?>/" target="_blank" rel="noopener" style="width:100%;text-align:center">লাইভ পোস্ট দেখুন</a></p>
+                    <?php endif; ?>
+                    <p style="margin:10px 0 0"><a href="index.php">← পোস্ট তালিকায় ফিরুন</a></p>
+                    <p id="autosave-note" style="margin:10px 0 0;color:#64748B;font-size:13px"></p>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../../src/assets/vendor/tinymce/tinymce.min.js"></script>
+<script>
+tinymce.init({
+  selector: '#f-content',
+  height: 520,
+  menubar: false,
+  plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table wordcount help',
+  toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist outdent indent | link image media table | blogCallout blogFaq | removeformat code fullscreen preview',
+  block_formats: 'অনুচ্ছেদ=p; শিরোনাম ২=h2; শিরোনাম ৩=h3; শিরোনাম ৪=h4',
+  content_style: 'body{font-family:"Hind Siliguri",sans-serif;font-size:16px;line-height:1.7} .blog-callout{background:#EEF5FF;border-left:4px solid #1E4FE0;border-radius:8px;padding:10px 14px} .blog-callout-warn{background:#FFF6E8;border-color:#D97706}',
+  valid_elements: '*[*]',
+  setup: function (ed) {
+    ed.ui.registry.addButton('blogCallout', {
+      text: 'কলআউট', tooltip: 'টিপস/সতর্কতা কলআউট বক্স যোগ করুন',
+      onAction: function () {
+        var warn = confirm('সতর্কতা (হলুদ) কলআউট চান? OK = সতর্কতা, Cancel = টিপস (নীল)');
+        ed.insertContent('<div class="blog-callout' + (warn ? ' blog-callout-warn' : '') + '"><strong>' + (warn ? 'সতর্কতা:' : 'টিপস:') + '</strong> এখানে লিখুন</div><p></p>');
+      }
+    });
+    ed.ui.registry.addButton('blogFaq', {
+      text: 'FAQ', tooltip: 'প্রশ্নোত্তর ব্লক যোগ করুন (FAQ schema-সহ)',
+      onAction: function () {
+        ed.insertContent('<h2>সাধারণ প্রশ্ন</h2><div class="blog-faq"><details><summary>প্রশ্ন লিখুন?</summary><p>উত্তর লিখুন।</p></details></div><p></p>');
+      }
+    });
+  }
+});
+
+/* scheduled field toggle */
+var statusSel = document.getElementById('f-status'), schedWrap = document.getElementById('sched-wrap');
+function syncSched(){ schedWrap.hidden = statusSel.value !== 'scheduled'; }
+statusSel.addEventListener('change', syncSched); syncSched();
+
+/* SEO live preview */
+function seoPrev(){
+  var t = document.getElementById('f-mtitle').value.trim() || document.getElementById('f-title').value.trim() || 'পোস্টের শিরোনাম';
+  var d = document.getElementById('f-mdesc').value.trim() || document.getElementById('f-excerpt').value.trim() || 'সারাংশ এখানে দেখা যাবে…';
+  document.getElementById('seo-prev-title').textContent = t;
+  document.getElementById('seo-prev-desc').textContent = d;
+  document.getElementById('seo-prev-slug').textContent = document.getElementById('f-slug').value.trim() || 'post-slug';
+}
+['f-title','f-mtitle','f-mdesc','f-excerpt','f-slug'].forEach(function(id){ document.getElementById(id).addEventListener('input', seoPrev); });
+seoPrev();
+
+/* autosave draft fields locally every 30s (new posts only) */
+var postId = <?= (int) ($post['id'] ?? 0) ?>;
+if (!postId) {
+  var key = 'blog_draft_new';
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (saved && confirm('আগের অসংরক্ষিত খসড়া পাওয়া গেছে — ফিরিয়ে আনবেন?')) {
+      document.getElementById('f-title').value = saved.title || '';
+      document.getElementById('f-excerpt').value = saved.excerpt || '';
+      if (window.tinymce) tinymce.get('f-content').setContent(saved.content || '');
+      seoPrev();
+    }
+  } catch (e) {}
+  setInterval(function () {
+    try {
+      localStorage.setItem(key, JSON.stringify({
+        title: document.getElementById('f-title').value,
+        excerpt: document.getElementById('f-excerpt').value,
+        content: window.tinymce ? tinymce.get('f-content').getContent() : ''
+      }));
+      document.getElementById('autosave-note').textContent = 'খসড়া এই ব্রাউজারে অটো-সেভ হয়েছে: ' + new Date().toLocaleTimeString();
+    } catch (e) {}
+  }, 30000);
+  document.getElementById('blog-edit-form').addEventListener('submit', function(){ try { localStorage.removeItem(key); } catch(e){} });
+}
+</script>
+
+<?php admin_page_end(); ?>

@@ -15,6 +15,7 @@ Allow: /officefiles/
 Allow: /software/
 Allow: /about/
 Allow: /sonod/
+Allow: /blogs/
 Allow: /verify/
 
 # AI search and assistant crawlers are welcome on public pages, so their
@@ -40,6 +41,7 @@ Allow: /officefiles/
 Allow: /software/
 Allow: /about/
 Allow: /sonod/
+Allow: /blogs/
 Allow: /verify/
 
 Sitemap: https://repdoc.xyz/sitemap.xml

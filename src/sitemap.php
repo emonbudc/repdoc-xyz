@@ -56,6 +56,46 @@ if (!function_exists('repdoc_sitemap_entries')) {
             ];
         }
 
+        // Blog: categories (only ones holding published posts) + every
+        // published post. Tags, search and pagination never enter here.
+        if (is_file(__DIR__ . '/blog.php')) {
+            require_once __DIR__ . '/blog.php';
+            try {
+                blog_ensure_tables();
+                foreach (blog_categories() as $cat) {
+                    if ((int) ($cat['post_count'] ?? 0) < 1) continue;
+                    $entries[] = [
+                        'loc'        => repdoc_canonical('blogs/category/' . $cat['slug'] . '/'),
+                        'lastmod'    => date('Y-m-d'),
+                        'changefreq' => 'weekly',
+                        'priority'   => '0.6',
+                        'images'     => [],
+                    ];
+                }
+                $db = repdoc_db();
+                if ($db) {
+                    $rows = $db->query("SELECT slug, title, cover_image, cover_alt, updated_at FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+                    foreach ($rows as $p) {
+                        $images = [];
+                        if (!empty($p['cover_image'])) {
+                            $images[] = [
+                                'loc'     => repdoc_canonical((string) $p['cover_image']),
+                                'title'   => (string) $p['title'],
+                                'caption' => (string) ($p['cover_alt'] ?? ''),
+                            ];
+                        }
+                        $entries[] = [
+                            'loc'        => repdoc_canonical('blogs/' . $p['slug'] . '/'),
+                            'lastmod'    => date('Y-m-d', (int) strtotime((string) ($p['updated_at'] ?? 'now'))),
+                            'changefreq' => 'monthly',
+                            'priority'   => '0.7',
+                            'images'     => $images,
+                        ];
+                    }
+                }
+            } catch (Throwable $e) {}
+        }
+
         foreach (repdoc_template_index()['files'] as $row) {
             $lastmod = (int) ($row['mtime'] ?? 0);
             $images = [];

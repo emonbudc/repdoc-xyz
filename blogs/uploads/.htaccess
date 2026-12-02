@@ -1,0 +1,7 @@
+<IfModule mod_php.c>
+php_admin_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|cgi|pl)$">
+Deny from all
+</FilesMatch>
+Options -ExecCGI

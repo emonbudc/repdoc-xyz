@@ -436,6 +436,28 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
     <a class="btn p" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
     <a class="btn o" href="#tools">সব টুলস দেখুন</a>
   </div>
+  <?php
+  require_once __DIR__ . '/src/blog.php';
+  blog_ensure_tables();
+  $__blogFeat = blog_featured_post();
+  if ($__blogFeat):
+  ?>
+  <style>
+  .hero-blog{display:flex;align-items:center;gap:14px;max-width:640px;margin:26px auto 0;text-align:left;background:linear-gradient(120deg,rgba(27,110,243,.16),rgba(11,176,123,.14));border:1px solid rgba(126,231,135,.35);border-radius:16px;padding:14px 18px;text-decoration:none;color:#F2F7FF;transition:transform .2s,box-shadow .2s}
+  .hero-blog:hover{transform:translateY(-2px);box-shadow:0 18px 40px -18px rgba(7,18,40,.8)}
+  .hero-blog .hb-badge{background:#0BB07B;color:#fff;font-weight:700;font-size:12.5px;padding:4px 11px;border-radius:999px;white-space:nowrap}
+  .hero-blog .hb-txt{flex:1;min-width:0}
+  .hero-blog .hb-txt small{display:block;color:#9FB2D4;font-size:13px}
+  .hero-blog .hb-txt b{display:block;font-size:16.5px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero-blog .hb-arrow{font-weight:700;color:#2BD98F;white-space:nowrap}
+  @media(max-width:820px){.hero-blog .hb-txt b{white-space:normal}}
+  </style>
+  <a class="hero-blog" href="/blogs/<?= e((string) $__blogFeat['slug']) ?>/">
+    <span class="hb-badge">নতুন ব্লগ</span>
+    <span class="hb-txt"><small>Repdoc ব্লগ — গাইড, টিপস ও আপডেট</small><b><?= e((string) $__blogFeat['title']) ?></b></span>
+    <span class="hb-arrow">পড়ুন →</span>
+  </a>
+  <?php endif; ?>
 </section>
 
 <div class="hw" id="hw"><div class="fr hi" id="hi"><img src="/src/assets/image/repdocv2/hero.webp" srcset="/src/assets/image/repdocv2/hero-640.webp 640w, /src/assets/image/repdocv2/hero-800.webp 800w, /src/assets/image/repdocv2/hero.webp 1280w" sizes="(max-width:820px) 100vw, 1120px" width="1280" height="853" alt="Repdoc — ডকুমেন্ট টেমপ্লেট ও ফরম তৈরি ও ডাউনলোডের হিরো ইলাস্ট্রেশন" fetchpriority="high"></div></div>
@@ -561,6 +583,27 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
   <a class="pdf-hub" href="/temp-mail/"><div><b>টেম্পরারি ইনবক্স খুলুন</b><br><span>কাস্টম নামে অ্যাড্রেস · অটো-রিফ্রেশ ইনবক্স · OTP কোড আলাদা করে দেখায়</span></div><em>ইনবক্স খুলুন →</em></a>
 </section>
 
+<?php [$__blogLatest] = blog_posts_query(1, 3); if ($__blogLatest): ?>
+<section class="sec" id="blog"><h2>ব্লগ থেকে</h2><p>অপারেটরদের জন্য ধাপে ধাপে গাইড, রোজকার কাজের টিপস আর Repdoc-এর নতুন ফিচারের আপডেট — Repdoc ব্লগে।</p>
+<style>
+.blog-band{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.blog-band a{background:#fff;border:1px solid #E2E9F5;border-radius:16px;overflow:hidden;text-decoration:none;color:#0E1626;transition:transform .2s,box-shadow .2s;display:block}
+.blog-band a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(11,20,36,.13)}
+.blog-band img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.blog-band .bb-t{padding:14px 16px}
+.blog-band .bb-t small{color:#1E4FE0;font-weight:600}
+.blog-band .bb-t b{display:block;margin-top:4px;line-height:1.5}
+@media(max-width:820px){.blog-band{grid-template-columns:1fr}}
+</style>
+  <div class="blog-band">
+    <?php foreach ($__blogLatest as $__bp): ?>
+    <a href="/blogs/<?= e((string) $__bp['slug']) ?>/"><img src="/<?= e((string) $__bp['cover_image']) ?>" alt="<?= e((string) $__bp['cover_alt']) ?>" width="1280" height="720" loading="lazy"><span class="bb-t"><small><?= e((string) ($__bp['cat_name'] ?? 'ব্লগ')) ?></small><b><?= e((string) $__bp['title']) ?></b></span></a>
+    <?php endforeach; ?>
+  </div>
+  <a class="pdf-hub" href="/blogs/"><div><b>সব ব্লগ পোস্ট পড়ুন</b><br><span>টুল গাইড · টিপস ও টিউটোরিয়াল · ইউনিয়ন পরিষদ · আপডেট</span></div><em>ব্লগ খুলুন →</em></a>
+</section>
+<?php endif; ?>
+
 <?php if (!str_contains((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 'RepdocAndroid')): ?>
 <section class="sec" id="app-download"><h2>Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। সম্পূর্ণ ফ্রি, মাত্র ২.৮ MB।</p>
 <style>
@@ -625,7 +668,7 @@ html:not([data-theme="dark"]) body.home-v2 .tabs span.on{color:#fff}
 
 <footer id="contact">
   <div class="brand"><a class="logo" href="#top"><img class="logo-img" src="/public/icon-192.webp" alt="Repdoc লোগো" width="192" height="192">Repdoc V2</a><p>ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p><p style="margin-top:10px">বগুড়া, বাংলাদেশ<br><span style="font-family:var(--lat);font-size:14px">Bogura, Bangladesh</span></p></div>
-  <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
+  <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/blogs/">ব্লগ — গাইড ও টিপস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
   <div><p class="ftr-h">সনদ গাইড</p><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই গাইড</a></li></ul></div>
   <div><p class="ftr-h">সহায়তা</p><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
   <div><p class="ftr-h">যোগাযোগ</p><ul class="contact-list"><li><a class="js-mail" href="#" data-u="support" data-d="repdoc.xyz">support [at] repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 1.695.57.42 1.605.42 1.305 2.22 0 1.605-.015 2.895-.015.58 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div></div>

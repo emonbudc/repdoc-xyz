@@ -246,6 +246,17 @@ function admin_nav_items(): array
         'backup.php'       => ['label' => 'Backup',             'icon' => 'backup'],
         'nav-order.php'    => ['label' => 'Sidebar সাজান',      'icon' => 'reorder'],
         'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
+        'blogs'            => [
+            'label'    => 'Blog',
+            'icon'     => 'article',
+            'href'     => 'blogs/index.php',
+            'children' => [
+                'blogs/index.php'      => ['label' => 'সব পোস্ট', 'icon' => 'article'],
+                'blogs/edit.php'       => ['label' => 'নতুন পোস্ট', 'icon' => 'edit_note'],
+                'blogs/comments.php'   => ['label' => 'কমেন্ট মডারেশন', 'icon' => 'forum', 'badge' => 'blog_comments'],
+                'blogs/categories.php' => ['label' => 'ক্যাটাগরি ও ট্যাগ', 'icon' => 'category'],
+            ],
+        ],
         'portal'           => [
             'label'    => 'Site Portal',
             'icon'     => 'monitor_heart',
@@ -402,7 +413,7 @@ function admin_nav_sections_resolved(array $navItems): array
         ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php', 'pricing.php']],
         ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
         ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generators-nav']],
-        ['key' => 'content',    'label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
+        ['key' => 'content',    'label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['blogs', 'document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
         ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
         ['key' => 'seo',        'label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
         ['key' => 'system',     'label' => 'সিস্টেম ও পোর্টাল', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
@@ -467,12 +478,15 @@ function admin_nav_child_active(array $children, string $active, string $selecte
 /** Pending-approval counts for nav badges. Never throws — degrades to zeros. */
 function admin_pending_counts(): array
 {
-    $out = ['users' => 0, 'entrepreneur' => 0];
+    $out = ['users' => 0, 'entrepreneur' => 0, 'blog_comments' => 0];
     try {
         $db = repdoc_db();
         if ($db instanceof PDO) {
             $out['users'] = (int) $db->query("SELECT COUNT(*) FROM users WHERE status = 'pending'")->fetchColumn();
             $out['entrepreneur'] = (int) $db->query("SELECT COUNT(*) FROM entrepreneur_apps WHERE status = 'pending'")->fetchColumn();
+            try {
+                $out['blog_comments'] = (int) $db->query("SELECT COUNT(*) FROM blog_comments WHERE status = 'pending'")->fetchColumn();
+            } catch (Throwable $e2) {}
         }
     } catch (Throwable $e) {}
     return $out;
@@ -615,7 +629,7 @@ function admin_page_start(string $title, string $active): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <?php if (str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/portal/')): ?>
+    <?php if (str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/portal/') || str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/blogs/')): ?>
         <base href="../">
     <?php endif; ?>
     <title><?= e($title) ?> — Repdoc Admin</title>

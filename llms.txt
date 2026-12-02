@@ -22,6 +22,11 @@ Important notes for accurate answers:
 - [নাগরিক সনদ](https://repdoc.xyz/sonod/nagorik-sonod/), [ওয়ারিশ সনদ](https://repdoc.xyz/sonod/warish-sonod/), [চারিত্রিক সনদ](https://repdoc.xyz/sonod/charitrik-sonod/), [জাতীয়তা সনদ](https://repdoc.xyz/sonod/jatiyota-sonod/), [স্থায়ী বাসিন্দা সনদ](https://repdoc.xyz/sonod/sthayi-basinda-sonod/), [পারিবারিক সনদ](https://repdoc.xyz/sonod/paribarik-sonod/), [আয় সনদ](https://repdoc.xyz/sonod/income-sonod/), [ভূমিহীন সনদ](https://repdoc.xyz/sonod/bhumihin-sonod/), [প্রতিবন্ধী সনদ](https://repdoc.xyz/sonod/protibondhi-sonod/), [মৃত্যু প্রত্যয়ন](https://repdoc.xyz/sonod/mrityu-pratyayon/), [ট্রেড লাইসেন্স](https://repdoc.xyz/sonod/trade-license/), [সনদ যাচাই](https://repdoc.xyz/sonod/sonod-verification/).
 - [Verify a Repdoc certificate](https://repdoc.xyz/verify/): Enter a Repdoc certificate number to see its type, applicant name, issuing office, date and status. Repdoc verification is separate from official government verification.
 
+## Blog (ব্লগ)
+
+- [Repdoc Blog](https://repdoc.xyz/blogs/): Bangla guides, tips and product updates for computer-shop and UDC operators in Bangladesh — step-by-step tool guides, PDF and form-filling tips, Union Parishad information and Repdoc feature news. Written by the Repdoc editorial team. Anyone can read; only logged-in users can comment, and only admins publish.
+- Categories: Tool guides, Updates & new features, Tips & tutorials, Union Parishad, Business tips. RSS feed: https://repdoc.xyz/blogs/feed.xml
+
 ## Templates and Downloads
 
 - [Template showcase](https://repdoc.xyz/showcase/): Browse free templates and forms with previews. No account needed to view.

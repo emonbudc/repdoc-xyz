@@ -90,6 +90,7 @@ if (!function_exists('repdoc_page_registry')) {
             ]],
             ['path' => 'pdf-tools/', 'file' => 'pdf-tools/index.php', 'label' => 'Pdf Tools', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'temp-mail/', 'file' => 'temp-mail/index.php', 'label' => 'Temp Mail', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
+            ['path' => 'blogs/', 'file' => 'blogs/index.php', 'label' => 'Blog', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'daily', 'priority' => '0.8', 'image' => 'blogs/uploads/cover-1-welcome.webp'],
             ['path' => 'app/', 'file' => 'app/index.php', 'label' => 'Android App', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.7', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'pdf-tools/merge/', 'file' => 'pdf-tools/tool.php', 'label' => 'Merge PDF', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.7', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'pdf-tools/split/', 'file' => 'pdf-tools/tool.php', 'label' => 'Split PDF', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.7', 'image' => 'src/assets/image/hero.webp'],

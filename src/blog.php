@@ -193,7 +193,7 @@ if (!function_exists('blog_categories')) {
 if (!function_exists('blog_category_by_slug')) {
     function blog_category_by_slug(string $slug): ?array
     {
-        foreach (blog_categories(false) as $c) {
+        foreach (blog_categories(true) as $c) {
             if ($c['slug'] === $slug) return $c;
         }
         return null;

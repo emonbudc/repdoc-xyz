@@ -88,6 +88,7 @@ function admin_nav_tools_subcats(): array
         'voter'     => ['label' => 'Voter',             'icon' => 'how_to_vote'],
         'land'      => ['label' => 'Land',              'icon' => 'map'],
         'tcb'       => ['label' => 'TCB',               'icon' => 'credit_card'],
+        'vwb'       => ['label' => 'VWB',               'icon' => 'volunteer_activism'],
         'pdf-files' => ['label' => 'PDF ও ফাইল',        'icon' => 'picture_as_pdf'],
     ];
 }
@@ -121,6 +122,7 @@ function admin_nav_tool_map(): array
         'land-records'      => ['tools', 'land'],
         'mouza-maps'        => ['tools', 'land'],
         'tcb-card'          => ['tools', 'tcb'],
+        'vwb'               => ['tools', 'vwb'],
         'pdf-voter-list'    => ['tools', 'pdf-files'],
         'pdf-birth-book'    => ['tools', 'pdf-files'],
         'file-packs'        => ['tools', 'pdf-files'],
@@ -505,6 +507,7 @@ function admin_tool_registry(): array
         ['name' => 'Death Certificate Generator', 'cat' => 'Death', 'slug' => 'death-certificate', 'url' => '../genaretor/death/index.php', 'check' => '../genaretor/death/index.php', 'keys' => ['death_generator']],
         ['name' => 'BDRIS Tools', 'cat' => 'Birth', 'slug' => 'bdris-tools', 'url' => '../tools/bdris-tools/index.php', 'check' => '../tools/bdris-tools/index.php', 'keys' => []],
         ['name' => 'TCB Card Activation', 'cat' => 'TCB', 'slug' => 'tcb-card', 'url' => '../tools/tcb-card/index.php', 'check' => '../tools/tcb-card/index.php', 'keys' => []],
+        ['name' => 'VWB আবেদন', 'cat' => 'VWB', 'slug' => 'vwb', 'url' => '../tools/vwb/index.php', 'check' => '../tools/vwb/index.php', 'keys' => []],
         ['name' => 'Voter List Search', 'cat' => 'Voter', 'slug' => 'votersearch', 'url' => '../tools/votersearch/index.php', 'check' => '../tools/votersearch/index.php', 'keys' => []],
         ['name' => 'Voter Search V2', 'cat' => 'Voter', 'slug' => 'votersearch-v2', 'url' => '../tools/votersearch-V2/find/index.php', 'check' => '../tools/votersearch-V2/find/index.php', 'keys' => ['voter_search']],
         ['name' => 'Voter List Converter (PDF)', 'cat' => 'PDF', 'slug' => 'pdf-voter-list', 'url' => '../tools/pdf-tools/voter-list/', 'check' => '../tools/pdf-tools/voter-list/index.php', 'keys' => ['pdf_voter_list']],

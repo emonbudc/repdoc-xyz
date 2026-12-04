@@ -126,9 +126,181 @@ function ff_state_default(): array
         'otp_phone' => '',
         'verified_at' => 0,
         'otp_code' => '',
+        'verified_location' => 0,
         'types_dob' => '',
         'required_types' => [],
     ];
+}
+
+/**
+ * Sonatola offices (unions + pourasava) — the only offices a birth
+ * application may target from this form. Loaded from
+ * sonatola-offices.json (probed from the BDRIS geo API); when the file
+ * is missing or unreadable, fall back to Balua only so the form keeps
+ * its pre-feature behaviour and never breaks.
+ *
+ * @return array<int, array{id:int, bn:string, en:string, level:int, wards:array<int, array{id:int, no:int, bn:string, en:string}>}>
+ */
+function ff_offices(): array
+{
+    static $offices = null;
+    if (is_array($offices)) {
+        return $offices;
+    }
+    $offices = [];
+    $raw = @file_get_contents(__DIR__ . '/sonatola-offices.json');
+    $j = $raw !== false ? json_decode((string)$raw, true) : null;
+    if (is_array($j) && !empty($j['offices']) && is_array($j['offices'])) {
+        foreach ($j['offices'] as $o) {
+            if (!is_array($o) || empty($o['id'])) {
+                continue;
+            }
+            $wards = [];
+            foreach ((array)($o['wards'] ?? []) as $w) {
+                if (!is_array($w) || empty($w['id'])) {
+                    continue;
+                }
+                $wards[] = [
+                    'id' => (int)$w['id'],
+                    'no' => (int)($w['no'] ?? 0),
+                    'bn' => (string)($w['bn'] ?? ''),
+                    'en' => (string)($w['en'] ?? ''),
+                ];
+            }
+            if (!$wards) {
+                continue;
+            }
+            $offices[(int)$o['id']] = [
+                'id' => (int)$o['id'],
+                'bn' => trim((string)($o['bn'] ?? '')),
+                'en' => trim((string)($o['en'] ?? '')),
+                'level' => (int)($o['level'] ?? 5),
+                'wards' => $wards,
+            ];
+        }
+    }
+    if (!$offices) {
+        $wards = [];
+        for ($i = 1; $i <= 9; $i++) {
+            $wards[] = ['id' => 30470 + $i, 'no' => $i, 'bn' => 'ওয়ার্ড - ' . $i, 'en' => 'Ward - ' . $i];
+        }
+        $offices = [1356 => ['id' => 1356, 'bn' => 'বালুয়া', 'en' => 'BALUA', 'level' => 5, 'wards' => $wards]];
+    }
+    return $offices;
+}
+
+function ff_office(int $id): ?array
+{
+    $offices = ff_offices();
+    return $offices[$id] ?? null;
+}
+
+function ff_office_label(array $office): string
+{
+    return (int)$office['level'] === 4 ? (string)$office['bn'] : (string)$office['bn'] . ' ইউনিয়ন পরিষদ';
+}
+
+/**
+ * Server-side Sonatola lock: returns a Bengali error message when the
+ * submitted office selection is not a listed Sonatola office, or null
+ * when it is valid. Ward membership is checked whenever a ward is given.
+ */
+function ff_office_error(int $city, int $union, int $locationId, int $ward): ?string
+{
+    if ($city !== 121) {
+        return 'কার্যালয় শুধু সোনাতলা উপজেলার মধ্যে হতে হবে';
+    }
+    $office = ff_office($union);
+    if ($office === null) {
+        return 'কার্যালয় শুধু সোনাতলার তালিকাভুক্ত অফিস হতে হবে';
+    }
+    if ($locationId !== $union) {
+        return 'কার্যালয়ের তথ্য মিলছে না, আবার নির্বাচন করুন';
+    }
+    if ($ward > 0) {
+        $ok = false;
+        foreach ($office['wards'] as $w) {
+            if ((int)$w['id'] === $ward) {
+                $ok = true;
+                break;
+            }
+        }
+        if (!$ok) {
+            return 'নির্বাচিত কার্যালয়ের ওয়ার্ড সঠিক নয়';
+        }
+    }
+    return null;
+}
+
+/** The signed-in user's saved default office id (user_settings), or Balua. */
+function ff_default_office_id(): int
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid > 0 && function_exists('repdoc_db')) {
+        $db = repdoc_db();
+        if ($db) {
+            try {
+                $st = $db->prepare('SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = ?');
+                $st->execute([$uid, 'bdris_default_office']);
+                $v = (int)($st->fetchColumn() ?: 0);
+                if ($v > 0 && ff_office($v) !== null) {
+                    return $v;
+                }
+            } catch (Throwable $e) {
+                // Fall through to the Balua default.
+            }
+        }
+    }
+    return 1356;
+}
+
+function ff_default_office_save(int $officeId): bool
+{
+    if (ff_office($officeId) === null) {
+        return false;
+    }
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid <= 0 || !function_exists('repdoc_db')) {
+        return false;
+    }
+    $db = repdoc_db();
+    if (!$db) {
+        return false;
+    }
+    $now = date('Y-m-d H:i:s');
+    try {
+        $st = $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?');
+        $st->execute([(string)$officeId, $now, $uid, 'bdris_default_office']);
+        if ($st->rowCount() === 0) {
+            $db->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value, updated_at) VALUES (?, ?, ?, ?)')
+                ->execute([$uid, 'bdris_default_office', (string)$officeId, $now]);
+        }
+        return true;
+    } catch (Throwable $e) {
+        try {
+            $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?')
+                ->execute([(string)$officeId, $now, $uid, 'bdris_default_office']);
+            return true;
+        } catch (Throwable $ignored) {
+            return false;
+        }
+    }
+}
+
+function ff_action_set_default_office(string $sid, array $state): array
+{
+    $in = ff_input();
+    $id = (int)ff_val($in, 'office');
+    if (ff_office($id) === null) {
+        return ['ok' => false, 'message' => 'সঠিক কার্যালয় নির্বাচন করুন'];
+    }
+    // No signed-in user: nothing to save, but the selection still applies
+    // to this form session, so report success (guard.php normally
+    // requires a granted user before this action is reachable anyway).
+    ff_default_office_save($id);
+    return ['ok' => true, 'message' => 'ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে'];
 }
 
 function ff_state(string $sid): array
@@ -302,6 +474,8 @@ function ff_app_save(array $details): void
         'submitted_at' => (string)($details['submitted_at'] ?? ''),
         'submitted_iso' => $iso,
         'office' => (string)($details['office'] ?? ''),
+        'office_union_id' => (int)($details['office_union_id'] ?? 0),
+        'office_union_bn' => (string)($details['office_union_bn'] ?? ''),
         'deadline' => (string)($details['deadline'] ?? ''),
         'name_bn' => (string)($details['name_bn'] ?? ''),
         'name_en' => (string)($details['name_en'] ?? ''),
@@ -1020,6 +1194,19 @@ function ff_otp_context(array $in): array
     if ($applicantName === '') {
         return ['error' => 'আবেদনকারীর নাম দিন'];
     }
+    // Sonatola lock: a tampered office/ward must be rejected here,
+    // before any OTP request reaches BDRIS.
+    $geoCity = (int)ff_val($in, 'geoCity');
+    $geoUnion = (int)ff_val($in, 'geoUnion');
+    $geoWard = (int)ff_val($in, 'geoWard');
+    $geoLocationId = (int)ff_val($in, 'geoLocationId');
+    $officeError = ff_office_error($geoCity, $geoUnion, $geoLocationId, $geoWard);
+    if ($officeError !== null) {
+        return ['error' => $officeError];
+    }
+    if ($geoWard <= 0) {
+        return ['error' => 'ওয়ার্ড নির্বাচন করুন'];
+    }
     return [
         'phone' => $phone,
         'relation' => $relation,
@@ -1028,7 +1215,10 @@ function ff_otp_context(array $in): array
         'applicantName' => $applicantName,
         'applicantBrn' => ff_val($in, 'applicantBrn'),
         'applicantDob' => ff_val($in, 'applicantDob'),
-        'geoLocationId' => (int)ff_val($in, 'geoLocationId'),
+        'geoLocationId' => $geoLocationId,
+        'geoCity' => $geoCity,
+        'geoUnion' => $geoUnion,
+        'geoWard' => $geoWard,
     ];
 }
 
@@ -1094,6 +1284,7 @@ function ff_action_send_otp(string $sid, array $state): array
     $state['verified'] = false;
     $state['verified_at'] = 0;
     $state['otp_code'] = '';
+    $state['verified_location'] = 0;
     ff_state_save($sid, $state);
     return ['ok' => true, 'message' => $message !== '' ? $message : 'ওটিপি পাঠানো হয়েছে', 'phone' => ff_phone_display($c['phone'])];
 }
@@ -1139,6 +1330,7 @@ function ff_action_verify_otp(string $sid, array $state): array
     $state['otp_phone'] = $c['phone'];
     $state['verified_at'] = time();
     $state['otp_code'] = $otp;
+    $state['verified_location'] = $c['geoLocationId'];
     ff_state_save($sid, $state);
     return ['ok' => true, 'message' => 'মোবাইল নম্বর যাচাই হয়েছে'];
 }
@@ -1229,6 +1421,23 @@ function ff_action_submit(string $sid, array $state): array
     $applicantBrnInput = preg_replace('/\D+/', '', ff_digits(ff_post('applicantBrn'))) ?? '';
     $applicantDobInput = ff_date(ff_post('applicantDob'));
     $applicantNid = preg_replace('/\D+/', '', ff_digits(ff_post('applicantNotParentsNid'))) ?? '';
+    // Non-Balua offices: village + post office are typed by hand in both
+    // languages. The server composes the BDRIS address fields from those
+    // manual fields itself — JS-composed hidden values are not trusted.
+    $manualVillageBn = ff_post('manualVillageBn');
+    $manualVillageEn = ff_post('manualVillageEn');
+    $manualPostBn = ff_post('manualPostBn');
+    $manualPostEn = ff_post('manualPostEn');
+    $ffOffice = ff_office($geoUnion);
+    $isBaluaOffice = $geoUnion === 1356;
+    if (!$isBaluaOffice) {
+        $houseBn = 'গ্রামঃ ' . $manualVillageBn;
+        $houseEn = 'Village: ' . $manualVillageEn;
+        $postOfcBn = $manualPostBn;
+        $postOfcEn = $manualPostEn;
+        $villageBn = 'ডাকঘরঃ';
+        $villageEn = 'Post:';
+    }
 
     $errors = [];
     $errorFields = [];
@@ -1263,6 +1472,13 @@ function ff_action_submit(string $sid, array $state): array
     if ($locationId <= 0) {
         $addError('voterArea', 'জন্মস্থানের ঠিকানা নির্বাচন করুন');
     }
+    $officeError = ff_office_error($geoCity, $geoUnion, $locationId, $geoWard);
+    if ($officeError !== null) {
+        $addError('birthPlaceWardInPaurasavaOrUnion', $officeError);
+    }
+    if (!$isBaluaOffice && ($manualVillageBn === '' || $manualVillageEn === '' || $manualPostBn === '' || $manualPostEn === '')) {
+        $addError('manualVillageBn', 'গ্রাম ও ডাকঘর বাংলায় ও ইংরেজিতে লিখুন');
+    }
     if ($villageBn === '' || $villageEn === '' || $postOfcBn === '' || $postOfcEn === '') {
         $addError('voterArea', 'গ্রাম ও ডাকঘরের নাম বাংলা ও ইংরেজিতে দিন');
     }
@@ -1283,6 +1499,9 @@ function ff_action_submit(string $sid, array $state): array
     }
     if (!$state['verified'] || ff_phone_key($state['otp_phone']) !== ff_phone_key($phone)) {
         $addError('phone', 'মোবাইল নম্বর ওটিপি দিয়ে যাচাই করুন');
+    }
+    if (!empty($state['verified']) && (int)($state['verified_location'] ?? 0) !== $locationId) {
+        $addError('phone', 'অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন');
     }
     $attachments = array_values($state['attachments']);
     if (!$attachments) {
@@ -1504,6 +1723,8 @@ function ff_action_submit(string $sid, array $state): array
         $details = [
             'application' => $app,
             'office' => $office,
+            'office_union_id' => $geoUnion,
+            'office_union_bn' => $ffOffice !== null ? (string)$ffOffice['bn'] : $geoUnionName,
             'deadline' => $deadline,
             'submitted_at' => date('d/m/Y, h:i A'),
             'submitted_iso' => date('c'),
@@ -1541,6 +1762,7 @@ function ff_action_submit(string $sid, array $state): array
         $state['otp_phone'] = '';
         $state['verified_at'] = 0;
         $state['otp_code'] = '';
+        $state['verified_location'] = 0;
         $state['required_types'] = [];
         ff_state_save($sid, $state);
         return [
@@ -1561,6 +1783,7 @@ function ff_action_submit(string $sid, array $state): array
         $state['verified_at'] = 0;
         $state['otp_phone'] = '';
         $state['otp_code'] = '';
+        $state['verified_location'] = 0;
         ff_state_save($sid, $state);
     }
     return ['ok' => false, 'message' => $msg, 'debug' => mb_substr($plain, 0, 500)];
@@ -2002,6 +2225,9 @@ if ($ffAction !== '') {
             case 'verify_otp':
                 $ffResult = ff_action_verify_otp($ffSid, $ffState);
                 break;
+            case 'set_default_office':
+                $ffResult = ff_action_set_default_office($ffSid, $ffState);
+                break;
             case 'submit':
                 $ffResult = ff_action_submit($ffSid, $ffState);
                 break;
@@ -2059,6 +2285,20 @@ $ffAttachments = array_values($ffState['attachments']);
 $ffVerified = !empty($ffState['verified']);
 $ffTokenReady = $ffState['token'] !== '';
 $ffAttachJson = json_encode($ffAttachments, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$ffOffices = ff_offices();
+$ffDefaultOfficeId = ff_default_office_id();
+$ffDefaultOffice = $ffOffices[$ffDefaultOfficeId] ?? $ffOffices[1356];
+$ffOfficesList = [];
+foreach ($ffOffices as $ffOff) {
+    $ffOfficesList[] = [
+        'id' => (int)$ffOff['id'],
+        'bn' => (string)$ffOff['bn'],
+        'en' => (string)$ffOff['en'],
+        'level' => (int)$ffOff['level'],
+        'wards' => array_values($ffOff['wards']),
+    ];
+}
+$ffOfficesJson = json_encode($ffOfficesList, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $ffAppCount = count(ff_apps_list());
 ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 ?>
@@ -2075,25 +2315,27 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
 <section class="card"><div class="card-head"><span class="num">১</span><h2>নিবন্ধন কার্যালয়<small>জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</small></h2></div><div class="card-body">
-<div class="office"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg></span><div><strong>বালুয়া ইউনিয়ন পরিষদ</strong><small>বালুয়া, সোনাতলা, বগুড়া, রাজশাহী · ডিফল্ট কার্যালয়</small></div></div>
+<div class="office"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg></span><div style="flex:1;min-width:220px"><strong id="officeTitle"><?php echo ff_h(ff_office_label($ffDefaultOffice)); ?></strong><small><span id="officeSub"><?php echo ff_h($ffDefaultOffice['bn']); ?>, সোনাতলা, বগুড়া, রাজশাহী</span> · ডিফল্ট কার্যালয়</small>
+<label class="field" style="margin-top:10px"><span>কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select><small class="hint">বদলালে আপনার ডিফল্ট কার্যালয় হিসেবে সংরক্ষিত হবে। কার্যালয় শুধু সোনাতলার মধ্যে থেকে বাছা যাবে।</small></label>
+</div></div>
 <input type="hidden" name="geoDiv" id="geoDiv" value="6">
 <input type="hidden" name="geoDist" id="geoDist" value="52">
 <input type="hidden" name="geoCity" id="geoCity" value="121">
-<input type="hidden" name="geoUnion" id="geoUnion" value="1356">
+<input type="hidden" name="geoUnion" id="geoUnion" value="<?php echo (int)$ffDefaultOffice['id']; ?>">
 <input type="hidden" name="geoWard" id="geoWard" value="">
 <input type="hidden" name="geoArea" id="geoArea" value="">
-<input type="hidden" name="geoLocationId" id="geoLocationId" value="1356">
+<input type="hidden" name="geoLocationId" id="geoLocationId" value="<?php echo (int)$ffDefaultOffice['id']; ?>">
 <input type="hidden" name="geoCityLevel" id="geoCityLevel" value="3">
 <input type="hidden" name="geoWardKind" id="geoWardKind" value="union">
 <input type="hidden" name="geoDivName" id="geoDivName" value="রাজশাহী বিভাগ">
 <input type="hidden" name="geoDistName" id="geoDistName" value="বগুড়া">
 <input type="hidden" name="geoCityName" id="geoCityName" value="সোনাতলা">
-<input type="hidden" name="geoUnionName" id="geoUnionName" value="বালুয়া">
+<input type="hidden" name="geoUnionName" id="geoUnionName" value="<?php echo ff_h($ffDefaultOffice['bn']); ?>">
 <input type="hidden" name="geoWardName" id="geoWardName" value="">
 <input type="hidden" name="geoDivNameEn" id="geoDivNameEn" value="RAJSHAHI DIVISION">
 <input type="hidden" name="geoDistNameEn" id="geoDistNameEn" value="BOGURA">
 <input type="hidden" name="geoCityNameEn" id="geoCityNameEn" value="SONATOLA">
-<input type="hidden" name="geoUnionNameEn" id="geoUnionNameEn" value="BALUA">
+<input type="hidden" name="geoUnionNameEn" id="geoUnionNameEn" value="<?php echo ff_h($ffDefaultOffice['en']); ?>">
 <input type="hidden" name="geoWardNameEn" id="geoWardNameEn" value="">
 </div></section>
 
@@ -2119,13 +2361,17 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <label class="field hidden"><span>বিভাগ <b>*</b></span><select id="birthPlaceDiv" disabled><option value="6" data-level="1" data-name-en="RAJSHAHI DIVISION" selected>রাজশাহী বিভাগ</option></select></label>
 <label class="field hidden"><span>জেলা <b>*</b></span><select id="birthPlaceDist" disabled><option value="52" data-level="2" data-name-en="BOGURA" selected>বগুড়া</option></select></label>
 <label class="field hidden"><span>সিটি কর্পোরেশন,ক্যান্টনমেন্ট/উপজেলা <b>*</b></span><select id="birthPlaceCityCorpCantOrUpazila" disabled><option value="121" data-level="3" data-name-en="SONATOLA" selected>সোনাতলা</option></select></label>
-<label class="field geo-union-row hidden"><span>পৌরসভা/ইউনিয়ন <b>*</b></span><select id="birthPlacePaurasavaOrUnion" disabled><option value="1356" data-level="5" data-name-en="BALUA" selected>বালুয়া</option></select></label>
-<label class="field geo-ward-row"><span>ওয়ার্ড <b>*</b></span><select id="birthPlaceWardInPaurasavaOrUnion" required><option value="">ওয়ার্ড নির্বাচন করুন</option><option value="30471" data-ward="1" data-name-en="Ward - 1">ওয়ার্ড - 1</option><option value="30472" data-ward="2" data-name-en="Ward - 2">ওয়ার্ড - 2</option><option value="30473" data-ward="3" data-name-en="Ward - 3">ওয়ার্ড - 3</option><option value="30474" data-ward="4" data-name-en="Ward - 4">ওয়ার্ড - 4</option><option value="30475" data-ward="5" data-name-en="Ward - 5">ওয়ার্ড - 5</option><option value="30476" data-ward="6" data-name-en="Ward - 6">ওয়ার্ড - 6</option><option value="30477" data-ward="7" data-name-en="Ward - 7">ওয়ার্ড - 7</option><option value="30478" data-ward="8" data-name-en="Ward - 8">ওয়ার্ড - 8</option><option value="30479" data-ward="9" data-name-en="Ward - 9">ওয়ার্ড - 9</option></select></label>
+<label class="field geo-union-row hidden"><span>পৌরসভা/ইউনিয়ন <b>*</b></span><select id="birthPlacePaurasavaOrUnion" disabled><option value="<?php echo (int)$ffDefaultOffice['id']; ?>" data-level="<?php echo (int)$ffDefaultOffice['level']; ?>" data-name-en="<?php echo ff_h($ffDefaultOffice['en']); ?>" selected><?php echo ff_h($ffDefaultOffice['bn']); ?></option></select></label>
+<label class="field geo-ward-row"><span>ওয়ার্ড <b>*</b></span><select id="birthPlaceWardInPaurasavaOrUnion" required><option value="">ওয়ার্ড নির্বাচন করুন</option></select></label>
 <label class="field hidden"><span>ডাকঘর (বাংলায়) <b>*</b></span><input id="birthPlacePostOfc" value="বালুয়াহাট ৫৮২৬" disabled><input type="hidden" name="birthPlacePostOfc" value="বালুয়াহাট ৫৮২৬"></label>
 <label class="field hidden"><span>ডাকঘর (ইংরেজিতে) <b>*</b></span><input id="birthPlacePostOfcEn" value="Baluahat -5826" disabled><input type="hidden" name="birthPlacePostOfcEn" value="Baluahat -5826"></label>
 <label class="field hidden"><span>গ্রাম/পাড়া/মহল্লা <b>*</b></span><input id="birthPlaceVilAreaTownBn" value="ডাকঘরঃ" disabled><input type="hidden" name="birthPlaceVilAreaTownBn" value="ডাকঘরঃ"></label>
 <label class="field hidden"><span>গ্রাম/পাড়া/মহল্লা (ইংরেজি) <b>*</b></span><input id="birthPlaceVilAreaTownEn" value="Post:" disabled><input type="hidden" name="birthPlaceVilAreaTownEn" value="Post:"></label>
-<label class="field"><span>গ্রাম/এলাকা নির্বাচন</span><select id="voterArea" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে। তালিকায় না থাকলে “অন্যান্য” বেছে নাম লিখুন।</small></label>
+<label class="field" id="voterAreaRow"><span>গ্রাম/এলাকা নির্বাচন</span><select id="voterArea" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে। তালিকায় না থাকলে “অন্যান্য” বেছে নাম লিখুন।</small></label>
+<label class="field hidden" id="manualVillageBnRow"><span>গ্রাম (বাংলা) <b>*</b></span><input name="manualVillageBn" id="manualVillageBn" autocomplete="off"></label>
+<label class="field hidden" id="manualVillageEnRow"><span>Village (English) <b>*</b></span><input name="manualVillageEn" id="manualVillageEn" autocomplete="off"></label>
+<label class="field hidden" id="manualPostBnRow"><span>ডাকঘর (বাংলা) <b>*</b></span><input name="manualPostBn" id="manualPostBn" autocomplete="off"><small class="hint">নাম ও পোস্টকোডসহ লিখুন, যেমন “সোনাতলা ৫৮২০”</small></label>
+<label class="field hidden" id="manualPostEnRow"><span>Post office (English) <b>*</b></span><input name="manualPostEn" id="manualPostEn" autocomplete="off"><small class="hint">নাম ও পোস্টকোডসহ লিখুন, যেমন “Sonatala -5820”</small></label>
 <label class="field hidden"><span>বাসা ও সড়ক (নাম, নম্বর)</span><input name="birthPlaceHouseRoadBn" id="birthPlaceHouseRoadBn" value="গ্রামঃ "></label>
 <label class="field hidden"><span>বাসা ও সড়ক (নাম, নম্বর) (ইংরেজি)</span><input name="birthPlaceHouseRoadEn" id="birthPlaceHouseRoadEn" value="Village: "></label>
 </div>
@@ -2280,6 +2526,7 @@ async function onDivision(){const v=Number(val('birthPlaceDiv'));setHidden('div'
 async function onDistrict(){const v=Number(val('birthPlaceDist'));setHidden('dist',v);setHidden('city',0);setHidden('union',0);setHidden('ward',0);setHidden('area',0);setHidden('locationId',0);clearSelect($('#birthPlaceCityCorpCantOrUpazila'),'উপজেলা / সিটি নির্বাচন করুন');clearSelect($('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন');clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v>0)await loadGeo(v,3,3,false,$('#birthPlaceCityCorpCantOrUpazila'),'উপজেলা / সিটি নির্বাচন করুন')}
 async function onCity(){const el=$('#birthPlaceCityCorpCantOrUpazila');const v=Number(val('birthPlaceCityCorpCantOrUpazila'));const lvl=selectedLevel(el);setHidden('city',v);setHidden('cityLevel',lvl);setHidden('union',0);setHidden('ward',0);setHidden('area',0);setHidden('locationId',0);const unionRow=document.querySelector('.geo-union-row');const wardRow=document.querySelector('.geo-ward-row');clearSelect($('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন');clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v<=0)return;if(lvl===3){unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');$('#birthPlacePaurasavaOrUnion').disabled=false;await loadGeo(v,4,5,false,$('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন')}else if(lvl===4||lvl===5){unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');const opt=el.options[el.selectedIndex];const u=$('#birthPlacePaurasavaOrUnion');u.innerHTML='';const o=document.createElement('option');o.value=String(v);o.textContent=opt.textContent;o.dataset.nameEn=opt.dataset.nameEn||'';u.appendChild(o);setHidden('union',v);setHidden('locationId',v);await loadGeo(v,4,lvl,true,$('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন')}else if(lvl===7){unionRow.classList.add('hidden');wardRow.classList.add('hidden');setHidden('wardKind','city');setHidden('locationId',v)}else if(lvl===8){unionRow.classList.add('hidden');wardRow.classList.add('hidden');setHidden('wardKind','city');setHidden('locationId',v)}else{unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');await loadGeo(v,4,5,false,$('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন')}}
 async function onUnion(){const v=Number(val('birthPlacePaurasavaOrUnion'));setHidden('union',v);setHidden('locationId',v);setHidden('ward',0);clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v>0){const lvl=Number(val('geoCityLevel'))||3;await loadGeo(v,4,lvl===4?4:5,true,$('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন')}}
+const officesData=<?php echo $ffOfficesJson !== false ? $ffOfficesJson : '[]'; ?>;
 const voterAreas=[
 {id:'101866',bn:'বাগবাড়ী',en:'Bagbari',ward:1},
 {id:'101867',bn:'কুশারঘোপ',en:'Kusharghop',ward:1},
@@ -2312,10 +2559,25 @@ const voterAreas=[
 {id:'101892',bn:'সমজাতাইড়',en:'Somjatair',ward:9}
 ];
 function selectedWardNo(){const s=$('#birthPlaceWardInPaurasavaOrUnion');const o=s&&s.options[s.selectedIndex];return o&&o.value?Number(o.dataset.ward||0):0}
+function officeById(id){return officesData.find(function(o){return Number(o.id)===Number(id)})||null}
+function currentOffice(){return officeById(val('geoUnion'))||officeById(1356)||officesData[0]||null}
+function isBaluaOffice(){return Number(val('geoUnion'))===1356}
+function officeLabel(o){return Number(o.level)===4?o.bn:o.bn+' ইউনিয়ন পরিষদ'}
+function buildWardOptions(){const s=$('#birthPlaceWardInPaurasavaOrUnion');if(!s)return;clearSelect(s,'ওয়ার্ড নির্বাচন করুন');const o=currentOffice();if(o)o.wards.forEach(function(w){const op=document.createElement('option');op.value=String(w.id);op.textContent=w.bn;op.dataset.ward=String(w.no);op.dataset.nameEn=w.en;s.appendChild(op)});setHidden('ward',0);syncGeoNames()}
+function setPostHidden(bn,en){const b=document.querySelector('input[name="birthPlacePostOfc"]');const e=document.querySelector('input[name="birthPlacePostOfcEn"]');if(b)b.value=bn;if(e)e.value=en;const bd=$('#birthPlacePostOfc');const ed=$('#birthPlacePostOfcEn');if(bd)bd.value=bn;if(ed)ed.value=en}
+function syncManualAddress(){if(isBaluaOffice())return;const hb=$('#birthPlaceHouseRoadBn');const he=$('#birthPlaceHouseRoadEn');if(hb)hb.value='গ্রামঃ '+val('manualVillageBn');if(he)he.value='Village: '+val('manualVillageEn');setPostHidden(val('manualPostBn'),val('manualPostEn'))}
+function applyVillageMode(){const balua=isBaluaOffice();const vr=$('#voterAreaRow');if(vr)vr.classList.toggle('hidden',!balua);const vs=$('#voterArea');if(vs&&!balua){vs.value='';vs.disabled=true}
+['manualVillageBnRow','manualVillageEnRow','manualPostBnRow','manualPostEnRow'].forEach(function(id){const r=document.getElementById(id);if(r)r.classList.toggle('hidden',balua)});
+['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e){e.disabled=balua;e.required=!balua}});
+if(balua){setPostHidden('বালুয়াহাট ৫৮২৬','Baluahat -5826');fillVoterAreas()}else{syncManualAddress()}}
+function resetVerifiedForOfficeChange(){if(!verified)return;verified=false;verifiedPhone='';const vs=$('#verifyStatus');if(vs){vs.className='status';vs.querySelector('b').textContent='হয়নি'}const sb=$('#submitBtn');if(sb)sb.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আগে মোবাইল নম্বর যাচাই করুন';const ob=$('#otpBox');if(ob)ob.classList.add('hidden');const oi=$('#otp');if(oi)oi.value='';toast('অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন',true)}
+function applyOffice(opts){opts=opts||{};const sel=$('#officeSelect');const o=officeById(sel?sel.value:val('geoUnion'));if(!o)return;setHidden('union',o.id);setHidden('locationId',o.id);const gn=document.getElementById('geoUnionName');if(gn)gn.value=o.bn;const ge=document.getElementById('geoUnionNameEn');if(ge)ge.value=o.en;const u=$('#birthPlacePaurasavaOrUnion');if(u){u.innerHTML='';const op=document.createElement('option');op.value=String(o.id);op.textContent=o.bn;op.dataset.level=String(o.level);op.dataset.nameEn=o.en;u.appendChild(op)}const t=$('#officeTitle');if(t)t.textContent=officeLabel(o);const sub=$('#officeSub');if(sub)sub.textContent=o.bn+', সোনাতলা, বগুড়া, রাজশাহী';buildWardOptions();applyVillageMode();syncGeoNames();updateReview();if(opts.save){resetVerifiedForOfficeChange();post('set_default_office',{office:o.id}).then(function(){toast('ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে')}).catch(function(e){toast(e.message,true)})}scheduleDraft()}
+$('#officeSelect').addEventListener('change',function(){applyOffice({save:true})});
+['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){syncManualAddress();updateReview()})});
 function setCustomVillage(on,clear){const bn=$('#birthPlaceVilAreaTownBn');const en=$('#birthPlaceVilAreaTownEn');if(!bn||!en)return;const hb=document.querySelector('input[name="birthPlaceVilAreaTownBn"]');const he=document.querySelector('input[name="birthPlaceVilAreaTownEn"]');const lb=bn.closest('label');const le=en.closest('label');if(on){if(lb)lb.classList.remove('hidden');if(le)le.classList.remove('hidden');bn.disabled=false;en.disabled=false;if(clear){bn.value='';en.value='';if(hb)hb.value='';if(he)he.value='';bn.placeholder='গ্রাম/পাড়া/মহল্লার নাম (বাংলা)';en.placeholder='Village/area name (English)'}}else{if(lb)lb.classList.add('hidden');if(le)le.classList.add('hidden');bn.disabled=true;en.disabled=true;bn.value='ডাকঘরঃ';en.value='Post:';if(hb)hb.value='ডাকঘরঃ';if(he)he.value='Post:'}}
 function resetVoterAreaFields(){const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ ';if(en)en.value='Village: ';setCustomVillage(false);const s=$('#voterArea');if(s)s.dataset.applied=''}
-function fillVoterAreas(){const s=$('#voterArea');if(!s)return;const w=selectedWardNo();clearSelect(s,w?'এলাকা নির্বাচন করুন':'আগে ওয়ার্ড নির্বাচন করুন');s.disabled=!w;if(!w)return;voterAreas.filter(function(a){return a.ward===w}).forEach(function(a){const o=document.createElement('option');o.value=a.id;o.textContent=a.bn;o.dataset.bn=a.bn;o.dataset.en=a.en;s.appendChild(o)});const o=document.createElement('option');o.value='__other';o.textContent='অন্যান্য (নিজে লিখুন)';s.appendChild(o)}
-function onWardVoterChange(){const s=$('#voterArea');if(s&&s.dataset.applied==='1')resetVoterAreaFields();fillVoterAreas()}
+function fillVoterAreas(){const s=$('#voterArea');if(!s)return;if(!isBaluaOffice()){s.disabled=true;return}const w=selectedWardNo();clearSelect(s,w?'এলাকা নির্বাচন করুন':'আগে ওয়ার্ড নির্বাচন করুন');s.disabled=!w;if(!w)return;voterAreas.filter(function(a){return a.ward===w}).forEach(function(a){const o=document.createElement('option');o.value=a.id;o.textContent=a.bn;o.dataset.bn=a.bn;o.dataset.en=a.en;s.appendChild(o)});const o=document.createElement('option');o.value='__other';o.textContent='অন্যান্য (নিজে লিখুন)';s.appendChild(o)}
+function onWardVoterChange(){if(!isBaluaOffice()){syncManualAddress();return}const s=$('#voterArea');if(s&&s.dataset.applied==='1')resetVoterAreaFields();fillVoterAreas()}
 function applyVoterArea(){const s=$('#voterArea');const o=s&&s.options[s.selectedIndex];if(!o||!o.value){if(s&&s.dataset.applied==='1')resetVoterAreaFields();return}if(o.value==='__other'){const hb=$('#birthPlaceHouseRoadBn');const he=$('#birthPlaceHouseRoadEn');if(hb)hb.value='গ্রামঃ ';if(he)he.value='Village: ';setCustomVillage(true,true);s.dataset.applied='1';const inp=$('#birthPlaceVilAreaTownBn');if(inp)inp.focus();return}setCustomVillage(false);const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ '+o.dataset.bn;if(en)en.value='Village: '+o.dataset.en;s.dataset.applied='1'}
 $('#birthPlaceDiv').addEventListener('change',onDivision);
 $('#birthPlaceDist').addEventListener('change',onDistrict);
@@ -2329,13 +2591,14 @@ $('#voterArea').addEventListener('change',applyVoterArea);
 
 function setBusy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.old=btn.textContent;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.textContent=btn.dataset.old}}
 function otpNames(){return {'personInfoForBirth.personNameBn':fullName('personFirstBn','personLastBn'),'personInfoForBirth.personNameEn':fullName('personFirstEn','personLastEn'),'personInfoForBirth.father.personNameBn':val('fatherNameBn'),'personInfoForBirth.father.personNameEn':val('fatherNameEn'),'personInfoForBirth.mother.personNameBn':val('motherNameBn'),'personInfoForBirth.mother.personNameEn':val('motherNameEn')}}
-function otpPayload(){return {phone:val('phone'),email:val('email'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),names:otpNames()}}
+function otpPayload(){return {phone:val('phone'),email:val('email'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
 let verified=<?php echo $ffVerified ? 'true' : 'false'; ?>;
+let verifiedLocation=<?php echo (int)($ffState['verified_location'] ?? 0); ?>;
 let verifiedPhone=<?php echo json_encode((string)preg_replace('/\D+/', '', (string)($ffState['otp_phone'] ?? ''))); ?>;
 if(verified){const vs=$('#verifyStatus');vs.className='status ok';vs.querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}
 function requireBasic(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return false}if(!fullName('personFirstEn','personLastEn')||!fullName('personFirstBn','personLastBn')){toast('শিশুর নাম আগে দিন',true);return false}if(!/^\d{11}$/.test(enDigits(val('phone')).replace(/\D/g,''))){toast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন',true);return false}if(!val('relationWithApplicant')||!val('applicantName')){toast('আবেদনকারীর তথ্য দিন',true);return false}return true}
 $('#sendOtpBtn').addEventListener('click',async function(){if(!requireBasic())return;const b=this;setBusy(b,true);try{const j=await post('send_otp',otpPayload());toast(j.message||'ওটিপি পাঠানো হয়েছে');$('#otpBox').classList.remove('hidden');$('#otp').focus();$('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
-$('#verifyOtpBtn').addEventListener('click',async function(){const code=enDigits(val('otp')).replace(/\D/g,'');if(code.length<4){toast('ওটিপি কোড দিন',true);return}const b=this;setBusy(b,true);try{const p=otpPayload();p.otp=code;const j=await post('verify_otp',p);verified=true;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');toast(j.message||'যাচাই হয়েছে');$('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
+$('#verifyOtpBtn').addEventListener('click',async function(){const code=enDigits(val('otp')).replace(/\D/g,'');if(code.length<4){toast('ওটিপি কোড দিন',true);return}const b=this;setBusy(b,true);try{const p=otpPayload();p.otp=code;const j=await post('verify_otp',p);verified=true;verifiedLocation=Number(val('geoLocationId'))||0;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');toast(j.message||'যাচাই হয়েছে');$('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
 
 $('#uploadBtn').addEventListener('click',function(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return}const type=val('attachmentType');if(!type){toast('আগে জন্ম তারিখ দিন',true);return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){toast('এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন',true);return}$('#fileInput').click()});
 $('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));if(!okType){toast('শুধু JPG, PNG বা PDF ফাইল দিন',true);this.value='';return}if(f.size>UPLOAD_MAX){toast('ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে',true);this.value='';return}const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');toast('সংযুক্তি যোগ হয়েছে')}catch(e){toast(e.message,true)}finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}});
@@ -2349,10 +2612,11 @@ function updateReview(){
  const g=$('#gender');setText('rvGender',g&&g.value?g.options[g.selectedIndex].textContent:'');
  setText('rvFather',val('fatherNameBn'));
  setText('rvMother',val('motherNameBn'));
- const parts=[];const va=$('#voterArea');const ao=va&&va.options[va.selectedIndex];
- if(ao&&ao.value)parts.push(ao.textContent);
+ const parts=[];
+ if(isBaluaOffice()){const va=$('#voterArea');const ao=va&&va.options[va.selectedIndex];if(ao&&ao.value)parts.push(ao.textContent)}
+ else{const mv=val('manualVillageBn');if(mv)parts.push(mv)}
  const w=selectedWardNo();if(w)parts.push('ওয়ার্ড '+w);
- const un=val('geoUnionName');if(un)parts.push(un+' ইউনিয়ন');
+ const un=val('geoUnionName');if(un){const co=currentOffice();parts.push(Number(co&&co.level)===4?un:un+' ইউনিয়ন')}
  setText('rvAddress',parts.join(', '));
  setText('rvPhone',val('phone'));
  setText('rvDocs',uploaded.map(function(a){return a.typeName||('সংযুক্তি #'+a.type)}).join(', '));
@@ -2395,7 +2659,7 @@ appForm.addEventListener('submit',function(e){
 });
 
 const DRAFT_KEY='bdrisBirthDraftV1';
-const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','birthPlaceWardInPaurasavaOrUnion','voterArea','phone','email'];
+const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','officeSelect','birthPlaceWardInPaurasavaOrUnion','voterArea','manualVillageBn','manualVillageEn','manualPostBn','manualPostEn','phone','email'];
 let draftDirty=false;let draftOff=false;
 function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return String(d.fields[k]||'').trim()!==''}))}
 function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.fields?d:null}catch(e){return null}}
@@ -2409,7 +2673,11 @@ function draftStamp(ms){try{return new Date(Number(ms)||Date.now()).toLocaleStri
 function showDraftBar(d){const b=$('#draftBar');if(!b)return;const t=$('#draftTime');if(t)t.textContent=draftStamp(d.at);b.classList.remove('hidden')}
 function applyDraft(d){
  const f=(d&&d.fields)||{};
- draftFields.forEach(function(id){if(id==='voterArea'||id==='birthPlaceWardInPaurasavaOrUnion')return;const e=document.getElementById(id);if(e&&(id in f))e.value=f[id]});
+ draftFields.forEach(function(id){if(id==='voterArea'||id==='birthPlaceWardInPaurasavaOrUnion'||id==='officeSelect'||id==='manualVillageBn'||id==='manualVillageEn'||id==='manualPostBn'||id==='manualPostEn')return;const e=document.getElementById(id);if(e&&(id in f))e.value=f[id]});
+ const os=$('#officeSelect');
+ if(os&&f['officeSelect']){os.value=f['officeSelect'];if(os.value===String(f['officeSelect']))applyOffice()}
+ ['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e&&(id in f))e.value=f[id]});
+ syncManualAddress();
  const ws=$('#birthPlaceWardInPaurasavaOrUnion');const w=f['birthPlaceWardInPaurasavaOrUnion']||'';
  if(ws&&w){ws.value=w;if(ws.value===w)ws.dispatchEvent(new Event('change'));else fillVoterAreas()}else{fillVoterAreas()}
  const vs=$('#voterArea');const va=f['voterArea']||'';
@@ -2422,11 +2690,14 @@ function clearDraft(ask){if(ask&&!window.confirm('সংরক্ষিত খ�
 $('#discardDraftBtn').addEventListener('click',function(){clearDraft(false)});
 $('#clearDraftBtn').addEventListener('click',function(){clearDraft(true)});
 
+buildWardOptions();
+applyVillageMode();
 syncGeoNames();
 fillVoterAreas();
 renderFiles();
 updateTypeHint();
 updateReview();
+if(verified&&verifiedLocation&&Number(val('geoLocationId'))!==verifiedLocation)resetVerifiedForOfficeChange();
 if(val('dob'))loadTypes();
 const autoDraft=readDraft();
 if(draftHasData(autoDraft))applyDraft(autoDraft);

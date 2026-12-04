@@ -56,6 +56,8 @@ function sv_row_from_details(array $d): array
         'submitted_at' => (string)($d['submitted_at'] ?? ''),
         'submitted_iso' => (string)($d['submitted_iso'] ?? ''),
         'office' => (string)($d['office'] ?? ''),
+        'office_union_id' => (int)($d['office_union_id'] ?? 0),
+        'office_union_bn' => (string)($d['office_union_bn'] ?? ''),
         'deadline' => (string)($d['deadline'] ?? ''),
         'live' => !empty($d['live']),
         'live_application_no' => (string)($d['live_application_no'] ?? ''),
@@ -903,7 +905,7 @@ if ($viewId !== '') {
     </div></div>
     <?php } else { ?>
     <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
+    <?php $row('কার্যালয়', $val('office')); $row('নিবন্ধন অফিস (ইউনিয়ন/পৌরসভা)', $val('office_union_bn', '')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
     </div></div>
     <div class="sec"><h2>জন্মগ্রহণকারীর তথ্য</h2><div class="kv">
     <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); $row('সন্তান সংখ্যা', $val('th_child')); $row('জাতীয় পরিচয়পত্র', $val('nid')); ?>
@@ -998,7 +1000,7 @@ ob_start();
 <td class="name"><?php echo sv_h((string)($it['name_bn'] ?? '')); ?><?php $en = trim((string)($it['name_en'] ?? '')); echo $en !== '' ? '<br><small class="muted">' . sv_h($en) . '</small>' : ''; ?></td>
 <td><?php echo sv_h((string)$dateVal); ?></td>
 <td><?php echo sv_h((string)($it['phone'] ?? '—')); ?></td>
-<td><?php echo sv_h((string)($it['office'] ?? '—')); ?></td>
+<td><?php echo sv_h((string)($it['office'] ?? '—')); ?><?php $unionBn = trim((string)($it['office_union_bn'] ?? '')); echo $unionBn !== '' ? '<br><small class="muted">' . sv_h($unionBn) . '</small>' : ''; ?></td>
 <td><?php echo sv_h((string)$lastVal); ?></td>
 <td><a class="row-link" href="<?php echo sv_h($detailUrl($key)); ?>">বিস্তারিত →</a></td>
 </tr>

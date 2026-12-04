@@ -157,6 +157,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
                             <span class="mud-rnote">A4</span>
+                            <button type="button" class="mud-rbtn is-on" id="mudLetterhead" aria-pressed="true" title="Show or hide the official letterhead">Hide letterhead</button>
                             <button type="button" class="mud-rbtn" id="mudPrint">Print</button>
                             <button type="button" class="mud-rbtn" id="mudDownload">Save .html</button>
                             <?php if ($mudMode === 'prottoyon'): ?>
@@ -255,6 +256,22 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                 <input type="text" class="mud-modal-filter" id="mudFilter" placeholder="ফিল্টার (নম্বর / নাম / বিষয়)">
                 <div class="mud-modal-list" id="mudListBox"></div>
                 <input type="file" id="mudImportFile" accept=".json,application/json" hidden>
+            </div>
+        </div>
+        <div class="mud-modal" id="mudSerialPrompt" hidden>
+            <div class="mud-modal-box mud-modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="mudSerialPromptTitle">
+                <div class="mud-modal-head">
+                    <span id="mudSerialPromptTitle">স্মারক নম্বর</span>
+                    <button type="button" class="mud-modal-close" id="mudSerialPromptClose" aria-label="Close">✕</button>
+                </div>
+                <div class="mud-prompt-body">
+                    <div class="mud-prompt-icon" aria-hidden="true">i</div>
+                    <div class="mud-prompt-text" id="mudSerialPromptText">এই নথিতে নতুন স্মারক নম্বর যোগ করবেন, নাকি বাদ দেবেন?</div>
+                </div>
+                <div class="mud-prompt-acts">
+                    <button type="button" class="mud-rbtn mud-rbtn-primary" id="mudSerialPromptAdd">স্মারক যোগ করুন</button>
+                    <button type="button" class="mud-rbtn" id="mudSerialPromptSkip">বাদ দিন</button>
+                </div>
             </div>
         </div>
     </div>

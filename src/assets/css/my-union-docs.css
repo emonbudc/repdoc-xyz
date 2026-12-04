@@ -331,6 +331,9 @@
     outline: none;
 }
 .mud-body:focus-visible { outline: 2px dashed var(--mud-blue); outline-offset: 2px; }
+.mud-body .sig-block,
+.mud-body p[style*="width:max-content"],
+.mud-body p[style*="text-align:right"][style*="margin-top:6cqw"] { line-height: 1.15; }
 .mud-body.is-empty::before { content: attr(data-ph); float: left; height: 0; color: #9a9a9a; pointer-events: none; }
 .mud-body table { width: 100%; margin: 1cqw 0; border-collapse: collapse; }
 .mud-body td, .mud-body th { min-width: 4cqw; padding: .15cqw .9cqw; border: .15cqw solid #000; line-height: 1.35; vertical-align: top; }
@@ -358,6 +361,8 @@
 .mud-page.land.multi::after { background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(70.7071cqw - 2px), rgba(220, 38, 38, .6) calc(70.7071cqw - 2px), rgba(220, 38, 38, .6) 70.7071cqw); }
 .mud-page.plain .mud-letterhead, .mud-page.plain .mud-rule-wrap, .mud-page.plain .mud-watermark, .mud-page.plain .mud-footer { display: none; }
 .mud-page.plain .mud-body { padding: 6cqw 7cqw 4cqw; }
+.mud-page.no-letterhead .mud-letterhead, .mud-page.no-letterhead .mud-rule-wrap, .mud-page.no-letterhead .mud-watermark, .mud-page.no-letterhead .mud-footer { display: none; }
+.mud-page.no-letterhead:not(.land):not(.plain) .mud-body { padding-top: 4cqw; }
 
 /* Letterhead hidden (print on a pre-printed pad): visibility, not display, so
    the letterhead/rule/footer keep their exact boxes as blank space and the
@@ -519,3 +524,19 @@ body.mud-standalone .mud-statusbar { display: none !important; }
     .mud-body .ph { background: none; }
     .mud-body:focus-visible { outline: none; }
 }
+
+.mud-modal-box-sm { width: min(440px, 100%); }
+.mud-prompt-body { display: flex; gap: 14px; align-items: flex-start; padding: 18px 16px 10px; }
+.mud-prompt-icon {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #2b579a;
+    color: #fff;
+    font: 700 20px/34px "Segoe UI", Tahoma, Arial, sans-serif;
+    text-align: center;
+}
+.mud-prompt-text { padding-top: 2px; color: #222; font-size: 13px; line-height: 1.6; }
+.mud-prompt-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px 16px; }
+.mud-prompt-acts .mud-rbtn { min-width: 108px; height: 30px; }

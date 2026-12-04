@@ -30,6 +30,7 @@
         lastType: '',
         lastRange: null,
         dirty: false,
+        letterhead: true,
         loaded: false,
         restored: false,
         pendingPt: 13,
@@ -253,7 +254,8 @@
                 '<tr>' + th('ক্রমিক') + th('জাতীয় পরিচয়পত্র নং') + th('নিবন্ধিত একাউন্ট নং') + th('নতুন একাউন্ট নং') + th('একাউন্টের ধরণ') + th('মন্তব্য') + '</tr>' +
                 '<tr>' + td('০১') + td(ph('এনআইডি নং')) + td(ph('পুরাতন একাউন্ট নং')) + td(ph('নতুন একাউন্ট নং')) + td(ph('বিকাশ/নগদ')) + td('সুপারিশকৃত') + '</tr></table>' +
                 para('<span style="margin-left:4cqw"></span>অতএব, সংশ্লিষ্ট কর্তৃপক্ষকে প্রয়োজনীয় যাচাই-বাছাইপূর্বক ভাতাভোগীর নিবন্ধিত মোবাইল নম্বরটি পরিবর্তনের জন্য প্রয়োজনীয় ব্যবস্থা গ্রহণের সুপারিশ করা হলো।') +
-                '<p style="margin:8cqw 4cqw 0 auto;width:max-content;text-align:center;line-height:1.35;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">' + esc(cfg.chairman[0]) + '</span><br>' + esc(cfg.chairman[1]) + '<br>০২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া</p><p><br></p>';
+                '<p class="sig-block" style="margin:8cqw 4cqw 0 auto;width:max-content;text-align:center;line-height:1.15;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">' + esc(cfg.chairman[0]) + '</span><br>' + esc(cfg.chairman[1]) + '<br>০২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া</p><p><br></p>';
+
         }
     };
 
@@ -272,7 +274,8 @@
                 '<p style="text-align:justify;text-indent:4cqw">উপর্যুক্ত বিষয়ের পরিপ্রেক্ষিতে আপনার সদয় অবগতির জন্য জানানো যাচ্ছে যে, জন্ম ও মৃত্যু নিবন্ধন অধিকতর জোরদার করতে নিম্নলিখিত পদক্ষেপ গ্রহণ করা হয়। যাহা ছক মোতাবেক তথ্য আপনার সদয় অবগতি ও প্রয়োজনীয় ব্যবস্থা গ্রহণের জন্য দাখিল করা হলো।</p>' +
                 '<table style="font-size:1.8cqw"><colgroup>' + [11, 14, 12, 12, 12, 12, 7, 7, 13].map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup>' +
                 '<tr>' + r1 + '</tr><tr>' + th('জন্ম তথ্যের সংখ্যা') + th('মৃত্যু তথ্যের সংখ্যা') + '</tr><tr>' + nums + '</tr><tr>' + data + '</tr></table>' +
-                '<p style="margin:8cqw 4cqw 0 auto;width:max-content;text-align:center;line-height:1.35;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">' + esc(cfg.chairman[0]) + '</span><br>' + esc(cfg.chairman[1]) + '<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া</p><p><br></p>';
+                '<p class="sig-block" style="margin:8cqw 4cqw 0 auto;width:max-content;text-align:center;line-height:1.15;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">' + esc(cfg.chairman[0]) + '</span><br>' + esc(cfg.chairman[1]) + '<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া</p><p><br></p>';
+
         },
         'মাসিক জন্ম মৃত্যু রিপোর্ট': function () {
             function th(t, a) { return '<th style="font-weight:400;text-align:center;vertical-align:middle"' + (a || '') + '>' + t + '</th>'; }
@@ -289,7 +292,8 @@
                 '<tr>' + hs() + th('লক্ষ্যমাত্রা (মাসিক)', ' rowspan="2"') + hs() + '</tr>' +
                 '<tr>' + ws() + ws() + '</tr>' +
                 '<tr>' + cs() + td(ph('০')) + cs() + '</tr></table>' +
-                '<p style="margin:9cqw 3cqw 0 auto;width:max-content;text-align:center;line-height:1.35;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">মোঃ আবু জাকারিয়া</span><br>ইউপি প্রশাসনিক কর্মকর্তা<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া।</p><p><br></p>';
+                '<p class="sig-block" style="margin:9cqw 3cqw 0 auto;width:max-content;text-align:center;line-height:1.15;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">মোঃ আবু জাকারিয়া</span><br>ইউপি প্রশাসনিক কর্মকর্তা<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া।</p><p><br></p>';
+
         },
         'জন্ম ও মৃত্যু নিবন্ধনের সাপ্তাহিক প্রতিবেদন': function () {
             function th(t, a) { return '<th style="font-weight:400;text-align:left;vertical-align:top"' + (a || '') + '>' + t + '</th>'; }
@@ -412,26 +416,66 @@
         if (!found) state.records.push(record);
     }
 
-    function startLetter(focus) {
-        setCur(null);
-        state.lastType = '';
-        state.dirty = false;
-        state.lastRange = null;
-        body.innerHTML = refLineHTML() + '<p><br></p>';
-        previewSerial();
-        refresh();
-        if (focus) {
-            body.focus();
-            var last = body.lastElementChild;
-            if (last) {
-                var range = document.createRange();
-                range.selectNodeContents(last);
-                range.collapse(true);
-                var sel = getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
+    function askSerialChoice() {
+        return new Promise(function (resolve) {
+            var box = $('mudSerialPrompt');
+            var addBtn = $('mudSerialPromptAdd');
+            var skipBtn = $('mudSerialPromptSkip');
+            var closeBtn = $('mudSerialPromptClose');
+            if (!box || !addBtn || !skipBtn) { resolve(true); return; }
+            function cleanup() {
+                box.hidden = true;
+                addBtn.removeEventListener('click', onAdd);
+                skipBtn.removeEventListener('click', onSkip);
+                if (closeBtn) closeBtn.removeEventListener('click', onClose);
+                box.removeEventListener('click', onBg);
+                document.removeEventListener('keydown', onKey, true);
             }
-        }
+            function onAdd() { cleanup(); resolve(true); }
+            function onSkip() { cleanup(); resolve(false); }
+            function onClose() { cleanup(); resolve(null); }
+            function onBg(e) { if (e.target === box) onClose(); }
+            function onKey(e) {
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+            }
+            addBtn.addEventListener('click', onAdd);
+            skipBtn.addEventListener('click', onSkip);
+            if (closeBtn) closeBtn.addEventListener('click', onClose);
+            box.addEventListener('click', onBg);
+            document.addEventListener('keydown', onKey, true);
+            box.hidden = false;
+            addBtn.focus();
+        });
+    }
+
+    function startLetter(focus, askSerial) {
+        var run = function (addSerial) {
+            if (addSerial === null) return;
+            setCur(null);
+            state.lastType = '';
+            state.dirty = false;
+            state.lastRange = null;
+            state.lastDraft = '';
+            body.innerHTML = (addSerial ? refLineHTML() : '') + '<p><br></p>';
+            if (addSerial) previewSerial();
+            apiPost('draft-clear', {}).catch(function () {});
+            refresh();
+            status('New letter');
+            if (focus) {
+                body.focus();
+                var last = body.lastElementChild;
+                if (last) {
+                    var range = document.createRange();
+                    range.selectNodeContents(last);
+                    range.collapse(true);
+                    var sel = getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            }
+        };
+        if (askSerial) { askSerialChoice().then(run); return; }
+        run(true);
     }
 
     function layout() {
@@ -487,6 +531,17 @@
             pagesEl.classList.toggle('is-warn', count > 1);
         }
         page.classList.toggle('multi', count > 1);
+    }
+
+    function applyLetterhead() {
+        page.classList.toggle('no-letterhead', !state.letterhead);
+        var btn = $('mudLetterhead');
+        if (btn) {
+            btn.textContent = state.letterhead ? 'Hide letterhead' : 'Show letterhead';
+            btn.classList.toggle('is-on', state.letterhead);
+            btn.setAttribute('aria-pressed', state.letterhead ? 'true' : 'false');
+        }
+        pages();
     }
 
     function refresh() {
@@ -661,14 +716,18 @@
         } else if (hasContent() && !confirm('Replace the current letter text with this template?')) {
             return;
         }
-        setCur(null);
-        state.lastType = key;
-        body.innerHTML = (/land-mark|plain-mark/.test(html) ? '' : refLineHTML()) + html;
-        previewSerial();
-        changed();
-        body.focus();
-        var first = body.querySelector('.ph');
-        if (first) selectPh(first);
+        var canSerial = !/land-mark|plain-mark/.test(html);
+        askSerialChoice().then(function (addSerial) {
+            if (addSerial === null) return;
+            setCur(null);
+            state.lastType = key;
+            body.innerHTML = (addSerial && canSerial ? refLineHTML() : '') + html;
+            if (addSerial && canSerial) previewSerial();
+            changed();
+            body.focus();
+            var first = body.querySelector('.ph');
+            if (first) selectPh(first);
+        });
     }
 
     /* ---- Auto monthly birth/death statistics (Reports mode) ---- */
@@ -1150,7 +1209,7 @@
 
     function insertSignature() {
         var lines = cfg.chairman || [];
-        var html = '<p style="text-align:right;margin-top:6cqw"><b>' + esc(lines[0] || '') + '</b><br>' + esc(lines[1] || '') + '<br>' + esc(lines[2] || '') + '</p><p><br></p>';
+        var html = '<p class="sig-block" style="text-align:right;margin-top:6cqw"><b>' + esc(lines[0] || '') + '</b><br>' + esc(lines[1] || '') + '<br>' + esc(lines[2] || '') + '</p><p><br></p>';
         restore();
         ex('insertHTML', html);
         changed();
@@ -1320,6 +1379,10 @@
     if ($('mudColDel')) $('mudColDel').addEventListener('click', function () { tableCol(true); });
     if ($('mudBorders')) $('mudBorders').addEventListener('click', toggleBorders);
     if ($('mudTableDel')) $('mudTableDel').addEventListener('click', deleteTable);
+    if ($('mudLetterhead')) $('mudLetterhead').addEventListener('click', function () {
+        state.letterhead = !state.letterhead;
+        applyLetterhead();
+    });
     if ($('mudPrint')) $('mudPrint').addEventListener('click', function () {
         if (hasContent()) commitSave().finally(function () { window.print(); });
         else window.print();
@@ -1338,15 +1401,7 @@
     if ($('mudDownload')) $('mudDownload').addEventListener('click', downloadHtml);
     if ($('mudNew')) $('mudNew').addEventListener('click', function () {
         if (!confirm('Clear the letter body and start a new letter?')) return;
-        setCur(null);
-        state.lastType = '';
-        state.dirty = false;
-        state.lastDraft = '';
-        body.innerHTML = refLineHTML() + '<p><br></p>';
-        apiPost('draft-clear', {}).catch(function () {});
-        refresh();
-        status('New letter');
-        body.focus();
+        startLetter(true, true);
     });
     if ($('mudModalClose')) $('mudModalClose').addEventListener('click', closePanel);
     if ($('mudFilter')) $('mudFilter').addEventListener('input', renderPanel);
@@ -1364,11 +1419,11 @@
     Promise.all([loadRecords(), loadTemplates()]).then(function () {
         return loadDraft();
     }).then(function (draft) {
-        if (!draft) startLetter(false);
+        if (!draft) startLetter(false, true);
         else refresh();
         previewSerial();
     }).catch(function (err) {
         status('Load failed: ' + err.message, true);
-        startLetter(false);
+        startLetter(false, true);
     });
 })();

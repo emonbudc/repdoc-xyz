@@ -127,6 +127,7 @@ function ff_state_default(): array
         'verified_at' => 0,
         'otp_code' => '',
         'verified_location' => 0,
+        'verified_applicant' => '',
         'types_dob' => '',
         'required_types' => [],
     ];
@@ -301,6 +302,162 @@ function ff_action_set_default_office(string $sid, array $state): array
     // requires a granted user before this action is reachable anyway).
     ff_default_office_save($id);
     return ['ok' => true, 'message' => 'ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে'];
+}
+
+/**
+ * The signed-in user's saved default applicant (user_settings key
+ * `bdris_default_applicant`, JSON {name_en, brn, dob}), or null when
+ * the user has never saved one. The returned shape is validated:
+ * name trimmed, BRN digits-only, dob kept as the stored DD/MM/YYYY
+ * string.
+ */
+function ff_default_applicant(): ?array
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid <= 0 || !function_exists('repdoc_db')) {
+        return null;
+    }
+    $db = repdoc_db();
+    if (!$db) {
+        return null;
+    }
+    try {
+        $st = $db->prepare('SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = ?');
+        $st->execute([$uid, 'bdris_default_applicant']);
+        $raw = $st->fetchColumn();
+        if (!is_string($raw) || trim($raw) === '') {
+            return null;
+        }
+        $j = json_decode($raw, true);
+        if (!is_array($j)) {
+            return null;
+        }
+        return [
+            'name_en' => trim((string)($j['name_en'] ?? '')),
+            'brn' => preg_replace('/\D+/', '', (string)($j['brn'] ?? '')) ?? '',
+            'dob' => trim((string)($j['dob'] ?? '')),
+        ];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function ff_default_applicant_save(array $applicant): bool
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid <= 0 || !function_exists('repdoc_db')) {
+        return false;
+    }
+    $db = repdoc_db();
+    if (!$db) {
+        return false;
+    }
+    $value = json_encode([
+        'name_en' => trim((string)($applicant['name_en'] ?? '')),
+        'brn' => preg_replace('/\D+/', '', (string)($applicant['brn'] ?? '')) ?? '',
+        'dob' => trim((string)($applicant['dob'] ?? '')),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($value === false) {
+        return false;
+    }
+    $now = date('Y-m-d H:i:s');
+    try {
+        $st = $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?');
+        $st->execute([$value, $now, $uid, 'bdris_default_applicant']);
+        if ($st->rowCount() === 0) {
+            $db->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value, updated_at) VALUES (?, ?, ?, ?)')
+                ->execute([$uid, 'bdris_default_applicant', $value, $now]);
+        }
+        return true;
+    } catch (Throwable $e) {
+        try {
+            $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?')
+                ->execute([$value, $now, $uid, 'bdris_default_applicant']);
+            return true;
+        } catch (Throwable $ignored) {
+            return false;
+        }
+    }
+}
+
+/**
+ * Legacy hardcoded applicant values. Since 2026-12-04 these are used
+ * ONLY as the admin's own initial default (approved decision: the
+ * admin-only fallback) until the admin saves his own setting. No other
+ * user ever receives these values — everyone else must set their own
+ * applicant.
+ */
+function ff_applicant_legacy(): array
+{
+    return ['name_en' => 'Md Abdullah Al Emon', 'brn' => '20041019510113908', 'dob' => '18/01/2004'];
+}
+
+/**
+ * The applicant an application actually goes out under: the user's
+ * saved default when present, else (admin only) the legacy values,
+ * else null — meaning the user must set their own applicant first.
+ */
+function ff_effective_applicant(): ?array
+{
+    $saved = ff_default_applicant();
+    if ($saved !== null) {
+        return $saved;
+    }
+    if (function_exists('is_admin') && is_admin()) {
+        return ff_applicant_legacy();
+    }
+    return null;
+}
+
+/** Binding hash for the OTP-verified applicant (cf. verified_location). */
+function ff_applicant_hash(array $applicant): string
+{
+    $name = trim((string)($applicant['name_en'] ?? ''));
+    $brn = preg_replace('/\D+/', '', (string)($applicant['brn'] ?? '')) ?? '';
+    $dobRaw = trim((string)($applicant['dob'] ?? ''));
+    $dob = ff_date($dobRaw);
+    return hash('sha256', $name . '|' . $brn . '|' . ($dob !== '' ? $dob : $dobRaw));
+}
+
+function ff_action_set_default_applicant(string $sid, array $state): array
+{
+    $in = ff_input();
+    $patch = [];
+    if (array_key_exists('applicantName', $in)) {
+        $name = ff_val($in, 'applicantName');
+        if ($name !== '' && !preg_match("/^[A-Za-z][A-Za-z0-9 .,'\\-()\\/&]*$/", $name)) {
+            return ['ok' => false, 'message' => 'আবেদনকারীর নাম ইংরেজিতে সঠিকভাবে লিখুন'];
+        }
+        $patch['name_en'] = $name;
+    }
+    if (array_key_exists('applicantBrn', $in)) {
+        $brn = preg_replace('/\D+/', '', ff_digits(ff_val($in, 'applicantBrn'))) ?? '';
+        if ($brn !== '' && strlen($brn) !== 17) {
+            return ['ok' => false, 'message' => 'জন্ম নিবন্ধন নম্বর ঠিক ১৭ ডিজিটের হতে হবে'];
+        }
+        $patch['brn'] = $brn;
+    }
+    if (array_key_exists('applicantDob', $in)) {
+        $dobRaw = ff_val($in, 'applicantDob');
+        $dob = $dobRaw === '' ? '' : ff_date($dobRaw);
+        if ($dobRaw !== '' && $dob === '') {
+            return ['ok' => false, 'message' => 'আবেদনকারীর জন্ম তারিখ DD/MM/YYYY আকারে সঠিকভাবে দিন'];
+        }
+        $patch['dob'] = $dob;
+    }
+    if (!$patch) {
+        return ['ok' => false, 'message' => 'আবেদনকারীর তথ্য দিন'];
+    }
+    // Partial saves merge over the current effective applicant so one
+    // edited field never wipes the others.
+    $cur = ff_effective_applicant() ?? ['name_en' => '', 'brn' => '', 'dob' => ''];
+    $merged = array_merge($cur, $patch);
+    // No signed-in user: nothing to save (guard.php normally requires a
+    // granted user before this action is reachable anyway).
+    ff_default_applicant_save($merged);
+    return ['ok' => true, 'message' => 'ডিফল্ট আবেদনকারী সংরক্ষিত হয়েছে', 'applicant' => $merged];
 }
 
 function ff_state(string $sid): array
@@ -1190,10 +1347,14 @@ function ff_otp_context(array $in): array
     if ($missing) {
         return ['error' => 'শিশু ও পিতা-মাতার নামের সব ঘর পূরণ করুন'];
     }
-    $applicantName = ff_val($in, 'applicantName');
-    if ($applicantName === '') {
-        return ['error' => 'আবেদনকারীর নাম দিন'];
+    // Applicant identity comes from the signed-in user's saved default
+    // (ff_effective_applicant). Posted applicant fields are ignored, so
+    // an application can never go out under someone else's identity.
+    $effApplicant = ff_effective_applicant();
+    if ($effApplicant === null || trim((string)($effApplicant['name_en'] ?? '')) === '') {
+        return ['error' => 'আগে নিজের আবেদনকারীর তথ্য সেট করুন (নাম, জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ)'];
     }
+    $applicantName = (string)$effApplicant['name_en'];
     // Sonatola lock: a tampered office/ward must be rejected here,
     // before any OTP request reaches BDRIS.
     $geoCity = (int)ff_val($in, 'geoCity');
@@ -1213,8 +1374,8 @@ function ff_otp_context(array $in): array
         'names' => $names,
         'email' => ff_val($in, 'email'),
         'applicantName' => $applicantName,
-        'applicantBrn' => ff_val($in, 'applicantBrn'),
-        'applicantDob' => ff_val($in, 'applicantDob'),
+        'applicantBrn' => (string)($effApplicant['brn'] ?? ''),
+        'applicantDob' => (string)($effApplicant['dob'] ?? ''),
         'geoLocationId' => $geoLocationId,
         'geoCity' => $geoCity,
         'geoUnion' => $geoUnion,
@@ -1285,6 +1446,7 @@ function ff_action_send_otp(string $sid, array $state): array
     $state['verified_at'] = 0;
     $state['otp_code'] = '';
     $state['verified_location'] = 0;
+    $state['verified_applicant'] = '';
     ff_state_save($sid, $state);
     return ['ok' => true, 'message' => $message !== '' ? $message : 'ওটিপি পাঠানো হয়েছে', 'phone' => ff_phone_display($c['phone'])];
 }
@@ -1331,6 +1493,11 @@ function ff_action_verify_otp(string $sid, array $state): array
     $state['verified_at'] = time();
     $state['otp_code'] = $otp;
     $state['verified_location'] = $c['geoLocationId'];
+    $state['verified_applicant'] = ff_applicant_hash([
+        'name_en' => (string)($c['applicantName'] ?? ''),
+        'brn' => (string)($c['applicantBrn'] ?? ''),
+        'dob' => (string)($c['applicantDob'] ?? ''),
+    ]);
     ff_state_save($sid, $state);
     return ['ok' => true, 'message' => 'মোবাইল নম্বর যাচাই হয়েছে'];
 }
@@ -1503,6 +1670,19 @@ function ff_action_submit(string $sid, array $state): array
     if (!empty($state['verified']) && (int)($state['verified_location'] ?? 0) !== $locationId) {
         $addError('phone', 'অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন');
     }
+    if (!empty($state['verified'])) {
+        $effAppForHash = ff_effective_applicant();
+        $curApplicantHash = $effAppForHash !== null ? ff_applicant_hash($effAppForHash) : '';
+        if ((string)($state['verified_applicant'] ?? '') !== $curApplicantHash) {
+            $addError('applicantName', 'আবেদনকারী বদলানো হয়েছে — আবার ওটিপি যাচাই করুন');
+        }
+    }
+    if ($relation !== 'SELF' && $relation !== 'FATHER' && $relation !== 'MOTHER') {
+        $effAppForSubmit = ff_effective_applicant();
+        if ($effAppForSubmit === null || trim((string)($effAppForSubmit['name_en'] ?? '')) === '') {
+            $addError('applicantName', 'আগে নিজের আবেদনকারীর তথ্য সেট করুন (নাম, জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ)');
+        }
+    }
     $attachments = array_values($state['attachments']);
     if (!$attachments) {
         $addError('attachmentType', 'প্রয়োজনীয় সংযুক্তি আপলোড করুন');
@@ -1532,9 +1712,13 @@ function ff_action_submit(string $sid, array $state): array
         $applicantBrn = $motherUbrn;
         $applicantDob = $motherDob;
     } else {
-        $applicantName = $applicantNameInput;
-        $applicantBrn = $applicantBrnInput;
-        $applicantDob = $applicantDobInput;
+        // OTHERS (the only reachable relation today): the applicant is
+        // the signed-in user's saved default — posted applicant fields
+        // are ignored, exactly as in ff_otp_context().
+        $effApplicant = ff_effective_applicant();
+        $applicantName = $effApplicant !== null ? (string)($effApplicant['name_en'] ?? '') : '';
+        $applicantBrn = $effApplicant !== null ? (preg_replace('/\D+/', '', (string)($effApplicant['brn'] ?? '')) ?? '') : '';
+        $applicantDob = $effApplicant !== null ? ff_date((string)($effApplicant['dob'] ?? '')) : '';
     }
     if ($applicantName === '') {
         $addError('phone', 'আবেদনকারীর নাম দিন');
@@ -1763,6 +1947,7 @@ function ff_action_submit(string $sid, array $state): array
         $state['verified_at'] = 0;
         $state['otp_code'] = '';
         $state['verified_location'] = 0;
+        $state['verified_applicant'] = '';
         $state['required_types'] = [];
         ff_state_save($sid, $state);
         return [
@@ -1784,6 +1969,7 @@ function ff_action_submit(string $sid, array $state): array
         $state['otp_phone'] = '';
         $state['otp_code'] = '';
         $state['verified_location'] = 0;
+        $state['verified_applicant'] = '';
         ff_state_save($sid, $state);
     }
     return ['ok' => false, 'message' => $msg, 'debug' => mb_substr($plain, 0, 500)];
@@ -2228,6 +2414,9 @@ if ($ffAction !== '') {
             case 'set_default_office':
                 $ffResult = ff_action_set_default_office($ffSid, $ffState);
                 break;
+            case 'set_default_applicant':
+                $ffResult = ff_action_set_default_applicant($ffSid, $ffState);
+                break;
             case 'submit':
                 $ffResult = ff_action_submit($ffSid, $ffState);
                 break;
@@ -2299,6 +2488,20 @@ foreach ($ffOffices as $ffOff) {
     ];
 }
 $ffOfficesJson = json_encode($ffOfficesList, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$ffEffectiveApplicant = ff_effective_applicant();
+$ffApplicantNeedsSetup = $ffEffectiveApplicant === null;
+$ffApplicantName = $ffEffectiveApplicant !== null ? (string)$ffEffectiveApplicant['name_en'] : '';
+$ffApplicantBrn = $ffEffectiveApplicant !== null ? (string)$ffEffectiveApplicant['brn'] : '';
+$ffApplicantDob = $ffEffectiveApplicant !== null ? (string)$ffEffectiveApplicant['dob'] : '';
+if ($ffApplicantNeedsSetup) {
+    // No saved default and no admin fallback: offer the profile name
+    // as a starting point when it is a valid English name.
+    $ffCu = function_exists('current_user') ? current_user() : null;
+    $ffProfileName = $ffCu ? trim((string)($ffCu['fullname'] ?? '')) : '';
+    if ($ffProfileName !== '' && preg_match("/^[A-Za-z][A-Za-z0-9 .,'\\-()\\/&]*$/", $ffProfileName)) {
+        $ffApplicantName = $ffProfileName;
+    }
+}
 $ffAppCount = count(ff_apps_list());
 ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 ?>
@@ -2398,9 +2601,6 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div>
 
 <input type="hidden" name="relationWithApplicant" id="relationWithApplicant" value="OTHERS">
-<input type="hidden" name="applicantName" id="applicantName" value="Md Abdullah Al Emon">
-<input type="hidden" name="applicantBrn" id="applicantBrn" value="20041019510113908">
-<input type="hidden" name="applicantDob" id="applicantDob" value="18/01/2004">
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
 <section class="card" id="secDocs"><div class="card-head"><span class="num">৬</span><h2>সংযুক্তি<small>জন্ম তারিখ অনুযায়ী প্রয়োজনীয় কাগজ</small></h2></div><div class="card-body">
@@ -2412,7 +2612,20 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="files" id="fileList"></div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="num">৭</span><h2>মোবাইল যাচাই<small>ওটিপি কোড দিয়ে আবেদন নিশ্চিত করুন</small></h2></div><div class="card-body">
+<section class="card" id="secApplicant"><div class="card-head"><span class="num">৭</span><h2>আবেদনকারী<small>যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</small></h2></div><div class="card-body">
+<div class="grid2">
+<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" required><small class="hint">জন্ম নিবন্ধন অনুযায়ী ইংরেজিতে লিখুন</small></label>
+<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17"><small class="hint">১৭ ডিজিটের নম্বর</small></label>
+<label class="field"><span>আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"><small class="hint">যেমন: 18/01/2004</small></label>
+</div>
+<?php if ($ffApplicantNeedsSetup) { ?>
+<div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য একবার সেট করুন — তথ্য বদলালেই আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং পরের আবেদনগুলোতে স্বয়ংক্রিয়ভাবে বসবে।</div>
+<?php } else { ?>
+<small class="hint">তথ্য বদলালে আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে।</small>
+<?php } ?>
+</div></section>
+
+<section class="card"><div class="card-head"><span class="num">৮</span><h2>মোবাইল যাচাই<small>ওটিপি কোড দিয়ে আবেদন নিশ্চিত করুন</small></h2></div><div class="card-body">
 <div class="grid2">
 <label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" id="phone" placeholder="01XXXXXXXXX" inputmode="tel" maxlength="14" required><small class="hint">একই নম্বরে বারবার আবেদন করা যাবে</small></label>
 <label class="field"><span>ইমেইল (ঐচ্ছিক)</span><input name="email" id="email" type="email" maxlength="120"></label>
@@ -2425,7 +2638,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="status" id="verifyStatus"><span>মোবাইল যাচাই</span><b>হয়নি</b></div>
 </div></section>
 
-<section class="card" id="secReview"><div class="card-head"><span class="num">৮</span><h2>পর্যালোচনা<small>জমা দেওয়ার আগে তথ্য মিলিয়ে নিন</small></h2></div><div class="card-body">
+<section class="card" id="secReview"><div class="card-head"><span class="num">৯</span><h2>পর্যালোচনা<small>জমা দেওয়ার আগে তথ্য মিলিয়ে নিন</small></h2></div><div class="card-body">
 <div class="kv">
 <span>শিশুর নাম (বাংলা)</span><strong id="rvNameBn">—</strong>
 <span>শিশুর নাম (English)</span><strong id="rvNameEn">—</strong>
@@ -2440,7 +2653,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-goto="secChild">শিশুর তথ্য</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secAddress">ঠিকানা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secParents">পিতা-মাতা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secDocs">সংযুক্তি</button></div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="num">৯</span><h2>চূড়ান্ত জমা<small>তথ্য সঠিক থাকলে জমা দিন</small></h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="num">১০</span><h2>চূড়ান্ত জমা<small>তথ্য সঠিক থাকলে জমা দিন</small></h2></div><div class="card-body">
 <input type="hidden" name="declaration" value="on">
 <div class="actions"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>>আবেদন জমা দিন</button><span class="hint" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm" id="clearDraftBtn">খসড়া মুছুন</button></div>
 </div></section>
@@ -2460,7 +2673,7 @@ function enDigits(v){return String(v||'').replace(/[০-৯]/g,function(d){retur
 function fullName(a,b){return (val(a)+' '+val(b)).trim()}
 function updateNames(){const bn=fullName('personFirstBn','personLastBn');const en=fullName('personFirstEn','personLastEn');$('#namePreviewBn').textContent=bn||'—';$('#namePreviewEn').textContent=en||'—'}
 ['personFirstBn','personLastBn','personFirstEn','personLastEn','fatherNameBn','fatherNameEn','motherNameBn','motherNameEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',updateNames)});
-['dob','fatherDob','motherDob'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('blur',function(){const d=enDigits(e.value).replace(/\D/g,'');if(d.length===8){e.value=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4)}else{e.value=String(e.value).replace(/[^0-9\/০-৯]/g,'')}})});
+['dob','fatherDob','motherDob','applicantDob'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('blur',function(){const d=enDigits(e.value).replace(/\D/g,'');if(d.length===8){e.value=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4)}else{e.value=String(e.value).replace(/[^0-9\/০-৯]/g,'')}})});
 function dobValue(id){const d=enDigits(val(id));return /^\d{2}\/\d{2}\/\d{4}$/.test(d)?d:''}
 function parentVerifyAllowed(){const d=dobValue('dob');if(!d)return false;return Number(d.split('/')[2])>=2013}
 function toggleVerifyButtons(){const on=parentVerifyAllowed();$$('.verify-btn').forEach(function(b){b.classList.toggle('hidden',!on);b.disabled=!on});$$('.parent-verify-fields').forEach(function(box){box.classList.toggle('hidden',!on);Array.prototype.forEach.call(box.querySelectorAll('input'),function(inp){inp.disabled=!on})})}
@@ -2570,9 +2783,14 @@ function applyVillageMode(){const balua=isBaluaOffice();const vr=$('#voterAreaRo
 ['manualVillageBnRow','manualVillageEnRow','manualPostBnRow','manualPostEnRow'].forEach(function(id){const r=document.getElementById(id);if(r)r.classList.toggle('hidden',balua)});
 ['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e){e.disabled=balua;e.required=!balua}});
 if(balua){setPostHidden('বালুয়াহাট ৫৮২৬','Baluahat -5826');fillVoterAreas()}else{syncManualAddress()}}
-function resetVerifiedForOfficeChange(){if(!verified)return;verified=false;verifiedPhone='';const vs=$('#verifyStatus');if(vs){vs.className='status';vs.querySelector('b').textContent='হয়নি'}const sb=$('#submitBtn');if(sb)sb.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আগে মোবাইল নম্বর যাচাই করুন';const ob=$('#otpBox');if(ob)ob.classList.add('hidden');const oi=$('#otp');if(oi)oi.value='';toast('অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন',true)}
+function resetVerifiedForOfficeChange(msg){if(!verified)return;verified=false;verifiedPhone='';const vs=$('#verifyStatus');if(vs){vs.className='status';vs.querySelector('b').textContent='হয়নি'}const sb=$('#submitBtn');if(sb)sb.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আগে মোবাইল নম্বর যাচাই করুন';const ob=$('#otpBox');if(ob)ob.classList.add('hidden');const oi=$('#otp');if(oi)oi.value='';toast(msg||'অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন',true)}
 function applyOffice(opts){opts=opts||{};const sel=$('#officeSelect');const o=officeById(sel?sel.value:val('geoUnion'));if(!o)return;setHidden('union',o.id);setHidden('locationId',o.id);const gn=document.getElementById('geoUnionName');if(gn)gn.value=o.bn;const ge=document.getElementById('geoUnionNameEn');if(ge)ge.value=o.en;const u=$('#birthPlacePaurasavaOrUnion');if(u){u.innerHTML='';const op=document.createElement('option');op.value=String(o.id);op.textContent=o.bn;op.dataset.level=String(o.level);op.dataset.nameEn=o.en;u.appendChild(op)}const t=$('#officeTitle');if(t)t.textContent=officeLabel(o);const sub=$('#officeSub');if(sub)sub.textContent=o.bn+', সোনাতলা, বগুড়া, রাজশাহী';buildWardOptions();applyVillageMode();syncGeoNames();updateReview();if(opts.save){resetVerifiedForOfficeChange();post('set_default_office',{office:o.id}).then(function(){toast('ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে')}).catch(function(e){toast(e.message,true)})}scheduleDraft()}
 $('#officeSelect').addEventListener('change',function(){applyOffice({save:true})});
+let applicantDirty=false;let applicantSavePromise=null;
+function applicantPayload(){return {applicantName:val('applicantName'),applicantBrn:enDigits(val('applicantBrn')).replace(/\D/g,''),applicantDob:dobValue('applicantDob')||val('applicantDob')}}
+function saveApplicantDefault(){if(applicantDirty){applicantDirty=false;const p=post('set_default_applicant',applicantPayload()).then(function(){toast('ডিফল্ট আবেদনকারী সংরক্ষিত হয়েছে')}).catch(function(e){applicantDirty=true;throw e});applicantSavePromise=p;p.then(function(){if(applicantSavePromise===p)applicantSavePromise=null},function(){if(applicantSavePromise===p)applicantSavePromise=null});return p}return applicantSavePromise||Promise.resolve()}
+function markApplicantChanged(){applicantDirty=true;resetVerifiedForOfficeChange('আবেদনকারী বদলানো হয়েছে — আবার ওটিপি যাচাই করুন')}
+['applicantName','applicantBrn','applicantDob'].forEach(function(id){const e=document.getElementById(id);if(!e)return;e.addEventListener('input',markApplicantChanged);e.addEventListener('change',function(){saveApplicantDefault().catch(function(err){toast(err.message,true)})});e.addEventListener('blur',function(){saveApplicantDefault().catch(function(err){toast(err.message,true)})})});
 ['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){syncManualAddress();updateReview()})});
 function setCustomVillage(on,clear){const bn=$('#birthPlaceVilAreaTownBn');const en=$('#birthPlaceVilAreaTownEn');if(!bn||!en)return;const hb=document.querySelector('input[name="birthPlaceVilAreaTownBn"]');const he=document.querySelector('input[name="birthPlaceVilAreaTownEn"]');const lb=bn.closest('label');const le=en.closest('label');if(on){if(lb)lb.classList.remove('hidden');if(le)le.classList.remove('hidden');bn.disabled=false;en.disabled=false;if(clear){bn.value='';en.value='';if(hb)hb.value='';if(he)he.value='';bn.placeholder='গ্রাম/পাড়া/মহল্লার নাম (বাংলা)';en.placeholder='Village/area name (English)'}}else{if(lb)lb.classList.add('hidden');if(le)le.classList.add('hidden');bn.disabled=true;en.disabled=true;bn.value='ডাকঘরঃ';en.value='Post:';if(hb)hb.value='ডাকঘরঃ';if(he)he.value='Post:'}}
 function resetVoterAreaFields(){const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ ';if(en)en.value='Village: ';setCustomVillage(false);const s=$('#voterArea');if(s)s.dataset.applied=''}
@@ -2597,8 +2815,8 @@ let verifiedLocation=<?php echo (int)($ffState['verified_location'] ?? 0); ?>;
 let verifiedPhone=<?php echo json_encode((string)preg_replace('/\D+/', '', (string)($ffState['otp_phone'] ?? ''))); ?>;
 if(verified){const vs=$('#verifyStatus');vs.className='status ok';vs.querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}
 function requireBasic(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return false}if(!fullName('personFirstEn','personLastEn')||!fullName('personFirstBn','personLastBn')){toast('শিশুর নাম আগে দিন',true);return false}if(!/^\d{11}$/.test(enDigits(val('phone')).replace(/\D/g,''))){toast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন',true);return false}if(!val('relationWithApplicant')||!val('applicantName')){toast('আবেদনকারীর তথ্য দিন',true);return false}return true}
-$('#sendOtpBtn').addEventListener('click',async function(){if(!requireBasic())return;const b=this;setBusy(b,true);try{const j=await post('send_otp',otpPayload());toast(j.message||'ওটিপি পাঠানো হয়েছে');$('#otpBox').classList.remove('hidden');$('#otp').focus();$('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
-$('#verifyOtpBtn').addEventListener('click',async function(){const code=enDigits(val('otp')).replace(/\D/g,'');if(code.length<4){toast('ওটিপি কোড দিন',true);return}const b=this;setBusy(b,true);try{const p=otpPayload();p.otp=code;const j=await post('verify_otp',p);verified=true;verifiedLocation=Number(val('geoLocationId'))||0;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');toast(j.message||'যাচাই হয়েছে');$('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
+$('#sendOtpBtn').addEventListener('click',async function(){if(!requireBasic())return;const b=this;setBusy(b,true);try{await saveApplicantDefault();const j=await post('send_otp',otpPayload());toast(j.message||'ওটিপি পাঠানো হয়েছে');$('#otpBox').classList.remove('hidden');$('#otp').focus();$('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
+$('#verifyOtpBtn').addEventListener('click',async function(){const code=enDigits(val('otp')).replace(/\D/g,'');if(code.length<4){toast('ওটিপি কোড দিন',true);return}const b=this;setBusy(b,true);try{await saveApplicantDefault();const p=otpPayload();p.otp=code;const j=await post('verify_otp',p);verified=true;verifiedLocation=Number(val('geoLocationId'))||0;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');toast(j.message||'যাচাই হয়েছে');$('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
 
 $('#uploadBtn').addEventListener('click',function(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return}const type=val('attachmentType');if(!type){toast('আগে জন্ম তারিখ দিন',true);return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){toast('এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন',true);return}$('#fileInput').click()});
 $('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));if(!okType){toast('শুধু JPG, PNG বা PDF ফাইল দিন',true);this.value='';return}if(f.size>UPLOAD_MAX){toast('ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে',true);this.value='';return}const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');toast('সংযুক্তি যোগ হয়েছে')}catch(e){toast(e.message,true)}finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}});

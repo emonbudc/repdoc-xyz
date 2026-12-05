@@ -33,7 +33,7 @@ if ($voterOff) {
 <meta name="robots" content="noindex,nofollow">
 <title>ভোটার সার্চ — বন্ধ</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7fc;color:#12233f;font:15px/1.6 'Hind Siliguri',system-ui,'Noto Sans Bengali',sans-serif;padding:24px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7fc;color:#12233f;font:15px/1.6 'Anek Bangla',system-ui,'Noto Sans Bengali',sans-serif;padding:24px}
 .card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;padding:28px;max-width:440px;text-align:center;box-shadow:0 18px 40px -30px rgba(18,47,100,.45)}
 h1{margin:0 0 6px;font-size:20px}
 p{margin:0 0 16px;color:#66758c}
@@ -112,9 +112,9 @@ $generatedAt = (string)($manifest['generated_at'] ?? '');
 <link rel="apple-touch-icon" href="../../../public/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:14px;line-height:1.55;background-image:radial-gradient(900px 320px at 50% -180px,rgba(11,87,208,.08),transparent 68%),linear-gradient(180deg,#f8fbff 0,#f4f7fc 420px,#f4f7fc 100%);-webkit-font-smoothing:antialiased}

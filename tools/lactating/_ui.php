@@ -16,12 +16,12 @@ if (!function_exists('lac_ui_head')) {
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> | Repdoc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#1E4FE0;--ink:#0E1626;--navy:#0B1424;--paper:#F3F6FC;--line:#D8E0EE;--mut:#5A6B8A;--ok:#0E7A3D;--bad:#B3261E}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Hind Siliguri',sans-serif;background:var(--paper);color:var(--ink)}
-h1,h2,h3{font-family:'Anek Bangla','Hind Siliguri',sans-serif}
+body{margin:0;font-family:'Anek Bangla',sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3{font-family:'Anek Bangla',sans-serif}
 .topbar{background:var(--navy);color:#fff}
 .topbar-in{max-width:1060px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{font-family:'Anek Bangla',sans-serif;font-weight:700;font-size:19px;color:#fff;text-decoration:none}

@@ -23,8 +23,8 @@ header(
 <link rel="icon" href="../../public/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="../../public/favicon.png">
 <link rel="apple-touch-icon" href="../../public/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/app.css?v=4">
 </head>
 <body>
 <header class="site-head"><div class="wrap head-inner"><a class="brand" href="../../index.php" aria-label="Repdoc"><img src="../../src/assets/image/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>ভোটার ও এনআইডি তথ্য</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="../../index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="../nid/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M6 16c0-1.5 1-2.5 2-2.5s2 1 2 2.5"/><path d="M13 10h5M13 14h4"/></svg>এনআইডি টুল</a><a class="active" href="index.php" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>ভোটার সার্চ</a></nav><a class="login-pill" href="../votersearch-V2/find/index.php">ভোটার সার্চ V2</a></div></header>

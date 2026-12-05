@@ -1,12 +1,12 @@
 /* Repdoc — tools subdomain dashboard. Brand tokens mirror the homepage:
    paper #F3F6FC, ink #0E1626, blue #1E4FE0, radius 22, Anek Bangla heads,
-   Hind Siliguri body. Mobile-first for operator phones. */
+   Anek Bangla body. Mobile-first for operator phones. */
 :root{
     --paper:#F3F6FC; --card:#fff; --ink:#0E1626; --mute:#566178; --line:#DAE1EE;
     --blue:#1E4FE0; --blue-d:#1840B8; --navy:#0B1424; --seal:#1A9E54; --seal-bg:#E4F6EC;
     --warn-bg:#FDECEA; --warn:#B3261E; --r:22px;
-    --head:'Anek Bangla','Hind Siliguri',sans-serif;
-    --body:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+    --head:'Anek Bangla',sans-serif;
+    --body:'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
 .td-body{background:var(--paper);color:var(--ink);font:400 16.5px/1.65 var(--body);-webkit-font-smoothing:antialiased}

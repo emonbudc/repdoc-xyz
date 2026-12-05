@@ -21,7 +21,7 @@
   --warning-bg: #fff7e8;
   --radius: 16px;
   --shadow: 0 12px 32px -24px rgba(16, 48, 110, .35);
-  --font-bn: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-bn: 'Anek Bangla', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-en: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }

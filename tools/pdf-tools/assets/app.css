@@ -7,7 +7,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+body{font-family:"Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
 .wrap{max-width:1020px;margin:0 auto;padding:0 16px}
 a{color:var(--blue)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;min-height:46px}

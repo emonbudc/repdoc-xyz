@@ -25,7 +25,7 @@ function pdf_ui_head(string $title): void
 <link rel="icon" href="<?= e(repdoc_url('public/favicon.ico')) ?>" sizes="any">
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="apple-touch-icon" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('tools/pdf-tools/assets/app.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('tools/pdf-tools/assets/app.css?v=2')) ?>">
 </head>
 <body>
 <header class="site-head"><div class="wrap head-inner">

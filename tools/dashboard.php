@@ -85,8 +85,8 @@ $untilBn = $subUntil ? repdoc_bn_digits(date('d M Y', (int) strtotime($subUntil)
 <link rel="icon" type="image/png" href="/public/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(repdoc_url('tools/assets/dashboard.css?v=1')) ?>">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= e(repdoc_url('tools/assets/dashboard.css?v=2')) ?>">
 </head>
 <body class="td-body">
 <header class="td-top">

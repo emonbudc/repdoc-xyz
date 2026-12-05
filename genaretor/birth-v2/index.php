@@ -43,7 +43,7 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>

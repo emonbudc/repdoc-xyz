@@ -254,6 +254,20 @@ if (!function_exists('repdoc_catalog_header')) {
         $libraryHref = $active === 'about' ? $home . '#tools' : '#library';
         $guideHref   = $active === 'about' ? $home . '#how' : '#guide';
         $current   = static fn(string $key): string => $active === $key ? ' aria-current="page"' : '';
+        // Template links flattened into the bar (v6 — no dropdown group).
+        // An item is skipped when its href duplicates a direct nav link
+        // (e.g. on the About page the library link already points to #tools).
+        $directHrefs = [$home, $software, $libraryHref, $important, $sonod, $guideHref, $about];
+        $flatItems = [
+            ['href' => $showcase, 'icon' => 'cat-i-grid', 'label' => 'সব টেমপ্লেট শোকেস', 'key' => 'showcase'],
+            ['href' => $office, 'icon' => 'cat-i-file', 'label' => 'MS Office ফাইল', 'key' => 'officefiles'],
+            ['href' => $offline, 'icon' => 'cat-i-pen', 'label' => 'PSD / AI / PLP ফাইল', 'key' => 'offlinefiles'],
+            ['href' => $home . '#tools', 'icon' => 'cat-i-arrow', 'label' => 'সব টুল দেখুন', 'key' => ''],
+        ];
+        $flatItems = array_values(array_filter(
+            $flatItems,
+            static fn(array $it): bool => !in_array($it['href'], $directHrefs, true)
+        ));
         ?>
         <header class="site-header site-head-v2" id="top">
             <div class="container header-inner">
@@ -264,15 +278,9 @@ if (!function_exists('repdoc_catalog_header')) {
 
                 <nav class="site-nav" id="siteNav" aria-label="প্রধান নেভিগেশন">
                     <a class="nav-link" href="<?= e($home) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-home"/></svg>হোম</a>
-                    <details class="nav-dropdown">
-                        <summary class="nav-link">টেমপ্লেট<svg class="icon hd-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-chevron"/></svg></summary>
-                        <div class="nav-dropdown-menu cat-nav-menu">
-                            <a class="nav-menu-link" href="<?= e($showcase) ?>"<?= $current('showcase') ?>><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-grid"/></svg>সব টেমপ্লেট শোকেস</a>
-                            <a class="nav-menu-link" href="<?= e($office) ?>"<?= $current('officefiles') ?>><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>MS Office ফাইল</a>
-                            <a class="nav-menu-link" href="<?= e($offline) ?>"<?= $current('offlinefiles') ?>><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-pen"/></svg>PSD / AI / PLP ফাইল</a>
-                            <a class="nav-menu-all" href="<?= e($home) ?>#tools"><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-arrow"/></svg>সব টুল দেখুন</a>
-                        </div>
-                    </details>
+                    <?php foreach ($flatItems as $it): ?>
+                        <a class="nav-link" href="<?= e($it['href']) ?>"<?= $it['key'] !== '' ? $current($it['key']) : '' ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($it['icon']) ?>"/></svg><?= e($it['label']) ?></a>
+                    <?php endforeach; ?>
                     <a class="nav-link" href="<?= e($software) ?>"<?= $current('software') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-apps"/></svg>সফটওয়্যার</a>
                     <a class="nav-link" href="<?= e($libraryHref) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-folder"/></svg>ফাইল লাইব্রেরি</a>
                     <a class="nav-link" href="<?= e($important) ?>"<?= $current('importantlinks') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-link"/></svg>গুরুত্বপূর্ণ লিংক</a>

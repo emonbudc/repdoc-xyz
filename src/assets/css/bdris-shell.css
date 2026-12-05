@@ -508,7 +508,7 @@
     .bdris-admin { display: none; }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1560px) {
     .bdris-head .head-inner { position: relative; }
     .bdris-head .head-actions { margin-inline-start: auto; }
     .bdris-head .nav-toggle { display: inline-flex; }

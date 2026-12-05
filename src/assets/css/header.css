@@ -53,6 +53,16 @@
     outline-offset: 2px;
 }
 
+/* ═══ Flat nav (v6): no dropdown groups — every link sits in the
+   bar, so the v2 header container is wider than the 1120px body
+   wrap. Below 1560px the hamburger panel takes over instead (the
+   panel breakpoints in bdris-shell.css / shell.css match). ═══ */
+.site-head.bdris-head.site-head-v2 .wrap,
+.site-header.site-head-v2 .header-inner {
+    width: min(1560px, calc(100% - 32px));
+    max-width: 1560px;
+}
+
 /* ═══ Variant A — .site-head.bdris-head (tool / auth / home) ═══ */
 .site-head.bdris-head.site-head-v2 {
     background: var(--hd-surface);
@@ -71,9 +81,10 @@
     font-size: 13.5px;
 }
 .site-head.bdris-head.site-head-v2 .main-nav a {
-    padding: 8px 13px;
+    padding: 8px 10px;
     border-radius: 999px;
     color: var(--hd-text);
+    white-space: nowrap;
     transition: background .15s ease, color .15s ease;
 }
 .site-head.bdris-head.site-head-v2 .main-nav a:hover {
@@ -86,44 +97,18 @@
     font-weight: 700;
 }
 
-/* "আরও" dropdown: pill summary + floating panel */
-.site-head.bdris-head.site-head-v2 .main-nav-more > summary {
-    padding: 8px 13px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    color: var(--hd-text);
-    transition: background .15s ease, color .15s ease;
+/* Former "আরও" dropdown items are plain bar links since v6; their
+   icons show in the bar too (the original three links stay text-only
+   on desktop — see the icon section below) */
+.site-head.bdris-head.site-head-v2 .main-nav > a.nav-flat {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
 }
-.site-head.bdris-head.site-head-v2 .main-nav-more > summary:hover {
-    background: var(--hd-soft);
+.site-head.bdris-head.site-head-v2 .main-nav > a.nav-flat .nav-ico {
+    display: block;
     color: var(--hd-blue);
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more[open] > summary {
-    background: var(--hd-active);
-    color: var(--hd-blue);
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more > summary::after {
-    content: none; /* replaced by the inline SVG .hd-chev (icon section below) */
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more[open] > summary .hd-chev {
-    transform: rotate(180deg);
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more-menu {
-    background: var(--hd-surface);
-    border: 1px solid var(--hd-line);
-    border-radius: 14px;
-    box-shadow: var(--hd-menu-shadow);
-    padding: 8px;
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more-menu a {
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    color: var(--hd-text);
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more-menu a:hover {
-    background: var(--hd-soft);
-    color: var(--hd-blue);
+    opacity: .75;
 }
 
 /* Actions: ghost icon buttons, balance chip, admin ghost pill, CTA */
@@ -184,16 +169,15 @@
 .site-header.site-head-v2 .site-nav {
     gap: 2px;
 }
-.site-header.site-head-v2 .nav-link,
-.site-header.site-head-v2 .nav-dropdown > summary {
-    padding: 8px 11px;
+.site-header.site-head-v2 .nav-link {
+    padding: 8px 8px;
     border-radius: 999px;
     font-size: 13px;
     color: var(--hd-text);
+    white-space: nowrap;
     transition: background .15s ease, color .15s ease;
 }
-.site-header.site-head-v2 .nav-link:hover,
-.site-header.site-head-v2 .nav-dropdown > summary:hover {
+.site-header.site-head-v2 .nav-link:hover {
     background: var(--hd-soft);
     color: var(--hd-blue);
 }
@@ -201,34 +185,6 @@
     background: var(--hd-active);
     color: var(--hd-blue);
     font-weight: 700;
-}
-.site-header.site-head-v2 .nav-dropdown[open] > summary {
-    background: var(--hd-active);
-    color: var(--hd-blue);
-}
-
-/* Dropdown panel */
-.site-header.site-head-v2 .nav-dropdown-menu {
-    background: var(--hd-surface);
-    border: 1px solid var(--hd-line);
-    border-radius: 14px;
-    box-shadow: var(--hd-menu-shadow);
-    padding: 8px;
-}
-.site-header.site-head-v2 .nav-menu-link,
-.site-header.site-head-v2 .nav-menu-all {
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    color: var(--hd-text);
-}
-.site-header.site-head-v2 .nav-menu-link:hover,
-.site-header.site-head-v2 .nav-menu-all:hover {
-    background: var(--hd-soft);
-    color: var(--hd-blue);
-}
-.site-header.site-head-v2 .nav-menu-heading {
-    color: var(--hd-muted);
 }
 
 /* Actions: ghost icon buttons, balance chip, CTA */
@@ -260,17 +216,10 @@
     color: #fff;
 }
 
-/* ═══ Responsive tightening ═══ */
-@media (max-width: 1280px) {
-    .site-head.bdris-head.site-head-v2 .main-nav { gap: 2px; }
-    .site-head.bdris-head.site-head-v2 .main-nav a,
-    .site-head.bdris-head.site-head-v2 .main-nav-more > summary { padding: 8px 10px; }
-    .site-header.site-head-v2 .nav-link,
-    .site-header.site-head-v2 .nav-dropdown > summary { padding: 7px 9px; }
-}
-
-/* Mobile: the open menu becomes a panel with 44px+ touch targets */
-@media (max-width: 1120px) {
+/* Mobile: below the flat-nav breakpoint the open menu becomes a
+   panel listing every link (with icons) at 44px+ touch targets.
+   The breakpoint matches the base stylesheets' panel switch. */
+@media (max-width: 1560px) {
     .site-head.bdris-head.site-head-v2 .main-nav {
         background: var(--hd-surface);
         border-bottom: 1px solid var(--hd-line);
@@ -281,20 +230,14 @@
         padding: 10px 14px;
         border-radius: 12px;
     }
-    .site-head.bdris-head.site-head-v2 .main-nav-more > summary {
-        min-height: 44px;
-        padding: 10px 14px;
-        border-radius: 12px;
-    }
-    .site-head.bdris-head.site-head-v2 .main-nav-more-menu {
-        border-inline-start-color: var(--hd-line);
-        box-shadow: none;
-    }
-    .site-head.bdris-head.site-head-v2 .main-nav-more-menu a {
-        min-height: 44px;
+    .site-head.bdris-head.site-head-v2 .main-nav > a {
         display: flex;
         align-items: center;
-        padding: 10px 12px;
+        gap: 10px;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav.is-open > a .nav-ico {
+        display: block;
+        color: var(--hd-blue);
     }
 
     .site-header.site-head-v2 .site-nav {
@@ -308,18 +251,9 @@
         padding: 10px 14px;
         border-radius: 12px;
     }
-    .site-header.site-head-v2 .nav-dropdown > summary {
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-        padding: 10px 14px;
-        border-radius: 12px;
-    }
-    .site-header.site-head-v2 .nav-menu-link,
-    .site-header.site-head-v2 .nav-menu-all {
-        min-height: 44px;
-        display: flex;
-        align-items: center;
+    .site-header.site-head-v2 .site-nav.is-open a.nav-link .nav-ico {
+        display: block;
+        color: var(--hd-blue);
     }
 }
 
@@ -336,84 +270,22 @@
 .site-head-v2 .btn-login{flex:none}
 .site-head-v2 .btn-login span{white-space:nowrap}
 
-/* ═══ Icons (v4) — the approved preview's icon set, as inline SVG ═══
-   .hd-ico  : item icons (dropdown rows always; main-nav links only
-              inside the mobile menu panel — desktop nav stays text-only)
-   .hd-chev : real SVG chevron in dropdown summaries, replacing the
-              CSS-drawn ::after chevron of the base stylesheets        */
+/* ═══ Icons — the approved preview's icon set, as inline SVG ═══
+   .hd-ico / .nav-ico : link icons. On desktop they show only on
+   variant A's former-dropdown links (.nav-flat, see above); every
+   other nav icon appears inside the mobile menu panel only (the
+   panel block above reveals them under .is-open).               */
 .site-head-v2 .hd-ico {
     width: 18px;
     height: 18px;
     flex: none;
 }
-.site-head-v2 .hd-chev {
-    width: 16px;
-    height: 16px;
-    flex: none;
-    transition: transform .2s ease;
-}
-
-/* Variant A: dropdown rows get icon + label layout */
-.site-head.bdris-head.site-head-v2 .main-nav-more-menu a {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-.site-head.bdris-head.site-head-v2 .main-nav-more-menu a .hd-ico {
-    color: var(--hd-blue);
-    opacity: .7;
-}
 .site-head.bdris-head.site-head-v2 .main-nav > a .nav-ico {
     display: none;
-}
-
-/* Variant B: SVG chevron replaces the ::after one; dropdown rows get icons */
-.site-header.site-head-v2 .nav-dropdown > summary::after {
-    content: none;
-}
-.site-header.site-head-v2 .nav-dropdown[open] > summary .hd-chev {
-    transform: rotate(180deg);
-}
-.site-header.site-head-v2 .nav-menu-link,
-.site-header.site-head-v2 .nav-menu-all {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-.site-header.site-head-v2 .nav-menu-link .hd-ico,
-.site-header.site-head-v2 .nav-menu-all .hd-ico {
-    color: var(--hd-blue);
-    opacity: .7;
 }
 .site-header.site-head-v2 .site-nav a.nav-link .nav-ico {
     display: none;
 }
 
-/* Mobile panels: reveal the main-nav icons (panel breakpoints match
-   the base stylesheets — 1120px variant A, 1140px variant B) */
-@media (max-width: 1120px) {
-    .site-head.bdris-head.site-head-v2 .main-nav > a {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .site-head.bdris-head.site-head-v2 .main-nav > a .nav-ico {
-        display: block;
-        color: var(--hd-blue);
-    }
-}
-@media (max-width: 1140px) {
-    .site-header.site-head-v2 .site-nav a.nav-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .site-header.site-head-v2 .site-nav a.nav-link .nav-ico {
-        display: block;
-        color: var(--hd-blue);
-    }
-}
-
 /* Icon size hard guard (v5): never let theme rules inflate header icons */
 .site-head-v2 svg.hd-ico{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex:none!important}
-.site-head-v2 svg.hd-chev{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;flex:none!important}

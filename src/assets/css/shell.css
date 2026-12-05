@@ -185,7 +185,7 @@
     .footer-grid { grid-template-columns: 1fr 1fr; gap: var(--space-5); }
 }
 
-@media (max-width: 1140px) {
+@media (max-width: 1560px) {
     .nav-toggle { display: inline-flex; }
     .site-nav {
         position: absolute;

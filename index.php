@@ -64,7 +64,7 @@ $__homeFaq = [
 <?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="/src/assets/css/homepage.css?v=3">
-<link rel="stylesheet" href="/src/assets/css/header.css?v=5">
+<link rel="stylesheet" href="/src/assets/css/header.css?v=6">
 <script src="/src/assets/js/auto-animate.min.js?v=1" defer></script>
 <script src="/src/assets/js/homepage.js?v=1" defer></script>
 <?php

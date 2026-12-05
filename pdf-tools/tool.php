@@ -29,6 +29,32 @@ if (!isset($defs[$slug])) {
 $def = $defs[$slug];
 $cats = pdf_pub_categories();
 
+/* V2 presentation: category colour class + thumbnail alt text (same as hub). */
+$catCls = [
+    'organize' => 'c-red',
+    'optimize' => 'c-teal',
+    'convert'  => 'c-blue',
+    'edit'     => 'c-amber',
+    'security' => 'c-violet',
+];
+$thumbAlt = [
+    'merge'         => 'একাধিক PDF একত্র করে মার্জ করার ছবি',
+    'split'         => 'PDF ফাইল ভাগ করে স্প্লিট করার ছবি',
+    'extract-pages' => 'PDF থেকে পৃষ্ঠা বের করার ছবি',
+    'remove-pages'  => 'PDF থেকে পৃষ্ঠা মোছার ছবি',
+    'organize'      => 'PDF পৃষ্ঠা সাজানোর ছবি',
+    'compress'      => 'PDF কমপ্রেস করে সাইজ ছোট করার ছবি',
+    'repair'        => 'নষ্ট PDF রিপেয়ার করার ছবি',
+    'pdf-to-jpg'    => 'PDF থেকে JPG ছবিতে কনভার্ট করার ছবি',
+    'jpg-to-pdf'    => 'JPG ছবি থেকে PDF বানানোর ছবি',
+    'rotate'        => 'PDF পৃষ্ঠা রোটেট করার ছবি',
+    'watermark'     => 'PDF-তে ওয়াটারমার্ক বসানোর ছবি',
+    'page-numbers'  => 'PDF-তে পৃষ্ঠা নম্বর বসানোর ছবি',
+    'crop'          => 'PDF ক্রপ করার ছবি',
+    'unlock'        => 'PDF আনলক করার ছবি',
+    'protect'       => 'পাসওয়ার্ড দিয়ে PDF প্রোটেক্ট করার ছবি',
+];
+
 $SEO_TITLE = $def['title'] . ' — ফ্রি অনলাইন টুল | Repdoc Pdf Tools';
 $SEO_DESC  = $def['desc'] . ' সম্পূর্ণ ফ্রি, লগইন ছাড়াই — ফাইল সার্ভারে সংরক্ষণ হয় না।';
 $CANON     = repdoc_canonical('pdf-tools/' . $slug . '/');
@@ -89,18 +115,21 @@ repdoc_jsonld([
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/app.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/app.css?v=2')) ?>">
 </head>
 <body class="pub-body">
 <?= pdf_pub_topbar() ?>
 <main class="pub-wrap">
-  <nav class="pub-crumbs"><a href="<?= e(repdoc_url('/')) ?>">হোম</a> › <a href="<?= e(repdoc_url('pdf-tools/')) ?>">Pdf Tools</a> › <span><?= e($cats[$def['cat']] ?? '') ?></span></nav>
+  <nav class="pub-crumbs"><a href="<?= e(repdoc_url('/')) ?>">হোম</a> › <a href="<?= e(repdoc_url('pdf-tools/')) ?>">Pdf Tools</a> › <span><?= e($cats[$def['cat']] ?? '') ?></span> › <span aria-current="page"><?= e($def['title']) ?></span></nav>
   <section class="pub-tool-head">
-    <p class="pub-kicker"><?= e($def['en']) ?></p>
-    <h1><?= e($def['title']) ?></h1>
-    <p class="pub-lead"><?= e($def['desc']) ?></p>
+    <span class="pub-tool-tile <?= e($catCls[$def['cat']] ?? 'c-red') ?>"><img src="<?= e(repdoc_url('pdf-tools/assets/thumbs/' . $slug . '.webp')) ?>" alt="<?= e($thumbAlt[$slug] ?? '') ?>" width="160" height="160"></span>
+    <div class="pub-tool-txt">
+      <p class="pub-kicker"><?= e($def['en']) ?></p>
+      <h1><?= e($def['title']) ?></h1>
+      <p class="pub-lead"><?= e($def['desc']) ?></p>
+    </div>
   </section>
 
   <form class="pub-panel" id="pubForm" method="post" enctype="multipart/form-data" action="<?= e(repdoc_url('pdf-tools/process.php')) ?>" novalidate>
@@ -108,6 +137,7 @@ repdoc_jsonld([
     <input type="hidden" name="tool" value="<?= e($slug) ?>">
     <label class="pub-drop" id="pubDrop">
       <input type="file" id="pubFile" name="files[]" accept="<?= e($accept) ?>" <?= $multi ? 'multiple' : '' ?> hidden>
+      <span class="pub-drop-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V6.5M12 6.5L8.2 10.3M12 6.5l3.8 3.8"/><path d="M4 16.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2.5"/></svg></span>
       <span class="pub-drop-title"><?= e($fileLabel) ?></span>
       <span class="pub-drop-sub">সর্বোচ্চ ২৫ MB প্রতি ফাইল · ফাইল সার্ভারে জমা থাকে না</span>
     </label>
@@ -140,7 +170,10 @@ repdoc_jsonld([
   </form>
 
   <section class="pub-panel pub-result" id="pubResult" hidden>
-    <h2>তৈরি হয়ে গেছে</h2>
+    <div class="pub-result-head">
+      <span class="pub-result-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <h2>তৈরি হয়ে গেছে</h2>
+    </div>
     <div class="pub-stats" id="pubStats"></div>
     <a class="pub-btn pub-btn-big" id="pubDownload" href="#" download>ডাউনলোড করুন</a>
     <p class="pub-note">ডাউনলোড লিংকটি ১০ মিনিট কাজ করবে — এরপর ফাইল মুছে যাবে।</p>
@@ -151,9 +184,8 @@ repdoc_jsonld([
     <div class="pub-grid">
       <?php $shown = 0; foreach ($defs as $s2 => $d2): if ($s2 === $slug || $shown >= 4) continue; $shown++; ?>
         <a class="pub-card" href="<?= e(repdoc_url('pdf-tools/' . $s2 . '/')) ?>">
-          <span class="pub-card-en"><?= e($d2['en']) ?></span>
+          <span class="thumb"><img src="<?= e(repdoc_url('pdf-tools/assets/thumbs/' . $s2 . '.webp')) ?>" alt="<?= e($thumbAlt[$s2] ?? '') ?>" loading="lazy"></span>
           <strong><?= e($d2['title']) ?></strong>
-          <span class="pub-card-go">খুলুন →</span>
         </a>
       <?php endforeach; ?>
     </div>
@@ -163,6 +195,7 @@ repdoc_jsonld([
 
 <div class="pub-pop" id="pubPop" hidden>
   <div class="pub-pop-card" role="alertdialog" aria-modal="true">
+    <span class="pub-pop-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5V13"/><circle cx="12" cy="16.8" r=".4" fill="currentColor"/><path d="M10.3 4.1L3.6 16a2 2 0 0 0 1.7 3h13.4a2 2 0 0 0 1.7-3L13.7 4.1a2 2 0 0 0-3.4 0z"/></svg></span>
     <p id="pubPopMsg"></p>
     <button class="pub-btn" id="pubPopBtn" type="button">ঠিক আছে</button>
   </div>

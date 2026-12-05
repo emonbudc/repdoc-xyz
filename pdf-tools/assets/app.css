@@ -1,65 +1,180 @@
-/* Repdoc — Public Pdf Tools (hub + tool pages). Blue theme, mobile-first. */
-.pub-body{margin:0;background:#F4F7FC;color:#0E1626;font:400 16px/1.65 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* Repdoc — Public Pdf Tools tool pages (V2 theme, matching the hub).
+   Loaded ONLY by pdf-tools/tool.php; the hub uses assets/hub.css.
+   Class names keep the pub-* hooks that assets/app.js depends on. */
+
+.pub-body{
+  --paper:#FFFFFF;
+  --paper-2:#E4EAF5;
+  --surface:#FFFFFF;
+  --surface-2:#F4F7FC;
+  --ink:#12233F;
+  --ink-2:#3D4E6B;
+  --muted:#64748F;
+  --line:#E2E8F2;
+  --dark:#0B1424;
+  --dark-2:#111E33;
+  --card-sub:#CBD6EA;
+  --red:#D92D20;
+  --red-dark:#B42318;
+  --red-soft:#FDECE8;
+  --blue:#1E4FE0;
+  --blue-dark:#163BB0;
+  --blue-soft:#E3ECFF;
+  --teal:#0E9F7A;
+  --teal-dark:#0B8462;
+  --teal-soft:#DFF7EE;
+  --amber:#B45309;
+  --amber-soft:#FEF0D8;
+  --violet:#6D28D9;
+  --violet-soft:#EDE6FF;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(11,20,36,.05),0 10px 30px rgba(11,20,36,.06);
+  --shadow-lg:0 24px 60px rgba(11,20,36,.16);
+}
+.pub-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.8 "Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .pub-body *{box-sizing:border-box}
-.pub-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#0B1424;color:#fff}
-.pub-brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:700;font-size:19px}
-.pub-brand img{border-radius:8px;display:block}
-.pub-nav{display:flex;gap:6px;align-items:center}
-.pub-nav a{color:#C9D6F2;text-decoration:none;padding:7px 11px;border-radius:999px;font-size:15px}
-.pub-nav a:hover{background:rgba(255,255,255,.1);color:#fff}
-.pub-nav .pub-login{background:#1E4FE0;color:#fff;font-weight:600}
-.pub-wrap{max-width:1060px;margin:0 auto;padding:22px 16px 40px}
-.pub-hero{padding:18px 0 6px}
-.pub-kicker{color:#1E4FE0;font-weight:700;letter-spacing:.02em;margin:0 0 6px;font-size:14px;text-transform:uppercase}
-.pub-hero h1,.pub-tool-head h1{font-size:34px;line-height:1.2;margin:0 0 8px;font-weight:800}
-.pub-lead{color:#45536E;font-size:17px;margin:0;max-width:640px}
-.pub-cat{margin-top:30px}
-.pub-cat h2,.pub-steps h2,.pub-more h2{font-size:21px;margin:0 0 12px;font-weight:700}
-.pub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.pub-card{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #DAE1EE;border-radius:18px;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-.pub-card:hover{border-color:#1E4FE0;transform:translateY(-2px)}
-.pub-card-en{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1E4FE0}
-.pub-card strong{font-size:18px}
-.pub-card-desc{color:#566178;font-size:14.5px}
-.pub-card-go{margin-top:auto;color:#1E4FE0;font-weight:600;font-size:14.5px}
-.pub-steps{margin-top:34px;background:#fff;border:1px solid #DAE1EE;border-radius:18px;padding:18px 20px}
-.pub-steps ol{margin:8px 0 0;padding-left:20px;color:#33415C}
-.pub-steps li{margin:5px 0}
-.pub-pro{margin-top:16px;background:#0B1424;color:#E7EEFC;border-radius:18px;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.pub-pro h2{color:#fff;font-size:20px;margin:0 0 6px}
-.pub-pro p{margin:0;color:#B9C8E8;max-width:560px}
-.pub-btn{display:inline-block;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:11px 22px;font:600 16px 'Hind Siliguri',sans-serif;text-decoration:none;cursor:pointer;text-align:center}
-.pub-btn:hover{background:#1840B8}
+.pub-body h1,.pub-body h2{font-family:"Anek Bangla","Hind Siliguri",sans-serif;line-height:1.35}
+.pub-body a{color:var(--blue)}
+.pub-body button,.pub-body select,.pub-body input:not([type="checkbox"],[type="radio"]){min-height:44px}
+.pub-body :focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* ---------- Top bar (same as hub) ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--dark);color:#fff}
+.topbar-in{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:"Anek Bangla",sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:.2px}
+.brand img{width:36px;height:36px;border-radius:9px;display:block;flex:none}
+.topnav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.topnav a{color:var(--card-sub);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.topnav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.topnav a.cta{background:var(--blue);color:#fff}
+.topnav a.cta:hover{background:var(--blue-dark)}
+@media(max-width:560px){.topnav a.hide-sm{display:none}}
+@media(max-width:430px){.topnav a.hide-xs{display:none}.brand{font-size:1.1rem}}
+
+/* ---------- Layout ---------- */
+.pub-wrap{max-width:1120px;margin:0 auto;padding:26px 20px 56px}
+
+/* ---------- Breadcrumb ---------- */
+.pub-crumbs{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.6}
+.pub-crumbs a{color:var(--blue);font-weight:600;text-decoration:none}
+.pub-crumbs a:hover{text-decoration:underline}
+.pub-crumbs span[aria-current]{color:var(--ink);font-weight:600}
+
+/* ---------- Tool header ---------- */
+.pub-tool-head{display:flex;gap:18px;align-items:flex-start;padding:4px 0 20px}
+.pub-tool-tile{width:92px;height:92px;border-radius:18px;display:grid;place-items:center;flex:none;overflow:hidden}
+.pub-tool-tile img{width:82%;height:82%;object-fit:contain;display:block}
+.pub-tool-tile.c-red{background:var(--red-soft)}
+.pub-tool-tile.c-teal{background:var(--teal-soft)}
+.pub-tool-tile.c-blue{background:var(--blue-soft)}
+.pub-tool-tile.c-amber{background:var(--amber-soft)}
+.pub-tool-tile.c-violet{background:var(--violet-soft)}
+.pub-tool-txt{min-width:0}
+.pub-kicker{color:var(--red);font-weight:700;letter-spacing:.04em;margin:2px 0 4px;font-size:.85rem;text-transform:uppercase}
+.pub-tool-head h1{font-size:clamp(1.7rem,4vw,2.15rem);font-weight:800;margin:0 0 6px}
+.pub-lead{color:var(--muted);font-size:1.02rem;margin:0;max-width:640px;line-height:1.75}
+@media(max-width:560px){.pub-tool-tile{width:68px;height:68px;border-radius:14px}}
+
+/* ---------- Panels, buttons ---------- */
+.pub-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.pub-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--red);color:#fff;border:1px solid transparent;border-radius:12px;padding:12px 22px;font:700 1rem "Hind Siliguri",sans-serif;text-decoration:none;cursor:pointer;text-align:center;min-height:48px;transition:transform .15s ease,background .15s ease}
+.pub-btn:hover{background:var(--red-dark)}
+.pub-btn:active{transform:scale(.98)}
 .pub-btn[disabled]{opacity:.5;cursor:not-allowed}
-.pub-btn-big{display:block;width:100%;padding:14px;font-size:17px;margin-top:14px}
-.pub-crumbs{color:#7A8699;font-size:14px;margin-bottom:10px}
-.pub-crumbs a{color:#1E4FE0;text-decoration:none}
-.pub-tool-head{padding:8px 0 16px}
-.pub-panel{background:#fff;border:1px solid #DAE1EE;border-radius:20px;padding:20px;margin-bottom:18px}
-.pub-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #B9C8E8;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:#F8FAFF}
-.pub-drop:hover,.pub-drop.drag{border-color:#1E4FE0;background:#EEF3FF}
-.pub-drop-title{font-weight:700;font-size:17px;color:#1E4FE0}
-.pub-drop-sub{color:#7A8699;font-size:13.5px}
+.pub-btn-big{display:flex;width:100%;padding:14px;font-size:1.05rem;margin-top:16px}
+.pub-note{color:var(--muted);font-size:.93rem;text-align:center;margin:12px 0 0}
+
+/* ---------- Upload drop zone ---------- */
+.pub-drop{display:flex;flex-direction:column;align-items:center;gap:5px;border:2px dashed #C4D0E6;border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s ease,background .15s ease}
+.pub-drop:hover{border-color:var(--red);background:var(--red-soft)}
+.pub-drop.drag{border-color:var(--red);background:var(--red-soft)}
+.pub-drop-ic{width:52px;height:52px;border-radius:50%;background:var(--red-soft);color:var(--red);display:grid;place-items:center;margin-bottom:4px}
+.pub-drop:hover .pub-drop-ic,.pub-drop.drag .pub-drop-ic{background:#fff}
+.pub-drop-ic svg{width:26px;height:26px;display:block}
+.pub-drop-title{font-weight:700;font-size:1.05rem;color:var(--ink)}
+.pub-drop-sub{color:var(--muted);font-size:.88rem}
 .pub-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pub-chip{background:#EEF3FF;border:1px solid #C9D6F2;border-radius:999px;padding:5px 12px;font-size:14px;color:#22335A}
+.pub-chips[hidden]{display:none}
+.pub-chip{background:var(--blue-soft);border:1px solid #C7D6FA;border-radius:999px;padding:5px 12px;font-size:.9rem;color:var(--ink-2)}
 .pub-chip b{font-weight:600}
+
+/* ---------- Option fields ---------- */
 .pub-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
-.pub-field{display:flex;flex-direction:column;gap:5px;font-size:15px}
+.pub-field{display:flex;flex-direction:column;gap:5px;font-size:.95rem}
 .pub-field span{font-weight:600}
-.pub-field small{color:#7A8699}
-.pub-field input,.pub-field select{font:400 16px 'Hind Siliguri',sans-serif;padding:10px 12px;border:1px solid #C4CFE3;border-radius:12px;background:#fff;color:#0E1626;width:100%}
-.pub-field input:focus,.pub-field select:focus{outline:2px solid #1E4FE0;outline-offset:1px}
-.pub-note{color:#7A8699;font-size:14.5px;text-align:center;margin:12px 0 0}
-.pub-result h2{margin:0 0 12px;font-size:21px}
+.pub-field small{color:var(--muted)}
+.pub-field input,.pub-field select{font:400 16px "Hind Siliguri",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--ink);width:100%}
+.pub-field input:focus,.pub-field select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+
+/* ---------- Result panel ---------- */
+.pub-result{background:#F2FBF7;border-color:#B7E6D6}
+.pub-result-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pub-result-ic{width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;flex:none}
+.pub-result-ic svg{width:22px;height:22px;display:block}
+.pub-result h2{margin:0;font-size:1.3rem;font-weight:700}
+.pub-result .pub-btn{background:var(--teal)}
+.pub-result .pub-btn:hover{background:var(--teal-dark)}
 .pub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.pub-stats .stat{background:#F4F7FC;border:1px solid #E1E8F5;border-radius:14px;padding:12px}
-.pub-stats .stat span{display:block;color:#7A8699;font-size:13.5px}
-.pub-stats .stat strong{font-size:18px}
-.pub-more{margin-top:26px}
-.pub-foot{border-top:1px solid #DAE1EE;padding:22px 16px 30px;text-align:center;color:#566178;font-size:14.5px;background:#fff}
-.pub-foot a{color:#1E4FE0}
-.pub-pop{position:fixed;inset:0;z-index:50;background:rgba(8,15,30,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+.pub-stats .stat{background:#fff;border:1px solid #B7E6D6;border-radius:12px;padding:12px 14px}
+.pub-stats .stat span{display:block;color:var(--muted);font-size:.85rem}
+.pub-stats .stat strong{font-size:1.12rem}
+
+/* ---------- More tools (hub-style image cards) ---------- */
+.pub-more{margin-top:30px}
+.pub-more h2{font-size:1.35rem;font-weight:700;margin:0 0 14px}
+.pub-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.pub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pub-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;aspect-ratio:1/1;overflow:hidden}
+.pub-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:#D6DEEC}
+.pub-card:active{transform:scale(.98)}
+.pub-card .thumb{width:56%;max-width:132px;flex:none;aspect-ratio:1/1;display:block}
+.pub-card .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.pub-card strong{font-family:"Anek Bangla",sans-serif;font-size:.98rem;font-weight:700;line-height:1.4;color:#000;text-align:center}
+@media(max-width:600px){
+  .pub-card{padding:10px 4px;gap:6px}
+  .pub-card .thumb{max-width:76px}
+  .pub-card strong{font-size:.8rem;line-height:1.3}
+  .pub-panel{padding:16px}
+}
+
+/* ---------- Footer (same as hub main-site footer) ---------- */
+.pub-foot{background:var(--dark);color:#CBD6EA}
+.pub-foot .ha-wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media(min-width:640px){.pub-foot .ha-wrap{padding:0 24px}}
+.pub-foot .foot-in{display:grid;width:100%;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.1fr);gap:32px;padding:40px 0 24px}
+@media(max-width:1000px){.pub-foot .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){.pub-foot .foot-in{grid-template-columns:minmax(0,1fr);gap:24px}}
+.pub-foot .logo-txt{font-family:"Anek Bangla",sans-serif;font-weight:800;font-size:24px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;padding:0;min-height:0}
+.pub-foot .logo-txt img{width:36px;height:36px;border-radius:9px;display:block}
+.pub-foot .brand-p{margin:8px 0 0;color:#8FA3C2;font-size:14px;max-width:36ch;line-height:1.65}
+.pub-foot .brand-addr{margin:10px 0 0;color:#8FA3C2;font-size:14px;line-height:1.6}
+.pub-foot .brand-addr .lat{font-size:13px;color:#7A8AA3}
+.pub-foot .ftr-h{font-family:"Anek Bangla",sans-serif;color:#fff;font-size:16px;line-height:1.4;margin:0 0 8px;font-weight:700}
+.pub-foot ul{list-style:none;margin:0;padding:0}
+.pub-foot a{display:block;padding:4px 0;color:#AFC0DB;font-size:14px;line-height:1.6;min-height:32px;text-decoration:none}
+.pub-foot a:hover{color:#fff}
+.pub-foot .contact-list li{color:#AFC0DB;font-size:14px;padding:4px 0;min-height:32px;line-height:1.6}
+.pub-foot .contact-list li a{display:inline;padding:0;min-height:0}
+.pub-foot .contact-list .addr span{display:block;font-size:13px;color:#7A8AA3}
+.pub-foot .socials{display:flex;gap:10px;margin-top:12px}
+.pub-foot .soc{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:0;min-height:0}
+.pub-foot .soc svg{width:19px;height:19px;fill:#CBD6EA;display:block}
+.pub-foot .soc:hover{background:var(--blue)}
+.pub-foot .soc:hover svg{fill:#fff}
+.pub-foot .foot-note{border-top:1px solid rgba(255,255,255,.1);padding:16px 0 24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#8FA3C2;line-height:1.6}
+.pub-foot .foot-note span{display:block}
+
+/* ---------- Error popup ---------- */
+.pub-pop{position:fixed;inset:0;z-index:60;background:rgba(11,20,36,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
 .pub-pop[hidden]{display:none}
-.pub-pop-card{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 18px 50px rgba(8,15,30,.35)}
-.pub-pop-card p{font-size:16.5px;margin:0 0 16px}
-@media (max-width:560px){.pub-hero h1,.pub-tool-head h1{font-size:28px}.pub-grid{grid-template-columns:1fr 1fr}.pub-card-desc{display:none}}
+.pub-pop-card{background:var(--surface);border-radius:var(--radius);max-width:400px;width:100%;padding:24px;text-align:center;box-shadow:var(--shadow-lg)}
+.pub-pop-ic{width:52px;height:52px;border-radius:50%;background:var(--red-soft);color:var(--red);display:grid;place-items:center;margin:0 auto 12px}
+.pub-pop-ic svg{width:27px;height:27px;display:block}
+.pub-pop-card p{font-size:1.02rem;margin:0 0 16px;line-height:1.7}
+.pub-pop-card .pub-btn{min-width:150px}
+
+@media (prefers-reduced-motion: reduce){
+  .pub-body *, .pub-body *::before, .pub-body *::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}

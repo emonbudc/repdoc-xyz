@@ -137,6 +137,7 @@
 
         syncFilterButtons();
         syncReset();
+        if (v2) { pageLimit = PAGE_SIZE; enforcePaging(); }
 
         if (shouldScroll && library) {
             library.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -230,7 +231,66 @@
         sortSelect.addEventListener('change', function () {
             sortCards(sortSelect.value);
             syncReset();
+            if (v2) { pageLimit = PAGE_SIZE; enforcePaging(); }
         });
+    }
+
+    /* ── Office-files V2: load-more paging + grid/list view ─────── */
+    var v2 = grid.getAttribute('data-v2') === '1';
+    var PAGE_SIZE = 48;
+    var pageLimit = PAGE_SIZE;
+    var shownCountEl = document.getElementById('ofShownCount');
+    var moreWrap = document.getElementById('ofMoreWrap');
+    var moreBtn = document.getElementById('ofMoreBtn');
+    var moreLeft = document.getElementById('ofMoreLeft');
+
+    function enforcePaging() {
+        var matched = [];
+        cards.forEach(function (card) { if (!card.hidden) matched.push(card); });
+        matched.forEach(function (card, idx) {
+            card.classList.toggle('of-paged-out', idx >= pageLimit);
+        });
+        var shownNow = Math.min(pageLimit, matched.length);
+        if (shownCountEl) shownCountEl.textContent = bn(shownNow);
+        if (moreWrap) moreWrap.hidden = matched.length <= pageLimit;
+        if (moreLeft) {
+            var left = matched.length - shownNow;
+            moreLeft.textContent = left > 0 ? '(আরো ' + bn(left) + 'টি বাকি)' : '';
+        }
+    }
+
+    if (v2 && moreBtn) {
+        moreBtn.addEventListener('click', function () {
+            pageLimit += PAGE_SIZE;
+            enforcePaging();
+        });
+    }
+
+    var viewGridBtn = document.getElementById('ofViewGrid');
+    var viewListBtn = document.getElementById('ofViewList');
+
+    function setView(view) {
+        var list = view === 'list';
+        grid.classList.toggle('of-list', list);
+        if (viewGridBtn) {
+            viewGridBtn.classList.toggle('is-active', !list);
+            viewGridBtn.setAttribute('aria-pressed', list ? 'false' : 'true');
+        }
+        if (viewListBtn) {
+            viewListBtn.classList.toggle('is-active', list);
+            viewListBtn.setAttribute('aria-pressed', list ? 'true' : 'false');
+        }
+        try { window.localStorage.setItem('repdoc_of_view', list ? 'list' : 'grid'); } catch (err) {}
+        pageLimit = PAGE_SIZE;
+        enforcePaging();
+    }
+
+    if (v2 && viewGridBtn && viewListBtn) {
+        viewGridBtn.addEventListener('click', function () { setView('grid'); });
+        viewListBtn.addEventListener('click', function () { setView('list'); });
+        var savedView = 'grid';
+        try { savedView = window.localStorage.getItem('repdoc_of_view') || 'grid'; } catch (err) {}
+        if (savedView === 'list') setView('list');
     }
 
     apply(false);

@@ -69,7 +69,46 @@ if ($real === false || $root === false || !str_starts_with($real, $root) || !is_
 $gateStatus = repdoc_download_gate_status('officefiles:' . $type . ':' . $base);
 if ($gateStatus === 'gate') {
     $self = repdoc_url('officefiles/download.php') . '?' . http_build_query(['type' => $type, 'file' => $base]);
-    repdoc_download_gate_render('officefiles:' . $type . ':' . $base, $base, $self, repdoc_url('officefiles/'));
+    // Rich gate page (2026-12-06 redesign): Bengali title, topic art,
+    // size and same-topic files for the ready state.
+    $gateOpts = ['size' => (int) filesize($real)];
+    require_once __DIR__ . '/../src/templates.php';
+    require_once __DIR__ . '/../src/officefiles_topics.php';
+    $allFiles = repdoc_template_files(['word', 'excel', 'ppt']);
+    $curFile = null;
+    foreach ($allFiles as $f) {
+        if ((string) ($f['type'] ?? '') === $type && (string) ($f['name'] ?? '') === $base) {
+            $curFile = $f;
+            break;
+        }
+    }
+    if ($curFile !== null) {
+        $bnSize = static function (int $b): string {
+            $s = $b >= 1048576
+                ? rtrim(rtrim(number_format($b / 1048576, 1), '0'), '.') . ' MB'
+                : (string) max(1, (int) round($b / 1024)) . ' KB';
+            return strtr($s, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+        };
+        $curText = (string) ($curFile['title'] ?? '') . ' ' . (string) ($curFile['description'] ?? '');
+        $topic = repdoc_office_topic($base, $curText);
+        $gateOpts['title'] = (string) ($curFile['title'] ?? '');
+        $gateOpts['img'] = repdoc_office_topic_img($topic);
+        $rel = [];
+        foreach ($allFiles as $f) {
+            if ((string) ($f['name'] ?? '') === $base) continue;
+            $fText = (string) ($f['title'] ?? '') . ' ' . (string) ($f['description'] ?? '');
+            if (repdoc_office_topic((string) $f['name'], $fText) !== $topic) continue;
+            $rel[] = [
+                'title'      => (string) (($f['title'] ?? '') !== '' ? $f['title'] : $f['name']),
+                'size_label' => $bnSize((int) ($f['size'] ?? 0)),
+                'img'        => repdoc_office_topic_img($topic),
+                'url'        => repdoc_url('officefiles/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']),
+            ];
+            if (count($rel) >= 4) break;
+        }
+        $gateOpts['related'] = $rel;
+    }
+    repdoc_download_gate_render('officefiles:' . $type . ':' . $base, $base, $self, repdoc_url('officefiles/'), $gateOpts);
 } elseif ($gateStatus === 'limit') {
     repdoc_download_limit_render(repdoc_url('officefiles/'));
 }

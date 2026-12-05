@@ -14,6 +14,7 @@ require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
+require_once dirname(__DIR__) . '/src/officefiles_topics.php';
 require_once dirname(__DIR__) . '/src/pdf_tools.php';
 require_once dirname(__DIR__) . '/src/pdf_tools_public.php';
 
@@ -109,7 +110,7 @@ foreach ($files as $i => $file) {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
@@ -131,6 +132,7 @@ foreach ($files as $i => $file) {
         'counts'      => $counts,
         'type_counts' => $typeCounts,
         'downloads'   => true,
+        'library_v2'  => true,
         'next'        => '/officefiles/',
         'filter_mode' => 'type',
         'heading'     => 'MS Office ফাইল',
@@ -147,7 +149,7 @@ foreach ($files as $i => $file) {
         'empty_text'  => 'খুব শীঘ্রই Word, Excel ও PowerPoint টেমপ্লেট এখানে যুক্ত হবে। নতুন ফাইল প্রকাশ হলেই এখান থেকে ফ্রিতে ডাউনলোড করতে পারবেন।',
         'guide'       => [
             ['icon' => 'cat-i-search',   'title' => 'ফাইল খুঁজুন',   'text' => 'Word, Excel বা PowerPoint বেছে নিন — নাম বা কীওয়ার্ড দিয়েও লাইভ সার্চ করতে পারেন।'],
-            ['icon' => 'cat-i-lock',     'title' => 'বিজ্ঞাপন দেখুন',   'text' => 'মাত্র ১৫ সেকেন্ডের ছোট বিজ্ঞাপন দেখলেই ডাউনলোড সক্রিয় হবে — লগ ইন লাগবে না। সাবস্ক্রাইবারদের বিজ্ঞাপন দেখতে হয় না।'],
+            ['icon' => 'cat-i-lock',     'title' => 'বিজ্ঞাপনে ক্লিক করুন',   'text' => 'বিজ্ঞাপনে ক্লিক করলেই তা এই পেজের ভেতরেই লোড হবে — নতুন ট্যাব খুলবে না। সেখানে ১৫ সেকেন্ড থাকলেই ডাউনলোড সক্রিয় হবে, লগ ইন লাগবে না। সাবস্ক্রাইবারদের বিজ্ঞাপন দেখতে হয় না।'],
             ['icon' => 'cat-i-download', 'title' => 'ডাউনলোড করুন', 'text' => 'পছন্দের ফাইলে ক্লিক করুন — ফাইলটি সরাসরি আপনার ডিভাইসে ডাউনলোড হবে।'],
         ],
         'promo_html'    => repdoc_pdf_tools_promo_html(),
@@ -155,6 +157,6 @@ foreach ($files as $i => $file) {
         'closing_text'  => 'Word, Excel ও PowerPoint টেমপ্লেট ফ্রিতে ডাউনলোড করুন — সাবস্ক্রিপশন থাকলে বিজ্ঞাপন ছাড়াই এক ক্লিকে।',
     ]);
     ?>
-    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
+    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=2')) ?>" defer></script>
 </body>
 </html>

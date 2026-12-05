@@ -465,6 +465,7 @@ if (!function_exists('repdoc_catalog_render')) {
         $dashboard  = (string) ($args['dashboard'] ?? $login);
         $user            = $args['user'] ?? null;
         $downloads       = !empty($args['downloads']);
+        $v2              = !empty($args['library_v2']);
         $publicDownloads = !empty($args['public_downloads']);
         $joinCard        = !array_key_exists('join_card', $args) || !empty($args['join_card']);
         $heroStats       = $args['hero_stats'] ?? null;
@@ -553,7 +554,7 @@ if (!function_exists('repdoc_catalog_render')) {
         ]);
         ?>
         <main>
-            <section class="cat-hero" aria-labelledby="catHeroTitle">
+            <section class="cat-hero<?= $v2 ? ' cat-hero--v2' : '' ?>" aria-labelledby="catHeroTitle">
                 <div class="container cat-hero-inner">
                     <div class="cat-hero-copy">
                         <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true"><?= e($kickerNo) ?></span><?= e($kicker) ?></p>
@@ -613,14 +614,14 @@ if (!function_exists('repdoc_catalog_render')) {
                         <span class="cat-format-logo cat-format-all" aria-hidden="true">
                             <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-grid"/></svg>
                         </span>
-                        <span class="cat-format-text"><strong><?= e($filterAllLabel) ?></strong><small><?= e($filterAllSub) ?></small></span>
-                        <span class="cat-format-count"><?= e($bn((string) $totalFiles)) ?></span>
+                        <span class="cat-format-text"><strong><?= e($filterAllLabel) ?></strong><?php if (!$v2): ?><small><?= e($filterAllSub) ?></small><?php endif; ?></span>
+                        <?php if (!$v2): ?><span class="cat-format-count"><?= e($bn((string) $totalFiles)) ?></span><?php endif; ?>
                     </button>
                     <?php foreach ($filterRows as $row): ?>
                         <button type="button" class="cat-format" data-filter="<?= e($row['key']) ?>" aria-pressed="false"<?= $totalFiles === 0 ? ' disabled' : '' ?>>
                             <?= repdoc_catalog_logo_icon($row['logo'], '', $row['soft']) ?>
-                            <span class="cat-format-text"><strong><?= e($row['label']) ?></strong><small><?= e($row['sub']) ?></small></span>
-                            <span class="cat-format-count"><?= e($bn((string) $row['count'])) ?></span>
+                            <span class="cat-format-text"><strong><?= e($row['label']) ?></strong><?php if (!$v2): ?><small><?= e($row['sub']) ?></small><?php endif; ?></span>
+                            <?php if (!$v2): ?><span class="cat-format-count"><?= e($bn((string) $row['count'])) ?></span><?php endif; ?>
                         </button>
                     <?php endforeach; ?>
                 </div>
@@ -634,10 +635,26 @@ if (!function_exists('repdoc_catalog_render')) {
                                 <p class="kicker">ডিজিটাল আর্কাইভ</p>
                                 <h2 id="catLibraryHeading"><?= e((string) ($args['heading'] ?? 'সব ফাইল')) ?></h2>
                                 <p class="cat-result" id="catResult" role="status" aria-live="polite">
+                                    <?php if ($v2): ?>
+                                    মোট <strong id="catResultCount"><?= e($bn((string) $totalFiles)) ?></strong>টির মধ্যে <strong id="ofShownCount"><?= e($bn((string) min(48, $totalFiles))) ?></strong>টি দেখানো হচ্ছে
+                                    <?php else: ?>
                                     <strong id="catResultCount"><?= e($bn((string) $totalFiles)) ?></strong>টি <?= e($resultNoun) ?> দেখানো হচ্ছে
+                                    <?php endif; ?>
                                 </p>
                             </div>
                             <div class="cat-toolbar-actions">
+                                <?php if ($v2): ?>
+                                <div class="of-view-toggle" role="group" aria-label="ভিউ বেছে নিন">
+                                    <button type="button" class="of-vt-btn is-active" id="ofViewGrid" aria-pressed="true">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor"/></svg>
+                                        গ্রিড
+                                    </button>
+                                    <button type="button" class="of-vt-btn" id="ofViewList" aria-pressed="false">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="3" rx="1.5" fill="currentColor"/><rect x="3" y="10.5" width="18" height="3" rx="1.5" fill="currentColor"/><rect x="3" y="17" width="18" height="3" rx="1.5" fill="currentColor"/></svg>
+                                        লিস্ট
+                                    </button>
+                                </div>
+                                <?php endif; ?>
                                 <label class="cat-sort" for="catSort">
                                     <span>সাজান</span>
                                     <select id="catSort"<?= $totalFiles === 0 ? ' disabled' : '' ?>>
@@ -691,7 +708,7 @@ if (!function_exists('repdoc_catalog_render')) {
                                 </div>
                             </div>
                         <?php else: ?>
-                            <div class="cat-file-grid" id="catFileGrid">
+                            <div class="cat-file-grid" id="catFileGrid"<?= $v2 ? ' data-v2="1"' : '' ?>>
                                 <?php foreach ($files as $i => $f):
                                     $meta = $formats[$f['type']] ?? [];
                                     $group = (string) ($meta['group'] ?? $f['type']);
@@ -770,6 +787,33 @@ if (!function_exists('repdoc_catalog_render')) {
                                              data-size="<?= (int) $f['size'] ?>"
                                              data-mtime="<?= (int) $f['mtime'] ?>"
                                              style="--i:<?= (int) ($i % 12) ?>">
+                                        <?php if ($v2): ?>
+                                        <?php
+                                            $ofTopic = function_exists('repdoc_office_topic')
+                                                ? repdoc_office_topic((string) $f['name'], (string) ($f['title'] ?? '') . ' ' . (string) ($f['description'] ?? ''))
+                                                : 'document';
+                                            $ofImg = function_exists('repdoc_office_topic_img')
+                                                ? repdoc_office_topic_img($ofTopic)
+                                                : '';
+                                        ?>
+                                        <div class="cat-file-thumb of-thumb">
+                                            <?php if ($ofImg !== ''): ?>
+                                                <img class="cat-thumb-img" src="<?= e($ofImg) ?>" alt="<?= e($title) ?>" width="640" height="427" loading="lazy" decoding="async">
+                                            <?php endif; ?>
+                                            <span class="of-fmt-badge"><?= repdoc_catalog_logo_img((string) $f['type'], 15) ?></span>
+                                            <?php if ($isNew): ?><span class="cat-new">নতুন</span><?php endif; ?>
+                                        </div>
+                                        <div class="cat-file-body of-body">
+                                            <h3 class="cat-file-name of-name" title="<?= e($title) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($title) ?></a><?php else: ?><?= e($title) ?><?php endif; ?></h3>
+                                            <?php if ($sizeText !== ''): ?><p class="of-size"><?= e($sizeText) ?></p><?php endif; ?>
+                                        </div>
+                                        <div class="cat-file-foot of-foot">
+                                            <a class="cat-download of-dl" href="<?= e($actionUrl) ?>"<?php if ($actionTarget !== ''): ?> target="<?= e($actionTarget) ?>"<?php endif; ?><?php if ($actionRel !== ''): ?> rel="<?= e($actionRel) ?>"<?php endif; ?><?php if ($actionTitle !== ''): ?> title="<?= e($actionTitle) ?>"<?php endif; ?>>
+                                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($actionIcon) ?>"/></svg>
+                                                ডাউনলোড
+                                            </a>
+                                        </div>
+                                        <?php else: ?>
                                         <div class="cat-file-thumb">
                                             <?php if ($detailUrl !== ''): ?><a class="cat-thumb-link" href="<?= e($detailUrl) ?>" aria-label="<?= e($title) ?> — বিস্তারিত দেখুন"><?php endif; ?>
                                             <?php if (!empty($f['thumb'])): ?>
@@ -807,9 +851,16 @@ if (!function_exists('repdoc_catalog_render')) {
                                                 <?= e($actionLabel) ?>
                                             </a>
                                         </div>
+                                        <?php endif; ?>
                                     </article>
                                 <?php endforeach; ?>
                             </div>
+
+                            <?php if ($v2): ?>
+                            <div class="of-more-wrap" id="ofMoreWrap" hidden>
+                                <button type="button" class="of-more-btn" id="ofMoreBtn">আরো দেখুন <span class="of-more-left" id="ofMoreLeft"></span></button>
+                            </div>
+                            <?php endif; ?>
 
                             <div class="cat-noresult" id="catNoResult" role="status" hidden>
                                 <img class="cat-noresult-art" src="<?= e(repdoc_url('src/assets/image/boyfromwhole.png')) ?>" alt="" width="180" height="180" loading="lazy" decoding="async">
@@ -820,6 +871,7 @@ if (!function_exists('repdoc_catalog_render')) {
                         <?php endif; ?>
                     </div>
 
+                    <?php if (!$v2): ?>
                     <aside class="cat-sidebar" aria-label="লাইব্রেরি তথ্য ও বিজ্ঞাপন">
                         <div class="cat-side-card">
                             <h3 class="cat-side-title">
@@ -888,6 +940,7 @@ if (!function_exists('repdoc_catalog_render')) {
                             </div>
                         <?php endif; ?>
                     </aside>
+                    <?php endif; ?>
                 </div>
             </section>
 

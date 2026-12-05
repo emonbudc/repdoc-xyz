@@ -46,7 +46,7 @@ if ($post === null) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=3')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=4')) ?>">
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
@@ -232,7 +232,7 @@ if ($faqItems) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=3')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=4')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -283,7 +283,7 @@ if ($faqItems) {
         <div class="blog-toolcard-kick">সংশ্লিষ্ট টুল</div>
         <h2>এবার নিজে বানিয়ে ফেলুন</h2>
         <p>এই গাইডের ধাপগুলো অনুসরণ করে Repdoc CV Maker-এ কয়েক মিনিটেই পেশাদার সিভি তৈরি করুন।</p>
-        <a class="blog-btn blog-toolcard-btn" href="<?= e(repdoc_url(ltrim((string) $post['related_tool_url'], '/'))) ?>"><?= e((string) $post['related_tool_label']) ?> <span class="material-icons">arrow_forward</span></a>
+        <a class="blog-btn blog-toolcard-btn" href="<?= e(repdoc_url(ltrim((string) $post['related_tool_url'], '/'))) ?>"><span class="blog-btn-label"><?= e((string) $post['related_tool_label']) ?></span> <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
       </aside>
       <?php endif; ?>
 
@@ -302,13 +302,6 @@ if ($faqItems) {
     </article>
   </div>
 
-  <?php if ($prevPost || $nextPost): ?>
-  <div class="blog-prevnext">
-    <div><?php if ($prevPost): ?><a href="<?= e(repdoc_url('blogs/' . $prevPost['slug'] . '/')) ?>"><small><span class="material-icons">arrow_back</span> আগের লেখা</small><b><?= e((string) $prevPost['title']) ?></b></a><?php endif; ?></div>
-    <div style="text-align:right"><?php if ($nextPost): ?><a href="<?= e(repdoc_url('blogs/' . $nextPost['slug'] . '/')) ?>"><small>পরের লেখা <span class="material-icons">arrow_forward</span></span><b><?= e((string) $nextPost['title']) ?></b></a><?php endif; ?></div>
-  </div>
-  <?php endif; ?>
-
   <?php if ($related): ?>
   <h2 class="blog-sec" style="max-width:1060px;margin-left:auto;margin-right:auto">আরও পড়ুন</h2>
   <div class="blog-rows" style="max-width:1060px;margin:0 auto">
@@ -323,6 +316,13 @@ if ($faqItems) {
       <a class="blog-row-img" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
     </article>
     <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+
+  <?php if ($prevPost || $nextPost): ?>
+  <div class="blog-prevnext">
+    <div><?php if ($prevPost): ?><a href="<?= e(repdoc_url('blogs/' . $prevPost['slug'] . '/')) ?>"><small><span class="material-icons">arrow_back</span> আগের লেখা</small><b><?= e((string) $prevPost['title']) ?></b></a><?php endif; ?></div>
+    <div style="text-align:right"><?php if ($nextPost): ?><a href="<?= e(repdoc_url('blogs/' . $nextPost['slug'] . '/')) ?>"><small>পরের লেখা <span class="material-icons">arrow_forward</span></span><b><?= e((string) $nextPost['title']) ?></b></a><?php endif; ?></div>
   </div>
   <?php endif; ?>
 

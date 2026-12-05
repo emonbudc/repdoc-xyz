@@ -170,7 +170,7 @@ if (!$notFound) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=3')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=4')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -258,7 +258,7 @@ $mastH1 = (!$category && !$tag && $q === '' && !$notFound) ? 'অপারেট
     <?php $rowBase = ($page - 1) * $perPage + ($featured ? 1 : 0); ?>
     <?php foreach ($posts as $i => $p): ?>
     <article class="blog-row blog-rv" data-blog-search="<?= e((string) $p['title'] . ' ' . (string) ($p['cat_name'] ?? '')) ?>">
-      <span class="blog-num" aria-hidden="true"><?= blog_bn_num($rowBase + $i + 1) ?></span>
+      <span class="blog-num" aria-hidden="true"><?= blog_bn_num(str_pad((string) ($rowBase + $i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
       <div class="blog-row-txt">
         <?php if (!empty($p['cat_name'])): ?><span><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a></span><?php endif; ?>
         <h3><a href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><?= e((string) $p['title']) ?></a></h3>
@@ -286,7 +286,7 @@ $mastH1 = (!$category && !$tag && $q === '' && !$notFound) ? 'অপারেট
   <div class="blog-rows">
     <?php foreach (array_slice($popular, 0, 3) as $i => $p): ?>
     <article class="blog-row blog-rv">
-      <span class="blog-num" aria-hidden="true"><?= blog_bn_num($i + 1) ?></span>
+      <span class="blog-num" aria-hidden="true"><?= blog_bn_num(str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)) ?></span>
       <div class="blog-row-txt">
         <?php if (!empty($p['cat_name'])): ?><span><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a></span><?php endif; ?>
         <h3><a href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><?= e((string) $p['title']) ?></a></h3>

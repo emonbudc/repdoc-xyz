@@ -111,7 +111,7 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
     ?>
 
     <main class="container">
-        <div class="pp-page privacy-main">
+        <div class="pp-page">
             <section class="pp-hero pp-reveal" aria-labelledby="privacyHeroTitle">
                 <div class="pp-medallion" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/><rect x="11" y="7" width="2" height="5" fill="#EAF0FE"/><circle cx="12" cy="15" r="1.1" fill="#EAF0FE"/></svg>

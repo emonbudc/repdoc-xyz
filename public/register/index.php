@@ -111,7 +111,9 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
 </head>
-<body class="auth-body bdris-auth">
+<body class="auth-body bdris-auth auth-v4">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=1')) ?>">
+
     <?php repdoc_render_tool_header('register', 'নিবন্ধন', 0, false); ?>
     <?php repdoc_render_bdris_hero('নতুন অ্যাকাউন্ট', 'নিবন্ধনের পরে অ্যাডমিন অনুমোদন দিলে সব ডকুমেন্ট টুল চালু হবে।'); ?>
 
@@ -182,5 +184,6 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>
+    <script src="<?= e(repdoc_url('src/assets/js/auth.js?v=1')) ?>" defer></script>
 </body></body>
 </html>

@@ -1,0 +1,419 @@
+/* Repdoc — login-flow V4 frame.
+   Shared by the seven auth pages (login, OTP verify, register, forgot,
+   reset, entrepreneur verify, entrepreneur apply). Every rule is scoped
+   under body.auth-v4 so no other page is affected. Presentation only:
+   the navy backdrop, the floating card with its in-card brand panel,
+   filled inputs, pill buttons, and the page-centering rule (the card is
+   centred under the site header and only flows downward when the
+   content is taller than the viewport). */
+
+/* ── Backdrop + centering ─────────────────────────────────────────── */
+body.bdris-auth.auth-v4 {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background-color: #0B1424;
+    background-image:
+        radial-gradient(760px 440px at 88% -6%, rgba(30, 79, 224, .38), rgba(30, 79, 224, 0) 62%),
+        radial-gradient(680px 460px at 6% 108%, rgba(11, 87, 208, .30), rgba(11, 87, 208, 0) 62%),
+        linear-gradient(180deg, #0B1424 0%, #0A1B33 100%);
+    background-attachment: fixed;
+}
+
+/* The hero band blends into the navy backdrop. */
+body.bdris-auth.auth-v4 .bdris-hero {
+    background: transparent;
+    padding: 30px 0 10px;
+}
+
+body.bdris-auth.auth-v4 .bdris-hero::before {
+    display: none;
+}
+
+/* margin:auto inside the flex-column body centres the card in the
+   space left under the header/hero; when the card is taller than that
+   space the auto margins resolve to 0 and the page scrolls normally,
+   so nothing is ever clipped. */
+body.bdris-auth.auth-v4 main.bdris-auth-shell,
+body.bdris-auth.auth-v4 .apply-shell {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+body.bdris-auth.auth-v4 .bdris-footer {
+    margin-top: 40px;
+}
+
+/* ── Floating card ────────────────────────────────────────────────── */
+body.bdris-auth.auth-v4 .bdris-auth-shell {
+    width: min(1060px, calc(100% - 32px));
+    margin-inline: auto;
+    padding: 0;
+    background: var(--bg-surface, #fff);
+    border-radius: 24px;
+    box-shadow: 0 42px 84px -34px rgba(0, 0, 0, .6), 0 18px 38px -18px rgba(0, 0, 0, .42);
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: stretch;
+    gap: 0;
+}
+
+body.bdris-auth.auth-v4 .bdris-auth-formcol {
+    padding: 30px 32px 26px;
+    min-width: 0;
+}
+
+/* The login card inside the floating card goes flat — the shell is
+   the card now. */
+body.bdris-auth.auth-v4 .login-card,
+body.bdris-auth.auth-v4 .success-panel {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+body.bdris-auth.auth-v4 .login-card .panel-head {
+    background: transparent;
+    border-bottom: 1px solid var(--g-line, #DFE7F2);
+    border-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.bdris-auth.auth-v4 .login-card .panel-body {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* In-card brand panel: flush against the card's right edge. */
+body.bdris-auth.auth-v4 .login-brandpanel {
+    border-radius: 0;
+    padding: 30px 28px;
+    background:
+        radial-gradient(480px 280px at 110% -10%, rgba(90, 162, 255, .22) 0%, rgba(90, 162, 255, 0) 65%),
+        linear-gradient(168deg, #0B1424 0%, #0E2A52 100%);
+    box-shadow: none;
+}
+
+/* Register (single-column variant): the inner card is the surface. */
+body.bdris-auth.auth-v4 .bdris-auth-shell.bdris-auth-single {
+    width: min(680px, calc(100% - 32px));
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+}
+
+body.bdris-auth.auth-v4 .bdris-auth-card {
+    max-width: none;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 42px 84px -34px rgba(0, 0, 0, .6), 0 18px 38px -18px rgba(0, 0, 0, .42);
+    padding: 32px;
+}
+
+/* Apply (wide variant): the apply shell becomes the floating card. */
+body.bdris-auth.auth-v4 .apply-shell {
+    width: min(1120px, calc(100% - 32px));
+    margin-inline: auto;
+    background: var(--bg-surface, #fff);
+    border-radius: 24px;
+    box-shadow: 0 42px 84px -34px rgba(0, 0, 0, .6), 0 18px 38px -18px rgba(0, 0, 0, .42);
+    overflow: hidden;
+}
+
+body.bdris-auth.auth-v4 .apply-main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 28px 30px 30px;
+}
+
+/* Grouped sections stay as soft inner panels. */
+body.bdris-auth.auth-v4 .apply-main .panel {
+    border-radius: 18px;
+}
+
+/* Two-column field grid inside each apply section on wide screens;
+   paired rows and long fields keep the full width. */
+@media (min-width: 900px) {
+    body.bdris-auth.auth-v4 .apply-main .panel-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0 20px;
+    }
+
+    body.bdris-auth.auth-v4 .apply-main .panel-body .field-row,
+    body.bdris-auth.auth-v4 .apply-main .panel-body .field:has(textarea),
+    body.bdris-auth.auth-v4 .apply-main .panel-body .field:has(input[type="file"]) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ── Filled inputs + pill buttons ─────────────────────────────────── */
+body.bdris-auth.auth-v4 .field label {
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+body.bdris-auth.auth-v4 .field input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+body.bdris-auth.auth-v4 .field select,
+body.bdris-auth.auth-v4 .field textarea {
+    background: var(--g-mint-2, #F4F7FC);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+body.bdris-auth.auth-v4 .field input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+body.bdris-auth.auth-v4 .field select:focus,
+body.bdris-auth.auth-v4 .field textarea:focus {
+    background: var(--bg-surface, #fff);
+    border-color: var(--g-primary, #0B57D0);
+    box-shadow: 0 0 0 4px rgba(11, 87, 208, .13);
+    outline: none;
+}
+
+/* The identity-document upload reads as a dropzone; it is still the
+   real file input with its original validation. */
+body.bdris-auth.auth-v4 .field input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 20px 16px;
+    border: 1.5px dashed var(--g-line-strong, #C9D6E8);
+    border-radius: 14px;
+    background: var(--g-mint-2, #F4F7FC);
+    color: var(--g-text, #12233F);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+body.bdris-auth.auth-v4 .field input[type="file"]:hover,
+body.bdris-auth.auth-v4 .field input[type="file"]:focus {
+    border-color: var(--g-primary, #0B57D0);
+    background: var(--bg-surface, #fff);
+    outline: none;
+}
+
+body.bdris-auth.auth-v4 .field input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--g-primary, #0B57D0);
+    color: #fff;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.bdris-auth.auth-v4 .btn-primary {
+    border-radius: 999px;
+}
+
+body.bdris-auth.auth-v4 .btn-secondary {
+    border-radius: 999px;
+}
+
+/* Alerts sit softly inside the card. */
+body.bdris-auth.auth-v4 .alert {
+    border-radius: 14px;
+}
+
+body.bdris-auth.auth-v4 .apply-foot {
+    color: var(--g-muted, #66758C);
+}
+
+/* On the navy backdrop the single-card page's footnote turns light. */
+body.bdris-auth.auth-v4 .bdris-auth-single + .apply-foot {
+    color: rgba(234, 242, 255, .72);
+}
+
+/* ── OTP six-box layer (auth.js builds the boxes; the real code
+      input stays in the form and keeps receiving the value) ──────── */
+body.bdris-auth.auth-v4 .otp-boxes {
+    display: flex;
+    gap: 8px;
+}
+
+body.bdris-auth.auth-v4 .otp-box {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 13px 0;
+    text-align: center;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--g-ink, #0B1B3F);
+    background: var(--g-mint-2, #F4F7FC);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+body.bdris-auth.auth-v4 .otp-box:focus {
+    background: var(--bg-surface, #fff);
+    border-color: var(--g-primary, #0B57D0);
+    box-shadow: 0 0 0 4px rgba(11, 87, 208, .13);
+    outline: none;
+}
+
+body.bdris-auth.auth-v4 .otp-real-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ── Password helpers (eye toggle + strength meter, auth.js) ─────── */
+/* auth.js wraps the password input in .pw-wrap so the toggle can
+   centre on the input itself. */
+body.bdris-auth.auth-v4 .pw-wrap {
+    position: relative;
+    display: block;
+}
+
+body.bdris-auth.auth-v4 .pw-wrap input {
+    width: 100%;
+    padding-right: 48px;
+}
+
+body.bdris-auth.auth-v4 .pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--g-muted, #66758C);
+    cursor: pointer;
+}
+
+body.bdris-auth.auth-v4 .pw-toggle:hover {
+    color: var(--g-primary, #0B57D0);
+}
+
+body.bdris-auth.auth-v4 .pw-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body.bdris-auth.auth-v4 .pw-meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+body.bdris-auth.auth-v4 .pw-meter-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--g-line, #DFE7F2);
+    overflow: hidden;
+}
+
+body.bdris-auth.auth-v4 .pw-meter-bar {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width .25s ease, background-color .25s ease;
+}
+
+body.bdris-auth.auth-v4 .pw-meter-label {
+    font-size: .74rem;
+    font-weight: 700;
+    color: var(--g-muted, #66758C);
+    min-width: 52px;
+}
+
+/* ── Error shake (transform only) ─────────────────────────────────── */
+@keyframes authShake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-3px); }
+    40%, 60% { transform: translateX(3px); }
+}
+
+body.bdris-auth.auth-v4 .alert-error.auth-shake {
+    animation: authShake .45s ease both;
+}
+
+/* ── Mobile: card stacks, brand panel becomes a slim top strip ───── */
+@media (max-width: 899px) {
+    body.bdris-auth.auth-v4 .bdris-auth-shell {
+        grid-template-columns: minmax(0, 1fr);
+        width: calc(100% - 24px);
+    }
+
+    body.bdris-auth.auth-v4 .login-brandpanel {
+        order: -1;
+        padding: 16px 20px;
+        gap: 0;
+    }
+
+    body.bdris-auth.auth-v4 .login-brandpanel .login-pitch,
+    body.bdris-auth.auth-v4 .login-brandpanel .login-points,
+    body.bdris-auth.auth-v4 .login-brandpanel .login-panel-foot {
+        display: none;
+    }
+
+    body.bdris-auth.auth-v4 .bdris-auth-formcol {
+        padding: 24px 20px 22px;
+    }
+
+    body.bdris-auth.auth-v4 .bdris-auth-card {
+        padding: 24px 20px;
+    }
+
+    body.bdris-auth.auth-v4 .apply-main {
+        padding: 22px 16px 24px;
+    }
+
+    body.bdris-auth.auth-v4 .apply-shell {
+        width: calc(100% - 24px);
+    }
+
+    body.bdris-auth.auth-v4 .otp-box {
+        font-size: 1.15rem;
+        padding: 11px 0;
+    }
+}
+
+/* ── Reduced motion: final states, no movement ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    body.bdris-auth.auth-v4 .alert-error.auth-shake {
+        animation: none;
+    }
+
+    body.bdris-auth.auth-v4 .field input,
+    body.bdris-auth.auth-v4 .field select,
+    body.bdris-auth.auth-v4 .field textarea,
+    body.bdris-auth.auth-v4 .otp-box,
+    body.bdris-auth.auth-v4 .pw-meter-bar {
+        transition: none;
+    }
+}

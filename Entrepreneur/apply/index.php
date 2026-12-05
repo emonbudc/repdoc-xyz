@@ -132,7 +132,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
 </head>
-<body class="apply-body bdris-auth">
+<body class="apply-body bdris-auth auth-v4">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=1')) ?>">
+
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
@@ -525,5 +527,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <?php repdoc_render_bdris_footer(); ?>
+    <script src="<?= e(repdoc_url('src/assets/js/auth.js?v=1')) ?>" defer></script>
 </body>
 </html>

@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Repdoc — Privacy Policy (গোপনীয়তা নীতি).
  *
  * Public, indexable page.
- * Design: single-flow, full-width sections, no cards or accordions.
+ * Design: homepage-theme restyle (navy hero card, white section cards,
+ * sticky TOC, dark CTA) — see src/assets/css/privacy.css.
  *
  * Privacy statements are written to reflect the actual implementation:
  * - Form submissions may be stored in the server database.
@@ -83,247 +84,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         crossorigin
     >
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>"
-    >
-
-    <link
-        rel="stylesheet"
-        href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>"
-    >
-
-    <style>
-        .pp-page {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px 64px;
-        }
-
-        .pp-crumbs {
-            font-size: .85rem;
-            margin: 0 0 8px;
-            color: var(--text-muted);
-        }
-
-        .pp-crumbs a {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        .pp-crumbs a:hover {
-            color: var(--text-primary);
-        }
-
-        .pp-page h1 {
-            margin: 20px 0 12px;
-            line-height: 1.45;
-            letter-spacing: -.02em;
-        }
-
-        .pp-lead {
-            max-width: 900px;
-            font-size: 1.1rem;
-            line-height: 1.9;
-            margin: 0 0 16px;
-        }
-
-        .pp-updated {
-            color: var(--text-muted);
-            font-size: .9rem;
-            margin: 0 0 28px;
-        }
-
-        .pp-section {
-            border-top: 1px solid var(--border-color);
-            padding: 24px 0;
-        }
-
-        .pp-section h2 {
-            margin: 0 0 12px;
-            font-size: 1.15rem;
-            line-height: 1.6;
-        }
-
-        .pp-section p,
-        .pp-section li {
-            line-height: 1.9;
-            margin: 0 0 10px;
-        }
-
-        .pp-section p:last-child,
-        .pp-section li:last-child {
-            margin-bottom: 0;
-        }
-
-        .pp-section ul {
-            margin: 0;
-            padding-inline-start: 22px;
-        }
-
-        .pp-section li {
-            padding-inline-start: 4px;
-        }
-
-        .pp-section a {
-            text-underline-offset: 3px;
-        }
-
-        .pp-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border-color);
-            margin-top: 8px;
-        }
-
-        .pp-fine {
-            text-align: center;
-            margin-top: 32px;
-            line-height: 1.8;
-        }
-
-        .pp-emphasis {
-            font-weight: 600;
-        }
-
-        /* ── Redesign additions (prefixed for specificity: public-theme.css loads later) ── */
-        .privacy-page .pp-page {
-            max-width: 50rem;
-        }
-
-        .privacy-page .pp-updated {
-            margin-bottom: 16px;
-        }
-
-        .privacy-page .pp-toc {
-            position: sticky;
-            top: 12px;
-            z-index: 20;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 0 0 8px;
-            padding: 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: #FFFFFF;
-            box-shadow: 0 10px 30px -22px rgba(16, 40, 68, .45);
-        }
-
-        .privacy-page .pp-toc a {
-            padding: 6px 13px;
-            border: 1px solid var(--border-color);
-            border-radius: 999px;
-            background: #EEF4FF;
-            color: var(--primary);
-            font-size: .82rem;
-            font-weight: 600;
-            line-height: 1.5;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .privacy-page .pp-toc a:hover {
-            border-color: var(--primary);
-        }
-
-        .privacy-page .pp-section {
-            padding: 32px 0;
-            scroll-margin-top: 132px;
-        }
-
-        .privacy-page .pp-section p,
-        .privacy-page .pp-section li {
-            line-height: 1.85;
-        }
-
-        .privacy-page .pp-section h2 {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .privacy-page .pp-section h2 .icon {
-            flex: none;
-            width: 21px;
-            height: 21px;
-            color: var(--primary);
-        }
-
-        .privacy-page .pp-summary {
-            margin: 0 0 16px;
-            padding: 13px 16px;
-            border: 1px solid #D9E8FF;
-            border-inline-start: 4px solid var(--primary);
-            border-radius: 8px;
-            background: #EEF4FF;
-            color: var(--text-primary);
-            line-height: 1.8;
-        }
-
-        .privacy-page .pp-summary strong {
-            color: var(--primary);
-        }
-
-        @media (max-width: 600px) {
-            .privacy-page .pp-toc {
-                position: static;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .privacy-page .pp-section {
-                padding: 26px 0;
-                scroll-margin-top: 24px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .pp-page {
-                padding: 24px 16px 40px;
-            }
-
-            .pp-page h1 {
-                font-size: 1.65rem;
-                margin-top: 18px;
-            }
-
-            .pp-lead {
-                font-size: 1rem;
-                line-height: 1.85;
-            }
-
-            .pp-section {
-                padding: 20px 0;
-            }
-
-            .pp-section h2 {
-                font-size: 1.08rem;
-            }
-
-            .pp-actions {
-                flex-direction: column;
-            }
-
-            .pp-actions .btn {
-                width: 100%;
-                text-align: center;
-                justify-content: center;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/privacy.css?v=1')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=1')) ?>">
 </head>
 
 <body class="catalog-page privacy-page">
@@ -615,13 +384,12 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         <p class="auth-sub pp-fine">
             Repdoc — আপনার ডিজিটাল কাজের জন্য একটি
             নির্ভরযোগ্য ও দায়িত্বশীল প্ল্যাটফর্ম।
-            <br>
-            Independent tools site — not a government portal.
         </p>
         </div>
     </main>
 
     <?php repdoc_catalog_footer(['home' => $HOME, 'login' => $LOGIN_URL, 'apply' => $APPLY_URL, 'guide_href' => repdoc_url('/') . '#guide']); ?>
 
+    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
 </body>
 </html>

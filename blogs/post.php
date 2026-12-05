@@ -42,11 +42,11 @@ if ($post === null) {
 <link rel="canonical" href="<?= e(repdoc_canonical('blogs/')) ?>">
 <link rel="alternate" type="application/rss+xml" title="Repdoc ব্লগ — RSS" href="<?= e(repdoc_canonical('blogs/feed.xml')) ?>">
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=2')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=3')) ?>">
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
@@ -228,11 +228,11 @@ if ($faqItems) {
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=2')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=3')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -278,6 +278,15 @@ if ($faqItems) {
     <article class="blog-article">
       <?= $contentHtml ?>
 
+      <?php if (!empty($post['related_tool_label']) && !empty($post['related_tool_url'])): ?>
+      <aside class="blog-toolcard">
+        <div class="blog-toolcard-kick">সংশ্লিষ্ট টুল</div>
+        <h2>এবার নিজে বানিয়ে ফেলুন</h2>
+        <p>এই গাইডের ধাপগুলো অনুসরণ করে Repdoc CV Maker-এ কয়েক মিনিটেই পেশাদার সিভি তৈরি করুন।</p>
+        <a class="blog-btn blog-toolcard-btn" href="<?= e(repdoc_url(ltrim((string) $post['related_tool_url'], '/'))) ?>"><?= e((string) $post['related_tool_label']) ?> <span class="material-icons">arrow_forward</span></a>
+      </aside>
+      <?php endif; ?>
+
       <div class="blog-share">
         <a class="blog-btn blog-btn-ghost" href="https://www.facebook.com/sharer/sharer.php?u=<?= $shareUrl ?>" target="_blank" rel="noopener"><span class="material-icons">share</span> Facebook</a>
         <a class="blog-btn blog-btn-ghost" href="https://wa.me/?text=<?= $shareText ?>%20<?= $shareUrl ?>" target="_blank" rel="noopener"><span class="material-icons">chat</span> WhatsApp</a>
@@ -295,23 +304,23 @@ if ($faqItems) {
 
   <?php if ($prevPost || $nextPost): ?>
   <div class="blog-prevnext">
-    <div><?php if ($prevPost): ?><a href="<?= e(repdoc_url('blogs/' . $prevPost['slug'] . '/')) ?>"><small>‹ আগের পোস্ট</small><b><?= e((string) $prevPost['title']) ?></b></a><?php endif; ?></div>
-    <div style="text-align:right"><?php if ($nextPost): ?><a href="<?= e(repdoc_url('blogs/' . $nextPost['slug'] . '/')) ?>"><small>পরের পোস্ট ›</small><b><?= e((string) $nextPost['title']) ?></b></a><?php endif; ?></div>
+    <div><?php if ($prevPost): ?><a href="<?= e(repdoc_url('blogs/' . $prevPost['slug'] . '/')) ?>"><small><span class="material-icons">arrow_back</span> আগের লেখা</small><b><?= e((string) $prevPost['title']) ?></b></a><?php endif; ?></div>
+    <div style="text-align:right"><?php if ($nextPost): ?><a href="<?= e(repdoc_url('blogs/' . $nextPost['slug'] . '/')) ?>"><small>পরের লেখা <span class="material-icons">arrow_forward</span></span><b><?= e((string) $nextPost['title']) ?></b></a><?php endif; ?></div>
   </div>
   <?php endif; ?>
 
   <?php if ($related): ?>
-  <h2 class="blog-sec" style="max-width:1060px;margin-left:auto;margin-right:auto">সম্পর্কিত পোস্ট</h2>
-  <div class="blog-grid" style="max-width:1060px;margin:0 auto">
+  <h2 class="blog-sec" style="max-width:1060px;margin-left:auto;margin-right:auto">আরও পড়ুন</h2>
+  <div class="blog-rows" style="max-width:1060px;margin:0 auto">
     <?php foreach ($related as $p): ?>
-    <article class="blog-card blog-rv">
-      <a class="blog-card-imgw" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
-      <div class="blog-card-txt">
+    <article class="blog-row blog-row-nonum blog-rv">
+      <div class="blog-row-txt">
         <?php if (!empty($p['cat_name'])): ?><span><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a></span><?php endif; ?>
         <h3><a href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><?= e((string) $p['title']) ?></a></h3>
         <p><?= e((string) $p['excerpt']) ?></p>
         <a class="blog-go" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>">পড়ুন <span class="material-icons">arrow_forward</span></a>
       </div>
+      <a class="blog-row-img" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
     </article>
     <?php endforeach; ?>
   </div>
@@ -405,6 +414,6 @@ if ($faqItems) {
 
 <?= blog_footer() ?>
 <button class="blog-top-btn" id="blog-top-btn" aria-label="ওপরে যান"><span class="material-icons">arrow_upward</span></button>
-<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=1')) ?>" defer></script>
+<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=2')) ?>" defer></script>
 </body>
 </html>

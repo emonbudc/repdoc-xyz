@@ -44,6 +44,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'featured'     => !empty($_POST['featured']),
             'meta_title'   => (string) ($_POST['meta_title'] ?? ''),
             'meta_desc'    => (string) ($_POST['meta_desc'] ?? ''),
+            'related_tool_label' => (string) ($_POST['related_tool_label'] ?? ''),
+            'related_tool_url'   => (string) ($_POST['related_tool_url'] ?? ''),
             'tags'         => (string) ($_POST['tags'] ?? ''),
             'published_at' => '',
         ];
@@ -123,6 +125,13 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                             <div style="color:#006621;font-size:13px">repdoc.xyz › blogs › <span id="seo-prev-slug"></span></div>
                             <div id="seo-prev-desc" style="color:#545454;font-size:14px"></div>
                         </div>
+                    </fieldset>
+                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                        <legend><strong>সংশ্লিষ্ট টুল কার্ড</strong></legend>
+                        <p style="margin:0 0 10px"><label>বাটনের লেখা (খালি রাখলে কার্ড দেখাবে না)</label><br>
+                        <input type="text" name="related_tool_label" value="<?= $v('related_tool_label') ?>" placeholder="যেমন: CV Maker খুলুন" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                        <p style="margin:0"><label>টুলের লিংক (সাইট-আপেক্ষিক পথ)</label><br>
+                        <input type="text" name="related_tool_url" value="<?= $v('related_tool_url') ?>" placeholder="যেমন: /genaretor/cvmaker/" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
                     </fieldset>
                 </div>
                 <div>

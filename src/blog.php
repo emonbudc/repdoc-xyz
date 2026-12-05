@@ -52,6 +52,8 @@ if (!function_exists('blog_ensure_tables')) {
                 featured INTEGER NOT NULL DEFAULT 0,
                 meta_title TEXT NOT NULL DEFAULT '',
                 meta_desc TEXT NOT NULL DEFAULT '',
+                related_tool_label TEXT NOT NULL DEFAULT '',
+                related_tool_url TEXT NOT NULL DEFAULT '',
                 views INTEGER NOT NULL DEFAULT 0,
                 published_at $dt NULL,
                 created_at $dt NULL,
@@ -95,6 +97,26 @@ if (!function_exists('blog_ensure_tables')) {
                     }
                 }
             }
+            // Related-tool card columns (Editorial redesign, 2026-12-05) —
+            // idempotent ADD COLUMN for installs whose blog_posts predates
+            // them; the table itself is InnoDB/utf8mb4 on MySQL, so the new
+            // TEXT columns inherit the table charset.
+            try {
+                $cols = [];
+                if ($mysql) {
+                    foreach ($db->query('SHOW COLUMNS FROM blog_posts')->fetchAll(PDO::FETCH_ASSOC) as $r) $cols[] = (string) $r['Field'];
+                } else {
+                    foreach ($db->query('PRAGMA table_info(blog_posts)')->fetchAll(PDO::FETCH_ASSOC) as $r) $cols[] = (string) $r['name'];
+                }
+                if (!in_array('related_tool_label', $cols, true)) {
+                    $db->exec("ALTER TABLE blog_posts ADD COLUMN related_tool_label TEXT NOT NULL DEFAULT ''");
+                }
+                if (!in_array('related_tool_url', $cols, true)) {
+                    $db->exec("ALTER TABLE blog_posts ADD COLUMN related_tool_url TEXT NOT NULL DEFAULT ''");
+                }
+                // Seed: the CV guide post carries the CV Maker card.
+                $db->exec("UPDATE blog_posts SET related_tool_label = 'CV Maker খুলুন', related_tool_url = '/genaretor/cvmaker/' WHERE slug = 'professional-cv-banano-guide' AND related_tool_url = ''");
+            } catch (Throwable $e) {}
         } catch (Throwable $e) {}
         blog_seed();
         // Flip due scheduled posts to published (checked on each ensure,
@@ -650,6 +672,8 @@ if (!function_exists('blog_admin_save_post')) {
             'featured' => !empty($data['featured']) ? 1 : 0,
             'meta_title' => trim((string) ($data['meta_title'] ?? '')),
             'meta_desc' => trim((string) ($data['meta_desc'] ?? '')),
+            'related_tool_label' => trim((string) ($data['related_tool_label'] ?? '')),
+            'related_tool_url' => trim((string) ($data['related_tool_url'] ?? '')),
             'published_at' => $publishedAt !== '' ? $publishedAt : null,
             'updated_at' => $now,
         ];

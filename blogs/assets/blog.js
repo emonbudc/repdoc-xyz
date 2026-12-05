@@ -22,14 +22,40 @@
     });
   }
 
-  /* scroll reveal */
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('blog-in'); io.unobserve(e.target); } });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.blog-rv').forEach(function (el) { io.observe(el); });
+  /* scroll reveal — hidden states exist only under body.blog-js, so
+     no-JS always shows everything. Fail-safe sweep: a row the observer
+     has not revealed within 800ms (jump scroll, find-in-page, restore)
+     is revealed anyway — no row may ever stay hidden. */
+  document.body.classList.add('blog-js');
+  var rvEls = Array.prototype.slice.call(document.querySelectorAll('.blog-rv'));
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!rvEls.length || reduceMotion || !('IntersectionObserver' in window)) {
+    rvEls.forEach(function (el) { el.classList.add('blog-in'); });
+    document.body.classList.remove('blog-js');
   } else {
-    document.querySelectorAll('.blog-rv').forEach(function (el) { el.classList.add('blog-in'); });
+    var revealSweep = function () {
+      rvEls.forEach(function (el) {
+        if (!el.classList.contains('blog-in') && el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+          el.classList.add('blog-in');
+          if (rio) rio.unobserve(el);
+        }
+      });
+    };
+    var rio = new IntersectionObserver(function (es) {
+      es.forEach(function (e, idx) {
+        if (e.isIntersecting) {
+          e.target.style.transitionDelay = (idx * 60) + 'ms';
+          e.target.classList.add('blog-in');
+          rio.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+    rvEls.forEach(function (el) { rio.observe(el); });
+    addEventListener('scroll', revealSweep, { passive: true });
+    setTimeout(function () {
+      rvEls.forEach(function (el) { el.classList.add('blog-in'); rio.unobserve(el); });
+    }, 800);
+    revealSweep();
   }
 
   /* animated counters (Bangla digits) */

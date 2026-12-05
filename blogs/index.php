@@ -166,61 +166,47 @@ if (!$notFound) {
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=1')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=2')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=3')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
 <?= blog_topbar() ?>
 
-<?php if ($popular): ?>
-<div class="blog-ticker" aria-hidden="true"><div class="blog-ticker-track"><?php
-    $tick = '';
-    foreach ($popular as $p) $tick .= ' <b>জনপ্রিয়:</b> ' . e((string) $p['title']) . ' &nbsp;•&nbsp;';
-    echo $tick . $tick;
-?></div></div>
-<?php endif; ?>
-
-<section class="blog-hero">
-  <div class="blog-blob blog-blob-1"></div><div class="blog-blob blog-blob-2"></div>
-  <div class="blog-wrap blog-hero-grid">
-    <div>
-      <div class="blog-kick">REPDOC ব্লগ</div>
-      <h1><?= e($H1) ?></h1>
+<?php
+$mastKick = 'Repdoc ব্লগ';
+if ($category) $mastKick = 'ক্যাটাগরি';
+elseif ($tag) $mastKick = 'ট্যাগ';
+elseif ($q !== '') $mastKick = 'খোঁজা';
+$mastH1 = (!$category && !$tag && $q === '' && !$notFound) ? 'অপারেটরদের জন্য গাইড, টিপস ও আপডেট' : $H1;
+?>
+<header class="blog-mast">
+  <div class="blog-wrap">
+    <div class="blog-mast-in">
+      <div class="blog-kick"><?= e($mastKick) ?></div>
+      <h1><?= e($mastH1) ?></h1>
       <?php if ($category && trim((string) $category['description']) !== ''): ?>
-        <p class="blog-hero-sub"><?= e((string) $category['description']) ?></p>
+        <p class="blog-mast-lead"><?= e((string) $category['description']) ?></p>
+        <p class="blog-mast-count"><?= blog_bn_num($total) ?>টি পোস্ট</p>
       <?php elseif ($q !== ''): ?>
-        <p class="blog-hero-sub">“<?= e($q) ?>” নিয়ে <?= blog_bn_num($total) ?>টি লেখা পাওয়া গেছে।</p>
+        <p class="blog-mast-lead">“<?= e($q) ?>” নিয়ে <?= blog_bn_num($total) ?>টি লেখা পাওয়া গেছে।</p>
       <?php elseif ($tag): ?>
-        <p class="blog-hero-sub">“<?= e((string) $tag['name']) ?>” ট্যাগের সব লেখা একসঙ্গে।</p>
-      <?php else: ?>
-        <p class="blog-hero-sub">অপারেটর আর উদ্যোক্তাদের প্রতিদিনের কাজ সহজ করার লেখা: ধাপে ধাপে গাইড, নতুন ফিচারের খবর, আর ভুল এড়ানোর উপায়।</p>
-      <?php endif; ?>
-      <form class="blog-search" method="get" action="<?= e(repdoc_url('blogs/')) ?>" role="search">
-        <input id="blog-q" name="q" type="search" value="<?= e($q) ?>" placeholder="যা খুঁজছেন লিখুন — যেমন: সিভি, PDF, টেম্প মেইল…" aria-label="ব্লগে খুঁজুন">
-        <button class="blog-btn" type="submit"><span class="material-icons">search</span> খুঁজুন</button>
-      </form>
-      <?php if (!$category && !$tag && $q === ''): ?>
-      <div class="blog-stats">
-        <div class="blog-stat"><b data-blog-count="<?= (int) $total ?>">০</b><span>প্রকাশিত লেখা</span></div>
-        <div class="blog-stat"><b data-blog-count="<?= count($categories) ?>">০</b><span>ক্যাটাগরি</span></div>
-        <div class="blog-stat"><b data-blog-count="<?= count($allTags) ?>">০</b><span>বিষয় ট্যাগ</span></div>
-      </div>
+        <p class="blog-mast-lead">“<?= e((string) $tag['name']) ?>” ট্যাগের সব লেখা একসঙ্গে।</p>
+      <?php elseif (!$notFound): ?>
+        <p class="blog-mast-lead">অপারেটর আর উদ্যোক্তাদের প্রতিদিনের কাজ সহজ করার লেখা: ধাপে ধাপে গাইড, নতুন ফিচারের খবর, আর ভুল এড়ানোর উপায়।</p>
       <?php endif; ?>
     </div>
-    <?php if ($featured): ?>
-    <div class="blog-stack" aria-hidden="true">
-      <img class="blog-s1" src="<?= e(repdoc_url((string) $featured['cover_image'])) ?>" alt="">
-      <?php if (!empty($popular[1]['cover_image'])): ?><img class="blog-s2" src="<?= e(repdoc_url((string) $popular[1]['cover_image'])) ?>" alt=""><?php endif; ?>
-      <div class="blog-fchip" style="top:12px;left:6px"><span class="material-icons">picture_as_pdf</span> PDF টুলস</div>
-      <div class="blog-fchip" style="bottom:16px;right:2px;animation-delay:-3s"><span class="material-icons">description</span> CV Maker</div>
-    </div>
-    <?php endif; ?>
+    <div class="blog-mast-rule" aria-hidden="true"></div>
+    <form class="blog-search" method="get" action="<?= e(repdoc_url('blogs/')) ?>" role="search">
+      <span class="material-icons blog-search-ic">search</span>
+      <input id="blog-q" name="q" type="search" value="<?= e($q) ?>" placeholder="গাইড খুঁজুন… যেমন: সিভি, PDF, প্রত্যয়ন" aria-label="ব্লগে খুঁজুন">
+      <button class="blog-btn" type="submit">খুঁজুন</button>
+    </form>
   </div>
-</section>
+</header>
 
 <main class="blog-wrap">
   <nav class="blog-crumb" aria-label="breadcrumb">
@@ -238,12 +224,8 @@ if (!$notFound) {
     </div>
   <?php else: ?>
 
-  <div class="blog-chips">
-    <a class="blog-chip<?= ($catId === 0 && $tagId === 0) ? ' blog-chip-on' : '' ?>" href="<?= e(repdoc_url('blogs/')) ?>">সব</a>
-    <?php foreach ($categories as $c): ?>
-      <a class="blog-chip<?= $catId === (int) $c['id'] ? ' blog-chip-on' : '' ?>" href="<?= e(repdoc_url('blogs/category/' . $c['slug'] . '/')) ?>"><?= e((string) $c['name_bn']) ?></a>
-    <?php endforeach; ?>
-    <form method="get" action="<?= e(repdoc_url($basePath)) ?>" style="margin-left:auto">
+  <div class="blog-tools">
+    <form method="get" action="<?= e(repdoc_url($basePath)) ?>">
       <?php if ($q !== ''): ?><input type="hidden" name="q" value="<?= e($q) ?>"><?php endif; ?>
       <select class="blog-sort" name="sort" onchange="this.form.submit()" aria-label="সর্ট">
         <option value="new"<?= $sort === 'new' ? ' selected' : '' ?>>সর্ট: নতুন আগে</option>
@@ -271,14 +253,13 @@ if (!$notFound) {
   </article>
   <?php endif; ?>
 
-  <h2 class="blog-sec blog-rv"><?= $category ? e((string) $category['name_bn']) . ' — সব লেখা' : ($q !== '' ? 'খোঁজার ফলাফল' : 'সর্বশেষ পোস্ট') ?></h2>
-
   <?php if ($posts): ?>
-  <div class="blog-grid" id="blog-grid">
-    <?php foreach ($posts as $p): ?>
-    <article class="blog-card blog-rv" data-blog-search="<?= e((string) $p['title'] . ' ' . (string) ($p['cat_name'] ?? '')) ?>">
-      <a class="blog-card-imgw" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
-      <div class="blog-card-txt">
+  <div class="blog-rows" id="blog-grid">
+    <?php $rowBase = ($page - 1) * $perPage + ($featured ? 1 : 0); ?>
+    <?php foreach ($posts as $i => $p): ?>
+    <article class="blog-row blog-rv" data-blog-search="<?= e((string) $p['title'] . ' ' . (string) ($p['cat_name'] ?? '')) ?>">
+      <span class="blog-num" aria-hidden="true"><?= blog_bn_num($rowBase + $i + 1) ?></span>
+      <div class="blog-row-txt">
         <?php if (!empty($p['cat_name'])): ?><span><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a></span><?php endif; ?>
         <h3><a href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><?= e((string) $p['title']) ?></a></h3>
         <p><?= e((string) $p['excerpt']) ?></p>
@@ -290,10 +271,36 @@ if (!$notFound) {
         </div>
         <a class="blog-go" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>">পড়ুন <span class="material-icons">arrow_forward</span></a>
       </div>
+      <a class="blog-row-img" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
     </article>
     <?php endforeach; ?>
   </div>
   <div class="blog-empty blog-hide" id="blog-empty">এই পেজের কার্ডগুলোতে কিছু মিলছে না — সার্চ বোতামে চাপ দিলে পুরো ব্লগে খুঁজবে।</div>
+  <?php elseif ($q !== ''): ?>
+  <div class="blog-nosearch">
+    <span class="material-icons blog-nosearch-ic">search_off</span>
+    <h2>কিছু পাওয়া যায়নি</h2>
+    <p>অন্য শব্দ দিয়ে আবার খুঁজুন, অথবা নিচের জনপ্রিয় গাইডগুলো দেখুন।</p>
+  </div>
+  <?php if ($popular): ?>
+  <div class="blog-rows">
+    <?php foreach (array_slice($popular, 0, 3) as $i => $p): ?>
+    <article class="blog-row blog-rv">
+      <span class="blog-num" aria-hidden="true"><?= blog_bn_num($i + 1) ?></span>
+      <div class="blog-row-txt">
+        <?php if (!empty($p['cat_name'])): ?><span><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a></span><?php endif; ?>
+        <h3><a href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><?= e((string) $p['title']) ?></a></h3>
+        <p><?= e((string) $p['excerpt']) ?></p>
+        <div class="blog-meta" style="margin-bottom:4px">
+          <span><span class="material-icons">visibility</span> <?= blog_bn_num((int) $p['views']) ?> বার পড়া হয়েছে</span>
+        </div>
+        <a class="blog-go" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>">পড়ুন <span class="material-icons">arrow_forward</span></a>
+      </div>
+      <a class="blog-row-img" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
+    </article>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
   <?php else: ?>
   <div class="blog-empty">এখানে এখনো কোনো পোস্ট নেই। শীঘ্রই আসছে — ততক্ষণে অন্য ক্যাটাগরি দেখুন।</div>
   <?php endif; ?>
@@ -349,6 +356,6 @@ if (!$notFound) {
 
 <?= blog_footer() ?>
 <button class="blog-top-btn" id="blog-top-btn" aria-label="ওপরে যান"><span class="material-icons">arrow_upward</span></button>
-<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=1')) ?>" defer></script>
+<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=2')) ?>" defer></script>
 </body>
 </html>

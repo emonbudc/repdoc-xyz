@@ -53,6 +53,10 @@ $fmtDay = static function ($value): string {
     $ts = strtotime((string) ($value ?? ''));
     return $ts ? date('d M Y', $ts) : (string) $value;
 };
+/* Display-only: Bengali digits for prices/counts (values stay numeric). */
+$bn = static function ($value): string {
+    return strtr((string) $value, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+};
 $bestIdx = 0;
 $bestPer = null;
 $monthlyRate = null;
@@ -141,90 +145,17 @@ $SUB_FAQS = [
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700&display=swap"></noscript>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
-    <style>
-        .sub-wrap{max-width:1060px;margin:0 auto;padding:30px 16px 64px}
-        .sub-h{font-size:22px;font-weight:800;color:#142747;margin:34px 0 6px;text-align:center}
-        .sub-lede{color:#5d6470;font-size:15.5px;line-height:1.7;text-align:center;margin:0 auto 20px;max-width:640px}
-        /* status card */
-        .sub-status{display:flex;gap:14px;align-items:flex-start;border:1px solid #d8dee7;border-left:5px solid #94a3b8;border-radius:16px;padding:18px 20px;margin-bottom:8px;background:#fff;font-size:15.5px;line-height:1.75;box-shadow:0 2px 10px rgba(20,39,71,.05)}
-        .sub-status.is-active{border-left-color:#047857;background:#f7fdf9}
-        .sub-status.is-expired{border-left-color:#d97706;background:#fffdf5}
-        .sub-status .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#eef3fa;display:flex;align-items:center;justify-content:center}
-        .sub-status.is-active .ic{background:#dcf2e7}
-        .sub-status.is-expired .ic{background:#fdeecb}
-        .sub-status .ic svg{width:22px;height:22px;stroke:#33506e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-        .sub-status.is-active .ic svg{stroke:#047857}
-        .sub-status.is-expired .ic svg{stroke:#b45309}
-        .sub-status strong{color:#142747}
-        .sub-status .pend{display:inline-block;margin-top:6px;background:#fff7e6;border:1px solid #f0dfae;color:#7a5b12;border-radius:999px;padding:3px 12px;font-size:13.5px}
-        /* benefits */
-        .benefits{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:22px 0 4px}
-        .benefit{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px}
-        .benefit .ck{flex:none;width:24px;height:24px;border-radius:50%;background:#047857;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:2px}
-        .benefit .ck svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-        .benefit strong{display:block;font-size:15px;color:#142747}
-        .benefit span{font-size:13.5px;color:#5d6470;line-height:1.55}
-        /* plans */
-        .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0 8px;align-items:stretch}
-        .plan{position:relative;border:1.5px solid #d8dee7;border-radius:20px;padding:26px 20px 22px;background:#fff;text-align:center;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(20,39,71,.04)}
-        .plan.best{border-color:#047857;box-shadow:0 14px 34px rgba(4,120,87,.16)}
-        .plan .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#047857;color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 14px;white-space:nowrap}
-        .plan h3{margin:0 0 4px;font-size:18px;color:#142747}
-        .plan .months{color:#5d6470;font-size:13.5px}
-        .plan .price{font-size:40px;font-weight:800;color:#142747;margin:12px 0 2px;line-height:1.1}
-        .plan .price small{font-size:19px;font-weight:700}
-        .plan .per{color:#5d6470;font-size:14px}
-        .plan .save{margin-top:12px;background:#ecfdf5;color:#047857;font-weight:700;font-size:13.5px;border-radius:999px;padding:5px 12px;display:inline-block}
-        .plan .nosave{margin-top:12px;font-size:13.5px;color:#94a3b8}
-        /* payment */
-        .pay-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin-top:20px;align-items:start}
-        @media (max-width:820px){.pay-grid{grid-template-columns:1fr}}
-        .pay-card{border:1px solid #d8dee7;border-radius:20px;padding:24px;background:#fff;box-shadow:0 2px 10px rgba(20,39,71,.04)}
-        .pay-card h3{margin:0 0 16px;font-size:18px;color:#142747}
-        .steps{list-style:none;margin:0;padding:0;counter-reset:step}
-        .steps li{display:flex;gap:13px;margin-bottom:18px;line-height:1.65;font-size:15px;color:#33415c}
-        .steps li:last-child{margin-bottom:0}
-        .steps .n{flex:none;width:28px;height:28px;border-radius:50%;background:#142747;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
-        .bkash-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fdf2f8;border:1.5px dashed #e0218a;border-radius:14px;padding:12px 16px;margin-top:6px}
-        .bkash-num .brand{font-weight:800;color:#e0218a;font-size:14px;letter-spacing:.3px}
-        .bkash-num .num{font-size:23px;font-weight:800;letter-spacing:.6px;color:#142747}
-        .copy-btn{margin-left:auto;background:#e0218a;color:#fff;border:0;border-radius:9px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}
-        .copy-btn:hover{background:#b91c6e}
-        /* form */
-        .sub-form .field{margin-bottom:16px}
-        .sub-form label.flabel{display:block;font-weight:700;margin-bottom:8px;color:#142747;font-size:15px}
-        .sub-form input[type=text]{width:100%;padding:12px 14px;border:1.5px solid #c6cdd8;border-radius:12px;font-size:16px;box-sizing:border-box;background:#fff}
-        .sub-form input[type=text]:focus{outline:none;border-color:#047857;box-shadow:0 0 0 3px rgba(4,120,87,.15)}
-        .planpick{position:relative;display:flex;align-items:center;gap:10px;border:1.5px solid #d8dee7;border-radius:13px;padding:12px 14px;margin-bottom:9px;cursor:pointer;font-size:15px;background:#fff;transition:border-color .15s,background .15s}
-        .planpick input{position:absolute;opacity:0;pointer-events:none}
-        .planpick .dot{flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #b6c2d2;box-sizing:border-box}
-        .planpick .pp-price{margin-left:auto;font-weight:800;color:#142747}
-        .planpick .pp-per{color:#5d6470;font-size:13px}
-        .planpick:has(input:checked){border-color:#047857;background:#f0fdf7}
-        .planpick:has(input:checked) .dot{border-color:#047857;background:#047857;box-shadow:inset 0 0 0 3.5px #f0fdf7}
-        .planpick:has(input:focus-visible){box-shadow:0 0 0 3px rgba(4,120,87,.2)}
-        .submit-btn{width:100%;background:#047857;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:16.5px;font-weight:800;cursor:pointer}
-        .submit-btn:hover{background:#065f46}
-        .form-note{font-size:13.5px;color:#5d6470;line-height:1.65;margin:12px 0 0;text-align:center}
-        .cta-card{border:1px solid #d8dee7;border-radius:20px;padding:30px 24px;background:#fff;text-align:center;box-shadow:0 2px 10px rgba(20,39,71,.04)}
-        .cta-card p{margin:0 0 16px;font-size:16px;line-height:1.7;color:#33415c}
-        .cta-btn{background:#047857;color:#fff;border-radius:12px;padding:13px 30px;font-size:16px;font-weight:800;text-decoration:none;display:inline-block}
-        .cta-btn:hover{background:#065f46}
-        /* faq */
-        .faq{max-width:760px;margin:0 auto}
-        .faq details{border:1px solid #e2e8f0;border-radius:14px;background:#fff;margin-bottom:10px;padding:0 18px}
-        .faq summary{cursor:pointer;font-weight:700;color:#142747;font-size:15.5px;padding:15px 0;list-style:none}
-        .faq summary::-webkit-details-marker{display:none}
-        .faq details p{margin:0 0 16px;color:#5d6470;font-size:14.5px;line-height:1.75}
-        .support-line{text-align:center;color:#5d6470;font-size:14.5px;margin-top:30px}
-        .support-line a{color:#047857;font-weight:700}
-    </style>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=1')) ?>">
+    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=1')) ?>" defer></script>
 </head>
-<body class="apply-body bdris-auth">
+<body class="apply-body bdris-auth sub-ant">
     <?php repdoc_render_tool_header('subscribe', 'সাবস্ক্রিপশন', $user ? user_balance((int) $user['id']) : 0, $user ? is_admin() : false); ?>
     <?php repdoc_render_bdris_hero('জেনারেটর সাবস্ক্রিপশন', 'একবার কিনলেই মেয়াদজুড়ে সব ফরম-ভিত্তিক জেনারেটর আনলিমিটেড। টেমপ্লেট ডাউনলোড সবসময় ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
 
@@ -238,18 +169,10 @@ $SUB_FAQS = [
 
         <?php if ($user): ?>
             <div class="sub-status <?= $active ? 'is-active' : ($until ? 'is-expired' : '') ?>">
-                <span class="ic" aria-hidden="true">
-                    <?php if ($active): ?>
-                        <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-                    <?php elseif ($until): ?>
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-                    <?php else: ?>
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
-                    <?php endif; ?>
-                </span>
+                <span class="ic" aria-hidden="true"><span class="material-icons"><?= $active ? 'verified' : ($until ? 'schedule' : 'person') ?></span></span>
                 <div>
                     <?php if ($active): ?>
-                        আপনার সাবস্ক্রিপশন <strong>সক্রিয়</strong> আছে — মেয়াদ শেষ: <strong><?= e($fmtDay($until)) ?></strong> (আরও <?= $daysLeft ?> দিন বাকি)। নতুন প্ল্যান কিনলে মেয়াদ এই তারিখের পর থেকে যোগ হবে।
+                        আপনার সাবস্ক্রিপশন <strong>সক্রিয়</strong> আছে — মেয়াদ শেষ: <strong><?= e($fmtDay($until)) ?></strong> (আরও <?= $bn($daysLeft) ?> দিন বাকি)। নতুন প্ল্যান কিনলে মেয়াদ এই তারিখের পর থেকে যোগ হবে।
                     <?php elseif ($until): ?>
                         আপনার সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে (<strong><?= e($fmtDay($until)) ?></strong>)। নবায়ন করতে নিচের যেকোনো প্ল্যান কিনুন।
                     <?php else: ?>
@@ -263,20 +186,20 @@ $SUB_FAQS = [
         <?php endif; ?>
 
         <div class="benefits">
-            <div class="benefit">
-                <span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="benefit" data-reveal="benefits">
+                <span class="bic" aria-hidden="true"><span class="material-icons">all_inclusive</span></span>
                 <div><strong>সব জেনারেটর আনলিমিটেড</strong><span>মেয়াদজুড়ে প্রতিটি ফরম-ভিত্তিক জেনারেটর যতবার খুশি ব্যবহার করুন।</span></div>
             </div>
-            <div class="benefit">
-                <span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="benefit" data-reveal="benefits">
+                <span class="bic" aria-hidden="true"><span class="material-icons">download_done</span></span>
                 <div><strong>অ্যাড ছাড়া ডাউনলোড</strong><span>টেমপ্লেট ডাউনলোডে ১৫ সেকেন্ডের অ্যাড-গেট অপেক্ষা করতে হবে না।</span></div>
             </div>
-            <div class="benefit">
-                <span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="benefit" data-reveal="benefits">
+                <span class="bic" aria-hidden="true"><span class="material-icons">calendar_month</span></span>
                 <div><strong>দৈনিক লিমিট নেই</strong><span>ফ্রি ভিজিটরদের দিনে ৫টি ডাউনলোডের সীমা সাবস্ক্রাইবারদের জন্য নয়।</span></div>
             </div>
-            <div class="benefit">
-                <span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="benefit" data-reveal="benefits">
+                <span class="bic" aria-hidden="true"><span class="material-icons">event_available</span></span>
                 <div><strong>মেয়াদ যোগ হয়ে যায়</strong><span>আগেভাগে কিনলেও দিন নষ্ট হয় না — নতুন মেয়াদ বর্তমান মেয়াদের শেষে যোগ হয়।</span></div>
             </div>
         </div>
@@ -284,24 +207,45 @@ $SUB_FAQS = [
         <h2 class="sub-h">প্ল্যান বেছে নিন</h2>
         <p class="sub-lede">সব প্ল্যানেই একই সুবিধা — শুধু মেয়াদে পার্থক্য। মেয়াদ যত লম্বা, মাসপ্রতি খরচ তত কম।</p>
 
-        <div class="plans">
+        <div class="plans" role="radiogroup" aria-label="সাবস্ক্রিপশন প্ল্যান">
             <?php foreach ($plans as $i => $p): ?>
                 <?php $save = ($monthlyRate !== null && (int) $p['months'] > 1) ? $monthlyRate * (int) $p['months'] - (int) $p['price'] : 0; ?>
-                <div class="plan <?= $i === $bestIdx ? 'best' : '' ?>">
+                <?php $perMonth = (int) round($p['price'] / max(1, (int) $p['months'])); ?>
+                <div class="plan <?= $i === $bestIdx ? 'best is-selected' : '' ?>" role="radio" tabindex="0"
+                     aria-checked="<?= $i === $bestIdx ? 'true' : 'false' ?>"
+                     data-plan-card data-key="<?= e($p['key']) ?>" data-label="<?= e($p['label']) ?>"
+                     data-price="<?= (int) $p['price'] ?>" data-per="<?= $bn((int) $p['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn($perMonth) ?>"
+                     data-reveal="plans">
+                    <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
                     <?php if ($i === $bestIdx && count($plans) > 1): ?>
                         <span class="badge">সবচেয়ে সাশ্রয়ী</span>
                     <?php endif; ?>
                     <h3><?= e($p['label']) ?></h3>
-                    <div class="months">মোট <?= (int) $p['months'] ?> মাসের জন্য</div>
-                    <div class="price"><small>৳</small><?= (int) $p['price'] ?></div>
-                    <div class="per">মাসপ্রতি ≈ ৳<?= (int) round($p['price'] / max(1, $p['months'])) ?></div>
+                    <div class="months">মোট <?= $bn((int) $p['months']) ?> মাসের জন্য</div>
+                    <div class="price"><small>৳</small><?= $bn((int) $p['price']) ?></div>
+                    <div class="per">মাসপ্রতি ≈ ৳<?= $bn($perMonth) ?></div>
                     <?php if ($save > 0): ?>
-                        <div><span class="save">মাসিক প্ল্যানের তুলনায় ৳<?= $save ?> সাশ্রয়</span></div>
+                        <div><span class="save">মাসিক প্ল্যানের তুলনায় ৳<?= $bn($save) ?> সাশ্রয়</span></div>
                     <?php else: ?>
                         <div><span class="nosave">স্বল্পমেয়াদে চেষ্টার জন্য উপযোগী</span></div>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
+        </div>
+
+        <?php $selPlan = $plans[$bestIdx] ?? $plans[0]; ?>
+        <?php $selPer = (int) round($selPlan['price'] / max(1, (int) $selPlan['months'])); ?>
+        <div class="sumbar" id="sumBar">
+            <div class="sum-info">
+                <span class="sum-label" id="sumLabel"><?= e($selPlan['label']) ?></span>
+                <span class="sum-per" id="sumPer"><?= $bn((int) $selPlan['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn($selPer) ?></span>
+            </div>
+            <span class="sum-price"><small>৳</small><span id="sumPrice" data-price="<?= (int) $selPlan['price'] ?>"><?= $bn((int) $selPlan['price']) ?></span></span>
+            <?php if (!$user): ?>
+                <a class="sum-cta" href="<?= e(repdoc_url('public/login/?next=/public/subscribe/')) ?>">লগইন করে কিনুন</a>
+            <?php elseif ($bkash !== ''): ?>
+                <a class="sum-cta" href="#payment">পেমেন্ট ফর্মে যান</a>
+            <?php endif; ?>
         </div>
 
         <?php if (!$user): ?>
@@ -318,7 +262,7 @@ $SUB_FAQS = [
             <p class="sub-lede">বিকাশে টাকা পাঠিয়ে ট্রান্সাকশন আইডিটা জমা দিন — যাচাই শেষে সাবস্ক্রিপশন চালু হয়ে যাবে।</p>
 
             <div class="pay-grid">
-                <div class="pay-card">
+                <div class="pay-card" data-reveal="pay">
                     <h3>কীভাবে পেমেন্ট করবেন</h3>
                     <ol class="steps">
                         <li>
@@ -328,7 +272,7 @@ $SUB_FAQS = [
                                 <div class="bkash-num">
                                     <span class="brand">bKash</span>
                                     <span class="num"><?= e($bkash) ?></span>
-                                    <button type="button" class="copy-btn" id="copyBkash">কপি করুন</button>
+                                    <button type="button" class="copy-btn" id="copyBkash" data-copy="<?= e($bkash) ?>">কপি করুন</button>
                                 </div>
                             </div>
                         </li>
@@ -341,9 +285,35 @@ $SUB_FAQS = [
                             <div>আমরা যাচাই করে (সাধারণত কয়েক ঘণ্টার মধ্যে) আপনার সাবস্ক্রিপশন চালু করে দেব — প্রোফাইল পেজেই মেয়াদ দেখতে পাবেন।</div>
                         </li>
                     </ol>
+
+                    <?php /* Device-adaptive illustration: phone mockup on narrow
+                           screens, browser-window mockup on wide screens — both
+                           live in the DOM and CSS picks one (see subscribe.css).
+                           Content is generic (Send Money + TrxID), decorative. */ ?>
+                    <div class="pay-illus" aria-hidden="true">
+                        <div class="mock mock-phone">
+                            <div class="mk-notch"></div>
+                            <div class="mk-head">Send Money</div>
+                            <div class="mk-field"><span>প্রাপক নম্বর</span><i>01•• •••• •••</i></div>
+                            <div class="mk-field"><span>পরিমাণ</span><i>৳ •••</i></div>
+                            <div class="mk-btn">Send Money</div>
+                            <div class="mk-trx"><span class="material-icons">receipt_long</span><b>TrxID</b><i>••••••••••</i><span class="material-icons">content_copy</span></div>
+                        </div>
+                        <div class="mock mock-desktop">
+                            <div class="mk-bar"><span class="mk-dots"><i></i><i></i><i></i></span><span class="mk-url">Send Money</span></div>
+                            <div class="mk-body">
+                                <div class="mk-cols">
+                                    <div class="mk-field"><span>প্রাপক নম্বর</span><i>01•• •••• •••</i></div>
+                                    <div class="mk-field"><span>পরিমাণ</span><i>৳ •••</i></div>
+                                </div>
+                                <div class="mk-btn">Send Money</div>
+                                <div class="mk-trx"><span class="material-icons">receipt_long</span><b>TrxID</b><i>••••••••••</i><span class="material-icons">content_copy</span></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <form class="pay-card sub-form" method="post" action="<?= e(repdoc_url('public/subscribe/')) ?>">
+                <form class="pay-card sub-form" id="payment" data-reveal="pay" method="post" action="<?= e(repdoc_url('public/subscribe/')) ?>">
                     <h3>পেমেন্টের তথ্য জমা দিন</h3>
                     <?= csrf_field() ?>
                     <div class="field">
@@ -353,8 +323,8 @@ $SUB_FAQS = [
                                 <label class="planpick">
                                     <input type="radio" name="plan_key" value="<?= e($p['key']) ?>" required <?= $i === $bestIdx ? 'checked' : '' ?>>
                                     <span class="dot" aria-hidden="true"></span>
-                                    <span><?= e($p['label']) ?><br><span class="pp-per"><?= (int) $p['months'] ?> মাস · মাসপ্রতি ≈ ৳<?= (int) round($p['price'] / max(1, $p['months'])) ?></span></span>
-                                    <span class="pp-price">৳<?= (int) $p['price'] ?></span>
+                                    <span><?= e($p['label']) ?><br><span class="pp-per"><?= $bn((int) $p['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn((int) round($p['price'] / max(1, $p['months']))) ?></span></span>
+                                    <span class="pp-price">৳<?= $bn((int) $p['price']) ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
@@ -374,11 +344,11 @@ $SUB_FAQS = [
         <?php endif; ?>
 
         <h2 class="sub-h">সাধারণ জিজ্ঞাসা</h2>
-        <div class="faq">
+        <div class="faq-list">
             <?php foreach ($SUB_FAQS as $faq): ?>
-            <details>
-                <summary><?= e($faq['q']) ?></summary>
-                <p><?= isset($faq['a_html']) ? $faq['a_html'] : e($faq['a']) ?></p>
+            <details class="faq" data-reveal="faq">
+                <summary><?= e($faq['q']) ?><span class="material-icons" aria-hidden="true">expand_more</span></summary>
+                <div class="faq-body"><div><p><?= isset($faq['a_html']) ? $faq['a_html'] : e($faq['a']) ?></p></div></div>
             </details>
             <?php endforeach; ?>
         </div>
@@ -388,31 +358,5 @@ $SUB_FAQS = [
 
     <?php repdoc_render_bdris_footer(); ?>
 
-    <?php if ($user && $bkash !== ''): ?>
-    <script>
-    (function () {
-        var btn = document.getElementById('copyBkash');
-        if (!btn) return;
-        btn.addEventListener('click', function () {
-            var num = <?= json_encode($bkash) ?>;
-            function done() {
-                btn.textContent = 'কপি হয়েছে ✓';
-                setTimeout(function () { btn.textContent = 'কপি করুন'; }, 2000);
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(num).then(done, done);
-            } else {
-                var ta = document.createElement('textarea');
-                ta.value = num;
-                document.body.appendChild(ta);
-                ta.select();
-                try { document.execCommand('copy'); } catch (e) {}
-                document.body.removeChild(ta);
-                done();
-            }
-        });
-    })();
-    </script>
-    <?php endif; ?>
 </body>
 </html>

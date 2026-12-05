@@ -75,9 +75,7 @@ udc_notice();
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">UDC Panel</p>
         <h1 class="admin-title">অফিস সেটিংস</h1>
-        <p class="admin-sub">এই তথ্য আপনার তৈরি প্রতিটি সনদের হেডার, সনদ নম্বর ও স্বাক্ষরে ব্যবহার হবে।</p>
     </div>
     <a class="btn btn-secondary btn-sm" href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">প্রত্যয়নে ফিরুন</a>
 </div>

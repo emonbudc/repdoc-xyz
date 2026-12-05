@@ -55,8 +55,7 @@ udc_notice();
 
 <div class="admin-page-head">
     <div>
-        <h1 class="admin-title">আমার প্রত্যয়ন</h1>
-        <p class="admin-sub"><?= number_format($total) ?>টি সনদ — দেখুন ও প্রিন্ট করুন।</p>
+        <h1 class="admin-title">আমার প্রত্যয়ন <span class="count" style="background:var(--a-lilac);color:var(--a-lilac-deep);border-radius:999px;padding:3px 10px;font-size:.68rem;font-weight:800;vertical-align:middle"><?= e(prottoyon_bn_digits(number_format($total))) ?>টি</span></h1>
     </div>
     <a class="btn btn-primary btn-sm" href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">+ নতুন প্রত্যয়ন</a>
 </div>

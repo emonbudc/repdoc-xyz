@@ -134,122 +134,186 @@ $fmtDate = static function ($value): string {
     return $ts ? date('d M Y', $ts) : '—';
 };
 
+/* Premium subscription card values (dates already loaded above). */
+$subPct = null;
+if ($hasSub && $latestGrant) {
+    $gs = strtotime((string) $latestGrant['starts_at']);
+    $ge = strtotime((string) $latestGrant['expires_at']);
+    if ($gs && $ge && $ge > $gs) {
+        $subPct = max(0, min(100, (int) round(($ge - time()) / ($ge - $gs) * 100)));
+    }
+}
+$planLabel = 'সাবস্ক্রিপশন';
+if ($latestGrant) {
+    $planLabel = match ((int) $latestGrant['months']) {
+        1 => 'মাসিক সাবস্ক্রিপশন',
+        6 => '৬ মাসের সাবস্ক্রিপশন',
+        12 => 'বার্ষিক সাবস্ক্রিপশন',
+        default => prottoyon_bn_digits((string) (int) $latestGrant['months']) . ' মাসের সাবস্ক্রিপশন',
+    };
+}
+$officeName = (string) ($office['office_name'] ?? '');
+
 udc_page_start('প্রোফাইল', 'profile.php');
 udc_notice();
 ?>
 
-<div class="admin-page-head">
-    <div>
-        <p class="kicker">অ্যাকাউন্ট</p>
-        <h1 class="admin-title">আমার প্রোফাইল</h1>
-        <p class="admin-sub">ছবি, নাম ও ফোন বদলান — আর বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট করুন।</p>
+<div class="udc-profile-banner">
+    <img class="pb-avatar" src="<?= e($avatarSrc) ?>" alt="প্রোফাইল ছবি">
+    <div class="pb-main">
+        <div class="pb-name"><?= e((string) ($row['fullname'] ?? '')) ?></div>
+        <div class="pb-contact"><?= e((string) ($row['email'] ?? '')) ?><?php if ((string) ($row['phone'] ?? '') !== ''): ?> · <?= e((string) $row['phone']) ?><?php endif; ?></div>
+        <div class="pb-pills">
+            <span class="udc-pill-glass">UDC উদ্যোক্তা<?= ($row['status'] ?? '') === 'approved' ? ' · অনুমোদিত' : '' ?></span>
+            <?php if ($officeName !== ''): ?>
+                <span class="udc-pill-glass"><?= e($officeName) ?></span>
+            <?php endif; ?>
+        </div>
     </div>
-</div>
-
-<div class="panel" style="margin-bottom:16px">
-    <div class="panel-body" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <img src="<?= e($avatarSrc) ?>" alt="প্রোফাইল ছবি" style="width:96px;height:96px;border-radius:18px;object-fit:cover;border:1px solid #dfe7f2;background:#eef3fa">
-        <div>
-            <strong style="display:block;font-size:19px;color:#142747"><?= e((string) ($row['fullname'] ?? '')) ?></strong>
-            <span style="display:block;color:#66758c;font-size:12.5px"><?= e((string) ($row['email'] ?? '')) ?></span>
-            <span style="display:block;color:#66758c;font-size:12.5px">উদ্যোক্তা (UDC) · <?= ($row['status'] ?? '') === 'approved' ? 'অনুমোদিত' : e((string) ($row['status'] ?? '')) ?></span>
+    <div class="udc-banner-stats">
+        <div class="udc-bstat">
+            <span class="k">ব্যালেন্স</span>
+            <span class="v"><?= e(prottoyon_bn_digits((string) (int) ($row['balance'] ?? 0))) ?> ক্রেডিট</span>
+        </div>
+        <div class="udc-bstat">
+            <span class="k">সাবস্ক্রিপশন</span>
+            <span class="v"><?= $hasSub ? 'চলমান · ' . e(prottoyon_bn_digits((string) $daysLeft)) . ' দিন বাকি' : 'নেই' ?></span>
+        </div>
+        <div class="udc-bstat">
+            <span class="k">সদস্য হয়েছেন</span>
+            <span class="v"><?= e($fmtDate($row['created_at'] ?? '')) ?></span>
         </div>
     </div>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-    <div class="panel-head">সাবস্ক্রিপশন</div>
-    <div class="panel-body">
+<div class="udc-profile-grid">
+
+    <section class="udc-sub-card udc-p-sub" aria-label="সাবস্ক্রিপশন">
+        <div class="sc-head">
+            <span class="sc-name"><?= e($planLabel) ?></span>
+            <?php if ($hasSub): ?>
+                <span class="udc-pill-live">চলমান</span>
+            <?php elseif ($latestGrant): ?>
+                <span class="udc-pill-glass">মেয়াদ শেষ</span>
+            <?php else: ?>
+                <span class="udc-pill-glass">নেই</span>
+            <?php endif; ?>
+        </div>
         <?php if ($hasSub): ?>
-            <p style="margin:0 0 10px"><strong style="color:#047857">সক্রিয়</strong> — মেয়াদ শেষ: <strong><?= e($fmtDate($subUntil)) ?></strong> (আরও <?= $daysLeft ?> দিন বাকি)</p>
+            <div class="sc-body">
+                <?php if ($subPct !== null): ?>
+                    <?php $ringC = 2 * M_PI * 30; ?>
+                    <span class="udc-sub-ring" aria-hidden="true">
+                        <svg width="76" height="76" viewBox="0 0 76 76">
+                            <defs>
+                                <linearGradient id="udcRingGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#1677FF"/>
+                                    <stop offset="100%" stop-color="#1E4FE0"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring-bg" cx="38" cy="38" r="30" fill="none" stroke-width="6"/>
+                            <circle class="ring-fg" cx="38" cy="38" r="30" fill="none" stroke-width="6" stroke-linecap="round"
+                                    stroke-dasharray="<?= round($ringC, 1) ?>" stroke-dashoffset="<?= round($ringC * (1 - $subPct / 100), 1) ?>"/>
+                        </svg>
+                        <span class="ring-c"><?= e(prottoyon_bn_digits((string) $subPct)) ?>%</span>
+                    </span>
+                <?php endif; ?>
+                <div>
+                    <div class="sc-days"><?= e(prottoyon_bn_digits((string) $daysLeft)) ?> দিন বাকি</div>
+                    <div class="sc-meta">মেয়াদ শেষ: <?= e($fmtDate($subUntil)) ?></div>
+                </div>
+            </div>
         <?php elseif ($latestGrant): ?>
-            <p style="margin:0 0 10px"><strong style="color:#b45309">মেয়াদ শেষ</strong> — সর্বশেষ সাবস্ক্রিপশন শেষ হয়েছে <?= e($fmtDate($latestGrant['expires_at'])) ?>।</p>
+            <div class="sc-meta" style="margin-top:12px;position:relative">সর্বশেষ সাবস্ক্রিপশন শেষ হয়েছে <?= e($fmtDate($latestGrant['expires_at'])) ?>।</div>
         <?php else: ?>
-            <p style="margin:0 0 10px"><strong style="color:#b45309">কোনো সাবস্ক্রিপশন নেই</strong> — জেনারেটর টুলগুলো পুরোপুরি ব্যবহার করতে সাবস্ক্রিপশন কিনুন।</p>
+            <div class="sc-meta" style="margin-top:12px;position:relative">কোনো সাবস্ক্রিপশন নেই।</div>
         <?php endif; ?>
         <?php if ($latestGrant): ?>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-bottom:12px">
-                <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">সর্বশেষ প্ল্যান</span><strong><?= (int) $latestGrant['months'] ?> মাস — ৳<?= (int) $latestGrant['price'] ?></strong></div>
-                <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">শুরু</span><strong><?= e($fmtDate($latestGrant['starts_at'])) ?></strong></div>
+            <div class="sc-rows">
+                <div><span class="k">সর্বশেষ প্ল্যান</span><span class="v"><?= e(prottoyon_bn_digits((string) (int) $latestGrant['months'])) ?> মাস — ৳<?= e(prottoyon_bn_digits(number_format((int) $latestGrant['price']))) ?></span></div>
+                <div><span class="k">শুরু</span><span class="v"><?= e($fmtDate($latestGrant['starts_at'])) ?></span></div>
             </div>
         <?php endif; ?>
         <?php if ($pendingReq): ?>
-            <p style="margin:0 0 12px;padding:10px 12px;background:#fff7e6;border:1px solid #f0dfae;border-radius:10px;font-size:12.5px;color:#7a5b12">আপনার একটি সাবস্ক্রিপশন অনুরোধ যাচাইয়ের অপেক্ষায় আছে — প্ল্যান: <?= e($pendingPlanLabel) ?>, TrxID: <?= e((string) ($pendingReq['trx_id'] ?? '')) ?> (<?= e($fmtDate($pendingReq['created_at'] ?? '')) ?>)।</p>
+            <p class="sc-note">আপনার একটি সাবস্ক্রিপশন অনুরোধ যাচাইয়ের অপেক্ষায় আছে — প্ল্যান: <?= e($pendingPlanLabel) ?>, TrxID: <?= e((string) ($pendingReq['trx_id'] ?? '')) ?> (<?= e($fmtDate($pendingReq['created_at'] ?? '')) ?>)।</p>
         <?php endif; ?>
-        <a class="btn btn-primary" href="<?= e(repdoc_url('public/subscribe/')) ?>"><?= $hasSub ? 'সাবস্ক্রিপশন বাড়ান' : 'সাবস্ক্রিপশন কিনুন' ?></a>
-        <p style="margin:12px 0 0;font-size:12.5px;color:#66758c">ওই পেজে প্ল্যান বেছে bKash-এ টাকা পাঠিয়ে Trx ID জমা দিলেই অ্যাডমিন যাচাই করে মেয়াদ বাড়িয়ে দেবেন — নতুন মেয়াদ বর্তমান মেয়াদের শেষে যোগ হয়, আগে কিনলেও দিন নষ্ট হয় না।</p>
+        <a class="udc-btn-light sc-cta" href="<?= e(repdoc_url('public/subscribe/')) ?>"><?= $hasSub ? 'সাবস্ক্রিপশন বাড়ান' : 'সাবস্ক্রিপশন কিনুন' ?></a>
+    </section>
+
+    <div class="panel udc-p-account">
+        <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
+        <div class="panel-body">
+            <div class="udc-info-rows">
+                <div class="udc-info-row"><span class="k">ব্যালেন্স</span><span class="v"><?= e(prottoyon_bn_digits((string) (int) ($row['balance'] ?? 0))) ?> ক্রেডিট</span></div>
+                <div class="udc-info-row"><span class="k">অফিস</span><span class="v"><?= e($officeName !== '' ? $officeName : '—') ?></span></div>
+                <div class="udc-info-row"><span class="k">এলাকা</span><span class="v"><?= e(trim((string) ($office['upazila'] ?? '') . ', ' . (string) ($office['district'] ?? ''), ', ') ?: '—') ?></span></div>
+                <div class="udc-info-row"><span class="k">যোগদান</span><span class="v"><?= e($fmtDate($row['created_at'] ?? '')) ?></span></div>
+                <div class="udc-info-row"><span class="k">সর্বশেষ লগইন</span><span class="v"><?= e($fmtDate($row['last_login_at'] ?? '')) ?></span></div>
+            </div>
+            <p style="margin:12px 0 0;font-size:.78rem;color:var(--text-muted)">অফিসের তথ্য বদলাতে <a href="office.php">অফিস সেটিংস</a> পেজে যান।</p>
+        </div>
     </div>
+
+    <form class="panel udc-p-form" method="post" action="profile.php" enctype="multipart/form-data">
+        <div class="panel-head">তথ্য ও ছবি</div>
+        <div class="panel-body">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="profile">
+            <div class="field">
+                <label for="photo">প্রোফাইল ছবি (JPG/PNG, সর্বোচ্চ ২ MB)</label>
+                <div class="udc-photo-row">
+                    <img src="<?= e($avatarSrc) ?>" alt="বর্তমান ছবি">
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png">
+                </div>
+            </div>
+            <?php if ($photoUrl !== ''): ?>
+                <label class="field checkbox-inline" style="margin-top:8px">
+                    <input type="checkbox" name="remove_photo" value="1">
+                    বর্তমান ছবিটি মুছে ফেলুন
+                </label>
+            <?php endif; ?>
+            <div class="field" style="margin-top:12px">
+                <label for="fullname">নাম</label>
+                <input type="text" id="fullname" name="fullname" required maxlength="120" value="<?= e((string) ($row['fullname'] ?? '')) ?>">
+            </div>
+            <div class="field">
+                <label for="phone">ফোন</label>
+                <input type="text" id="phone" name="phone" maxlength="32" inputmode="tel" value="<?= e((string) ($row['phone'] ?? '')) ?>">
+            </div>
+            <div class="field">
+                <label for="email_ro">ইমেইল (লগইন আইডি — বদলানো যায় না)</label>
+                <input type="text" id="email_ro" value="<?= e((string) ($row['email'] ?? '')) ?>" disabled>
+            </div>
+            <div class="field" style="margin-top:14px">
+                <button type="submit" class="btn btn-primary">সেভ করুন</button>
+            </div>
+        </div>
+    </form>
+
+    <form class="panel udc-p-pass" method="post" action="profile.php">
+        <div class="panel-head">পাসওয়ার্ড পরিবর্তন</div>
+        <div class="panel-body">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="password">
+            <div class="field">
+                <label for="current_password">বর্তমান পাসওয়ার্ড</label>
+                <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
+            </div>
+            <div class="field">
+                <label for="new_password">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+                <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="6" required>
+            </div>
+            <div class="field">
+                <label for="confirm_password">নতুন পাসওয়ার্ড আবার লিখুন</label>
+                <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="6" required>
+            </div>
+            <div class="field" style="margin-top:14px">
+                <button type="submit" class="btn btn-primary">পাসওয়ার্ড বদলান</button>
+            </div>
+        </div>
+    </form>
+
 </div>
-
-<form class="panel" method="post" action="profile.php" enctype="multipart/form-data" style="margin-bottom:16px">
-    <div class="panel-head">তথ্য ও ছবি</div>
-    <div class="panel-body">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="profile">
-        <div class="field">
-            <label for="photo">প্রোফাইল ছবি (JPG/PNG, সর্বোচ্চ ২ MB)</label>
-            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png">
-        </div>
-        <?php if ($photoUrl !== ''): ?>
-            <label class="field checkbox-inline" style="margin-top:8px">
-                <input type="checkbox" name="remove_photo" value="1">
-                বর্তমান ছবিটি মুছে ফেলুন
-            </label>
-        <?php endif; ?>
-        <div class="field" style="margin-top:12px">
-            <label for="fullname">নাম</label>
-            <input type="text" id="fullname" name="fullname" required maxlength="120" value="<?= e((string) ($row['fullname'] ?? '')) ?>">
-        </div>
-        <div class="field">
-            <label for="phone">ফোন</label>
-            <input type="text" id="phone" name="phone" maxlength="32" inputmode="tel" value="<?= e((string) ($row['phone'] ?? '')) ?>">
-        </div>
-        <div class="field">
-            <label for="email_ro">ইমেইল (লগইন আইডি — বদলানো যায় না)</label>
-            <input type="text" id="email_ro" value="<?= e((string) ($row['email'] ?? '')) ?>" disabled>
-        </div>
-        <div class="field" style="margin-top:16px">
-            <button type="submit" class="btn btn-primary">সেভ করুন</button>
-        </div>
-    </div>
-</form>
-
-<div class="panel" style="margin-bottom:16px">
-    <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
-    <div class="panel-body">
-        <div class="detail-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px">
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">ব্যালেন্স</span><strong><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">অফিস</span><strong><?= e((string) ($office['office_name'] ?? '') !== '' ? (string) $office['office_name'] : '—') ?></strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">এলাকা</span><strong><?= e(trim((string) ($office['upazila'] ?? '') . ', ' . (string) ($office['district'] ?? ''), ', ') ?: '—') ?></strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">যোগদান</span><strong><?= e($fmtDate($row['created_at'] ?? '')) ?></strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">সর্বশেষ লগইন</span><strong><?= e($fmtDate($row['last_login_at'] ?? '')) ?></strong></div>
-        </div>
-        <p style="margin:14px 0 0;font-size:12.5px;color:#66758c">অফিসের নাম, চেয়ারম্যান ও লোগো/সিল বদলাতে <a href="office.php">অফিস সেটিংস</a> পেজে যান।</p>
-    </div>
-</div>
-
-<form class="panel" method="post" action="profile.php">
-    <div class="panel-head">পাসওয়ার্ড পরিবর্তন</div>
-    <div class="panel-body">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="password">
-        <div class="field">
-            <label for="current_password">বর্তমান পাসওয়ার্ড</label>
-            <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
-        </div>
-        <div class="field">
-            <label for="new_password">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-            <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="6" required>
-        </div>
-        <div class="field">
-            <label for="confirm_password">নতুন পাসওয়ার্ড আবার লিখুন</label>
-            <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="6" required>
-        </div>
-        <div class="field" style="margin-top:16px">
-            <button type="submit" class="btn btn-primary">পাসওয়ার্ড বদলান</button>
-        </div>
-    </div>
-</form>
 
 <?php if (function_exists('repdoc_pw_toggle_script')) echo repdoc_pw_toggle_script(); ?>
 

@@ -63,13 +63,11 @@ udc_page_start('ডকুমেন্ট আর্কাইভ', 'landing.php');
 udc_notice();
 ?>
 
-<style>#archiveGrid .tool-card[hidden] { display: none; }</style>
+<style>#archiveGrid .udc-tool-card[hidden] { display: none; }</style>
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">UDC · আর্কাইভ</p>
         <h1 class="admin-title">প্রত্যয়ন &amp; সার্টিফিকেট</h1>
-        <p class="admin-sub">রেডি টেমপ্লেট ও জেনারেটর — ব্ল্যাংক ফাইল ডাউনলোড করুন, অথবা তথ্য দিয়ে সনদ তৈরি করুন।</p>
     </div>
     <a class="btn btn-secondary btn-sm" href="<?= e(repdoc_url('Entrepreneur/panel/index.php')) ?>">ড্যাশবোর্ডে ফিরুন</a>
 </div>
@@ -114,7 +112,7 @@ udc_notice();
         <span class="count" id="archiveCount"><?= archive_bn($counts['all']) ?>টি</span>
     </div>
 
-    <div class="panel-body tools-grid" id="archiveGrid">
+    <div class="udc-arch-grid" id="archiveGrid">
         <?php foreach ($cards as $card): ?>
             <?php
             $external = $card['kind'] === 'external';
@@ -124,32 +122,38 @@ udc_notice();
                 $href = repdoc_archive_href($card);
             }
             $actionIcon = $card['kind'] === 'download' ? 'a-download' : ($external ? 'a-external' : 'i-arrow');
+            // Short Bengali label for the card visual: first two words of the
+            // Bengali keyword string, falling back to the title.
+            $bnWords = preg_split('/\s+/u', trim((string) ($card['bn'] ?? ''))) ?: [];
+            $visualText = $bnWords !== [] && $bnWords[0] !== ''
+                ? implode(' ', array_slice($bnWords, 0, 2))
+                : (string) $card['title'];
+            $metaLine = (string) $card['meta'] !== '' ? (string) $card['meta'] : (string) $card['tag'];
             ?>
-            <article class="tool-card"
+            <article class="udc-tool-card udc-arch-card"
                      data-cat="<?= e($card['cat']) ?>"
                      data-search="<?= e($card['search']) ?>">
-                <span class="tool-icon" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24"><use href="#<?= e($card['icon']) ?>"/></svg>
+                <span class="udc-tool-visual">
+                    <svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($card['icon']) ?>"/></svg>
+                    <span class="tv"><?= e($visualText) ?></span>
                 </span>
-                <span class="tool-name"><?= e($card['title']) ?></span>
-                <span class="tool-cat"><?= e($card['tag']) ?></span>
-                <?php if ($card['desc'] !== ''): ?>
-                    <span style="font-size:.82rem;line-height:1.6;color:var(--text-muted)"><?= e($card['desc']) ?></span>
-                <?php endif; ?>
-                <?php if ($card['meta'] !== ''): ?>
-                    <span style="font-size:.72rem;color:var(--text-muted);font-family:var(--font-mono)"><?= e($card['meta']) ?></span>
-                <?php endif; ?>
-                <span style="margin-top:auto;padding-top:6px">
-                    <?php if ($card['kind'] === 'download' && !$card['available']): ?>
-                        <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.55;cursor:not-allowed">ফাইল নেই</span>
-                    <?php else: ?>
-                        <a class="btn btn-secondary btn-sm"
-                           href="<?= e($href) ?>"
-                           <?= $external ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
-                           <?= $card['kind'] === 'download' ? 'download="' . e((string) $card['file']) . '"' : '' ?>>
-                            <?= e($card['action']) ?>
-                        </a>
+                <span class="udc-arch-body">
+                    <span class="udc-arch-title"><?= e($card['title']) ?></span>
+                    <?php if ($metaLine !== ''): ?>
+                        <span class="udc-arch-meta"><?= e($metaLine) ?></span>
                     <?php endif; ?>
+                    <span class="arch-actions">
+                        <?php if ($card['kind'] === 'download' && !$card['available']): ?>
+                            <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.55;cursor:not-allowed">ফাইল নেই</span>
+                        <?php else: ?>
+                            <a class="btn btn-secondary btn-sm"
+                               href="<?= e($href) ?>"
+                               <?= $external ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
+                               <?= $card['kind'] === 'download' ? 'download="' . e((string) $card['file']) . '"' : '' ?>>
+                                <?= e($card['action']) ?>
+                            </a>
+                        <?php endif; ?>
+                    </span>
                 </span>
             </article>
         <?php endforeach; ?>
@@ -171,7 +175,7 @@ udc_notice();
     var count = document.getElementById('archiveCount');
     if (!grid || !search || !cat) return;
 
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.tool-card[data-cat]'));
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.udc-tool-card[data-cat]'));
 
     function bn(value) {
         return String(value).replace(/[0-9]/g, function (digit) {

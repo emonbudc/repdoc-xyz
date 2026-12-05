@@ -113,7 +113,8 @@ udc_notice();
 <div class="admin-page-head">
     <div>
         <h1 class="admin-title">History</h1>
-        <p class="admin-sub">সর্বমোট <?= number_format($total) ?>টি রেকর্ড — সর্বশেষ <?= number_format($limit) ?>টি দেখানো হচ্ছে। শুধু PDF ডাউনলোড করা যাবে; ছবি, স্বাক্ষর ও বিস্তারিত তথ্য এখানে দেখানো হয় না।</p>
+        <p class="admin-sub">সর্বমোট <?= e(prottoyon_bn_digits(number_format($total))) ?>টি রেকর্ড — সর্বশেষ <?= e(prottoyon_bn_digits(number_format($limit))) ?>টি দেখানো হচ্ছে।</p>
+        <p class="udc-note">শুধু PDF ডাউনলোড করা যাবে — ছবি, স্বাক্ষর ও বিস্তারিত তথ্য এখানে দেখানো হয় না।</p>
     </div>
 </div>
 

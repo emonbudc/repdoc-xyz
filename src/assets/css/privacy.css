@@ -33,7 +33,7 @@
 /* ── Reading column ──────────────────────────────────────────── */
 .privacy-page .pp-page {
     width: 100%;
-    max-width: 880px;
+    max-width: 1040px;
     margin: 0 auto;
     padding: 0 0 64px;
     font-family: "Anek Bangla", system-ui, -apple-system, sans-serif;
@@ -49,7 +49,7 @@
 /* ── Hero: light card with medallion, pill, chips ────────────── */
 .privacy-page .pp-hero {
     margin-top: 28px;
-    padding: 44px 44px 38px;
+    padding: 48px 52px 42px;
     border: 1px solid var(--pv-border);
     border-radius: var(--pv-radius);
     background: var(--pv-card);
@@ -102,7 +102,7 @@
     letter-spacing: -.01em;
 }
 .privacy-page .pp-lead {
-    max-width: 62ch;
+    max-width: none;
     margin: 0;
     color: var(--pv-body);
     font-size: 18.5px;
@@ -178,7 +178,7 @@
     align-items: center;
     gap: 14px;
     min-height: 64px;
-    padding: 16px 18px;
+    padding: 18px 22px;
     border: 1px solid var(--pv-border);
     border-radius: 16px;
     background: var(--pv-card);
@@ -227,8 +227,8 @@
 
 /* ── Sections as white cards ─────────────────────────────────── */
 .privacy-page .pp-section {
-    margin-top: 22px;
-    padding: 36px 40px;
+    margin-top: 30px;
+    padding: 42px 48px;
     border: 1px solid var(--pv-border);
     border-radius: var(--pv-radius);
     background: var(--pv-card);
@@ -307,7 +307,7 @@
 
 .privacy-page .pp-summary {
     margin: 0 0 22px;
-    padding: 18px 20px;
+    padding: 20px 24px;
     border: 0;
     border-radius: 14px;
     background: var(--pv-panel);
@@ -365,7 +365,7 @@
 }
 .privacy-page .pp-cta a.btn-secondary:hover { background: rgba(255, 255, 255, .12); }
 .privacy-page .pp-cta .pp-fine {
-    max-width: 56ch;
+    max-width: 72ch;
     margin: 26px auto 0;
     color: #fff;
     font-size: 19px;
@@ -393,11 +393,12 @@
     }
     .privacy-page .pp-hero {
         margin-top: 18px;
-        padding: 30px 22px 28px;
+        padding: 28px 18px 26px;
     }
     .privacy-page .pp-toc-grid { grid-template-columns: 1fr; }
-    .privacy-page .pp-section { padding: 26px 20px; }
-    .privacy-page .pp-cta { padding: 32px 22px; }
+    .privacy-page .pp-section { padding: 24px 16px; }
+    .privacy-page .pp-summary { padding: 16px 16px; }
+    .privacy-page .pp-cta { padding: 30px 18px; }
     .privacy-page .pp-cta a.btn { flex: 1 1 100%; }
 }
 

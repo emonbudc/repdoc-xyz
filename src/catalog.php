@@ -221,6 +221,12 @@ if (!function_exists('repdoc_catalog_sprite')) {
                 <g id="cat-i-clock"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></g>
                 <g id="cat-i-folder"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
                 <g id="cat-i-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+                <g id="cat-i-home"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+                <g id="cat-i-award"><circle cx="12" cy="8.5" r="6"/><path d="M8.8 14 7.2 21.5 12 18.7l4.8 2.8L15.2 14"/></g>
+                <g id="cat-i-pen"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></g>
+                <g id="cat-i-id"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.2 16.5c.5-1.6 1.5-2.4 2.8-2.4s2.3.8 2.8 2.4"/><path d="M14.5 9.5H18M14.5 13H18"/></g>
+                <g id="cat-i-table"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></g>
+                <g id="cat-i-apps"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/></g>
             </defs>
         </svg>
         <?php
@@ -257,22 +263,22 @@ if (!function_exists('repdoc_catalog_header')) {
                 </a>
 
                 <nav class="site-nav" id="siteNav" aria-label="প্রধান নেভিগেশন">
-                    <a class="nav-link" href="<?= e($home) ?>">হোম</a>
+                    <a class="nav-link" href="<?= e($home) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-home"/></svg>হোম</a>
                     <details class="nav-dropdown">
-                        <summary class="nav-link">টেমপ্লেট</summary>
+                        <summary class="nav-link">টেমপ্লেট<svg class="icon hd-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-chevron"/></svg></summary>
                         <div class="nav-dropdown-menu cat-nav-menu">
-                            <a class="nav-menu-link" href="<?= e($showcase) ?>"<?= $current('showcase') ?>>সব টেমপ্লেট শোকেস</a>
-                            <a class="nav-menu-link" href="<?= e($office) ?>"<?= $current('officefiles') ?>>MS Office ফাইল</a>
-                            <a class="nav-menu-link" href="<?= e($offline) ?>"<?= $current('offlinefiles') ?>>PSD / AI / PLP ফাইল</a>
-                            <a class="nav-menu-all" href="<?= e($home) ?>#tools">সব টুল দেখুন</a>
+                            <a class="nav-menu-link" href="<?= e($showcase) ?>"<?= $current('showcase') ?>><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-grid"/></svg>সব টেমপ্লেট শোকেস</a>
+                            <a class="nav-menu-link" href="<?= e($office) ?>"<?= $current('officefiles') ?>><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>MS Office ফাইল</a>
+                            <a class="nav-menu-link" href="<?= e($offline) ?>"<?= $current('offlinefiles') ?>><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-pen"/></svg>PSD / AI / PLP ফাইল</a>
+                            <a class="nav-menu-all" href="<?= e($home) ?>#tools"><svg class="icon hd-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-arrow"/></svg>সব টুল দেখুন</a>
                         </div>
                     </details>
-                    <a class="nav-link" href="<?= e($software) ?>"<?= $current('software') ?>>সফটওয়্যার</a>
-                    <a class="nav-link" href="<?= e($libraryHref) ?>">ফাইল লাইব্রেরি</a>
-                    <a class="nav-link" href="<?= e($important) ?>"<?= $current('importantlinks') ?>>গুরুত্বপূর্ণ লিংক</a>
-                    <a class="nav-link" href="<?= e($sonod) ?>"<?= $current('sonod') ?>>সনদ গাইড</a>
-                    <a class="nav-link" href="<?= e($guideHref) ?>"><?= e($guide) ?></a>
-                    <a class="nav-link" href="<?= e($about) ?>"<?= $current('about') ?>>সম্পর্কে</a>
+                    <a class="nav-link" href="<?= e($software) ?>"<?= $current('software') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-apps"/></svg>সফটওয়্যার</a>
+                    <a class="nav-link" href="<?= e($libraryHref) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-folder"/></svg>ফাইল লাইব্রেরি</a>
+                    <a class="nav-link" href="<?= e($important) ?>"<?= $current('importantlinks') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-link"/></svg>গুরুত্বপূর্ণ লিংক</a>
+                    <a class="nav-link" href="<?= e($sonod) ?>"<?= $current('sonod') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-award"/></svg>সনদ গাইড</a>
+                    <a class="nav-link" href="<?= e($guideHref) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg><?= e($guide) ?></a>
+                    <a class="nav-link" href="<?= e($about) ?>"<?= $current('about') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-user"/></svg>সম্পর্কে</a>
                 </nav>
 
                 <div class="header-actions">

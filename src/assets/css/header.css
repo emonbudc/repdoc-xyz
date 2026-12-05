@@ -102,8 +102,11 @@
     background: var(--hd-active);
     color: var(--hd-blue);
 }
-.site-head.bdris-head.site-head-v2 .main-nav-more[open] > summary::after {
-    transform: rotate(225deg) translateY(-1px);
+.site-head.bdris-head.site-head-v2 .main-nav-more > summary::after {
+    content: none; /* replaced by the inline SVG .hd-chev (icon section below) */
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more[open] > summary .hd-chev {
+    transform: rotate(180deg);
 }
 .site-head.bdris-head.site-head-v2 .main-nav-more-menu {
     background: var(--hd-surface);
@@ -332,3 +335,81 @@
 .site-head-v2 .btn-login{white-space:nowrap}
 .site-head-v2 .btn-login{flex:none}
 .site-head-v2 .btn-login span{white-space:nowrap}
+
+/* ═══ Icons (v4) — the approved preview's icon set, as inline SVG ═══
+   .hd-ico  : item icons (dropdown rows always; main-nav links only
+              inside the mobile menu panel — desktop nav stays text-only)
+   .hd-chev : real SVG chevron in dropdown summaries, replacing the
+              CSS-drawn ::after chevron of the base stylesheets        */
+.site-head-v2 .hd-ico {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+.site-head-v2 .hd-chev {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    transition: transform .2s ease;
+}
+
+/* Variant A: dropdown rows get icon + label layout */
+.site-head.bdris-head.site-head-v2 .main-nav-more-menu a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more-menu a .hd-ico {
+    color: var(--hd-blue);
+    opacity: .7;
+}
+.site-head.bdris-head.site-head-v2 .main-nav > a .nav-ico {
+    display: none;
+}
+
+/* Variant B: SVG chevron replaces the ::after one; dropdown rows get icons */
+.site-header.site-head-v2 .nav-dropdown > summary::after {
+    content: none;
+}
+.site-header.site-head-v2 .nav-dropdown[open] > summary .hd-chev {
+    transform: rotate(180deg);
+}
+.site-header.site-head-v2 .nav-menu-link,
+.site-header.site-head-v2 .nav-menu-all {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.site-header.site-head-v2 .nav-menu-link .hd-ico,
+.site-header.site-head-v2 .nav-menu-all .hd-ico {
+    color: var(--hd-blue);
+    opacity: .7;
+}
+.site-header.site-head-v2 .site-nav a.nav-link .nav-ico {
+    display: none;
+}
+
+/* Mobile panels: reveal the main-nav icons (panel breakpoints match
+   the base stylesheets — 1120px variant A, 1140px variant B) */
+@media (max-width: 1120px) {
+    .site-head.bdris-head.site-head-v2 .main-nav > a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav > a .nav-ico {
+        display: block;
+        color: var(--hd-blue);
+    }
+}
+@media (max-width: 1140px) {
+    .site-header.site-head-v2 .site-nav a.nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .site-header.site-head-v2 .site-nav a.nav-link .nav-ico {
+        display: block;
+        color: var(--hd-blue);
+    }
+}

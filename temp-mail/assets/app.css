@@ -1,5 +1,5 @@
 /* Repdoc — Public Temp Mail. Blue theme, mobile-first (chrome mirrors Pdf Tools). */
-.pub-body{margin:0;background:#F4F7FC;color:#0E1626;font:400 16px/1.65 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pub-body{margin:0;background:#F4F7FC;color:#0E1626;font:400 16px/1.65 'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .pub-body *{box-sizing:border-box}
 .pub-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#0B1424;color:#fff}
 .pub-brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:700;font-size:19px}
@@ -18,7 +18,7 @@
 .pub-steps h2{font-size:21px;margin:0 0 12px;font-weight:700}
 .pub-steps ol{margin:8px 0 0;padding-left:20px;color:#33415C}
 .pub-steps li{margin:5px 0}
-.pub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:11px 22px;font:600 16px 'Hind Siliguri',sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.pub-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:11px 22px;font:600 16px 'Anek Bangla',sans-serif;text-decoration:none;cursor:pointer;text-align:center}
 .pub-btn:hover{background:#1840B8}
 .pub-btn[disabled]{opacity:.5;cursor:not-allowed}
 .pub-btn-big{display:flex;width:100%;padding:14px;font-size:17px;margin-top:14px}
@@ -33,13 +33,13 @@
 /* Temp Mail tool */
 .tm-label{display:block;font-weight:600;margin:0 0 8px}
 .tm-name-row{display:flex;gap:0;align-items:stretch}
-.tm-name-row input{flex:1 1 auto;min-width:0;font:400 16px 'Hind Siliguri',sans-serif;padding:11px 12px;border:1px solid #C4CFE3;border-radius:12px 0 0 12px;background:#fff;color:#0E1626}
+.tm-name-row input{flex:1 1 auto;min-width:0;font:400 16px 'Anek Bangla',sans-serif;padding:11px 12px;border:1px solid #C4CFE3;border-radius:12px 0 0 12px;background:#fff;color:#0E1626}
 .tm-name-row input:focus{outline:2px solid #1E4FE0;outline-offset:1px}
 .tm-suffix{display:flex;align-items:center;padding:0 12px;background:#EEF3FF;border:1px solid #C4CFE3;border-left:0;border-radius:0 12px 12px 0;color:#22335A;font-weight:600;white-space:nowrap}
 .tm-hint{color:#7A8699;font-size:13.5px;margin:8px 0 0}
 .tm-or{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:#7A8699;font-size:14px}
 .tm-or::before,.tm-or::after{content:"";flex:1;border-top:1px solid #DAE1EE}
-.tm-ghost-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #C4CFE3;color:#22335A;border-radius:999px;padding:9px 18px;font:600 15px 'Hind Siliguri',sans-serif;cursor:pointer}
+.tm-ghost-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #C4CFE3;color:#22335A;border-radius:999px;padding:9px 18px;font:600 15px 'Anek Bangla',sans-serif;cursor:pointer}
 .tm-ghost-btn:hover{border-color:#1E4FE0;color:#1E4FE0}
 .tm-ghost-btn[disabled]{opacity:.5;cursor:not-allowed}
 .tm-danger{color:#B3261E;border-color:#EBC5C2}
@@ -72,10 +72,10 @@
 .tm-msg-meta{color:#7A8699;font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}
 .tm-codes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#EEF3FF;border:1px solid #C9D6F2;border-radius:12px;padding:10px 12px;margin:0 0 14px}
 .tm-codes-label{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#22335A}
-.tm-code-chip{display:inline-flex;align-items:center;gap:6px;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 17px 'Hind Siliguri',sans-serif;letter-spacing:.08em;cursor:pointer;margin:2px}
+.tm-code-chip{display:inline-flex;align-items:center;gap:6px;background:#1E4FE0;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 17px 'Anek Bangla',sans-serif;letter-spacing:.08em;cursor:pointer;margin:2px}
 .tm-code-chip .material-icons{font-size:16px;vertical-align:0}
 .tm-msg-body{border:1px solid #E1E8F5;border-radius:14px;padding:16px;background:#fff;overflow-wrap:anywhere}
-.tm-msg-body pre{margin:0;white-space:pre-wrap;font:400 15.5px/1.7 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+.tm-msg-body pre{margin:0;white-space:pre-wrap;font:400 15.5px/1.7 'Anek Bangla','Noto Sans Bengali',sans-serif}
 .tm-msg-body iframe{width:100%;min-height:340px;border:0}
 .tm-caution{margin-top:16px;background:#FFF8EC;border:1px solid #F0D9A8;border-radius:18px;padding:18px 20px}
 .tm-caution h2{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:#7A4D00}

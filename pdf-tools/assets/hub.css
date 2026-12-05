@@ -39,10 +39,10 @@
   html{scroll-behavior:smooth}
   body.hub-body{
     margin:0;background:var(--paper);color:var(--ink);
-    font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-family:"Anek Bangla",system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3,.font-display{font-family:"Anek Bangla","Hind Siliguri",sans-serif;line-height:1.35}
+  h1,h2,h3,.font-display{font-family:"Anek Bangla",sans-serif;line-height:1.35}
   a{color:var(--blue)}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
   :focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
@@ -68,7 +68,7 @@
   @media(max-width:430px){.topnav a.hide-xs{display:none}.brand{font-size:1.1rem}}
 
   /* ---------- Buttons ---------- */
-  .btn{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:12px 22px;font-family:"Hind Siliguri",sans-serif;font-weight:700;font-size:1rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s ease;min-height:48px}
+  .btn{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:12px 22px;font-family:"Anek Bangla",sans-serif;font-weight:700;font-size:1rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s ease;min-height:48px}
   .btn:active{transform:scale(.96)}
 
 

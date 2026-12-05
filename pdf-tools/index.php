@@ -150,9 +150,9 @@ repdoc_jsonld([
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/hub.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/hub.css?v=2')) ?>">
 </head>
 <body class="hub-body">
 

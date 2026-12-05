@@ -117,7 +117,7 @@ $faqs = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
 </head>
 <body class="catalog-page cat-about">
     <a class="skip-link" href="#story">আমাদের গল্পে যান</a>

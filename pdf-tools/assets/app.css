@@ -32,9 +32,9 @@
   --shadow:0 1px 2px rgba(11,20,36,.05),0 10px 30px rgba(11,20,36,.06);
   --shadow-lg:0 24px 60px rgba(11,20,36,.16);
 }
-.pub-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.8 "Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.pub-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.8 "Anek Bangla","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .pub-body *{box-sizing:border-box}
-.pub-body h1,.pub-body h2{font-family:"Anek Bangla","Hind Siliguri",sans-serif;line-height:1.35}
+.pub-body h1,.pub-body h2{font-family:"Anek Bangla",sans-serif;line-height:1.35}
 .pub-body a{color:var(--blue)}
 .pub-body button,.pub-body select,.pub-body input:not([type="checkbox"],[type="radio"]){min-height:44px}
 .pub-body :focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
@@ -79,7 +79,7 @@
 
 /* ---------- Panels, buttons ---------- */
 .pub-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
-.pub-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--red);color:#fff;border:1px solid transparent;border-radius:12px;padding:12px 22px;font:700 1rem "Hind Siliguri",sans-serif;text-decoration:none;cursor:pointer;text-align:center;min-height:48px;transition:transform .15s ease,background .15s ease}
+.pub-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--red);color:#fff;border:1px solid transparent;border-radius:12px;padding:12px 22px;font:700 1rem "Anek Bangla",sans-serif;text-decoration:none;cursor:pointer;text-align:center;min-height:48px;transition:transform .15s ease,background .15s ease}
 .pub-btn:hover{background:var(--red-dark)}
 .pub-btn:active{transform:scale(.98)}
 .pub-btn[disabled]{opacity:.5;cursor:not-allowed}
@@ -105,7 +105,7 @@
 .pub-field{display:flex;flex-direction:column;gap:5px;font-size:.95rem}
 .pub-field span{font-weight:600}
 .pub-field small{color:var(--muted)}
-.pub-field input,.pub-field select{font:400 16px "Hind Siliguri",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--ink);width:100%}
+.pub-field input,.pub-field select{font:400 16px "Anek Bangla",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;color:var(--ink);width:100%}
 .pub-field input:focus,.pub-field select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
 
 /* ---------- Result panel ---------- */

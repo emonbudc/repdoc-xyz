@@ -90,7 +90,7 @@ if (!function_exists('repdoc_download_gate_render')) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ফ্রি ডাউনলোড — Repdoc</title>
 <style>
-    body{font:16px/1.7 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;background:#f4f6f9;color:#16233a;margin:0}
+    body{font:16px/1.7 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;background:#f4f6f9;color:#16233a;margin:0}
     .wrap{max-width:560px;margin:40px auto;padding:0 16px}
     .card{background:#fff;border:1px solid #dde3ec;border-radius:16px;padding:26px 22px;text-align:center;box-shadow:0 10px 30px rgba(12,26,43,.07)}
     h1{font-size:22px;margin:0 0 6px}
@@ -159,7 +159,7 @@ if (!function_exists('repdoc_download_limit_render')) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>দৈনিক সীমা শেষ — Repdoc</title>
 <style>
-    body{font:16px/1.8 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;background:#f4f6f9;color:#16233a;margin:0}
+    body{font:16px/1.8 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;background:#f4f6f9;color:#16233a;margin:0}
     .wrap{max-width:560px;margin:60px auto;padding:0 16px}
     .card{background:#fff;border:1px solid #dde3ec;border-radius:16px;padding:30px 24px;text-align:center}
     h1{font-size:21px;margin:0 0 10px}

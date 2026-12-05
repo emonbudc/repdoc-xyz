@@ -156,7 +156,6 @@ $PROT_URL  = repdoc_url('genaretor/prottoyon/');
                 <a class="btn btn-secondary" href="<?= e($LOGIN_URL) ?>">লগ ইন</a>
             </div>
         </div>
-        <p class="auth-sub" style="text-align:center">Independent tools site — not a government portal.</p>
     </main>
     <?php repdoc_render_bdris_footer(); ?>
 </body>

@@ -523,7 +523,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </script>
                 <?php endif; ?>
 
-                <p class="apply-foot">Independent tools site — not a government portal.</p>
             </main>
         </div>
     </div>

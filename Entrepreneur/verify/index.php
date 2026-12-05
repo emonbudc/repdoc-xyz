@@ -135,7 +135,6 @@ if ($token === '' || $row === null) {
                 </section>
             <?php endif; ?>
 
-            <p class="apply-foot">Independent tools site — not a government portal.</p>
         </div>
 
         <aside class="login-brandpanel" aria-label="Repdoc পরিচিতি">

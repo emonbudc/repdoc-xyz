@@ -61,9 +61,6 @@ $dashLabel = is_logged_in() ? 'ড্যাশবোর্ড' : 'লগইন';
         </div>
     </main>
 
-    <p class="auth-sub" style="text-align:center">
-        Independent tools site — not a government portal.
-    </p>
 <?php if (is_string($badSig)): ?>
     <script>
     (function () {

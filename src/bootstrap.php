@@ -498,6 +498,15 @@ function repdoc_url(string $path = ''): string
 function repdoc_safe_next(?string $next): string
 {
     $next = (string) $next;
+    // Absolute https URLs are allowed ONLY on our own domains (apex or a
+    // subdomain, e.g. returning to tools.repdoc.xyz after the single apex
+    // login). Anything else absolute stays rejected below.
+    if (preg_match('#^https://#i', $next) && !preg_match('/[\x00-\x1F\x7F\\\\]/', $next)) {
+        $absHost = strtolower((string) parse_url($next, PHP_URL_HOST));
+        if ($absHost === 'repdoc.xyz' || str_ends_with($absHost, '.repdoc.xyz')) {
+            return $next;
+        }
+    }
     // Only project-relative paths are allowed. Reject absolute URLs,
     // protocol-relative URLs (//host), backslash tricks (/\host), CR/LF and
     // other control characters (header/response splitting).
@@ -600,6 +609,33 @@ if (!function_exists('repdoc_session')) {
 // starts it explicitly itself, as it already does.
 if (!defined('REPDOC_NO_AUTO_SESSION') || !REPDOC_NO_AUTO_SESSION) {
     repdoc_session();
+}
+
+// ── Single login page ─────────────────────────────────────────────
+// There is exactly ONE login/register/logout surface: the apex
+// (repdoc.xyz/public/...). The tools subdomain serves the same tree, so
+// its copies are bounced to the apex here — the subdomain gate loads this
+// bootstrap before its own path checks, which makes this the one place
+// that reliably covers every tools-host auth URL. A path-only ?next= is
+// rewritten to the absolute tools URL so the user lands back on the
+// subdomain after logging in (repdoc_safe_next allows own-domain URLs).
+if (PHP_SAPI !== 'cli') {
+    $repdocHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $repdocHost = (string) preg_replace('/:\d+$/', '', $repdocHost);
+    $repdocPath = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '');
+    if ($repdocHost === 'tools.repdoc.xyz'
+        && (preg_match('#^/public/(?:login|register)(?:/|$)#', $repdocPath)
+            || $repdocPath === '/public/logout.php')) {
+        $repdocQuery = [];
+        parse_str((string) ($_SERVER['QUERY_STRING'] ?? ''), $repdocQuery);
+        if (isset($repdocQuery['next']) && is_string($repdocQuery['next'])
+            && str_starts_with($repdocQuery['next'], '/')
+            && !str_starts_with($repdocQuery['next'], '//')) {
+            $repdocQuery['next'] = 'https://tools.repdoc.xyz' . $repdocQuery['next'];
+        }
+        $repdocQs = http_build_query($repdocQuery);
+        redirect('https://repdoc.xyz' . $repdocPath . ($repdocQs !== '' ? '?' . $repdocQs : ''));
+    }
 }
 
 // Count public page views for the homepage counter. No-op for CLI, admin

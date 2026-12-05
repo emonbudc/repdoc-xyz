@@ -40,7 +40,9 @@ if (!is_logged_in()) {
     if ($query !== '') {
         $next .= '?' . $query;
     }
-    redirect(repdoc_url('public/login/') . '?next=' . rawurlencode($next));
+    // Single login page: always the apex login, returning to this
+    // subdomain afterwards (repdoc_safe_next allows own-domain URLs).
+    redirect('https://repdoc.xyz/public/login/?next=' . rawurlencode('https://tools.repdoc.xyz' . $next));
 }
 
 require_login();

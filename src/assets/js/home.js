@@ -28,6 +28,14 @@
         });
     }
 
+    /* ── Header shadow state (the .s class header.css styles) ─── */
+    var headV2 = document.querySelector('.site-head-v2');
+    if (headV2) {
+        var onScrollHeadV2 = function () { headV2.classList.toggle('s', window.scrollY > 20); };
+        window.addEventListener('scroll', onScrollHeadV2, { passive: true });
+        onScrollHeadV2();
+    }
+
     /* ── Category filter (no search box on this page) ──────────── */
     var grid = document.getElementById('toolGrid');
     var emptyState = document.getElementById('emptyState');

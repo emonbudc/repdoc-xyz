@@ -249,7 +249,7 @@ if (!function_exists('repdoc_catalog_header')) {
         $guideHref   = $active === 'about' ? $home . '#how' : '#guide';
         $current   = static fn(string $key): string => $active === $key ? ' aria-current="page"' : '';
         ?>
-        <header class="site-header" id="top">
+        <header class="site-header site-head-v2" id="top">
             <div class="container header-inner">
                 <a class="brand brand-ledger" href="<?= e($home) ?>" aria-label="Repdoc — হোম">
                     <img class="brand-logo" src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="" width="120" height="40" decoding="async">

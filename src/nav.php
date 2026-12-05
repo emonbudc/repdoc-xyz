@@ -47,7 +47,7 @@ if (!function_exists('repdoc_render_tool_header')) {
             ['key' => 'prottoyon', 'url' => 'genaretor/prottoyon/', 'bn' => 'প্রত্যয়ন',      'en' => 'Attestation'],
         ];
         ?>
-        <header class="site-head bdris-head">
+        <header class="site-head bdris-head site-head-v2">
             <div class="wrap head-inner">
                 <a class="brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — <?= $en ? 'Home' : 'হোম' ?>">
                     <img src="<?= e(repdoc_url('tools/bdris-tools/assets/repdoc/logo.webp')) ?>" alt="Repdoc" width="120" height="40" fetchpriority="high" decoding="async">
@@ -148,6 +148,12 @@ if (!function_exists('repdoc_render_tool_header')) {
             if (__themeBtn) __themeBtn.addEventListener('click', function () { window.toggleTheme(); });
             var __navBtn = document.querySelector('.bdris-head .nav-toggle');
             if (__navBtn) __navBtn.addEventListener('click', function () { window.toggleNav(); });
+            var __headV2 = document.querySelector('.bdris-head.site-head-v2');
+            if (__headV2) {
+                var __onScrollHeadV2 = function () { __headV2.classList.toggle('s', window.scrollY > 20); };
+                window.addEventListener('scroll', __onScrollHeadV2, { passive: true });
+                __onScrollHeadV2();
+            }
         </script>
         <?php
     }

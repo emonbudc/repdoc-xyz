@@ -152,6 +152,7 @@ $SUB_FAQS = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=1')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=1')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=1')) ?>" defer></script>
 </head>

@@ -58,6 +58,14 @@
         dropdowns.forEach(function (dropdown) { dropdown.removeAttribute('open'); });
     });
 
+    /* ── Header shadow state (the .s class header.css styles) ─── */
+    var headV2 = document.querySelector('.site-header.site-head-v2');
+    if (headV2) {
+        var onScrollHeadV2 = function () { headV2.classList.toggle('s', window.scrollY > 20); };
+        window.addEventListener('scroll', onScrollHeadV2, { passive: true });
+        onScrollHeadV2();
+    }
+
     /* ── Search shelf shortcut ─────────────────────────────────── */
     var search = document.getElementById('catFileSearch');
     var searchForm = document.getElementById('catSearchForm');

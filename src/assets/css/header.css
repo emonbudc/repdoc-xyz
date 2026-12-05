@@ -1,0 +1,329 @@
+/* ═══════════════════════════════════════════════════════════════
+   Repdoc — shared header redesign (Ant theme), 2026-12-05
+   Scoped entirely under the .site-head-v2 hook class, which is set
+   on both shared header variants:
+     A) .site-head.bdris-head  — repdoc_render_tool_header() (src/nav.php)
+     B) .site-header           — repdoc_catalog_header() (src/catalog.php)
+        and the matching hand-written header in verify/index.php
+   Pages without the hook class are unaffected. The older header
+   rules in bdris-shell.css / public-theme.css / shell.css stay in
+   place for now; these rules win by specificity and load order on
+   migrated pages. Positioning and heights are intentionally NOT
+   changed (the headers stay non-sticky at their current heights).
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Tokens (self-contained: not every page loads tokens.css) ── */
+.site-head-v2 {
+    --hd-blue: #1E4FE0;
+    --hd-blue-hover: #1A45C2;
+    --hd-cta: #1E4FE0;
+    --hd-cta-hover: #1A45C2;
+    --hd-soft: #EEF4FF;
+    --hd-active: #E2ECFE;
+    --hd-text: #25324A;
+    --hd-muted: #66758C;
+    --hd-line: #E4EBF7;
+    --hd-surface: #FFFFFF;
+    --hd-chip-bg: #EAF1FE;
+    --hd-chip-line: #CBDCFC;
+    --hd-chip-text: #1748B5;
+    --hd-shadow: 0 16px 34px -22px rgba(11, 20, 36, .28);
+    --hd-menu-shadow: 0 24px 48px -24px rgba(11, 20, 36, .28);
+}
+[data-theme="dark"] .site-head-v2 {
+    --hd-blue: #8BC0FF;
+    --hd-blue-hover: #A9CFFF;
+    --hd-cta: #1E4FE0;
+    --hd-cta-hover: #2F66E8;
+    --hd-soft: #102844;
+    --hd-active: rgba(90, 162, 255, .16);
+    --hd-text: #CFE0FF;
+    --hd-muted: #A8BCDA;
+    --hd-line: #1D3557;
+    --hd-surface: #0B1B30;
+    --hd-chip-bg: #102844;
+    --hd-chip-line: #1D3557;
+    --hd-chip-text: #8BC0FF;
+    --hd-shadow: 0 16px 34px -22px rgba(0, 0, 0, .6);
+    --hd-menu-shadow: 0 24px 48px -24px rgba(0, 0, 0, .65);
+}
+
+.site-head-v2 :focus-visible {
+    outline: 2px solid var(--hd-blue);
+    outline-offset: 2px;
+}
+
+/* ═══ Variant A — .site-head.bdris-head (tool / auth / home) ═══ */
+.site-head.bdris-head.site-head-v2 {
+    background: var(--hd-surface);
+    border-bottom: 1px solid var(--hd-line);
+}
+.site-head.bdris-head.site-head-v2.s {
+    box-shadow: var(--hd-shadow);
+}
+.site-head.bdris-head.site-head-v2 .brand-copy small {
+    color: var(--hd-muted);
+}
+
+/* Nav: pill links + pill active state */
+.site-head.bdris-head.site-head-v2 .main-nav {
+    gap: 6px;
+    font-size: 13.5px;
+}
+.site-head.bdris-head.site-head-v2 .main-nav a {
+    padding: 8px 13px;
+    border-radius: 999px;
+    color: var(--hd-text);
+    transition: background .15s ease, color .15s ease;
+}
+.site-head.bdris-head.site-head-v2 .main-nav a:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+}
+.site-head.bdris-head.site-head-v2 .main-nav a.active {
+    background: var(--hd-active);
+    color: var(--hd-blue);
+    font-weight: 700;
+}
+
+/* "আরও" dropdown: pill summary + floating panel */
+.site-head.bdris-head.site-head-v2 .main-nav-more > summary {
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    color: var(--hd-text);
+    transition: background .15s ease, color .15s ease;
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more > summary:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more[open] > summary {
+    background: var(--hd-active);
+    color: var(--hd-blue);
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more[open] > summary::after {
+    transform: rotate(225deg) translateY(-1px);
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more-menu {
+    background: var(--hd-surface);
+    border: 1px solid var(--hd-line);
+    border-radius: 14px;
+    box-shadow: var(--hd-menu-shadow);
+    padding: 8px;
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more-menu a {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--hd-text);
+}
+.site-head.bdris-head.site-head-v2 .main-nav-more-menu a:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+}
+
+/* Actions: ghost icon buttons, balance chip, admin ghost pill, CTA */
+.site-head.bdris-head.site-head-v2 .icon-btn {
+    border: 1px solid var(--hd-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hd-muted);
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.site-head.bdris-head.site-head-v2 .icon-btn:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+    border-color: var(--hd-chip-line);
+}
+.site-head.bdris-head.site-head-v2 .bdris-balance {
+    background: var(--hd-chip-bg);
+    border-color: var(--hd-chip-line);
+    color: var(--hd-chip-text);
+}
+.site-head.bdris-head.site-head-v2 .bdris-admin {
+    padding: 8px 12px;
+    border: 1px solid var(--hd-line);
+    border-radius: 999px;
+    color: var(--hd-text);
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.site-head.bdris-head.site-head-v2 .bdris-admin:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+    border-color: var(--hd-chip-line);
+}
+.site-head.bdris-head.site-head-v2 .login-pill {
+    background: var(--hd-cta);
+    box-shadow: 0 10px 20px -12px rgba(30, 79, 224, .55);
+    transition: background .15s ease;
+}
+.site-head.bdris-head.site-head-v2 .login-pill:hover {
+    background: var(--hd-cta-hover);
+    color: #fff;
+}
+
+/* ═══ Variant B — .site-header (catalog / public pages) ═══ */
+.site-header.site-head-v2 {
+    background: var(--hd-surface);
+    border-top: 0;
+    border-bottom: 1px solid var(--hd-line);
+}
+.site-header.site-head-v2.s {
+    box-shadow: var(--hd-shadow);
+}
+.site-header.site-head-v2 .brand-word small,
+.site-header.site-head-v2 .brand-text small {
+    color: var(--hd-muted);
+}
+
+/* Nav: pill links + pill active state */
+.site-header.site-head-v2 .site-nav {
+    gap: 2px;
+}
+.site-header.site-head-v2 .nav-link,
+.site-header.site-head-v2 .nav-dropdown > summary {
+    padding: 8px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--hd-text);
+    transition: background .15s ease, color .15s ease;
+}
+.site-header.site-head-v2 .nav-link:hover,
+.site-header.site-head-v2 .nav-dropdown > summary:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+}
+.site-header.site-head-v2 .nav-link[aria-current="page"] {
+    background: var(--hd-active);
+    color: var(--hd-blue);
+    font-weight: 700;
+}
+.site-header.site-head-v2 .nav-dropdown[open] > summary {
+    background: var(--hd-active);
+    color: var(--hd-blue);
+}
+
+/* Dropdown panel */
+.site-header.site-head-v2 .nav-dropdown-menu {
+    background: var(--hd-surface);
+    border: 1px solid var(--hd-line);
+    border-radius: 14px;
+    box-shadow: var(--hd-menu-shadow);
+    padding: 8px;
+}
+.site-header.site-head-v2 .nav-menu-link,
+.site-header.site-head-v2 .nav-menu-all {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--hd-text);
+}
+.site-header.site-head-v2 .nav-menu-link:hover,
+.site-header.site-head-v2 .nav-menu-all:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+}
+.site-header.site-head-v2 .nav-menu-heading {
+    color: var(--hd-muted);
+}
+
+/* Actions: ghost icon buttons, balance chip, CTA */
+.site-header.site-head-v2 .icon-btn {
+    border: 1px solid var(--hd-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hd-muted);
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.site-header.site-head-v2 .icon-btn:hover {
+    background: var(--hd-soft);
+    color: var(--hd-blue);
+    border-color: var(--hd-chip-line);
+}
+.site-header.site-head-v2 .user-chip {
+    background: var(--hd-chip-bg);
+    border-color: var(--hd-chip-line);
+    color: var(--hd-chip-text);
+    box-shadow: none;
+}
+.site-header.site-head-v2 .btn-login {
+    background: var(--hd-cta);
+    box-shadow: 0 10px 20px -12px rgba(30, 79, 224, .55);
+    transition: background .15s ease;
+}
+.site-header.site-head-v2 .btn-login:hover {
+    background: var(--hd-cta-hover);
+    color: #fff;
+}
+
+/* ═══ Responsive tightening ═══ */
+@media (max-width: 1280px) {
+    .site-head.bdris-head.site-head-v2 .main-nav { gap: 2px; }
+    .site-head.bdris-head.site-head-v2 .main-nav a,
+    .site-head.bdris-head.site-head-v2 .main-nav-more > summary { padding: 8px 10px; }
+    .site-header.site-head-v2 .nav-link,
+    .site-header.site-head-v2 .nav-dropdown > summary { padding: 7px 9px; }
+}
+
+/* Mobile: the open menu becomes a panel with 44px+ touch targets */
+@media (max-width: 1120px) {
+    .site-head.bdris-head.site-head-v2 .main-nav {
+        background: var(--hd-surface);
+        border-bottom: 1px solid var(--hd-line);
+        padding: 12px 16px 16px;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav a {
+        min-height: 44px;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav-more > summary {
+        min-height: 44px;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav-more-menu {
+        border-inline-start-color: var(--hd-line);
+        box-shadow: none;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav-more-menu a {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+    }
+
+    .site-header.site-head-v2 .site-nav {
+        background: var(--hd-surface);
+        border-bottom: 1px solid var(--hd-line);
+    }
+    .site-header.site-head-v2 .nav-link {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+    .site-header.site-head-v2 .nav-dropdown > summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+    .site-header.site-head-v2 .nav-menu-link,
+    .site-header.site-head-v2 .nav-menu-all {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-head-v2 *,
+    .site-head-v2 *::before,
+    .site-head-v2 *::after {
+        transition: none !important;
+    }
+}

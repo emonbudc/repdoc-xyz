@@ -160,7 +160,7 @@ udc_notice();
                         <?php if ($card['kind'] === 'download' && !$card['available']): ?>
                             <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.55;cursor:not-allowed">ফাইল নেই</span>
                         <?php else: ?>
-                            <a class="btn btn-secondary btn-sm"
+                            <a class="btn btn-primary btn-sm"
                                href="<?= e($href) ?>"
                                <?= $external ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
                                <?= $card['kind'] === 'download' ? 'download="' . e((string) $card['file']) . '"' : '' ?>>

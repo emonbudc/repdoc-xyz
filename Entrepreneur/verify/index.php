@@ -54,7 +54,7 @@ if ($token === '' || $row === null) {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
 </head>
 <body class="apply-body login-body bdris-auth auth-v4">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=2')) ?>">
 
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <defs>

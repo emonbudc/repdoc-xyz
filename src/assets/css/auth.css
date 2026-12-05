@@ -417,3 +417,20 @@ body.bdris-auth.auth-v4 .alert-error.auth-shake {
         transition: none;
     }
 }
+
+/* Panel side fix 2026-12-05: the approved V4 design has the brand panel on
+   the LEFT and the form on the right (the pages' DOM order is form-first,
+   so place both columns explicitly on wide screens). */
+@media (min-width: 900px) {
+    body.bdris-auth.auth-v4 .bdris-auth-shell {
+        grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    }
+    body.bdris-auth.auth-v4 .login-brandpanel {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    body.bdris-auth.auth-v4 .bdris-auth-formcol {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}

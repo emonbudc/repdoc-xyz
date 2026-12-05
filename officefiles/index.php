@@ -105,12 +105,11 @@ foreach ($files as $i => $file) {
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="<?= e(repdoc_url('src/assets/image/officefiles-hero.png')) ?>" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=6')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=7')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
@@ -141,9 +140,9 @@ foreach ($files as $i => $file) {
             'kicker_no'          => 'Office',
             'title'              => 'ফ্রি ওয়ার্ড ফাইল ডাউনলোড',
             'accent'             => 'কম্পিউটার দোকান ও অফিসের জন্য ২০০+ ফাইল',
-            'lead'               => 'আবেদনপত্র, বায়োডাটা, চাকরির আবেদন, কভার লেটার, বিক্রয় দলিলসহ কম্পিউটার দোকান ও অফিসের প্রতিদিনের কাজের ২০০+ এডিটঅ্যাবল বাংলা Word ফাইল — প্রতিটি সম্পূর্ণ ফ্রি ডাউনলোড, লগ ইন ছাড়াই।',
+            'lead'               => 'আবেদনপত্র, সিভি, বিক্রয় দলিল, সনদ ও চুক্তিপত্রসহ ২০০+ এডিটেবল Word ফাইল — নাম বদলে সরাসরি ব্যবহার করুন।',
             'image_caption'      => 'Word · Excel · PowerPoint',
-            'search_placeholder' => 'Word, Excel বা PowerPoint ফাইল খুঁজুন…',
+            'search_placeholder' => 'ফাইলের নাম বা বিষয় লিখুন — যেমন: সিভি, দলিল, আবেদন…',
         ],
         'empty_title' => 'Office ফাইল কালেকশন প্রস্তুত হচ্ছে',
         'empty_text'  => 'খুব শীঘ্রই Word, Excel ও PowerPoint টেমপ্লেট এখানে যুক্ত হবে। নতুন ফাইল প্রকাশ হলেই এখান থেকে ফ্রিতে ডাউনলোড করতে পারবেন।',

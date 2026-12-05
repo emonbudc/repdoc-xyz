@@ -554,7 +554,26 @@ if (!function_exists('repdoc_catalog_render')) {
         ]);
         ?>
         <main>
-            <section class="cat-hero<?= $v2 ? ' cat-hero--v2' : '' ?>" aria-labelledby="catHeroTitle">
+            <?php if ($v2): ?>
+            <section class="of-hero" aria-labelledby="catHeroTitle">
+                <div class="of-hero-panel">
+                    <span class="of-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h4l2 2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z" fill="currentColor"/></svg><?= e($kicker) ?></span>
+                    <h1 class="of-h1" id="catHeroTitle"><?= e($heroTitle) ?></h1>
+                    <div class="of-accent" aria-hidden="true"></div>
+                    <?php if ($heroLead !== ''): ?><p class="of-lead"><?= e($heroLead) ?></p><?php endif; ?>
+                    <form class="cat-search of-search" id="catSearchForm" role="search">
+                        <svg class="icon cat-search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-search"/></svg>
+                        <label class="sr-only" for="catFileSearch">ফাইলের নাম বা বিষয় লিখুন</label>
+                        <input id="catFileSearch" type="search" placeholder="<?= e($searchHint) ?>" autocomplete="off" enterkeyhint="search">
+                        <button type="button" class="cat-search-clear" id="catSearchClear" aria-label="সার্চ মুছুন" hidden>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-close"/></svg>
+                        </button>
+                        <button type="submit" class="btn btn-ledger cat-search-btn">খুঁজুন</button>
+                    </form>
+                </div>
+            </section>
+            <?php else: ?>
+            <section class="cat-hero" aria-labelledby="catHeroTitle">
                 <div class="container cat-hero-inner">
                     <div class="cat-hero-copy">
                         <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true"><?= e($kickerNo) ?></span><?= e($kicker) ?></p>
@@ -606,6 +625,7 @@ if (!function_exists('repdoc_catalog_render')) {
                     </figure>
                 </div>
             </section>
+            <?php endif; ?>
 
             <section class="cat-formats" aria-labelledby="catFormatsHeading">
                 <h2 class="sr-only" id="catFormatsHeading">ফরম্যাট বেছে নিন</h2>

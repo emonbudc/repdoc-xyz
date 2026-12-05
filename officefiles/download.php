@@ -103,8 +103,12 @@ if ($gateStatus === 'gate') {
             if ((string) ($f['name'] ?? '') === $base) continue;
             $fText = (string) ($f['title'] ?? '') . ' ' . (string) ($f['description'] ?? '');
             if (repdoc_office_topic((string) $f['name'], $fText) !== $topic) continue;
+            $relTitle = (string) (($f['title'] ?? '') !== '' ? $f['title'] : $f['name']);
+            if (!preg_match('/[\x{0980}-\x{09FF}]/u', $relTitle) && trim((string) ($f['description'] ?? '')) !== '') {
+                $relTitle = (string) $f['description'];
+            }
             $rel[] = [
-                'title'      => (string) (($f['title'] ?? '') !== '' ? $f['title'] : $f['name']),
+                'title'      => $relTitle,
                 'size_label' => $bnSize((int) ($f['size'] ?? 0)),
                 'img'        => repdoc_office_topic_img($topic),
                 'url'        => repdoc_url('officefiles/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']),

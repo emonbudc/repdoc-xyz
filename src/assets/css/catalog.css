@@ -1021,10 +1021,18 @@
    Dense Bento grid: 6 across on desktop, 3 on phones; square cards,
    topic thumbnails, list/grid switcher, load-more paging.
    ═══════════════════════════════════════════════════════════════════ */
-.cat-officefiles .cat-hero--v2 { padding-top: 26px; padding-bottom: 6px; }
-.cat-officefiles .cat-hero--v2 .cat-hero-inner { grid-template-columns: 1fr; }
-.cat-officefiles .cat-hero--v2 .cat-hero-art,
-.cat-officefiles .cat-hero--v2 .cat-hero-stats { display: none; }
+/* Hero: slim navy bento panel, exactly as the approved preview —
+   full container width (aligned with the grid), no note line inside. */
+.cat-officefiles .of-hero { width: min(var(--container, 1200px), calc(100% - 32px)); margin: 16px auto 2px; }
+.cat-officefiles .of-hero-panel { position: relative; overflow: hidden; background: #0B1424; border-radius: 16px; padding: 20px 22px; color: #fff; }
+.cat-officefiles .of-hero-panel::after { content: ""; position: absolute; right: -46px; top: -46px; width: 170px; height: 170px; border-radius: 50%; background: rgba(30, 79, 224, .35); pointer-events: none; }
+.cat-officefiles .of-kicker { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); color: #BFD2FF; font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; position: relative; z-index: 1; }
+.cat-officefiles .of-kicker svg { width: 14px; height: 14px; flex: none; }
+.cat-officefiles .of-h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.25; margin: 12px 0 0; color: #fff; position: relative; z-index: 1; }
+.cat-officefiles .of-accent { width: 52px; height: 4px; border-radius: 2px; background: #1E4FE0; margin-top: 10px; position: relative; z-index: 1; }
+.cat-officefiles .of-lead { color: #C4D2EA; font-size: .95rem; line-height: 1.55; max-width: 52ch; margin: 10px 0 0; position: relative; z-index: 1; }
+.cat-officefiles .of-search { margin-top: 14px; width: min(100%, 520px); border: 0; border-radius: 11px; box-shadow: none; position: relative; z-index: 1; }
+.cat-officefiles .of-search .cat-search-btn { background: linear-gradient(135deg, #2f7cf6, #1e4fe0); border-color: transparent; color: #fff; box-shadow: none; }
 .cat-officefiles .cat-layout { display: block; }
 
 /* Format chips: logo + label only, one row on mobile */
@@ -1045,6 +1053,7 @@
 .cat-officefiles .of-fmt-badge { position: absolute; top: 7px; left: 7px; background: #fff; border-radius: 7px; padding: 3px 4px; line-height: 0; box-shadow: 0 2px 6px rgba(11, 27, 51, .22); }
 .cat-officefiles .of-body { padding: 10px 11px 4px; }
 .cat-officefiles .of-name { font-size: .82rem; line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 3em; }
+.cat-officefiles .of-name .cat-file-link { display: inline; white-space: normal; overflow: visible; text-overflow: clip; }
 .cat-officefiles .of-size { font-size: .72rem; color: #7c8db0; margin: 3px 0 0; }
 .cat-officefiles .of-foot { margin-top: auto; padding: 8px 10px 10px; }
 .cat-officefiles .of-dl { display: flex; width: 100%; justify-content: center; background: linear-gradient(135deg, #2f7cf6, #1e4fe0); border-color: transparent; color: #fff; }
@@ -1079,6 +1088,10 @@
 }
 
 @media (max-width: 640px) {
+    .cat-officefiles .of-hero { margin-top: 12px; }
+    .cat-officefiles .of-hero-panel { padding: 16px; }
+    .cat-officefiles .of-h1 { font-size: 1.42rem; }
+    .cat-officefiles .of-search { width: 100%; }
     .cat-officefiles .cat-format-grid { flex-wrap: nowrap; gap: 6px; }
     .cat-officefiles .cat-format { padding: 7px 10px; gap: 6px; }
     .cat-officefiles .cat-format-text strong { font-size: .78rem; white-space: nowrap; }

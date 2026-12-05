@@ -255,23 +255,35 @@ if ($db && $selected['keys'] !== []) {
 // page on 2026-12-01 — everything for a tool lives in the Tool Manager).
 $tmApps = null;
 if ($selectedSlug === 'bdris-tools') {
-    $appsDir = dirname(__DIR__) . '/tools/bdris-tools/cache/apps';
+    // Saved applications live wherever the tools actually ran: the main
+    // tree and the tools subdomain keep separate cache dirs, and the
+    // live applications sit in the subdomain tree. Read BOTH indexes
+    // and merge (dedupe by key) so this review — and the per-user
+    // filter built from it — reflects the real data.
+    $appsDirs = [
+        dirname(__DIR__) . '/tools/bdris-tools/cache/apps',
+        dirname(__DIR__) . '/tools.repdoc.xyz/tools/bdris-tools/cache/apps',
+    ];
     $appRows = [];
-    $idxFile = $appsDir . '/index.json';
-    if (is_file($idxFile)) {
+    $seenKeys = [];
+    foreach ($appsDirs as $appsDir) {
+        $idxFile = $appsDir . '/index.json';
+        if (!is_file($idxFile)) continue;
         $idx = json_decode((string) @file_get_contents($idxFile), true);
-        if (is_array($idx)) {
-            foreach ($idx as $r) {
-                if (!is_array($r) || empty($r['key'])) continue;
-                $appRows[] = [
-                    'key'         => (string) $r['key'],
-                    'kind'        => (string) ($r['kind'] ?? ''),
-                    'person_name' => (string) ($r['person_name'] ?? ''),
-                    'saved_at'    => (string) ($r['saved_at'] ?? ''),
-                    'user_id'     => (int) ($r['user_id'] ?? 0),
-                    'user_name'   => (string) ($r['user_name'] ?? ''),
-                ];
-            }
+        if (!is_array($idx)) continue;
+        foreach ($idx as $r) {
+            if (!is_array($r) || empty($r['key'])) continue;
+            $key = (string) $r['key'];
+            if (isset($seenKeys[$key])) continue;
+            $seenKeys[$key] = true;
+            $appRows[] = [
+                'key'         => $key,
+                'kind'        => (string) ($r['kind'] ?? ''),
+                'person_name' => (string) ($r['person_name'] ?? ''),
+                'saved_at'    => (string) ($r['saved_at'] ?? ''),
+                'user_id'     => (int) ($r['user_id'] ?? 0),
+                'user_name'   => (string) ($r['user_name'] ?? ''),
+            ];
         }
     }
     usort($appRows, static fn($a, $b) => strcmp((string) $b['saved_at'], (string) $a['saved_at']));

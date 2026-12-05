@@ -109,7 +109,7 @@ foreach ($files as $i => $file) {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=7')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=8')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">

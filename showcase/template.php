@@ -46,8 +46,48 @@ $dashUrl     = $currentUser !== null ? repdoc_panel_home() : $loginUrl;
 $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id']) : 0;
 
 $seoTitle = repdoc_template_meta_title($title, (string) $meta['full'], $description, $type, $slug);
-$seoDesc  = repdoc_template_meta_description($description, (string) $meta['full'], $type);
+$seoDesc  = repdoc_template_meta_description($description, (string) $meta['full'], $type, $slug);
 $social   = repdoc_template_social_image($row);
+
+// Keyword plan (2026-12-06): placement of this file's planned phrases —
+// primary in the usage note + document schema, Bangla synonym variants
+// (Tier B) in the About copy, one download-intent phrase in the preview
+// alt. Banglish/English variants never enter Bangla body sentences.
+$kwEntry   = repdoc_template_keyword_entry($type, $slug);
+$kwPrimary = $kwEntry !== null ? trim((string) ($kwEntry['primary'] ?? '')) : '';
+
+$kwBodyVariants = [];
+$kwAltPhrase    = '';
+if ($kwEntry !== null && is_array($kwEntry['keywords'] ?? null)) {
+    $kwMetaUsed = [];
+    if (is_array($kwEntry['secondary'] ?? null)) {
+        foreach ($kwEntry['secondary'] as $usedPhrase) {
+            $kwMetaUsed[] = trim((string) $usedPhrase);
+        }
+    }
+    foreach ($kwEntry['keywords'] as $phrase) {
+        $phrase = trim((string) $phrase);
+        if ($phrase === '') continue;
+        if ($kwAltPhrase === ''
+            && preg_match('/\p{Bengali}/u', $phrase)
+            && str_ends_with($phrase, 'ডাউনলোড')
+            && !str_contains($phrase, 'ফ্রি')) {
+            $kwAltPhrase = $phrase;
+        }
+        if (count($kwBodyVariants) >= 2) continue;
+        if ($phrase === $kwPrimary) continue;
+        if (!preg_match('/\p{Bengali}/u', $phrase)) continue;
+        if (preg_match('/[A-Za-z]{3,}/', $phrase)) continue;
+        if (str_contains($phrase, 'ডাউনলোড')) continue;
+        if (in_array($phrase, $kwMetaUsed, true)) continue;
+        $kwBodyVariants[] = $phrase;
+    }
+}
+
+$docDescription = $description;
+if ($kwPrimary !== '') {
+    $docDescription = $description . ' এই ফাইলটি ' . $kwPrimary . ' হিসেবে ফ্রি ডাউনলোড করা যায়।';
+}
 
 $extLabel  = strtoupper((string) $row['ext']);
 $mime      = repdoc_template_mime($type, (string) $row['ext']);
@@ -113,7 +153,7 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
         '@type'               => 'DigitalDocument',
         '@id'                 => $canonical . '#document',
         'name'                => $title,
-        'description'         => $description,
+        'description'         => $docDescription,
         'url'                 => $canonical,
         'encodingFormat'      => $mime,
         'fileFormat'          => $mime,
@@ -195,7 +235,7 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
 
                     <figure class="tpl-preview<?= empty($row['thumb']) ? ' tpl-preview-art' : '' ?>" style="--tpl-soft:<?= e((string) $meta['soft']) ?>">
                         <?php if (!empty($row['thumb'])): ?>
-                            <img src="<?= e((string) $row['thumb']) ?>" alt="<?= e($title) ?> — <?= e((string) $meta['full']) ?> টেমপ্লেট প্রিভিউ" width="480" height="360" fetchpriority="high" decoding="async">
+                            <img src="<?= e((string) $row['thumb']) ?>" alt="<?= e($title) ?> — <?= e((string) $meta['full']) ?> টেমপ্লেট প্রিভিউ<?= $kwAltPhrase !== '' ? ' — ' . e($kwAltPhrase) : '' ?>" width="480" height="360" fetchpriority="high" decoding="async">
                         <?php else: ?>
                             <?= repdoc_catalog_preview_art($type) ?>
                         <?php endif; ?>
@@ -210,6 +250,11 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
                             ফাইলটি ডাউনলোড করে নিজের নাম, প্রতিষ্ঠান, তারিখ ও প্রয়োজনীয় তথ্য বসিয়ে সরাসরি ব্যবহার করতে পারবেন।
                             <?= e((string) $meta['note']) ?>
                         </p>
+                        <?php if ($kwBodyVariants !== []): ?>
+                        <p>
+                            অনেকে এই ডকুমেন্টটিকে <?= e(implode(' বা ', $kwBodyVariants)) ?> নামেও খুঁজে থাকেন — ফাইলটি <?= e((string) $meta['full']) ?>-এ খুলে নিজের তথ্য বসালেই ব্যবহারের জন্য তৈরি।
+                        </p>
+                        <?php endif; ?>
                     </section>
 
                     <section class="tpl-section" aria-labelledby="tplHow">
@@ -222,6 +267,9 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
                                 </li>
                             <?php endforeach; ?>
                         </ol>
+                        <?php if ($kwPrimary !== ''): ?>
+                        <p><?= e($kwPrimary) ?> ফ্রি ডাউনলোড করে উপরের ধাপগুলো অনুসরণ করলেই ডকুমেন্টটি ব্যবহারের জন্য তৈরি।</p>
+                        <?php endif; ?>
                     </section>
 
                     <?php if ($related !== []): ?>

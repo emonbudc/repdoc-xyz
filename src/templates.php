@@ -664,9 +664,45 @@ if (!function_exists('repdoc_template_title_overrides')) {
     }
 }
 
+if (!function_exists('repdoc_template_keyword_entry')) {
+    /**
+     * Keyword-plan entry for one Word template (2026-12-06), from the
+     * generated map in src/template_keywords.php: planned title, primary
+     * and secondary Bangla phrases, Banglish/English variants, the full
+     * keyword set and the document cluster. Returns null for non-Word
+     * types and for any slug the plan does not cover, so callers keep
+     * their existing formula behaviour.
+     *
+     * @return array<string,mixed>|null
+     */
+    function repdoc_template_keyword_entry(string $type, string $slug): ?array
+    {
+        static $map = null;
+        if (strtolower(trim($type)) !== 'word') return null;
+        $slug = strtolower(trim($slug));
+        if ($slug === '') return null;
+        if ($map === null) {
+            $path = __DIR__ . '/template_keywords.php';
+            $data = is_file($path) ? require $path : [];
+            $map  = is_array($data) ? $data : [];
+        }
+        $entry = $map[$slug] ?? null;
+        return is_array($entry) ? $entry : null;
+    }
+}
+
 if (!function_exists('repdoc_template_meta_title')) {
     function repdoc_template_meta_title(string $title, string $formatFull, string $description = '', string $type = '', string $slug = ''): string
     {
+        // Keyword plan (2026-12-06): a Word template with a planned title
+        // in the keyword map uses that title verbatim; every other file
+        // keeps the override + derived-subject formula below, untouched.
+        if ($slug !== '') {
+            $kwEntry = repdoc_template_keyword_entry($type, $slug);
+            $kwTitle = $kwEntry !== null ? trim((string) ($kwEntry['title'] ?? '')) : '';
+            if ($kwTitle !== '') return $kwTitle;
+        }
+
         // Per-file override subjects (duplicate-title fix, 2026-11-27):
         // same suffix and 75-char cap as the derived formula.
         if ($slug !== '') {
@@ -734,7 +770,7 @@ if (!function_exists('repdoc_template_meta_title')) {
 }
 
 if (!function_exists('repdoc_template_meta_description')) {
-    function repdoc_template_meta_description(string $description, string $formatFull, string $type = ''): string
+    function repdoc_template_meta_description(string $description, string $formatFull, string $type = '', string $slug = ''): string
     {
         $description = trim((string) preg_replace('/\s+/u', ' ', $description));
         // SEO audit formula (2026-11-27): downloads are free with no login —
@@ -743,6 +779,52 @@ if (!function_exists('repdoc_template_meta_description')) {
             . repdoc_template_format_short($type, $formatFull) . '-এ এডিট করে ব্যবহার করুন।';
 
         if ($description === '') return repdoc_template_trim($suffix, 160);
+
+        // Keyword plan (2026-12-06): weave two of the file's Bangla
+        // secondary phrases into one natural sentence between its own
+        // description and the free-download suffix. Description +
+        // woven sentence + the full suffix can never all fit in the
+        // 160-char cap, so the description part is trimmed first (the
+        // site's usual word-boundary trim) to a budget that always
+        // leaves the woven sentence whole and the suffix's opening
+        // visible; the final trim enforces the cap exactly as before.
+        if ($slug !== '') {
+            $kwEntry   = repdoc_template_keyword_entry($type, $slug);
+            $secondary = $kwEntry !== null && is_array($kwEntry['secondary'] ?? null) ? $kwEntry['secondary'] : [];
+            $phrases   = [];
+            foreach ($secondary as $phrase) {
+                $phrase = trim((string) $phrase);
+                if ($phrase !== '') $phrases[] = $phrase;
+            }
+            // UTF-8-safe word-boundary trim for this path only: the shared
+            // repdoc_template_trim() rtrims a multibyte character list,
+            // which is byte-based and can split a Bangla character when
+            // its output is fed into a second trim (invalid UTF-8 makes
+            // the /u preg_replace in the next call return null).
+            $safeTrim = static function (string $text, int $max): string {
+                $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+                if (mb_strlen($text, 'UTF-8') <= $max) return $text;
+                $cut = mb_substr($text, 0, max(1, $max - 1), 'UTF-8');
+                $pos = mb_strrpos($cut, ' ', 0, 'UTF-8');
+                if ($pos !== false && $pos > max(10, (int) ($max * 0.5))) {
+                    $cut = mb_substr($cut, 0, $pos, 'UTF-8');
+                }
+                return rtrim($cut, ' ') . '…';
+            };
+            foreach ([2, 1] as $take) {
+                $picked = array_slice($phrases, 0, $take);
+                if ($picked === []) break;
+                $woven = $take === 2
+                    ? 'এই ফরম্যাটটি ' . $picked[0] . ' ও ' . $picked[1] . ' হিসেবেও ব্যবহার করা যায়।'
+                    : 'এই ফরম্যাটটি ' . $picked[0] . ' হিসেবেও ব্যবহার করা যায়।';
+                $budget = 160 - mb_strlen($woven, 'UTF-8') - 16;
+                if ($budget < 40) continue;
+                $descPart = mb_strlen($description, 'UTF-8') <= $budget
+                    ? $description
+                    : $safeTrim($description, $budget);
+                return $safeTrim($descPart . ' ' . $woven . ' ' . $suffix, 160);
+            }
+        }
 
         return repdoc_template_trim($description . ' ' . $suffix, 160);
     }

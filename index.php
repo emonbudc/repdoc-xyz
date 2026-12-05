@@ -63,7 +63,7 @@ $__homeFaq = [
 <?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
 <?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="/src/assets/css/homepage.css?v=3">
+<link rel="stylesheet" href="/src/assets/css/homepage.css?v=4">
 <link rel="stylesheet" href="/src/assets/css/header.css?v=6">
 <script src="/src/assets/js/auto-animate.min.js?v=1" defer></script>
 <script src="/src/assets/js/homepage.js?v=1" defer></script>
@@ -383,21 +383,21 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
     </div>
     <a class="ha-pdf-hub" href="/pdf-tools/"><div><b>সব Pdf Tools এক জায়গায়</b><br><span>মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, ওয়াটারমার্ক, পাসওয়ার্ড — সম্পূর্ণ ফ্রি</span></div><em>হাব খুলুন →</em></a>
     <div class="ha-pdf-grid">
-      <a class="ha-pdf-card" href="/pdf-tools/merge/"><b>PDF মার্জ</b><span>একাধিক PDF এক ফাইলে জোড়া দিন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/split/"><b>PDF স্প্লিট</b><span>পৃষ্ঠা অনুযায়ী ভাগ করুন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/extract-pages/"><b>পৃষ্ঠা বের করুন</b><span>শুধু দরকারি পৃষ্ঠা নিন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/remove-pages/"><b>পৃষ্ঠা মুছুন</b><span>অদরকারি পৃষ্ঠা বাদ দিন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/organize/"><b>পৃষ্ঠা সাজান</b><span>নিজের ক্রমে পৃষ্ঠা সাজান</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/compress/"><b>PDF কমপ্রেস</b><span>PDF-এর সাইজ কমান</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/repair/"><b>PDF রিপেয়ার</b><span>নষ্ট PDF সারিয়ে নিন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/pdf-to-jpg/"><b>PDF থেকে JPG</b><span>পৃষ্ঠা ছবি হিসেবে নিন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/jpg-to-pdf/"><b>JPG থেকে PDF</b><span>ছবি দিয়ে PDF বানান</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/rotate/"><b>PDF রোটেট</b><span>উল্টো পৃষ্ঠা সোজা করুন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/watermark/"><b>ওয়াটারমার্ক</b><span>পৃষ্ঠায় নামের স্ট্যাম্প</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/page-numbers/"><b>পৃষ্ঠা নম্বর</b><span>প্রতি পৃষ্ঠায় নম্বর বসান</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/crop/"><b>PDF ক্রপ</b><span>অতিরিক্ত মার্জিন কাটুন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/unlock/"><b>PDF আনলক</b><span>জানা পাসওয়ার্ড তুলুন</span><em>খুলুন →</em></a>
-      <a class="ha-pdf-card" href="/pdf-tools/protect/"><b>PDF প্রোটেক্ট</b><span>PDF-তে পাসওয়ার্ড বসান</span><em>খুলুন →</em></a>
+      <a class="ha-pdf-card" href="/pdf-tools/merge/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/merge.webp" alt="একাধিক PDF একত্র করে মার্জ করার ছবি" loading="lazy"></span><b>PDF মার্জ</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/split/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/split.webp" alt="PDF ফাইল ভাগ করে স্প্লিট করার ছবি" loading="lazy"></span><b>PDF স্প্লিট</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/extract-pages/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/extract-pages.webp" alt="PDF থেকে পৃষ্ঠা বের করার ছবি" loading="lazy"></span><b>পৃষ্ঠা বের করুন</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/remove-pages/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/remove-pages.webp" alt="PDF থেকে পৃষ্ঠা মোছার ছবি" loading="lazy"></span><b>পৃষ্ঠা মুছুন</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/organize/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/organize.webp" alt="PDF পৃষ্ঠা সাজানোর ছবি" loading="lazy"></span><b>পৃষ্ঠা সাজান</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/compress/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/compress.webp" alt="PDF কমপ্রেস করে সাইজ ছোট করার ছবি" loading="lazy"></span><b>PDF কমপ্রেস</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/repair/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/repair.webp" alt="নষ্ট PDF রিপেয়ার করার ছবি" loading="lazy"></span><b>PDF রিপেয়ার</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/pdf-to-jpg/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/pdf-to-jpg.webp" alt="PDF থেকে JPG ছবিতে কনভার্ট করার ছবি" loading="lazy"></span><b>PDF থেকে JPG</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/jpg-to-pdf/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/jpg-to-pdf.webp" alt="JPG ছবি থেকে PDF বানানোর ছবি" loading="lazy"></span><b>JPG থেকে PDF</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/rotate/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/rotate.webp" alt="PDF পৃষ্ঠা রোটেট করার ছবি" loading="lazy"></span><b>PDF রোটেট</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/watermark/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/watermark.webp" alt="PDF-তে ওয়াটারমার্ক বসানোর ছবি" loading="lazy"></span><b>ওয়াটারমার্ক</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/page-numbers/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/page-numbers.webp" alt="PDF-তে পৃষ্ঠা নম্বর বসানোর ছবি" loading="lazy"></span><b>পৃষ্ঠা নম্বর</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/crop/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/crop.webp" alt="PDF ক্রপ করার ছবি" loading="lazy"></span><b>PDF ক্রপ</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/unlock/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/unlock.webp" alt="PDF আনলক করার ছবি" loading="lazy"></span><b>PDF আনলক</b></a>
+      <a class="ha-pdf-card" href="/pdf-tools/protect/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/protect.webp" alt="পাসওয়ার্ড দিয়ে PDF প্রোটেক্ট করার ছবি" loading="lazy"></span><b>PDF প্রোটেক্ট</b></a>
     </div>
   </section>
 

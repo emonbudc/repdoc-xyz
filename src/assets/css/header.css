@@ -327,3 +327,6 @@
         transition: none !important;
     }
 }
+
+/* Variant-B login label must stay on one line */
+.site-head-v2 .btn-login{white-space:nowrap}

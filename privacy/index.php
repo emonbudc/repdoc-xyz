@@ -5,8 +5,9 @@ declare(strict_types=1);
  * Repdoc — Privacy Policy (গোপনীয়তা নীতি).
  *
  * Public, indexable page.
- * Design: homepage-theme restyle (navy hero card, white section cards,
- * sticky TOC, dark CTA) — see src/assets/css/privacy.css.
+ * Design: Soft Modern Card (light hero card with chips, TOC card grid,
+ * section cards with icon medallions, blue-gradient CTA)
+ * — see src/assets/css/privacy.css.
  *
  * Privacy statements are written to reflect the actual implementation:
  * - Form submissions may be stored in the server database.
@@ -85,14 +86,14 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
     >
 
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/privacy.css?v=1')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/privacy.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=7')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=2')) ?>">
 </head>
 
 <body class="catalog-page privacy-page">
@@ -109,49 +110,80 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
     ]);
     ?>
 
-    <section class="cat-hero privacy-hero" aria-labelledby="privacyHeroTitle">
-        <div class="container cat-hero-inner">
-            <div class="cat-hero-copy">
-                <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true">Privacy</span>স্বচ্ছতা ও নিরাপত্তা</p>
-                <h1 class="reg-title cat-title" id="privacyHeroTitle">গোপনীয়তা নীতি</h1>
-                <span class="reg-rule cat-rule" aria-hidden="true"></span>
-                <p class="cat-lead">
+    <main class="container">
+        <div class="pp-page privacy-main">
+            <section class="pp-hero pp-reveal" aria-labelledby="privacyHeroTitle">
+                <div class="pp-medallion" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/><rect x="11" y="7" width="2" height="5" fill="#EAF0FE"/><circle cx="12" cy="15" r="1.1" fill="#EAF0FE"/></svg>
+                </div>
+                <p class="pp-pill"><span class="pp-pill-dot" aria-hidden="true"></span><span class="pp-pill-no">Privacy</span>স্বচ্ছতা ও নিরাপত্তা</p>
+                <h1 class="pp-title" id="privacyHeroTitle">গোপনীয়তা নীতি</h1>
+                <p class="pp-lead">
                     আপনার তথ্য কোথায় যায়, কে দেখতে পারে, আর আপনি কী করতে পারেন — সবটা
                     সহজ ভাষায়, লুকোছাপা ছাড়া এখানে লেখা আছে। পড়তে পাঁচ মিনিট লাগবে;
                     সেই পাঁচ মিনিটই আপনার তথ্যের ওপর আপনার নিয়ন্ত্রণ।
                 </p>
-            </div>
-        </div>
-    </section>
+                <div class="pp-chips">
+                    <span class="pp-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>সর্বশেষ হালনাগাদ: ২ ডিসেম্বর ২০২৬</span>
+                    <span class="pp-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>পড়তে ৫ মিনিট</span>
+                    <span class="pp-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>৬টি ধারা</span>
+                </div>
+            </section>
 
-    <main class="container">
-        <div class="pp-page privacy-main">
                 <nav class="pp-crumbs" aria-label="Breadcrumb">
                     <a href="<?= e($HOME) ?>">হোম</a>
                     <span aria-hidden="true"> › </span>
                     <span aria-current="page">গোপনীয়তা নীতি</span>
                 </nav>
 
-                <p class="pp-updated">
-                    সর্বশেষ হালনাগাদ: ২ ডিসেম্বর ২০২৬
-                </p>
+                <div class="pp-toc-head pp-reveal">
+                    <h2 class="pp-toc-title">সূচিপত্র</h2>
+                    <p class="pp-toc-sub">যেকোনো ধারায় সরাসরি যান</p>
+                </div>
 
-                <nav class="pp-toc" aria-label="এই পৃষ্ঠার সূচি">
-                    <a href="#pp-safe">নিরাপত্তা</a>
-                    <a href="#pp-flow">ফর্ম ও ডকুমেন্ট</a>
-                    <a href="#pp-access">কারা দেখতে পারেন</a>
-                    <a href="#pp-cookies">কুকি ও তৃতীয় পক্ষ</a>
-                    <a href="#pp-rights">আপনার অধিকার</a>
-                    <a href="#pp-updates">নীতির পরিবর্তন</a>
+                <nav class="pp-toc-grid pp-reveal" aria-label="গোপনীয়তা নীতির সূচিপত্র">
+                    <a class="pp-toc-card" href="#pp-safe">
+                        <span class="pp-toc-badge" data-num="০১" aria-hidden="true"></span>
+                        <span class="pp-toc-name">আপনার তথ্যের নিরাপত্তা</span>
+                        <svg class="pp-toc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </a>
+                    <a class="pp-toc-card" href="#pp-flow">
+                        <span class="pp-toc-badge" data-num="০২" aria-hidden="true"></span>
+                        <span class="pp-toc-name">ফর্ম ও ডকুমেন্ট তৈরির প্রক্রিয়া</span>
+                        <svg class="pp-toc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </a>
+                    <a class="pp-toc-card" href="#pp-access">
+                        <span class="pp-toc-badge" data-num="০৩" aria-hidden="true"></span>
+                        <span class="pp-toc-name">আপনার তথ্য কারা দেখতে পারেন?</span>
+                        <svg class="pp-toc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </a>
+                    <a class="pp-toc-card" href="#pp-cookies">
+                        <span class="pp-toc-badge" data-num="০৪" aria-hidden="true"></span>
+                        <span class="pp-toc-name">কুকি ও তৃতীয় পক্ষের সেবা</span>
+                        <svg class="pp-toc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </a>
+                    <a class="pp-toc-card" href="#pp-rights">
+                        <span class="pp-toc-badge" data-num="০৫" aria-hidden="true"></span>
+                        <span class="pp-toc-name">আপনার অধিকার ও তথ্য সংশোধন</span>
+                        <svg class="pp-toc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </a>
+                    <a class="pp-toc-card" href="#pp-updates">
+                        <span class="pp-toc-badge" data-num="০৬" aria-hidden="true"></span>
+                        <span class="pp-toc-name">গোপনীয়তা নীতির পরিবর্তন</span>
+                        <svg class="pp-toc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                    </a>
                 </nav>
 
         <!-- Section 1: Information security -->
-        <section class="pp-section" aria-labelledby="pp-safe">
+        <section class="pp-section pp-reveal" aria-labelledby="pp-safe">
 
-            <h2 id="pp-safe">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>
-                ১. আপনার তথ্যের নিরাপত্তা
-            </h2>
+            <div class="pp-sec-head">
+                <span class="pp-sec-medallion" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></span>
+                <div class="pp-sec-titles">
+                    <span class="pp-sec-num" data-num="০১" aria-hidden="true"></span>
+                    <h2 id="pp-safe">১. আপনার তথ্যের নিরাপত্তা</h2>
+                </div>
+            </div>
 
             <p class="pp-summary"><strong>এক কথায়:</strong> আপনার তথ্য সুরক্ষিত রাখতে আমরা যথাসাধ্য ব্যবস্থা নিই, পাসওয়ার্ড কখনো সরাসরি রাখি না — তবে শতভাগ নিরাপত্তার গ্যারান্টি কেউ দিতে পারে না, আমরাও দিই না।</p>
 
@@ -196,12 +228,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         </section>
 
         <!-- Section 2: Forms and document generation -->
-        <section class="pp-section" aria-labelledby="pp-flow">
+        <section class="pp-section pp-reveal" aria-labelledby="pp-flow">
 
-            <h2 id="pp-flow">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>
-                ২. ফর্ম ও ডকুমেন্ট তৈরির প্রক্রিয়া
-            </h2>
+            <div class="pp-sec-head">
+                <span class="pp-sec-medallion" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></span>
+                <div class="pp-sec-titles">
+                    <span class="pp-sec-num" data-num="০২" aria-hidden="true"></span>
+                    <h2 id="pp-flow">২. ফর্ম ও ডকুমেন্ট তৈরির প্রক্রিয়া</h2>
+                </div>
+            </div>
 
             <p class="pp-summary"><strong>এক কথায়:</strong> ফর্মে দেওয়া তথ্য আমাদের সার্ভারে পৌঁছাতে ও সংরক্ষিত হতে পারে — “তথ্য কখনো সার্ভারে যায় না” এমন দাবি আমরা করি না।</p>
 
@@ -234,12 +269,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         </section>
 
         <!-- Section 3: Access and disclosure -->
-        <section class="pp-section" aria-labelledby="pp-access">
+        <section class="pp-section pp-reveal" aria-labelledby="pp-access">
 
-            <h2 id="pp-access">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-user"/></svg>
-                ৩. আপনার তথ্য কারা দেখতে পারেন?
-            </h2>
+            <div class="pp-sec-head">
+                <span class="pp-sec-medallion" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></span>
+                <div class="pp-sec-titles">
+                    <span class="pp-sec-num" data-num="০৩" aria-hidden="true"></span>
+                    <h2 id="pp-access">৩. আপনার তথ্য কারা দেখতে পারেন?</h2>
+                </div>
+            </div>
 
             <p class="pp-summary"><strong>এক কথায়:</strong> আপনি নিজে, আর সাইট চালানোর দায়িত্বে থাকা অনুমোদিত অ্যাডমিন — এর বাইরে কারও কাছে আপনার তথ্য বিক্রি বা প্রকাশ করা হয় না।</p>
 
@@ -278,12 +316,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         </section>
 
         <!-- Section 4: Cookies and third parties -->
-        <section class="pp-section" aria-labelledby="pp-cookies">
+        <section class="pp-section pp-reveal" aria-labelledby="pp-cookies">
 
-            <h2 id="pp-cookies">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-link"/></svg>
-                ৪. কুকি ও তৃতীয় পক্ষের সেবা
-            </h2>
+            <div class="pp-sec-head">
+                <span class="pp-sec-medallion" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#1E4FE0" stroke-width="2.1"/><circle cx="9" cy="9.4" r="1.5"/><circle cx="14.8" cy="8.8" r="1.3"/><circle cx="10" cy="14.6" r="1.6"/><circle cx="15.2" cy="13.8" r="1.2"/></svg></span>
+                <div class="pp-sec-titles">
+                    <span class="pp-sec-num" data-num="০৪" aria-hidden="true"></span>
+                    <h2 id="pp-cookies">৪. কুকি ও তৃতীয় পক্ষের সেবা</h2>
+                </div>
+            </div>
 
             <p class="pp-summary"><strong>এক কথায়:</strong> আমরা শুধু লগইন চালু রাখার সেশন কুকি ব্যবহার করি; বিজ্ঞাপন বা ট্র্যাকিং কুকি ব্যবহার না করাই আমাদের নীতি।</p>
 
@@ -311,12 +352,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         </section>
 
         <!-- Section 5: User rights -->
-        <section class="pp-section" aria-labelledby="pp-rights">
+        <section class="pp-section pp-reveal" aria-labelledby="pp-rights">
 
-            <h2 id="pp-rights">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg>
-                ৫. আপনার অধিকার ও তথ্য সংশোধন
-            </h2>
+            <div class="pp-sec-head">
+                <span class="pp-sec-medallion" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span>
+                <div class="pp-sec-titles">
+                    <span class="pp-sec-num" data-num="০৫" aria-hidden="true"></span>
+                    <h2 id="pp-rights">৫. আপনার অধিকার ও তথ্য সংশোধন</h2>
+                </div>
+            </div>
 
             <p class="pp-summary"><strong>এক কথায়:</strong> তথ্য বদলাতে, সহায়তা পেতে বা অ্যাকাউন্ট মুছে ফেলতে চাইলে লগইন করে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</p>
 
@@ -343,12 +387,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         </section>
 
         <!-- Section 6: Policy updates -->
-        <section class="pp-section" aria-labelledby="pp-updates">
+        <section class="pp-section pp-reveal" aria-labelledby="pp-updates">
 
-            <h2 id="pp-updates">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-clock"/></svg>
-                ৬. গোপনীয়তা নীতির পরিবর্তন
-            </h2>
+            <div class="pp-sec-head">
+                <span class="pp-sec-medallion" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>
+                <div class="pp-sec-titles">
+                    <span class="pp-sec-num" data-num="০৬" aria-hidden="true"></span>
+                    <h2 id="pp-updates">৬. গোপনীয়তা নীতির পরিবর্তন</h2>
+                </div>
+            </div>
 
             <p class="pp-summary"><strong>এক কথায়:</strong> নীতি বদলালে এই পেজেই নতুন নীতি আর হালনাগাদের তারিখ প্রকাশ পাবে।</p>
 
@@ -363,6 +410,7 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         </section>
 
         <!-- Navigation actions -->
+        <div class="pp-cta pp-reveal">
         <div class="pp-actions">
 
             <a
@@ -386,10 +434,36 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
             নির্ভরযোগ্য ও দায়িত্বশীল প্ল্যাটফর্ম।
         </p>
         </div>
+        </div>
     </main>
 
     <?php repdoc_catalog_footer(['home' => $HOME, 'login' => $LOGIN_URL, 'apply' => $APPLY_URL, 'guide_href' => repdoc_url('/') . '#guide']); ?>
 
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
+    <script>
+    (function () {
+        var els = document.querySelectorAll('.pp-reveal');
+        if (!els.length) return;
+        var revealAll = function () {
+            els.forEach(function (el) { el.classList.add('pp-in'); });
+        };
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) { revealAll(); return; }
+        document.documentElement.classList.add('pp-js');
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) {
+                    en.target.classList.add('pp-in');
+                    io.unobserve(en.target);
+                }
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+        els.forEach(function (el, i) {
+            el.style.transitionDelay = ((i % 3) * 60) + 'ms';
+            io.observe(el);
+        });
+        setTimeout(revealAll, 1600);
+    })();
+    </script>
 </body>
 </html>

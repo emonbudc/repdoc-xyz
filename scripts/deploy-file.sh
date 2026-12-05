@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Deploy files to the hosting account.
+#
+# Transport history: until 2026-12-05 this used SFTP (sshpass) against the
+# old cPanel server. After the move to bdix15 (FlyPanel) the SFTP endpoint no
+# longer exists, so uploads now go over FTP/FTPS to the deploy@ FTP account
+# whose home directory IS public_html — repo-relative paths map 1:1.
+# The workflow still passes the connection through the SFTP_* env names
+# (SFTP_HOST/SFTP_PORT/SFTP_USER/SFTP_PASS secrets now hold the FTP values),
+# so no workflow-file change was needed.
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${REPDOC_ENV_FILE:-$HOME/.repdoc-xyz.env}"
 
@@ -10,28 +20,26 @@ if [[ -f "$ENV_FILE" ]]; then
   set +a
 fi
 
-SFTP_HOST="${SFTP_HOST:-cpanel.repdoc.xyz}"
-SFTP_PORT="${SFTP_PORT:-8335}"
+SFTP_HOST="${SFTP_HOST:-bdix15.secureservercompany.com}"
+SFTP_PORT="${SFTP_PORT:-21}"
 SFTP_USER="${SFTP_USER:-}"
 SFTP_PASS="${SFTP_PASS:-}"
-REMOTE_ROOT="${REPDOC_REMOTE_ROOT:-public_html}"
 
 if [[ $# -eq 0 ]]; then
   echo "usage: $0 <repo-relative-file> [more-files...]" >&2
   exit 2
 fi
 if [[ -z "$SFTP_USER" || -z "$SFTP_PASS" ]]; then
-  echo "missing SFTP user/password (set SFTP_USER and SFTP_PASS)" >&2
+  echo "missing FTP user/password (set SFTP_USER and SFTP_PASS)" >&2
   exit 2
 fi
-if ! command -v sshpass >/dev/null 2>&1; then
-  echo "sshpass is required (pkg install sshpass)" >&2
+if ! command -v curl >/dev/null 2>&1; then
+  echo "curl is required" >&2
   exit 2
 fi
 
-batch="$(mktemp)"
-trap 'rm -f "$batch"' EXIT
-remote_files=()
+srcs=()
+rels=()
 
 for arg in "$@"; do
   if [[ "$arg" = /* ]]; then
@@ -60,29 +68,33 @@ for arg in "$@"; do
   case "$rel" in
     .git/*|.github/*|scripts/*|tests/*|android/*|cgi-bin/*|tools/votersearch/data/*|tools/votersearch-V2/photos/*)
       echo "refusing protected path: $rel" >&2; exit 2 ;;
-    love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/hosting-config.php|.env|php.ini|access_log|.DS_Store)
+    love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/hosting-config.php|love/mail-config.php|.env|php.ini|access_log|.DS_Store)
       echo "refusing protected file: $rel" >&2; exit 2 ;;
     *.md|*.log|*.zip|*.bak|*.old|*.backup)
       echo "refusing non-runtime file: $rel" >&2; exit 2 ;;
   esac
 
-  remote="$REMOTE_ROOT/$rel"
-  remote_dir="$(dirname "$remote")"
-  cur="$REMOTE_ROOT"
-  printf -- '-mkdir "%s"\n-chmod 755 "%s"\n' "$cur" "$cur" >> "$batch"
-  if [[ "$remote_dir" != "$REMOTE_ROOT" ]]; then
-    IFS='/' read -r -a parts <<< "${remote_dir#"$REMOTE_ROOT"/}"
-    for part in "${parts[@]}"; do
-      cur="$cur/$part"
-      printf -- '-mkdir "%s"\n-chmod 755 "%s"\n' "$cur" "$cur" >> "$batch"
-    done
-  fi
-  printf 'put "%s" "%s"\nchmod 644 "%s"\n' "$src" "$remote" "$remote" >> "$batch"
-  remote_files+=("$remote")
+  srcs+=("$src")
+  rels+=("$rel")
 done
 
 start=$(date +%s)
-SSHPASS="$SFTP_PASS" sshpass -e sftp -P "$SFTP_PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -oLogLevel=ERROR "$SFTP_USER@$SFTP_HOST" < "$batch"
+for i in "${!rels[@]}"; do
+  rel="${rels[$i]}"
+  src="${srcs[$i]}"
+  url="ftp://${SFTP_HOST}:${SFTP_PORT}/${rel}"
+  if curl -sS --fail --ftp-pasv --ftp-create-dirs --ssl-reqd \
+        --connect-timeout 20 --max-time 180 \
+        -T "$src" --user "${SFTP_USER}:${SFTP_PASS}" "$url"; then
+    echo "FTPS uploaded: $rel"
+  else
+    echo "FTPS failed, retrying plain FTP: $rel"
+    curl -sS --fail --ftp-pasv --ftp-create-dirs \
+          --connect-timeout 20 --max-time 180 \
+          -T "$src" --user "${SFTP_USER}:${SFTP_PASS}" "$url"
+    echo "FTP uploaded: $rel"
+  fi
+done
 end=$(date +%s)
-printf 'deployed %d file(s) in %ss\n' "${#remote_files[@]}" "$((end-start))"
-printf '  %s\n' "${remote_files[@]}"
+printf 'deployed %d file(s) in %ss\n' "${#rels[@]}" "$((end-start))"
+printf '  %s\n' "${rels[@]}"

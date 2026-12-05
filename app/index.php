@@ -105,7 +105,7 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
         @media (max-width: 560px) { .appdl-card { justify-content: center; text-align: center; } .appdl-chips { justify-content: center; } .appdl-dl { width: 100%; text-align: center; } }
     </style>
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=5')) ?>">
 </head>
 
 <body class="catalog-page app-page">

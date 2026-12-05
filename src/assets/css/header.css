@@ -413,3 +413,7 @@
         color: var(--hd-blue);
     }
 }
+
+/* Icon size hard guard (v5): never let theme rules inflate header icons */
+.site-head-v2 svg.hd-ico{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex:none!important}
+.site-head-v2 svg.hd-chev{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;flex:none!important}

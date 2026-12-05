@@ -330,3 +330,5 @@
 
 /* Variant-B login label must stay on one line */
 .site-head-v2 .btn-login{white-space:nowrap}
+.site-head-v2 .btn-login{flex:none}
+.site-head-v2 .btn-login span{white-space:nowrap}

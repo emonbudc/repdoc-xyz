@@ -795,16 +795,23 @@ if (!function_exists('repdoc_catalog_render')) {
                                             $ofImg = function_exists('repdoc_office_topic_img')
                                                 ? repdoc_office_topic_img($ofTopic)
                                                 : '';
+                                            // Files without a Bengali title show their
+                                            // Bengali description as the card title
+                                            // (matches the approved redesign preview).
+                                            $ofTitle = $title;
+                                            if (!preg_match('/[\x{0980}-\x{09FF}]/u', $ofTitle) && trim((string) ($f['description'] ?? '')) !== '') {
+                                                $ofTitle = (string) $f['description'];
+                                            }
                                         ?>
                                         <div class="cat-file-thumb of-thumb">
                                             <?php if ($ofImg !== ''): ?>
-                                                <img class="cat-thumb-img" src="<?= e($ofImg) ?>" alt="<?= e($title) ?>" width="640" height="427" loading="lazy" decoding="async">
+                                                <img class="cat-thumb-img" src="<?= e($ofImg) ?>" alt="<?= e($ofTitle) ?>" width="640" height="427" loading="lazy" decoding="async">
                                             <?php endif; ?>
                                             <span class="of-fmt-badge"><?= repdoc_catalog_logo_img((string) $f['type'], 15) ?></span>
                                             <?php if ($isNew): ?><span class="cat-new">নতুন</span><?php endif; ?>
                                         </div>
                                         <div class="cat-file-body of-body">
-                                            <h3 class="cat-file-name of-name" title="<?= e($title) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($title) ?></a><?php else: ?><?= e($title) ?><?php endif; ?></h3>
+                                            <h3 class="cat-file-name of-name" title="<?= e($ofTitle) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($ofTitle) ?></a><?php else: ?><?= e($ofTitle) ?><?php endif; ?></h3>
                                             <?php if ($sizeText !== ''): ?><p class="of-size"><?= e($sizeText) ?></p><?php endif; ?>
                                         </div>
                                         <div class="cat-file-foot of-foot">

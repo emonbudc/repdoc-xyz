@@ -85,13 +85,18 @@ if ($gateStatus === 'gate') {
     if ($curFile !== null) {
         $bnSize = static function (int $b): string {
             $s = $b >= 1048576
-                ? rtrim(rtrim(number_format($b / 1048576, 1), '0'), '.') . ' MB'
-                : (string) max(1, (int) round($b / 1024)) . ' KB';
+                ? number_format($b / 1048576, 1) . ' MB'
+                : number_format($b / 1024, 1) . ' KB';
             return strtr($s, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         };
         $curText = (string) ($curFile['title'] ?? '') . ' ' . (string) ($curFile['description'] ?? '');
         $topic = repdoc_office_topic($base, $curText);
         $gateOpts['title'] = (string) ($curFile['title'] ?? '');
+        // Same display rule as the library cards: no Bengali title →
+        // the Bengali description becomes the heading.
+        if (!preg_match('/[\x{0980}-\x{09FF}]/u', $gateOpts['title']) && trim((string) ($curFile['description'] ?? '')) !== '') {
+            $gateOpts['title'] = (string) $curFile['description'];
+        }
         $gateOpts['img'] = repdoc_office_topic_img($topic);
         $rel = [];
         foreach ($allFiles as $f) {

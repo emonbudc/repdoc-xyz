@@ -144,13 +144,12 @@ if (!function_exists('repdoc_download_gate_render')) {
         };
         $sizeText = '';
         if (!empty($opts['size'])) {
+            // Same format as the library cards (repdoc_catalog_human_size).
             $b = (int) $opts['size'];
-            if ($b >= 1048576) {
-                $mb = rtrim(rtrim(number_format($b / 1048576, 1), '0'), '.');
-                $sizeText = strtr($mb, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']) . ' MB';
-            } else {
-                $sizeText = $bnGate((int) max(1, round($b / 1024))) . ' KB';
-            }
+            $raw = $b >= 1048576
+                ? number_format($b / 1048576, 1) . ' MB'
+                : number_format($b / 1024, 1) . ' KB';
+            $sizeText = strtr($raw, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯', '.' => '.']);
         }
         $dispTitle = (string) ($opts['title'] ?? '') !== '' ? (string) $opts['title'] : $fileName;
         $dispImg = (string) ($opts['img'] ?? '');
@@ -294,7 +293,7 @@ if (!function_exists('repdoc_download_gate_render')) {
     </div>
 </div>
 <div class="adsbox ad-banner ad-placement" id="adBait" style="position:absolute;left:-9999px;top:-9999px;width:10px;height:10px" aria-hidden="true">&nbsp;</div>
-<script>
+<script nonce="<?= e(repdoc_csp_nonce()) ?>">
 (function () {
     var BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[+d]; }); }

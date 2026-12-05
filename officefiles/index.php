@@ -110,7 +110,7 @@ foreach ($files as $i => $file) {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=6')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
@@ -157,6 +157,6 @@ foreach ($files as $i => $file) {
         'closing_text'  => 'Word, Excel ও PowerPoint টেমপ্লেট ফ্রিতে ডাউনলোড করুন — সাবস্ক্রিপশন থাকলে বিজ্ঞাপন ছাড়াই এক ক্লিকে।',
     ]);
     ?>
-    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=2')) ?>" defer></script>
+    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=3')) ?>" defer></script>
 </body>
 </html>

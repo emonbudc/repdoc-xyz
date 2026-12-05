@@ -283,7 +283,7 @@ $landIsAdmin = is_admin();
             </form>
 
             <p class="land-note">
-                এটি স্বতন্ত্র টুলস পেজ — সরকারি পোর্টাল নয়। সরকারি কাজে
+                সরকারি কাজে
                 <a href="https://land.gov.bd" target="_blank" rel="noopener noreferrer">land.gov.bd</a>
                 ব্যবহার করুন।
             </p>

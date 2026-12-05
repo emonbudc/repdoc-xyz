@@ -2,7 +2,7 @@
    Tokens: Ink Navy sidebar, Repdoc Blue primary/active, Sky Tint
    hover/selected, Paper content background, Slate secondary text,
    Amber ONLY for pending badges. Icons: Google Material Icons.
-   Headings: Anek Bangla; body: Hind Siliguri. */
+   Headings: Anek Bangla; body: Anek Bangla. */
 
 .admin-body {
     --sb-navy: #0B1F3A;
@@ -15,13 +15,13 @@
     --sb-label: #8EA0BD;
     --sb-text: #C3CFE3;
     background: var(--sb-paper);
-    font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+    font-family: "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
 }
 
 .admin-body h1,
 .admin-body h2,
 .admin-body .admin-title {
-    font-family: "Anek Bangla", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+    font-family: "Anek Bangla", "Noto Sans Bengali", sans-serif;
 }
 
 /* Material Icons inside the admin chrome */

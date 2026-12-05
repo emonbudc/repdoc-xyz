@@ -42,7 +42,7 @@
 
 /* ── Headings / page head ────────────────────────────────────── */
 .admin-body h3 {
-    font-family: "Anek Bangla", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+    font-family: "Anek Bangla", "Noto Sans Bengali", sans-serif;
 }
 .admin-body .admin-page-head {
     display: flex;

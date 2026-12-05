@@ -191,7 +191,7 @@ tinymce.init({
   plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table wordcount help',
   toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist outdent indent | link image media table | blogCallout blogFaq | removeformat code fullscreen preview',
   block_formats: 'অনুচ্ছেদ=p; শিরোনাম ২=h2; শিরোনাম ৩=h3; শিরোনাম ৪=h4',
-  content_style: 'body{font-family:"Hind Siliguri",sans-serif;font-size:16px;line-height:1.7} .blog-callout{background:#EEF5FF;border-left:4px solid #1E4FE0;border-radius:8px;padding:10px 14px} .blog-callout-warn{background:#FFF6E8;border-color:#D97706}',
+  content_style: 'body{font-family:"Anek Bangla",sans-serif;font-size:16px;line-height:1.7} .blog-callout{background:#EEF5FF;border-left:4px solid #1E4FE0;border-radius:8px;padding:10px 14px} .blog-callout-warn{background:#FFF6E8;border-color:#D97706}',
   valid_elements: '*[*]',
   setup: function (ed) {
     ed.ui.registry.addButton('blogCallout', {

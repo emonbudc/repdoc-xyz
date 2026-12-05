@@ -339,7 +339,6 @@ if (!function_exists('repdoc_catalog_footer')) {
                     </a>
                     <p class="footer-tagline">বাংলাদেশ · অপারেটর ডকুমেন্ট টুলকিট</p>
                     <p class="footer-about">ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, AI, PLP আকারে। এক অ্যাকাউন্টেই সব টুল।</p>
-                    <p class="footer-legal">স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</p>
                     <ul class="social-links social-links--icons" aria-label="সোশ্যাল মিডিয়া">
                         <li><a href="https://github.com/Repdoc-BD" target="_blank" rel="noopener" aria-label="Repdoc on GitHub">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>

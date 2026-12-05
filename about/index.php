@@ -165,11 +165,6 @@ $faqs = [
                             <span>অ্যাকাউন্টেই সব</span>
                         </div>
                     </div>
-
-                    <p class="cat-hero-note">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>
-                        স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।
-                    </p>
                 </div>
 
                 <figure class="cat-hero-art about-hero-figure">

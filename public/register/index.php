@@ -181,7 +181,6 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 </form>
             <?php endif; ?>
         </div>
-        <p class="apply-foot" style="text-align:center;margin-top:16px">স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</p>
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>

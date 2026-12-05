@@ -735,3 +735,242 @@ table.data tbody tr:hover td { background: var(--bg-base); }
     .admin-topbar-user .who { display: none; }
     .admin-crumb { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   App download page (/app/) — homepage home-ant theme restyle.
+   Every rule is scoped under .app-page (the body class used only by
+   app/index.php) so the shared auth/admin rules above stay untouched.
+   Page content font: Anek Bangla only (weights carry hierarchy).
+   Load order on the page: tokens → shell → home → catalog → app →
+   public-theme → header → footer; body/main prefixes keep these
+   overrides ahead of public-theme's single-class hero rules.
+   ═══════════════════════════════════════════════════════════════ */
+.app-page {
+    --ap-blue: #1E4FE0;
+    --ap-blue-dark: #163BB0;
+    --ap-blue-soft: #EAF0FF;
+    --ap-navy: #0B1424;
+    --ap-navy-2: #111E33;
+    --ap-border: #E3EAF6;
+    --ap-shadow: 0 4px 24px rgba(11, 20, 36, .06), 0 1px 3px rgba(11, 20, 36, .04);
+    --ap-shadow-hover: 0 10px 32px rgba(30, 79, 224, .12), 0 2px 8px rgba(11, 20, 36, .06);
+}
+body.app-page .cat-hero,
+.app-page main {
+    font-family: "Anek Bangla", system-ui, -apple-system, sans-serif;
+}
+.app-page main h1, .app-page main h2, .app-page main h3,
+body.app-page .cat-hero h1 {
+    font-family: "Anek Bangla", system-ui, sans-serif;
+}
+.app-page main {
+    background: #F3F6FC;
+    width: min(1200px, calc(100% - 32px));
+    max-width: 1200px;
+    padding-inline: 0;
+}
+
+/* ── Hero: inset dark-navy rounded card ──────────────────────── */
+body.app-page .cat-hero {
+    padding: 26px 0 36px;
+    border-bottom: 0;
+    background: transparent;
+}
+body.app-page .cat-hero::before,
+body.app-page .cat-hero::after { content: none; display: none; }
+body.app-page .cat-hero-inner {
+    width: min(1200px, calc(100% - 32px));
+    max-width: 1200px;
+    padding: clamp(26px, 4vw, 46px);
+    border-radius: 24px;
+    background:
+        radial-gradient(60% 90% at 100% 0%, rgba(30, 79, 224, .38), transparent 65%),
+        linear-gradient(135deg, var(--ap-navy) 0%, var(--ap-navy-2) 100%);
+    box-shadow: 0 24px 50px -28px rgba(11, 20, 36, .45);
+    color: #fff;
+}
+body.app-page .reg-kicker {
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: var(--space-3);
+    padding: 5px 13px 5px 6px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 999px;
+    background: rgba(30, 79, 224, .28);
+    color: #BFD2FF;
+    font-family: "Anek Bangla", sans-serif;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: none;
+    width: fit-content;
+}
+body.app-page .reg-no {
+    padding: 2px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ap-blue);
+    color: #fff;
+    font-family: "Anek Bangla", sans-serif;
+    transform: none;
+}
+body.app-page .cat-title {
+    color: #fff;
+    max-width: 15em;
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-align: left;
+    animation: app-hero-rise .6s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes app-hero-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.app-page .cat-title { animation: none; }
+}
+body.app-page .cat-rule { background: var(--ap-blue); }
+body.app-page .cat-lead { color: #C3D2EE; max-width: 42em; }
+
+/* ── Download card + content column ──────────────────────────── */
+.app-page .appdl { max-width: 880px; margin: 0 auto; padding: 8px 0 64px; }
+.app-page .appdl-card {
+    display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--ap-shadow);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.app-page .appdl-card:hover {
+    transform: translateY(-3px);
+    border-color: #D4DEF2;
+    box-shadow: var(--ap-shadow-hover);
+}
+.app-page .appdl-icon {
+    width: 96px; height: 96px; flex: 0 0 auto;
+    border: 1px solid var(--ap-border);
+    border-radius: 22px;
+    object-fit: contain;
+    background: var(--ap-blue-soft);
+}
+.app-page .appdl-meta { flex: 1 1 260px; min-width: 240px; }
+.app-page .appdl-meta h2 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; }
+.app-page .appdl-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.app-page .appdl-chip {
+    font-size: .82rem; font-weight: 600;
+    background: var(--ap-blue-soft);
+    border: 1px solid #D4DEF2;
+    color: var(--ap-blue-dark);
+    border-radius: 999px; padding: 4px 12px;
+}
+.app-page .appdl-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--ap-blue); color: #fff;
+    font-weight: 700; font-size: 1.05rem;
+    padding: 14px 28px; border-radius: 14px;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(30, 79, 224, .35);
+    transition: background .18s ease;
+}
+.app-page .appdl-btn:hover { background: var(--ap-blue-dark); color: #fff; }
+.app-page .appdl-btn:focus-visible { outline: 3px solid var(--ap-blue); outline-offset: 3px; }
+.app-page .appdl-inapp {
+    background: var(--ap-blue-soft);
+    border: 1px solid var(--ap-blue);
+    color: var(--ap-blue-dark);
+    border-radius: 14px; padding: 14px 18px;
+    font-weight: 600; margin: 0 0 18px;
+}
+
+/* ── Section heads: big Anek heading + blue rule ─────────────── */
+.app-page .appdl h3.app-sec-title {
+    margin: 44px 0 16px;
+    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.35;
+}
+.app-page .appdl h3.app-sec-title::before {
+    content: "";
+    display: block;
+    width: 34px; height: 5px;
+    margin-bottom: 10px;
+    border-radius: 3px;
+    background: var(--ap-blue);
+}
+
+/* ── Install steps: white cards, blue number badges ──────────── */
+.app-page .appdl-steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.app-page .appdl-steps li {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--bg-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-shadow: var(--ap-shadow);
+    line-height: 1.75;
+}
+.app-page .appdl-steps .no {
+    counter-increment: step;
+    flex: 0 0 auto;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--ap-blue); color: #fff;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+}
+.app-page .appdl-steps .no::before { content: counter(step); }
+
+/* ── Feature cards: homepage card style + hover lift ─────────── */
+.app-page .appdl-feats {
+    list-style: none; margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+}
+.app-page .appdl-feats li {
+    background: var(--bg-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: 18px;
+    padding: 20px 18px;
+    box-shadow: var(--ap-shadow);
+    line-height: 1.7;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.app-page .appdl-feats li:hover {
+    transform: translateY(-3px);
+    border-color: #D4DEF2;
+    box-shadow: var(--ap-shadow-hover);
+}
+.app-page .appdl-feats strong { display: block; margin-bottom: 4px; font-size: 1rem; font-weight: 700; }
+
+/* ── Update note: soft blue card ─────────────────────────────── */
+.app-page .appdl-note {
+    background: var(--ap-blue-soft);
+    border: 1px solid #D4DEF2;
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-top: 28px;
+    line-height: 1.75;
+}
+.app-page .appdl-note strong { display: block; margin-bottom: 4px; color: var(--ap-navy); }
+
+/* ── Dark theme: keep soft-blue accents legible ──────────────── */
+[data-theme="dark"] .app-page main { background: var(--bg-base); }
+[data-theme="dark"] .app-page .appdl-chip { background: rgba(30, 79, 224, .18); border-color: #2A4A73; color: #A9C2FF; }
+[data-theme="dark"] .app-page .appdl-note { background: rgba(30, 79, 224, .14); border-color: #2A4A73; }
+[data-theme="dark"] .app-page .appdl-note strong { color: #DCE7FB; }
+
+@media (max-width: 640px) {
+    body.app-page .cat-hero { padding-top: 16px; }
+    body.app-page .cat-hero-inner { border-radius: 20px; }
+    body.app-page .cat-title { font-size: clamp(1.8rem, 8vw, 2.3rem); line-height: 1.35; }
+}
+@media (max-width: 560px) {
+    .app-page .appdl-card { justify-content: center; text-align: center; }
+    .app-page .appdl-chips { justify-content: center; }
+    .app-page .appdl-dl { width: 100%; text-align: center; }
+    .app-page .appdl-btn { width: 100%; justify-content: center; }
+}

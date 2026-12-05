@@ -77,35 +77,15 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=1')) ?>">
-    <style>
-        .appdl { max-width: 880px; margin: 0 auto; padding: 8px 20px 64px; }
-        .appdl-card { display: flex; gap: 20px; align-items: center; background: var(--surface, #fff); border: 1px solid var(--border, #E2E8F0); border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(11, 20, 36, .06); flex-wrap: wrap; }
-        .appdl-icon { width: 96px; height: 96px; border-radius: 22px; flex: 0 0 auto; }
-        .appdl-meta { flex: 1 1 260px; min-width: 240px; }
-        .appdl-meta h2 { margin: 0 0 6px; font-size: 1.5rem; }
-        .appdl-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-        .appdl-chip { font-size: .82rem; font-weight: 600; background: var(--surface-muted, #EEF2F7); border: 1px solid var(--border, #E2E8F0); border-radius: 999px; padding: 4px 12px; }
-        .appdl-btn { display: inline-flex; align-items: center; gap: 10px; background: #0E9F6E; color: #fff; font-weight: 700; font-size: 1.05rem; padding: 14px 28px; border-radius: 14px; text-decoration: none; box-shadow: 0 8px 20px rgba(14, 159, 110, .35); }
-        .appdl-btn:hover { background: #0B8457; color: #fff; }
-        .appdl-btn:focus-visible { outline: 3px solid #0E9F6E; outline-offset: 3px; }
-        .appdl-inapp { background: #E7F8F0; border: 1px solid #0E9F6E; color: #065F46; border-radius: 14px; padding: 14px 18px; font-weight: 600; margin: 0 0 18px; }
-        .appdl h3 { margin: 36px 0 14px; font-size: 1.2rem; }
-        .appdl-steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-        .appdl-steps li { display: flex; gap: 14px; align-items: flex-start; background: var(--surface, #fff); border: 1px solid var(--border, #E2E8F0); border-radius: 14px; padding: 14px 16px; }
-        .appdl-steps .no { counter-increment: step; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #0B1424; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-        .appdl-steps .no::before { content: counter(step); }
-        .appdl-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-        .appdl-feats li { background: var(--surface, #fff); border: 1px solid var(--border, #E2E8F0); border-radius: 14px; padding: 14px 16px; }
-        .appdl-feats strong { display: block; margin-bottom: 4px; }
-        .appdl-note { background: #FFF7E6; border: 1px solid #F2C94C; border-radius: 14px; padding: 14px 18px; margin-top: 28px; }
-        .appdl-note strong { display: block; margin-bottom: 4px; }
-        @media (max-width: 560px) { .appdl-card { justify-content: center; text-align: center; } .appdl-chips { justify-content: center; } .appdl-dl { width: 100%; text-align: center; } }
-    </style>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=1')) ?>">
 </head>
 
 <body class="catalog-page app-page">
@@ -162,7 +142,7 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
                 </div>
             </div>
 
-            <h3>ইনস্টল করবেন যেভাবে</h3>
+            <h3 class="app-sec-title">ইনস্টল করবেন যেভাবে</h3>
             <ol class="appdl-steps">
                 <li><span class="no" aria-hidden="true"></span><span>উপরের বাটনে চাপ দিয়ে APK ফাইলটা ডাউনলোড করুন।</span></li>
                 <li><span class="no" aria-hidden="true"></span><span>ডাউনলোড শেষে ফাইলটা খুলুন। ফোন "Install unknown apps" অনুমতি চাইলে আপনার ব্রাউজার/ফাইল ম্যানেজারকে অনুমতি দিন।</span></li>
@@ -170,7 +150,7 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
                 <li><span class="no" aria-hidden="true"></span><span>ইনস্টল হলে Repdoc খুলে আপনার অ্যাকাউন্টে লগইন করুন — ওয়েবের সব টুলই অ্যাপে পাবেন।</span></li>
             </ol>
 
-            <h3>অ্যাপে যা যা পাবেন</h3>
+            <h3 class="app-sec-title">অ্যাপে যা যা পাবেন</h3>
             <ul class="appdl-feats">
                 <li><strong>সব টুল এক জায়গায়</strong>লগইনের পর টুলস ড্যাশবোর্ড — ৭ ক্যাটাগরির সব টুল ও জেনারেটর।</li>
                 <li><strong>সহজ ডাউনলোড</strong>টেমপ্লেট ও তৈরি করা ডকুমেন্ট সরাসরি ফোনের Downloads/Repdoc ফোল্ডারে সেভ হয়।</li>
@@ -189,5 +169,6 @@ $userBalance = $currentUser !== null ? (int) user_balance((int) $currentUser['id
 
     <?php repdoc_catalog_footer(['home' => $HOME, 'login' => $LOGIN_URL, 'apply' => $APPLY_URL, 'guide_href' => repdoc_url('/') . '#guide']); ?>
 
+    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ $__homeFaq = [
 <?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
 <?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="/src/assets/css/homepage.css?v=2">
+<link rel="stylesheet" href="/src/assets/css/homepage.css?v=3">
 <script src="/src/assets/js/auto-animate.min.js?v=1" defer></script>
 <script src="/src/assets/js/homepage.js?v=1" defer></script>
 <?php
@@ -165,6 +165,31 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
                 <span><span class="material-icons">person</span>প্রোফাইল</span>
               </div>
               <span class="ph-homebar"></span>
+            </div>
+          </div>
+          <div class="desk-mock">
+            <div class="dk-bar"><span class="dk-dots"><i></i><i></i><i></i></span><span class="dk-url"><span class="material-icons">lock</span>repdoc.xyz</span></div>
+            <div class="dk-body">
+              <div class="dk-side">
+                <span class="ph-logo"><span class="material-icons">description</span></span>
+                <span class="dk-nav on"><span class="material-icons">home</span>হোম</span>
+                <span class="dk-nav"><span class="material-icons">grid_view</span>টুলস</span>
+                <span class="dk-nav"><span class="material-icons">folder_open</span>ফাইল</span>
+                <span class="dk-nav"><span class="material-icons">person</span>প্রোফাইল</span>
+              </div>
+              <div class="dk-main">
+                <div class="dk-greet">শুভ সকাল</div>
+                <p class="dk-greet-sub">আজকের ডকুমেন্টের কাজ শুরু করুন</p>
+                <div class="ph-pill"><span class="material-icons">workspace_premium</span><b>সাবস্ক্রিপশন সক্রিয় আছে</b><span class="days">২৬ দিন বাকি</span></div>
+                <div class="ph-search"><span class="material-icons">search</span> টুল খুঁজুন…</div>
+                <div class="ph-grid">
+                  <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">workspace_premium</span></span><b>প্রত্যয়ন</b><span>২৭ ধরনের সনদ</span></div>
+                  <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">picture_as_pdf</span></span><b>Pdf Tools</b><span>১৫টি টুল • ফ্রি</span></div>
+                  <div class="ph-tool"><span class="pt-ic pt-navy"><span class="material-icons">contact_page</span></span><b>CV মেকার</b><span>১৫টি টেমপ্লেট</span></div>
+                  <div class="ph-tool"><span class="pt-ic pt-green"><span class="material-icons">mail</span></span><b>Temp Mail</b><span>লাইভ ইনবক্স</span></div>
+                </div>
+                <div class="ph-recent"><span class="pt-ic pt-amber"><span class="material-icons">receipt_long</span></span><div><b>ক্যাশ মেমো — তৈরি হয়েছে</b><span>আজ সকাল • PDF</span></div><span class="material-icons">download</span></div>
+              </div>
             </div>
           </div>
           <span class="phone-float"><span class="material-icons">check_circle</span> প্রিন্ট-রেডি PDF</span>

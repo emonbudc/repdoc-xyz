@@ -575,3 +575,29 @@ body.home-ant footer#contact .ha-wrap{width:100%}
 body.home-ant footer#contact .foot-in{display:grid;width:100%;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.1fr)}
 @media(max-width:1000px){body.home-ant footer#contact .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:760px){body.home-ant footer#contact .foot-in{grid-template-columns:minmax(0,1fr)}}
+
+/* Device-adaptive hero image 2026-12-05: phone viewers see the phone mockup,
+   desktop viewers see a desktop browser mockup of the same mini UI. */
+body.home-ant .desk-mock{display:none}
+@media(min-width:1024px){
+body.home-ant .hero-layout{grid-template-columns:minmax(0,1fr) minmax(0,460px)}
+body.home-ant .phone{display:none}
+body.home-ant .desk-mock{display:block;width:100%;background:#fff;border-radius:14px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.32);overflow:hidden;color:#0F1B2E;text-align:left;transform:rotate(1deg)}
+body.home-ant .phone-float{left:-10px;bottom:24px}
+}
+body.home-ant .dk-bar{display:flex;align-items:center;gap:10px;background:#E8EDF5;padding:8px 12px}
+body.home-ant .dk-dots{display:flex;gap:6px}
+body.home-ant .dk-dots i{width:10px;height:10px;border-radius:50%;background:#FF5F57}
+body.home-ant .dk-dots i:nth-child(2){background:#FEBC2E}
+body.home-ant .dk-dots i:nth-child(3){background:#28C840}
+body.home-ant .dk-url{flex:1;display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:4px 12px;font-size:11.5px;color:#44506A;font-weight:600}
+body.home-ant .dk-url .material-icons{font-size:13px;color:#16A34A}
+body.home-ant .dk-body{display:flex;min-height:252px}
+body.home-ant .dk-side{width:104px;flex:none;background:#0B1424;color:#C7D2E4;display:flex;flex-direction:column;gap:4px;padding:14px 10px}
+body.home-ant .dk-side .ph-logo{margin-bottom:10px}
+body.home-ant .dk-nav{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;padding:7px 8px;border-radius:8px}
+body.home-ant .dk-nav .material-icons{font-size:16px}
+body.home-ant .dk-nav.on{background:#1E4FE0;color:#fff}
+body.home-ant .dk-main{flex:1;padding:16px;background:#F3F6FC;display:flex;flex-direction:column;gap:10px;min-width:0}
+body.home-ant .dk-greet{font-family:"Anek Bangla",sans-serif;font-size:19px;font-weight:700}
+body.home-ant .dk-greet-sub{font-size:12px;color:#5B6B84;margin:0}

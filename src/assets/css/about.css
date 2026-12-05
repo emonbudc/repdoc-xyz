@@ -1,17 +1,79 @@
 /* ═══════════════════════════════════════════════════════════════
-   Repdoc — about page
+   Repdoc — about page (homepage home-ant theme restyle, v5)
    Load after tokens.css → shell.css → home.css → catalog.css.
+   All rules are scoped under .cat-about (and mostly `main`) so the
+   shared header/footer chrome keeps the site's own styling.
+   About content font: Anek Bangla only (weights carry hierarchy).
    ═══════════════════════════════════════════════════════════════ */
 
-.cat-about .cat-hero::after {
-    width: 440px;
-    height: 440px;
-    right: -120px;
-    bottom: -240px;
+.cat-about main {
+    --ab-blue: #1E4FE0;
+    --ab-blue-dark: #163BB0;
+    --ab-blue-soft: #EAF0FF;
+    --ab-navy: #0B1424;
+    --ab-navy-2: #111E33;
+    --ab-border: #E3EAF6;
+    --ab-shadow: 0 4px 24px rgba(11, 20, 36, .06), 0 1px 3px rgba(11, 20, 36, .04);
+    --ab-shadow-hover: 0 10px 32px rgba(30, 79, 224, .12), 0 2px 8px rgba(11, 20, 36, .06);
+    font-family: "Anek Bangla", system-ui, -apple-system, sans-serif;
+    background: #F3F6FC;
+}
+.cat-about main h1,
+.cat-about main h2,
+.cat-about main h3,
+.cat-about main h4 {
+    font-family: "Anek Bangla", system-ui, sans-serif;
+}
+.cat-about main .container {
+    width: min(1200px, calc(100% - 32px));
+    max-width: 1200px;
+    padding-inline: 0;
 }
 
-.about-hero-figure { width: min(100%, 500px); }
-.about-hero-figure .cat-art-frame img { aspect-ratio: 3 / 2; object-fit: cover; }
+/* ── Hero: inset dark-navy rounded card ──────────────────────── */
+.cat-about .cat-hero {
+    padding: 26px 0 36px;
+    border-bottom: 0;
+    background: transparent;
+}
+.cat-about .cat-hero::after { content: none; display: none; }
+.cat-about main .cat-hero-inner {
+    padding: clamp(26px, 4vw, 46px);
+    border-radius: 24px;
+    background:
+        radial-gradient(60% 90% at 100% 0%, rgba(30, 79, 224, .38), transparent 65%),
+        linear-gradient(135deg, var(--ab-navy) 0%, var(--ab-navy-2) 100%);
+    box-shadow: 0 24px 50px -28px rgba(11, 20, 36, .45);
+    color: #fff;
+}
+.cat-about .reg-kicker {
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: var(--space-3);
+    padding: 5px 13px 5px 6px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 999px;
+    background: rgba(30, 79, 224, .28);
+    color: #BFD2FF;
+    font-family: "Anek Bangla", sans-serif;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: none;
+    width: fit-content;
+}
+.cat-about .reg-no {
+    padding: 2px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ab-blue);
+    color: #fff;
+    font-family: "Anek Bangla", sans-serif;
+    transform: none;
+}
+.cat-about .cat-title { color: #fff; }
+.cat-about .cat-rule { background: var(--ab-blue); }
+.cat-about .cat-lead { color: #C3D2EE; }
 
 /* Hero title: one large display heading — the page's single bold moment.
    A gentle one-time fade/rise on load is the only motion here. */
@@ -34,6 +96,90 @@
     .about-hero .cat-title { animation: none; }
 }
 
+.about-hero-figure { width: min(100%, 500px); }
+.cat-about .cat-art-frame {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+    transform: none;
+}
+.cat-about .cat-art-frame img { aspect-ratio: 3 / 2; object-fit: cover; }
+.cat-about .cat-art-tag {
+    border: 0;
+    border-radius: 999px;
+    background: var(--ab-blue);
+    color: #fff;
+    font-family: "Anek Bangla", sans-serif;
+    font-size: .72rem;
+    letter-spacing: 0;
+    transform: none;
+}
+
+/* ── Stats: white card with dividers, under the hero card ────── */
+.cat-about .about-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    max-width: none;
+    margin-top: 18px;
+    overflow: hidden;
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    box-shadow: var(--ab-shadow);
+}
+.cat-about .cat-hero-stat {
+    min-width: 0;
+    padding: 16px 22px;
+    border-inline-end: 1px solid var(--ab-border);
+}
+.cat-about .cat-hero-stat:last-child { border-inline-end: 0; }
+.cat-about .cat-hero-stat strong {
+    display: block;
+    color: var(--text-primary);
+    font-family: "Anek Bangla", sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+.cat-about .cat-hero-stat span {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: .82rem;
+    font-weight: 600;
+}
+@media (max-width: 640px) {
+    .cat-about .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cat-about .cat-hero-stat { padding: 13px 16px; }
+    .cat-about .cat-hero-stat:nth-child(2) { border-inline-end: 0; }
+    .cat-about .cat-hero-stat:nth-child(-n+2) { border-bottom: 1px solid var(--ab-border); }
+    .cat-about .cat-hero-stat strong { font-size: 1.3rem; }
+}
+
+/* ── Section heads: small blue pill kicker ───────────────────── */
+.cat-about main .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    margin: 0 0 10px;
+    padding: 4px 13px;
+    border-radius: 999px;
+    background: var(--ab-blue-soft);
+    color: var(--ab-blue);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: none;
+}
+.cat-about main .kicker::before { content: none; display: none; }
+.cat-about .section-head h2,
+.cat-about .about-story-copy h2 {
+    font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+    font-weight: 800;
+}
+
 /* ── Story: prose + framed photo ─────────────────────────────── */
 .about-story {
     display: grid;
@@ -51,29 +197,25 @@
 }
 .about-story-copy p:first-of-type {
     padding-inline-start: 14px;
-    border-inline-start: 3px solid #0E6B4A;
+    border-inline-start: 3px solid var(--ab-blue);
     color: var(--text-primary);
 }
-.about-story-figure {
-    margin: 0;
-    padding: 0 12px 12px 0;
-}
+.about-story-figure { margin: 0; }
 .about-story-figure .about-shot {
     display: block;
     overflow: hidden;
-    border: 2px solid var(--text-primary);
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: var(--shadow-lg);
-    transform: rotate(0deg);
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    box-shadow: var(--ab-shadow);
 }
 .about-story-figure img { display: block; width: 100%; height: auto; }
 .about-story-figure figcaption {
     margin-top: 12px;
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: .7rem;
-    letter-spacing: .05em;
+    font-family: "Anek Bangla", sans-serif;
+    font-size: .78rem;
+    letter-spacing: 0;
     text-align: center;
 }
 
@@ -90,37 +232,37 @@
     align-items: center;
     gap: 7px;
     padding: 6px 12px 6px 9px;
-    border: 1px solid #CDE8D6;
+    border: 1px solid #D4DEF2;
     border-radius: 999px;
-    background: #F1F9F4;
-    color: #0B4A33;
+    background: var(--ab-blue-soft);
+    color: var(--ab-blue-dark);
     font-size: .8rem;
     font-weight: 600;
 }
-.about-points .icon { width: 14px; height: 14px; color: var(--primary); }
+.about-points .icon { width: 14px; height: 14px; color: var(--ab-blue); }
 
-/* ── What we do ──────────────────────────────────────────────── */
+/* ── Cards (what we do + contact): homepage tool-card style ──── */
 .about-do-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4);
 }
-.about-do-card {
+.cat-about .about-do-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 9px;
-    padding: 22px 20px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
+    padding: 24px 22px;
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
     background: var(--bg-surface);
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    box-shadow: var(--ab-shadow);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.about-do-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-md);
+.cat-about .about-do-card:hover {
+    transform: translateY(-3px);
+    border-color: #D4DEF2;
+    box-shadow: var(--ab-shadow-hover);
 }
 .about-do-icon {
     display: inline-grid;
@@ -128,20 +270,21 @@
     width: 46px;
     height: 46px;
     margin-bottom: 2px;
-    border-radius: 11px;
-    background: var(--primary-light);
-    color: var(--primary);
+    border-radius: 12px;
+    background: var(--ab-blue-soft);
+    color: var(--ab-blue);
 }
 .about-do-icon .icon { width: 22px; height: 22px; }
 .about-do-card h3 { font-size: 1.03rem; font-weight: 800; }
 .about-do-card p { color: var(--text-muted); font-size: .89rem; line-height: 1.7; }
+.about-do-card a { color: var(--ab-blue); }
 .about-do-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     margin-top: auto;
     padding-top: 6px;
-    color: var(--primary);
+    color: var(--ab-blue);
     font-size: .84rem;
     font-weight: 700;
     text-decoration: none;
@@ -149,37 +292,42 @@
 .about-do-link:hover { text-decoration: underline; }
 .about-do-link .icon { width: 15px; height: 15px; }
 
-/* First card is featured: deep navy, so the three cards are not identical.
-   High-specificity selectors on purpose: public-theme.css loads AFTER this
-   file and its plain .about-do-card / .about-do-icon rules would otherwise
-   win the cascade and wash the navy background out. */
-.cat-about .about-do-grid .about-do-card-featured {
-    border-color: #102844;
-    background: #102844;
-    color: #fff;
+/* ── How it works: step cards, images shown in full ──────────── */
+.cat-about .how-card {
+    padding: 16px;
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    box-shadow: var(--ab-shadow);
 }
-.cat-about .about-do-grid .about-do-card-featured:hover { border-color: #102844; }
-.cat-about .about-do-grid .about-do-card-featured h3 { color: #fff; }
-.cat-about .about-do-grid .about-do-card-featured .about-do-icon { background: rgba(255, 255, 255, .12); color: #8BC0FF; }
-.cat-about .about-do-grid .about-do-card-featured p { color: rgba(255, 255, 255, .84); }
-.cat-about .about-do-grid .about-do-card-featured .about-do-link { color: #8BC0FF; }
+.cat-about .how-figure {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--ab-border);
+    border-radius: 14px;
+    background: var(--ab-blue-soft);
+}
+.cat-about .how-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+.cat-about .how-card .step-num { background: var(--bg-surface); }
 
-/* ── How it works: step cards joined by a line (desktop) ─────── */
-.cat-about .how-card .step-num { position: relative; z-index: 1; background: var(--bg-surface); }
-@media (min-width: 861px) {
-    .cat-about .how-figure { height: 180px; aspect-ratio: auto; }
-    .cat-about .how-grid { position: relative; }
-    .cat-about .how-grid::before {
-        content: "";
-        position: absolute;
-        top: 225px;
-        left: 31px;
-        right: 31px;
-        border-top: 2px dashed #0E6B4A;
-        opacity: .45;
-        pointer-events: none;
-    }
+/* ── Trust strip + why banner ────────────────────────────────── */
+.cat-about .why-banner {
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
+    box-shadow: var(--ab-shadow);
 }
+.cat-about .trust-tile {
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
+    box-shadow: var(--ab-shadow);
+}
+.cat-about .trust-icon { background: var(--ab-blue-soft); color: var(--ab-blue); }
 
 /* ── Who it is for ───────────────────────────────────────────── */
 .about-audience {
@@ -188,20 +336,24 @@
     gap: var(--space-4);
     margin-top: var(--space-5);
 }
-.about-audience-card {
-    padding: 18px;
-    border: 1px solid var(--border-color);
-    border-inline-start: 3px solid var(--primary);
-    border-radius: 10px;
+.cat-about .about-audience-card {
+    padding: 20px 18px;
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
     background: var(--bg-surface);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--ab-shadow);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.cat-about .trust-tile { border-radius: 10px; }
-.about-audience-card .icon { width: 21px; height: 21px; color: var(--primary); }
+.cat-about .about-audience-card:hover {
+    transform: translateY(-3px);
+    border-color: #D4DEF2;
+    box-shadow: var(--ab-shadow-hover);
+}
+.about-audience-card .icon { width: 21px; height: 21px; color: var(--ab-blue); }
 .about-audience-card h3 { margin-top: 10px; font-size: .95rem; font-weight: 800; }
 .about-audience-card p { margin-top: 5px; color: var(--text-muted); font-size: .83rem; line-height: 1.65; }
 
-/* ── FAQ ─────────────────────────────────────────────────────── */
+/* ── FAQ: homepage accordion style ───────────────────────────── */
 .about-faq {
     display: flex;
     flex-direction: column;
@@ -209,20 +361,21 @@
     max-width: 860px;
     margin-inline: auto;
 }
-.about-faq details {
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+.cat-about .about-faq details {
+    border: 1px solid var(--ab-border);
+    border-radius: 16px;
     background: var(--bg-surface);
+    box-shadow: var(--ab-shadow);
 }
-.about-faq details[open] { border-color: var(--border-strong); }
+.cat-about .about-faq details[open] { border-color: #D4DEF2; }
 .about-faq summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    padding: 15px 18px;
+    padding: 16px 20px;
     color: var(--text-primary);
-    font-size: .93rem;
+    font-size: .95rem;
     font-weight: 700;
     line-height: 1.5;
     list-style: none;
@@ -234,23 +387,25 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    border: 1px solid var(--border-color);
+    width: 26px;
+    height: 26px;
+    border: 0;
     border-radius: 50%;
-    color: var(--primary);
-    font-family: var(--font-mono);
-    font-size: 1rem;
+    background: var(--ab-blue-soft);
+    color: var(--ab-blue);
+    font-family: "Anek Bangla", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
     line-height: 1;
 }
-.about-faq details[open] summary::after { content: "−"; background: var(--primary-light); }
+.about-faq details[open] summary::after { content: "−"; }
 .about-faq p {
-    padding: 0 18px 16px;
+    padding: 0 20px 17px;
     color: var(--text-muted);
     font-size: .89rem;
     line-height: 1.75;
 }
-.about-faq a { color: var(--primary); font-weight: 600; }
+.about-faq a { color: var(--ab-blue); font-weight: 600; }
 
 .about-disclaimer {
     display: flex;
@@ -258,14 +413,59 @@
     gap: 10px;
     margin-top: var(--space-5);
     padding: 14px 16px;
-    border: 1px dashed var(--border-strong);
-    border-radius: 8px;
-    background: var(--bg-base);
+    border: 1px dashed #D4DEF2;
+    border-radius: 14px;
+    background: var(--bg-surface);
     color: var(--text-muted);
     font-size: .82rem;
     line-height: 1.65;
 }
-.about-disclaimer .icon { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--primary); }
+.about-disclaimer .icon { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--ab-blue); }
+.about-disclaimer a { color: var(--ab-blue); font-weight: 600; }
+
+/* ── CTA: dark-navy band ─────────────────────────────────────── */
+.cat-about .cta-start {
+    border: 1px solid #1B2A44;
+    border-radius: 24px;
+    background:
+        radial-gradient(70% 120% at 90% 0%, rgba(30, 79, 224, .35), transparent 60%),
+        linear-gradient(135deg, var(--ab-navy) 0%, var(--ab-navy-2) 100%);
+    box-shadow: 0 24px 50px -30px rgba(11, 20, 36, .5);
+    color: #fff;
+}
+.cat-about .cta-eyebrow {
+    border-color: rgba(255, 255, 255, .22);
+    background: rgba(30, 79, 224, .25);
+    color: #BFD2FF;
+}
+.cat-about .cta-eyebrow-mark { background: var(--ab-blue); color: #fff; }
+.cat-about .cta-start h2 { color: #fff; }
+.cat-about .cta-lead { color: #C3D2EE; }
+.cat-about .cta-note { color: #8FA3C4; }
+.cat-about .cta-perks { border-top-color: rgba(255, 255, 255, .16); }
+.cat-about .cta-perks li { color: #DCE7FB; }
+.cat-about .cta-perks .icon { color: #8FB0FF; }
+.cat-about .cta-start-art img { mix-blend-mode: normal; border-radius: 16px; }
+.cat-about .cta-start .btn-primary {
+    background: var(--ab-blue);
+    border-color: var(--ab-blue);
+    color: #fff;
+    box-shadow: none;
+}
+.cat-about .cta-start .btn-primary:hover { background: var(--ab-blue-dark); border-color: var(--ab-blue-dark); }
+.cat-about .cta-start .btn-secondary {
+    background: #fff;
+    border-color: #fff;
+    color: var(--ab-navy);
+    box-shadow: none;
+}
+.cat-about .cta-start .btn-secondary:hover { background: var(--ab-blue-soft); border-color: var(--ab-blue-soft); color: var(--ab-navy); }
+
+/* ── Dark theme: keep the soft-blue accents legible ──────────── */
+[data-theme="dark"] .cat-about main { background: var(--bg-base); }
+[data-theme="dark"] .cat-about main .kicker { background: rgba(30, 79, 224, .22); color: #A9C2FF; }
+[data-theme="dark"] .cat-about .about-points li { background: rgba(30, 79, 224, .18); border-color: #2A4A73; color: #A9C2FF; }
+[data-theme="dark"] .cat-about .about-faq summary::after { background: rgba(30, 79, 224, .22); color: #A9C2FF; }
 
 @media (max-width: 980px) {
     .about-do-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -279,8 +479,8 @@
     .about-do-grid,
     .about-audience { grid-template-columns: 1fr; }
     .about-hero-figure { width: 100%; }
-    .about-story-figure { padding-right: 8px; }
-    .about-story-figure .about-shot { box-shadow: var(--shadow-md); }
-    .about-faq summary { padding: 13px 14px; font-size: .88rem; }
-    .about-faq p { padding: 0 14px 14px; }
+    .cat-about .cat-hero { padding-top: 16px; }
+    .cat-about .cat-hero-inner { border-radius: 20px; }
+    .about-faq summary { padding: 13px 15px; font-size: .88rem; }
+    .about-faq p { padding: 0 15px 14px; }
 }

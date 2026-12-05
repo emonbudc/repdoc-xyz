@@ -109,12 +109,12 @@ $faqs = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="<?= e(repdoc_url('src/assets/image/hero.webp')) ?>" fetchpriority="high">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/about.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
 </head>
@@ -146,25 +146,6 @@ $faqs = [
                         আর সিভি তৈরি — Word, Excel আর PDF-এ। সঙ্গে রেডি টেমপ্লেট আর দরকারি সব
                         লিংক, এক ঠিকানায়।
                     </p>
-
-                    <div class="cat-hero-stats" role="list" aria-label="Repdoc এক নজরে">
-                        <div class="cat-hero-stat" role="listitem">
-                            <strong><?= e($bn(7)) ?>+</strong>
-                            <span>প্রধান টুল</span>
-                        </div>
-                        <div class="cat-hero-stat" role="listitem">
-                            <strong><?= e($bn(6)) ?></strong>
-                            <span>ফাইল ফরম্যাট</span>
-                        </div>
-                        <div class="cat-hero-stat" role="listitem">
-                            <strong><?= e($bn($linkCount)) ?></strong>
-                            <span>দরকারি লিংক</span>
-                        </div>
-                        <div class="cat-hero-stat" role="listitem">
-                            <strong><?= e($bn(1)) ?></strong>
-                            <span>অ্যাকাউন্টেই সব</span>
-                        </div>
-                    </div>
                 </div>
 
                 <figure class="cat-hero-art about-hero-figure">
@@ -173,6 +154,27 @@ $faqs = [
                     </span>
                     <span class="cat-art-tag">তথ্য দিন · ফাইল তৈরি · প্রিন্ট করে ডেলিভারি</span>
                 </figure>
+            </div>
+
+            <div class="container">
+                <div class="cat-hero-stats about-stats" role="list" aria-label="Repdoc এক নজরে">
+                    <div class="cat-hero-stat" role="listitem">
+                        <strong><?= e($bn(7)) ?>+</strong>
+                        <span>প্রধান টুল</span>
+                    </div>
+                    <div class="cat-hero-stat" role="listitem">
+                        <strong><?= e($bn(6)) ?></strong>
+                        <span>ফাইল ফরম্যাট</span>
+                    </div>
+                    <div class="cat-hero-stat" role="listitem">
+                        <strong><?= e($bn($linkCount)) ?></strong>
+                        <span>দরকারি লিংক</span>
+                    </div>
+                    <div class="cat-hero-stat" role="listitem">
+                        <strong><?= e($bn(1)) ?></strong>
+                        <span>অ্যাকাউন্টেই সব</span>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -277,7 +279,7 @@ $faqs = [
                 <ol class="how-grid">
                     <li class="how-card">
                         <figure class="how-figure">
-                            <img src="<?= e(repdoc_url('src/assets/image/step1.webp')) ?>" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" width="675" height="567" loading="lazy" decoding="async">
+                            <img src="<?= e(repdoc_url('src/assets/image/step1-v2.webp')) ?>" alt="ফোন থেকে ডকুমেন্ট টেমপ্লেট বেছে নিচ্ছেন একজন অপারেটর" width="1920" height="1280" loading="lazy" decoding="async">
                         </figure>
                         <span class="step-num" aria-hidden="true">১</span>
                         <h3>বেছে নিন</h3>
@@ -285,7 +287,7 @@ $faqs = [
                     </li>
                     <li class="how-card">
                         <figure class="how-figure">
-                            <img src="<?= e(repdoc_url('src/assets/image/step2.webp')) ?>" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" width="760" height="1266" loading="lazy" decoding="async">
+                            <img src="<?= e(repdoc_url('src/assets/image/step2-v2.webp')) ?>" alt="ফরমে তথ্য পূরণ ও যাচাইয়ের ধাপ" width="1920" height="1280" loading="lazy" decoding="async">
                         </figure>
                         <span class="step-num" aria-hidden="true">২</span>
                         <h3>তথ্য বসান</h3>
@@ -293,7 +295,7 @@ $faqs = [
                     </li>
                     <li class="how-card">
                         <figure class="how-figure">
-                            <img src="<?= e(repdoc_url('src/assets/image/step3.webp')) ?>" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" width="760" height="1026" loading="lazy" decoding="async">
+                            <img src="<?= e(repdoc_url('src/assets/image/step3-v2.webp')) ?>" alt="প্রিন্টার ও ল্যাপটপে Word ও PDF ডকুমেন্ট তৈরি" width="1600" height="1600" loading="lazy" decoding="async">
                         </figure>
                         <span class="step-num" aria-hidden="true">৩</span>
                         <h3>নামিয়ে নিন</h3>

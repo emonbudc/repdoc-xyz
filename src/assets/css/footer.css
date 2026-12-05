@@ -1,0 +1,141 @@
+/* Repdoc shared footers — navy Ant-theme redesign (2026-12-05).
+   Every rule is scoped under .site-footer-v2 (hook class added to
+   repdoc_render_bdris_footer() in src/nav.php and the catalog footer in
+   src/catalog.php). The footer is deep navy in BOTH light and dark themes,
+   so no theme-specific overrides are needed. Older footer rules in
+   bdris-shell.css / public-theme.css / shell.css / catalog.css are left in
+   place; the selectors below outrank them within the v2 scope. */
+
+/* ── Shared base ─────────────────────────────────────────────────── */
+.site-footer.site-footer-v2 {
+    background: #0B1424;
+    color: #E8EEF9;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.site-footer-v2 .footer-head {
+    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+}
+
+/* ── Big footer (catalog family, .footer-mint) ───────────────────── */
+.site-footer-v2.footer-mint .footer-grid--5 {
+    padding-block: 48px 40px;
+    gap: 28px;
+}
+
+.site-footer-v2 .footer-tagline { color: #93A9D1 !important; }
+.site-footer-v2.footer-mint .footer-about { color: #C2D2EC !important; }
+
+.site-footer-v2.footer-mint .footer-head {
+    color: #FFFFFF !important;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.site-footer-v2 .footer-head-icon {
+    background: rgba(30, 79, 224, .18);
+    border-color: rgba(127, 166, 255, .35);
+    color: #9DB9FF;
+}
+
+.site-footer-v2.footer-mint .footer-col { border-left-color: rgba(255, 255, 255, .09) !important; }
+
+.site-footer-v2.footer-mint .footer-col a {
+    color: #C2D2EC !important;
+    text-decoration: none;
+    transition: color .18s ease, transform .18s ease;
+}
+
+.site-footer-v2.footer-mint .footer-col a:hover {
+    color: #FFFFFF !important;
+    transform: translateX(2px);
+}
+
+.site-footer-v2.footer-mint .footer-col a::before { color: rgba(147, 169, 209, .55); }
+
+.site-footer-v2 .footer-contact a .icon { color: #9DB9FF; }
+
+/* Social links — soft circular ghost buttons */
+.site-footer-v2.footer-mint .social-links--icons a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: #D7E4FA;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.site-footer-v2.footer-mint .social-links--icons a:hover {
+    background: #1E4FE0;
+    border-color: #1E4FE0;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Bottom strip — hairline divider over a slightly deeper navy */
+.site-footer-v2 .footer-base {
+    background: #070F1D;
+    border-top: 1px solid rgba(255, 255, 255, .09);
+}
+
+.site-footer-v2 .footer-base-inner p { color: #8FA3C4; }
+
+.site-footer-v2.footer-mint .back-top {
+    color: #C2D2EC;
+    text-decoration: none;
+    transition: color .18s ease;
+}
+
+.site-footer-v2.footer-mint .back-top:hover { color: #FFFFFF; }
+
+/* ── Small footer (tool/auth family, .bdris-footer) ──────────────── */
+.site-footer-v2.bdris-footer {
+    background: #0B1424;
+    color: #E8EEF9;
+    padding: 26px 0;
+}
+
+.site-footer-v2.bdris-footer .footer-brand strong { color: #FFFFFF; }
+.site-footer-v2.bdris-footer .footer-brand small { color: #93A9D1; }
+
+.site-footer-v2.bdris-footer .footer-nav a {
+    color: #C2D2EC;
+    font-weight: 500;
+    padding: 6px 2px;
+    transition: color .18s ease;
+}
+
+.site-footer-v2.bdris-footer .footer-nav a:hover { color: #FFFFFF; }
+
+.site-footer-v2.bdris-footer .footer-tag { color: #93A9D1; }
+
+/* ── Responsive: big footer 5 → 2 → 1 columns ────────────────────── */
+@media (max-width: 1024px) {
+    .site-footer-v2 .footer-grid--5 { grid-template-columns: 1fr 1fr; }
+    .site-footer-v2 .footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+    .site-footer-v2 .footer-grid--5 { grid-template-columns: 1fr; }
+
+    .site-footer-v2 .footer-base-inner {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+    }
+
+    /* Small footer stacks centred */
+    .site-footer-v2.bdris-footer .footer-inner {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 14px;
+    }
+
+    .site-footer-v2.bdris-footer .footer-brand { justify-content: center; }
+    .site-footer-v2.bdris-footer .footer-nav { justify-content: center; }
+    .site-footer-v2.bdris-footer .footer-tag { text-align: center; }
+}

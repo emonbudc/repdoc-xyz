@@ -196,7 +196,7 @@ if (!function_exists('repdoc_render_bdris_footer')) {
     {
         $logo = repdoc_url('tools/bdris-tools/assets/repdoc/logo.webp');
         ?>
-        <footer class="site-footer bdris-footer">
+        <footer class="site-footer bdris-footer site-footer-v2">
             <div class="wrap footer-inner">
                 <div class="footer-brand">
                     <img src="<?= e($logo) ?>" alt="Repdoc" width="114" height="38" loading="lazy">

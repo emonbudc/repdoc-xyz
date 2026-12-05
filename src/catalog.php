@@ -331,7 +331,7 @@ if (!function_exists('repdoc_catalog_footer')) {
         $guideHref = (string) ($ctx['guide_href'] ?? '#guide');
         $year   = date('Y');
         ?>
-        <footer class="site-footer footer-mint">
+        <footer class="site-footer footer-mint site-footer-v2">
             <div class="container footer-grid footer-grid--5">
                 <div class="footer-brand">
                     <a class="brand footer-brandmark" href="<?= e($home) ?>" aria-label="Repdoc — হোম">

@@ -255,7 +255,7 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
     <span class="cl-item"><span class="material-icons">support_agent</span> সাপোর্ট:</span>
     <a class="cl-item js-mail" href="#" data-u="support" data-d="repdoc.xyz"><span class="material-icons">mail</span> support [at] repdoc.xyz</a>
     <a class="cl-item" href="tel:+8801456151169"><span class="material-icons">call</span> <span class="lat">+880 145-6151169</span></a>
-    <span class="cl-item cl-loc"><span class="material-icons">location_on</span> বালুয়াহাট, সোনাতলা, বগুড়া, বাংলাদেশ</span>
+    <span class="cl-item cl-loc"><span class="material-icons">location_on</span> বগুড়া, বাংলাদেশ</span>
   </div>
 
   <!-- TOOLS BENTO -->
@@ -557,7 +557,7 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
     </div>
     <div class="foot-note">
       <span>© ২০২৬ Repdoc। স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</span>
-      <span>বালুয়াহাট, সোনাতলা, বগুড়া, বাংলাদেশ</span>
+      <span>বগুড়া, বাংলাদেশ</span>
     </div>
   </div>
 </footer>

@@ -317,7 +317,7 @@ repdoc_jsonld([
     </div>
     <div class="foot-note">
       <span>© ২০২৬ Repdoc। স্বতন্ত্র টুলস সাইট — সরকারি পোর্টাল নয়।</span>
-      <span>বালুয়াহাট, সোনাতলা, বগুড়া, বাংলাদেশ</span>
+      <span>বগুড়া, বাংলাদেশ</span>
     </div>
   </div>
 </footer>

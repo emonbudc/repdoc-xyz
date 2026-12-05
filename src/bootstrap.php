@@ -566,26 +566,12 @@ if (!function_exists('repdoc_session')) {
         @ini_set('session.sid_length', '48');
         @ini_set('session.sid_bits_per_character', '6');
         // Apex and subdomains (tools, portal) must read the SAME session
-        // store: on the FlyPanel host each vhost's PHP keeps its own default
-        // save path, so a login on repdoc.xyz was invisible on
-        // tools.repdoc.xyz and the shared cookie ID kept being replaced
-        // (auto-logout loop, 2026-12-06). Pin sessions to a shared folder
-        // under love/ — web-denied by the root .htaccess — and fall back to
-        // the PHP default if it cannot be created or written.
-        $repdocSessionDir = dirname(__DIR__) . '/love/sessions';
-        if (!is_dir($repdocSessionDir)) {
-            @mkdir($repdocSessionDir, 0700, true);
-            if (is_dir($repdocSessionDir)) {
-                @file_put_contents($repdocSessionDir . '/.htaccess', "Require all denied\nDeny from all\n");
-                @file_put_contents($repdocSessionDir . '/index.html', '');
-            }
-        }
-        if (is_dir($repdocSessionDir) && is_writable($repdocSessionDir)) {
-            @ini_set('session.save_path', $repdocSessionDir);
-            @ini_set('session.gc_probability', '1');
-            @ini_set('session.gc_divisor', '100');
-            @ini_set('session.gc_maxlifetime', '86400');
-        }
+        // store — see src/session_store.php. Standalone session starters
+        // (public/captcha.php) pin the same store via that file; if any of
+        // them is missed, its requests mint a rival session and overwrite
+        // the shared cookie (the 2026-12-06 CSRF-mismatch bug).
+        require_once __DIR__ . '/session_store.php';
+        repdoc_session_store_init();
         if (PHP_SAPI !== 'cli' && !headers_sent()) {
             session_set_cookie_params([
                 'lifetime' => 0,

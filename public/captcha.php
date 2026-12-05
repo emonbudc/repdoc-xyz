@@ -9,7 +9,11 @@ declare(strict_types=1);
  * background). The answer is stored in the shared repdoc session
  * (repdoc_sid) and checked by repdoc_math_captcha_verify() in
  * src/bootstrap.php. Standalone on purpose: it mirrors repdoc_session()'s
- * cookie setup instead of loading the full bootstrap for an image.
+ * cookie setup instead of loading the full bootstrap for an image. It
+ * MUST also pin the shared session store (src/session_store.php) —
+ * without that, this script starts a rival session in the vhost's
+ * default save path and its Set-Cookie overwrites the login session,
+ * breaking CSRF/captcha checks on the login form (2026-12-06 bug).
  */
 
 $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
@@ -24,6 +28,8 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
 @ini_set('session.use_only_cookies', '1');
 @ini_set('session.sid_length', '48');
 @ini_set('session.sid_bits_per_character', '6');
+require_once dirname(__DIR__) . '/src/session_store.php';
+repdoc_session_store_init();
 if (!headers_sent()) {
     session_set_cookie_params([
         'lifetime' => 0,

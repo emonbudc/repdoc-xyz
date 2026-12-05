@@ -129,14 +129,28 @@ udc_notice();
                 ? implode(' ', array_slice($bnWords, 0, 2))
                 : (string) $card['title'];
             $metaLine = (string) $card['meta'] !== '' ? (string) $card['meta'] : (string) $card['tag'];
+            // Generated cover image per item: src/assets/img/archive/<slug>.jpg
+            // where the slug comes from the title. Items without an image file
+            // (new or renamed in the admin editor) keep the text visual.
+            $imgSlug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $card['title'])), '-');
+            $imgFile = $imgSlug !== '' ? dirname(__DIR__, 2) . '/src/assets/img/archive/' . $imgSlug . '.jpg' : '';
+            $imgUrl = $imgFile !== '' && is_file($imgFile)
+                ? repdoc_url('src/assets/img/archive/' . $imgSlug . '.jpg')
+                : '';
             ?>
             <article class="udc-tool-card udc-arch-card"
                      data-cat="<?= e($card['cat']) ?>"
                      data-search="<?= e($card['search']) ?>">
-                <span class="udc-tool-visual">
-                    <svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($card['icon']) ?>"/></svg>
-                    <span class="tv"><?= e($visualText) ?></span>
-                </span>
+                <?php if ($imgUrl !== ''): ?>
+                    <span class="udc-tool-visual has-img">
+                        <img class="udc-arch-img" src="<?= e($imgUrl) ?>" alt="" loading="lazy">
+                    </span>
+                <?php else: ?>
+                    <span class="udc-tool-visual">
+                        <svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($card['icon']) ?>"/></svg>
+                        <span class="tv"><?= e($visualText) ?></span>
+                    </span>
+                <?php endif; ?>
                 <span class="udc-arch-body">
                     <span class="udc-arch-title"><?= e($card['title']) ?></span>
                     <?php if ($metaLine !== ''): ?>

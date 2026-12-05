@@ -437,6 +437,12 @@
 }
 .udc-arch-grid .udc-tool-card[hidden] { display: none; }
 .udc-arch-card .udc-tool-visual { aspect-ratio: 16 / 10; }
+.udc-arch-card .udc-tool-visual.has-img { padding: 0; }
+.udc-arch-card .udc-tool-visual .udc-arch-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+}
 .udc-arch-body { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
 .udc-arch-title { font-size: .85rem; font-weight: 700; line-height: 1.35; }
 .udc-arch-meta { font-size: .7rem; color: var(--text-muted); }

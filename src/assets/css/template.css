@@ -281,6 +281,14 @@
     font-weight: 700;
     text-decoration: none;
 }
+.tpl-cta-bijoy {
+    margin-top: 10px;
+    background: #fff;
+    border: 2px solid var(--text-primary);
+    color: var(--text-primary);
+}
+.tpl-cta-bijoy:hover { background: #EEF3FB; }
+.tpl-font-note { margin: var(--space-4) 0 0; }
 .tpl-text-link {
     display: block;
     margin-top: 10px;

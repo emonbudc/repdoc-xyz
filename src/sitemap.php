@@ -97,6 +97,13 @@ if (!function_exists('repdoc_sitemap_entries')) {
         }
 
         foreach (repdoc_template_index()['files'] as $row) {
+            // Bijoy variants are consolidated into their Unicode base
+            // page (2026-12-06): the -bijoy showcase URL 301s to the base
+            // page, so it stays out of the sitemap. The file itself
+            // remains on disk, offered as a second download there.
+            if (str_ends_with((string) ($row['slug'] ?? ''), '-bijoy')) {
+                continue;
+            }
             $lastmod = (int) ($row['mtime'] ?? 0);
             $images = [];
             $social = repdoc_template_social_image($row);

@@ -325,6 +325,21 @@ if (!function_exists('repdoc_template_index')) {
             $bySlug[$row['type']][$row['slug']] = $row['key'];
         }
 
+        // Bijoy variants are consolidated into their Unicode base page
+        // (2026-12-06): the -bijoy showcase URL 301s to the base page, so
+        // every listing card, related list and structured-data link for a
+        // -bijoy file points straight at the base page instead of at the
+        // redirecting URL. The file itself stays published and is offered
+        // as a second download on the base page.
+        foreach ($files as $key => $row) {
+            $slug = (string) $row['slug'];
+            if (!str_ends_with($slug, '-bijoy')) continue;
+            $baseKey = $bySlug[$row['type']][substr($slug, 0, -6)] ?? null;
+            if ($baseKey === null || !isset($files[$baseKey])) continue;
+            $files[$key]['href'] = $files[$baseKey]['href'];
+            $files[$key]['canonical'] = $files[$baseKey]['canonical'];
+        }
+
         $cache = ['files' => $files, 'by_slug' => $bySlug];
         return $cache;
     }
@@ -346,6 +361,21 @@ if (!function_exists('repdoc_template_find_by_slug')) {
         $index = repdoc_template_index();
         $key = $index['by_slug'][$type][$slug] ?? null;
         return $key !== null ? ($index['files'][$key] ?? null) : null;
+    }
+}
+
+if (!function_exists('repdoc_template_bijoy_sibling')) {
+    /**
+     * The Bijoy (SutonnyMJ) sibling file of a template, when one is
+     * published: the GAP-9 deed formats ship as <slug>.docx (Unicode)
+     * plus <slug>-bijoy.docx. The base page offers both downloads; the
+     * sibling's own showcase URL 301s to the base page (2026-12-06).
+     */
+    function repdoc_template_bijoy_sibling(string $type, string $slug): ?array
+    {
+        $slug = strtolower(trim($slug));
+        if ($slug === '' || str_ends_with($slug, '-bijoy')) return null;
+        return repdoc_template_find_by_slug($type, $slug . '-bijoy');
     }
 }
 
@@ -830,19 +860,34 @@ if (!function_exists('repdoc_template_meta_description')) {
                 }
                 return rtrim($cut, ' ') . '…';
             };
+            // Bijoy consolidation (2026-12-06): a file with a published
+            // Bijoy sibling says so in its meta description — the woven
+            // budget below already reserves room by measuring $woven, so
+            // the note simply trades a little description length for it.
+            $bijoyNote = repdoc_template_bijoy_sibling($type, $slug) !== null
+                ? ' ইউনিকোড ও বিজয় (SutonnyMJ) দুই সংস্করণেই পাওয়া যায়।'
+                : '';
             foreach ([2, 1] as $take) {
                 $picked = array_slice($phrases, 0, $take);
                 if ($picked === []) break;
-                $woven = $take === 2
+                $woven = ($take === 2
                     ? 'এই ফরম্যাটটি ' . $picked[0] . ' ও ' . $picked[1] . ' হিসেবেও ব্যবহার করা যায়।'
-                    : 'এই ফরম্যাটটি ' . $picked[0] . ' হিসেবেও ব্যবহার করা যায়।';
+                    : 'এই ফরম্যাটটি ' . $picked[0] . ' হিসেবেও ব্যবহার করা যায়।') . $bijoyNote;
                 $budget = 160 - mb_strlen($woven, 'UTF-8') - 16;
-                if ($budget < 40) continue;
+                // With the Bijoy note woven in, one secondary phrase plus
+                // a shorter description head still names the document and
+                // its purpose, so the description floor relaxes to 28.
+                if ($budget < ($bijoyNote !== '' ? 28 : 40)) continue;
                 $descPart = mb_strlen($description, 'UTF-8') <= $budget
                     ? $description
                     : $safeTrim($description, $budget);
                 return $safeTrim($descPart . ' ' . $woven . ' ' . $suffix, 160);
             }
+        }
+
+        // Same Bijoy note on the no-keyword-entry path (2026-12-06).
+        if ($slug !== '' && repdoc_template_bijoy_sibling($type, $slug) !== null) {
+            return $safeTrim($description . ' ইউনিকোড ও বিজয় (SutonnyMJ) দুই সংস্করণেই পাওয়া যায়। ' . $suffix, 160);
         }
 
         return repdoc_template_trim($description . ' ' . $suffix, 160);

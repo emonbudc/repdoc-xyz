@@ -101,6 +101,16 @@ $related   = repdoc_template_related($type, (string) $row['name'], 6);
 // it runs the 15-second gate and the daily cap; no login wall here.
 $downloadUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode($type) . '&file=' . rawurlencode((string) $row['name']);
 
+// Bijoy consolidation (2026-12-06): when a Bijoy (SutonnyMJ) sibling
+// file is published for this template, this page offers it as a second
+// download through the same gate (the gate keys per file, so each file
+// keeps its own gate/cap behaviour); the sibling's own showcase URL
+// 301s here (see .htaccess).
+$bijoyRow = repdoc_template_bijoy_sibling($type, $slug);
+$bijoyDownloadUrl = $bijoyRow !== null
+    ? repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode($type) . '&file=' . rawurlencode((string) $bijoyRow['name'])
+    : '';
+
 $crumbFormat = $type === 'word' || $type === 'excel' || $type === 'ppt' ? 'MS Office ফাইল' : 'PSD / AI / PLP ফাইল';
 
 $ogImage = $social['url'];
@@ -189,7 +199,7 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/template.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/template.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
@@ -307,6 +317,16 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg>
                             <span><?= $currentUser !== null ? 'ডাউনলোড করুন' : 'ফ্রি ডাউনলোড' ?></span>
                         </a>
+                        <?php if ($bijoyRow !== null): ?>
+                        <a class="btn tpl-cta tpl-cta-bijoy" href="<?= e($bijoyDownloadUrl) ?>">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg>
+                            <span><?= $currentUser !== null ? 'বিজয় ফন্ট সংস্করণ ডাউনলোড' : 'বিজয় ফন্ট সংস্করণ — ফ্রি ডাউনলোড' ?></span>
+                        </a>
+                        <p class="tpl-side-text tpl-font-note">
+                            এই দলিলটি দুই ফন্ট সংস্করণে পাওয়া যায়। উপরের ফাইলটি <strong>ইউনিকোড</strong> — আধুনিক Word, মোবাইল ও যেকোনো ডিভাইসে সরাসরি খুলবে।
+                            যারা <strong>Bijoy কীবোর্ড ও SutonnyMJ ফন্টে</strong> কাজ করেন — যেমন পুরনো প্রিন্টিং সেটআপে — তাদের জন্য বিজয় সংস্করণটি; দুই ফাইলের লেখা ও কাঠামো একই।
+                        </p>
+                        <?php endif; ?>
                         <a class="tpl-text-link" href="<?= e($hubUrl) ?>">সব <?= e((string) $meta['label']) ?> ফাইল দেখুন</a>
                         <?php if ($currentUser === null): ?>
                             <a class="tpl-text-link" href="<?= e($applyUrl) ?>">অ্যাকাউন্টের জন্য আবেদন করুন</a>

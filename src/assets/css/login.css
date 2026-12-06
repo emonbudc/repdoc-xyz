@@ -411,9 +411,9 @@
     }
 }
 
-/* ── Official notice marquee (service pause notice) ──────────── */
+/* ── Official notice marquee (service status notice) ─────────── */
 .notice-marquee {
-    background: #8f1d1d;
+    background: #0e6b2e;
     color: #fff;
     overflow: hidden;
     padding: 9px 0;

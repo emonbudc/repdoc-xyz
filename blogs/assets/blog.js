@@ -24,23 +24,24 @@
   }
 
   /* back-to-top — no forced reflow: this file performs ZERO layout
-     reads (no scrollHeight, no offset properties, no rect calls).
-     The reading-progress bar is pure CSS (scroll-timeline in
-     blog.css); the scroll handler is rAF-throttled, reads only
-     window.scrollY (no layout cost) and writes only on change. */
+     reads (no scrollY, no scrollHeight, no offset properties, no
+     rect calls — reading scrollY after a style invalidation was
+     still enough to make Chrome attribute a forced layout to the
+     scroll handler). The reading-progress bar is pure CSS
+     (scroll-timeline in blog.css); the back-to-top button is driven
+     by an IntersectionObserver watching a 1px sentinel placed 500px
+     down the document: the observer reports visibility with no
+     layout read at all, and the callback only writes a class. */
   var topBtn = document.getElementById('blog-top-btn');
-  var ticking = false, lastShow = null;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      var show = (window.scrollY || 0) > 500;
-      if (topBtn && show !== lastShow) { lastShow = show; topBtn.classList.toggle('blog-show', show); }
-    });
+  if (topBtn && 'IntersectionObserver' in window) {
+    var topSentinel = document.createElement('div');
+    topSentinel.setAttribute('aria-hidden', 'true');
+    topSentinel.style.cssText = 'position:absolute;top:500px;left:0;width:1px;height:1px;pointer-events:none;';
+    document.body.insertBefore(topSentinel, document.body.firstChild);
+    new IntersectionObserver(function (es) {
+      topBtn.classList.toggle('blog-show', !es[0].isIntersecting);
+    }).observe(topSentinel);
   }
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* TOC toggle (collapsed by default) */

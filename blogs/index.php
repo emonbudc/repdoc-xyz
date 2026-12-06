@@ -18,6 +18,17 @@ declare(strict_types=1);
  * build; only the body markup and stylesheet changed.
  */
 
+// Guest page-cache readiness (same pattern as the homepage): when the
+// request carries no session cookie, this list page contains nothing
+// per-user (the topbar simply shows লগইন) — so skip the session entirely
+// (no Set-Cookie, no no-store limiter) and mark the response
+// edge-cacheable for the Cloudflare guest cache rule. Requests WITH the
+// cookie keep the exact previous behaviour (session, no-store).
+$__blogGuestCache = !isset($_COOKIE['repdoc_sid']) || (string) $_COOKIE['repdoc_sid'] === '';
+if ($__blogGuestCache) {
+    define('REPDOC_NO_AUTO_SESSION', true);
+}
+
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/blog.php';
@@ -107,6 +118,10 @@ $OG_IMAGE = $featured && !empty($featured['cover_image'])
     ? repdoc_canonical((string) $featured['cover_image'])
     : repdoc_canonical('src/assets/image/og-cover.png');
 
+if ($__blogGuestCache && !$notFound && $q === '' && $tagId === 0 && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=3600');
+}
+
 function blog_list_url(array $over): string
 {
     global $basePath, $sort;
@@ -126,11 +141,16 @@ $renderCard = static function (array $p, bool $isFeat = false): void {
     $url = repdoc_url('blogs/' . $p['slug'] . '/');
     $mins = blog_reading_minutes((string) $p['content_html']);
     $cover = (string) $p['cover_image'];
-    $cover640 = str_replace('.webp', '-640.webp', $cover);
-    $has640 = $cover640 !== $cover && is_file(dirname(__DIR__) . '/' . $cover640);
+    $ssParts = [];
+    foreach ([640, 960] as $w) {
+        $v = str_replace('.webp', '-' . $w . '.webp', $cover);
+        if ($v !== $cover && is_file(dirname(__DIR__) . '/' . $v)) $ssParts[] = e(repdoc_url($v)) . ' ' . $w . 'w';
+    }
+    $ssParts[] = e(repdoc_url($cover)) . ' 1280w';
+    $srcset = implode(', ', $ssParts);
     ?>
     <article class="blog-card<?= $isFeat ? ' blog-card-feat' : '' ?>" data-blog-search="<?= e((string) $p['title'] . ' ' . (string) ($p['cat_name'] ?? '')) ?>">
-      <a class="blog-card-img" href="<?= e($url) ?>"><img src="<?= e(repdoc_url($cover)) ?>"<?php if ($has640): ?> srcset="<?= e(repdoc_url($cover640)) ?> 640w, <?= e(repdoc_url($cover)) ?> 1280w" sizes="<?= $isFeat ? '(max-width: 820px) 100vw, 620px' : '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 300px' ?>"<?php endif; ?> alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720"<?= $isFeat ? ' fetchpriority="high"' : ' loading="lazy"' ?>></a>
+      <a class="blog-card-img" href="<?= e($url) ?>"><img src="<?= e(repdoc_url($cover)) ?>" srcset="<?= $srcset ?>" sizes="<?= $isFeat ? '(max-width: 820px) 100vw, 620px' : '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 300px' ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720"<?= $isFeat ? ' fetchpriority="high"' : ' loading="lazy"' ?>></a>
       <div class="blog-card-body">
         <?php if (!empty($p['cat_name'])): ?><a class="blog-cat-pill<?= $isLand ? ' blog-cat-green' : '' ?>" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a><?php endif; ?>
         <?php if ($isFeat): ?><h2><a href="<?= e($url) ?>"><?= e((string) $p['title']) ?></a></h2><?php else: ?><h3><a href="<?= e($url) ?>"><?= e((string) $p['title']) ?></a></h3><?php endif; ?>
@@ -196,13 +216,16 @@ if (!$notFound) {
 }
 ?>
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
+<?php if ($featured && !empty($featured['cover_image'])): $fCov = (string) $featured['cover_image']; $fSs = []; foreach ([640, 960] as $w) { $v = str_replace('.webp', '-' . $w . '.webp', $fCov); if ($v !== $fCov && is_file(dirname(__DIR__) . '/' . $v)) $fSs[] = e(repdoc_url($v)) . ' ' . $w . 'w'; } $fSs[] = e(repdoc_url($fCov)) . ' 1280w'; ?>
+<link rel="preload" as="image" imagesrcset="<?= implode(', ', $fSs) ?>" imagesizes="(max-width: 820px) 100vw, 620px" fetchpriority="high">
+<?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=2')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=6')) ?>">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap" rel="stylesheet">
+<?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
+<?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
+<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=6')), '">'; } ?>
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>

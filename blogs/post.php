@@ -275,6 +275,9 @@ if ($itemListItems) {
 <?php $__fontCss = dirname(__DIR__) . '/src/assets/fonts/fonts.css'; if (is_file($__fontCss)) { echo '<style>/* fonts.css inlined for PageSpeed (self-hosted Anek Bangla + Material Icons subset) */', file_get_contents($__fontCss), '</style>'; } else { echo '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap" rel="stylesheet">'; } ?>
 <link rel="preload" as="font" type="font/woff2" href="<?= e(repdoc_url('src/assets/fonts/anek-bangla-bengali.woff2')) ?>" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="<?= e(repdoc_url('src/assets/fonts/noto-serif-bengali-bengali.woff2')) ?>" crossorigin>
+<?php if (!empty($post['cover_image'])): $aCov = (string) $post['cover_image']; $aSs = []; foreach ([640, 800, 960] as $w) { $v = str_replace('.webp', '-' . $w . '.webp', $aCov); if ($v !== $aCov && is_file(dirname(__DIR__) . '/' . $v)) $aSs[] = e(repdoc_url($v)) . ' ' . $w . 'w'; } $aSs[] = e(repdoc_url($aCov)) . ' 1280w'; ?>
+<link rel="preload" as="image" imagesrcset="<?= implode(', ', $aSs) ?>" imagesizes="(max-width: 760px) 100vw, 720px" fetchpriority="high">
+<?php endif; ?>
 <?php $__serifCss = dirname(__DIR__) . '/src/assets/fonts/fonts-serif.css'; if (is_file($__serifCss)) { echo '<style>/* fonts-serif.css inlined for PageSpeed (self-hosted Noto Serif Bengali) */', file_get_contents($__serifCss), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/fonts/fonts-serif.css')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
@@ -297,7 +300,7 @@ if ($itemListItems) {
   </nav>
 
   <?php if (!empty($post['cover_image'])): ?>
-  <img class="blog-art-cover" src="<?= e(repdoc_url((string) $post['cover_image'])) ?>" alt="<?= e((string) $post['cover_alt']) ?>" width="1280" height="720" fetchpriority="high">
+  <img class="blog-art-cover" src="<?= e(repdoc_url((string) $post['cover_image'])) ?>"<?php if (!empty($aSs)): ?> srcset="<?= implode(', ', $aSs) ?>" sizes="(max-width: 760px) 100vw, 720px"<?php endif; ?> alt="<?= e((string) $post['cover_alt']) ?>" width="1280" height="720" fetchpriority="high">
   <?php endif; ?>
 
   <article class="blog-art-body<?= $isLand ? ' blog-land' : '' ?>">

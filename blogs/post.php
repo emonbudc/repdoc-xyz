@@ -354,8 +354,9 @@ if ($itemListItems) {
   <section class="blog-relblock">
     <h2><span class="blog-rel-ic"><span class="material-icons">auto_stories</span></span> আরও পড়ুন</h2>
     <?php foreach ($related as $p): ?>
+    <?php $rCover = (string) $p['cover_image']; $rCover640 = str_replace('.webp', '-640.webp', $rCover); $rHas640 = $rCover640 !== $rCover && is_file(dirname(__DIR__) . '/' . $rCover640); ?>
     <a class="blog-rel-item" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>">
-      <img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy">
+      <img src="<?= e(repdoc_url($rCover)) ?>"<?php if ($rHas640): ?> srcset="<?= e(repdoc_url($rCover640)) ?> 640w, <?= e(repdoc_url($rCover)) ?> 1280w" sizes="160px"<?php endif; ?> alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy">
       <span><b><?= e((string) $p['title']) ?></b><small><?= e((string) ($p['cat_name'] ?? '')) ?> · <?= blog_bn_num(blog_reading_minutes((string) $p['content_html'])) ?> মিনিটে পড়ুন</small></span>
     </a>
     <?php endforeach; ?>

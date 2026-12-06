@@ -414,7 +414,8 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
 
   <div class="ha-blog-band">
     <?php foreach ($__blogLatest as $__bp): ?>
-    <a href="/blogs/<?= e((string) $__bp['slug']) ?>/"><span class="bb-img"><img src="/<?= e((string) $__bp['cover_image']) ?>" alt="<?= e((string) $__bp['cover_alt']) ?>" width="1280" height="720" loading="lazy"></span><span class="bb-t"><small><?= e((string) ($__bp['cat_name'] ?? 'ব্লগ')) ?></small><b><?= e((string) $__bp['title']) ?></b></span></a>
+    <?php $__cov = (string) $__bp['cover_image']; $__cov640 = str_replace('.webp', '-640.webp', $__cov); $__has640 = $__cov640 !== $__cov && is_file(__DIR__ . '/' . $__cov640); ?>
+    <a href="/blogs/<?= e((string) $__bp['slug']) ?>/"><span class="bb-img"><img src="/<?= e($__cov) ?>"<?php if ($__has640): ?> srcset="/<?= e($__cov640) ?> 640w, /<?= e($__cov) ?> 1280w" sizes="(max-width: 820px) 100vw, 400px"<?php endif; ?> alt="<?= e((string) $__bp['cover_alt']) ?>" width="1280" height="720" loading="lazy"></span><span class="bb-t"><small><?= e((string) ($__bp['cat_name'] ?? 'ব্লগ')) ?></small><b><?= e((string) $__bp['title']) ?></b></span></a>
     <?php endforeach; ?>
   </div>
   <a class="ha-pdf-hub" href="/blogs/"><div><b>সব ব্লগ পোস্ট পড়ুন</b><br><span>টুল গাইড · টিপস ও টিউটোরিয়াল · ইউনিয়ন পরিষদ · আপডেট</span></div><em>ব্লগ খুলুন →</em></a>

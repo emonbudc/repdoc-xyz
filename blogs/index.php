@@ -125,9 +125,12 @@ $renderCard = static function (array $p, bool $isFeat = false): void {
     $isLand = (string) ($p['cat_slug'] ?? '') === 'land-deeds';
     $url = repdoc_url('blogs/' . $p['slug'] . '/');
     $mins = blog_reading_minutes((string) $p['content_html']);
+    $cover = (string) $p['cover_image'];
+    $cover640 = str_replace('.webp', '-640.webp', $cover);
+    $has640 = $cover640 !== $cover && is_file(dirname(__DIR__) . '/' . $cover640);
     ?>
     <article class="blog-card<?= $isFeat ? ' blog-card-feat' : '' ?>" data-blog-search="<?= e((string) $p['title'] . ' ' . (string) ($p['cat_name'] ?? '')) ?>">
-      <a class="blog-card-img" href="<?= e($url) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720"<?= $isFeat ? ' fetchpriority="high"' : ' loading="lazy"' ?>></a>
+      <a class="blog-card-img" href="<?= e($url) ?>"><img src="<?= e(repdoc_url($cover)) ?>"<?php if ($has640): ?> srcset="<?= e(repdoc_url($cover640)) ?> 640w, <?= e(repdoc_url($cover)) ?> 1280w" sizes="<?= $isFeat ? '(max-width: 820px) 100vw, 620px' : '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 300px' ?>"<?php endif; ?> alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720"<?= $isFeat ? ' fetchpriority="high"' : ' loading="lazy"' ?>></a>
       <div class="blog-card-body">
         <?php if (!empty($p['cat_name'])): ?><a class="blog-cat-pill<?= $isLand ? ' blog-cat-green' : '' ?>" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a><?php endif; ?>
         <?php if ($isFeat): ?><h2><a href="<?= e($url) ?>"><?= e((string) $p['title']) ?></a></h2><?php else: ?><h3><a href="<?= e($url) ?>"><?= e((string) $p['title']) ?></a></h3><?php endif; ?>

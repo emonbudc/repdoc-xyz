@@ -219,10 +219,7 @@ if (!$notFound) {
 <?php if ($featured && !empty($featured['cover_image'])): $fCov = (string) $featured['cover_image']; $fSs = []; foreach ([640, 960] as $w) { $v = str_replace('.webp', '-' . $w . '.webp', $fCov); if ($v !== $fCov && is_file(dirname(__DIR__) . '/' . $v)) $fSs[] = e(repdoc_url($v)) . ' ' . $w . 'w'; } $fSs[] = e(repdoc_url($fCov)) . ' 1280w'; ?>
 <link rel="preload" as="image" imagesrcset="<?= implode(', ', $fSs) ?>" imagesizes="(max-width: 820px) 100vw, 620px" fetchpriority="high">
 <?php endif; ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap" rel="stylesheet">
+<?php $__fontCss = dirname(__DIR__) . '/src/assets/fonts/fonts.css'; if (is_file($__fontCss)) { echo '<style>/* fonts.css inlined for PageSpeed (self-hosted Anek Bangla + Material Icons subset) */', file_get_contents($__fontCss), '</style>'; } else { echo '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap" rel="stylesheet">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
 <?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=6')), '">'; } ?>

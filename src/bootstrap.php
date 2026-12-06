@@ -1166,6 +1166,8 @@ function repdoc_ensure_schema(PDO $db): void
         ['sitewide_social_bar', 'Social Bar', 'Adsterra Social Bar script near the page closing body tag'],
         ['article_top', 'Article Top', 'At the top of article/detail pages'],
         ['article_bottom', 'Article Bottom', 'Below content on article/detail pages'],
+        ['blog-list', 'Blog List — Ad Tile', 'Card-sized tile inside the blog post grid, after the 5th card'],
+        ['blog-article', 'Blog Article — In-article', 'Inside the blog article body flow (never directly above the government-links section)'],
     ];
     foreach ($defaultPositions as [$slug, $name, $desc]) {
         try {

@@ -6,8 +6,16 @@ declare(strict_types=1);
  * SEO: unique title/desc (admin meta, else post title/excerpt), canonical
  * on the post URL, OG:image = the post's own cover (absolute), BlogPosting
  * + BreadcrumbList JSON-LD, FAQPage when the body carries a .blog-faq
- * block. No HowTo schema (deprecated — removed site-wide in the
- * 2026-12-02 audit). One H1; the TOC is built from the body's h2/h3.
+ * block, HowTo when it carries a .blog-howto block, ItemList when it
+ * carries a .blog-itemlist block (blog SEO doctrine, 2026-12-06). One H1;
+ * the TOC is built from the body's h2 headings.
+ *
+ * Design: Bento + Contemporary (2026-12-06) — 720px reading column,
+ * Noto Serif Bengali body, collapsed-by-default TOC for land guides,
+ * directory-style government-links section, quiet related-tool panel,
+ * editor box, print view. Comments system and the SEO head are
+ * unchanged from the Editorial build (the BlogPosting schema already
+ * carried dateModified).
  *
  * Comments: logged-in users only. First comment per user stays pending
  * until an admin approves one (then auto-approved); >2 links always held.
@@ -46,14 +54,14 @@ if ($post === null) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=2')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=5')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=6')) ?>">
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
-<main class="blog-wrap">
-  <nav class="blog-crumb"><a href="<?= e(repdoc_url('/')) ?>">হোম</a><span>›</span><a href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ</a><span>›</span>পাওয়া যায়নি</nav>
+<main class="blog-art-wrap">
+  <nav class="blog-crumb" aria-label="breadcrumb"><a href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ</a><span class="material-icons">chevron_right</span><span class="blog-crumb-cur">পাওয়া যায়নি</span></nav>
   <div class="blog-empty" style="margin:26px 0 40px">
-    <h1 style="margin-bottom:8px">দুঃখিত, এই পোস্টটি পাওয়া যায়নি</h1>
+    <h1 style="margin-bottom:8px;font-size:24px;color:var(--ink)">দুঃখিত, এই পোস্টটি পাওয়া যায়নি</h1>
     <p>লিংকটি ভুল হতে পারে বা পোস্টটি সরিয়ে নেওয়া হয়েছে।</p>
     <p style="margin-top:14px"><a class="blog-btn" href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ হোমে যান</a></p>
   </div>
@@ -148,20 +156,25 @@ blog_bump_view($postId);
 $post['views'] = (int) $post['views'] + 1;
 
 [$contentHtml, $tocItems] = blog_toc(blog_sanitize_html((string) $post['content_html']));
+$contentHtml = blog_insert_inarticle_ad($contentHtml, blog_ad_inarticle());
 $faqItems = blog_faq_items((string) $post['content_html']);
+$howtoSteps = blog_howto_steps((string) $post['content_html']);
+$itemListItems = blog_itemlist_items((string) $post['content_html']);
 $tags = blog_post_tags($postId);
-$related = blog_related_posts($post);
+$related = blog_related_posts($post, 4);
 [$prevPost, $nextPost] = blog_prev_next($post);
 $comments = blog_comments_for_post($postId);
 $commentTotal = 0;
 foreach ($comments as $c) $commentTotal += 1 + count($c['replies']);
 
+$isLand = (string) ($post['cat_slug'] ?? '') === 'land-deeds';
+$tocH2 = array_values(array_filter($tocItems, static fn($t) => (int) $t['level'] === 2));
+$showToc = $isLand && count($tocH2) >= 3;
+
 $CANON = repdoc_canonical('blogs/' . $post['slug'] . '/');
 $SEO_TITLE = trim((string) $post['meta_title']) !== '' ? (string) $post['meta_title'] : (string) $post['title'] . ' — Repdoc ব্লগ';
 $SEO_DESC  = trim((string) $post['meta_desc']) !== '' ? (string) $post['meta_desc'] : (string) $post['excerpt'];
 $OG_IMAGE  = !empty($post['cover_image']) ? repdoc_canonical((string) $post['cover_image']) : repdoc_canonical('src/assets/image/og-cover.png');
-$shareText = rawurlencode((string) $post['title']);
-$shareUrl  = rawurlencode($CANON);
 $loginUrl  = repdoc_url('public/login/') . '?next=' . rawurlencode('/blogs/' . $post['slug'] . '/');
 ?>
 <!DOCTYPE html>
@@ -232,112 +245,148 @@ if ($faqItems) {
         'mainEntity' => $faqEntities,
     ]);
 }
+if ($howtoSteps) {
+    $stepEntities = [];
+    foreach ($howtoSteps as $i => $s) {
+        $stepEntities[] = ['@type' => 'HowToStep', 'position' => $i + 1, 'name' => $s['name'], 'text' => $s['text']];
+    }
+    repdoc_jsonld([
+        '@type' => 'HowTo',
+        '@id'   => $CANON . '#howto',
+        'name'  => (string) $post['title'],
+        'step'  => $stepEntities,
+    ]);
+}
+if ($itemListItems) {
+    $listEntities = [];
+    foreach ($itemListItems as $i => $it) {
+        $entry = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $it['name']];
+        if ($it['url'] !== '') $entry['url'] = $it['url'];
+        $listEntities[] = $entry;
+    }
+    repdoc_jsonld([
+        '@type'           => 'ItemList',
+        '@id'             => $CANON . '#itemlist',
+        'itemListElement' => $listEntities,
+    ]);
+}
 ?>
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=2')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=5')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=6')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
 <?= blog_topbar() ?>
 
-<main class="blog-wrap">
+<main class="blog-art-wrap">
+  <div class="blog-art-top">
+    <a class="blog-art-btn blog-art-back" href="<?= e(repdoc_url('blogs/')) ?>"><span class="material-icons">arrow_back</span> সব পোস্টে ফিরুন</a>
+    <button class="blog-art-btn blog-art-print" type="button" onclick="window.print()"><span class="material-icons">print</span> প্রিন্ট করুন</button>
+  </div>
+
   <nav class="blog-crumb" aria-label="breadcrumb">
-    <a href="<?= e(repdoc_url('/')) ?>">হোম</a><span>›</span><a href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ</a>
-    <?php if (!empty($post['cat_slug'])): ?><span>›</span><a href="<?= e(repdoc_url('blogs/category/' . $post['cat_slug'] . '/')) ?>"><?= e((string) $post['cat_name']) ?></a><?php endif; ?>
-    <span>›</span><?= e(mb_strlen((string) $post['title']) > 60 ? mb_substr((string) $post['title'], 0, 60) . '…' : (string) $post['title']) ?>
+    <a href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ</a><span class="material-icons">chevron_right</span>
+    <?php if (!empty($post['cat_slug'])): ?><a class="blog-crumb-cat" href="<?= e(repdoc_url('blogs/category/' . $post['cat_slug'] . '/')) ?>"><?= e((string) $post['cat_name']) ?></a><span class="material-icons">chevron_right</span><?php endif; ?>
+    <span class="blog-crumb-cur"><?= e((string) $post['title']) ?></span>
   </nav>
 
-  <div class="blog-post-head" style="margin-top:16px">
-    <?php if (!empty($post['cat_name'])): ?><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $post['cat_slug'] . '/')) ?>"><?= e((string) $post['cat_name']) ?></a><?php endif; ?>
-    <?php if (!empty($post['featured'])): ?><span class="blog-badge blog-badge-g">Featured</span><?php endif; ?>
+  <?php if (!empty($post['cover_image'])): ?>
+  <img class="blog-art-cover" src="<?= e(repdoc_url((string) $post['cover_image'])) ?>" alt="<?= e((string) $post['cover_alt']) ?>" width="1280" height="720" fetchpriority="high">
+  <?php endif; ?>
+
+  <article class="blog-art-body<?= $isLand ? ' blog-land' : '' ?>">
     <h1><?= e((string) $post['title']) ?></h1>
-    <div class="blog-byline">
-      <span class="blog-ava">R</span>
-      <span><strong>Repdoc সম্পাদনা টিম</strong></span>
-      <span><span class="material-icons">event</span> প্রকাশ: <?= e(blog_bn_date((string) $post['published_at'])) ?></span>
-      <?php if ((string) $post['updated_at'] !== (string) $post['published_at']): ?>
-      <span><span class="material-icons">update</span> হালনাগাদ: <?= e(blog_bn_date((string) $post['updated_at'])) ?></span>
-      <?php endif; ?>
-      <span><span class="material-icons">schedule</span> <?= blog_bn_num(blog_reading_minutes((string) $post['content_html'])) ?> মিনিটে পড়া যাবে</span>
-      <span><span class="material-icons">visibility</span> <?= blog_bn_num((int) $post['views']) ?></span>
-      <span><span class="material-icons">forum</span> <?= blog_bn_num($commentTotal) ?>টি কমেন্ট</span>
+    <div class="blog-art-meta">
+      <?php if (!empty($post['cat_name'])): ?><span><span class="material-icons">folder_open</span> <a href="<?= e(repdoc_url('blogs/category/' . $post['cat_slug'] . '/')) ?>"><?= e((string) $post['cat_name']) ?></a></span><?php endif; ?>
+      <span><span class="material-icons">calendar_today</span> প্রকাশ: <?= e(blog_bn_date((string) $post['published_at'])) ?></span>
+      <span><span class="material-icons">update</span> সর্বশেষ আপডেট: <?= e(blog_bn_date((string) $post['updated_at'])) ?></span>
+      <span><span class="material-icons">schedule</span> <?= blog_bn_num(blog_reading_minutes((string) $post['content_html'])) ?> মিনিটে পড়ুন</span>
+      <span><span class="material-icons">edit_note</span> সম্পাদনা: Repdoc সম্পাদনা টিম</span>
     </div>
-    <?php if (!empty($post['cover_image'])): ?>
-    <img class="blog-cover" src="<?= e(repdoc_url((string) $post['cover_image'])) ?>" alt="<?= e((string) $post['cover_alt']) ?>" width="1280" height="720" fetchpriority="high">
+
+    <?php if ($showToc): ?>
+    <div class="blog-tocbox blog-toc-closed">
+      <button class="blog-toc-head" type="button" aria-expanded="false">
+        <span class="material-icons">list_alt</span><b>এই গাইডে যা যা আছে</b>
+        <span class="blog-toc-count"><?= blog_bn_num(count($tocH2)) ?>টি অংশ</span>
+        <span class="material-icons blog-toc-chev">expand_more</span>
+      </button>
+      <div class="blog-toc-body"><div>
+        <ol>
+          <?php foreach ($tocH2 as $t): ?>
+          <li><a href="#<?= e($t['id']) ?>"><?= e($t['text']) ?></a></li>
+          <?php endforeach; ?>
+        </ol>
+      </div></div>
+    </div>
+    <noscript><style>.blog-tocbox.blog-toc-closed .blog-toc-body{grid-template-rows:1fr}.blog-tocbox.blog-toc-closed .blog-toc-chev{display:none}</style></noscript>
     <?php endif; ?>
-  </div>
 
-  <div class="blog-postgrid">
-    <?php if ($tocItems): ?>
-    <aside class="blog-toc" aria-label="সূচিপত্র">
-      <b>সূচিপত্র</b>
-      <?php foreach ($tocItems as $t): ?>
-        <a href="#<?= e($t['id']) ?>"<?= $t['level'] === 3 ? ' class="blog-sub"' : '' ?>><?= e($t['text']) ?></a>
-      <?php endforeach; ?>
-    </aside>
-    <?php else: ?><div></div><?php endif; ?>
-
-    <article class="blog-article">
+    <div class="blog-prose">
       <?= $contentHtml ?>
+    </div>
 
-<?php echo repdoc_render_official_links_section($post['official_topic'] ?? null); ?>
-      <?php if (!empty($post['related_tool_label']) && !empty($post['related_tool_url'])): ?>
-      <aside class="blog-toolcard">
-        <div class="blog-toolcard-kick">সংশ্লিষ্ট টুল</div>
-        <h2>এবার নিজে বানিয়ে ফেলুন</h2>
-        <p>এই গাইডের ধাপগুলো অনুসরণ করে Repdoc CV Maker-এ কয়েক মিনিটেই পেশাদার সিভি তৈরি করুন।</p>
-        <a class="blog-btn blog-toolcard-btn" href="<?= e(repdoc_url(ltrim((string) $post['related_tool_url'], '/'))) ?>"><span class="blog-btn-label"><?= e((string) $post['related_tool_label']) ?></span> <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
-      </aside>
-      <?php endif; ?>
+    <?php echo repdoc_render_official_links_section($post['official_topic'] ?? null); ?>
 
-      <div class="blog-share">
-        <a class="blog-btn blog-btn-ghost" href="https://www.facebook.com/sharer/sharer.php?u=<?= $shareUrl ?>" target="_blank" rel="noopener"><span class="material-icons">share</span> Facebook</a>
-        <a class="blog-btn blog-btn-ghost" href="https://wa.me/?text=<?= $shareText ?>%20<?= $shareUrl ?>" target="_blank" rel="noopener"><span class="material-icons">chat</span> WhatsApp</a>
-        <a class="blog-btn blog-btn-ghost" href="https://t.me/share/url?url=<?= $shareUrl ?>&text=<?= $shareText ?>" target="_blank" rel="noopener"><span class="material-icons">send</span> Telegram</a>
-        <button class="blog-btn blog-btn-ghost" id="blog-copy-link" data-url="<?= e($CANON) ?>" type="button"><span class="material-icons">content_copy</span> লিংক কপি</button>
-      </div>
+    <?php if (!empty($post['related_tool_label']) && !empty($post['related_tool_url'])): ?>
+    <aside class="blog-toolcard">
+      <span class="material-icons">handyman</span>
+      <b>সম্পর্কিত টুল:</b>
+      <a class="blog-toolcard-btn" href="<?= e(repdoc_url(ltrim((string) $post['related_tool_url'], '/'))) ?>"><?= e((string) $post['related_tool_label']) ?> <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
+    </aside>
+    <?php endif; ?>
 
-      <?php if ($tags): ?>
-      <div class="blog-tags">
-        <?php foreach ($tags as $t): ?><a class="blog-badge" href="<?= e(repdoc_url('blogs/tag/' . $t['slug'] . '/')) ?>">#<?= e((string) $t['name']) ?></a><?php endforeach; ?>
-      </div>
-      <?php endif; ?>
-    </article>
-  </div>
+    <?php if ($tags): ?>
+    <div class="blog-tagsrow">
+      <?php foreach ($tags as $t): ?><a href="<?= e(repdoc_url('blogs/tag/' . $t['slug'] . '/')) ?>">#<?= e((string) $t['name']) ?></a><?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  </article>
 
   <?php if ($related): ?>
-  <h2 class="blog-sec" style="max-width:1060px;margin-left:auto;margin-right:auto">আরও পড়ুন</h2>
-  <div class="blog-rows" style="max-width:1060px;margin:0 auto">
+  <section class="blog-relblock">
+    <h2><span class="blog-rel-ic"><span class="material-icons">auto_stories</span></span> আরও পড়ুন</h2>
     <?php foreach ($related as $p): ?>
-    <article class="blog-row blog-row-nonum blog-rv">
-      <div class="blog-row-txt">
-        <?php if (!empty($p['cat_name'])): ?><span><a class="blog-badge" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a></span><?php endif; ?>
-        <h3><a href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><?= e((string) $p['title']) ?></a></h3>
-        <p><?= e((string) $p['excerpt']) ?></p>
-        <a class="blog-go" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>">পড়ুন <span class="material-icons">arrow_forward</span></a>
-      </div>
-      <a class="blog-row-img" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>"><img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy"></a>
-    </article>
+    <a class="blog-rel-item" href="<?= e(repdoc_url('blogs/' . $p['slug'] . '/')) ?>">
+      <img src="<?= e(repdoc_url((string) $p['cover_image'])) ?>" alt="<?= e((string) $p['cover_alt']) ?>" width="1280" height="720" loading="lazy">
+      <span><b><?= e((string) $p['title']) ?></b><small><?= e((string) ($p['cat_name'] ?? '')) ?> · <?= blog_bn_num(blog_reading_minutes((string) $p['content_html'])) ?> মিনিটে পড়ুন</small></span>
+    </a>
     <?php endforeach; ?>
-  </div>
+  </section>
   <?php endif; ?>
 
   <?php if ($prevPost || $nextPost): ?>
-  <div class="blog-prevnext">
-    <div><?php if ($prevPost): ?><a href="<?= e(repdoc_url('blogs/' . $prevPost['slug'] . '/')) ?>"><small><span class="material-icons">arrow_back</span> আগের লেখা</small><b><?= e((string) $prevPost['title']) ?></b></a><?php endif; ?></div>
-    <div style="text-align:right"><?php if ($nextPost): ?><a href="<?= e(repdoc_url('blogs/' . $nextPost['slug'] . '/')) ?>"><small>পরের লেখা <span class="material-icons">arrow_forward</span></span><b><?= e((string) $nextPost['title']) ?></b></a><?php endif; ?></div>
-  </div>
+  <nav class="blog-prevnext" aria-label="আগের ও পরের পোস্ট">
+    <?php if ($prevPost): ?>
+    <a class="blog-pn" href="<?= e(repdoc_url('blogs/' . $prevPost['slug'] . '/')) ?>"><small><span class="material-icons">arrow_back</span> আগের পোস্ট</small><b><?= e((string) $prevPost['title']) ?></b></a>
+    <?php else: ?><span class="blog-pn blog-pn-empty" aria-hidden="true"></span><?php endif; ?>
+    <?php if ($nextPost): ?>
+    <a class="blog-pn blog-pn-next" href="<?= e(repdoc_url('blogs/' . $nextPost['slug'] . '/')) ?>"><small>পরের পোস্ট <span class="material-icons">arrow_forward</span></small><b><?= e((string) $nextPost['title']) ?></b></a>
+    <?php else: ?><span class="blog-pn blog-pn-empty" aria-hidden="true"></span><?php endif; ?>
+  </nav>
   <?php endif; ?>
 
+  <aside class="blog-editorbox">
+    <span class="blog-editorbox-ic"><span class="material-icons">verified</span></span>
+    <div>
+      <b>সম্পাদনা: Repdoc সম্পাদনা টিম</b>
+      <div class="blog-editorbox-dates">
+        <span><span class="material-icons">calendar_today</span> প্রকাশ: <b><?= e(blog_bn_date((string) $post['published_at'])) ?></b></span>
+        <span><span class="material-icons">update</span> সর্বশেষ যাচাই ও আপডেট: <b><?= e(blog_bn_date((string) $post['updated_at'])) ?></b></span>
+      </div>
+    </div>
+  </aside>
+
   <section class="blog-comments" id="comments">
-    <h2>কমেন্ট (<?= blog_bn_num($commentTotal) ?>)</h2>
-    <p style="color:var(--blog-slate);font-size:14.5px">প্রথম কমেন্ট Admin অনুমোদনের পর প্রকাশিত হয়; এরপর থেকে সরাসরি প্রকাশ পায়।</p>
+    <h2><span class="blog-rel-ic"><span class="material-icons">forum</span></span> কমেন্ট (<?= blog_bn_num($commentTotal) ?>)</h2>
+    <p class="blog-cmt-note">প্রথম কমেন্ট Admin অনুমোদনের পর প্রকাশিত হয়; এরপর থেকে সরাসরি প্রকাশ পায়।</p>
 
     <?php if ($notice !== ''): ?>
       <div class="blog-notice <?= $noticeOk ? 'blog-notice-ok' : 'blog-notice-err' ?>"><?= e($notice) ?></div>
@@ -400,7 +449,7 @@ if ($faqItems) {
         }
     }
     if (!$comments): ?>
-      <p style="color:var(--blog-slate);margin-top:14px">এখনো কোনো কমেন্ট নেই — প্রথম কমেন্টটি আপনারই হোক।</p>
+      <p style="color:var(--muted);margin-top:14px">এখনো কোনো কমেন্ট নেই — প্রথম কমেন্টটি আপনারই হোক।</p>
     <?php endif; ?>
 
     <?php if ($me): ?>
@@ -423,6 +472,6 @@ if ($faqItems) {
 
 <?= blog_footer() ?>
 <button class="blog-top-btn" id="blog-top-btn" aria-label="ওপরে যান"><span class="material-icons">arrow_upward</span></button>
-<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=2')) ?>" defer></script>
+<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=3')) ?>" defer></script>
 </body>
 </html>

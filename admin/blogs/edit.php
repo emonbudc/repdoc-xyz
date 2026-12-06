@@ -110,6 +110,15 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                         <label><strong>মূল লেখা</strong></label><br>
                         <textarea name="content_html" id="f-content" rows="22" style="width:100%"><?= $v('content_html') ?></textarea>
                     </p>
+                    <p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px">
+                        <strong>গাইড পোস্টের মার্কআপ নিয়ম</strong> (HTML মোডে বসান): এক নজরে বক্স —
+                        <code>&lt;div class="blog-atglance"&gt;&lt;div class="blog-atglance-head"&gt;এক নজরে …&lt;/div&gt;&lt;dl&gt;&lt;div&gt;&lt;dt&gt;নাম&lt;/dt&gt;&lt;dd&gt;মান&lt;/dd&gt;&lt;/div&gt;&lt;/dl&gt;&lt;/div&gt;</code>;
+                        চেকলিস্ট — <code>&lt;ul class="blog-checklist"&gt;</code>;
+                        ধাপ (HowTo স্কিমা আসে) — <code>&lt;div class="blog-howto"&gt;&lt;ol class="blog-steps"&gt;</code>;
+                        ভুলের তালিকা — <code>&lt;ul class="blog-mistakes"&gt;</code>;
+                        প্রশ্নোত্তর (FAQ স্কিমা আসে) — <code>&lt;div class="blog-faq"&gt;&lt;details open&gt;&lt;summary&gt;প্রশ্ন&lt;/summary&gt;&lt;p&gt;উত্তর&lt;/p&gt;&lt;/details&gt;&lt;/div&gt;</code>;
+                        তালিকা (ItemList স্কিমা আসে) — <code>&lt;ul class="blog-itemlist"&gt;</code> (প্রতিটি আইটেমে <code>&lt;strong&gt;</code> দিয়ে নাম)।
+                    </p>
                     <p style="margin:0 0 12px">
                         <label><strong>সারাংশ (excerpt)</strong> — তালিকা ও মেটা ডেসক্রিপশনে যায়</label><br>
                         <textarea name="excerpt" id="f-excerpt" rows="3" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px"><?= $v('excerpt') ?></textarea>

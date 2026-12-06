@@ -457,7 +457,7 @@ if (!function_exists('blog_sanitize_html')) {
     /** Allowlist sanitiser for admin-authored post HTML. */
     function blog_sanitize_html(string $html): string
     {
-        $allowed = '<p><br><h2><h3><h4><ul><ol><li><strong><b><em><i><u><a><img><figure><figcaption><blockquote><table><thead><tbody><tr><th><td><pre><code><div><span><details><summary><hr><sup><sub>';
+        $allowed = '<p><br><h2><h3><h4><ul><ol><li><strong><b><em><i><u><a><img><figure><figcaption><blockquote><table><thead><tbody><tr><th><td><pre><code><div><span><details><summary><hr><sup><sub><dl><dt><dd>';
         $html = strip_tags($html, $allowed);
         // Drop event handlers / javascript: URLs / style attrs (except class on div/figure).
         $html = preg_replace('/\s+on\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html) ?? $html;
@@ -503,6 +503,69 @@ if (!function_exists('blog_faq_items')) {
                 $a = trim(strip_tags($pair[2]));
                 if ($q !== '' && $a !== '') $items[] = ['q' => $q, 'a' => $a];
             }
+        }
+        return $items;
+    }
+}
+
+if (!function_exists('blog_howto_steps')) {
+    /**
+     * Extract HowTo steps from a <div class="blog-howto"> wrapper: its
+     * first <ol>'s <li> items. A leading <strong>…</strong> in an item is
+     * the step name; the full item text is the step text. Returns [] when
+     * the post carries no such block, so the head stays unchanged for
+     * posts that don't teach a process (blog SEO doctrine, 2026-12-06).
+     */
+    function blog_howto_steps(string $html): array
+    {
+        if (!preg_match('/<div[^>]*class="[^"]*blog-howto[^"]*"[^>]*>(.*?)<\/div>/is', $html, $m)) return [];
+        if (!preg_match_all('/<li[^>]*>(.*?)<\/li>/is', $m[1], $lis)) return [];
+        $steps = [];
+        foreach ($lis[1] as $li) {
+            $name = '';
+            if (preg_match('/<strong>(.*?)<\/strong>/is', $li, $sm)) {
+                // NOTE: rtrim() with a multibyte charlist is byte-based and
+                // can chop a trailing Bengali character mid-sequence, which
+                // silently breaks json_encode downstream — trim with /u.
+                $name = trim((string) preg_replace('/[:：।\s]+$/u', '', trim(strip_tags($sm[1]))));
+            }
+            $text = trim(preg_replace('/\s+/u', ' ', strip_tags($li)) ?? '');
+            if ($text === '') continue;
+            if ($name === '') $name = mb_substr($text, 0, 60);
+            $steps[] = ['name' => $name, 'text' => $text];
+        }
+        return $steps;
+    }
+}
+
+if (!function_exists('blog_itemlist_items')) {
+    /**
+     * Extract ItemList entries from a <ul class="… blog-itemlist …">:
+     * per <li>, the name is the <strong> text (else the text before the
+     * first '—'), the url the first link's href (made absolute). Returns
+     * [] when the post carries no such list (blog SEO doctrine).
+     */
+    function blog_itemlist_items(string $html): array
+    {
+        if (!preg_match('/<ul[^>]*class="[^"]*blog-itemlist[^"]*"[^>]*>(.*?)<\/ul>/is', $html, $m)) return [];
+        if (!preg_match_all('/<li[^>]*>(.*?)<\/li>/is', $m[1], $lis)) return [];
+        $items = [];
+        foreach ($lis[1] as $li) {
+            $name = '';
+            if (preg_match('/<strong>(.*?)<\/strong>/is', $li, $sm)) {
+                $name = trim(strip_tags($sm[1]));
+            }
+            if ($name === '') {
+                $plain = trim(preg_replace('/\s+/u', ' ', strip_tags($li)) ?? '');
+                $name = trim(explode('—', $plain)[0]);
+            }
+            if ($name === '') continue;
+            $url = '';
+            if (preg_match('/href="([^"]+)"/i', $li, $hm)) {
+                $href = html_entity_decode($hm[1], ENT_QUOTES, 'UTF-8');
+                $url = str_starts_with($href, 'http') ? $href : repdoc_canonical(ltrim($href, '/'));
+            }
+            $items[] = ['name' => $name, 'url' => $url];
         }
         return $items;
     }

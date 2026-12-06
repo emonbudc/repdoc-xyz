@@ -460,6 +460,25 @@ if (!function_exists('repdoc_template_guide_links')) {
             'pattayan-death-english-2016' => ['sonod/mrityu-pratyayon/', 'মৃত্যু প্রত্যয়ন পেতে কী কাগজ লাগে — বাংলা গাইড'],
             'pattayan-boyosko-disabled-person-2015' => ['sonod/protibondhi-sonod/', 'প্রতিবন্ধী সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
             'application-family-certificate' => ['sonod/paribarik-sonod/', 'পারিবারিক সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
+            // Deed cluster (blog guides, 2026-12-06): the sale-deed page
+            // points at the full Saf Kobla guide; every deed-format page
+            // from the GAP-9 batch points at the formats hub post.
+            'land-sale' => ['blogs/saf-kobla-dolil-guide/', 'সাফ কবলা দলিলের সম্পূর্ণ গাইড — ধাপে ধাপে'],
+            'baina-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'baina-cancellation-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'gift-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'partition-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'declaration-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'heba-bil-ewaz-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'heba-declaration-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'halafnama' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'poa-irrevocable' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'poa-cancellation-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'ammoktanama' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'poa-withdrawal-notice' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'poa-termination-notice-form-1' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'poa-termination-notice-form-3-kha' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'poa-authentication-form-3-ka' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
         ];
 
         $links = [];

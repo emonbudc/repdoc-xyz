@@ -23,31 +23,22 @@
     });
   }
 
-  /* progress bar + back-to-top — no forced reflow: the page height is
-     measured once (and again on resize/load), scroll handling is
-     rAF-throttled, reads only window.scrollY, and styles are written
-     only when the rounded value actually changes. */
-  var prog = document.getElementById('blog-progress');
+  /* back-to-top — no forced reflow: this file performs ZERO layout
+     reads (no scrollHeight/offset*/getBoundingClientRect anywhere).
+     The reading-progress bar is pure CSS (scroll-timeline in
+     blog.css); the scroll handler is rAF-throttled, reads only
+     window.scrollY (no layout cost) and writes only on change. */
   var topBtn = document.getElementById('blog-top-btn');
-  var maxScroll = 0;
-  function measure() { maxScroll = document.documentElement.scrollHeight - window.innerHeight; }
-  var ticking = false, lastP = -1, lastShow = null;
+  var ticking = false, lastShow = null;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
       ticking = false;
-      var y = window.scrollY || 0;
-      var p = maxScroll > 0 ? Math.min(100, (y / maxScroll) * 100) : 0;
-      var rp = Math.round(p * 10) / 10;
-      if (prog && rp !== lastP) { lastP = rp; prog.style.width = rp + '%'; }
-      var show = y > 500;
+      var show = (window.scrollY || 0) > 500;
       if (topBtn && show !== lastShow) { lastShow = show; topBtn.classList.toggle('blog-show', show); }
     });
   }
-  measure();
-  addEventListener('resize', measure, { passive: true });
-  addEventListener('load', measure);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });

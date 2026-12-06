@@ -491,29 +491,43 @@ if (!function_exists('repdoc_template_guide_links')) {
             'pattayan-boyosko-disabled-person-2015' => ['sonod/protibondhi-sonod/', 'প্রতিবন্ধী সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
             'application-family-certificate' => ['sonod/paribarik-sonod/', 'পারিবারিক সনদ পেতে কী কাগজ লাগে — বাংলা গাইড'],
             // Deed cluster (blog guides, 2026-12-06): the sale-deed page
-            // points at the full Saf Kobla guide; every deed-format page
-            // from the GAP-9 batch points at the formats hub post.
+            // points at the full Saf Kobla guide; each GAP-9 deed-format
+            // page points at its own deed guide, with the formats hub
+            // post kept as a secondary link (added below).
             'land-sale' => ['blogs/saf-kobla-dolil-guide/', 'সাফ কবলা দলিলের সম্পূর্ণ গাইড — ধাপে ধাপে'],
-            'baina-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'baina-cancellation-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'gift-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'partition-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'declaration-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'heba-bil-ewaz-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'heba-declaration-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'halafnama' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'poa-irrevocable' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'poa-cancellation-deed' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'ammoktanama' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'poa-withdrawal-notice' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'poa-termination-notice-form-1' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'poa-termination-notice-form-3-kha' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
-            'poa-authentication-form-3-ka' => ['blogs/sokol-doliler-format/', 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে'],
+            'baina-deed' => ['blogs/bainama-dolil-guide/', 'বায়নানামা দলিলের সম্পূর্ণ গাইড — ফরম্যাট, শর্ত ও ধাপ'],
+            'baina-cancellation-deed' => ['blogs/bainama-batil-guide/', 'বায়নানামা বাতিলকরণ দলিলের সম্পূর্ণ গাইড'],
+            'gift-deed' => ['blogs/danpatra-guide/', 'দানপত্র দলিলের সম্পূর্ণ গাইড — ধাপ ও কাগজপত্র'],
+            'partition-deed' => ['blogs/bontonnama-guide/', 'বণ্টননামা দলিলের পূর্ণ গাইড — ওয়ারিশদের সম্পত্তি ভাগ'],
+            'declaration-deed' => ['blogs/ghoshonapatra-guide/', 'ঘোষণাপত্র দলিলের গাইড — কোন কাজে লাগে ও কীভাবে করতে হয়'],
+            'heba-bil-ewaz-deed' => ['blogs/heba-bil-ewaz-guide/', 'হেবা বিল এওয়াজ দলিলের পূর্ণ গাইড'],
+            'heba-declaration-deed' => ['blogs/heba-ghoshonapatra-guide/', 'হেবার ঘোষণাপত্র দলিলের গাইড — শর্ত, ধাপ ও কাগজ'],
+            'halafnama' => ['blogs/halafnama-guide/', 'হলফনামা গাইড — কোথায় ও কীভাবে করতে হয়'],
+            'poa-irrevocable' => ['blogs/ammoktanama-guide/', 'আমমোক্তারনামা গাইড — ধরন, ধাপ ও সতর্কতা'],
+            'poa-cancellation-deed' => ['blogs/ammoktanama-rohitkoron-guide/', 'আমমোক্তারনামা রহিতকরণ ও প্রত্যাহার গাইড'],
+            'ammoktanama' => ['blogs/ammoktanama-guide/', 'আমমোক্তারনামা গাইড — ধরন, ধাপ ও সতর্কতা'],
+            'poa-withdrawal-notice' => ['blogs/ammoktanama-rohitkoron-guide/', 'আমমোক্তারনামা রহিতকরণ ও প্রত্যাহার গাইড'],
+            'poa-termination-notice-form-1' => ['blogs/ammoktanama-rohitkoron-guide/', 'আমমোক্তারনামা রহিতকরণ ও প্রত্যাহার গাইড'],
+            'poa-termination-notice-form-3-kha' => ['blogs/ammoktanama-rohitkoron-guide/', 'আমমোক্তারনামা রহিতকরণ ও প্রত্যাহার গাইড'],
+            'poa-authentication-form-3-ka' => ['blogs/ammoktanama-guide/', 'আমমোক্তারনামা গাইড — ধরন, ধাপ ও সতর্কতা'],
         ];
 
         $links = [];
         if (isset($guideMap[$slug])) {
             $links[] = ['url' => repdoc_url($guideMap[$slug][0]), 'anchor' => $guideMap[$slug][1], 'kind' => 'guide'];
+        }
+        // Deed cluster: every GAP-9 deed page also links the formats
+        // hub post as its secondary guide link.
+        $deedHubSlugs = [
+            'baina-deed', 'baina-cancellation-deed', 'gift-deed',
+            'partition-deed', 'declaration-deed', 'heba-bil-ewaz-deed',
+            'heba-declaration-deed', 'halafnama', 'poa-irrevocable',
+            'poa-cancellation-deed', 'ammoktanama', 'poa-withdrawal-notice',
+            'poa-termination-notice-form-1', 'poa-termination-notice-form-3-kha',
+            'poa-authentication-form-3-ka',
+        ];
+        if (in_array($slug, $deedHubSlugs, true)) {
+            $links[] = ['url' => repdoc_url('blogs/sokol-doliler-format/'), 'anchor' => 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে', 'kind' => 'guide'];
         }
         if (str_starts_with($slug, 'pattayan-')) {
             $links[] = ['url' => repdoc_url('genaretor/certificate/'), 'anchor' => 'অনলাইনে প্রত্যয়নপত্র তৈরি করুন (জেনারেটর)', 'kind' => 'generator'];

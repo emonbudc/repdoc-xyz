@@ -272,11 +272,9 @@ if ($itemListItems) {
 }
 ?>
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <?php $__fontCss = dirname(__DIR__) . '/src/assets/fonts/fonts.css'; if (is_file($__fontCss)) { echo '<style>/* fonts.css inlined for PageSpeed (self-hosted Anek Bangla + Material Icons subset) */', file_get_contents($__fontCss), '</style>'; } else { echo '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=swap" rel="stylesheet">'; } ?>
 <link rel="preload" as="font" type="font/woff2" href="<?= e(repdoc_url('src/assets/fonts/anek-bangla-bengali.woff2')) ?>" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<?php $__serifCss = dirname(__DIR__) . '/src/assets/fonts/fonts-serif.css'; if (is_file($__serifCss)) { echo '<style>/* fonts-serif.css inlined for PageSpeed (self-hosted Noto Serif Bengali) */', file_get_contents($__serifCss), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/fonts/fonts-serif.css')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
 <?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=6')), '">'; } ?>

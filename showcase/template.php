@@ -30,6 +30,19 @@ if ($row === null) {
     exit;
 }
 
+// Bijoy consolidation (2026-12-06): a -bijoy showcase URL 301s to its
+// Unicode base page, which offers both files as downloads. Fires only
+// when the base page genuinely exists. (Done here rather than in
+// .htaccess: this host's LiteSpeed does not honour RewriteCond file
+// checks with rule backreferences, so the config rule never fired.)
+if (str_ends_with($slug, '-bijoy')) {
+    $baseRow = repdoc_template_find_by_slug($type, substr($slug, 0, -6));
+    if ($baseRow !== null) {
+        header('Location: ' . (string) $baseRow['canonical'], true, 301);
+        exit;
+    }
+}
+
 $meta        = $FORMATS[$type];
 $title       = (string) $row['title'];
 $description = (string) $row['description'];
@@ -105,7 +118,7 @@ $downloadUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlenc
 // file is published for this template, this page offers it as a second
 // download through the same gate (the gate keys per file, so each file
 // keeps its own gate/cap behaviour); the sibling's own showcase URL
-// 301s here (see .htaccess).
+// 301s here (see the redirect at the top of this file).
 $bijoyRow = repdoc_template_bijoy_sibling($type, $slug);
 $bijoyDownloadUrl = $bijoyRow !== null
     ? repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode($type) . '&file=' . rawurlencode((string) $bijoyRow['name'])

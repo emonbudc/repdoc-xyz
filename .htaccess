@@ -27,12 +27,9 @@ Options -Indexes
     RewriteCond %{REQUEST_URI} !^/genaretor/certificate/?$
     RewriteRule ^(?:tools|genaretor)(?:/.*)?$ https://tools.repdoc.xyz%{REQUEST_URI} [R=301,L]
 
-    # Bijoy variants consolidated into the Unicode page (2026-12-06): a
-    # -bijoy showcase URL 301s to its base page, which offers both files
-    # as downloads. Fires only when both Word files actually exist.
-    RewriteCond %{DOCUMENT_ROOT}/officefiles/word/$1-bijoy.docx -f
-    RewriteCond %{DOCUMENT_ROOT}/officefiles/word/$1.docx -f
-    RewriteRule ^showcase/word/(.+)-bijoy/?$ https://repdoc.xyz/showcase/word/$1/ [R=301,L]
+    # Note: the -bijoy showcase 301s live in showcase/template.php —
+    # this host's LiteSpeed does not honour RewriteCond file checks with
+    # rule backreferences, so a config-level pattern rule never fired.
 
     RewriteCond %{REQUEST_URI} !/$
     RewriteRule ^showcase/(word|excel|ppt|psd|ai|plp)/([a-z0-9-]+)$ https://repdoc.xyz/showcase/$1/$2/ [R=301,L]

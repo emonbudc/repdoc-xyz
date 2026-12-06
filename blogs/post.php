@@ -54,7 +54,7 @@ if ($post === null) {
 <link rel="preload" as="font" type="font/woff2" href="<?= e(repdoc_url('src/assets/fonts/anek-bangla-bengali.woff2')) ?>" crossorigin>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
-<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=9')), '">'; } ?>
+<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=10')), '">'; } ?>
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
@@ -161,6 +161,7 @@ $faqItems = blog_faq_items((string) $post['content_html']);
 $howtoSteps = blog_howto_steps((string) $post['content_html']);
 $itemListItems = blog_itemlist_items((string) $post['content_html']);
 $tags = blog_post_tags($postId);
+$deedDownload = blog_deed_download((string) $post['slug']);
 $related = blog_related_posts($post, 4);
 [$prevPost, $nextPost] = blog_prev_next($post);
 $comments = blog_comments_for_post($postId);
@@ -281,7 +282,7 @@ if ($itemListItems) {
 <?php $__serifCss = dirname(__DIR__) . '/src/assets/fonts/fonts-serif.css'; if (is_file($__serifCss)) { echo '<style>/* fonts-serif.css inlined for PageSpeed (self-hosted Noto Serif Bengali) */', file_get_contents($__serifCss), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/fonts/fonts-serif.css')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
-<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=9')), '">'; } ?>
+<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=10')), '">'; } ?>
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -334,6 +335,29 @@ if ($itemListItems) {
     <div class="blog-prose">
       <?= $contentHtml ?>
     </div>
+
+    <?php if ($deedDownload !== null): ?>
+    <aside class="blog-dl" aria-label="টেমপ্লেট ডাউনলোড">
+      <div class="blog-dl-head">
+        <span class="blog-dl-badge"><span class="material-icons" aria-hidden="true">download</span></span>
+        <div class="blog-dl-headtxt">
+          <h2>এই দলিলের Word ফরম্যাট ডাউনলোড করুন</h2>
+          <p><?= $me !== null
+              ? 'গাইডে বর্ণিত ফরম্যাটটি Word ফাইলে — বাটনে ক্লিক করে সরাসরি ডাউনলোড করুন।'
+              : 'গাইডে বর্ণিত ফরম্যাটটি Word ফাইলে — বাটনে ক্লিক করুন, ১৫ সেকেন্ডের ছোট বিজ্ঞাপনের পর সম্পূর্ণ ফ্রিতে ডাউনলোড হবে, লগ ইন লাগবে না।' ?></p>
+        </div>
+      </div>
+      <div class="blog-dl-btns">
+        <a class="blog-dl-btn blog-dl-btn-main" href="<?= e($deedDownload['url']) ?>"><span class="material-icons" aria-hidden="true">download</span> Word ডাউনলোড — Unicode</a>
+        <?php if ($deedDownload['bijoy_url'] !== null): ?>
+        <a class="blog-dl-btn" href="<?= e($deedDownload['bijoy_url']) ?>"><span class="material-icons" aria-hidden="true">download</span> বিজয় ফন্ট সংস্করণ — ডাউনলোড</a>
+        <?php endif; ?>
+      </div>
+      <?php if ($deedDownload['bijoy_url'] !== null): ?>
+      <p class="blog-dl-note">ইউনিকোড সংস্করণটি আধুনিক Word, মোবাইল ও যেকোনো ডিভাইসে সরাসরি খুলবে। যারা Bijoy কীবোর্ড ও SutonnyMJ ফন্টে কাজ করেন, তাদের জন্য বিজয় সংস্করণটি — দুই ফাইলের লেখা ও কাঠামো একই। <a href="<?= e($deedDownload['showcase_url']) ?>">টেমপ্লেট পেজে বিস্তারিত দেখুন</a></p>
+      <?php endif; ?>
+    </aside>
+    <?php endif; ?>
 
     <?php echo repdoc_render_official_links_section($post['official_topic'] ?? null); ?>
 

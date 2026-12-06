@@ -278,6 +278,23 @@
 .blog-toolcard-btn{margin-left:auto;background:var(--surface);color:var(--blue-strong);border:1px solid var(--blue);font-size:13.5px;font-weight:600;border-radius:999px;padding:6px 13px;min-height:36px;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
 .blog-toolcard-btn:hover{background:var(--blue-soft)}
 .blog-toolcard-btn .material-icons{font-size:16px;color:var(--blue-strong)}
+
+/* ---------- deed template download block (cluster articles) ---------- */
+.blog-dl{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px;font-family:'Anek Bangla',sans-serif}
+.blog-dl-head{display:flex;gap:11px;align-items:flex-start}
+.blog-dl-badge{flex:none;width:36px;height:36px;border-radius:9px;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.blog-dl-badge .material-icons{font-size:20px}
+.blog-dl-headtxt h2{font-size:17px;font-weight:700;margin:0;color:var(--ink)}
+.blog-dl-headtxt p{font-size:13.5px;line-height:1.6;color:var(--muted);margin:2px 0 0}
+.blog-dl-btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.blog-dl-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--blue);color:var(--blue-strong);background:var(--surface);font-size:14.5px;font-weight:700;text-decoration:none;transition:background .15s,color .15s}
+.blog-dl-btn .material-icons{font-size:18px}
+.blog-dl-btn:hover{background:var(--blue-soft)}
+.blog-dl-btn-main{background:var(--blue);color:#fff}
+.blog-dl-btn-main:hover{background:var(--blue-strong);color:#fff}
+.blog-dl-note{font-size:13px;line-height:1.65;color:var(--muted);margin:11px 0 0}
+.blog-dl-note a{color:var(--blue-strong);font-weight:600}
+
 .blog-tagsrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .blog-tagsrow a{font-family:'Anek Bangla',sans-serif;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;display:inline-flex;align-items:center;text-decoration:none}
 .blog-tagsrow a:hover{color:var(--blue-strong);border-color:var(--blue)}
@@ -408,7 +425,7 @@
 @media print{
   @page{margin:16mm 15mm}
   .blog-top,.blog-foot,.blog-progress,.blog-art-top,.blog-crumb,.blog-tocbox,
-  .blog-ad-inarticle,.blog-ad-tile,.blog-toolcard,.blog-relblock,.blog-prevnext,
+  .blog-ad-inarticle,.blog-ad-tile,.blog-toolcard,.blog-dl,.blog-relblock,.blog-prevnext,
   .blog-comments,.blog-art-cover,.blog-top-btn,.blog-tagsrow{display:none!important}
   .blog-page{background:#fff;color:#000;font-size:12pt}
   .blog-art-wrap{max-width:none;padding:0}

@@ -571,6 +571,78 @@ if (!function_exists('blog_itemlist_items')) {
     }
 }
 
+/* --------------------- Deed-cluster template downloads --------------------- */
+
+if (!function_exists('blog_deed_download_map')) {
+    /**
+     * Deed-cluster guides → the Word template each guide is about
+     * (blog post slug → showcase template slug, type 'word'). The same
+     * pairing the showcase pages use in reverse via
+     * repdoc_template_guide_links(). Only posts in this map render the
+     * in-article download block (2026-12-06, owner instruction: readers
+     * download the format from the article itself, like competitor
+     * pages, instead of leaving for the showcase page).
+     *
+     * @return array<string,string>
+     */
+    function blog_deed_download_map(): array
+    {
+        return [
+            'bainama-dolil-guide'          => 'baina-deed',
+            'bainama-batil-guide'          => 'baina-cancellation-deed',
+            'ammoktanama-rohitkoron-guide' => 'poa-cancellation-deed',
+            'ghoshonapatra-guide'          => 'declaration-deed',
+            'danpatra-guide'               => 'gift-deed',
+            'heba-bil-ewaz-guide'          => 'heba-bil-ewaz-deed',
+            'heba-ghoshonapatra-guide'     => 'heba-declaration-deed',
+            'ammoktanama-guide'            => 'ammoktanama',
+            'bontonnama-guide'             => 'partition-deed',
+            'halafnama-guide'              => 'halafnama',
+        ];
+    }
+}
+
+if (!function_exists('blog_deed_download')) {
+    /**
+     * Download data for a post's deed template, or null when the post
+     * has none. URLs are built EXACTLY like showcase/template.php: the
+     * hub's download.php endpoint with type + file name, so the same
+     * 15-second ad gate and per-file daily cap apply (the gate keys per
+     * file — officefiles:word:<filename>); nothing is bypassed. The
+     * Bijoy (SutonnyMJ) sibling is offered as a second download when
+     * published, mirroring the showcase base page.
+     *
+     * @return array{url:string,bijoy_url:?string,showcase_url:string}|null
+     */
+    function blog_deed_download(string $postSlug): ?array
+    {
+        $map = blog_deed_download_map();
+        $tplSlug = $map[strtolower(trim($postSlug))] ?? null;
+        if ($tplSlug === null) return null;
+
+        require_once __DIR__ . '/templates.php';
+        $row = repdoc_template_find_by_slug('word', $tplSlug);
+        if ($row === null) return null;
+
+        $formats = repdoc_template_formats();
+        $hub = (string) ($formats['word']['hub'] ?? 'officefiles');
+        $endpoint = repdoc_url($hub . '/download.php');
+        $url = $endpoint . '?type=word&file=' . rawurlencode((string) $row['name']);
+
+        $bijoyUrl = null;
+        $bijoyRow = repdoc_template_bijoy_sibling('word', $tplSlug);
+        if ($bijoyRow !== null) {
+            $bijoyUrl = $endpoint . '?type=word&file=' . rawurlencode((string) $bijoyRow['name']);
+        }
+
+        return [
+            'url'          => $url,
+            'bijoy_url'    => $bijoyUrl,
+            'showcase_url' => repdoc_url('showcase/word/' . $tplSlug . '/'),
+        ];
+    }
+}
+
 /* ------------------------------ Comments ------------------------------ */
 
 if (!function_exists('blog_comments_for_post')) {

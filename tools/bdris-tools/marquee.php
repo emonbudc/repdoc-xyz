@@ -1,0 +1,24 @@
+<?php
+/**
+ * BDRIS Tools — shared announcement marquee.
+ *
+ * Self-contained (inline CSS, no external stylesheet) copy of the
+ * login page's .notice-marquee (public/login/index.php +
+ * src/assets/css/login.css): dark green #0e6b2e bar, white text,
+ * right-to-left scroll, pauses on hover, static under
+ * prefers-reduced-motion. Included at the very top of <body> on
+ * every BDRIS Tools page. Class names are bt- prefixed so they can
+ * never collide with a page's own styles.
+ */
+$btMarqueeText = "সুখবর: BDRIS Tools-এ নতুন সুবিধা — এখন জন্ম ও সংশোধন আবেদনের 'আবেদন কপি' ডাউনলোড করা যাবে। সংরক্ষিত আবেদন পেজে গিয়ে আপনার আবেদনের কপি প্রিন্ট বা PDF আকারে সংগ্রহ করুন। — কর্তৃপক্ষ";
+?>
+<style>
+.bt-notice-marquee{background:#0e6b2e;color:#fff;overflow:hidden;padding:9px 0;font-size:.95rem;font-weight:600;line-height:1.5;position:relative;z-index:60;font-family:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}
+.bt-notice-marquee-track{display:flex;width:max-content;animation:bt-notice-marquee-scroll 30s linear infinite}
+.bt-notice-marquee-track span{white-space:nowrap;padding-right:4rem}
+.bt-notice-marquee:hover .bt-notice-marquee-track{animation-play-state:paused}
+@keyframes bt-notice-marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media print{.bt-notice-marquee{display:none!important}}
+@media (prefers-reduced-motion:reduce){.bt-notice-marquee-track{animation:none}}
+</style>
+<div class="bt-notice-marquee" role="status" aria-label="জরুরি বিজ্ঞপ্তি"><div class="bt-notice-marquee-track"><span><?php echo htmlspecialchars($btMarqueeText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span><span aria-hidden="true"><?php echo htmlspecialchars($btMarqueeText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span></div></div>

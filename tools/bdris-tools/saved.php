@@ -242,6 +242,11 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
     if ($quickLinks === '') {
         $quickLinks = '<a class="qb-link primary" href="form.php">' . $icoPlus . 'জন্ম নিবন্ধন</a><a class="qb-link" href="death.php">' . $icoDoc . 'মৃত্যু নিবন্ধন</a><a class="qb-link" href="correction.php">' . $icoArrow . 'সংশোধন</a>';
     }
+    // Announcement marquee — full-page render only; the ajax path
+    // (sv_ajax_out JSON) never reaches this function.
+    ob_start();
+    require __DIR__ . '/marquee.php';
+    $mqHtml = (string)ob_get_clean();
     echo <<<HTML
 <!doctype html>
 <html lang="bn">
@@ -377,6 +382,7 @@ td.name{font-weight:600}
 </style>
 </head>
 <body class="{$layout}">
+{$mqHtml}
 <header class="top site-head"><div class="wrap head-inner"><a class="brand" href="index.php" aria-label="Repdoc"><span class="brand-box"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><small>সনদপত্রের সহজ সমাধান</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="index.php">{$icoHome}হোম</a><a href="find/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/></svg>জন্ম সার্চ</a><a href="saved.php">{$icoSaved}সংরক্ষিত আবেদন</a><a href="death.php">{$icoDoc}মৃত্যু নিবন্ধন</a><a href="correction.php">{$icoArrow}সংশোধন আবেদন</a></nav><a class="login-pill" href="form.php">{$icoPlus}নতুন আবেদন</a></div></header>
 <section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1 id="svHeroTitle">{$safeTitle}</h1><p>সহজ, দ্রুত ও নির্ভরযোগ্য আবেদন ব্যবস্থাপনা</p></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><path d="M18 121h264" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M36 121V78l22-13 22 13v43M46 121V92h24v29M88 121V66l18-10 18 10v55M96 121V92h20v29M188 121V84l16-9 16 9v37M196 121V98h16v23" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="118" y="14" width="92" height="112" rx="8" fill="#fff" opacity=".97"/><rect x="132" y="31" width="64" height="7" rx="3.5" fill="#d9e7ff"/><rect x="132" y="47" width="49" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="60" width="64" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="73" width="57" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="86" width="40" height="6" rx="3" fill="#d9e7ff"/><circle cx="230" cy="82" r="28" fill="#12a065"/><path d="m217 82 9 9 17-18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></section>
 <div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge">{$icoSpeaker}</span><div><strong>সংরক্ষিত আবেদন ও রিপোর্ট</strong><small>ধরন অনুযায়ী সংরক্ষিত আবেদন ফিল্টার করুন</small></div></div><div class="qb-links" id="svTypeLinks">{$quickLinks}</div></div></div>
@@ -932,7 +938,7 @@ if ($viewId !== '') {
     ?>
     </div></div>
     <?php } ?>
-    <div class="actions" style="margin-top:18px"><?php if ($kind === 'birth') { ?><button type="button" class="btn btn-main" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="btn btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><?php } ?><a class="btn btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a><?php if (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') { ?><a class="btn btn-ghost" href="https://repdoc.xyz/admin/tool-manager.php?tool=bdris-tools&user=<?php echo (int)($app['user_id'] ?? 0); ?>">Admin তালিকায় ফিরুন</a><?php } ?><a class="btn btn-ghost" href="<?php echo $kind === 'death' ? 'death.php' : ($kind === 'correction' ? 'correction.php' : 'form.php'); ?>">নতুন আবেদন</a></div>
+    <div class="actions" style="margin-top:18px"><?php if ($kind === 'birth') { ?><button type="button" class="btn btn-main" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="btn btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><?php } ?><?php if ($kind === 'birth' || $kind === 'correction') { ?><a class="btn btn-ghost" href="copy.php?id=<?php echo sv_h($viewId); ?><?php echo (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') ? '&amp;admin_view=1' : ''; ?>" target="_blank" rel="noopener">আবেদন কপি</a><?php } ?><a class="btn btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a><?php if (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') { ?><a class="btn btn-ghost" href="https://repdoc.xyz/admin/tool-manager.php?tool=bdris-tools&user=<?php echo (int)($app['user_id'] ?? 0); ?>">Admin তালিকায় ফিরুন</a><?php } ?><a class="btn btn-ghost" href="<?php echo $kind === 'death' ? 'death.php' : ($kind === 'correction' ? 'correction.php' : 'form.php'); ?>">নতুন আবেদন</a></div>
     </div></div>
     </div>
     <?php if ($kind === 'birth') { ?>

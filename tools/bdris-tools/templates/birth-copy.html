@@ -1,0 +1,1001 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        @media screen {
+            body {
+                font-size: 11px;
+                box-sizing: border-box;
+                width: 98%;
+                height: 98%;
+                margin: 8px;
+                padding: 0;
+            }
+
+            .single-line {
+                box-sizing: border-box;
+                width: 100%;
+                height: 5%;
+                padding-bottom: .1%;
+            }
+
+            .single-line input {
+                height: 100%;
+                width: 75%;
+                display: inline-block;
+                box-sizing: border-box;
+                float: left;
+                padding-left: 1%;
+            }
+
+            .double-line {
+                width: 100%;
+                height: 10%;
+                padding-bottom: .1%;
+            }
+
+            .double-line input {
+                height: 100%;
+                width: 75%;
+                box-sizing: border-box;
+                float: left;
+                padding-left: 1%;
+            }
+
+            .input {
+                height: 100%;
+                width: 63%;
+                display: inline-block;
+                box-sizing: border-box;
+                float: left;
+            }
+
+            .fee-input {
+                height: 20%;
+                width: 16%;
+                display: inline-block;
+                float: left;
+                box-sizing: border-box;
+
+            }
+
+            .label {
+                box-sizing: border-box;
+                width: 23%;
+                height: 100%;
+                vertical-align: top;
+                display: inline-block;
+                float: left;
+                margin-right: 2%;
+            }
+
+            .label-independent {
+                box-sizing: border-box;
+                width: 100%;
+                height: 2.5%;
+                vertical-align: top;
+                display: inline-block;
+                float: left;
+                margin-right: 0;
+            }
+
+            .element {
+                box-sizing: border-box;
+                width: 60%
+            }
+
+            .left_top {
+                height: 50%;
+                text-align: left;
+            }
+
+            .right_bottom {
+                height: 50%;
+                text-align: right;
+            }
+
+            .left_bottom {
+                height: 50%;
+                text-align: left;
+            }
+
+            table, th, td, tr {
+                box-sizing: border-box;
+                border: 1px solid black;
+                border-collapse: collapse;
+                padding: 0;
+            }
+
+            .table {
+                width: 100%;
+                height: 25%;
+                font-size: 11px;
+
+            }
+
+            .photo {
+                box-sizing: border-box;
+                width: 100%;
+
+                height: 23%;
+
+            }
+
+            .photo-table {
+                width: 25%;
+                height: 100%;
+                font-size: 11px;
+
+
+            }
+
+            .attachements {
+                box-sizing: border-box;
+                width: 100%;
+                height: 15%;
+            }
+
+            .page-break {
+                page-break-after: always;
+            }
+
+            td img {
+                display: block;
+                width: 100%;
+            }
+
+            .row {
+                display: flex;
+            }
+
+            .col {
+                flex-grow: 1;
+                flex-basis: 33.33%;
+            }
+
+            .text-center {
+                align-items: center;
+                text-align: center;
+            }
+
+            .text-right {
+                align-items: flex-end;
+                text-align: right;
+            }
+
+            .placeholder {
+                color: #999;
+            }
+        }
+
+        @media print {
+            body {
+                font-family: "Times New Roman", serif;
+                font-size: 8px !important;
+                box-sizing: border-box;
+                width: 98%;
+                height: 98%;
+                margin: 0;
+                padding: 0;
+                font-weight: 300;
+            }
+
+            input {
+                font-size: 8px !important;
+            }
+
+            .single-line {
+                box-sizing: border-box;
+                width: 100%;
+                height: 2.3%;
+                padding-bottom: .2%;
+            }
+
+            .single-line input {
+                height: 100%;
+                width: 75%;
+                display: inline-block;
+                box-sizing: border-box;
+                float: left;
+                border: thin solid black;
+                padding-left: 1%;
+            }
+
+            .double-line {
+                width: 100%;
+                height: 4.6%;
+            }
+
+            .double-line input {
+                height: 100%;
+                width: 75%;
+                box-sizing: border-box;
+                float: left;
+                border: thin solid black;
+                padding-left: 1%;
+            }
+
+            .input {
+                height: 100%;
+                width: 63%;
+                display: inline-block;
+                box-sizing: border-box;
+                float: left;
+            }
+
+            .fee-input {
+                height: 20%;
+                width: 16%;
+                display: inline-block;
+                float: left;
+                box-sizing: border-box;
+            }
+
+            .label {
+                box-sizing: border-box;
+                width: 23%;
+                height: 100%;
+                vertical-align: top;
+                display: inline-block;
+                float: left;
+                margin-right: 2%;
+                padding: .7%;
+            }
+
+            .label-independent {
+                box-sizing: border-box;
+                width: 100%;
+                height: 1%;
+                vertical-align: top;
+                display: inline-block;
+                float: left;
+                margin-right: 0;
+            }
+
+            .element {
+                box-sizing: border-box;
+                width: 60%
+            }
+
+            .left_top {
+                height: 50%;
+                text-align: left;
+            }
+
+            .right_bottom {
+                height: 50%;
+                text-align: right;
+            }
+
+            .left_bottom {
+                height: 50%;
+                text-align: left;
+            }
+
+            table, th, td, tr {
+                font-family: "Times New Roman", serif;
+                box-sizing: border-box;
+                border: 1px solid black;
+                border-collapse: collapse;
+                padding: 0;
+            }
+
+            .table {
+                font-family: "Times New Roman", serif;
+                width: 100%;
+                height: 15%;
+                font-size: 9px;
+            }
+
+            .photo {
+                box-sizing: border-box;
+                width: 100%;
+                height: 13%;
+            }
+
+            .photo-table {
+                width: 45%;
+                height: 100%;
+                font-size: 9px;
+            }
+
+            .page-break {
+                page-break-after: always;
+            }
+
+            .body-border {
+                border: 1px solid black;
+                padding: 2%;;
+            }
+
+            .attachements {
+                width: 100%;
+                height: 8%;
+            }
+
+            td img {
+                display: block;
+                width: 100%;
+            }
+
+            .row {
+                display: flex;
+            }
+
+            .col {
+                flex-grow: 1;
+                flex-basis: 33.33%;
+            }
+
+            .text-center {
+                align-items: center;
+                text-align: center;
+            }
+
+            .text-right {
+                align-items: flex-end;
+                text-align: right;
+            }
+
+            .placeholder {
+                color: #999;
+            }
+        }
+    </style>
+    <title>Birth Application Print</title>
+
+
+
+
+</head>
+<body class="body-border">
+
+<div>
+    <div class="row">
+        <div class="col">
+            <table style="width: 30%;">
+                <tr>
+                    <td style="text-align:center; font-size: 8px; vertical-align:middle;">
+                        আবেদনকারীর নিজের জন্ম নিবন্ধনের ক্ষেত্রে পাসপোর্ট সাইজের সত্যায়িত ছবি
+                    </td>
+                    
+
+                    <td style="text-align:center; vertical-align:middle;">
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="col">
+            <div class="text-center" style="font-size: 16px">জন্ম নিবন্ধন আবেদনপত্র</div>
+            <div class="text-center" style="font-size: 8px">[বিধি ৯ ও ১০ দ্রষ্টব্য]</div>
+        </div>
+        <div class="col">
+            <div class="text-right">(জমনি ফরম-১)</div>
+            <div class="text-right">বিনামূল্যে বিতরণের জন্য অনলাইনের মাধ্যমে</div>
+            <div class="text-right">/ফটোকপি/ হাতে লিখা/কম্পিউটার প্রিন্ট কপি গ্রহণযোগ্য</div>
+            <div class="text-right" style="margin-top: 10px;margin-bottom: 10px;">
+                <span style="width: 20%">আবেদন পত্র নম্বর</span>
+                <span style="border: 1px solid;padding: 5px;width: 20%;font-weight: bold">{{application_no}}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="single-line">
+        <label class="label" style="width:47%;margin-right:0;">
+            নিবন্ধন কার্যালয়ের নাম(ইউনিয়ন/পৌরসভা/সিটি কর্পোরেশন/ক্যান্টনমেন্ট বোর্ড/দূতাবাস)
+        </label>
+        <input style="width:53%;" value="{{office_full}}" type="text"/>
+    </div>
+    <div class="single-line">
+        <label class="label" style="padding:0;">
+            <div class="left_top">১.নিবন্ধনাধীন ব্যক্তির পরিচিতি</div>
+            <div class="right_bottom">নাম বাংলায়( স্পষ্ট অক্ষরে)</div>
+        </label>
+        <input value="{{name_bn}}" type="text"/>
+    </div>
+    <div class="single-line">
+        <label class="label">Name in English(Capital Letters)</label>
+        <input value="{{name_en}}" type="text"/>
+    </div>
+    <div class="single-line">
+        <label class="label" style="text-align: right;"> জন্ম তারিখ</label>
+        <input style="width: 20%;" value="{{dob_bn}}"
+               type="text"/>
+        <label class="label" style="width: 17%;text-align: right;margin-right:1%;margin-left:0%;"> পিতা ও মাতার কততম
+            সন্তান</label>
+        <input style="width: 5%;" value="{{th_child}}"
+               type="text"/>
+
+        <label class="label" style="width:3%;text-align: right;margin-right:1%;"
+               value="MALE"> লিঙ্গ </label> :
+        <input style="width: 2%;"
+               type="checkbox"{{gender_male_checked}}/>
+        <label class="label" style="width:3%;text-align: right;margin-right:1%;"> পুরুষ</label>
+        <input style="width: 2%;"
+               type="checkbox"{{gender_female_checked}}/>
+        <label class="label" style="width:3%;text-align: right;margin-right:1%;"> নারী</label>
+
+        <input style="width: 2%;"
+               type="checkbox"{{gender_third_checked}}/>
+        <label class="label" style="width:8%;text-align: left;margin-left:1%;margin-right:0%;"> তৃতীয় লিঙ্গ</label>
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"> জন্মস্থানের ঠিকানা(বাংলায়)
+            <span style="float: right;line-height:100%;"> বাসা ও সড়ক<br/>( নাম ও নম্বর)</span>
+        </label>
+
+        <input style="width:40%"
+               value="{{address_bn}}"
+               type="text"/>
+        <label class="label" style="width:16%;text-align:right"> ইউনিয়ন/ওয়ার্ড/পৌরসভা </label>
+
+        <input style="width:17%;" value="{{addr_union_bn}}"
+               type="text"/>
+        
+        
+
+    </div>
+
+    <div class="single-line" style="margin-top: 5px;">
+        <label class="label"><span style="float: right"> ডাকঘর</span> </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:10%;text-align:right;margin-right:1%;"> পোস্ট কোড নম্বর </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:5%;text-align:right;margin-right:1%;"> উপজেলা </label>
+        <input style="width:13%;" value="{{addr_upazila_bn}}"
+               type="text"/>
+        <label class="label" style="width:5%;text-align:right;margin-right:1%;"> জেলা </label>
+        <input style="width:13%;" value="{{addr_district_bn}}"
+               type="text"/>
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"> জন্মস্থানের ঠিকানা(ইংরেজী)
+            <span style="float: right;line-height:100%;"> House/Road<br/>(Name,No)</span>
+        </label>
+        <input style="width:40%"
+               value="{{address_en}}"
+               type="text"/>
+        <label class="label" style="width:16%;text-align:right"> Village/Area/Town </label>
+        <input style="width:17%;" value="{{addr_union_en}}"
+               type="text"/>
+        
+        
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="postOffice"><span style="float: right"> Post Office</span> </label>
+        <input id="postOffice" style="width:13%" type="text"/>
+        <label class="label" for="postCode" style="width:7%;text-align:right"> Post Code </label>
+        <input id="postCode" style="width:13%" type="text"/>
+        <label class="label" for="upazila" style="width:5%;text-align:right"> Upazila </label>
+        <input id="upazila" style="width:13%;"
+               value="{{addr_upazila_en}}"
+               type="text"/>
+        <label class="label" for="district" style="width:5%;text-align:right"> District </label>
+        <input id="district" style="width:13%;"
+               value="{{addr_district_en}}"
+               type="text"/>
+
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="fatherNameBn">২.পিতা ও মাতার বিবরনঃ
+            <span>পিতার নাম বাংলায়(স্পষ্ট অক্ষরে)</span></label>
+        <input id="fatherNameBn"
+               value="{{father_name_bn}}"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="fatherNameEn">Father's name in English(Capital Letters)</label>
+        <input id="fatherNameEn"
+               value="{{father_name_en}}"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="fatherUbrn"><span style="float: right;">জন্ম নিবন্ধন নম্বর</span></label>
+        <input id="fatherUbrn" value="{{father_brn}}"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="fatherNid"><span style="float: right;">জাতীয় পরিচয়পত্র নম্বর</span></label>
+        <input id="fatherNid" style="width: 40%;"
+               value=""
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="fatherPassport"><span
+                style="float: right;">বিদেশে অবস্থানের ক্ষেত্রে পাসপোর্ট নম্বর</span></label>
+        <input id="fatherPassport" style="width: 25%;"
+               value=""
+               type="text"/>
+        <label class="label" for="personNationality"
+               style="width:23%;margin-right:1%;margin-left:1%;  text-align:right;">জাতীয়তা</label>
+        <input id="personNationality" style="width: 25%;"
+               value="বাংলাদেশী"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="motherNameBn"><span
+                style="float: right"> মাতার নাম বাংলায়(স্পষ্ট অক্ষরে)</span></label>
+        <input id="motherNameBn"
+               value="{{mother_name_bn}}"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="motherNameEn"><span
+                style="float: right"> Mother's Name in English (Capital Letters)</span></label>
+        <input id="motherNameEn"
+               value="{{mother_name_en}}"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="ubrn"><span style="float: right;">জন্ম নিবন্ধন নম্বর</span></label>
+        <input id="ubrn" style="width: 40%;"
+               value="{{mother_brn}}"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="motherNid"><span style="float: right;">জাতীয় পরিচয়পত্র নম্বর</span></label>
+        <input id="motherNid" style="width: 40%;"
+               value=""
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label" for="motherPassport"><span
+                style="float: right;">বিদেশে অবস্থানের ক্ষেত্রে পাসপোর্ট নম্বর</span></label>
+        <input id="motherPassport" style="width: 25%;"
+               value=""
+               type="text"/>
+        <label class="label" for="motherNationality"
+               style="width:23%;margin-right:1%;margin-left:1%; text-align:right;">জাতীয়তা</label>
+        <input id="motherNationality" style="width: 25%;"
+               value="বাংলাদেশী"
+               type="text"/>
+    </div>
+
+    <div class="single-line">
+        <label class="label">৩. স্থায়ী ঠিকানা(বাংলায়)<span style="float: right;line-height:100%;"> বাসা ও সড়ক<br/>( নাম ও নম্বর)</span>
+        </label>
+        <input style="width:40%" value="{{address_bn}}" type="text"/>
+        <label class="label" style="width:16%;text-align:right"> ইউনিয়ন/ওয়ার্ড </label>
+        <input style="width:17%;" value="{{addr_union_bn}}"
+               type="text"/>
+        
+        
+    </div>
+
+    <div class="single-line">
+        <label class="label"><span style="float: right"> ডাকঘর</span> </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:10%;text-align:right;margin-right:1%;"> পোস্ট কোড নম্বর </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:5%;text-align:right;margin-right:1%;"> উপজেলা </label>
+        <input style="width:13%;" value="{{addr_upazila_bn}}"
+               type="text"/>
+        <label class="label" style="width:5%;text-align:right;margin-right:1%;"> জেলা </label>
+        <input style="width:13%;" value="{{addr_district_bn}}"
+               type="text"/>
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"> স্থায়ী ঠিকানা(ইংরেজী)<span
+                style="float: right;line-height:100%;"> House/Road<br/>(Name,No)</span>
+        </label>
+        <input style="width:40%" value="{{address_en}}" type="text"/>
+
+
+        <label class="label" style="width:16%;text-align:right"> Union/Ward </label>
+
+        <input style="width:17%;" value="{{addr_union_en}}"
+               type="text"/>
+        
+        
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"><span style="float: right"> Post Office</span> </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:7%;text-align:right"> Post Code </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:5%;text-align:right"> Upazila </label>
+        <input style="width:13%;" value="{{addr_upazila_en}}"
+               type="text"/>
+        <label class="label" style="width:5%;text-align:right"> District </label>
+        <input style="width:13%;" value="{{addr_district_en}}"
+               type="text"/>
+
+    </div>
+
+
+    <div class="single-line">
+        <label class="label"> ৪. বর্তমান ঠিকানা(বাংলায়)<span style="float: right;line-height:100%;"> বাসা ও সড়ক<br/>( নাম ও নম্বর)</span>
+        </label>
+        <input style="width:40%" value="{{address_bn}}" type="text"/>
+
+        <label class="label" style="width:16%;text-align:right"> ইউনিয়ন/ওয়ার্ড </label>
+
+        <input style="width:17%;" value="{{addr_union_bn}}"
+               type="text"/>
+        
+        
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"><span style="float: right"> ডাকঘর</span> </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:10%;text-align:right;margin-right:1%;"> পোস্ট কোড নম্বর </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:5%;text-align:right;margin-right:1%;"> উপজেলা </label>
+        <input style="width:13%;" value="{{addr_upazila_bn}}"
+               type="text"/>
+        <label class="label" style="width:5%;text-align:right;margin-right:1%;"> জেলা </label>
+        <input style="width:13%;" value="{{addr_district_bn}}"
+               type="text"/>
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"> বর্তমান ঠিকানা(ইংরেজী)<span
+                style="float: right;line-height:100%;"> House/Road<br/>(Name,No)</span>
+        </label>
+        <input style="width:40%" value="{{address_en}}" type="text"/>
+
+        <label class="label" style="width:16%;text-align:right"> Union/Ward </label>
+
+        <input style="width:17%;" value="{{addr_union_en}}"
+               type="text"/>
+        
+        
+
+    </div>
+
+    <div class="single-line">
+        <label class="label"><span style="float: right"> Post Office</span> </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:7%;text-align:right"> Post Code </label>
+        <input style="width:13%" type="text"/>
+        <label class="label" style="width:5%;text-align:right"> Upazila </label>
+        <input style="width:13%;" value="{{addr_upazila_en}}"
+               type="text"/>
+        <label class="label" style="width:5%;text-align:right"> District </label>
+        <input style="width:13%;" value="{{addr_district_en}}"
+               type="text"/>
+
+    </div>
+
+
+    <label style="width: 100%;"> ৫. আবেদনকারীর প্রত্যয়ন (নিবন্ধাধীন ব্যক্তি ১৮ বছরের নিম্ন বয়স্ক হলে তাহার পিতা বা মাতা
+        বা আইনানুগ অভিভাবক* বা বিধি-৯ মতে ক্ষমতাপ্রাপ্ত ব্যক্তি** নিম্নে প্রত্যয়নপূর্বক স্বাক্ষর/ টিপসহি প্রদান করিবেন):
+    </label>
+
+
+    <div class="single-line ">
+        <label class="label" style="width:5%;">নাম</label>
+        <input style="width:93%;" value="{{applicant_name}}" type="text"/>
+    </div>
+
+    <div class="single-line page-break">
+        <label class="label" style="width:5%;">ঠিকানা</label>
+        <input style="width:93%;" value="{{applicant_address}}" type="text"/>
+    </div>
+
+    <div class="body-border">
+        <div class="single-line">
+
+            <label class="label" style="width:17%;margin-right:0%;"> আবেদনকারীর সাথে সম্পর্কঃ</label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_father_checked}}/>
+            <label class="label" style="width:3%;margin-right:0;">পিতা </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_mother_checked}}/>
+            <label class="label" style="width:3%;margin-right:0;">মাতা </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_self_checked}}/>
+            <label class="label" style="width:3%;margin-right:0;">নিজ </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_pgf_checked}}/>
+            <label class="label" style="width:5%;margin-right:0;">পিতামহ </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_pgm_checked}}/>
+            <label class="label" style="width:5%;margin-right:0;">পিতামহী </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_mgf_checked}}/>
+            <label class="label" style="width:5%;margin-right:0;">মাতামহ </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_mgm_checked}}/>
+            <label class="label" style="width:5%;margin-right:0;">মাতামহী </label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_guardian_checked}}/>
+            <label class="label" style="width:8%;margin-right:0;">অভিভাবক**</label>
+
+            <input style="width:2%;"
+                   type="checkbox"{{rel_others_checked}}/>
+            <label class="label" style="width:17%;margin-right:0;">অন্যান্য**( টিক চিহ্ন দিন )</label>
+        </div>
+        <br/>
+        <label style="text-align:left;">*আইনের ২(ক) ধারা অনুযায়ী নিযুক্ত অভিভাবকের উপযুক্ত প্রমাণক সংযুক্ত করিতে
+            হইবে। </label>
+        <br/>
+        <label>** বিধিমালার ৯ বিধিতে ক্ষমতাপ্রাপ্ত ব্যক্তি(ক্ষমতাপ্রাপ্তির স্বপক্ষে উপযুক্ত আদেশনামা/ প্রত্যয়ন সংযুক্ত
+            করিতে
+            হইবে) ।</label>
+        <br/>
+        <label>আমি সজ্ঞানে ঘোষণা করিতেছি যে, উপরে বর্ণিত যাবতীয় তথ্য সঠিক এবং আমার/আবেদনাধীন ব্যক্তির অন্য কোথাও জন্ম
+            নিবন্ধিত হয় নাই; হইয়া থাকিলে আমি তাহার জন্য আইনত দায়ী থাকিব।</label>
+        <br/>
+        <div class="single-line">
+            <label class="label" style="float:left;width:70%;">পিতা , মাতা ব্যতিরেকে অন্য কেউ হইলে </label>
+        </div>
+        <table class="table">
+            <tbody>
+            <tr>
+                <td style="padding: 5px">জন্ম নিবন্ধন নম্বর</td>
+                <td style="padding: 5px">{{applicant_brn}}</td>
+                <td rowspan="3" style="padding-right: 5px; vertical-align: bottom; text-align: center">
+                    স্বাক্ষর/টিপসহি:
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 5px">জাতীয় পরিচয়পত্র নম্বর</td>
+                <td style="padding: 5px"></td>
+            </tr>
+            <tr>
+                <td style="padding: 5px">আবেদনের তারিখ</td>
+                <td style="padding: 5px">{{submitted_date_bn}}</td>
+            </tr>
+            <tr>
+                <td style="visibility:hidden; height:0;"></td>
+                <td style="visibility:hidden; height:0;"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="single-line">
+            <label class="label">৬.তথ্য প্রদানকারীর প্রত্যয়ন</label>
+        </div>
+
+        <table class="table">
+            <tbody>
+            <tr>
+                <td class="text-center" colspan="2">জন্মস্থান ও জন্ম তারিখ সম্পর্কে তথ্যপ্রদানকারীর প্রত্যয়ন</td>
+                <td class="text-center" colspan="2">স্থায়ী ঠিকানার তথ্যপ্রদানকারীর(স্বাক্ষর, তারিখ ও নামসহ সিল)(অবশ্য
+                    পূরণীয়)
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center" colspan="2">প্রত্যয়ন করা যাইতেছে যে আবেদনাধীন ব্যক্তির জন্মস্থান ও জন্ম তারিখ
+                    সম্পর্কিত তথ্যাদি সঠিক।
+                </td>
+                <td class="text-center" colspan="2">প্রত্যয়ন করা যাইতেছে যে আবেদনাধীন ব্যক্তির ঠিকানা সম্পর্কিত তথ্যাদি
+                    সঠিক।
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center" colspan="2">(১)</td>
+                <td class="text-center" colspan="2">(২)</td>
+            </tr>
+            <tr>
+                <td style="width: 10%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 40%"></td>
+                <td style="width: 10%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 40%"></td>
+            </tr>
+            <tr>
+                <td style="width: 10%; text-align: right; padding: 3px;">নাম</td>
+                <td style="width: 40%; padding: 3px;"></td>
+                <td style="width: 10%; text-align: right; padding: 3px;">নাম</td>
+                <td style="width: 40%; padding: 3px;"></td>
+            </tr>
+            <tr>
+                <td style="width: 10%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 40%;padding: 3px;">{{submitted_date_bn}}</td>
+                <td style="width: 10%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 40%; padding: 3px;">{{submitted_date_bn}}</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="single-line">
+            <label class="label">৭.তথ্য যাচাইকারীর প্রত্যয়ন</label>
+        </div>
+        <table class="table">
+            <tbody>
+            <tr>
+                <td class="text-center" colspan="2">জন্মস্থান ও জন্ম তারিখ সম্পর্কে যাচাইকারীর প্রত্যয়ন( স্বাক্ষর, তারিখ
+                    ও
+                    নামসহ সিল)(অবশ্য পূরণীয়)
+                </td>
+                <td class="text-center" colspan="2">স্থায়ী ঠিকান যাচাইকারীর প্রত্যয়ন(স্বাক্ষর, তারিখ ও নামসহ সিল)(অবশ্য
+                    পূরণীয়)
+                </td>
+                <td class="text-center" colspan="2">প্রযোজ্য ক্ষেত্রে স্থানীয় পরিদর্শকের সুপারিশ( স্বাক্ষর, তারিখ ও
+                    নামসহ
+                    সিল)
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center" colspan="2">(১)</td>
+                <td class="text-center" colspan="2">(২)</td>
+                <td class="text-center" colspan="2">(৩)</td>
+            </tr>
+            <tr>
+                <td class="text-center" colspan="2">প্রত্যয়ন করা যাইতেছে যে আবেদনাধীন ব্যক্তির জন্মস্থান ও জন্ম তারিখ
+                    সম্পর্কিত তথ্যাদি সঠিক।
+                </td>
+                <td class="text-center" colspan="2">প্রত্যয়ন করা যাইতেছে যে আবেদনাধীন ব্যক্তির ঠিকানা সম্পর্কিত তথ্যাদি
+                    সঠিক।
+                </td>
+                <td class="text-center" colspan="2">প্রত্যয়ন করা যাইতেছে যে উপস্থাপিত তথ্যাদি গ্রহণযোগ্য নয় বিধায়
+                    নিবন্ধনের
+                    সুপারিশ করা হ'ল/ হ'ল না।
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 8%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 26%"></td>
+                <td style="width: 7%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 26%"></td>
+                <td style="width: 7%; text-align: right; padding: 3px;">স্বাক্ষর</td>
+                <td style="width: 26%"></td>
+            </tr>
+            <tr>
+                <td style="width: 8%; text-align: right; padding: 3px;">নাম</td>
+                <td style="width: 26%"></td>
+                <td style="width: 7%; text-align: right; padding: 3px;">নাম</td>
+                <td style="width: 26%"></td>
+                <td style="width: 7%; text-align: right; padding: 3px;">নাম</td>
+                <td style="width: 26%"></td>
+            </tr>
+            <tr>
+                <td style="width: 8%; text-align: right; padding: 3px;">তারিখ</td>
+                <td style="width: 26%">{{submitted_date_bn}}</td>
+                <td style="width: 7%; text-align: right; padding: 3px;">তারিখ</td>
+                <td style="width: 26%">{{submitted_date_bn}}</td>
+                <td style="width: 7%; text-align: right; padding: 3px;">তারিখ</td>
+                <td style="width: 26%">{{submitted_date_bn}}</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="single-line">
+            <label class="label">৮.নিবন্ধক কার্যালয় কর্তৃক পূরণীয়</label>
+        </div>
+        <table class="table">
+            <tr>
+                <td style="padding: 5px; text-align: center">নিবন্ধকের সিদ্ধান্ত অনুমোদিত/অননুমোদিত স্বাক্ষর,
+                    তারিখ ও নামসহ সিল
+                </td>
+                <td colspan="2" style="padding: 5px; text-align: center">নিবন্ধন বহিতে লিপিবদ্ধকারীর স্বাক্ষর, তারিখ ও
+                    নামসহ
+                    সিল
+                </td>
+                <td style="padding: 5px;text-align: center;">নিবন্ধন বহি নং</td>
+                <td colspan="3" style="padding: 5px;text-align: center;">নিবন্ধনের তারিখ</td>
+            <tr>
+                <td rowspan="3" style="padding: 5px; text-align: center"></td>
+                <td rowspan="3" style="padding: 5px;"></td>
+                <td rowspan="2" style="padding: 5px;text-align: center; width: 15%">ফিস আদায় রসিদ নং</td>
+                <td class="text-center placeholder" style="padding: 5px;"></td>
+                <td class="text-center placeholder" style="padding: 5px;">DD</td>
+                <td class="text-center placeholder" style="padding: 5px;">MM</td>
+                <td class="text-center placeholder" style="padding: 5px;">YYYY</td>
+            </tr>
+            <tr>
+                <td style="padding: 5px;">জন্ম নিবন্ধন নম্বর</td>
+                <td colspan="3" style="padding: 5px;width: 25%;"></td>
+            </tr>
+            <tr>
+                <td style="padding: 5px; text-align: center">{{payment_receipt_no}}</td>
+                <td style="padding: 5px;">সনদ প্রদানের সম্ভাব্য তারিখ</td>
+                <td colspan="3" style="padding: 5px;" value="{{deadline_bn}}"></td>
+            </tr>
+        </table>
+
+        <div class="single-line">
+            <label class="label" style="width:100%;">১। পিতা ও মাতার জীবিত, মৃত ও জন্মকালে মৃতসহ সকল সন্তানকে গননার
+                আওতায়
+                আনিয়া কততম সন্তান উহা লিখিতে হবে।</label>
+        </div>
+        <div class="single-line">
+            <label class="label" style="width:100%;">
+                ২। ইউনিয়নের ক্ষেত্রে ঠিকানাঃ (১)গ্রাম, (২) ইউনিয়ন, (৩) উপজেলা, (৪) জেলা। অন্যান্য ক্ষেত্রে ঠিকানাঃ (১)
+                হোল্ডিং/বাসা নং (২) সড়কের নাম বা নং (৩) মৌজা/মহল্লা (৪) ওয়ার্ড নং (৫) পৌরসভা/ সিটি কর্পোরেশন/
+                ক্যান্টনমেন্ট
+                বোর্ড। জন্মস্থান হাসপাতাল কোন প্রতিষ্ঠান হইলে সেই ঠিকানা।</label>
+
+        </div>
+
+        <div class="single-line">
+            <label class="label" style="width:100%;">৩। সনদ গ্রহনের সময় আবেদনকারী তাহার অংশের অপর পৃষ্ঠায় স্বাক্ষর করিয়া
+                সংশ্লিষ্ট কতৃপক্ষের নিক্ট জমা দিবেন এবং জন্ম সনদ সংগ্রহ করিবেন।</label>
+        </div>
+        <div class="single-line">
+            <label class="label" style="width:100%;">সংযুক্তিঃ</label>
+        </div>
+        
+        <div class="single-line">
+            <label class="label" style="width: 100%;text-align: left;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                (<span>১</span>)&nbsp;&nbsp;
+                <span>পিতা / মাতা/ পিতামহ / পিতামহীর দ্বারা স্বনামে স্থায়ী ঠিকানা হিসেবে ঘোষিত আবাস স্থলের বিপরীতে হালনাগাদ কর পরিশোধের প্রমানপত্র বা 
+পিতা / মাতা/ পিতামহ / পিতামহীর জাতীয় পরিচয়পত্র বা পাসপোর্ট ঘোষিত স্থায়ী ঠিকানা বা 
+জমি অথবা বাড়ি ক্রয়ের দলিল , খাজনা ও কর পরিশোধ রশিদ। (নদীভাঙ্গন অন্য কোন কারনে স্থায়ী ঠিকানা বিলুপ্ত হলে)</span>
+            </label>
+        </div>
+        <div class="single-line">
+            <label class="label" style="width: 100%;text-align: left;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                (<span>২</span>)&nbsp;&nbsp;
+                <span>চিকিৎসক কর্তৃক প্রত্যায়ন পত্র (বাংলাদেশ মেডিক্যাল এন্ড ডেন্টাল কাউন্সিল কর্তৃক স্বীকৃত এমবিবিএস বা তদূর্ধ্ব ডিগ্রিধারী) বা 
+সরকার কর্তৃক পরিচালিত প্রথমিক শিক্ষা সমাপনী, জুনিয়র স্কুল সার্টিফিকেট এবং শিক্ষা বোর্ড কর্তৃক পরিচালিত মাধ্যমিক স্কুল সার্টিফিকেট 
+</span>
+            </label>
+        </div>
+        <div class="single-line">
+            <div style="height: 100px;"></div>
+        </div>
+        <hr style="border:none;
+  border-top:1px dashed #000;
+  color:#fff;
+  background-color:#fff;
+  height:1px;
+  width:100%;"/>
+
+        <div class="single-line">আবেদনকারীর অংশঃ (তথ্য সংগ্রহকারী/ জন্ম নিবন্ধন পত্র গ্রহণকারী নিচের অংশটি পূরন করিয়া
+            আবেদনকারীকে ফেরত দিবেন)
+        </div>
+        <table class="table">
+            <tbody>
+            <tr>
+                <td style="padding: 5px">নিবন্ধন কার্যালয়ের নাম</td>
+                <td colspan="5" style="padding: 5px">{{office_full}}</td>
+            </tr>
+            <tr>
+                <td style="padding: 5px">আবেদনকারীর নাম</td>
+                <td colspan="2" style="padding: 5px">{{applicant_name}}</td>
+                <td style="padding: 5px">আবেদনপত্র নম্বর</td>
+                <td colspan="2" style="padding: 5px">{{application_no}}</td>
+            </tr>
+            <tr>
+                <td class="text-center" rowspan="4">পদবী(সীলসহ)</td>
+                <td colspan="2" rowspan="4"></td>
+                <td class="text-center" rowspan="4">তারিখসহ স্বাক্ষর</td>
+                <td colspan="2" rowspan="4"></td>
+                <td colspan="2" style="height:30px; visibility:hidden; border:none;"></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height:30px; visibility:hidden; border:none;"></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height:30px; visibility:hidden; border:none;"></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height:30px; visibility:hidden; border:none;"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

@@ -121,6 +121,7 @@ code{background:#eef3fb;padding:1px 5px;border-radius:4px}
 </style>
 </head>
 <body>
+<?php require __DIR__ . '/marquee.php'; ?>
 <div class="wrap">
 <div class="card">
 <h1>রেকর্ড মার্জ</h1>

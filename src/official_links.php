@@ -60,6 +60,45 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // জন্ম নিবন্ধন — URLs live-verified on 2026-12-06 (everify +
+            // bdlaws + bdris root HTTP 200 by curl; bdris /br/application
+            // and orgbdr pages confirmed live by full page fetch — curl
+            // is bot-blocked / proxy-unreachable for those two hosts).
+            'birth-registration' => [
+                'label_bn' => 'জন্ম নিবন্ধন',
+                'links' => [
+                    [
+                        'label_bn' => 'জন্ম নিবন্ধনের আবেদন (BDRIS)',
+                        'url'      => 'https://bdris.gov.bd/br/application',
+                        'note_bn'  => 'এখানেই অনলাইনে ফরম পূরণ করে সাবমিট করতে হয়।',
+                    ],
+                    [
+                        'label_bn' => 'জন্ম নিবন্ধন যাচাই (everify)',
+                        'url'      => 'https://everify.bdris.gov.bd',
+                        'note_bn'  => '১৭ সংখ্যার নিবন্ধন নম্বর ও জন্মতারিখ দিয়ে সনদ আসল কি না যাচাই করুন।',
+                    ],
+                    [
+                        'label_bn' => 'রেজিস্ট্রার জেনারেলের কার্যালয়',
+                        'url'      => 'https://orgbdr.gov.bd',
+                        'note_bn'  => 'জন্ম ও মৃত্যু নিবন্ধন — নোটিশ, সেবা ও কলসেন্টার (১৬১৫২) এখানে পাবেন।',
+                    ],
+                    [
+                        'label_bn' => 'জন্ম ও মৃত্যু নিবন্ধন আইন, ২০০৪',
+                        'url'      => 'https://bdlaws.minlaw.gov.bd/act-details-921.html',
+                        'note_bn'  => '৪৫ দিনের মধ্যে তথ্য দেওয়ার বাধ্যবাধকতাসহ আইনের মূল পাঠ।',
+                    ],
+                    [
+                        'label_bn' => 'BDRIS হোমপেজ',
+                        'url'      => 'https://bdris.gov.bd',
+                        'note_bn'  => 'আবেদন, সংশোধন, পুনর্মুদ্রণ ও স্ট্যাটাস — সব সেবার শুরু এখান থেকে।',
+                    ],
+                    [
+                        'label_bn' => 'কাগজপত্র ও ফি-সংক্রান্ত নোটিশ',
+                        'url'      => 'https://orgbdr.gov.bd/pages/notices/6922e2d3dbfbab28ce08252c',
+                        'note_bn'  => 'জন্ম ও মৃত্যু নিবন্ধনের ক্ষেত্রে প্রয়োজনীয় কাগজপত্র এবং ফি সম্পর্কে জনগণকে অবহিতকরণ।',
+                    ],
+                ],
+            ],
         ];
     }
 }

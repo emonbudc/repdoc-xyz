@@ -23,16 +23,31 @@
     });
   }
 
-  /* progress bar + back-to-top */
+  /* progress bar + back-to-top — no forced reflow: the page height is
+     measured once (and again on resize/load), scroll handling is
+     rAF-throttled, reads only window.scrollY, and styles are written
+     only when the rounded value actually changes. */
   var prog = document.getElementById('blog-progress');
   var topBtn = document.getElementById('blog-top-btn');
+  var maxScroll = 0;
+  function measure() { maxScroll = document.documentElement.scrollHeight - window.innerHeight; }
+  var ticking = false, lastP = -1, lastShow = null;
   function onScroll() {
-    var h = document.documentElement;
-    var max = h.scrollHeight - h.clientHeight;
-    var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
-    if (prog) prog.style.width = p + '%';
-    if (topBtn) topBtn.classList.toggle('blog-show', h.scrollTop > 500);
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var y = window.scrollY || 0;
+      var p = maxScroll > 0 ? Math.min(100, (y / maxScroll) * 100) : 0;
+      var rp = Math.round(p * 10) / 10;
+      if (prog && rp !== lastP) { lastP = rp; prog.style.width = rp + '%'; }
+      var show = y > 500;
+      if (topBtn && show !== lastShow) { lastShow = show; topBtn.classList.toggle('blog-show', show); }
+    });
   }
+  measure();
+  addEventListener('resize', measure, { passive: true });
+  addEventListener('load', measure);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });

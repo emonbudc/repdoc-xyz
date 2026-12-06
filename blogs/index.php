@@ -345,6 +345,6 @@ if (!$notFound) {
 
 <?= blog_footer() ?>
 <button class="blog-top-btn" id="blog-top-btn" aria-label="ওপরে যান"><span class="material-icons">arrow_upward</span></button>
-<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=3')) ?>" defer></script>
+<script src="<?= e(repdoc_url('blogs/assets/blog.js?v=4')) ?>" defer></script>
 </body>
 </html>

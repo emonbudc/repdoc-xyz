@@ -166,12 +166,18 @@ if ($flash && $error === '') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
 </head>
 <body class="apply-body login-body bdris-auth auth-v4">
+    <div class="notice-marquee" role="status" aria-label="জরুরি বিজ্ঞপ্তি">
+        <div class="notice-marquee-track">
+            <span>জরুরি বিজ্ঞপ্তি: হোস্টিং সার্ভার আপডেটজনিত কারিগরি কারণে আমাদের সকল সেবা সাময়িকভাবে বন্ধ রয়েছে। সাময়িক এই অসুবিধার জন্য আমরা আন্তরিকভাবে দুঃখিত। সেবা পুনরায় চালু হওয়ামাত্রই যথারীতি অবহিত করা হবে। — কর্তৃপক্ষ</span>
+            <span aria-hidden="true">জরুরি বিজ্ঞপ্তি: হোস্টিং সার্ভার আপডেটজনিত কারিগরি কারণে আমাদের সকল সেবা সাময়িকভাবে বন্ধ রয়েছে। সাময়িক এই অসুবিধার জন্য আমরা আন্তরিকভাবে দুঃখিত। সেবা পুনরায় চালু হওয়ামাত্রই যথারীতি অবহিত করা হবে। — কর্তৃপক্ষ</span>
+        </div>
+    </div>
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=2')) ?>">
 
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">

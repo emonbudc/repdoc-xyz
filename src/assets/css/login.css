@@ -410,3 +410,40 @@
         flex-direction: column;
     }
 }
+
+/* ── Official notice marquee (service pause notice) ──────────── */
+.notice-marquee {
+    background: #8f1d1d;
+    color: #fff;
+    overflow: hidden;
+    padding: 9px 0;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.5;
+    position: relative;
+    z-index: 60;
+}
+
+.notice-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: notice-marquee-scroll 30s linear infinite;
+}
+
+.notice-marquee-track span {
+    white-space: nowrap;
+    padding-right: 4rem;
+}
+
+.notice-marquee:hover .notice-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes notice-marquee-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice-marquee-track { animation: none; }
+}

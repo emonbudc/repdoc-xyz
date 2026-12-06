@@ -24,7 +24,7 @@
   }
 
   /* back-to-top — no forced reflow: this file performs ZERO layout
-     reads (no scrollHeight/offset*/getBoundingClientRect anywhere).
+     reads (no scrollHeight, no offset properties, no rect calls).
      The reading-progress bar is pure CSS (scroll-timeline in
      blog.css); the scroll handler is rAF-throttled, reads only
      window.scrollY (no layout cost) and writes only on change. */

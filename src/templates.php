@@ -529,6 +529,12 @@ if (!function_exists('repdoc_template_guide_links')) {
         if (in_array($slug, $deedHubSlugs, true)) {
             $links[] = ['url' => repdoc_url('blogs/sokol-doliler-format/'), 'anchor' => 'সকল দলিলের ফরম্যাট — কোন দলিল কখন লাগে', 'kind' => 'guide'];
         }
+        // Deed fee calculator (Phase B, 2026-12-06): the sale-deed page
+        // and every GAP-9 deed-format page link the registration-cost
+        // calculator — the linkable asset the deed cluster funnels to.
+        if ($slug === 'land-sale' || in_array($slug, $deedHubSlugs, true)) {
+            $links[] = ['url' => repdoc_url('fee-calculator/'), 'anchor' => 'দলিল রেজিস্ট্রি খরচ ক্যালকুলেটর — ফি ও করের আনুমানিক হিসাব', 'kind' => 'tool'];
+        }
         if (str_starts_with($slug, 'pattayan-')) {
             $links[] = ['url' => repdoc_url('genaretor/certificate/'), 'anchor' => 'অনলাইনে প্রত্যয়নপত্র তৈরি করুন (জেনারেটর)', 'kind' => 'generator'];
         }

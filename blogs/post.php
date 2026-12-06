@@ -162,6 +162,7 @@ $howtoSteps = blog_howto_steps((string) $post['content_html']);
 $itemListItems = blog_itemlist_items((string) $post['content_html']);
 $tags = blog_post_tags($postId);
 $deedDownload = blog_deed_download((string) $post['slug']);
+$showFeeCalc = blog_shows_fee_calculator((string) $post['slug']);
 $related = blog_related_posts($post, 4);
 [$prevPost, $nextPost] = blog_prev_next($post);
 $comments = blog_comments_for_post($postId);
@@ -356,6 +357,21 @@ if ($itemListItems) {
       <?php if ($deedDownload['bijoy_url'] !== null): ?>
       <p class="blog-dl-note">ইউনিকোড সংস্করণটি আধুনিক Word, মোবাইল ও যেকোনো ডিভাইসে সরাসরি খুলবে। যারা Bijoy কীবোর্ড ও SutonnyMJ ফন্টে কাজ করেন, তাদের জন্য বিজয় সংস্করণটি — দুই ফাইলের লেখা ও কাঠামো একই। <a href="<?= e($deedDownload['showcase_url']) ?>">টেমপ্লেট পেজে বিস্তারিত দেখুন</a></p>
       <?php endif; ?>
+    </aside>
+    <?php endif; ?>
+
+    <?php if ($showFeeCalc): ?>
+    <aside class="blog-dl" aria-label="দলিল রেজিস্ট্রি খরচ ক্যালকুলেটর">
+      <div class="blog-dl-head">
+        <span class="blog-dl-badge"><span class="material-icons" aria-hidden="true">receipt_long</span></span>
+        <div class="blog-dl-headtxt">
+          <h2>দলিল রেজিস্ট্রি খরচের হিসাব করুন</h2>
+          <p>দলিলের মূল্য ও এলাকা দিলেই স্ট্যাম্প শুল্ক, রেজিস্ট্রেশন ফি, স্থানীয় সরকার করসহ খাত অনুযায়ী আনুমানিক মোট খরচ — নিবন্ধন অধিদপ্তরের হার তালিকা অনুযায়ী।</p>
+        </div>
+      </div>
+      <div class="blog-dl-btns">
+        <a class="blog-dl-btn blog-dl-btn-main" href="<?= e(repdoc_url('fee-calculator/')) ?>"><span class="material-icons" aria-hidden="true">receipt_long</span> ফি ক্যালকুলেটর খুলুন</a>
+      </div>
     </aside>
     <?php endif; ?>
 

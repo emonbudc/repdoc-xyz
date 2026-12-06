@@ -1,0 +1,171 @@
+/* Repdoc — দলিল রেজিস্ট্রি খরচ ক্যালকুলেটর পেজের স্টাইল।
+   সব নিয়ম .fc- প্রিফিক্সে — সাইটের শেয়ার্ড CSS-এর সঙ্গে সংঘর্ষ নেই।
+   ডিজাইন: অনুমোদিত প্রিভিউ (dlil-rejisttri-khrc-kyaalkulettr-pribhiu) অনুযায়ী। */
+
+.feecalc-main {
+  --fc-navy: #0B1424;
+  --fc-blue: #1E4FE0;
+  --fc-blue-dark: #173FAE;
+  --fc-blue-soft: #EEF3FE;
+  --fc-ink: #16233B;
+  --fc-muted: #5B6B84;
+  --fc-line: #DCE4F0;
+  --fc-page: #F5F7FB;
+  --fc-warn-bg: #FFF8E8;
+  --fc-warn-line: #EBD9A8;
+  --fc-warn-ink: #6B5510;
+  background: var(--fc-page);
+  color: var(--fc-ink);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.fc-wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- Hero ---------- */
+.fc-hero { background: var(--fc-navy); color: #fff; }
+.fc-hero .fc-wrap { padding: 26px 16px 30px; }
+.fc-hero h1 {
+  margin: 0 0 6px; font-size: 28px; line-height: 1.3; font-weight: 800;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.fc-hero h1 .material-icons { font-size: 30px; color: #8FB0FF; }
+.fc-hero p { margin: 0; font-size: 15.5px; color: #C4D2EC; max-width: 640px; }
+
+/* ---------- Calculator card ---------- */
+.fc-calc-section { padding: 22px 0 8px; }
+.fc-calc-card {
+  background: #fff;
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(11, 20, 36, 0.06);
+  overflow: hidden;
+}
+.fc-calc-grid { display: grid; grid-template-columns: 1fr; }
+.fc-calc-inputs { padding: 20px 20px 22px; }
+.fc-calc-results {
+  padding: 20px 20px 22px;
+  background: #FAFCFF;
+  border-top: 1px solid var(--fc-line);
+}
+@media (min-width: 880px) {
+  .fc-calc-grid { grid-template-columns: 1fr 1fr; }
+  .fc-calc-results { border-top: none; border-left: 1px solid var(--fc-line); }
+}
+
+.fc-field { margin-bottom: 20px; }
+.fc-field:last-child { margin-bottom: 0; }
+.fc-field-label {
+  display: block; font-weight: 700; font-size: 15.5px;
+  margin-bottom: 8px; color: var(--fc-navy);
+}
+.fc-helper { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--fc-muted); }
+.fc-helper a { color: var(--fc-blue); }
+
+/* deed type option buttons */
+.fc-deed-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fc-deed-opt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 52px; padding: 8px 6px; text-align: center;
+  border: 1.5px solid var(--fc-line); border-radius: 10px;
+  font: inherit; font-weight: 600; font-size: 15px; line-height: 1.35;
+  cursor: pointer; background: #fff; color: var(--fc-ink);
+}
+.fc-deed-opt.is-active { border-color: var(--fc-blue); background: var(--fc-blue-soft); color: var(--fc-blue-dark); }
+.fc-deed-opt:focus-visible { outline: 2px solid var(--fc-blue); outline-offset: 2px; }
+.fc-deed-opt .fc-sub { display: block; font-size: 12.5px; font-weight: 500; color: var(--fc-muted); }
+.fc-deed-opt.is-active .fc-sub { color: var(--fc-blue); }
+
+/* area radio list */
+.fc-area-options { display: grid; gap: 8px; }
+.fc-area-options label {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 8px 12px;
+  border: 1.5px solid var(--fc-line); border-radius: 10px;
+  font-weight: 500; font-size: 15px; cursor: pointer; background: #fff;
+}
+.fc-area-options input { width: 18px; height: 18px; accent-color: var(--fc-blue); flex: none; margin: 0; }
+.fc-area-options label:has(input:checked) { border-color: var(--fc-blue); background: var(--fc-blue-soft); }
+.fc-area-options .fc-rate { margin-left: auto; font-weight: 700; color: var(--fc-blue-dark); white-space: nowrap; }
+
+/* text/number inputs */
+.fc-money-input, .fc-plain-input {
+  width: 100%; min-height: 48px;
+  padding: 10px 14px;
+  font: inherit; font-size: 17px; font-weight: 600;
+  color: var(--fc-navy);
+  border: 1.5px solid var(--fc-line); border-radius: 10px;
+  background: #fff;
+}
+.fc-money-input:focus, .fc-plain-input:focus {
+  outline: none; border-color: var(--fc-blue);
+  box-shadow: 0 0 0 3px rgba(30, 79, 224, 0.15);
+}
+.fc-input-row { display: flex; gap: 8px; }
+.fc-input-row .fc-plain-input { flex: 1; }
+.fc-input-suffix {
+  display: inline-flex; align-items: center; padding: 0 4px;
+  font-weight: 600; color: var(--fc-muted); white-space: nowrap;
+}
+
+/* ---------- Results ---------- */
+.fc-results-head {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 17px; font-weight: 800; color: var(--fc-navy);
+  margin: 0 0 4px;
+}
+.fc-results-head .material-icons { color: var(--fc-blue); font-size: 22px; }
+.fc-results-sub { margin: 0 0 12px; font-size: 13.5px; color: var(--fc-muted); }
+.fc-lines { list-style: none; margin: 0; padding: 0; }
+.fc-lines li {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 14px; padding: 9px 0;
+  border-bottom: 1px dashed var(--fc-line);
+}
+.fc-lines li:last-child { border-bottom: none; }
+.fc-line-name { font-weight: 600; font-size: 15px; }
+.fc-line-basis { display: block; font-size: 12.5px; font-weight: 500; color: var(--fc-muted); margin-top: 1px; }
+.fc-line-amt { font-weight: 700; font-size: 15.5px; color: var(--fc-navy); white-space: nowrap; }
+.fc-line-amt.fc-none { color: var(--fc-muted); font-weight: 500; }
+.fc-total-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--fc-navy); color: #fff; border-radius: 10px;
+}
+.fc-total-row .fc-t-label { font-weight: 700; font-size: 16px; }
+.fc-total-row .fc-t-amt { font-weight: 800; font-size: 20px; white-space: nowrap; }
+.fc-deed-note {
+  margin: 14px 0 0; padding: 12px 14px;
+  background: var(--fc-blue-soft); border-radius: 10px;
+  font-size: 13.5px; line-height: 1.6; color: var(--fc-ink);
+}
+.fc-disclaimer {
+  margin: 14px 0 0; padding: 12px 14px;
+  background: var(--fc-warn-bg); border: 1px solid var(--fc-warn-line); border-radius: 10px;
+  font-size: 13.5px; line-height: 1.6; color: var(--fc-warn-ink);
+}
+.fc-source-line { margin: 12px 0 0; font-size: 13px; color: var(--fc-muted); }
+
+/* ---------- How it works ---------- */
+.fc-how { padding: 26px 0 34px; }
+.fc-how h2 { margin: 0 0 14px; font-size: 21px; font-weight: 800; color: var(--fc-navy); }
+.fc-how-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 760px) { .fc-how-grid { grid-template-columns: repeat(3, 1fr); } }
+.fc-how-card {
+  background: #fff; border: 1px solid var(--fc-line); border-radius: 12px;
+  padding: 16px 18px;
+}
+.fc-how-card h3 {
+  margin: 0 0 6px; font-size: 16.5px; font-weight: 700; color: var(--fc-blue-dark);
+  display: flex; align-items: center; gap: 8px;
+}
+.fc-how-card h3 .material-icons { color: var(--fc-blue); font-size: 21px; }
+.fc-how-card p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--fc-ink); }
+
+@media (max-width: 560px) {
+  .fc-hero h1 { font-size: 24px; }
+  .fc-hero .fc-wrap { padding: 20px 16px 24px; }
+  .fc-calc-inputs, .fc-calc-results { padding: 16px; }
+  .fc-deed-options { grid-template-columns: 1fr; }
+  .fc-deed-opt { align-items: flex-start; text-align: left; padding: 8px 12px; }
+  .fc-total-row .fc-t-amt { font-size: 18px; }
+}

@@ -643,6 +643,29 @@ if (!function_exists('blog_deed_download')) {
     }
 }
 
+if (!function_exists('blog_fee_calculator_slugs')) {
+    /**
+     * Posts that render the deed fee-calculator card (Phase B,
+     * 2026-12-06): the two pillar deed guides named in the plan —
+     * the Saf Kobla guide and the formats hub. The card links the
+     * public /fee-calculator/ tool; showcase deed pages link it too
+     * via repdoc_template_guide_links().
+     *
+     * @return array<int,string>
+     */
+    function blog_fee_calculator_slugs(): array
+    {
+        return ['saf-kobla-dolil-guide', 'sokol-doliler-format'];
+    }
+}
+
+if (!function_exists('blog_shows_fee_calculator')) {
+    function blog_shows_fee_calculator(string $postSlug): bool
+    {
+        return in_array(strtolower(trim($postSlug)), blog_fee_calculator_slugs(), true);
+    }
+}
+
 /* ------------------------------ Comments ------------------------------ */
 
 if (!function_exists('blog_comments_for_post')) {

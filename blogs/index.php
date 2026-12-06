@@ -170,7 +170,7 @@ if (!$notFound) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=2')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=4')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=5')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>

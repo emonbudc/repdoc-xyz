@@ -46,6 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'meta_desc'    => (string) ($_POST['meta_desc'] ?? ''),
             'related_tool_label' => (string) ($_POST['related_tool_label'] ?? ''),
             'related_tool_url'   => (string) ($_POST['related_tool_url'] ?? ''),
+            'official_topic'     => (string) ($_POST['official_topic'] ?? ''),
             'tags'         => (string) ($_POST['tags'] ?? ''),
             'published_at' => '',
         ];
@@ -132,6 +133,16 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                         <input type="text" name="related_tool_label" value="<?= $v('related_tool_label') ?>" placeholder="যেমন: CV Maker খুলুন" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
                         <p style="margin:0"><label>টুলের লিংক (সাইট-আপেক্ষিক পথ)</label><br>
                         <input type="text" name="related_tool_url" value="<?= $v('related_tool_url') ?>" placeholder="যেমন: /genaretor/cvmaker/" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                    </fieldset>
+                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                        <legend><strong>সরকারি সেবা ও তথ্যসূত্র সেকশন</strong></legend>
+                        <p style="margin:0"><label>বিষয় (বেছে দিলে পোস্টের শেষে ওই বিষয়ের যাচাই করা সরকারি লিংকের সেকশন দেখাবে)</label><br>
+                        <select name="official_topic" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                            <option value="">কোনোটি নয়</option>
+                            <?php foreach (repdoc_official_topics() as $tslug => $tlabel): ?>
+                            <option value="<?= e($tslug) ?>"<?= ((string) ($post['official_topic'] ?? '') === $tslug) ? ' selected' : '' ?>><?= e($tlabel) ?> (<?= e($tslug) ?>)</option>
+                            <?php endforeach; ?>
+                        </select></p>
                     </fieldset>
                 </div>
                 <div>

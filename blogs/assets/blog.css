@@ -168,6 +168,21 @@ body.blog-js .blog-rv.blog-in{opacity:1;transform:none}
 .blog-article a.blog-toolcard-btn{color:#fff}
 .blog-toolcard-btn .blog-btn-label{font-family:'Anek Bangla',sans-serif;color:#fff;font-weight:600}
 
+/* official government links section (Blog Phase A, 2026-12-06) — compact
+   scale on purpose (owner anti-zoom rule): white card like .blog-sidebox,
+   modest heading, 15-16px body; sits between the article body and the
+   related-tool card */
+.blog-official{background:#fff;border:1px solid var(--blog-line);border-radius:14px;padding:20px;margin:26px 0 6px}
+.blog-official-kick{color:var(--blog-blue);font-weight:700;letter-spacing:1.6px;font-size:12px;text-transform:uppercase}
+.blog-official h2{font-size:20px;font-weight:800;color:var(--blog-navy);margin:6px 0 6px}
+.blog-official .blog-official-intro{font-size:15px;color:var(--blog-slate);margin:0 0 10px}
+.blog-official .blog-official-list{list-style:none;margin:0;padding:0}
+.blog-official .blog-official-list li{padding:9px 0;border-top:1px solid var(--blog-line)}
+.blog-official .blog-official-list li:first-child{border-top:none;padding-top:2px}
+.blog-official-list a{font-weight:600;font-size:15.5px;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.blog-official-list a .material-icons{font-size:16px;vertical-align:-3px}
+.blog-official-note{display:block;font-size:14px;color:var(--blog-slate);margin-top:1px}
+
 /* prev / next */
 .blog-prevnext{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1060px;margin:34px auto 0;border-top:3px solid var(--blog-navy);padding-top:20px}
 .blog-prevnext a{text-decoration:none;color:var(--blog-ink);display:block;min-height:44px}
@@ -228,4 +243,5 @@ body.blog-js .blog-rv.blog-in{opacity:1;transform:none}
   .blog-row-txt p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .blog-article{font-size:17px}
   .blog-toolcard{padding:22px}
+  .blog-official{padding:16px}
 }

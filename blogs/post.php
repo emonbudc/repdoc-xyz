@@ -46,7 +46,7 @@ if ($post === null) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=2')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=4')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=5')) ?>">
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
@@ -183,7 +183,7 @@ repdoc_seo_head([
     'image'       => $OG_IMAGE,
     'modified'    => date('c', (int) strtotime((string) $post['updated_at'])),
 ]);
-repdoc_jsonld([
+$postingLd = [
     '@type'            => 'BlogPosting',
     '@id'              => $CANON . '#post',
     'headline'         => (string) $post['title'],
@@ -197,7 +197,15 @@ repdoc_jsonld([
     'mainEntityOfPage' => $CANON,
     'articleSection'   => (string) ($post['cat_name'] ?? ''),
     'wordCount'        => (int) str_word_count(strip_tags((string) $post['content_html'])),
-]);
+];
+// Official-links topic (Blog Phase A): the section's .gov.bd sources are
+// also cited in the Article schema. Absent entirely without a topic, so
+// the head stays byte-identical for posts that don't use the section.
+$officialLinks = repdoc_official_links_for($post['official_topic'] ?? null);
+if ($officialLinks) {
+    $postingLd['citation'] = array_map(static fn($l) => (string) $l['url'], $officialLinks);
+}
+repdoc_jsonld($postingLd);
 $crumbs = [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => repdoc_canonical()],
     ['@type' => 'ListItem', 'position' => 2, 'name' => 'ব্লগ', 'item' => repdoc_canonical('blogs/')],
@@ -232,7 +240,7 @@ if ($faqItems) {
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('temp-mail/assets/app.css?v=2')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=4')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('blogs/assets/blog.css?v=5')) ?>">
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -278,6 +286,7 @@ if ($faqItems) {
     <article class="blog-article">
       <?= $contentHtml ?>
 
+<?php echo repdoc_render_official_links_section($post['official_topic'] ?? null); ?>
       <?php if (!empty($post['related_tool_label']) && !empty($post['related_tool_url'])): ?>
       <aside class="blog-toolcard">
         <div class="blog-toolcard-kick">সংশ্লিষ্ট টুল</div>

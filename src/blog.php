@@ -16,6 +16,8 @@ declare(strict_types=1);
  * auto-approved. Comments with >2 links are always held for review.
  */
 
+require_once __DIR__ . '/official_links.php';
+
 if (!function_exists('blog_ensure_tables')) {
     function blog_ensure_tables(): void
     {
@@ -30,6 +32,7 @@ if (!function_exists('blog_ensure_tables')) {
             $suffix = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
             $slug   = $mysql ? 'VARCHAR(190)' : 'TEXT';
             $dt     = $mysql ? 'DATETIME' : 'TEXT';
+            $topic  = $mysql ? 'VARCHAR(40)' : 'TEXT';
 
             $db->exec("CREATE TABLE IF NOT EXISTS blog_categories (
                 id $idCol,
@@ -54,6 +57,7 @@ if (!function_exists('blog_ensure_tables')) {
                 meta_desc TEXT NOT NULL DEFAULT '',
                 related_tool_label TEXT NOT NULL DEFAULT '',
                 related_tool_url TEXT NOT NULL DEFAULT '',
+                official_topic $topic NULL,
                 views INTEGER NOT NULL DEFAULT 0,
                 published_at $dt NULL,
                 created_at $dt NULL,
@@ -97,10 +101,11 @@ if (!function_exists('blog_ensure_tables')) {
                     }
                 }
             }
-            // Related-tool card columns (Editorial redesign, 2026-12-05) —
+            // Related-tool card columns (Editorial redesign, 2026-12-05) and
+            // the official-links topic column (Blog Phase A, 2026-12-06) —
             // idempotent ADD COLUMN for installs whose blog_posts predates
             // them; the table itself is InnoDB/utf8mb4 on MySQL, so the new
-            // TEXT columns inherit the table charset.
+            // columns inherit the table charset.
             try {
                 $cols = [];
                 if ($mysql) {
@@ -113,6 +118,9 @@ if (!function_exists('blog_ensure_tables')) {
                 }
                 if (!in_array('related_tool_url', $cols, true)) {
                     $db->exec("ALTER TABLE blog_posts ADD COLUMN related_tool_url TEXT NOT NULL DEFAULT ''");
+                }
+                if (!in_array('official_topic', $cols, true)) {
+                    $db->exec("ALTER TABLE blog_posts ADD COLUMN official_topic " . ($mysql ? 'VARCHAR(40)' : 'TEXT') . " NULL");
                 }
                 // Seed: the CV guide post carries the CV Maker card.
                 $db->exec("UPDATE blog_posts SET related_tool_label = 'CV Maker খুলুন', related_tool_url = '/genaretor/cvmaker/' WHERE slug = 'professional-cv-banano-guide' AND related_tool_url = ''");
@@ -674,6 +682,7 @@ if (!function_exists('blog_admin_save_post')) {
             'meta_desc' => trim((string) ($data['meta_desc'] ?? '')),
             'related_tool_label' => trim((string) ($data['related_tool_label'] ?? '')),
             'related_tool_url' => trim((string) ($data['related_tool_url'] ?? '')),
+            'official_topic' => repdoc_official_topic_normalize($data['official_topic'] ?? ''),
             'published_at' => $publishedAt !== '' ? $publishedAt : null,
             'updated_at' => $now,
         ];

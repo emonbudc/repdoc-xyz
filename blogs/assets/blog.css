@@ -16,7 +16,7 @@
 }
 .blog-page h1,.blog-page h2,.blog-page h3{font-family:'Anek Bangla',sans-serif}
 .blog-wrap{max-width:1180px;margin:0 auto;padding:0 14px}
-.blog-page .material-icons{vertical-align:-4px}
+.blog-page .material-icons{vertical-align:-4px;width:1em;height:1em;overflow:hidden;flex:none}
 .blog-hide{display:none!important}
 
 /* reading progress */

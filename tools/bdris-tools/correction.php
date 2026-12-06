@@ -20,9 +20,6 @@ const CP_OTP_VERIFY = 'https://bdris.gov.bd/api/otp/verify';
 const CP_SUBMIT = 'https://bdris.gov.bd/br/correction';
 const CP_APP_TYPE = 'BIRTH_INFORMATION_CORRECTION_APPLICATION';
 const CP_REASON = 'ভুল লিপিবদ্ধ হয়েছিলো';
-const CP_APPLICANT_NAME = 'MD ABDULLAH AL EMON';
-const CP_APPLICANT_BRN = '20041019510113908';
-const CP_APPLICANT_DOB = '18/01/2004';
 const CP_APPLICANT_RELATION = 'OTHERS';
 const CP_BIRTH_PLACE_LOCATION_ID = '1356';
 const CP_POST_OFFICE_BN = 'বালুয়াহাট ৫৮২৬';
@@ -41,8 +38,14 @@ function cp_h($v): string
     return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function cp_address_fill(array $area): array
+function cp_address_fill(array $area, ?array $post = null): array
 {
+    // $post carries the resolved post-office display strings for the
+    // selected office (Balua defaults when null): the CP_POST_OFFICE_*
+    // constants are only the Balua values; other Sonatola offices use
+    // the manually typed post office + post code (see cp_resolve_address).
+    $postBn = $post !== null ? (string)($post['bn'] ?? '') : CP_POST_OFFICE_BN;
+    $postEn = $post !== null ? (string)($post['en'] ?? '') : CP_POST_OFFICE_EN;
     $houseBn = CP_ADDRESS_VILLAGE_BN . (string)($area['bn'] ?? '');
     $houseEn = CP_ADDRESS_VILLAGE_EN . (string)($area['en'] ?? '');
     return [
@@ -50,8 +53,461 @@ function cp_address_fill(array $area): array
         'villageEn' => CP_ADDRESS_POST_EN,
         'houseBn' => $houseBn,
         'houseEn' => $houseEn,
-        'fullBn' => trim($houseBn . ' ' . CP_ADDRESS_POST_BN . ' ' . CP_POST_OFFICE_BN),
-        'fullEn' => trim($houseEn . ' ' . CP_ADDRESS_POST_EN . ' ' . CP_POST_OFFICE_EN),
+        'fullBn' => trim($houseBn . ' ' . CP_ADDRESS_POST_BN . ' ' . $postBn),
+        'fullEn' => trim($houseEn . ' ' . CP_ADDRESS_POST_EN . ' ' . $postEn),
+    ];
+}
+
+/**
+ * Sonatola offices (unions + pourasava) — same list and same source
+ * file as the birth form (form.php ff_offices): the only offices an
+ * application may target. Falls back to Balua only when the JSON file
+ * is missing/unreadable, so the form keeps its pre-feature behaviour.
+ *
+ * @return array<int, array{id:int, bn:string, en:string, level:int, wards:array<int, array{id:int, no:int, bn:string, en:string}>}>
+ */
+function cp_offices(): array
+{
+    static $offices = null;
+    if (is_array($offices)) {
+        return $offices;
+    }
+    $offices = [];
+    $raw = @file_get_contents(__DIR__ . '/sonatola-offices.json');
+    $j = $raw !== false ? json_decode((string)$raw, true) : null;
+    if (is_array($j) && !empty($j['offices']) && is_array($j['offices'])) {
+        foreach ($j['offices'] as $o) {
+            if (!is_array($o) || empty($o['id'])) {
+                continue;
+            }
+            $wards = [];
+            foreach ((array)($o['wards'] ?? []) as $w) {
+                if (!is_array($w) || empty($w['id'])) {
+                    continue;
+                }
+                $wards[] = [
+                    'id' => (int)$w['id'],
+                    'no' => (int)($w['no'] ?? 0),
+                    'bn' => (string)($w['bn'] ?? ''),
+                    'en' => (string)($w['en'] ?? ''),
+                ];
+            }
+            if (!$wards) {
+                continue;
+            }
+            $offices[(int)$o['id']] = [
+                'id' => (int)$o['id'],
+                'bn' => trim((string)($o['bn'] ?? '')),
+                'en' => trim((string)($o['en'] ?? '')),
+                'level' => (int)($o['level'] ?? 5),
+                'wards' => $wards,
+            ];
+        }
+    }
+    if (!$offices) {
+        $wards = [];
+        for ($i = 1; $i <= 9; $i++) {
+            $wards[] = ['id' => 30470 + $i, 'no' => $i, 'bn' => 'ওয়ার্ড - ' . $i, 'en' => 'Ward - ' . $i];
+        }
+        $offices = [1356 => ['id' => 1356, 'bn' => 'বালুয়া', 'en' => 'BALUA', 'level' => 5, 'wards' => $wards]];
+    }
+    return $offices;
+}
+
+function cp_office(int $id): ?array
+{
+    $offices = cp_offices();
+    return $offices[$id] ?? null;
+}
+
+function cp_office_label(array $office): string
+{
+    return (int)$office['level'] === 4 ? (string)$office['bn'] : (string)$office['bn'] . ' ইউনিয়ন পরিষদ';
+}
+
+/** The signed-in user's saved default office id (shared user_settings key), or Balua. */
+function cp_default_office_id(): int
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid > 0 && function_exists('repdoc_db')) {
+        $db = repdoc_db();
+        if ($db) {
+            try {
+                $st = $db->prepare('SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = ?');
+                $st->execute([$uid, 'bdris_default_office']);
+                $v = (int)($st->fetchColumn() ?: 0);
+                if ($v > 0 && cp_office($v) !== null) {
+                    return $v;
+                }
+            } catch (Throwable $e) {
+                // Fall through to the Balua default.
+            }
+        }
+    }
+    return 1356;
+}
+
+function cp_default_office_save(int $officeId): bool
+{
+    if (cp_office($officeId) === null) {
+        return false;
+    }
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid <= 0 || !function_exists('repdoc_db')) {
+        return false;
+    }
+    $db = repdoc_db();
+    if (!$db) {
+        return false;
+    }
+    $now = date('Y-m-d H:i:s');
+    try {
+        $st = $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?');
+        $st->execute([(string)$officeId, $now, $uid, 'bdris_default_office']);
+        if ($st->rowCount() === 0) {
+            $db->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value, updated_at) VALUES (?, ?, ?, ?)')
+                ->execute([$uid, 'bdris_default_office', (string)$officeId, $now]);
+        }
+        return true;
+    } catch (Throwable $e) {
+        try {
+            $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?')
+                ->execute([(string)$officeId, $now, $uid, 'bdris_default_office']);
+            return true;
+        } catch (Throwable $ignored) {
+            return false;
+        }
+    }
+}
+
+/**
+ * The signed-in user's saved default applicant (shared user_settings
+ * key `bdris_default_applicant`, JSON {name_en, brn, dob} — the same
+ * key the birth form uses), or null when never saved. Mirrors
+ * form.php ff_default_applicant.
+ */
+function cp_default_applicant(): ?array
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid <= 0 || !function_exists('repdoc_db')) {
+        return null;
+    }
+    $db = repdoc_db();
+    if (!$db) {
+        return null;
+    }
+    try {
+        $st = $db->prepare('SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = ?');
+        $st->execute([$uid, 'bdris_default_applicant']);
+        $raw = $st->fetchColumn();
+        if (!is_string($raw) || trim($raw) === '') {
+            return null;
+        }
+        $j = json_decode($raw, true);
+        if (!is_array($j)) {
+            return null;
+        }
+        return [
+            'name_en' => trim((string)($j['name_en'] ?? '')),
+            'brn' => preg_replace('/\D+/', '', (string)($j['brn'] ?? '')) ?? '',
+            'dob' => trim((string)($j['dob'] ?? '')),
+        ];
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function cp_default_applicant_save(array $applicant): bool
+{
+    $u = function_exists('current_user') ? current_user() : null;
+    $uid = $u ? (int)($u['id'] ?? 0) : 0;
+    if ($uid <= 0 || !function_exists('repdoc_db')) {
+        return false;
+    }
+    $db = repdoc_db();
+    if (!$db) {
+        return false;
+    }
+    $value = json_encode([
+        'name_en' => trim((string)($applicant['name_en'] ?? '')),
+        'brn' => preg_replace('/\D+/', '', (string)($applicant['brn'] ?? '')) ?? '',
+        'dob' => trim((string)($applicant['dob'] ?? '')),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($value === false) {
+        return false;
+    }
+    $now = date('Y-m-d H:i:s');
+    try {
+        $st = $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?');
+        $st->execute([$value, $now, $uid, 'bdris_default_applicant']);
+        if ($st->rowCount() === 0) {
+            $db->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value, updated_at) VALUES (?, ?, ?, ?)')
+                ->execute([$uid, 'bdris_default_applicant', $value, $now]);
+        }
+        return true;
+    } catch (Throwable $e) {
+        try {
+            $db->prepare('UPDATE user_settings SET setting_value = ?, updated_at = ? WHERE user_id = ? AND setting_key = ?')
+                ->execute([$value, $now, $uid, 'bdris_default_applicant']);
+            return true;
+        } catch (Throwable $ignored) {
+            return false;
+        }
+    }
+}
+
+/**
+ * Legacy hardcoded applicant values. Since the per-user default
+ * applicant rule (same as the birth form, 2026-12-07) these are used
+ * ONLY as the admin's own initial default until the admin saves his
+ * own setting. No other user ever receives these values.
+ */
+function cp_applicant_legacy(): array
+{
+    return ['name_en' => 'MD ABDULLAH AL EMON', 'brn' => '20041019510113908', 'dob' => '18/01/2004'];
+}
+
+/**
+ * The applicant an application actually goes out under: the user's
+ * saved default when present, else (admin only) the legacy values,
+ * else null — meaning the user must set their own applicant first.
+ */
+function cp_effective_applicant(): ?array
+{
+    $saved = cp_default_applicant();
+    if ($saved !== null) {
+        return $saved;
+    }
+    if (function_exists('is_admin') && is_admin()) {
+        return cp_applicant_legacy();
+    }
+    return null;
+}
+
+/** Binding hash for an applicant (mirrors form.php ff_applicant_hash). */
+function cp_applicant_hash(array $applicant): string
+{
+    $name = trim((string)($applicant['name_en'] ?? ''));
+    $brn = preg_replace('/\D+/', '', (string)($applicant['brn'] ?? '')) ?? '';
+    $dobRaw = trim((string)($applicant['dob'] ?? ''));
+    $dob = cp_date($dobRaw);
+    return hash('sha256', $name . '|' . $brn . '|' . ($dob !== '' ? $dob : $dobRaw));
+}
+
+/**
+ * Resolve the applicant for validate/OTP/submit, server-side. Posted
+ * applicant fields are never trusted: relation SELF uses the searched
+ * person's own BRN/DOB/name; every other relation uses the saved
+ * per-user default applicant. Throws before any BDRIS call when a
+ * non-admin has no saved applicant.
+ *
+ * @return array{name_en:string, brn:string, dob:string}
+ */
+function cp_resolve_applicant(array $st, array $f): array
+{
+    if ((string)($f['relation'] ?? '') === 'SELF') {
+        $row = $st['search']['rows'][0] ?? [];
+        $name = trim((string)($row['personNameEn'] ?? ''));
+        if ($name === '') {
+            $name = trim((string)($f['applicantName'] ?? ''));
+        }
+        return [
+            'name_en' => $name,
+            'brn' => (string)($f['brn'] ?? ''),
+            'dob' => (string)($f['dob'] ?? ''),
+        ];
+    }
+    $eff = cp_effective_applicant();
+    if ($eff === null) {
+        throw new RuntimeException('আগে নিজের আবেদনকারীর তথ্য সেট করুন (নাম, জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ)');
+    }
+    return $eff;
+}
+
+/**
+ * OTP binding: applicant hash + selected office id. Stored in state
+ * when an OTP is sent/verified; changing either afterwards makes the
+ * stored binding mismatch and forces a fresh OTP (same rule as the
+ * birth form's verified_applicant + verified_location).
+ */
+function cp_otp_binding(array $st, array $f): string
+{
+    $app = cp_resolve_applicant($st, $f);
+    $officeId = (int)($f['office'] ?? 0);
+    if (cp_office($officeId) === null) {
+        $officeId = cp_default_office_id();
+    }
+    return hash('sha256', cp_applicant_hash($app) . '|' . $officeId);
+}
+
+/** Non-throwing variant of cp_resolve_address for display/stamping. */
+function cp_resolve_address_safe(array $f): array
+{
+    try {
+        return cp_resolve_address($f);
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+function cp_action_set_default_office(string $sid, array $st): array
+{
+    $id = (int)preg_replace('/\D+/', '', cp_digits(cp_post('office'))) ?: 0;
+    if (cp_office($id) === null) {
+        return ['ok' => false, 'message' => 'সঠিক কার্যালয় নির্বাচন করুন'];
+    }
+    // No signed-in user: nothing to save, but the selection still
+    // applies to this form session (guard.php normally requires a
+    // granted user before this action is reachable anyway).
+    cp_default_office_save($id);
+    // An office change after an OTP was sent invalidates that OTP.
+    if (!empty($st['otp_sent']) || !empty($st['verified'])) {
+        $otpOffice = (int)($st['otp_office_id'] ?? 0);
+        if ($otpOffice > 0 && $otpOffice !== $id) {
+            $st['otp_sent'] = false;
+            $st['otp_phone'] = '';
+            $st['otp_email'] = '';
+            $st['otp_sent_at'] = 0;
+            $st['otp_binding'] = '';
+            $st['verified_binding'] = '';
+            $st['verified'] = false;
+            cp_state_save($sid, $st);
+        }
+    }
+    return ['ok' => true, 'message' => 'ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে'];
+}
+
+function cp_action_set_default_applicant(string $sid, array $st): array
+{
+    $patch = [];
+    if (array_key_exists('applicantName', $_POST)) {
+        $name = cp_post('applicantName');
+        if ($name !== '' && !preg_match("/^[A-Za-z][A-Za-z0-9 .,'\\-()\\/&]*$/", $name)) {
+            return ['ok' => false, 'message' => 'আবেদনকারীর নাম ইংরেজিতে সঠিকভাবে লিখুন'];
+        }
+        $patch['name_en'] = $name;
+    }
+    if (array_key_exists('applicantBrn', $_POST)) {
+        $brn = preg_replace('/\D+/', '', cp_digits(cp_post('applicantBrn'))) ?? '';
+        if ($brn !== '' && strlen($brn) !== 17) {
+            return ['ok' => false, 'message' => 'জন্ম নিবন্ধন নম্বর ঠিক ১৭ ডিজিটের হতে হবে'];
+        }
+        $patch['brn'] = $brn;
+    }
+    if (array_key_exists('applicantDob', $_POST)) {
+        $dobRaw = cp_post('applicantDob');
+        $dob = $dobRaw === '' ? '' : cp_date($dobRaw);
+        if ($dobRaw !== '' && $dob === '') {
+            return ['ok' => false, 'message' => 'আবেদনকারীর জন্ম তারিখ DD/MM/YYYY আকারে সঠিকভাবে দিন'];
+        }
+        $patch['dob'] = $dob;
+    }
+    if (!$patch) {
+        return ['ok' => false, 'message' => 'আবেদনকারীর তথ্য দিন'];
+    }
+    // Partial saves merge over the current effective applicant so one
+    // edited field never wipes the others.
+    $cur = cp_effective_applicant() ?? ['name_en' => '', 'brn' => '', 'dob' => ''];
+    $merged = array_merge($cur, $patch);
+    // No signed-in user: nothing to save (guard.php normally requires a
+    // granted user before this action is reachable anyway).
+    cp_default_applicant_save($merged);
+    // An applicant change after an OTP was sent/verified invalidates it.
+    if ((!empty($st['otp_sent']) || !empty($st['verified'])) && !empty($st['otp_binding'])) {
+        try {
+            $probe = is_array($st['form'] ?? null) ? $st['form'] : [];
+            $newBinding = hash('sha256', cp_applicant_hash($merged) . '|' . (int)($probe['office'] ?? cp_default_office_id()));
+            $bound = (string)($st['verified_binding'] !== '' ? $st['verified_binding'] : $st['otp_binding']);
+            // SELF applications bind to the searched person, not the
+            // default applicant — leave those OTPs untouched.
+            if ((string)($probe['relation'] ?? '') !== 'SELF' && $bound !== '' && $newBinding !== $bound) {
+                $st['otp_sent'] = false;
+                $st['otp_phone'] = '';
+                $st['otp_email'] = '';
+                $st['otp_sent_at'] = 0;
+                $st['otp_binding'] = '';
+                $st['verified_binding'] = '';
+                $st['verified'] = false;
+                cp_state_save($sid, $st);
+            }
+        } catch (Throwable $e) {
+            // Binding maintenance must never block the save itself.
+        }
+    }
+    return ['ok' => true, 'message' => 'ডিফল্ট আবেদনকারী সংরক্ষিত হয়েছে', 'applicant' => $merged];
+}
+
+/**
+ * Resolve the correction address for the selected office. Balua keeps
+ * the database village list (ward → voter area); every other Sonatola
+ * office requires the village (Bn+En) and post office (Bn+En) typed by
+ * hand plus a manual post code. Throws with a Bengali message on any
+ * invalid/missing part — callers run this before any BDRIS call.
+ */
+function cp_resolve_address(array $f): array
+{
+    global $cpWards, $cpVoterAreas;
+    $officeId = (int)($f['office'] ?? 0);
+    $office = cp_office($officeId);
+    if ($office === null) {
+        throw new RuntimeException('কার্যালয় শুধু সোনাতলার তালিকাভুক্ত অফিস হতে হবে');
+    }
+    $isBalua = $officeId === (int)CP_BIRTH_PLACE_LOCATION_ID;
+    $wardId = (string)($f['birthPlaceWard'] ?? '');
+    $wardNo = 0;
+    foreach ($office['wards'] as $w) {
+        if ((string)$w['id'] === $wardId) {
+            $wardNo = (int)$w['no'];
+            break;
+        }
+    }
+    if ($wardId === '' || $wardNo === 0) {
+        throw new RuntimeException('ঠিকানার ওয়ার্ড নির্বাচন করুন');
+    }
+    if ($isBalua) {
+        $areaId = (string)($f['birthPlaceVillage'] ?? '');
+        $area = $cpVoterAreas[$areaId] ?? null;
+        if (!$area) {
+            throw new RuntimeException('ঠিকানার গ্রাম/এলাকা নির্বাচন করুন');
+        }
+        if ((int)$area['ward'] !== $wardNo) {
+            throw new RuntimeException('ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
+        }
+        $villageBn = (string)$area['bn'];
+        $villageEn = (string)$area['en'];
+        $postBn = CP_POST_OFFICE_BN;
+        $postEn = CP_POST_OFFICE_EN;
+        $postCode = CP_POST_CODE;
+    } else {
+        $villageBn = trim((string)($f['addrVillageBn'] ?? ''));
+        $villageEn = trim((string)($f['addrVillageEn'] ?? ''));
+        $postNameBn = trim((string)($f['addrPostBn'] ?? ''));
+        $postNameEn = trim((string)($f['addrPostEn'] ?? ''));
+        $postCode = preg_replace('/\D+/', '', cp_digits((string)($f['addrPostCode'] ?? ''))) ?? '';
+        if ($villageBn === '' || $villageEn === '' || $postNameBn === '' || $postNameEn === '') {
+            throw new RuntimeException('বালুয়া ছাড়া অন্য ইউনিয়নে গ্রাম ও ডাকঘরের নাম বাংলায় ও ইংরেজিতে লিখুন');
+        }
+        if (!preg_match('/^\d{4}$/', $postCode)) {
+            throw new RuntimeException('ডাকঘরের পোস্ট কোড (৪ ডিজিট) লিখুন');
+        }
+        $postBn = $postNameBn . ' ' . cp_num($postCode);
+        $postEn = $postNameEn . ' -' . $postCode;
+    }
+    return [
+        'office' => $office,
+        'officeId' => $officeId,
+        'isBalua' => $isBalua,
+        'wardId' => $wardId,
+        'wardNo' => $wardNo,
+        'villageBn' => $villageBn,
+        'villageEn' => $villageEn,
+        'postBn' => $postBn,
+        'postEn' => $postEn,
+        'postCode' => $postCode,
+        'fill' => cp_address_fill(['bn' => $villageBn, 'en' => $villageEn], ['bn' => $postBn, 'en' => $postEn]),
     ];
 }
 
@@ -389,6 +845,9 @@ function cp_state_default(): array
         'otp_phone' => '',
         'otp_email' => '',
         'otp_sent_at' => 0,
+        'otp_binding' => '',
+        'otp_office_id' => 0,
+        'verified_binding' => '',
         'verified' => false,
         'form' => [],
         'result' => null,
@@ -764,24 +1223,12 @@ function cp_correction_info(array $f, array $row): array
         ];
     }
     if (!empty($f['birthPlaceCorrection'])) {
-        $wardId = (string)($f['birthPlaceWard'] ?? '');
-        $areaId = (string)($f['birthPlaceVillage'] ?? '');
-        $area = $cpVoterAreas[$areaId] ?? null;
-        $ward = $cpWards[$wardId] ?? null;
-        if (!$ward) {
-            throw new RuntimeException('ঠিকানার ওয়ার্ড নির্বাচন করুন');
-        }
-        if (!$area) {
-            throw new RuntimeException('ঠিকানার গ্রাম/এলাকা নির্বাচন করুন');
-        }
-        if ((int)$area['ward'] !== (int)$ward['no']) {
-            throw new RuntimeException('ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
-        }
-        $fill = cp_address_fill($area);
-        $addressEn = $fill['fullEn'];
-        $addressBn = $fill['fullBn'];
+        $addr = cp_resolve_address($f);
+        $wardId = $addr['wardId'];
+        $addressEn = $addr['fill']['fullEn'];
+        $addressBn = $addr['fill']['fullBn'];
         foreach ([
-            ['birthPlaceLocationId', CP_BIRTH_PLACE_LOCATION_ID],
+            ['birthPlaceLocationId', (string)$addr['officeId']],
             ['birthPlaceWardInPaurasavaOrUnion', $wardId],
             ['birthPlaceEn', $addressEn],
             ['birthPlaceBn', $addressBn],
@@ -797,28 +1244,16 @@ function cp_correction_info(array $f, array $row): array
         }
     }
     if (!empty($f['permPresentCorrection'])) {
-        $wardId = (string)($f['permWard'] ?? '');
-        $areaId = (string)($f['permVillage'] ?? '');
-        $area = $cpVoterAreas[$areaId] ?? null;
-        $ward = $cpWards[$wardId] ?? null;
-        if (!$ward) {
-            throw new RuntimeException('ঠিকানার ওয়ার্ড নির্বাচন করুন');
-        }
-        if (!$area) {
-            throw new RuntimeException('ঠিকানার গ্রাম/এলাকা নির্বাচন করুন');
-        }
-        if ((int)$area['ward'] !== (int)$ward['no']) {
-            throw new RuntimeException('ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না');
-        }
-        $fill = cp_address_fill($area);
-        $addressEn = $fill['fullEn'];
-        $addressBn = $fill['fullBn'];
+        $addr = cp_resolve_address($f);
+        $wardId = $addr['wardId'];
+        $addressEn = $addr['fill']['fullEn'];
+        $addressBn = $addr['fill']['fullBn'];
         foreach ([
-            ['permAddrLocationId', CP_BIRTH_PLACE_LOCATION_ID],
+            ['permAddrLocationId', (string)$addr['officeId']],
             ['permAddrWardInPaurasavaOrUnion', $wardId],
             ['permAddrEn', $addressEn],
             ['permAddrBn', $addressBn],
-            ['prsntAddrLocationId', CP_BIRTH_PLACE_LOCATION_ID],
+            ['prsntAddrLocationId', (string)$addr['officeId']],
             ['prsntAddrWardInPaurasavaOrUnion', $wardId],
             ['prsntAddrEn', $addressEn],
             ['prsntAddrBn', $addressBn],
@@ -861,7 +1296,9 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
     if ($json === false) {
         throw new RuntimeException('সংশোধনের তথ্য প্রস্তুত করা যায়নি');
     }
-    $isSelf = ($f['relation'] ?? '') === 'SELF';
+    // Applicant is resolved server-side (saved per-user default, or the
+    // searched person for SELF) — posted applicant fields are ignored.
+    $cpApplicant = cp_resolve_applicant($st, $f);
     $fields = [
         '_csrf' => (string)$st['csrf'],
         'brSearchAliveBrnCorr' => (string)($f['brn'] ?? ''),
@@ -872,43 +1309,41 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         'declaration' => 'on',
         'redirect' => 'https://blueimp.github.io/jQuery-File-Upload/',
         'relationWithApplicant' => (string)($f['relation'] ?? 'OTHERS'),
-        'applicantName' => (string)($f['applicantName'] ?? ''),
-        'applicantBrn' => $isSelf ? (string)($f['brn'] ?? '') : (string)($f['applicantBrn'] ?? ''),
-        'applicantDob' => $isSelf ? (string)($f['dob'] ?? '') : (string)($f['applicantDob'] ?? ''),
+        'applicantName' => (string)$cpApplicant['name_en'],
+        'applicantBrn' => (string)$cpApplicant['brn'],
+        'applicantDob' => (string)$cpApplicant['dob'],
         'email' => (string)($f['email'] ?? ''),
         'phone' => (string)($f['phone'] ?? ''),
         'otp' => $otp,
     ];
     if (!empty($f['birthPlaceCorrection'])) {
-        $fill = cp_address_fill([
-            'bn' => (string)($f['birthPlaceVillageBn'] ?? ''),
-            'en' => (string)($f['birthPlaceVillageEn'] ?? ''),
-        ]);
+        $addr = cp_resolve_address($f);
+        $fill = $addr['fill'];
+        $officeId = (string)$addr['officeId'];
         $fields['birthPlaceCorrectionCheckbox'] = 'yes';
         $fields['birthPlaceCountry'] = '1';
         $fields['birthPlaceDiv'] = '6';
         $fields['birthPlaceDist'] = '52';
         $fields['birthPlaceCityCorpCantOrUpazila'] = '121';
-        $fields['birthPlacePaurasavaOrUnion'] = CP_BIRTH_PLACE_LOCATION_ID;
-        $fields['birthPlaceWardInPaurasavaOrUnion'] = (string)($f['birthPlaceWard'] ?? '');
+        $fields['birthPlacePaurasavaOrUnion'] = $officeId;
+        $fields['birthPlaceWardInPaurasavaOrUnion'] = (string)$addr['wardId'];
         $fields['birthPlaceWardInCityCorp'] = '-1';
         $fields['birthPlaceArea'] = '-1';
-        $fields['birthPlacePostOfc'] = CP_POST_OFFICE_BN;
-        $fields['birthPlacePostOfcEn'] = CP_POST_OFFICE_EN;
-        $fields['birthPlacePostCode'] = CP_POST_CODE;
+        $fields['birthPlacePostOfc'] = $addr['postBn'];
+        $fields['birthPlacePostOfcEn'] = $addr['postEn'];
+        $fields['birthPlacePostCode'] = $addr['postCode'];
         $fields['birthPlaceVilAreaTownBn'] = $fill['villageBn'];
         $fields['birthPlaceVilAreaTownEn'] = $fill['villageEn'];
         $fields['birthPlaceHouseRoadBn'] = $fill['houseBn'];
         $fields['birthPlaceHouseRoadEn'] = $fill['houseEn'];
-        $fields['birthPlaceLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['birthPlaceLocationId'] = $officeId;
         $fields['birthPlaceEn'] = $fill['fullEn'];
         $fields['birthPlaceBn'] = $fill['fullBn'];
     }
     if (!empty($f['permPresentCorrection'])) {
-        $fill = cp_address_fill([
-            'bn' => (string)($f['permVillageBn'] ?? ''),
-            'en' => (string)($f['permVillageEn'] ?? ''),
-        ]);
+        $addr = cp_resolve_address($f);
+        $fill = $addr['fill'];
+        $officeId = (string)$addr['officeId'];
         $addrEn = $fill['fullEn'];
         $addrBn = $fill['fullBn'];
         $fields['permAddrCorrectionCheckbox'] = 'yes';
@@ -916,18 +1351,18 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         $fields['permAddrDiv'] = '6';
         $fields['permAddrDist'] = '52';
         $fields['permAddrCityCorpCantOrUpazila'] = '121';
-        $fields['permAddrPaurasavaOrUnion'] = CP_BIRTH_PLACE_LOCATION_ID;
-        $fields['permAddrWardInPaurasavaOrUnion'] = (string)($f['permWard'] ?? '');
+        $fields['permAddrPaurasavaOrUnion'] = $officeId;
+        $fields['permAddrWardInPaurasavaOrUnion'] = (string)$addr['wardId'];
         $fields['permAddrWardInCityCorp'] = '-1';
         $fields['permAddrArea'] = '-1';
-        $fields['permAddrPostOfc'] = CP_POST_OFFICE_BN;
-        $fields['permAddrPostOfcEn'] = CP_POST_OFFICE_EN;
-        $fields['permAddrPostCode'] = CP_POST_CODE;
+        $fields['permAddrPostOfc'] = $addr['postBn'];
+        $fields['permAddrPostOfcEn'] = $addr['postEn'];
+        $fields['permAddrPostCode'] = $addr['postCode'];
         $fields['permAddrVilAreaTownBn'] = $fill['villageBn'];
         $fields['permAddrVilAreaTownEn'] = $fill['villageEn'];
         $fields['permAddrHouseRoadBn'] = $fill['houseBn'];
         $fields['permAddrHouseRoadEn'] = $fill['houseEn'];
-        $fields['permAddrLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['permAddrLocationId'] = $officeId;
         $fields['permAddrEn'] = $addrEn;
         $fields['permAddrBn'] = $addrBn;
         $fields['copyPermAddrToPrsntAddr'] = 'yes';
@@ -936,18 +1371,18 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
         $fields['prsntAddrDiv'] = '6';
         $fields['prsntAddrDist'] = '52';
         $fields['prsntAddrCityCorpCantOrUpazila'] = '121';
-        $fields['prsntAddrPaurasavaOrUnion'] = CP_BIRTH_PLACE_LOCATION_ID;
-        $fields['prsntAddrWardInPaurasavaOrUnion'] = (string)($f['permWard'] ?? '');
+        $fields['prsntAddrPaurasavaOrUnion'] = $officeId;
+        $fields['prsntAddrWardInPaurasavaOrUnion'] = (string)$addr['wardId'];
         $fields['prsntAddrWardInCityCorp'] = '-1';
         $fields['prsntAddrArea'] = '-1';
-        $fields['prsntAddrPostOfc'] = CP_POST_OFFICE_BN;
-        $fields['prsntAddrPostOfcEn'] = CP_POST_OFFICE_EN;
-        $fields['prsntAddrPostCode'] = CP_POST_CODE;
+        $fields['prsntAddrPostOfc'] = $addr['postBn'];
+        $fields['prsntAddrPostOfcEn'] = $addr['postEn'];
+        $fields['prsntAddrPostCode'] = $addr['postCode'];
         $fields['prsntAddrVilAreaTownBn'] = $fill['villageBn'];
         $fields['prsntAddrVilAreaTownEn'] = $fill['villageEn'];
         $fields['prsntAddrHouseRoadBn'] = $fill['houseBn'];
         $fields['prsntAddrHouseRoadEn'] = $fill['houseEn'];
-        $fields['prsntAddrLocationId'] = CP_BIRTH_PLACE_LOCATION_ID;
+        $fields['prsntAddrLocationId'] = $officeId;
         $fields['prsntAddrEn'] = $addrEn;
         $fields['prsntAddrBn'] = $addrBn;
     }
@@ -1001,7 +1436,9 @@ function cp_validate_live(string $sid, array $st, array $f): array
 
 function cp_otp_send_live(string $sid, array $st, array $f): array
 {
-    $isSelf = ($f['relation'] ?? '') === 'SELF';
+    // Resolved server-side before any BDRIS call (throws when a
+    // non-admin has no saved applicant).
+    $cpApplicant = cp_resolve_applicant($st, $f);
     $q = http_build_query([
         'appType' => CP_APP_TYPE,
         'phone' => (string)($f['phone'] ?? ''),
@@ -1009,9 +1446,9 @@ function cp_otp_send_live(string $sid, array $st, array $f): array
         'officeId' => '0',
         'personUbrn' => (string)($f['brn'] ?? ''),
         'relation' => (string)($f['relation'] ?? 'OTHERS'),
-        'applicantName' => (string)($f['applicantName'] ?? ''),
-        'applicantBrn' => $isSelf ? (string)($f['brn'] ?? '') : (string)($f['applicantBrn'] ?? ''),
-        'applicantDob' => $isSelf ? (string)($f['dob'] ?? '') : (string)($f['applicantDob'] ?? ''),
+        'applicantName' => (string)$cpApplicant['name_en'],
+        'applicantBrn' => (string)$cpApplicant['brn'],
+        'applicantDob' => (string)$cpApplicant['dob'],
         'officeAddressType' => '',
     ]);
     [$s, $h, $b, $u] = cp_http(CP_OTP_SEND . '?' . $q, [
@@ -1029,13 +1466,18 @@ function cp_otp_send_live(string $sid, array $st, array $f): array
     $st['otp_phone'] = (string)($f['phone'] ?? '');
     $st['otp_email'] = (string)($f['email'] ?? '');
     $st['otp_sent_at'] = time();
+    $st['otp_binding'] = cp_otp_binding($st, $f);
+    $cpOfficeId = (int)($f['office'] ?? 0);
+    $st['otp_office_id'] = cp_office($cpOfficeId) !== null ? $cpOfficeId : cp_default_office_id();
+    $st['verified_binding'] = '';
+    $st['verified'] = false;
     cp_state_save($sid, $st);
     return $j;
 }
 
 function cp_otp_verify_live(string $sid, array $st, array $f, string $otp): array
 {
-    $isSelf = ($f['relation'] ?? '') === 'SELF';
+    $cpApplicant = cp_resolve_applicant($st, $f);
     $q = http_build_query([
         'otp' => $otp,
         'appType' => CP_APP_TYPE,
@@ -1045,9 +1487,9 @@ function cp_otp_verify_live(string $sid, array $st, array $f, string $otp): arra
         'email' => (string)($f['email'] ?? ''),
         'officeId' => '0',
         'relation' => (string)($f['relation'] ?? 'OTHERS'),
-        'applicantName' => (string)($f['applicantName'] ?? ''),
-        'applicantBrn' => $isSelf ? (string)($f['brn'] ?? '') : (string)($f['applicantBrn'] ?? ''),
-        'applicantDob' => $isSelf ? (string)($f['dob'] ?? '') : (string)($f['applicantDob'] ?? ''),
+        'applicantName' => (string)$cpApplicant['name_en'],
+        'applicantBrn' => (string)$cpApplicant['brn'],
+        'applicantDob' => (string)$cpApplicant['dob'],
         'officeAddressType' => '',
     ]);
     [$s, $h, $b, $u] = cp_http(CP_OTP_VERIFY . '?' . $q, [
@@ -1062,6 +1504,7 @@ function cp_otp_verify_live(string $sid, array $st, array $f, string $otp): arra
         throw new RuntimeException($msg !== '' ? $msg : 'OTP মেলেনি বা মেয়াদোত্তীর্ণ হয়েছে');
     }
     $st['verified'] = true;
+    $st['verified_binding'] = cp_otp_binding($st, $f);
     cp_state_save($sid, $st);
     return $j;
 }
@@ -1154,13 +1597,25 @@ function cp_submit_live(string $sid, array $st, array $f, string $otp): array
     return [false, 'আবেদনের ফলাফল নিশ্চিত করা যায়নি (HTTP ' . $s . ')', '', $final, $b];
 }
 
-function cp_collect_form(): array
+function cp_collect_form(?array $st = null): array
 {
     global $cpDefaults, $cpWards, $cpVoterAreas, $cpAttachmentTypes;
     $f = [];
     foreach ($cpDefaults as $k => $d) {
         $f[$k] = cp_post($k, is_bool($d) ? '' : (string)$d);
     }
+    // Selected office: posted select wins; when absent, the user's
+    // saved default office applies. A posted value outside the Sonatola
+    // allowlist is kept as-is so cp_form_errors can reject it.
+    $officeRaw = cp_post('office');
+    $f['office'] = $officeRaw === '' ? cp_default_office_id() : (int)(preg_replace('/\D+/', '', cp_digits($officeRaw)) ?? '');
+    // Manual address parts for non-Balua offices (village + post office
+    // typed by hand in both languages, plus the post code).
+    $f['addrVillageBn'] = cp_post('addrVillageBn');
+    $f['addrVillageEn'] = cp_post('addrVillageEn');
+    $f['addrPostBn'] = cp_post('addrPostBn');
+    $f['addrPostEn'] = cp_post('addrPostEn');
+    $f['addrPostCode'] = preg_replace('/\D+/', '', cp_digits(cp_post('addrPostCode'))) ?? '';
     $f['declaration'] = cp_post('declaration') === 'on';
     $f['brn'] = preg_replace('/\D+/', '', cp_digits((string)$f['brn'])) ?? '';
     $f['dob'] = cp_date((string)$f['dob']);
@@ -1182,22 +1637,41 @@ function cp_collect_form(): array
             $f['reason_' . $reasonField] = CP_REASON;
         }
     }
-    if (trim((string)$f['applicantName']) === '') {
-        $f['applicantName'] = CP_APPLICANT_NAME;
-    }
-    if ((string)$f['relation'] !== 'SELF') {
-        if (trim((string)$f['applicantBrn']) === '') {
-            $f['applicantBrn'] = CP_APPLICANT_BRN;
+    // Applicant comes from the saved per-user default (server-side);
+    // posted applicant fields are never trusted. For SELF the searched
+    // person's own record supplies the applicant identity.
+    if ((string)$f['relation'] === 'SELF') {
+        $selfRow = ($st !== null && is_array($st['search']['rows'][0] ?? null)) ? $st['search']['rows'][0] : [];
+        if (trim((string)$f['applicantName']) === '' && trim((string)($selfRow['personNameEn'] ?? '')) !== '') {
+            $f['applicantName'] = trim((string)$selfRow['personNameEn']);
         }
-        if (trim((string)$f['applicantDob']) === '') {
-            $f['applicantDob'] = CP_APPLICANT_DOB;
+        $f['applicantBrn'] = (string)$f['brn'];
+        $f['applicantDob'] = (string)$f['dob'];
+    } else {
+        $effApplicant = cp_effective_applicant();
+        if ($effApplicant !== null) {
+            $f['applicantName'] = (string)$effApplicant['name_en'];
+            $f['applicantBrn'] = preg_replace('/\D+/', '', (string)$effApplicant['brn']) ?? '';
+            $f['applicantDob'] = cp_date((string)$effApplicant['dob']);
+        } else {
+            $f['applicantName'] = '';
+            $f['applicantBrn'] = '';
+            $f['applicantDob'] = '';
         }
     }
     $f['birthPlaceWard'] = (string)($f['birthPlaceWard'] ?? '');
     $f['birthPlaceVillage'] = (string)($f['birthPlaceVillage'] ?? '');
-    $area = $cpVoterAreas[$f['birthPlaceVillage']] ?? null;
-    $f['birthPlaceVillageBn'] = $area ? (string)$area['bn'] : '';
-    $f['birthPlaceVillageEn'] = $area ? (string)$area['en'] : '';
+    $officeForArea = cp_office((int)$f['office']);
+    if ($officeForArea !== null && (int)$f['office'] !== 1356) {
+        // Non-Balua: the village is typed by hand, not picked from the
+        // Balua database list.
+        $f['birthPlaceVillageBn'] = (string)$f['addrVillageBn'];
+        $f['birthPlaceVillageEn'] = (string)$f['addrVillageEn'];
+    } else {
+        $area = $cpVoterAreas[$f['birthPlaceVillage']] ?? null;
+        $f['birthPlaceVillageBn'] = $area ? (string)$area['bn'] : '';
+        $f['birthPlaceVillageEn'] = $area ? (string)$area['en'] : '';
+    }
     $f['birthPlaceCorrection'] = $f['birthPlaceWard'] !== '' || $f['birthPlaceVillage'] !== '';
     $f['permPresentCorrection'] = $f['birthPlaceCorrection'];
     $f['permWard'] = $f['birthPlaceWard'];
@@ -1215,6 +1689,7 @@ function cp_form_state(array $f): array
         'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport',
         'correctedFatherNationality', 'correctedMotherNationality', 'correctionDetails',
         'relation', 'applicantName', 'applicantBrn', 'applicantDob', 'applicantNid',
+        'office', 'addrVillageBn', 'addrVillageEn', 'addrPostBn', 'addrPostEn', 'addrPostCode',
         'birthPlaceCorrection', 'birthPlaceWard', 'birthPlaceVillage',
         'birthPlaceVillageBn', 'birthPlaceVillageEn',
         'permPresentCorrection', 'permWard', 'permVillage', 'permVillageBn', 'permVillageEn',
@@ -1254,25 +1729,52 @@ function cp_form_errors(array &$f, array $st, bool $requireOtp = false): array
     if (!isset($cpRelations[(string)$f['relation']])) {
         $errors[] = 'আবেদনকারীর সম্পর্ক নির্বাচন করুন';
     }
-    if (!empty($f['birthPlaceCorrection'])) {
-        if (!isset($cpWards[$f['birthPlaceWard']])) {
+    // Server-side Sonatola lock for the selected office.
+    $cpOfficeSel = cp_office((int)($f['office'] ?? 0));
+    if ($cpOfficeSel === null) {
+        $errors[] = 'কার্যালয় শুধু সোনাতলার তালিকাভুক্ত অফিস হতে হবে';
+    }
+    if (!empty($f['birthPlaceCorrection']) && $cpOfficeSel !== null) {
+        $wardOk = false;
+        foreach ($cpOfficeSel['wards'] as $w) {
+            if ((string)$w['id'] === (string)$f['birthPlaceWard']) {
+                $wardOk = true;
+                break;
+            }
+        }
+        if (!$wardOk) {
             $errors[] = 'ঠিকানার ওয়ার্ড নির্বাচন করুন';
-        }
-        if (!isset($cpVoterAreas[$f['birthPlaceVillage']])) {
-            $errors[] = 'ঠিকানার গ্রাম/এলাকা নির্বাচন করুন';
-        } elseif (isset($cpWards[$f['birthPlaceWard']]) && (int)$cpVoterAreas[$f['birthPlaceVillage']]['ward'] !== (int)$cpWards[$f['birthPlaceWard']]['no']) {
-            $errors[] = 'ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না';
+        } elseif ((int)$f['office'] === 1356) {
+            if (!isset($cpVoterAreas[$f['birthPlaceVillage']])) {
+                $errors[] = 'ঠিকানার গ্রাম/এলাকা নির্বাচন করুন';
+            } elseif ((int)$cpVoterAreas[$f['birthPlaceVillage']]['ward'] !== (int)$cpWards[$f['birthPlaceWard']]['no']) {
+                $errors[] = 'ঠিকানার ওয়ার্ড ও গ্রাম/এলাকা মিলছে না';
+            }
+        } else {
+            if (trim((string)($f['addrVillageBn'] ?? '')) === '' || trim((string)($f['addrVillageEn'] ?? '')) === ''
+                || trim((string)($f['addrPostBn'] ?? '')) === '' || trim((string)($f['addrPostEn'] ?? '')) === '') {
+                $errors[] = 'বালুয়া ছাড়া অন্য ইউনিয়নে গ্রাম ও ডাকঘরের নাম বাংলায় ও ইংরেজিতে লিখুন';
+            }
+            if (!preg_match('/^\d{4}$/', (string)($f['addrPostCode'] ?? ''))) {
+                $errors[] = 'ডাকঘরের পোস্ট কোড (৪ ডিজিট) লিখুন';
+            }
         }
     }
-    if (trim((string)$f['applicantName']) === '') {
-        $errors[] = 'আবেদনকারীর নাম (English) দিন';
-    }
-    if ((string)$f['relation'] !== 'SELF') {
-        if (strlen((string)$f['applicantBrn']) !== 17) {
-            $errors[] = 'আবেদনকারীর জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে';
+    if ((string)$f['relation'] !== 'SELF' && cp_effective_applicant() === null) {
+        // Non-admin without a saved applicant: blocked here, before any
+        // BDRIS call is made (same message as the birth form).
+        $errors[] = 'আগে নিজের আবেদনকারীর তথ্য সেট করুন (নাম, জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ)';
+    } else {
+        if (trim((string)$f['applicantName']) === '') {
+            $errors[] = 'আবেদনকারীর নাম (English) দিন';
         }
-        if ((string)$f['applicantDob'] === '') {
-            $errors[] = 'আবেদনকারীর জন্ম তারিখ DD/MM/YYYY আকারে দিন';
+        if ((string)$f['relation'] !== 'SELF') {
+            if (strlen((string)$f['applicantBrn']) !== 17) {
+                $errors[] = 'আবেদনকারীর জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে';
+            }
+            if ((string)$f['applicantDob'] === '') {
+                $errors[] = 'আবেদনকারীর জন্ম তারিখ DD/MM/YYYY আকারে দিন';
+            }
         }
     }
     if ((string)$f['applicantNid'] !== '' && (strlen((string)$f['applicantNid']) < 10 || strlen((string)$f['applicantNid']) > 17)) {
@@ -1344,6 +1846,7 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
     }
     $correctedNameBn = trim((string)($f['correctedNameBn'] ?? ''));
     $correctedNameEn = trim((string)($f['correctedNameEn'] ?? ''));
+    $cpStampOffice = cp_office((int)($f['office'] ?? 0));
     return [
         'kind' => 'correction',
         'application' => $ref,
@@ -1353,6 +1856,9 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'submitted_at' => date('d/m/Y, h:i A'),
         'submitted_iso' => date('c'),
         'office' => $office,
+        'office_union_id' => $cpStampOffice !== null ? (int)$cpStampOffice['id'] : (int)($f['office'] ?? 0),
+        'office_union_bn' => $cpStampOffice !== null ? (string)$cpStampOffice['bn'] : '',
+        'office_union_en' => $cpStampOffice !== null ? (string)$cpStampOffice['en'] : '',
         'brn' => (string)($f['brn'] ?? ''),
         'name_bn' => (string)($row['personNameBn'] ?? ''),
         'name_en' => (string)($row['personNameEn'] ?? ''),
@@ -1384,6 +1890,9 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'applicant_dob' => $isSelf ? (string)($f['dob'] ?? '') : (string)($f['applicantDob'] ?? ''),
         'applicant_nid' => (string)($f['applicantNid'] ?? ''),
         'address_correction' => !empty($f['birthPlaceCorrection']),
+        'corrected_address_post_bn' => !empty($f['birthPlaceCorrection']) ? (string)(cp_resolve_address_safe($f)['postBn'] ?? '') : '',
+        'corrected_address_post_en' => !empty($f['birthPlaceCorrection']) ? (string)(cp_resolve_address_safe($f)['postEn'] ?? '') : '',
+        'corrected_address_post_code' => !empty($f['birthPlaceCorrection']) ? (string)(cp_resolve_address_safe($f)['postCode'] ?? '') : '',
         'corrected_birth_place_ward' => (string)($f['birthPlaceWard'] ?? ''),
         'corrected_birth_place_village' => (string)($f['birthPlaceVillageBn'] ?? ''),
         'corrected_birth_place_village_en' => (string)($f['birthPlaceVillageEn'] ?? ''),
@@ -1579,10 +2088,20 @@ $cpDefaults = [
     'correctedMotherNationality' => '',
     'correctionDetails' => '',
     'relation' => CP_APPLICANT_RELATION,
-    'applicantName' => CP_APPLICANT_NAME,
-    'applicantBrn' => CP_APPLICANT_BRN,
-    'applicantDob' => CP_APPLICANT_DOB,
+    // Applicant defaults are empty on purpose: the real applicant is
+    // resolved server-side from the per-user saved default (admin-only
+    // legacy fallback in cp_applicant_legacy). No legacy values may be
+    // rendered into a non-admin's page.
+    'applicantName' => '',
+    'applicantBrn' => '',
+    'applicantDob' => '',
     'applicantNid' => '',
+    'office' => '',
+    'addrVillageBn' => '',
+    'addrVillageEn' => '',
+    'addrPostBn' => '',
+    'addrPostEn' => '',
+    'addrPostCode' => '',
     'birthPlaceCorrection' => false,
     'birthPlaceWard' => '',
     'birthPlaceVillage' => '',
@@ -1613,8 +2132,32 @@ $cpAction = $_SERVER['REQUEST_METHOD'] === 'POST' ? cp_post('cp_action', 'submit
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $st = cp_state_load($cpSid);
-    $f = cp_collect_form();
+    $f = cp_collect_form($st);
     try {
+        if ($cpAction === 'set_default_office') {
+            $res = cp_action_set_default_office($cpSid, $st);
+            if ($cpAjax) {
+                cp_json($res);
+            }
+            if (!$res['ok']) {
+                throw new RuntimeException((string)$res['message']);
+            }
+            cp_flash('success', (string)$res['message']);
+            cp_redirect($cpSelf);
+        }
+
+        if ($cpAction === 'set_default_applicant') {
+            $res = cp_action_set_default_applicant($cpSid, $st);
+            if ($cpAjax) {
+                cp_json($res);
+            }
+            if (!$res['ok']) {
+                throw new RuntimeException((string)$res['message']);
+            }
+            cp_flash('success', (string)$res['message']);
+            cp_redirect($cpSelf);
+        }
+
         if ($cpAction === 'autosave') {
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
@@ -1653,6 +2196,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['otp_phone'] = '';
             $st['otp_email'] = '';
             $st['otp_sent_at'] = 0;
+            $st['otp_binding'] = '';
+            $st['otp_office_id'] = 0;
+            $st['verified_binding'] = '';
             $st['verified'] = false;
             $st['result'] = null;
             $st['completed'] = false;
@@ -1765,6 +2311,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ((string)$st['otp_phone'] !== (string)$f['phone']) {
                 throw new RuntimeException('মোবাইল নম্বর পরিবর্তন হয়েছে; আবার OTP পাঠান');
+            }
+            // OTP is bound to the applicant + office it was sent under:
+            // changing either after the OTP forces a fresh OTP.
+            $cpCurBinding = cp_otp_binding($st, $f);
+            if ((string)($st['otp_binding'] ?? '') === '' || !hash_equals((string)$st['otp_binding'], $cpCurBinding)) {
+                throw new RuntimeException('আবেদনকারী বা কার্যালয় পরিবর্তন হয়েছে; আবার OTP পাঠান');
             }
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
@@ -2012,17 +2564,29 @@ try {
 }
 
 $form = array_replace($cpDefaults, is_array($st['form'] ?? null) ? $st['form'] : []);
-if (trim((string)$form['applicantName']) === '') {
-    $form['applicantName'] = CP_APPLICANT_NAME;
+// Applicant shown in the আবেদনকারী card is the effective applicant
+// (saved per-user default; legacy values only ever reach an admin).
+$cpEffApplicant = cp_effective_applicant();
+$cpApplicantName = $cpEffApplicant !== null ? (string)$cpEffApplicant['name_en'] : '';
+$cpApplicantBrn = $cpEffApplicant !== null ? (string)$cpEffApplicant['brn'] : '';
+$cpApplicantDob = $cpEffApplicant !== null ? (string)$cpEffApplicant['dob'] : '';
+if ((string)$form['relation'] === 'SELF' && !empty($st['search']['rows'][0]['personNameEn'])) {
+    $cpApplicantName = (string)$st['search']['rows'][0]['personNameEn'];
+    $cpApplicantBrn = (string)($st['search']['ubrn'] ?? $cpApplicantBrn);
+    $cpApplicantDob = (string)($st['search']['dob'] ?? $cpApplicantDob);
 }
-if ((string)$form['relation'] !== 'SELF') {
-    if (trim((string)$form['applicantBrn']) === '') {
-        $form['applicantBrn'] = CP_APPLICANT_BRN;
-    }
-    if (trim((string)$form['applicantDob']) === '') {
-        $form['applicantDob'] = CP_APPLICANT_DOB;
-    }
+$form['applicantName'] = $cpApplicantName;
+$form['applicantBrn'] = $cpApplicantBrn;
+$form['applicantDob'] = $cpApplicantDob;
+// Selected office: form state wins, else the saved default office.
+$cpOffices = cp_offices();
+$cpSelOfficeId = (int)($form['office'] ?? 0);
+if (!isset($cpOffices[$cpSelOfficeId])) {
+    $cpSelOfficeId = cp_default_office_id();
 }
+$cpSelOffice = $cpOffices[$cpSelOfficeId];
+$form['office'] = $cpSelOfficeId;
+$cpIsBaluaOffice = $cpSelOfficeId === 1356;
 $hasSearch = !empty($st['search']['ubrn']) && !empty($st['captcha_ans']);
 if ($hasSearch) {
     $form['brn'] = (string)$st['search']['ubrn'];
@@ -2133,10 +2697,16 @@ if ($rowParts) {
 </table>
 </div>
 <div class="addr-correction" id="cpAddressBox">
-<small class="hint" style="display:block;margin-bottom:10px">ওয়ার্ড ও গ্রাম/এলাকা নির্বাচন করলে জন্মস্থান, স্থায়ী ও বর্তমান ঠিকানা একই তথ্য দিয়ে স্বয়ংক্রিয়ভাবে সংশোধন হবে।</small>
+<small class="hint" style="display:block;margin-bottom:10px">কার্যালয়, ওয়ার্ড ও গ্রাম/এলাকা নির্বাচন করলে জন্মস্থান, স্থায়ী ও বর্তমান ঠিকানা একই তথ্য দিয়ে স্বয়ংক্রিয়ভাবে সংশোধন হবে। কার্যালয় শুধু সোনাতলার মধ্যে থেকে বাছা যাবে; বদলালে আপনার ডিফল্ট কার্যালয় হিসেবে সংরক্ষিত হবে। বালুয়া ছাড়া অন্য ইউনিয়নে গ্রাম ও ডাকঘরের নাম হাতে লিখতে হবে।</small>
 <div class="grid2">
-<label class="field"><span>ঠিকানার ওয়ার্ড</span><select name="birthPlaceWard" id="birthPlaceWard"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpWards as $wardId => $ward) { echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['birthPlaceWard'] === (string)$wardId ? ' selected' : '') . '>' . cp_h($ward['label']) . '</option>'; } ?></select></label>
-<label class="field"><span>ঠিকানার গ্রাম/এলাকা</span><select name="birthPlaceVillage" id="birthPlaceVillage"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpAddrWardNo = isset($cpWards[$form['birthPlaceWard']]) ? (int)$cpWards[$form['birthPlaceWard']]['no'] : 0; foreach ($cpVoterAreas as $areaId => $area) { if ($cpAddrWardNo > 0 && (int)$area['ward'] !== $cpAddrWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['birthPlaceVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে।</small></label>
+<label class="field full"><span>কার্যালয় (ইউনিয়ন/পৌরসভা)</span><select name="office" id="cpOfficeSelect"><?php foreach ($cpOffices as $cpOff) { echo '<option value="' . (int)$cpOff['id'] . '"' . ((int)$cpOff['id'] === $cpSelOfficeId ? ' selected' : '') . '>' . cp_h(cp_office_label($cpOff)) . '</option>'; } ?></select></label>
+<label class="field"><span>ঠিকানার ওয়ার্ড</span><select name="birthPlaceWard" id="birthPlaceWard"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpSelOffice['wards'] as $ward) { $wardId = (string)$ward['id']; echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['birthPlaceWard'] === $wardId ? ' selected' : '') . '>ওয়ার্ড ' . cp_h(cp_num($ward['no'])) . '</option>'; } ?></select></label>
+<label class="field" id="cpVillageRow"<?php echo $cpIsBaluaOffice ? '' : ' style="display:none"'; ?>><span>ঠিকানার গ্রাম/এলাকা</span><select name="birthPlaceVillage" id="birthPlaceVillage"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpAddrWardNo = 0; foreach ($cpSelOffice['wards'] as $ward) { if ((string)$ward['id'] === (string)$form['birthPlaceWard']) { $cpAddrWardNo = (int)$ward['no']; break; } } foreach ($cpVoterAreas as $areaId => $area) { if (!$cpIsBaluaOffice) { break; } if ($cpAddrWardNo > 0 && (int)$area['ward'] !== $cpAddrWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['birthPlaceVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে।</small></label>
+<label class="field" id="cpAddrVillageBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>গ্রাম (বাংলা) <b>*</b></span><input name="addrVillageBn" id="addrVillageBn" value="<?php echo $v('addrVillageBn'); ?>" autocomplete="off"></label>
+<label class="field" id="cpAddrVillageEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>গ্রাম (English) <b>*</b></span><input name="addrVillageEn" id="addrVillageEn" value="<?php echo $v('addrVillageEn'); ?>" autocomplete="off"></label>
+<label class="field" id="cpAddrPostBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>ডাকঘর (বাংলা) <b>*</b></span><input name="addrPostBn" id="addrPostBn" value="<?php echo $v('addrPostBn'); ?>" autocomplete="off"></label>
+<label class="field" id="cpAddrPostEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>ডাকঘর (English) <b>*</b></span><input name="addrPostEn" id="addrPostEn" value="<?php echo $v('addrPostEn'); ?>" autocomplete="off"></label>
+<label class="field" id="cpAddrPostCodeRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>পোস্ট কোড <b>*</b></span><input name="addrPostCode" id="addrPostCode" value="<?php echo $v('addrPostCode'); ?>" inputmode="numeric" maxlength="4" placeholder="5820"></label>
 </div>
 </div>
 <label class="field" style="margin-top:14px"><span>অতিরিক্ত বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="প্রয়োজনে সংক্ষেপে লিখুন"><?php echo $v('correctionDetails'); ?></textarea></label>
@@ -2166,7 +2736,19 @@ if ($rowParts) {
 <input type="hidden" name="declaration" value="on">
 </div></section>
 
-<section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৪</span>মোবাইল যাচাই ও আবেদন জমা</h1></div><div class="card-body">
+<section class="card" id="cpApplicantCard"><div class="card-head"><h1><span class="num">৪</span>আবেদনকারী</h1><p>যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য। একবার সেট করলে আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং সব আবেদনে (জন্ম, মৃত্যু, সংশোধন) স্বয়ংক্রিয়ভাবে বসবে।</p></div><div class="card-body">
+<div class="grid2">
+<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" id="cpApplicantName" value="<?php echo cp_h($cpApplicantName); ?>" autocomplete="off"><small class="hint">জন্ম নিবন্ধন অনুযায়ী ইংরেজিতে লিখুন</small></label>
+<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর <b>*</b></span><input name="applicantBrn" id="cpApplicantBrn" value="<?php echo cp_h($cpApplicantBrn); ?>" inputmode="numeric" maxlength="17"><small class="hint">১৭ ডিজিটের নম্বর</small></label>
+<label class="field"><span>আবেদনকারীর জন্ম তারিখ <b>*</b></span><input name="applicantDob" id="cpApplicantDob" class="date" value="<?php echo cp_h($cpApplicantDob); ?>" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<label class="field"><span>আবেদনকারীর জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="applicantNid" value="<?php echo $v('applicantNid'); ?>" inputmode="numeric" maxlength="17"></label>
+</div>
+<?php if ($cpEffApplicant === null && (string)$form['relation'] !== 'SELF') { ?>
+<div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য এখনো সেট করা হয়নি — উপরের ঘরগুলো পূরণ করুন, তথ্য বদলালেই ডিফল্ট হিসেবে সংরক্ষিত হবে। তথ্য সেট না থাকলে যাচাই/OTP পাঠানো যাবে না।</div>
+<?php } ?>
+</div></section>
+
+<section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৫</span>মোবাইল যাচাই ও আবেদন জমা</h1></div><div class="card-body">
 <div class="phone-row">
 <label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" inputmode="tel" maxlength="14" value="<?php echo $v('phone'); ?>" placeholder="01XXXXXXXXX"><small class="hint">সাধারণত ১১ ডিজিট; ড্যাশ/স্পেস ও শেষে + রাখা যাবে।</small></label>
 <div class="phone-actions">
@@ -2194,6 +2776,9 @@ if ($rowParts) {
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
     var cpAreas = <?php $cpAreaJson = []; foreach ($cpVoterAreas as $cpAreaId => $cpArea) { $cpAreaJson[] = ['id' => (string)$cpAreaId, 'bn' => (string)$cpArea['bn'], 'en' => (string)$cpArea['en'], 'ward' => (int)$cpArea['ward']]; } echo json_encode($cpAreaJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+    var cpOffices = <?php $cpOfficeJson = []; foreach ($cpOffices as $cpOff) { $cpOfficeJson[] = ['id' => (int)$cpOff['id'], 'bn' => (string)$cpOff['bn'], 'wards' => array_map(static fn($w) => ['id' => (int)$w['id'], 'no' => (int)$w['no']], $cpOff['wards'])]; } echo json_encode($cpOfficeJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+    var applicantDirty = false;
+    var applicantSavePromise = null;
     var form = null;
     var alertBox = null;
     var saveState = null;
@@ -2427,11 +3012,112 @@ if ($rowParts) {
         });
     }
 
+    function isBaluaOfficeSelected() {
+        var sel = document.getElementById('cpOfficeSelect');
+        return !sel || Number(sel.value) === 1356;
+    }
+
+    function applyAddressMode() {
+        var balua = isBaluaOfficeSelected();
+        var villageRow = document.getElementById('cpVillageRow');
+        if (villageRow) villageRow.style.display = balua ? '' : 'none';
+        ['cpAddrVillageBnRow', 'cpAddrVillageEnRow', 'cpAddrPostBnRow', 'cpAddrPostEnRow', 'cpAddrPostCodeRow'].forEach(function (id) {
+            var r = document.getElementById(id);
+            if (r) r.style.display = balua ? 'none' : '';
+        });
+        ['addrVillageBn', 'addrVillageEn', 'addrPostBn', 'addrPostEn', 'addrPostCode'].forEach(function (id) {
+            var e = document.getElementById(id);
+            if (e) { e.disabled = balua; e.required = !balua; }
+        });
+        var village = document.getElementById('birthPlaceVillage');
+        if (village) village.disabled = !balua;
+    }
+
+    function rebuildWards(keep) {
+        var sel = document.getElementById('cpOfficeSelect');
+        var ward = document.getElementById('birthPlaceWard');
+        if (!sel || !ward) return;
+        var current = keep ? ward.value : '';
+        var office = null;
+        cpOffices.forEach(function (o) { if (Number(o.id) === Number(sel.value)) office = o; });
+        ward.innerHTML = '';
+        var first = document.createElement('option');
+        first.value = '';
+        first.textContent = 'ওয়ার্ড নির্বাচন করুন';
+        ward.appendChild(first);
+        if (office) {
+            office.wards.forEach(function (w) {
+                var o = document.createElement('option');
+                o.value = String(w.id);
+                o.setAttribute('data-no', String(w.no));
+                o.textContent = 'ওয়ার্ড ' + String(w.no).replace(/[0-9]/g, function (c) { return '০১২৩৪৫৬৭৮৯'[Number(c)]; });
+                ward.appendChild(o);
+            });
+        }
+        if (current) ward.value = current;
+    }
+
+    function bindOffice() {
+        var sel = document.getElementById('cpOfficeSelect');
+        if (!sel) return;
+        sel.addEventListener('change', function () {
+            rebuildWards(false);
+            var village = document.getElementById('birthPlaceVillage');
+            if (village) village.value = '';
+            applyAddressMode();
+            var fd = new FormData();
+            fd.set('office', sel.value);
+            post('set_default_office', fd).then(function () {
+                setSave('saved', 'ডিফল্ট কার্যালয় সংরক্ষিত');
+            }).catch(function (e) {
+                setAlert('error', e.message || 'কার্যালয় সংরক্ষণ ব্যর্থ');
+            });
+            scheduleSave();
+        });
+        applyAddressMode();
+    }
+
+    function saveApplicantDefault() {
+        if (!applicantDirty) return applicantSavePromise || Promise.resolve();
+        applicantDirty = false;
+        var fd = new FormData();
+        var n = document.getElementById('cpApplicantName');
+        var b = document.getElementById('cpApplicantBrn');
+        var d = document.getElementById('cpApplicantDob');
+        fd.set('applicantName', n ? n.value : '');
+        fd.set('applicantBrn', b ? b.value : '');
+        fd.set('applicantDob', d ? d.value : '');
+        var p = post('set_default_applicant', fd).then(function () {
+            setSave('saved', 'ডিফল্ট আবেদনকারী সংরক্ষিত');
+        }).catch(function (e) {
+            applicantDirty = true;
+            throw e;
+        });
+        applicantSavePromise = p;
+        p.then(function () { if (applicantSavePromise === p) applicantSavePromise = null; }, function () { if (applicantSavePromise === p) applicantSavePromise = null; });
+        return p;
+    }
+
+    function bindApplicant() {
+        ['cpApplicantName', 'cpApplicantBrn', 'cpApplicantDob'].forEach(function (id) {
+            var e = document.getElementById(id);
+            if (!e) return;
+            e.addEventListener('change', function () {
+                applicantDirty = true;
+                saveApplicantDefault().catch(function (err) {
+                    setAlert('error', err.message || 'আবেদনকারী সংরক্ষণ ব্যর্থ');
+                });
+            });
+            e.addEventListener('input', function () { applicantDirty = true; });
+        });
+    }
+
     function bindAddress() {
         var ward = document.getElementById('birthPlaceWard');
         var village = document.getElementById('birthPlaceVillage');
         if (!ward || !village) return;
         function fill(keep) {
+            if (!isBaluaOfficeSelected()) return;
             var current = keep ? village.value : '';
             var opt = ward.options[ward.selectedIndex];
             var wardNo = opt ? (parseInt(opt.getAttribute('data-no'), 10) || 0) : 0;
@@ -2494,11 +3180,14 @@ if ($rowParts) {
         ev.preventDefault();
         if (busy || !form) return;
         var action = ev.submitter && ev.submitter.name === 'cp_action' ? ev.submitter.value : (hasSearch ? 'submit' : 'search');
-        var fd = new FormData(form);
         setAlert('', '');
         setSave('saving', 'সংরক্ষণ হচ্ছে…');
         lock(true);
         try {
+            if (action === 'validate' || action === 'send_otp' || action === 'submit') {
+                await saveApplicantDefault();
+            }
+            var fd = new FormData(form);
             var j = await post(action, fd);
             setAlert('success', j.message || '');
             setSave('saved', 'সংরক্ষিত');
@@ -2600,6 +3289,8 @@ if ($rowParts) {
             });
         });
         bindAddress();
+        bindOffice();
+        bindApplicant();
     }
 
     init();

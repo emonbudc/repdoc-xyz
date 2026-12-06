@@ -7,8 +7,8 @@
    Dark mode is automatic (prefers-color-scheme), as in the preview. */
 .blog-page{
   --bg:#edf0f6;--surface:#ffffff;--surface-2:#f5f7fb;--ink:#131f33;--ink-2:#3d4f6d;
-  --muted:#64748f;--line:#dde3ee;--blue:#1E4FE0;--blue-strong:#173FAE;--blue-soft:#e9effe;
-  --navy-1:#0B1424;--navy-2:#1b3465;--green:#12805c;--green-soft:#e6f5ef;
+  --muted:#5a6a84;--line:#dde3ee;--blue:#1E4FE0;--blue-strong:#173FAE;--blue-soft:#e9effe;
+  --navy-1:#0B1424;--navy-2:#1b3465;--green:#0e7050;--green-soft:#e6f5ef;
   --red:#c2410c;--red-soft:#fdf0e9;--radius:14px;--radius-s:10px;
   --shadow:0 1px 2px rgba(11,20,36,.05),0 4px 14px rgba(11,20,36,.05);
   background:var(--bg);color:var(--ink);
@@ -27,7 +27,7 @@
 .blog-top-in{max-width:1180px;margin:0 auto;padding:0 14px;min-height:76px;display:flex;align-items:center;gap:14px}
 .blog-brand{display:flex;flex-direction:column;gap:1px;text-decoration:none;line-height:1}
 .blog-brand-logo img{height:40px;width:auto;display:block}
-.blog-brand-tag{font-size:10px;color:#6c7c94;letter-spacing:.2px}
+.blog-brand-tag{font-size:10px;color:#5a6a84;letter-spacing:.2px}
 .blog-top-sec{font-size:13.5px;font-weight:700;color:var(--blue-strong);border-left:1px solid var(--line);padding-left:11px}
 .blog-topnav{margin-left:auto;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 .blog-topnav a{font-size:13.5px;font-weight:600;color:var(--ink-2);text-decoration:none;padding:8px 10px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center}

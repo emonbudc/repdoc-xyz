@@ -119,7 +119,7 @@ function sv_print_relation(string $label): string
     ][$label] ?? '';
 }
 
-function sv_apps_index(): array
+function sv_apps_index(bool $all = false): array
 {
     $dir = sv_apps_dir();
     $items = [];
@@ -161,9 +161,13 @@ function sv_apps_index(): array
     usort($items, function ($a, $b) {
         return (int)$b['time'] <=> (int)$a['time'];
     });
-    // Per-user scoping: this page only ever lists the signed-in user's
-    // own applications (admins included — cross-user review lives in
-    // the Tool Manager, admin/tool-manager.php?tool=bdris-tools).
+    // Per-user scoping: by default this page lists only the signed-in
+    // user's own applications. Admin "all" mode ($all — requested via
+    // ?view=all, honoured only for admins by the caller) skips the
+    // filter so the admin can review every user's applications here.
+    if ($all) {
+        return $items;
+    }
     $myId = bt_my_user_id();
     $items = array_values(array_filter($items, function ($it) use ($myId) {
         return (int)($it['user_id'] ?? 0) === $myId;
@@ -607,7 +611,10 @@ HTML;
 HTML;
 }
 
-$items = sv_apps_index();
+$svIsAdmin = is_admin();
+$viewAll = $svIsAdmin && (string)($_GET['view'] ?? '') === 'all';
+$userFilter = $viewAll && isset($_GET['user']) && $_GET['user'] !== '' ? (int)$_GET['user'] : null;
+$items = sv_apps_index($viewAll);
 $mode = (string)($_GET['range'] ?? '7');
 if (!in_array($mode, ['today', '7', '30', 'date'], true)) {
     $mode = '7';
@@ -645,6 +652,34 @@ $report = array_values(array_filter($items, function ($it) use ($startTs, $endTs
     return (int)$it['time'] >= $startTs && (int)$it['time'] <= $endTs;
 }));
 $period = $start->format('d/m/Y') . ' – ' . $end->format('d/m/Y');
+// Admin all-mode: per-user summary for the selected period (who filed
+// how many, split by kind), then the optional single-user filter. The
+// summary is computed BEFORE the filter so it always shows everyone.
+$ownerSummary = [];
+if ($viewAll) {
+    foreach ($report as $it) {
+        $uid = (int)($it['user_id'] ?? 0);
+        if (!isset($ownerSummary[$uid])) {
+            $ownerSummary[$uid] = ['user_id' => $uid, 'name' => '', 'total' => 0, 'birth' => 0, 'death' => 0, 'correction' => 0];
+        }
+        $ownerSummary[$uid]['total']++;
+        $k = (string)($it['kind'] ?? 'birth');
+        if ($k === 'death') {
+            $ownerSummary[$uid]['death']++;
+        } elseif ($k === 'correction') {
+            $ownerSummary[$uid]['correction']++;
+        } else {
+            $ownerSummary[$uid]['birth']++;
+        }
+        if ($ownerSummary[$uid]['name'] === '' && (string)($it['user_name'] ?? '') !== '') {
+            $ownerSummary[$uid]['name'] = (string)$it['user_name'];
+        }
+    }
+    uasort($ownerSummary, static fn($a, $b) => $b['total'] <=> $a['total']);
+    if ($userFilter !== null) {
+        $report = array_values(array_filter($report, static fn($it) => (int)($it['user_id'] ?? 0) === $userFilter));
+    }
+}
 $birthCount = 0;
 $deathCount = 0;
 $correctionCount = 0;
@@ -674,20 +709,42 @@ if ($typeFilter !== 'all') {
         return $kind === $typeFilter;
     }));
 }
-$typeUrl = function (string $type) use ($mode, $fromInput, $toInput): string {
+$typeUrl = function (string $type) use ($mode, $fromInput, $toInput, $viewAll, $userFilter): string {
     $url = 'saved.php?range=' . rawurlencode($mode) . '&type=' . rawurlencode($type);
+    if ($viewAll) {
+        $url .= '&view=all';
+        if ($userFilter !== null) {
+            $url .= '&user=' . $userFilter;
+        }
+    }
     if ($mode === 'date') {
         $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
     }
     return $url;
 };
-$detailUrl = function (string $key) use ($mode, $typeFilter, $fromInput, $toInput): string {
+$detailUrl = function (string $key) use ($mode, $typeFilter, $fromInput, $toInput, $viewAll, $userFilter): string {
     $url = 'saved.php?id=' . rawurlencode($key) . '&range=' . rawurlencode($mode) . '&type=' . rawurlencode($typeFilter);
+    if ($viewAll) {
+        // admin_view=1 is what sv_app_load() requires for an admin to
+        // open another user's application.
+        $url .= '&view=all&admin_view=1';
+        if ($userFilter !== null) {
+            $url .= '&user=' . $userFilter;
+        }
+    }
     if ($mode === 'date') {
         $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
     }
     return $url;
 };
+$ownerUrl = function (int $uid) use ($mode, $typeFilter, $fromInput, $toInput): string {
+    $url = 'saved.php?view=all&user=' . $uid . '&range=' . rawurlencode($mode) . '&type=' . rawurlencode($typeFilter);
+    if ($mode === 'date') {
+        $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
+    }
+    return $url;
+};
+$viewSuffix = $viewAll ? '&amp;view=all' . ($userFilter !== null ? '&amp;user=' . $userFilter : '') : '';
 $typeCounts = ['all' => count($reportAll), 'birth' => $birthCount, 'death' => $deathCount, 'correction' => $correctionCount];
 $typeShortLabels = ['all' => 'সব', 'birth' => 'জন্ম', 'death' => 'মৃত্যু', 'correction' => 'সংশোধন'];
 $typeQuickLinks = '';
@@ -966,15 +1023,22 @@ ob_start();
 <div class="card">
 <div class="card-head"><h1>সংরক্ষিত আবেদনের তালিকা</h1><p>তারিখ অনুযায়ী সংরক্ষিত আবেদনের রিপোর্ট তৈরি করুন।</p></div>
 <div class="card-body">
+<?php if ($svIsAdmin) { ?>
+<div class="tabs" style="margin-bottom:10px">
+<a class="tab<?php echo !$viewAll ? ' active' : ''; ?>" href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">আমার আবেদন</a>
+<a class="tab<?php echo $viewAll ? ' active' : ''; ?>" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">সকল আবেদন (অ্যাডমিন)</a>
+</div>
+<?php } ?>
 <div class="tabs">
-<a class="tab<?php echo $mode === 'today' ? ' active' : ''; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?>">আজ</a>
-<a class="tab<?php echo $mode === '7' ? ' active' : ''; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?>">শেষ ৭ দিন</a>
-<a class="tab<?php echo $mode === '30' ? ' active' : ''; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?>">শেষ ৩০ দিন</a>
-<a class="tab<?php echo $mode === 'date' ? ' active' : ''; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?>">তারিখ অনুযায়ী</a>
+<a class="tab<?php echo $mode === 'today' ? ' active' : ''; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">আজ</a>
+<a class="tab<?php echo $mode === '7' ? ' active' : ''; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৭ দিন</a>
+<a class="tab<?php echo $mode === '30' ? ' active' : ''; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৩০ দিন</a>
+<a class="tab<?php echo $mode === 'date' ? ' active' : ''; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>">তারিখ অনুযায়ী</a>
 </div>
 <form method="get" class="dates">
 <input type="hidden" name="range" value="date">
 <input type="hidden" name="type" value="<?php echo sv_h($typeFilter); ?>">
+<?php if ($viewAll) { ?><input type="hidden" name="view" value="all"><?php if ($userFilter !== null) { ?><input type="hidden" name="user" value="<?php echo $userFilter; ?>"><?php } } ?>
 <label class="field">শুরুর তারিখ<input type="date" name="from" value="<?php echo sv_h($fromInput); ?>" required></label>
 <label class="field">শেষ তারিখ<input type="date" name="to" value="<?php echo sv_h($toInput); ?>" required></label>
 <button type="submit" class="btn btn-main">রিপোর্ট তৈরি করুন</button>
@@ -987,6 +1051,30 @@ ob_start();
 <div class="stat"><span>রিপোর্টের সময়কাল</span><strong style="font-size:15px;font-family:var(--font-bn);font-weight:600"><?php echo sv_h($period); ?></strong></div>
 <div class="stat"><span>সর্বমোট সংরক্ষিত</span><strong><?php echo sv_num(count($items)); ?></strong></div>
 </div>
+<?php if ($viewAll && $ownerSummary) { ?>
+<div class="report-bar">
+<div><h2>ইউজার অনুযায়ী সারাংশ</h2><small>এই সময়কালে কে কয়টি আবেদন করেছে<?php echo $userFilter !== null ? ' · একজন ইউজার নির্বাচিত' : ''; ?></small></div>
+<?php if ($userFilter !== null) { ?><div class="actions"><a class="btn btn-ghost" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?>">সবাইকে দেখুন</a></div><?php } ?>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>ইউজার</th><th>মোট</th><th>জন্ম</th><th>মৃত্যু</th><th>সংশোধন</th><th></th></tr></thead>
+<tbody>
+<?php $on = 0; foreach ($ownerSummary as $ow) { $on++; $owName = $ow['name'] !== '' ? $ow['name'] : ('User #' . $ow['user_id']); $owActive = $userFilter !== null && $userFilter === $ow['user_id']; ?>
+<tr<?php echo $owActive ? ' style="background:#eef4ff"' : ''; ?>>
+<td class="muted"><?php echo sv_num($on); ?></td>
+<td class="name"><?php echo sv_h($owName); ?></td>
+<td><strong><?php echo sv_num($ow['total']); ?></strong></td>
+<td><?php echo sv_num($ow['birth']); ?></td>
+<td><?php echo sv_num($ow['death']); ?></td>
+<td><?php echo sv_num($ow['correction']); ?></td>
+<td><a class="row-link" href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>">আবেদন দেখুন →</a></td>
+</tr>
+<?php } ?>
+</tbody>
+</table>
+</div>
+<?php } ?>
 <div class="report-bar">
 <div><h2>আবেদনের তালিকা<?php echo $typeFilter !== 'all' ? ' · ' . sv_h($typeFilterLabel) : ''; ?></h2><small><?php echo sv_h($period); ?><?php echo $typeFilter !== 'all' ? ' · ' . sv_h($typeFilterLabel) : ''; ?></small></div>
 <div class="actions"><button type="button" class="btn btn-ghost" onclick="window.print()">প্রিন্ট / PDF</button></div>
@@ -996,7 +1084,7 @@ ob_start();
 <?php } else { ?>
 <div class="table-wrap">
 <table>
-<thead><tr><th>#</th><th>আবেদন নম্বর</th><th>জমার সময়</th><th>নাম (বাংলা)</th><th>জন্ম/মৃত্যু তারিখ</th><th>মোবাইল</th><th>কার্যালয়</th><th>শেষ তারিখ / কারণ</th><th></th></tr></thead>
+<thead><tr><th>#</th><th>আবেদন নম্বর</th><th>জমার সময়</th><th>নাম (বাংলা)</th><?php if ($viewAll) { ?><th>ইউজার</th><?php } ?><th>জন্ম/মৃত্যু তারিখ</th><th>মোবাইল</th><th>কার্যালয়</th><th>শেষ তারিখ / কারণ</th><th></th></tr></thead>
 <tbody>
 <?php $n = 0; foreach ($report as $it) { $n++; $key = (string)($it['key'] ?? ''); if ($key === '') { continue; } $kindRaw = (string)($it['kind'] ?? 'birth'); $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth'; $badge = $kind === 'death' ? 'মৃত্যু' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম'); $dateVal = $kind === 'death' ? ($it['dod'] ?? '—') : ($it['dob'] ?? '—'); $lastVal = $kind === 'death' ? ($it['cause'] ?? '—') : ($kind === 'correction' ? ($it['correction_type'] ?? '—') : ($it['deadline'] ?? '—')); ?>
 <tr>
@@ -1004,6 +1092,7 @@ ob_start();
 <td class="app"><?php echo sv_h((string)($it['application'] ?? '—')); ?><br><span class="badge <?php echo $kind; ?>"><?php echo $badge; ?></span></td>
 <td><?php echo sv_h((string)($it['submitted_at'] ?? '—')); ?></td>
 <td class="name"><?php echo sv_h((string)($it['name_bn'] ?? '')); ?><?php $en = trim((string)($it['name_en'] ?? '')); echo $en !== '' ? '<br><small class="muted">' . sv_h($en) . '</small>' : ''; ?></td>
+<?php if ($viewAll) { ?><td><?php $owCell = trim((string)($it['user_name'] ?? '')); echo sv_h($owCell !== '' ? $owCell : ('User #' . (int)($it['user_id'] ?? 0))); ?></td><?php } ?>
 <td><?php echo sv_h((string)$dateVal); ?></td>
 <td><?php echo sv_h((string)($it['phone'] ?? '—')); ?></td>
 <td><?php echo sv_h((string)($it['office'] ?? '—')); ?><?php $unionBn = trim((string)($it['office_union_bn'] ?? '')); echo $unionBn !== '' ? '<br><small class="muted">' . sv_h($unionBn) . '</small>' : ''; ?></td>

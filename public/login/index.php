@@ -166,7 +166,7 @@ if ($flash && $error === '') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=6')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=7')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
@@ -174,8 +174,8 @@ if ($flash && $error === '') {
 <body class="apply-body login-body bdris-auth auth-v4">
     <div class="notice-marquee" role="status" aria-label="জরুরি বিজ্ঞপ্তি">
         <div class="notice-marquee-track">
-            <span>সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আগের মতোই সব সেবা স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
-            <span aria-hidden="true">সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আগের মতোই সব সেবা স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
+            <span>সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আমাদের ফিচারসমূহ: ২৩৪+ ফ্রি ডকুমেন্ট টেমপ্লেট • ২৭ ধরনের প্রত্যয়নপত্র • CV মেকার (১৫টি টেমপ্লেট) • ডকুমেন্ট জেনারেটর • BDRIS টুলস (জন্ম নিবন্ধন আবেদন, সংশোধন ও সংরক্ষিত আবেদন) • PDF টুলস • ভোটার তালিকা ও জন্ম নিবন্ধন বই কনভার্টার • টেম্প মেইল • দলিল রেজিস্ট্রি ফি ক্যালকুলেটর • ব্লগ গাইড — সব সেবা আগের মতোই স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
+            <span aria-hidden="true">সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আমাদের ফিচারসমূহ: ২৩৪+ ফ্রি ডকুমেন্ট টেমপ্লেট • ২৭ ধরনের প্রত্যয়নপত্র • CV মেকার (১৫টি টেমপ্লেট) • ডকুমেন্ট জেনারেটর • BDRIS টুলস (জন্ম নিবন্ধন আবেদন, সংশোধন ও সংরক্ষিত আবেদন) • PDF টুলস • ভোটার তালিকা ও জন্ম নিবন্ধন বই কনভার্টার • টেম্প মেইল • দলিল রেজিস্ট্রি ফি ক্যালকুলেটর • ব্লগ গাইড — সব সেবা আগের মতোই স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
         </div>
     </div>
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=2')) ?>">

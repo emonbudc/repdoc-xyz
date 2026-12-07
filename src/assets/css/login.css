@@ -427,7 +427,7 @@
 .notice-marquee-track {
     display: flex;
     width: max-content;
-    animation: notice-marquee-scroll 30s linear infinite;
+    animation: notice-marquee-scroll 55s linear infinite;
 }
 
 .notice-marquee-track span {

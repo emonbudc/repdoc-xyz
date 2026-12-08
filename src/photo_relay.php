@@ -24,6 +24,19 @@ declare(strict_types=1);
  * PDO through $GLOBALS['PR_PDO'] and a storage dir through
  * $GLOBALS['PR_DIR'].
  *
+ * Token model (column `mode`):
+ *   'single'  — the original flow: one token, one attachment slot,
+ *               one upload, 10-minute life (pr_create).
+ *   'session' — one parent token whose QR opens a phone page listing
+ *               EVERY empty attachment slot of the form session
+ *               (15-minute life, pr_create_session). Each slot is its
+ *               own row with mode='slot' and session_id=<parent id>;
+ *               a slot row's hash is SHA-256(sessionRaw . ':' . type)
+ *               — derived server-side, never exposed in a URL. Each
+ *               slot still accepts exactly one upload. The parent is
+ *               consumed when every slot is consumed, and expires
+ *               with its slots.
+ *
  * Feature flag: site_settings key `photo_relay_enabled` ('1'/'0'),
  * read through the bdris_tools settings store when available. The
  * feature is enabled when the key has never been set (the owner
@@ -83,6 +96,8 @@ if (!function_exists('pr_db_ensure')) {
                 user_id INT NOT NULL DEFAULT 0,
                 form_kind VARCHAR(16) NOT NULL DEFAULT 'birth',
                 state_ref VARCHAR(64) NOT NULL DEFAULT '',
+                mode VARCHAR(16) NOT NULL DEFAULT 'single',
+                session_id INT NOT NULL DEFAULT 0,
                 attachment_type INT NOT NULL DEFAULT 0,
                 attachment_name $text NOT NULL DEFAULT '',
                 status VARCHAR(16) NOT NULL DEFAULT 'pending',
@@ -92,9 +107,21 @@ if (!function_exists('pr_db_ensure')) {
                 received_at DATETIME NULL,
                 consumed_at DATETIME NULL
             )$suffix");
+            // Session-model columns on tables created before they existed.
+            foreach ([
+                "ALTER TABLE photo_relay_tokens ADD COLUMN mode VARCHAR(16) NOT NULL DEFAULT 'single'",
+                'ALTER TABLE photo_relay_tokens ADD COLUMN session_id INT NOT NULL DEFAULT 0',
+            ] as $sql) {
+                try {
+                    $db->exec($sql);
+                } catch (Throwable $e) {
+                    // Column already present — fine.
+                }
+            }
             foreach ([
                 'CREATE INDEX pr_user_status ON photo_relay_tokens (user_id, status)',
                 'CREATE INDEX pr_status_exp ON photo_relay_tokens (status, expires_at)',
+                'CREATE INDEX pr_session ON photo_relay_tokens (session_id)',
             ] as $sql) {
                 try {
                     $db->exec($sql);
@@ -250,6 +277,200 @@ if (!function_exists('pr_create')) {
             return $row === null ? null : ['raw' => $raw, 'row' => $row];
         } catch (Throwable $e) {
             return null;
+        }
+    }
+}
+
+if (!function_exists('pr_create_session')) {
+    /**
+     * Mint a session token covering several attachment slots at once.
+     *
+     * $slots: list of ['type' => int, 'name' => string] (deduped by
+     * type here; at most 10). Creates one parent row (mode='session',
+     * 15-minute life) plus one slot row per attachment type
+     * (mode='slot', session_id=parent id, hash derived from the raw
+     * session token — never exposed).
+     *
+     * @return array{raw:string,row:array<string,mixed>,slots:array<int,array<string,mixed>>}|null
+     */
+    function pr_create_session(int $userId, string $formKind, string $stateRef, array $slots): ?array
+    {
+        $db = pr_db();
+        if ($db === null || $userId <= 0) {
+            return null;
+        }
+        $clean = [];
+        foreach ($slots as $s) {
+            $type = (int) ($s['type'] ?? 0);
+            if ($type <= 0 || isset($clean[$type])) {
+                continue;
+            }
+            $clean[$type] = ['type' => $type, 'name' => mb_substr(trim((string) ($s['name'] ?? '')), 0, 220)];
+            if (count($clean) >= 10) {
+                break;
+            }
+        }
+        if ($clean === []) {
+            return null;
+        }
+        pr_cleanup();
+        $raw = bin2hex(random_bytes(32));
+        $now = time();
+        $created = date('Y-m-d H:i:s', $now);
+        $expires = date('Y-m-d H:i:s', $now + 900);
+        $kind = $formKind !== '' ? $formKind : 'birth';
+        try {
+            $st = $db->prepare("INSERT INTO photo_relay_tokens (token_hash, user_id, form_kind, state_ref, mode, session_id, attachment_type, attachment_name, status, created_at, expires_at) VALUES (?, ?, ?, ?, 'session', 0, 0, '', 'pending', ?, ?)");
+            $st->execute([pr_hash($raw), $userId, $kind, $stateRef, $created, $expires]);
+            $parentId = (int) $db->lastInsertId();
+            if ($parentId <= 0) {
+                return null;
+            }
+            $ins = $db->prepare("INSERT INTO photo_relay_tokens (token_hash, user_id, form_kind, state_ref, mode, session_id, attachment_type, attachment_name, status, created_at, expires_at) VALUES (?, ?, ?, ?, 'slot', ?, ?, ?, 'pending', ?, ?)");
+            foreach ($clean as $s) {
+                $ins->execute([
+                    pr_hash($raw . ':' . $s['type']),
+                    $userId,
+                    $kind,
+                    $stateRef,
+                    $parentId,
+                    $s['type'],
+                    $s['name'] !== '' ? $s['name'] : ('সংযুক্তি #' . $s['type']),
+                    $created,
+                    $expires,
+                ]);
+            }
+            $row = pr_find($raw);
+            if ($row === null) {
+                return null;
+            }
+            return ['raw' => $raw, 'row' => $row, 'slots' => pr_session_slots($parentId)];
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+}
+
+if (!function_exists('pr_session_slots')) {
+    /** All slot rows of a session parent, in creation order. */
+    function pr_session_slots(int $parentId): array
+    {
+        $db = pr_db();
+        if ($db === null || $parentId <= 0) {
+            return [];
+        }
+        try {
+            $st = $db->prepare("SELECT * FROM photo_relay_tokens WHERE session_id = ? AND mode = 'slot' ORDER BY id ASC");
+            $st->execute([$parentId]);
+            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+            return is_array($rows) ? $rows : [];
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+}
+
+if (!function_exists('pr_slot_find')) {
+    /** The slot row of a session for one attachment type, or null. */
+    function pr_slot_find(int $parentId, int $type): ?array
+    {
+        foreach (pr_session_slots($parentId) as $slot) {
+            if ((int) ($slot['attachment_type'] ?? 0) === $type) {
+                return $slot;
+            }
+        }
+        return null;
+    }
+}
+
+if (!function_exists('pr_session_expire')) {
+    /**
+     * Expire a whole session: parent + every open slot; stored photos
+     * of received-but-unconsumed slots are deleted.
+     */
+    function pr_session_expire(int $parentId): void
+    {
+        $db = pr_db();
+        if ($db === null || $parentId <= 0) {
+            return;
+        }
+        try {
+            foreach (pr_session_slots($parentId) as $slot) {
+                if (!in_array((string) ($slot['status'] ?? ''), ['pending', 'received'], true)) {
+                    continue;
+                }
+                $path = (string) ($slot['file_path'] ?? '');
+                if ($path !== '' && is_file($path)) {
+                    @unlink($path);
+                }
+                $up = $db->prepare("UPDATE photo_relay_tokens SET status = 'expired', file_path = '' WHERE id = ? AND status IN ('pending','received')");
+                $up->execute([(int) $slot['id']]);
+            }
+            $up = $db->prepare("UPDATE photo_relay_tokens SET status = 'expired' WHERE id = ? AND status IN ('pending','received')");
+            $up->execute([$parentId]);
+        } catch (Throwable $e) {
+            // Expiry must never break a page.
+        }
+    }
+}
+
+if (!function_exists('pr_session_finish')) {
+    /**
+     * Mark the session parent consumed once EVERY slot is consumed.
+     * Returns true when the session is complete.
+     */
+    function pr_session_finish(int $parentId): bool
+    {
+        $slots = pr_session_slots($parentId);
+        if ($slots === []) {
+            return false;
+        }
+        foreach ($slots as $slot) {
+            if ((string) ($slot['status'] ?? '') !== 'consumed') {
+                return false;
+            }
+        }
+        $db = pr_db();
+        if ($db === null) {
+            return false;
+        }
+        try {
+            $st = $db->prepare("UPDATE photo_relay_tokens SET status = 'consumed', consumed_at = ? WHERE id = ? AND status = 'pending'");
+            $st->execute([date('Y-m-d H:i:s'), $parentId]);
+        } catch (Throwable $e) {
+            // Non-fatal.
+        }
+        return true;
+    }
+}
+
+if (!function_exists('pr_cancel_for_state')) {
+    /**
+     * Cancel every open relay token (single + session parents + their
+     * slots) bound to one form state — used when the form is submitted
+     * successfully, i.e. the step has moved on and no more photos may
+     * arrive for it. Stored photos of received rows are deleted.
+     */
+    function pr_cancel_for_state(int $userId, string $stateRef): void
+    {
+        $db = pr_db();
+        if ($db === null || $userId <= 0 || $stateRef === '') {
+            return;
+        }
+        try {
+            $st = $db->prepare("SELECT id, file_path FROM photo_relay_tokens WHERE user_id = ? AND state_ref = ? AND status IN ('pending','received')");
+            $st->execute([$userId, $stateRef]);
+            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows ?: [] as $row) {
+                $path = (string) ($row['file_path'] ?? '');
+                if ($path !== '' && is_file($path)) {
+                    @unlink($path);
+                }
+                $up = $db->prepare("UPDATE photo_relay_tokens SET status = 'expired', file_path = '' WHERE id = ?");
+                $up->execute([(int) $row['id']]);
+            }
+        } catch (Throwable $e) {
+            // Cancellation must never break a submit.
         }
     }
 }

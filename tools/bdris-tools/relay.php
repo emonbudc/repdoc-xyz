@@ -12,15 +12,24 @@ declare(strict_types=1);
  * Paths:
  *   POST ?action=create   logged-in browser session (same access rule
  *                         as the BDRIS tools) → mints a token + QR SVG.
- *   GET  ?t=<token>       the phone page: attachment name only, camera
- *                         / gallery buttons, in-browser compression.
- *   POST ?action=upload   multipart {token, file} → stores the photo
- *                         under love/relay/ and marks the token
- *                         received. The laptop form then polls
- *                         form.php?action=relay_poll, which uploads
- *                         the photo to BDRIS under the laptop's own
- *                         BDRIS session. The phone never sees BDRIS
- *                         or any applicant data.
+ *   POST ?action=create_session
+ *                         same login rule → mints ONE session token
+ *                         (15 min) whose phone page lists every empty
+ *                         attachment slot; each slot takes one photo.
+ *   GET  ?t=<token>       the phone page: attachment name only (or, for
+ *                         a session token, the slot list), camera /
+ *                         gallery buttons, in-browser compression.
+ *   GET  ?action=session_status&t=<token>
+ *                         JSON slot statuses for the session phone
+ *                         page's live refresh (token-authenticated).
+ *   POST ?action=upload   multipart {token, file[, slot]} → stores the
+ *                         photo under love/relay/ and marks the token
+ *                         (or the addressed session slot) received.
+ *                         The laptop form then polls form.php
+ *                         ?action=relay_poll / relay_poll_session,
+ *                         which uploads the photo to BDRIS under the
+ *                         laptop's own BDRIS session. The phone never
+ *                         sees BDRIS or any applicant data.
  */
 
 if (!defined('REPDOC_ROOT')) {
@@ -231,6 +240,67 @@ if ($relayAction === 'create') {
     ]);
 }
 
+/* ── Create session (logged-in laptop/desktop browser) ─────────── */
+if ($relayAction === 'create_session') {
+    if (!is_logged_in() || !(is_admin() || has_birth_search_access())) {
+        relay_json(['ok' => false, 'message' => 'অনুমতি নেই — আগে লগইন করুন'], 403);
+    }
+    if (!pr_enabled()) {
+        relay_json(['ok' => false, 'message' => 'ফোন থেকে ছবি নেওয়ার সুবিধাটি এখন বন্ধ আছে'], 403);
+    }
+    $u = current_user();
+    $uid = $u ? (int) ($u['id'] ?? 0) : 0;
+    if (!relay_limit('relay_create', 'u' . $uid . '|' . relay_ip(), 10, 600)) {
+        relay_json(['ok' => false, 'message' => 'অনেকবার চেষ্টা হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন'], 429);
+    }
+    $ct = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));
+    $in = [];
+    if (str_contains($ct, 'application/json')) {
+        $j = json_decode((string) file_get_contents('php://input'), true);
+        $in = is_array($j) ? $j : [];
+    } else {
+        $in = $_POST;
+    }
+    $slotsIn = isset($in['slots']) && is_array($in['slots']) ? $in['slots'] : [];
+    $slots = [];
+    foreach ($slotsIn as $s) {
+        if (!is_array($s)) {
+            continue;
+        }
+        $t = (int) ($s['type'] ?? 0);
+        if ($t <= 0) {
+            continue;
+        }
+        $slots[] = ['type' => $t, 'name' => trim((string) ($s['typeName'] ?? ''))];
+    }
+    if ($slots === []) {
+        relay_json(['ok' => false, 'message' => 'কোনো খালি সংযুক্তি পাওয়া যায়নি'], 422);
+    }
+    // Bound to the birth form's BDRIS state (ff_sid), as with create.
+    $sid = (string) ($_SESSION['ff_sid'] ?? '');
+    if (!preg_match('/^[a-f0-9]{32}$/', $sid)) {
+        relay_json(['ok' => false, 'message' => 'ফর্মের পেজটি একবার রিফ্রেশ করে আবার চেষ্টা করুন'], 422);
+    }
+    $made = pr_create_session($uid, 'birth', $sid, $slots);
+    if ($made === null) {
+        relay_json(['ok' => false, 'message' => 'QR কোড তৈরি করা যায়নি — আবার চেষ্টা করুন'], 500);
+    }
+    $url = relay_base_url() . '?t=' . $made['raw'];
+    $slotOut = [];
+    foreach ($made['slots'] as $s) {
+        $slotOut[] = ['type' => (int) $s['attachment_type'], 'name' => (string) $s['attachment_name'], 'status' => (string) $s['status']];
+    }
+    relay_json([
+        'ok' => true,
+        'token' => $made['raw'],
+        'url' => $url,
+        'qr_svg' => pr_qr_svg($url),
+        'expires_at' => (string) ($made['row']['expires_at'] ?? ''),
+        'ttl' => 900,
+        'slots' => $slotOut,
+    ]);
+}
+
 /* ── Upload (phone, token-authenticated) ─────────────────────────── */
 if ($relayAction === 'upload') {
     if (!relay_limit('relay_upload', relay_ip(), 30, 600)) {
@@ -241,13 +311,43 @@ if ($relayAction === 'upload') {
     if ($row === null) {
         relay_json(['ok' => false, 'message' => 'লিংকটি সঠিক নয়'], 404);
     }
-    if ((string) $row['status'] === 'received') {
-        relay_json(['ok' => false, 'message' => 'এই লিংকে ইতিমধ্যে ছবি পাঠানো হয়েছে'], 409);
+    // Session tokens address ONE slot per upload: the session parent
+    // row resolves to the slot row named by the `slot` (attachment
+    // type) field; every check below then runs against the slot row.
+    $target = $row;
+    $mode = (string) ($row['mode'] ?? 'single');
+    if ($mode === 'session' || $mode === 'slot') {
+        $parent = $mode === 'session' ? $row : pr_get((int) ($row['session_id'] ?? 0));
+        if ($parent === null || (string) ($parent['mode'] ?? '') !== 'session') {
+            relay_json(['ok' => false, 'message' => 'লিংকটি সঠিক নয়'], 404);
+        }
+        if (pr_is_expired($parent) || (string) $parent['status'] === 'expired') {
+            pr_session_expire((int) $parent['id']);
+            relay_json(['ok' => false, 'message' => 'লিংকটির মেয়াদ শেষ হয়ে গেছে — ল্যাপটপ থেকে নতুন QR কোড নিন'], 410);
+        }
+        if ($mode === 'slot') {
+            $target = $row;
+        } else {
+            $slotType = (int) ($_POST['slot'] ?? 0);
+            $slot = $slotType > 0 ? pr_slot_find((int) $parent['id'], $slotType) : null;
+            if ($slot === null) {
+                relay_json(['ok' => false, 'message' => 'সংযুক্তির স্লটটি পাওয়া যায়নি'], 422);
+            }
+            $target = $slot;
+        }
     }
-    if ((string) $row['status'] !== 'pending' || pr_is_expired($row)) {
-        pr_mark_expired((int) $row['id']);
+    if ((string) $target['status'] === 'received') {
+        relay_json(['ok' => false, 'message' => $mode === 'single' ? 'এই লিংকে ইতিমধ্যে ছবি পাঠানো হয়েছে' : 'এই স্লটে ইতিমধ্যে ছবি পাঠানো হয়েছে'], 409);
+    }
+    if ((string) $target['status'] !== 'pending' || pr_is_expired($target)) {
+        if ($mode === 'single') {
+            pr_mark_expired((int) $target['id']);
+        } else {
+            pr_session_expire((int) ($target['session_id'] ?? 0));
+        }
         relay_json(['ok' => false, 'message' => 'লিংকটির মেয়াদ শেষ হয়ে গেছে — ল্যাপটপ থেকে নতুন QR কোড নিন'], 410);
     }
+    $row = $target;
     if (!isset($_FILES['file']) || !is_array($_FILES['file'])) {
         relay_json(['ok' => false, 'message' => 'ছবি নির্বাচন করুন'], 422);
     }
@@ -283,12 +383,295 @@ if ($relayAction === 'upload') {
     relay_json(['ok' => true, 'message' => 'ছবি পাঠানো হয়েছে']);
 }
 
+/* ── Session status (phone page live refresh, token-auth) ─────── */
+if ($relayAction === 'session_status') {
+    $token = trim((string) ($_GET['t'] ?? ''));
+    $row = pr_find($token);
+    if ($row === null || (string) ($row['mode'] ?? '') !== 'session') {
+        relay_json(['ok' => false, 'message' => 'লিংকটি সঠিক নয়'], 404);
+    }
+    $expired = pr_is_expired($row) || (string) $row['status'] === 'expired';
+    if ($expired) {
+        pr_session_expire((int) $row['id']);
+        relay_json(['ok' => true, 'expired' => true, 'complete' => false, 'slots' => []]);
+    }
+    $slots = [];
+    $done = 0;
+    foreach (pr_session_slots((int) $row['id']) as $s) {
+        $st = (string) $s['status'];
+        if ($st === 'consumed') {
+            $done++;
+        }
+        $slots[] = ['type' => (int) $s['attachment_type'], 'status' => $st];
+    }
+    $total = count($slots);
+    relay_json([
+        'ok' => true,
+        'expired' => false,
+        'complete' => $total > 0 && $done === $total,
+        'done' => $done,
+        'total' => $total,
+        'slots' => $slots,
+    ]);
+}
+
+/** The session phone page: one card per attachment slot. */
+function relay_session_page(array $parent, string $token): void
+{
+    $slots = pr_session_slots((int) $parent['id']);
+    $capMb = rtrim(rtrim(number_format(pr_upload_cap() / 1048576, 1, '.', ''), '0'), '.');
+    header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: no-store');
+    $chipFor = static function (string $st): array {
+        switch ($st) {
+            case 'received':
+                return ['sent', 'পাঠানো হয়েছে'];
+            case 'consumed':
+                return ['done', 'গৃহীত হয়েছে'];
+            case 'expired':
+                return ['done', 'মেয়াদ শেষ'];
+            default:
+                return ['wait', 'অপেক্ষমাণ'];
+        }
+    };
+    $icoCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    $icoGal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
+    $icoSend = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+    ?>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1677ff">
+<title>ছবি পাঠান — Repdoc</title>
+<link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style><?php echo relay_page_css(); ?>
+.send-wrap{margin-top:16px}
+.slot-top{display:flex;align-items:flex-start;gap:12px}
+.slot-top>div{flex:1;min-width:0}
+.slot-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--primary-soft);color:var(--ink-soft)}
+.slot-chip svg{width:13px;height:13px;flex:0 0 auto}
+.slot-chip.sent{background:var(--warning-soft);color:#92400e;border-color:#fde68a}
+.slot-chip.done{background:var(--success-soft);color:#166534;border-color:#bbf7d0}
+.slot-card.is-done{border-color:#bbf7d0}
+.slot-card.is-done .actions,.slot-card.is-done .send-wrap{display:none}
+.slot-card.is-sent .actions{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40"><span class="brand-copy"><strong>Repdoc</strong><small>BDRIS Tools — ফোন থেকে ছবি পাঠান</small></span></div>
+  <div class="card">
+    <p class="attach">সংযুক্তির ছবি পাঠান</p>
+    <p class="hint">প্রতিটি স্লটে ঠিক সেই সংযুক্তির একটি করে ছবি তুলুন বা গ্যালারি থেকে বেছে পাঠান। সবগুলো পাঠানো হলে এই পেজটি বন্ধ করতে পারেন।</p>
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>JPG বা PNG</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>সর্বোচ্চ <?php echo relay_h($capMb); ?> মেগাবাইট</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>মেয়াদ ১৫ মিনিট</span>
+    </div>
+  </div>
+  <?php foreach ($slots as $s) {
+        $type = (int) $s['attachment_type'];
+        $st = (string) $s['status'];
+        [$chipCls, $chipLabel] = $chipFor($st);
+        $cardCls = $st === 'consumed' ? ' is-done' : ($st === 'received' ? ' is-sent' : '');
+        ?>
+  <div class="card slot-card<?php echo $cardCls; ?>" data-slot-card data-type="<?php echo $type; ?>" data-state="<?php echo relay_h($st); ?>">
+    <div class="slot-top">
+      <div><p class="card-label">সংযুক্তি</p><p class="attach"><?php echo relay_h((string) $s['attachment_name']); ?></p></div>
+      <span class="slot-chip <?php echo relay_h($chipCls); ?>" data-chip><?php echo relay_h($chipLabel); ?></span>
+    </div>
+    <div class="actions">
+      <label class="btn btn-main" data-cam-label for="cam-<?php echo $type; ?>"><?php echo $icoCam; ?>ক্যামেরা দিয়ে ছবি তুলুন</label>
+      <label class="btn btn-ghost" data-gal-label for="gal-<?php echo $type; ?>"><?php echo $icoGal; ?>গ্যালারি থেকে বেছে নিন</label>
+    </div>
+    <input type="file" id="cam-<?php echo $type; ?>" data-cam accept="image/*" capture="environment" hidden>
+    <input type="file" id="gal-<?php echo $type; ?>" data-gal accept="image/*" hidden>
+    <div class="preview" data-preview><figure><img data-preview-img alt="নির্বাচিত ছবি"></figure><div class="meta" data-preview-meta></div></div>
+    <div class="bar" data-bar role="progressbar" aria-label="আপলোডের অগ্রগতি"><i data-bar-fill></i></div>
+    <div class="send-wrap"><button type="button" class="btn btn-main" data-send disabled><?php echo $icoSend; ?><span data-send-label>ছবি পাঠান</span></button></div>
+    <div class="status" data-status role="status" aria-live="polite"></div>
+  </div>
+  <?php } ?>
+</div>
+<script>
+(function(){
+var TOKEN=<?php echo json_encode($token, JSON_UNESCAPED_SLASHES); ?>;
+var ICO_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICO_ALERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+function compress(file){
+  return new Promise(function(resolve){
+    if(!('createImageBitmap' in window)){resolve(file);return}
+    var opts={};
+    try{opts={imageOrientation:'from-image'}}catch(e){}
+    createImageBitmap(file,opts).then(function(bmp){
+      var scale=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+      if(scale>=1&&(file.type==='image/jpeg'||file.type==='image/png')&&file.size<=2*1024*1024){resolve(file);return}
+      var w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,w,h);
+      if(bmp.close)bmp.close();
+      c.toBlob(function(b){resolve(b||file)},'image/jpeg',0.85);
+    }).catch(function(){
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+          var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+          var c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(img,0,0,w,h);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){resolve(b||file)},'image/jpeg',0.85);
+        }catch(e){URL.revokeObjectURL(url);resolve(file)}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);resolve(file)};
+      img.src=url;
+    });
+  });
+}
+function setChip(card,cls,label,icon){
+  var chip=card.querySelector('[data-chip]');
+  chip.className='slot-chip '+cls;
+  chip.innerHTML=(icon||'')+'<span></span>';
+  chip.querySelector('span').textContent=label;
+}
+function wireCard(card){
+  var type=card.getAttribute('data-type');
+  var cam=card.querySelector('[data-cam]'),gal=card.querySelector('[data-gal]');
+  var sendBtn=card.querySelector('[data-send]'),sendLabel=card.querySelector('[data-send-label]');
+  var statusEl=card.querySelector('[data-status]');
+  var preview=card.querySelector('[data-preview]'),previewImg=card.querySelector('[data-preview-img]'),previewMeta=card.querySelector('[data-preview-meta]');
+  var bar=card.querySelector('[data-bar]'),barFill=card.querySelector('[data-bar-fill]');
+  var picked=null;
+  function showStatus(msg,ok){statusEl.innerHTML=(ok?ICO_CHECK:ICO_ALERT)+'<span></span>';statusEl.querySelector('span').textContent=msg;statusEl.className='status '+(ok?'ok':'bad')}
+  function onPick(input){
+    var f=input.files&&input.files[0];
+    input.value='';
+    if(!f)return;
+    picked=f;
+    previewImg.src=URL.createObjectURL(f);
+    previewMeta.textContent=f.name+' · '+Math.max(1,Math.round(f.size/1024))+' KB';
+    preview.style.display='block';
+    sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+    var sSvg=sendBtn.querySelector('svg');if(sSvg)sSvg.style.display='';
+    sendLabel.textContent='ছবি পাঠান';
+    bar.style.display='none';barFill.style.width='0';
+    statusEl.className='status';statusEl.innerHTML='';
+  }
+  cam.addEventListener('change',function(){onPick(cam)});
+  gal.addEventListener('change',function(){onPick(gal)});
+  function sendFailed(msg){
+    showStatus(msg,false);
+    sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+    var sv=sendBtn.querySelector('svg');if(sv)sv.style.display='';
+    sendLabel.textContent='আবার চেষ্টা করুন';
+  }
+  sendBtn.addEventListener('click',function(){
+    if(!picked||card.getAttribute('data-state')!=='pending')return;
+    sendBtn.disabled=true;
+    var sv=sendBtn.querySelector('svg');if(sv)sv.style.display='none';
+    var spin=document.createElement('span');spin.className='spin';spin.setAttribute('data-spin','');
+    sendBtn.insertBefore(spin,sendLabel);
+    sendLabel.textContent='পাঠানো হচ্ছে…';
+    statusEl.className='status';statusEl.innerHTML='';
+    bar.style.display='block';barFill.style.width='0';
+    compress(picked).then(function(blob){
+      var fd=new FormData();
+      fd.append('token',TOKEN);
+      fd.append('slot',type);
+      var name=(blob&&blob.type==='image/png')?'photo.png':'photo.jpg';
+      fd.append('file',blob,name);
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST','relay.php?action=upload');
+      xhr.setRequestHeader('Accept','application/json');
+      xhr.upload.onprogress=function(e){if(e.lengthComputable)barFill.style.width=Math.round(e.loaded/e.total*100)+'%'};
+      xhr.onload=function(){
+        var sp=sendBtn.querySelector('[data-spin]');if(sp)sp.remove();
+        var j=null;try{j=JSON.parse(xhr.responseText)}catch(e){}
+        if(xhr.status>=200&&xhr.status<300&&j&&j.ok){
+          barFill.style.width='100%';
+          card.setAttribute('data-state','received');
+          card.classList.add('is-sent');
+          setChip(card,'sent','পাঠানো হয়েছে','');
+          showStatus('ছবি পাঠানো হয়েছে — ল্যাপটপে যুক্ত হওয়ার অপেক্ষায়।',true);
+          sendBtn.classList.add('is-success');
+          sendBtn.innerHTML=ICO_CHECK+'<span>পাঠানো হয়েছে</span>';
+        }else{
+          sendFailed((j&&j.message)||'ছবি পাঠানো যায়নি — আবার চেষ্টা করুন');
+          if(xhr.status===409){card.setAttribute('data-state','received');card.classList.add('is-sent');setChip(card,'sent','পাঠানো হয়েছে','')}
+          if(xhr.status===410){setTimeout(function(){window.location.reload()},600)}
+        }
+      };
+      xhr.onerror=function(){var sp=sendBtn.querySelector('[data-spin]');if(sp)sp.remove();sendFailed('নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন')};
+      xhr.send(fd);
+    });
+  });
+}
+document.querySelectorAll('[data-slot-card]').forEach(wireCard);
+function refreshStatus(){
+  fetch('relay.php?action=session_status&t='+encodeURIComponent(TOKEN),{headers:{'Accept':'application/json'}}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok)return;
+    if(j.expired||j.complete){window.location.reload();return}
+    (j.slots||[]).forEach(function(s){
+      var card=document.querySelector('[data-slot-card][data-type="'+s.type+'"]');
+      if(!card)return;
+      if(s.status==='consumed'&&card.getAttribute('data-state')!=='consumed'){
+        card.setAttribute('data-state','consumed');
+        card.classList.remove('is-sent');card.classList.add('is-done');
+        setChip(card,'done','গৃহীত হয়েছে',ICO_CHECK);
+        var st=card.querySelector('[data-status]');
+        st.innerHTML=ICO_CHECK+'<span></span>';st.querySelector('span').textContent='ছবিটি আবেদনে যুক্ত হয়েছে।';st.className='status ok';
+      }else if(s.status==='received'&&card.getAttribute('data-state')==='pending'){
+        card.setAttribute('data-state','received');
+        card.classList.add('is-sent');
+        setChip(card,'sent','পাঠানো হয়েছে','');
+      }
+    });
+  }).catch(function(){});
+}
+setInterval(refreshStatus,4000);
+})();
+</script>
+</body>
+</html>
+    <?php
+    exit;
+}
+
 /* ── Phone page (token in the query string) ──────────────────────── */
 if (isset($_GET['t'])) {
     pr_cleanup();
     $token = trim((string) $_GET['t']);
     $row = pr_find($token);
     if ($row === null) {
+        relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 'লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 404, 'bad');
+    }
+    $mode = (string) ($row['mode'] ?? 'single');
+    if ($mode === 'session') {
+        $slots = pr_session_slots((int) $row['id']);
+        $allDone = $slots !== [];
+        foreach ($slots as $s) {
+            if ((string) $s['status'] !== 'consumed') {
+                $allDone = false;
+                break;
+            }
+        }
+        if ($allDone || (string) $row['status'] === 'consumed') {
+            relay_message_page('সব ছবি পাঠানো হয়েছে', 'সবগুলো সংযুক্তির ছবি আবেদনে যুক্ত হয়েছে। এই পেজটি বন্ধ করতে পারেন।', 200, 'ok');
+        }
+        if ((string) $row['status'] !== 'pending' || pr_is_expired($row)) {
+            pr_session_expire((int) $row['id']);
+            relay_message_page('লিংকটির মেয়াদ শেষ', 'এই QR কোডটির মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 410, 'warn');
+        }
+        relay_session_page($row, $token);
+    }
+    if ($mode === 'slot') {
+        // Slot rows are addressed through their session token only.
         relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 'লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 404, 'bad');
     }
     $status = (string) $row['status'];

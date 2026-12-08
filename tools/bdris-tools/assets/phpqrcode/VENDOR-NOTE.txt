@@ -1,0 +1,11 @@
+PHP QR Code (phpqrcode) — vendored copy
+========================================
+Source: already used in this repo at genaretor/prottoyon/assets/phpqrcode/
+(this copy is byte-identical except qrconfig.php: QR_CACHEABLE=false so no
+writable cache directory is needed).
+
+Library: PHP QR Code by Dominik Dzienia, based on libqrencode by
+Kentaro Fukuchi. License: LGPL 3 — see LICENSE in this folder.
+
+Used only to render relay QR codes locally on the server. Relay tokens
+are never sent to any external QR service.

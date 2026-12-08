@@ -1152,6 +1152,87 @@ function ff_action_reuse(string $sid, array $state): array
     return ['ok' => true, 'item' => $state['attachments'][$newId], 'items' => array_values($state['attachments'])];
 }
 
+/**
+ * Photo relay poll (Phase 2, step 2ka): the laptop form polls this
+ * while the relay QR modal is open. When the phone's upload has
+ * landed (token status `received`), the photo is pushed to BDRIS
+ * under THIS laptop session — the exact ff_remote_upload path the
+ * direct-upload and reuse actions use — registered in the form
+ * state, and the token is consumed. A failed BDRIS upload leaves the
+ * token `received` so the operator can retry from the modal.
+ */
+function ff_action_relay_poll(string $sid, array $state): array
+{
+    $in = ff_input();
+    $token = trim((string) ff_val($in, 'token'));
+    if (!function_exists('pr_find')) {
+        return ['ok' => false, 'message' => 'রিলে ব্যবস্থা পাওয়া যায়নি'];
+    }
+    $row = pr_find($token);
+    $owner = bt_app_owner();
+    if ($row === null
+        || (int) ($row['user_id'] ?? 0) !== (int) $owner['user_id']
+        || (string) ($row['form_kind'] ?? '') !== 'birth'
+        || (string) ($row['state_ref'] ?? '') !== $sid) {
+        return ['ok' => false, 'message' => 'রিলে লিংকটি পাওয়া যায়নি'];
+    }
+    $status = (string) ($row['status'] ?? '');
+    if ($status === 'consumed') {
+        return ['ok' => true, 'relay' => 'consumed', 'items' => array_values($state['attachments'])];
+    }
+    if ($status !== 'received') {
+        if ($status === 'expired' || pr_is_expired($row)) {
+            pr_mark_expired((int) $row['id']);
+            return ['ok' => true, 'relay' => 'expired'];
+        }
+        return ['ok' => true, 'relay' => 'pending'];
+    }
+    $path = (string) ($row['file_path'] ?? '');
+    $ext = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+    $mime = ['jpg' => 'image/jpeg', 'png' => 'image/png'][$ext] ?? '';
+    if ($mime === '' || $path === '' || !is_file($path)) {
+        pr_mark_expired((int) $row['id']);
+        return ['ok' => true, 'relay' => 'expired', 'message' => 'ছবির ফাইলটি পাওয়া যায়নি — নতুন QR কোড নিন'];
+    }
+    $type = (int) ($row['attachment_type'] ?? 0);
+    $typeName = (string) ($row['attachment_name'] ?? '');
+    $size = (int) @filesize($path);
+    $name = 'phone-photo.' . $ext;
+    $up = ff_remote_upload($sid, $state, $type, $path, $mime, $name);
+    $state = $up['state'];
+    if (!$up['ok']) {
+        return ['ok' => true, 'relay' => 'received', 'message' => (string) ($up['message'] ?? 'সংযুক্তি আপলোড হয়নি')];
+    }
+    $item = $up['item'];
+    $id = (string) $item['id'];
+    $fileKey = hash('sha256', $id) . '.' . $ext;
+    $dir = ff_files_dir($sid);
+    if (@copy($path, $dir . $fileKey)) {
+        @chmod($dir . $fileKey, 0600);
+    } else {
+        $fileKey = '';
+    }
+    foreach ($state['attachments'] as $aid => $meta) {
+        if (is_array($meta) && (int) ($meta['type'] ?? 0) === $type) {
+            ff_file_drop($sid, $meta);
+            unset($state['attachments'][$aid]);
+        }
+    }
+    $state['attachments'][$id] = [
+        'id' => $id,
+        'type' => $type,
+        'typeName' => mb_substr($typeName !== '' ? $typeName : ('সংযুক্তি #' . $type), 0, 220),
+        'name' => $name,
+        'size' => $size,
+        'url' => (string) ($item['url'] ?? ''),
+        'file' => $fileKey,
+    ];
+    ff_state_save($sid, $state);
+    pr_mark_consumed((int) $row['id']);
+    @unlink($path);
+    return ['ok' => true, 'relay' => 'consumed', 'item' => $state['attachments'][$id], 'items' => array_values($state['attachments'])];
+}
+
 function ff_action_remove(string $sid, array $state): array
 {
     $in = ff_input();
@@ -2248,6 +2329,9 @@ if ($ffAction !== '') {
             case 'reuse':
                 $ffResult = ff_action_reuse($ffSid, $ffState);
                 break;
+            case 'relay_poll':
+                $ffResult = ff_action_relay_poll($ffSid, $ffState);
+                break;
             case 'send_otp':
                 $ffResult = ff_action_send_otp($ffSid, $ffState);
                 break;
@@ -2447,13 +2531,41 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
 <section class="card" id="secDocs"><div class="card-head"><span class="num">৬</span><h2>সংযুক্তি<small>জন্ম তারিখ অনুযায়ী প্রয়োজনীয় কাগজ</small></h2></div><div class="card-body">
-<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div></div>
+<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayBtn">📱 ফোন দিয়ে ছবি তুলুন</button></div><?php } ?></div>
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
 <div class="hint">JPG, PNG বা PDF · সর্বোচ্চ <?php echo ff_upload_cap_label(); ?> মেগাবাইট · প্রতিটি ধরনের জন্য আলাদা ফাইল</div>
 <div id="typeHint" class="notice hidden"></div>
 <div class="files" id="fileList"></div>
 </div></section>
+
+<?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
+<div class="relay-modal hidden" id="relayModal" role="dialog" aria-modal="true" aria-labelledby="relayTitle">
+<div class="relay-box">
+<h3 id="relayTitle">ফোন দিয়ে ছবি তুলুন</h3>
+<p class="relay-attach" id="relayAttach"></p>
+<div class="relay-qr" id="relayQr"></div>
+<p class="relay-status" id="relayStatus">QR কোড তৈরি হচ্ছে…</p>
+<p class="relay-count">মেয়াদ বাকি: <b id="relayCount">১০:০০</b></p>
+<div class="relay-actions">
+<button type="button" class="btn btn-main hidden" id="relayRetry">আবার চেষ্টা করুন</button>
+<button type="button" class="btn btn-ghost" id="relayClose">বন্ধ করুন</button>
+</div>
+</div>
+</div>
+<style>
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(10,35,26,.55);display:grid;place-items:center;padding:18px}
+.relay-modal.hidden{display:none}
+.relay-box{background:#fff;border-radius:15px;box-shadow:0 30px 70px -30px rgba(16,42,34,.4);max-width:360px;width:100%;padding:22px;text-align:center}
+.relay-box h3{margin:0 0 4px;font-size:19px}
+.relay-attach{margin:0 0 12px;color:var(--muted);font-size:14px}
+.relay-qr{display:grid;place-items:center;min-height:180px}
+.relay-qr svg{width:210px;height:210px;max-width:70vw}
+.relay-status{margin:12px 0 2px;font-weight:600}
+.relay-count{margin:0;color:var(--muted);font-size:13.5px}
+.relay-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+</style>
+<?php } ?>
 
 <section class="card" id="secApplicant"><div class="card-head"><span class="num">৭</span><h2>আবেদনকারী<small>যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</small></h2></div><div class="card-body">
 <div class="grid2">
@@ -2762,5 +2874,79 @@ if(verified&&verifiedLocation&&Number(val('geoLocationId'))!==verifiedLocation)r
 if(val('dob'))loadTypes();
 const autoDraft=readDraft();
 if(draftHasData(autoDraft))applyDraft(autoDraft);
+</script>
+
+<script>
+(function(){
+var relayBtn=document.getElementById('relayBtn');
+var modal=document.getElementById('relayModal');
+if(!relayBtn||!modal)return;
+var qrBox=document.getElementById('relayQr'),statusEl=document.getElementById('relayStatus'),
+    countEl=document.getElementById('relayCount'),attachEl=document.getElementById('relayAttach'),
+    retryBtn=document.getElementById('relayRetry'),closeBtn=document.getElementById('relayClose');
+var timer=null,countTimer=null,token=null,deadline=0,busy=false,retryMode='create';
+function relayBn(s){return String(s).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(Number(d))})}
+function stopTimers(){if(timer){clearInterval(timer);timer=null}if(countTimer){clearInterval(countTimer);countTimer=null}}
+function closeModal(){stopTimers();modal.classList.add('hidden');token=null}
+function fmtLeft(ms){if(ms<0)ms=0;var s=Math.ceil(ms/1000);var m=Math.floor(s/60);var r=s%60;return relayBn(m)+':'+relayBn((r<10?'0':'')+r)}
+function showRetry(mode,label){retryMode=mode;retryBtn.textContent=label;retryBtn.classList.remove('hidden')}
+function tickCount(){countEl.textContent=fmtLeft(deadline-Date.now());if(Date.now()>deadline){stopTimers();statusEl.textContent='QR কোডটির মেয়াদ শেষ হয়ে গেছে';showRetry('create','নতুন QR কোড নিন')}}
+async function poll(){
+  if(!token||busy)return;busy=true;
+  try{
+    var j=await post('relay_poll',{token:token});
+    if(!token)return;
+    if(j.relay==='consumed'){
+      stopTimers();
+      if(j.items){uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)})}
+      renderFiles();updateTypeHint();updateReview();
+      statusEl.textContent='ফোন থেকে ছবি এসেছে ✓';
+      toast('ফোন থেকে ছবি এসেছে');
+      setTimeout(closeModal,900);
+    }else if(j.relay==='expired'){
+      stopTimers();statusEl.textContent=j.message||'QR কোডটির মেয়াদ শেষ হয়ে গেছে';showRetry('create','নতুন QR কোড নিন');
+    }else if(j.relay==='received'){
+      if(timer){clearInterval(timer);timer=null}
+      statusEl.textContent=(j.message||'ছবি এসেছে, কিন্তু BDRIS-এ আপলোড হয়নি');
+      showRetry('poll','আবার চেষ্টা করুন');
+    }else{
+      statusEl.textContent='ছবির জন্য অপেক্ষা করা হচ্ছে… ফোনে QR কোডটি স্ক্যান করুন';
+    }
+  }catch(e){/* transient poll errors are ignored; the next tick retries */}
+  busy=false;
+}
+async function startRelay(){
+  var sel=document.getElementById('attachmentType');
+  var type=sel?sel.value:'';
+  if(!type){toast('আগে সংযুক্তির ধরন নির্বাচন করুন',true);return}
+  if(uploaded.some(function(a){return Number(a.type)===Number(type)})){toast('এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন',true);return}
+  var o=sel.options[sel.selectedIndex];var typeName=o?o.textContent:'';
+  stopTimers();token=null;
+  modal.classList.remove('hidden');
+  attachEl.textContent=typeName;
+  qrBox.innerHTML='';statusEl.textContent='QR কোড তৈরি হচ্ছে…';
+  retryBtn.classList.add('hidden');countEl.textContent='১০:০০';
+  try{
+    var r=await fetch('relay.php?action=create',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({type:Number(type),typeName:typeName})});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok||!j||!j.ok)throw new Error((j&&j.message)||'QR কোড তৈরি করা যায়নি');
+    token=j.token;
+    qrBox.innerHTML=j.qr_svg||'';
+    deadline=Date.now()+((Number(j.ttl)||600)*1000);
+    statusEl.textContent='ছবির জন্য অপেক্ষা করা হচ্ছে… ফোনে QR কোডটি স্ক্যান করুন';
+    countTimer=setInterval(tickCount,500);tickCount();
+    timer=setInterval(poll,2000);poll();
+  }catch(e){
+    statusEl.textContent=e.message;showRetry('create','আবার চেষ্টা করুন');
+  }
+}
+relayBtn.addEventListener('click',startRelay);
+retryBtn.addEventListener('click',function(){
+  retryBtn.classList.add('hidden');
+  if(retryMode==='poll'){poll()}else{startRelay()}
+});
+closeBtn.addEventListener('click',closeModal);
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+})();
 </script>
 <?php ff_page_close(); ?>

@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
+/** Legacy stub (H6): My Union is a single tabbed page now. */
 require_once __DIR__ . '/includes/layout.php';
 
-$muLabel = 'Public';
-$muIcon  = 'a-users';
-
-admin_page_start('My Union — ' . $muLabel, 'my-union-public.php');
-require __DIR__ . '/includes/my-union-soon.php';
-admin_page_end();
+redirect('my-union.php');

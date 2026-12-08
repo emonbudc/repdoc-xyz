@@ -277,38 +277,8 @@ function admin_nav_items(): array
         ],
     ];
 
-    $union = [
-        'label'    => 'My Union',
-        'icon'     => 'account_balance',
-        'children' => [
-            'my-union.php' => ['label' => 'Overview', 'icon' => 'account_balance'],
-            'stuff' => [
-                'label'    => 'Staff',
-                'icon'     => 'groups',
-                'children' => [
-                    'my-union-chairman.php'   => ['label' => 'Chairman',   'icon' => 'person'],
-                    'my-union-members.php'    => ['label' => 'Members',    'icon' => 'groups'],
-                    'my-union-secretary.php'  => ['label' => 'Secretary',  'icon' => 'description',   'tag' => 'Soon'],
-                    'my-union-aaco.php'       => ['label' => 'AACO',       'icon' => 'link',   'tag' => 'Soon'],
-                    'my-union-udc.php'        => ['label' => 'UDC',        'icon' => 'verified_user', 'tag' => 'Soon'],
-                    'my-union-grampolice.php' => ['label' => 'Grampolice', 'icon' => 'local_police'],
-                ],
-            ],
-            'my-union-public.php'  => ['label' => 'Public', 'icon' => 'public', 'tag' => 'Soon'],
-            'my-union-offline-prottoyon.php' => ['label' => 'Offline Prottoyon', 'icon' => 'badge'],
-            'my-union-reports.php' => ['label' => 'Reports And Letters', 'icon' => 'article'],
-            'my-union-lactating.php' => ['label' => 'মাতৃত্বকালীন ভাতা', 'icon' => 'favorite'],
-            'my-union-files.php'   => ['label' => 'Files',  'icon' => 'folder'],
-        ],
-    ];
-    // The union overview page itself only exists in newer trees; link the
-    // group header there when present, else keep it a pure toggle.
-    if (is_file(dirname(__DIR__) . '/my-union.php')) {
-        $union['href'] = 'my-union.php';
-    } else {
-        unset($union['children']['my-union.php']);
-    }
-    $items['my-union'] = $union;
+    // My Union — one sidebar item opening the tabbed page (H6).
+    $items['my-union.php'] = ['label' => 'My Union', 'icon' => 'account_balance'];
 
     $flat = [];
     foreach ($items as $key => $item) {
@@ -384,7 +354,7 @@ function admin_nav_sections_resolved(array $navItems): array
 {
     $sections = [
         ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php']],
-        ['key' => 'my-union',   'label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union']],
+        ['key' => 'my-union',   'label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union.php']],
         ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php']],
         ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generator-manager.php', 'all-generators.php']],
         ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tool-manager.php', 'all-tools.php']],
@@ -631,7 +601,7 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=1">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=5">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=6">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
     <?php endif; ?>

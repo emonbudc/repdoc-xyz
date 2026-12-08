@@ -248,6 +248,12 @@ admin_page_start('My Union — Files', 'my-union-files.php');
 admin_notice();
 ?>
 
+<nav class="adm-tabs" aria-label="My Union">
+    <a class="adm-tab" href="my-union.php"><span class="material-icons">account_balance</span>ওভারভিউ</a>
+    <a class="adm-tab" href="my-union.php?tab=staff"><span class="material-icons">groups</span>স্টাফ</a>
+    <a class="adm-tab is-active" href="my-union-files.php"><span class="material-icons">folder</span>ফাইলসমূহ</a>
+</nav>
+
 
 <div class="muf-page" id="muFiles">
     <div class="muf-head">

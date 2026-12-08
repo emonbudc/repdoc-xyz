@@ -2411,6 +2411,50 @@ function ff_page_close(): void
     echo <<<'HTML'
 <footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>জন্ম নিবন্ধন আবেদন ব্যবস্থাপনা</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="index.php">হোম</a><a href="saved.php">সংরক্ষিত আবেদন</a><a href="death.php">মৃত্যু নিবন্ধন</a><a href="correction.php">সংশোধন আবেদন</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
 <div class="toast" id="toast"></div>
+<div class="err-pop-overlay" id="ffErrPop" hidden>
+    <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="ffErrPopMsg">
+        <span class="err-pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+        <p class="err-pop-msg" id="ffErrPopMsg"></p>
+        <button type="button" class="btn btn-main err-pop-btn" id="ffErrPopBtn">ঠিক আছে</button>
+    </div>
+</div>
+<style>
+.err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.err-pop-overlay[hidden]{display:none}
+.err-pop{background:var(--bg-surface,#fff);border-radius:18px;box-shadow:var(--shadow-lg,0 18px 40px rgba(15,23,42,.25));max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:errPopIn .18s ease}
+@keyframes errPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+.err-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--danger-bg,#FEF5F4);color:var(--danger,#B42318);margin-bottom:12px}
+.err-pop-icon svg{width:26px;height:26px}
+.err-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--text-primary,#12233F)}
+.err-pop-btn{width:100%}
+</style>
+<script>
+(function () {
+    var pop = document.getElementById('ffErrPop');
+    if (!pop) return;
+    var popMsg = document.getElementById('ffErrPopMsg');
+    var popBtn = document.getElementById('ffErrPopBtn');
+    // Same behaviour as the login page popup: the error floats over
+    // the page — the page itself never scrolls or moves.
+    function showErrPop(msg) {
+        if (!msg) return;
+        popMsg.textContent = msg;
+        pop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (popBtn) popBtn.focus();
+    }
+    function closeErrPop() {
+        pop.hidden = true;
+        document.body.style.overflow = '';
+    }
+    window.ffShowErrPop = showErrPop;
+    window.ffCloseErrPop = closeErrPop;
+    if (popBtn) popBtn.addEventListener('click', closeErrPop);
+    pop.addEventListener('click', function (ev) { if (ev.target === pop) closeErrPop(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !pop.hidden) closeErrPop(); });
+    if (window.__ffBootError) { showErrPop(window.__ffBootError); window.__ffBootError = ''; }
+})();
+</script>
 </body>
 </html>
 HTML;
@@ -2621,14 +2665,13 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 ?>
 <main><div class="wrap">
 <?php if ($ffBootError !== '') { ?>
-<div class="alert err">BDRIS সেশনে সংযোগ করা যায়নি: <?php echo ff_h($ffBootError); ?> — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।</div>
+<script>window.__ffBootError=<?php echo json_encode('BDRIS সেশনে সংযোগ করা যায়নি: ' . $ffBootError . ' — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', JSON_UNESCAPED_UNICODE); ?>;</script>
 <?php } ?>
 <div class="apps-bar">
 <div><strong>সংরক্ষিত আবেদন</strong><small><?php echo $ffAppCount > 0 ? 'সফলভাবে জমা হওয়া ' . $ffAppCount . 'টি আবেদনের তালিকা ও বিস্তারিত দেখুন' : 'সফলভাবে জমা হওয়া আবেদনের তালিকা ও বিস্তারিত দেখুন'; ?></small></div>
 <div class="actions" style="margin-top:0"><a class="btn btn-ghost" href="death.php">মৃত্যু নিবন্ধন আবেদন</a><a class="btn btn-ghost" href="correction.php">সংশোধন আবেদন</a><a class="btn btn-ghost" href="saved.php">সফল আবেদনসমূহ</a></div>
 </div>
 <div class="alert ok hidden" id="draftBar" role="status"><span style="flex:1;min-width:180px">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে (<b id="draftTime">—</b>)।</span><button type="button" class="btn btn-danger btn-sm" id="discardDraftBtn">খসড়া মুছুন</button></div>
-<div class="alert err hidden" id="formErr" role="alert" tabindex="-1"></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
 <section class="card"><div class="card-head"><span class="num">১</span><h2>নিবন্ধন কার্যালয়<small>জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</small></h2></div><div class="card-body">
@@ -3009,8 +3052,8 @@ function updateReview(){
  setText('rvPhone',val('phone'));
  setText('rvDocs',uploaded.map(function(a){return a.typeName||('সংযুক্তি #'+a.type)}).join(', '));
 }
-function clearFormError(){const box=$('#formErr');if(!box)return;box.classList.add('hidden');box.textContent=''}
-function showFormError(msg,quiet){const box=$('#formErr');if(!box)return;box.classList.remove('hidden');box.textContent=msg;if(!quiet){box.scrollIntoView({behavior:'smooth',block:'center'});try{box.focus()}catch(e){}}}
+function clearFormError(){if(window.ffCloseErrPop)window.ffCloseErrPop()}
+function showFormError(msg,quiet){if(window.ffShowErrPop){window.ffShowErrPop(msg)}else{toast(msg,true)}}
 function clearFieldErrors(){$$('.field-err').forEach(function(n){n.remove()});$$('.is-invalid').forEach(function(n){n.classList.remove('is-invalid');n.removeAttribute('aria-invalid')})}
 function showFieldErrors(errors,fields){
  clearFieldErrors();

@@ -642,6 +642,12 @@ function applyH(H,u,v){
 }
 function drawTri(ctx,img,s0,s1,s2,d0,d1,d2){
   // Affine-warp one source triangle onto one destination triangle.
+  // The canvas transform must map SOURCE points onto DESTINATION
+  // points: ctx.transform(M) + drawImage places image pixel s at
+  // device point M(s), so M is solved from the s->d correspondence.
+  // (Solving d->s instead and passing it as M renders the INVERSE
+  // warp — every output becomes a zoomed top-left corner of the
+  // photo whenever the render scale is not exactly 1.)
   // Destination points are pushed 0.6px out from the centroid so
   // neighbouring cells overlap slightly instead of leaving seams.
   var cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3;
@@ -651,19 +657,18 @@ function drawTri(ctx,img,s0,s1,s2,d0,d1,d2){
     return [d[0]+dx/L*0.6,d[1]+dy/L*0.6];
   }
   var e0=ex(d0),e1=ex(d1),e2=ex(d2);
-  var x0=e0[0],y0=e0[1],x1=e1[0],y1=e1[1],x2=e2[0],y2=e2[1];
-  var den=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);
+  var den=(s1[0]-s0[0])*(s2[1]-s0[1])-(s2[0]-s0[0])*(s1[1]-s0[1]);
   if(!den)return;
-  var a=((s1[0]-s0[0])*(y2-y0)-(s2[0]-s0[0])*(y1-y0))/den;
-  var b=((s2[0]-s0[0])*(x1-x0)-(s1[0]-s0[0])*(x2-x0))/den;
-  var c2=s0[0]-a*x0-b*y0;
-  var d=((s1[1]-s0[1])*(y2-y0)-(s2[1]-s0[1])*(y1-y0))/den;
-  var e=((s2[1]-s0[1])*(x1-x0)-(s1[1]-s0[1])*(x2-x0))/den;
-  var f2=s0[1]-d*x0-e*y0;
+  var m00=((e1[0]-e0[0])*(s2[1]-s0[1])-(e2[0]-e0[0])*(s1[1]-s0[1]))/den;
+  var m01=((e2[0]-e0[0])*(s1[0]-s0[0])-(e1[0]-e0[0])*(s2[0]-s0[0]))/den;
+  var tx=e0[0]-m00*s0[0]-m01*s0[1];
+  var m10=((e1[1]-e0[1])*(s2[1]-s0[1])-(e2[1]-e0[1])*(s1[1]-s0[1]))/den;
+  var m11=((e2[1]-e0[1])*(s1[0]-s0[0])-(e1[1]-e0[1])*(s2[0]-s0[0]))/den;
+  var ty=e0[1]-m10*s0[0]-m11*s0[1];
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.closePath();ctx.clip();
-  ctx.transform(a,d,b,e,c2,f2);
+  ctx.moveTo(e0[0],e0[1]);ctx.lineTo(e1[0],e1[1]);ctx.lineTo(e2[0],e2[1]);ctx.closePath();ctx.clip();
+  ctx.transform(m00,m10,m01,m11,tx,ty);
   ctx.drawImage(img,0,0);
   ctx.restore();
 }

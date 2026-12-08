@@ -2382,7 +2382,10 @@ cp_extra_styles();
 <?php if (is_array($cpFlash) && !empty($cpFlash['message'])) {
     $flashType = (string)($cpFlash['type'] ?? 'error');
     $flashClass = $flashType === 'success' ? 'alert ok' : ($flashType === 'info' ? 'alert info' : 'alert');
-    echo '<div class="' . $flashClass . '">' . cp_h((string)$cpFlash['message']) . '</div>';
+    // Error flashes are not rendered as a top banner: init() picks the
+    // hidden node up and shows it in the error popup instead.
+    $flashExtra = $flashType === 'error' ? ' data-cp-flash-error hidden' : '';
+    echo '<div class="' . $flashClass . '"' . $flashExtra . '>' . cp_h((string)$cpFlash['message']) . '</div>';
 } ?>
 <form method="post" action="<?php echo cp_h($cpSelf); ?>" enctype="multipart/form-data" novalidate id="cpForm">
 <div id="cpAlert"></div>
@@ -2538,6 +2541,23 @@ if ($rowParts) {
 
 </form>
 </div></main>
+<div class="err-pop-overlay" id="cpErrPop" hidden>
+    <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="cpErrPopMsg">
+        <span class="err-pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+        <p class="err-pop-msg" id="cpErrPopMsg"></p>
+        <button type="button" class="btn btn-main err-pop-btn" id="cpErrPopBtn">ঠিক আছে</button>
+    </div>
+</div>
+<style>
+.err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.err-pop-overlay[hidden]{display:none}
+.err-pop{background:var(--bg-surface,#fff);border-radius:18px;box-shadow:var(--shadow-lg,0 18px 40px rgba(15,23,42,.25));max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:errPopIn .18s ease}
+@keyframes errPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+.err-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--danger-bg,#FEF5F4);color:var(--danger,#B42318);margin-bottom:12px}
+.err-pop-icon svg{width:26px;height:26px}
+.err-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--text-primary,#12233F)}
+.err-pop-btn{width:100%}
+</style>
 <script>
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
@@ -2565,8 +2585,37 @@ if ($rowParts) {
     var previewPdf = null;
     var previewUrl = null;
 
+    // Error popup, same mechanism as the login page: the error floats
+    // over the page — the page itself never scrolls or moves. The
+    // markup lives outside #cpApp so refreshApp swaps keep it.
+    var errPop = document.getElementById('cpErrPop');
+    var errPopMsg = document.getElementById('cpErrPopMsg');
+    var errPopBtn = document.getElementById('cpErrPopBtn');
+    function showErrPop(msg) {
+        if (!msg) return;
+        if (!errPop || !errPopMsg) { window.alert(msg); return; }
+        errPopMsg.textContent = msg;
+        errPop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (errPopBtn) errPopBtn.focus();
+    }
+    function closeErrPop() {
+        if (!errPop) return;
+        errPop.hidden = true;
+        document.body.style.overflow = '';
+    }
+    if (errPopBtn) errPopBtn.addEventListener('click', closeErrPop);
+    if (errPop) errPop.addEventListener('click', function (ev) { if (ev.target === errPop) closeErrPop(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && errPop && !errPop.hidden) closeErrPop(); });
+
     function setAlert(type, msg, scroll) {
         if (!alertBox) return;
+        if (type === 'error') {
+            // Form-level errors go to the popup, never the top banner.
+            alertBox.textContent = '';
+            if (msg) showErrPop(msg);
+            return;
+        }
         alertBox.textContent = '';
         if (!msg) return;
         var d = document.createElement('div');
@@ -2765,7 +2814,7 @@ if ($rowParts) {
             await refreshApp(pageUrl);
         } catch (e) {
             if (alertBox) setAlert('error', e.message || 'সংযোগে সমস্যা হয়েছে');
-            else window.alert(e.message || 'সংযোগে সমস্যা হয়েছে');
+            else showErrPop(e.message || 'সংযোগে সমস্যা হয়েছে');
         }
     }
 
@@ -3017,6 +3066,12 @@ if ($rowParts) {
         clearPreview();
         form = document.getElementById('cpForm');
         alertBox = document.getElementById('cpAlert');
+        var flashErr = document.querySelector('[data-cp-flash-error]');
+        if (flashErr) {
+            var flashMsg = flashErr.textContent.trim();
+            flashErr.remove();
+            if (flashMsg) showErrPop(flashMsg);
+        }
         saveState = document.getElementById('cpSaveState');
         busy = false;
         saveSeq = 0;

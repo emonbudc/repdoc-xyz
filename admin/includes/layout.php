@@ -237,7 +237,7 @@ function admin_nav_items(): array
             ],
         ],
         'important-links.php' => ['label' => 'Important Links',  'icon' => 'link'],
-        'panel-marquee.php' => ['label' => 'Panel Marquee',      'icon' => 'view_day'],
+        'panel-marquee.php' => ['label' => 'মার্কিউ ম্যানেজার',      'icon' => 'view_day'],
         'software.php'     => ['label' => 'Software Downloads', 'icon' => 'download'],
         'document-archive.php' => ['label' => 'Document Archive', 'icon' => 'archive'],
         'documents.php'    => ['label' => 'Document Log',   'icon' => 'badge'],
@@ -249,7 +249,7 @@ function admin_nav_items(): array
         'nav-order.php'    => ['label' => 'Sidebar সাজান',      'icon' => 'reorder'],
         'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
         'blogs'            => [
-            'label'    => 'Blog',
+            'label'    => 'ব্লগ পোস্ট ম্যানেজ',
             'icon'     => 'article',
             'href'     => 'blogs/index.php',
             'children' => [
@@ -396,9 +396,10 @@ function admin_nav_saved_order(): ?array
 }
 
 /**
- * The sidebar sections in display order: the built-in merit order
- * (owner-approved redesign, 2026-12-01 — daily work first, settings
- * last), with the owner's saved order from love/admin_nav_order.json
+ * The sidebar sections in display order: the preview-Space order
+ * (H1 redesign, 2026-12-08 — Dashboard, My Union, users, generators,
+ * tools, prottoyon, content, logs, SEO, system), with the owner's
+ * saved order from love/admin_nav_order.json
  * applied on top when present. Sections/items named in the saved file
  * come first in that order; anything new in code but missing from the
  * file keeps its default relative order at the end, so a new feature
@@ -413,12 +414,13 @@ function admin_nav_sections_resolved(array $navItems): array
         ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php']],
         ['key' => 'my-union',   'label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union']],
         ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php', 'pricing.php']],
-        ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
         ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generators-nav']],
+        ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
+        ['key' => 'prottoyon',  'label' => 'প্রত্যয়ন', 'icon' => 'verified', 'keys' => ['prottoyon.php']],
         ['key' => 'content',    'label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['blogs', 'document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
-        ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
+        ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'emails.php', 'bad-requests.php']],
         ['key' => 'seo',        'label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
-        ['key' => 'system',     'label' => 'সিস্টেম ও পোর্টাল', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
+        ['key' => 'system',     'label' => 'সিস্টেম', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
     ];
 
     $assigned = ['profile.php' => true];
@@ -657,7 +659,7 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=1">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=1">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=2">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
     <?php endif; ?>

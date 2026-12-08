@@ -141,7 +141,8 @@ admin_notice();
             <div class="pm-date"><?= e(date('l, d M Y')) ?></div>
         </div>
         <div class="pm-user">
-            <div class="pm-name">Repdoc Admin</div>
+            <?php $dashMe = current_user(); ?>
+            <div class="pm-name"><?= e(($dashMe['fullname'] ?? '') !== '' ? (string) $dashMe['fullname'] : (string) ($dashMe['email'] ?? 'Repdoc Admin')) ?></div>
             <div class="pm-meta">অ্যাডমিন প্যানেল · <a href="profile.php">আমার প্রোফাইল</a></div>
         </div>
     </div>
@@ -200,16 +201,16 @@ $dashSections = [
             <h2 class="ld-section-title"><?= e($section['title']) ?></h2>
             <span class="ld-section-count"><?= count($section['items']) ?></span>
         </div>
-        <div class="ld-grid">
+        <div class="adm-tools-grid">
             <?php foreach ($section['items'] as $tool): ?>
                 <?php $icon = $dashIcons[(string) ($tool['slug'] ?? '')] ?? 'a-grid'; ?>
-                <a class="ld-card" href="<?= e((string) $tool['url']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
-                    <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg></span>
-                    <span class="ld-meta">
-                        <span class="ld-name"><?= e((string) $tool['name']) ?></span>
-                        <span class="ld-cat"><?= e((string) ($tool['cat'] ?? '')) ?></span>
+                <a class="adm-tool-card" href="<?= e((string) $tool['url']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
+                    <span class="adm-tool-visual" aria-hidden="true">
+                        <svg class="wm" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg>
+                        <span class="tv"><?= e((string) $tool['name']) ?></span>
                     </span>
-                    <span class="ld-arrow" aria-hidden="true">→</span>
+                    <span class="adm-tool-name"><?= e((string) $tool['name']) ?></span>
+                    <span class="adm-tool-cat"><?= e((string) ($tool['cat'] ?? '')) ?></span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -222,33 +223,47 @@ $dashSections = [
         <h2 class="ld-section-title">My Union</h2>
         <span class="ld-section-count">3</span>
     </div>
-    <div class="ld-grid ld-grid-feature">
-        <a class="ld-card ld-feature" href="my-union-offline-prottoyon.php" data-cat="Union">
-            <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
-            <span class="ld-meta">
-                <span class="ld-name">Offline Prottoyon</span>
-                <span class="ld-sub">অফলাইন প্রত্যয়ন তৈরি ও প্রিন্ট করুন</span>
+    <div class="adm-tools-grid adm-tools-grid-3">
+        <a class="adm-tool-card" href="my-union-offline-prottoyon.php" data-cat="Union">
+            <span class="adm-tool-visual" aria-hidden="true">
+                <svg class="wm" viewBox="0 0 24 24"><use href="#a-check"/></svg>
+                <span class="tv">Offline Prottoyon</span>
             </span>
-            <span class="ld-arrow" aria-hidden="true">→</span>
+            <span class="adm-tool-name">Offline Prottoyon</span>
+            <span class="adm-tool-cat">অফলাইন প্রত্যয়ন তৈরি ও প্রিন্ট করুন</span>
         </a>
-        <a class="ld-card ld-feature" href="my-union-reports.php" data-cat="Union">
-            <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span>
-            <span class="ld-meta">
-                <span class="ld-name">Reports And Letters</span>
-                <span class="ld-sub">চিঠি, প্রতিবেদন ও আবেদন তৈরি করুন</span>
+        <a class="adm-tool-card" href="my-union-reports.php" data-cat="Union">
+            <span class="adm-tool-visual" aria-hidden="true">
+                <svg class="wm" viewBox="0 0 24 24"><use href="#a-file"/></svg>
+                <span class="tv">Reports And Letters</span>
             </span>
-            <span class="ld-arrow" aria-hidden="true">→</span>
+            <span class="adm-tool-name">Reports And Letters</span>
+            <span class="adm-tool-cat">চিঠি, প্রতিবেদন ও আবেদন তৈরি করুন</span>
         </a>
-        <a class="ld-card ld-feature" href="my-union-lactating.php" data-cat="Union">
-            <span class="ld-tile" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span>
-            <span class="ld-meta">
-                <span class="ld-name">মাতৃত্বকালীন ভাতা</span>
-                <span class="ld-sub">রেজোলিউশন, ফরওয়ার্ডিং ও প্রত্যয়ন একসাথে তৈরি করুন</span>
+        <a class="adm-tool-card" href="my-union-lactating.php" data-cat="Union">
+            <span class="adm-tool-visual" aria-hidden="true">
+                <svg class="wm" viewBox="0 0 24 24"><use href="#a-users"/></svg>
+                <span class="tv">মাতৃত্বকালীন ভাতা</span>
             </span>
-            <span class="ld-arrow" aria-hidden="true">→</span>
+            <span class="adm-tool-name">মাতৃত্বকালীন ভাতা</span>
+            <span class="adm-tool-cat">রেজোলিউশন, ফরওয়ার্ডিং ও প্রত্যয়ন একসাথে তৈরি করুন</span>
         </a>
     </div>
 </section>
 
 <?php endif; ?>
+<script>
+/* Live clock in the profile mini card (presentation only). */
+(function () {
+    var el = document.querySelector('.adm-profile-mini .pm-clock');
+    if (!el) return;
+    function tick() {
+        var d = new Date(), h = d.getHours(), m = d.getMinutes();
+        var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+        el.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+    }
+    tick();
+    setInterval(tick, 20000);
+})();
+</script>
 <?php admin_page_end(); ?>

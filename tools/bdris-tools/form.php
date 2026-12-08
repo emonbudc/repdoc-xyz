@@ -2091,7 +2091,7 @@ function ff_page_open(string $title): void
     $ffRoleTag = $ffIsAdmin ? 'Admin' : 'UDC Panel';
     $ffLogout = repdoc_url('public/logout.php');
     $ffSite = repdoc_url('');
-    $ffTopTitle = $title === 'জন্ম নিবন্ধন আবেদন ফর্ম' ? 'জন্ম নিবন্ধন আবেদন' : $title;
+    $ffTopTitle = $title === 'জন্ম নিবন্ধন আবেদন ফর্ম' ? 'জন্ম নিবন্ধন' : ($title === 'আবেদন জমা হয়েছে' ? 'জন্ম আবেদন — রেজাল্ট' : $title);
     echo '<!doctype html>
 <html lang="bn">
 <head>
@@ -2105,8 +2105,8 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=5">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=6">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2114,11 +2114,12 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
 <div class="bt-shell">
 <div class="bt-scrim" id="btScrim" hidden></div>
 
-<aside class="bt-sidebar" id="btSidebar" aria-label="' . ff_h($ffRoleTag) . ' panel">
+<aside class="bt-sidebar ' . ($ffIsAdmin ? 'bt-sidebar-admin' : 'bt-sidebar-udc') . '" id="btSidebar" aria-label="' . ff_h($ffRoleTag) . ' panel">
+  ' . ($ffIsAdmin ? '
   <div class="bt-brand-row">
     <a class="bt-brand" href="' . ff_h($ffPanelHome) . '" aria-label="Repdoc ' . ff_h($ffRoleTag) . ' — প্যানেল হোম">
-      <img src="assets/repdoc/logo.png" alt="Repdoc" height="34">
-      <span class="bt-brand-tag">' . ff_h($ffRoleTag) . '</span>
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
     </a>
     <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
       <span class="mi" aria-hidden="true">chevron_left</span>
@@ -2127,19 +2128,23 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
 
   <div class="bt-nav-search">
     <span class="mi" aria-hidden="true">search</span>
-    <input type="search" id="btNavSearch" placeholder="মেনু খুঁজুন" autocomplete="off" aria-label="মেনু খুঁজুন">
+    <input type="search" id="btNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="মেনু খুঁজুন">
     <kbd aria-hidden="true">/</kbd>
-  </div>
+  </div>' : '
+  <a class="bt-brand-udc" href="' . ff_h($ffPanelHome) . '" aria-label="Repdoc UDC Panel — প্যানেল হোম">
+    <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+  </a>
+  <p class="bt-side-caption">UDC Panel</p>') . '
 
   <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
-    <a class="bt-link" href="index.php"><span class="mi" aria-hidden="true">dashboard</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <a class="bt-link" href="index.php"><span class="mi" aria-hidden="true">grid_view</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
     <p class="bt-side-label">আবেদন</p>
-    <a class="bt-link is-active" href="form.php" aria-current="page"><span class="mi" aria-hidden="true">child_friendly</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
-    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">elderly</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link is-active" href="form.php" aria-current="page"><span class="mi" aria-hidden="true">child_care</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">church</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
     <a class="bt-link" href="correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
     <p class="bt-side-label">রেকর্ড</p>
-    <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">archive</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
-    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge_type</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+    <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
   </nav>
 
   <div class="bt-side-user">
@@ -2161,9 +2166,9 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
       <span class="mi" aria-hidden="true">view_sidebar</span>
     </button>
     <a class="bt-topbar-brand" href="' . ff_h($ffPanelHome) . '" aria-label="Repdoc ' . ff_h($ffRoleTag) . ' — প্যানেল হোম">
-      <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
     </a>
-    <p class="bt-topbar-title">' . ff_h($ffTopTitle) . '</p>
+    <p class="bt-topbar-title">' . ($ffIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur">' . ff_h($ffTopTitle) . '</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
       <span class="bt-topbar-user"' . ($ffMe ? ' title="' . ff_h((string)($ffMe['email'] ?? '')) . '"' : '') . '>
@@ -2189,29 +2194,29 @@ function ff_page_close(): void
 </div>
 
 <nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
-  <a href="index.php"><span class="mi" aria-hidden="true">dashboard</span>ড্যাশবোর্ড</a>
-  <a class="is-active" href="form.php" aria-current="page"><span class="mi" aria-hidden="true">child_friendly</span>জন্ম</a>
+  <a href="index.php"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
+  <a class="is-active" href="form.php" aria-current="page"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
   <a href="correction.php"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
-  <a href="death.php"><span class="mi" aria-hidden="true">elderly</span>মৃত্যু</a>
-  <a href="saved.php"><span class="mi" aria-hidden="true">archive</span>সংরক্ষিত</a>
+  <a href="death.php"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
 <div class="toast" id="toast"></div>
 <div class="err-pop-overlay" id="ffErrPop" hidden>
     <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="ffErrPopMsg">
-        <span class="err-pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+        <span class="err-pop-icon" aria-hidden="true"><span class="mi">error</span></span>
         <p class="err-pop-msg" id="ffErrPopMsg"></p>
         <button type="button" class="btn btn-main err-pop-btn" id="ffErrPopBtn">ঠিক আছে</button>
     </div>
 </div>
 <style>
-.err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .err-pop-overlay[hidden]{display:none}
-.err-pop{background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(15,23,42,.25);max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:errPopIn .18s ease}
-@keyframes errPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-.err-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#FEF5F4;color:#B42318;margin-bottom:12px}
-.err-pop-icon svg{width:26px;height:26px}
-.err-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:#12233F}
+.err-pop{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:340px;width:100%;padding:22px 20px 18px;text-align:center;animation:errPopIn .2s ease}
+@keyframes errPopIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.err-pop-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fdecec;color:#dc2626;margin:0 auto 12px}
+.err-pop-icon .mi{font-size:28px}
+.err-pop-msg{margin:0 0 16px;font-size:14.5px;font-weight:600;line-height:1.55;color:#141a26}
 .err-pop-btn{width:100%}
 </style>
 <script>
@@ -2236,8 +2241,9 @@ function ff_page_close(): void
     window.ffShowErrPop = showErrPop;
     window.ffCloseErrPop = closeErrPop;
     if (popBtn) popBtn.addEventListener('click', closeErrPop);
-    pop.addEventListener('click', function (ev) { if (ev.target === pop) closeErrPop(); });
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !pop.hidden) closeErrPop(); });
+    // Preview rule (same as the confirm/failure popups): this popup
+    // closes ONLY via its "ঠিক আছে" button — no Esc / backdrop
+    // dismissal handlers are registered on purpose.
     if (window.__ffBootError) { showErrPop(window.__ffBootError); window.__ffBootError = ''; }
 })();
 </script>
@@ -2348,21 +2354,22 @@ function ff_render_result(array $result): void
     ?>
     <div class="bd-result">
     <div class="bd-id-card">
-    <div class="bd-id-top">
-    <div class="bd-id-main"><span class="bd-id-label">আবেদন আইডি</span><strong class="bd-id-value"><?php echo ff_h($app); ?></strong></div>
-    <button type="button" class="bd-copy-btn" id="bdCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="bdCopyBtnText">কপি করুন</span></button>
+    <span class="bd-id-label">আবেদন আইডি</span>
+    <div class="bd-id-row">
+    <strong class="bd-id-value"><?php echo ff_h($app); ?></strong>
+    <button type="button" class="bd-copy-btn" id="bdCopyBtn"><span class="mi" aria-hidden="true">content_copy</span><span id="bdCopyBtnText">কপি করুন</span></button>
     </div>
     <div class="bd-id-summary">
-    <div class="bd-sum-cell"><span>নাম</span><strong><?php echo ff_h($nameBn); ?></strong></div>
-    <div class="bd-sum-cell"><span>জন্ম তারিখ</span><strong><?php echo ff_h($dobEn); ?></strong></div>
-    <div class="bd-sum-cell"><span>পিতার নাম</span><strong><?php echo ff_h($fatherBn); ?></strong></div>
-    <div class="bd-sum-cell"><span>মাতার নাম</span><strong><?php echo ff_h($motherBn); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>নাম</span><strong><?php echo ff_h($nameBn); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">calendar_month</span>জন্ম তারিখ</span><strong><?php echo ff_h($dobEn); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>পিতার নাম</span><strong><?php echo ff_h($fatherBn); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>মাতার নাম</span><strong><?php echo ff_h($motherBn); ?></strong></div>
     </div>
     </div>
     <div class="bd-result-actions">
-    <?php if ($copyUrl !== '') { ?><a class="bd-btn bd-btn-main" href="<?php echo ff_h($copyUrl); ?>" target="_blank" rel="noopener">আবেদন কপি প্রিন্ট</a><?php } ?>
-    <a class="bd-btn bd-btn-ghost" href="<?php echo ff_h(basename(__FILE__)); ?>">নতুন আবেদন</a>
-    <a class="bd-btn bd-btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a>
+    <?php if ($copyUrl !== '') { ?><a class="bd-btn bd-btn-main" href="<?php echo ff_h($copyUrl); ?>" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">description</span>আবেদন কপি প্রিন্ট</a><?php } ?>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo ff_h(basename(__FILE__)); ?>"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a>
+    <a class="bd-btn bd-btn-ghost" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত আবেদন</a>
     </div>
     </div>
     <script>
@@ -2546,14 +2553,12 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <?php if ($ffBootError !== '') { ?>
 <script>window.__ffBootError=<?php echo json_encode('BDRIS সেশনে সংযোগ করা যায়নি: ' . $ffBootError . ' — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', JSON_UNESCAPED_UNICODE); ?>;</script>
 <?php } ?>
-<div class="bd-title-row"><h1>জন্ম নিবন্ধন আবেদন</h1><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span id="autosaveChipText">অটো-সেভ চালু</span></span></div>
-<div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></span><span style="flex:1;min-width:180px">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে (<b id="draftTime">—</b>)।</span><button type="button" class="btn btn-danger btn-sm" id="discardDraftBtn">খসড়া মুছুন</button></div>
+<div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <span id="draftTime">—</span></span></span><button type="button" class="btn btn-ghost btn-sm" id="discardDraftBtn"><span class="mi" aria-hidden="true">delete</span>খসড়া মুছুন</button></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
-<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">business</span></span><h2>নিবন্ধন কার্যালয়</h2></div><div class="card-body">
-<div class="office"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg></span><div style="flex:1;min-width:220px"><strong id="officeTitle"><?php echo ff_h(ff_office_label($ffDefaultOffice)); ?></strong><small><span id="officeSub"><?php echo ff_h($ffDefaultOffice['bn']); ?>, সোনাতলা, বগুড়া, রাজশাহী</span> · ডিফল্ট কার্যালয়</small>
-<label class="field" style="margin-top:10px"><span class="bd-sr-only">কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select></label>
-</div></div>
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">apartment</span></span><h2>নিবন্ধন কার্যালয়</h2><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><span class="mi" aria-hidden="true">cloud_done</span></span><span id="autosaveChipText">অটো-সেভ চালু</span></span><span class="card-sub">জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</span></div><div class="card-body">
+<div class="office"><span class="ic"><span class="mi" aria-hidden="true">apartment</span></span><div style="flex:1;min-width:220px"><strong id="officeTitle"><?php echo ff_h(ff_office_label($ffDefaultOffice)); ?></strong><small><span id="officeSub"><?php echo ff_h($ffDefaultOffice['bn']); ?>, সোনাতলা, বগুড়া, রাজশাহী</span> · ডিফল্ট কার্যালয়</small></div></div>
+<label class="field" style="margin-top:12px"><span class="bd-sr-only">কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%" aria-label="কার্যালয় নির্বাচন করুন"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select></label>
 <input type="hidden" name="geoDiv" id="geoDiv" value="6">
 <input type="hidden" name="geoDist" id="geoDist" value="52">
 <input type="hidden" name="geoCity" id="geoCity" value="121">
@@ -2575,14 +2580,14 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="geoWardNameEn" id="geoWardNameEn" value="">
 </div></section>
 
-<section class="card" id="secChild"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">child_friendly</span></span><h2>শিশুর তথ্য</h2></div><div class="card-body">
+<section class="card" id="secChild"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>শিশুর তথ্য</h2></div><div class="card-body">
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">নামের প্রথম অংশ (বাংলায়)</span><input name="personFirstBn" id="personFirstBn" autocomplete="off" placeholder="নামের প্রথম অংশ (বাংলায়)"></label>
-<label class="field"><span class="bd-sr-only">নামের শেষ অংশ (বাংলায়) *</span><input name="personLastBn" id="personLastBn" autocomplete="off" placeholder="নামের শেষ অংশ (বাংলায়)" required></label>
+<label class="field"><span class="bd-sr-only">নামের শেষ অংশ (বাংলায়) *</span><input name="personLastBn" id="personLastBn" autocomplete="off" placeholder="নামের শেষ অংশ (বাংলায়) *" required></label>
 <label class="field"><span class="bd-sr-only">First name (English)</span><input name="personFirstEn" id="personFirstEn" autocomplete="off" placeholder="First name (English)"></label>
-<label class="field"><span class="bd-sr-only">Last name (English) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="Last name (English)" required></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10" required></label>
-<div class="field"><span class="bd-sr-only" id="genderLabel">লিঙ্গ *</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="genderLabel"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false" aria-label="পুরুষ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg></button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false" aria-label="মহিলা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M4.9 10.8c-.5 2.9-.4 5.9.3 8.6M19.1 10.8c.5 2.9.4 5.9-.3 8.6"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg></button><button type="button" class="bd-gender-opt bd-gender-opt-sm" data-gender="THIRD_GENDER" role="radio" aria-checked="false" aria-label="তৃতীয় লিঙ্গ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.2 13.2h.01M14.8 13.2h.01"/><path d="M9.5 16.4h5"/></svg></button></div><select name="gender" id="gender" class="bd-sr-select" required aria-label="লিঙ্গ"><option value="">নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></div>
+<label class="field"><span class="bd-sr-only">Last name (English) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="Last name (English) *" required></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY *" inputmode="numeric" maxlength="10" required></label>
+<div class="field"><span class="bd-sr-only" id="genderLabel">লিঙ্গ *</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="genderLabel"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false" aria-label="পুরুষ"><span class="mi" aria-hidden="true">face</span></button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false" aria-label="মহিলা"><span class="mi" aria-hidden="true">face_3</span></button><button type="button" class="bd-gender-opt bd-gender-opt-sm" data-gender="THIRD_GENDER" role="radio" aria-checked="false" aria-label="তৃতীয় লিঙ্গ"><span class="mi" aria-hidden="true">face_2</span></button></div><select name="gender" id="gender" class="bd-sr-select" required aria-label="লিঙ্গ"><option value="">লিঙ্গ নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></div>
 <label class="field"><span class="bd-sr-only">সন্তান সংখ্যা *</span><select name="thChild" id="thChild" required>
 <?php for ($i = 1; $i <= 11; $i++) { echo '<option value="' . $i . '">' . $i . '</option>'; } ?>
 </select></label>
@@ -2591,7 +2596,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="name-preview">পুরো নাম: <strong id="namePreviewBn">—</strong> / <strong id="namePreviewEn">—</strong></div>
 </div></section>
 
-<section class="card" id="secAddress"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">place</span></span><h2>জন্মস্থানের ঠিকানা</h2></div><div class="card-body">
+<section class="card" id="secAddress"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">home</span></span><h2>জন্মস্থানের ঠিকানা</h2></div><div class="card-body">
 <div class="grid2">
 <label class="field hidden"><span>দেশ <b>*</b></span><select id="birthPlaceCountry" disabled><option value="1" data-level="0" data-name-en="BANGLADESH" selected>বাংলাদেশ</option></select></label>
 <label class="field hidden"><span>বিভাগ <b>*</b></span><select id="birthPlaceDiv" disabled><option value="6" data-level="1" data-name-en="RAJSHAHI DIVISION" selected>রাজশাহী বিভাগ</option></select></label>
@@ -2614,33 +2619,36 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div></section>
 
 <div class="parent-pair" id="secParents">
-<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">man</span></span><h2>পিতার তথ্য</h2></div><div class="card-body">
-<div class="grid2 parent-verify-fields" style="margin-bottom:16px">
-<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="17" placeholder="জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)"></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ (ঐচ্ছিক)</span><input name="fatherDob" id="fatherDob" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>পিতার তথ্য</h2></div><div class="card-body">
+<div class="grid2 parent-verify-fields" style="margin-bottom:12px">
+<label class="field"><span class="bd-sr-only">পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="17" placeholder="পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)"></label>
+<label class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
-<label class="field"><span class="bd-sr-only">পিতার নাম (বাংলায়) *</span><input name="fatherNameBn" id="fatherNameBn" placeholder="পিতার নাম (বাংলায়)" required></label>
-<div class="field" style="margin-top:16px"><span class="bd-sr-only">পিতার নাম (English) *</span><div class="input-group"><input name="fatherNameEn" id="fatherNameEn" aria-label="পিতার নাম (English)" placeholder="Father's name (English)" required><button type="button" class="btn btn-ghost verify-btn hidden" id="fatherVerifyBtn" data-type="father">যাচাই</button></div></div>
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">পিতার নাম (বাংলায়) *</span><input name="fatherNameBn" id="fatherNameBn" placeholder="পিতার নাম (বাংলায়) *" required></label>
+<div class="field"><span class="bd-sr-only">পিতার নাম (English) *</span><div class="input-group"><input name="fatherNameEn" id="fatherNameEn" aria-label="পিতার নাম (English)" placeholder="Father's name (English) *" required><button type="button" class="btn btn-ghost verify-btn hidden" id="fatherVerifyBtn" data-type="father">যাচাই</button></div></div>
+</div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">woman</span></span><h2>মাতার তথ্য</h2></div><div class="card-body">
-<div class="grid2 parent-verify-fields" style="margin-bottom:16px">
-<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="17" placeholder="জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)"></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ (ঐচ্ছিক)</span><input name="motherDob" id="motherDob" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>মাতার তথ্য</h2></div><div class="card-body">
+<div class="grid2 parent-verify-fields" style="margin-bottom:12px">
+<label class="field"><span class="bd-sr-only">মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="17" placeholder="মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)"></label>
+<label class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
-<label class="field"><span class="bd-sr-only">মাতার নাম (বাংলায়) *</span><input name="motherNameBn" id="motherNameBn" placeholder="মাতার নাম (বাংলায়)" required></label>
-<div class="field" style="margin-top:16px"><span class="bd-sr-only">মাতার নাম (English) *</span><div class="input-group"><input name="motherNameEn" id="motherNameEn" aria-label="মাতার নাম (English)" placeholder="Mother's name (English)" required><button type="button" class="btn btn-ghost verify-btn hidden" id="motherVerifyBtn" data-type="mother">যাচাই</button></div></div>
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">মাতার নাম (বাংলায়) *</span><input name="motherNameBn" id="motherNameBn" placeholder="মাতার নাম (বাংলায়) *" required></label>
+<div class="field"><span class="bd-sr-only">মাতার নাম (English) *</span><div class="input-group"><input name="motherNameEn" id="motherNameEn" aria-label="মাতার নাম (English)" placeholder="Mother's name (English) *" required><button type="button" class="btn btn-ghost verify-btn hidden" id="motherVerifyBtn" data-type="mother">যাচাই</button></div></div>
+</div>
 </div></section>
 </div>
 
 <input type="hidden" name="relationWithApplicant" id="relationWithApplicant" value="OTHERS">
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
-<section class="card" id="secDocs"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">attach_file</span></span><h2>সংযুক্তি</h2></div><div class="card-body">
-<div class="uploader"><label class="field type-select"><span class="bd-sr-only">সংযুক্তির ধরন *</span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button></div><?php } ?></div>
+<section class="card" id="secDocs"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">upload_file</span></span><h2>সংযুক্তি</h2></div><div class="card-body">
+<div class="uploader"><label class="field type-select"><span class="bd-sr-only">সংযুক্তির ধরন *</span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-ghost" id="uploadBtn"><span class="mi" aria-hidden="true">upload_file</span>আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button></div><?php } ?></div>
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
-<div class="hint">JPG, PNG বা PDF · সর্বোচ্চ <?php echo ff_upload_cap_label(); ?> মেগাবাইট · প্রতিটি ধরনের জন্য আলাদা ফাইল</div>
 <div id="typeHint" class="notice hidden"></div>
 <div class="files" id="fileList"></div>
 </div></section>
@@ -2648,62 +2656,74 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
 <div class="relay-modal hidden" id="relaySessionModal" role="dialog" aria-modal="true" aria-labelledby="relaySessionTitle">
 <div class="relay-box wide">
-<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg></div>
-<h3 id="relaySessionTitle">মোবাইল থেকে ছবি পাঠান</h3>
+<div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">qr_code_2</span></span><h3 id="relaySessionTitle">মোবাইল থেকে ছবি</h3><button type="button" class="relay-x" id="relaySessX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
+<div class="relay-body">
+<div class="relay-qrcard">
 <div class="relay-qr" id="relaySessQr"></div>
+<div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="relaySessCount">১০:০০</b></div>
+</div>
 <div class="relay-linkrow hidden" id="relaySessLinkRow">
 <span class="relay-linktext" id="relaySessLinkText"></span>
-<button type="button" class="relay-copybtn" id="relaySessCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>লিংক কপি করুন</span></button>
+<button type="button" class="relay-copybtn" id="relaySessCopyBtn"><span class="mi" aria-hidden="true">content_copy</span><span>কপি</span></button>
 </div>
 <div class="relay-slots" id="relaySessSlots"></div>
 <p class="relay-status" id="relaySessStatus">তৈরি হচ্ছে…</p>
-<p class="relay-count">মেয়াদ বাকি: <b id="relaySessCount">১০:০০</b></p>
-<div class="relay-actions">
-<button type="button" class="btn btn-main hidden" id="relaySessRetry">নতুন QR কোড নিন</button>
-<button type="button" class="btn btn-ghost" id="relaySessClose">বন্ধ করুন</button>
+</div>
+<div class="relay-foot">
+<button type="button" class="btn btn-ghost hidden" id="relaySessRetry">নতুন QR কোড নিন</button>
+<button type="button" class="btn btn-main" id="relaySessClose">বন্ধ করুন</button>
 </div>
 </div>
 </div>
 <style>
-.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;overflow-y:auto}
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow-y:auto}
 .relay-modal.hidden{display:none}
-.relay-box{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.25);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;text-align:center}
-.relay-ico{width:48px;height:48px;border-radius:12px;background:var(--brand-soft,#eef4ff);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
-.relay-ico svg{width:24px;height:24px}
-.relay-box h3{margin:0 0 4px;font-size:19px}
-.relay-qr{display:grid;place-items:center;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.relay-qr svg{width:210px;height:210px;max-width:70vw}
-.relay-status{margin:12px 0 2px;font-weight:600}
-.relay-status.relay-ok{color:var(--ok)}
-.relay-count{margin:0;color:var(--muted);font-size:13.5px}
-.relay-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
-.relay-actions .btn{min-height:44px}
-.relay-box.wide{max-width:430px}
-.relay-linkrow{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.relay-box{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:420px;width:100%;min-width:0;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:left}
+.relay-head{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid #e4e8f0;position:sticky;top:0;background:#fff;z-index:1}
+.relay-head h3{margin:0;font-size:15px;font-weight:700;color:#141a26}
+.relay-hicon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:#e6f0ff;color:#1677ff}
+.relay-hicon .mi{font-size:19px}
+.relay-x{margin-left:auto;border:0;background:#f7f8fb;border-radius:50%;width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;color:#5b6579;cursor:pointer;padding:0}
+.relay-x:hover{background:#e4e8f0;color:#141a26}
+.relay-x .mi{font-size:19px}
+.relay-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.relay-qrcard{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.relay-qr{display:grid;place-items:center;line-height:0}
+.relay-qr svg{width:164px;height:164px;max-width:70vw;display:block}
+.relay-count{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#3c465c;background:#eef1f6;border-radius:99px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.relay-count .mi{font-size:15px;color:#5b6579}
+.relay-count b{font-weight:700}
+.relay-status{margin:0;font-size:13.5px;font-weight:600;color:#5b6579;text-align:center}
+.relay-status.relay-ok{color:#16a34a}
+.relay-foot{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.relay-foot .btn{width:100%;min-height:44px}
+.relay-linkrow{display:flex;gap:8px;align-items:stretch}
 .relay-linkrow.hidden{display:none}
-.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f4f7fc;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;text-align:left}
-.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--brand);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
-.relay-copybtn svg{width:15px;height:15px;flex:0 0 auto}
-.relay-copybtn:hover{background:#f5f9ff}
+.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f7f8fb;border:1px solid #e4e8f0;border-radius:9px;padding:0 11px;height:40px;font-size:12.5px;color:#5b6579;display:flex;align-items:center;text-align:left}
+.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#141a26;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.relay-copybtn .mi{font-size:18px}
+.relay-copybtn:hover{background:#f7f8fb}
 .relay-copybtn:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
-.relay-copybtn.copied{color:var(--ok);border-color:var(--ok)}
-.relay-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px;text-align:left;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
+.relay-copybtn.copied{background:#16a34a;border-color:transparent;color:#fff}
+.relay-slots{display:flex;flex-direction:column;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
 .relay-slots:empty{display:none}
-.relay-slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;min-width:0}
-.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
-.relay-slot .st{flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
-.relay-slot .st svg{width:15px;height:15px;flex:0 0 auto}
-.relay-slot.is-received .st{color:#b45309}
-.relay-slot.is-done{border-color:#bbf7d0;background:#f0fdf4}
-.relay-slot.is-done .st{color:var(--ok)}
+.relay-slot{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #e4e8f0;font-size:13.5px;background:#fff;min-width:0}
+.relay-slot:last-child{border-bottom:0;padding-bottom:2px}
+.relay-slot:first-child{padding-top:2px}
+.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45;font-weight:600;color:#141a26}
+.relay-slot .st{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f7f8fb;color:#5b6579;white-space:nowrap}
+.relay-slot .st .mi{font-size:14px}
+.relay-slot.is-received .st{background:#fdf3e3;color:#d97706}
+.relay-slot.is-done .st{background:#e8f7ee;color:#16a34a}
+@media(max-width:520px){.relay-modal{padding:12px}.relay-body{padding:14px}.relay-foot{padding:0 14px 14px}.relay-qrcard{padding:16px 12px 14px}.relay-qr svg{width:156px;height:156px}}
 </style>
 <?php } ?>
 
-<section class="card" id="secApplicant"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2></div><div class="card-body">
+<section class="card" id="secApplicant"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2><span class="card-sub">যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</span></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">আবেদনকারীর নাম (English) *</span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" placeholder="আবেদনকারীর নাম (English)" required></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর"></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর নাম (English) *</span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" placeholder="আবেদনকারীর নাম (English) *" required></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)"></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="আবেদনকারীর জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
 <?php if ($ffApplicantNeedsSetup) { ?>
 <div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য একবার সেট করুন — তথ্য বদলালেই আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং পরের আবেদনগুলোতে স্বয়ংক্রিয়ভাবে বসবে।</div>
@@ -2712,56 +2732,56 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <?php } ?>
 </div></section>
 
-<section class="card" id="secReview"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">fact_check</span></span><h2>পর্যালোচনা</h2></div><div class="card-body">
+<section class="card" id="secReview"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">fact_check</span></span><h2>পর্যালোচনা</h2><span class="card-sub">জমা দেওয়ার আগে তথ্যগুলো মিলিয়ে নিন</span></div>
 <div class="bd-review-grid" id="reviewGrid">
-<div class="bd-cell"><span class="bd-cell-label">নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvNameBn">—</strong></div>
-<div class="bd-cell"><span class="bd-cell-label">নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvNameEn">—</strong></div>
-<div class="bd-cell"><span class="bd-cell-label">জন্ম তারিখ</span><strong class="bd-cell-value" id="rvDob">—</strong></div>
-<div class="bd-cell"><span class="bd-cell-label">লিঙ্গ</span><strong class="bd-cell-value bd-gender-val"><span class="bd-face" id="rvGenderIcon" aria-hidden="true"></span><span class="bd-sr-only" id="rvGenderText">—</span></strong></div>
-<div class="bd-cell"><span class="bd-cell-label">পিতার নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvFatherBn">—</strong></div>
-<div class="bd-cell"><span class="bd-cell-label">পিতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvFatherEn">—</strong></div>
-<div class="bd-cell"><span class="bd-cell-label">মাতার নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvMotherBn">—</strong></div>
-<div class="bd-cell"><span class="bd-cell-label">মাতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvMotherEn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">person</span>নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvNameBn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">language</span>নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvNameEn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">calendar_month</span>জন্ম তারিখ</span><strong class="bd-cell-value" id="rvDob">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">wc</span>লিঙ্গ</span><strong class="bd-cell-value bd-gender-val"><span class="bd-gic" aria-hidden="true"><span class="mi" id="rvGenderIcon"></span></span><span id="rvGenderText">—</span></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">person</span>পিতার নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvFatherBn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">language</span>পিতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvFatherEn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">person</span>মাতার নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvMotherBn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">language</span>মাতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvMotherEn">—</strong></div>
 </div>
-<div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-goto="secChild">শিশুর তথ্য</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secAddress">ঠিকানা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secParents">পিতা-মাতা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secDocs">সংযুক্তি</button></div>
-</div></section>
+</section>
 
-<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">sms</span></span><h2>মোবাইল যাচাই</h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">smartphone</span></span><h2>মোবাইল যাচাই</h2><span class="card-sub">ওটিপি কোড দিয়ে আবেদন নিশ্চিত করুন</span></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" id="phone" placeholder="মোবাইল নম্বর — 01XXXXXXXXX" inputmode="tel" maxlength="14" required></label>
+<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" id="phone" placeholder="মোবাইল নম্বর * — 01XXXXXXXXX" inputmode="tel" maxlength="14" required></label>
+<div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-ghost" id="sendOtpBtn"><span class="mi" aria-hidden="true">send</span>ওটিপি পাঠান</button></div>
 </div>
-<div class="actions"><button type="button" class="btn btn-ghost" id="sendOtpBtn">ওটিপি পাঠান</button></div>
-<div class="grid2 hidden" id="otpBox" style="margin-top:14px">
-<label class="field"><span class="bd-sr-only">ওটিপি কোড *</span><input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="ওটিপি কোড"></label>
-<div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-main" id="verifyOtpBtn">যাচাই করুন</button></div>
+<div class="grid2 hidden" id="otpBox" style="margin-top:12px">
+<label class="field"><span class="bd-sr-only">ওটিপি কোড *</span><input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="ওটিপি কোড *"></label>
+<div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-ghost" id="verifyOtpBtn"><span class="mi" aria-hidden="true">check_circle</span>যাচাই করুন</button></div>
 </div>
-<div class="status" id="verifyStatus"><span>মোবাইল যাচাই</span><b>হয়নি</b></div>
+<div class="status" id="verifyStatus"><span>মোবাইল যাচাই —</span><b>হয়নি</b></div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">send</span></span><h2>চূড়ান্ত জমা</h2></div><div class="card-body">
 <input type="hidden" name="declaration" value="on">
 <div class="alert err hidden" id="submitErr" role="alert" style="margin-bottom:12px"></div>
 <div class="alert ok hidden" id="submitOk" role="status" style="margin-bottom:12px"></div>
-<div class="actions"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>>আবেদন জমা দিন</button><span class="hint" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm" id="clearDraftBtn">খসড়া মুছুন</button></div>
-</div></section>
+<div class="actions end"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>><span class="mi" aria-hidden="true">send</span>আবেদন জমা দিন</button><span class="hint hidden" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm hidden" id="clearDraftBtn">খসড়া মুছুন</button></div>
 </form>
 <div class="bd-modal-overlay" id="bdConfirmPop" hidden>
     <div class="bd-modal wide" role="alertdialog" aria-modal="true" aria-labelledby="bdConfirmTitle">
-        <h3 class="bd-modal-title" id="bdConfirmTitle">জমা দেওয়ার আগে আবার মিলিয়ে নিন</h3>
+        <div class="bd-confirm-head">
+            <span class="bd-confirm-ic" aria-hidden="true"><span class="mi">fact_check</span></span>
+            <h3 class="bd-modal-title" id="bdConfirmTitle">জমা দেওয়ার আগে আবার মিলিয়ে নিন</h3>
+        </div>
         <div class="bd-confirm-review" id="bdConfirmReview"></div>
         <div class="bd-modal-actions">
-            <button type="button" class="bd-btn bd-btn-ghost" id="bdConfirmBack">আবার দেখুন</button>
-            <button type="button" class="bd-btn bd-btn-main" id="bdConfirmGo">নিশ্চিত করে জমা দিন</button>
+            <button type="button" class="bd-btn bd-btn-ghost" id="bdConfirmBack"><span class="mi" aria-hidden="true">arrow_back</span>আবার দেখুন</button>
+            <button type="button" class="bd-btn bd-btn-main" id="bdConfirmGo"><span class="mi" aria-hidden="true">check_circle</span>নিশ্চিত করে জমা দিন</button>
         </div>
     </div>
 </div>
 <div class="bd-modal-overlay" id="bdFailPop" hidden>
     <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="bdFailMsg">
-        <span class="bd-modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+        <span class="bd-modal-icon" aria-hidden="true"><span class="mi">error</span></span>
         <p class="bd-modal-msg" id="bdFailMsg"></p>
-        <details class="bd-fail-debug" id="bdFailDebug" hidden><summary>প্রযুক্তিগত তথ্য</summary><pre id="bdFailDebugText"></pre></details>
+        <details class="bd-fail-debug" id="bdFailDebug" hidden><summary><span class="mi" aria-hidden="true">code</span>প্রযুক্তিগত তথ্য</summary><pre id="bdFailDebugText"></pre></details>
         <div class="bd-modal-actions single">
-            <button type="button" class="bd-btn bd-btn-main" id="bdFailBack">ফিরে যান</button>
+            <button type="button" class="bd-btn bd-btn-main" id="bdFailBack"><span class="mi" aria-hidden="true">arrow_back</span>ফিরে যান</button>
         </div>
     </div>
 </div>
@@ -2814,14 +2834,13 @@ function renderFiles(){
   const s=document.createElement('strong');s.textContent=a.typeName||('সংযুক্তি #'+a.type);
   const m=document.createElement('small');m.textContent=(a.name||'file')+' · '+Math.max(1,Math.round((Number(a.size)||0)/1024))+' KB';
   t.appendChild(s);t.appendChild(m);
-  const id=document.createElement('span');id.className='id';id.textContent='#'+a.type;
-  row.appendChild(t);row.appendChild(id);
+  row.appendChild(t);
   if(missing.length&&a.file){
    const rb=document.createElement('button');rb.type='button';rb.className='btn btn-ghost btn-sm';rb.textContent='একই ফাইল';rb.title='এই ফাইলটি পরের সংযুক্তিতেও ব্যবহার করুন';
    rb.addEventListener('click',async function(){const targets=missingTypes();if(!targets.length){toast('অন্য কোনো সংযুক্তি বাকি নেই',true);return}const target=targets[0];setBusy(rb,true);uploadProg('forward');try{const j=await post('reuse',{id:String(a.id),type:target.id,typeName:target.name});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();uploadProg('done');setTimeout(hideUploadProg,700);toast('একই ফাইল "'+target.name+'"-এ যোগ হয়েছে')}catch(e){hideUploadProg();toast(e.message,true);setBusy(rb,false)}});
    row.appendChild(rb);
   }
-  const b=document.createElement('button');b.type='button';b.className='btn btn-danger btn-sm';b.textContent='মুছুন';
+  const b=document.createElement('button');b.type='button';b.className='adel';b.setAttribute('aria-label','সংযুক্তি মুছুন');b.innerHTML='<span class="mi" aria-hidden="true">delete</span>';
   b.addEventListener('click',async function(){b.disabled=true;try{const j=await post('remove',{id:String(a.id)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();toast('সংযুক্তি মুছে ফেলা হয়েছে')}catch(e){toast(e.message,true);b.disabled=false}});
   row.appendChild(b);
   box.appendChild(row);
@@ -2915,7 +2934,7 @@ $('#voterArea').addEventListener('change',applyVoterArea);
 ['birthPlaceDiv','birthPlaceDist','birthPlaceCityCorpCantOrUpazila','birthPlacePaurasavaOrUnion','birthPlaceWardInPaurasavaOrUnion'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('change',function(){setTimeout(syncGeoNames,0)})});
 ['birthPlaceVilAreaTownBn','birthPlaceVilAreaTownEn'].forEach(function(id){const el=document.getElementById(id);const h=document.querySelector('input[name="'+id+'"]');if(el&&h)el.addEventListener('input',function(){h.value=el.value})});
 
-function setBusy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.old=btn.textContent;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.textContent=btn.dataset.old}}
+function setBusy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.old=btn.innerHTML;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.innerHTML=btn.dataset.old}}
 function otpNames(){return {'personInfoForBirth.personNameBn':fullName('personFirstBn','personLastBn'),'personInfoForBirth.personNameEn':fullName('personFirstEn','personLastEn'),'personInfoForBirth.father.personNameBn':val('fatherNameBn'),'personInfoForBirth.father.personNameEn':val('fatherNameEn'),'personInfoForBirth.mother.personNameBn':val('motherNameBn'),'personInfoForBirth.mother.personNameEn':val('motherNameEn')}}
 function otpPayload(){return {phone:val('phone'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
 let verified=<?php echo $ffVerified ? 'true' : 'false'; ?>;
@@ -2931,18 +2950,13 @@ $('#fileInput').addEventListener('change',async function(){const f=this.files&&t
 
 const appForm=$('#appForm');
 function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=String(v||'').trim()||'—'}
-const BD_FACES={
- MALE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg>',
- FEMALE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M4.9 10.8c-.5 2.9-.4 5.9.3 8.6M19.1 10.8c.5 2.9.4 5.9-.3 8.6"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg>',
- THIRD_GENDER:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.2 13.2h.01M14.8 13.2h.01"/><path d="M9.5 16.4h5"/></svg>'
-};
 function updateReview(){
  setText('rvNameBn',fullName('personFirstBn','personLastBn'));
  setText('rvNameEn',fullName('personFirstEn','personLastEn'));
  setText('rvDob',enDigits(val('dob')));
  const g=$('#gender');const gv=g?g.value:'';
  setText('rvGenderText',g&&gv?g.options[g.selectedIndex].textContent:'');
- const gi=$('#rvGenderIcon');if(gi)gi.innerHTML=gv?(BD_FACES[gv]||''):'';
+ const gi=$('#rvGenderIcon');if(gi)gi.textContent=gv==='FEMALE'?'face_3':(gv==='THIRD_GENDER'?'face_2':(gv?'face':''));
  setText('rvFatherBn',val('fatherNameBn'));
  setText('rvFatherEn',val('fatherNameEn'));
  setText('rvMotherBn',val('motherNameBn'));
@@ -3059,8 +3073,9 @@ let draftDirty=false;let draftOff=false;
 function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return String(d.fields[k]||'').trim()!==''}))}
 function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.fields?d:null}catch(e){return null}}
 function dropDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-const BD_CHIP_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-const BD_CHIP_SYNC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+const BD_CHIP_IDLE='<span class="mi" aria-hidden="true">cloud_done</span>';
+const BD_CHIP_CHECK='<span class="mi" aria-hidden="true">check</span>';
+const BD_CHIP_SYNC='<span class="mi" aria-hidden="true">sync</span>';
 let bdChipTimer=0;
 function bdSaveChip(state){
  const chip=$('#autosaveChip');if(!chip)return;
@@ -3069,7 +3084,7 @@ function bdSaveChip(state){
  clearTimeout(bdChipTimer);
  if(state==='saving'){chip.classList.add('is-saving');if(ic)ic.innerHTML=BD_CHIP_SYNC;if(tx)tx.textContent='সেভ হচ্ছে…'}
  else if(state==='saved'){chip.classList.add('is-saved');if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='অটো-সেভ হয়েছে';bdChipTimer=setTimeout(function(){bdSaveChip('idle')},4000)}
- else{if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='অটো-সেভ চালু'}
+ else{if(ic)ic.innerHTML=BD_CHIP_IDLE;if(tx)tx.textContent='অটো-সেভ চালু'}
 }
 function saveDraft(){if(draftOff)return;try{const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});const d={v:1,at:Date.now(),fields:f};if(draftHasData(d)){bdSaveChip('saving');localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setTimeout(function(){bdSaveChip('saved')},450)}else{dropDraft();bdSaveChip('idle')}}catch(e){}}
 function scheduleDraft(){draftDirty=true}
@@ -3115,7 +3130,7 @@ if(draftHasData(autoDraft))applyDraft(autoDraft);
 var relayAllBtn=document.getElementById('relayAllBtn');
 var sModal=document.getElementById('relaySessionModal');
 if(!relayAllBtn||!sModal)return;
-var ICO_CHECK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICO_CHECK_SM='<span class="mi" aria-hidden="true">check</span>';
 function wireCopy(btn,getText){
   if(!btn)return;
   var orig=btn.innerHTML,lock=false;
@@ -3147,8 +3162,8 @@ var sQr=document.getElementById('relaySessQr'),sStatus=document.getElementById('
     sCopyBtn=document.getElementById('relaySessCopyBtn');
 var sTimer=null,sCountTimer=null,sToken=null,sDeadline=0,sBusy=false,sUrl='';
 wireCopy(sCopyBtn,function(){return sUrl});
-var ICO_CLOCK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-var ICO_UP_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>';
+var ICO_CLOCK_SM='<span class="mi" aria-hidden="true">schedule</span>';
+var ICO_UP_SM='<span class="mi" aria-hidden="true">upload</span>';
 function sStopTimers(){if(sTimer){clearInterval(sTimer);sTimer=null}if(sCountTimer){clearInterval(sCountTimer);sCountTimer=null}}
 function sCloseModal(){sStopTimers();sModal.classList.add('hidden');sToken=null;sUrl=''}
 function sTickCount(){sCount.textContent=fmtLeft(sDeadline-Date.now());if(Date.now()>sDeadline){sStopTimers();sStatus.textContent='মেয়াদ শেষ';sRetry.classList.remove('hidden')}}
@@ -3226,6 +3241,8 @@ async function startSessRelay(){
 relayAllBtn.addEventListener('click',startSessRelay);
 sRetry.addEventListener('click',function(){sRetry.classList.add('hidden');startSessRelay()});
 sClose.addEventListener('click',sCloseModal);
+var sX=document.getElementById('relaySessX');
+if(sX)sX.addEventListener('click',sCloseModal);
 sModal.addEventListener('click',function(e){if(e.target===sModal)sCloseModal()});
 })();
 </script>

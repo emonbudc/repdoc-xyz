@@ -92,7 +92,8 @@ function doc_file_cell(array $row, string $kind): string
         ? repdoc_url('admin/document-file.php?log=' . (int) $row['id'] . '&kind=' . $kind)
         : repdoc_url($path);
     return '<a href="' . e($url) . '" target="_blank" rel="noopener">'
-         . '<img class="doc-thumb" src="' . e($url) . '" alt="" loading="lazy">'
+         . '<img class="doc-thumb" src="' . e($url) . '" alt="" loading="lazy" onerror="this.classList.add(\'is-missing\')">'
+         . '<span class="doc-thumb-ph" aria-hidden="true"><span class="material-icons">image</span></span>'
          . '</a>';
 }
 
@@ -198,7 +199,7 @@ admin_notice();
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                             </form>
                         </td>
                         <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>

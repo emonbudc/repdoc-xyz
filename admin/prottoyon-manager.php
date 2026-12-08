@@ -125,7 +125,7 @@ admin_notice();
                                 <input type="checkbox" name="active" value="1"<?= (int) $row['active'] === 1 ? ' checked' : '' ?> onchange="this.form.submit()">
                                 <span class="track"></span>
                             </label>
-                            <button type="submit" class="btn btn-secondary btn-sm">সেভ</button>
+                            <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                         </form>
                     <?php else: ?>
                         <span class="adm-chip adm-chip-sub-off">মূল্য-কি নেই</span>

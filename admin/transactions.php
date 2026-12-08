@@ -120,7 +120,7 @@ admin_notice();
                         </td>
                         <td class="balance"><?= (int) $tx['balance_after'] ?></td>
                         <td class="cell-sub"><?= e((string) $tx['tool_key']) ?: '—' ?></td>
-                        <td><?= e((string) $tx['reason']) ?></td>
+                        <td><?php if ((string) $tx['reason'] !== ''): ?><span class="pill pill-user"><?= e((string) $tx['reason']) ?></span><?php else: ?>—<?php endif; ?></td>
                         <td class="cell-sub"><?= ((int) $tx['actor_id']) > 0 ? 'admin #' . (int) $tx['actor_id'] : '—' ?></td>
                         <td class="cell-sub"><?= e((string) $tx['created_at']) ?></td>
                     </tr>

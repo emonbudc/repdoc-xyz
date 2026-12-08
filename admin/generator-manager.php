@@ -132,7 +132,7 @@ admin_notice();
                                     <input type="checkbox" name="active" value="1"<?= $first['active'] ? ' checked' : '' ?> onchange="this.form.submit()">
                                     <span class="track"></span>
                                 </label>
-                                <button type="submit" class="btn btn-secondary btn-sm">সেভ</button>
+                                <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                             </form>
                         <?php elseif ($rowCount > 1): ?>
                             <button type="button" class="btn btn-secondary btn-sm" data-gm-toggle aria-expanded="false">দামসমূহ</button>
@@ -162,7 +162,7 @@ admin_notice();
                                         <input type="checkbox" name="active" value="1"<?= $row['active'] ? ' checked' : '' ?> onchange="this.form.submit()">
                                         <span class="track"></span>
                                     </label>
-                                    <button type="submit" class="btn btn-secondary btn-sm">সেভ</button>
+                                    <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </div>
                         <?php endforeach; ?>

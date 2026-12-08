@@ -68,6 +68,7 @@ admin_notice();
 
 <div class="admin-page-head">
     <h1 class="admin-title">Sent Emails</h1>
+    <p class="admin-sub">সিস্টেমের পাঠানো সব ইমেইলের লগ — ডেলিভারি ও ব্যর্থতা একসাথে।</p>
     <?php if ($view !== null): ?>
         <a class="btn btn-secondary" href="emails.php">Back to all emails</a>
     <?php endif; ?>
@@ -83,7 +84,7 @@ admin_notice();
         <span class="stat-text"><span class="k">Delivered to mailer</span><span class="v"><?= number_format($sentCount) ?></span><span class="s">accepted by the server</span></span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-shield"/></svg></span>
+        <span class="stat-icon is-bad" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-shield"/></svg></span>
         <span class="stat-text"><span class="k">Failed</span><span class="v"><?= number_format($failedCount) ?></span><span class="s">check the error column</span></span>
     </div>
 </div>

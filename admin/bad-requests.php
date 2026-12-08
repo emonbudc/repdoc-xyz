@@ -132,7 +132,7 @@ admin_notice();
         <form method="post" action="bad-requests.php" onsubmit="return confirm('Clear the whole bad request log?');">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="clear">
-            <button type="submit" class="btn btn-secondary btn-sm">Clear log</button>
+            <button type="submit" class="btn btn-danger btn-sm">Clear log</button>
         </form>
     <?php endif; ?>
 </div>

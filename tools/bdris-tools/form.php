@@ -2090,6 +2090,12 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=4">
+<style>/* The shared redesign sheet is dashboard-first: keep the base
+font size and bottom padding of this page exactly as they were. */
+body{font-size:16px}
+@media(max-width:860px){body{padding-bottom:0}}
+</style>
 ';
     echo <<<'HTML'
 <style>
@@ -2489,33 +2495,69 @@ function ff_render_result(array $result): void
         echo '<span>' . ff_h($label) . '</span><strong>' . ff_h($value) . '</strong>';
     };
     $app = $val('application', (string)($result['application'] ?? '—'));
-    $office = $val('office', (string)($result['office'] ?? ''));
-    $deadline = $val('deadline', (string)($result['deadline'] ?? ''));
-    $attachments = is_array($d['attachments'] ?? null) ? $d['attachments'] : [];
+    // The saved record's key is the application number sanitized the
+    // exact same way ff_app_save() derives it; copy.php?id= takes
+    // that key (the same link saved.php builds for a record).
+    $copyKey = preg_replace('/[^0-9A-Za-z_-]/', '', $app);
+    $copyUrl = $copyKey !== '' ? 'copy.php?id=' . rawurlencode($copyKey) : '';
+    $bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    $dobEn = str_replace($bnDigits, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], $val('dob'));
+    $nameBn = $val('name_bn');
+    $fatherBn = $val('father_bn');
+    $motherBn = $val('mother_bn');
+    $copyText = "জন্ম নিবন্ধন\n\n" . $app . "\n\n" . $nameBn . ' | ' . $fatherBn . ' | ' . $motherBn;
     ff_page_open('আবেদন জমা হয়েছে');
     ?>
-    <main><div class="wrap"><div class="result ok wide">
-    <div class="result-top"><div class="result-mark">✓</div><h1>আবেদন জমা হয়েছে</h1><p>আপনার জন্ম নিবন্ধন আবেদন সফলভাবে জমা হয়েছে। নিচের তথ্য সংরক্ষণ করুন।</p></div>
-    <div class="result-body">
-    <div class="app-hero"><span>আবেদনপত্র নম্বর</span><strong><?php echo ff_h($app); ?></strong></div>
-    <div class="info-sec"><h3>আবেদনের তথ্য</h3><div class="kv">
-    <?php $row('জমার সময়', $val('submitted_at')); $row('কার্যালয়', $office); $row('জমা দেওয়ার শেষ তারিখ', $deadline); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
-    </div></div>
-    <div class="info-sec"><h3>জন্মগ্রহণকারীর তথ্য</h3><div class="kv">
-    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); $row('সন্তান সংখ্যা', $val('th_child')); $row('জাতীয় পরিচয়পত্র', $val('nid')); ?>
-    </div></div>
-    <div class="info-sec"><h3>পিতা-মাতার তথ্য</h3><div class="kv">
-    <?php $row('পিতার নাম (বাংলা)', $val('father_bn')); $row('পিতার নাম (English)', $val('father_en')); $row('পিতার জন্ম তারিখ', $val('father_dob')); $row('পিতার জন্ম নিবন্ধন নম্বর', $val('father_ubrn')); $row('মাতার নাম (বাংলা)', $val('mother_bn')); $row('মাতার নাম (English)', $val('mother_en')); $row('মাতার জন্ম তারিখ', $val('mother_dob')); $row('মাতার জন্ম নিবন্ধন নম্বর', $val('mother_ubrn')); ?>
-    </div></div>
-    <div class="info-sec"><h3>ঠিকানা</h3><div class="kv">
-    <?php $row('ঠিকানা (বাংলা)', $val('address_bn')); $row('Address (English)', $val('address_en')); $row('পোস্ট কোড', $val('postcode')); ?>
-    </div></div>
-    <div class="info-sec"><h3>সংযুক্তি</h3><div class="kv">
-    <?php if ($attachments) { foreach ($attachments as $a) { $label = 'সংযুক্তি #' . (string)($a['type'] ?? ''); $text = trim((string)($a['type_name'] ?? '')); $file = trim((string)($a['name'] ?? '')); $value = $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file; $row($label, $value); } } else { echo '<span>সংযুক্তি</span><strong>—</strong>'; } ?>
-    </div></div>
-    <div class="notice">আবেদনপত্রের প্রিন্ট কপি সংরক্ষণ করুন এবং নির্ধারিত সময়ের মধ্যে প্রয়োজনীয় কাগজপত্রসহ নিবন্ধক কার্যালয়ে যোগাযোগ করুন।</div>
-    <div class="actions"><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><a class="btn btn-ghost" href="<?php echo ff_h(basename(__FILE__)); ?>">নতুন আবেদন</a><a class="btn btn-ghost" href="saved.php">সফল আবেদনসমূহ</a></div>
-    </div></div></div></main>
+    <main><div class="wrap"><div class="bd-result">
+    <div class="bd-id-card">
+    <div class="bd-id-top">
+    <div class="bd-id-main"><span class="bd-id-label">আবেদন আইডি</span><strong class="bd-id-value"><?php echo ff_h($app); ?></strong></div>
+    <button type="button" class="bd-copy-btn" id="bdCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="bdCopyBtnText">কপি করুন</span></button>
+    </div>
+    <div class="bd-id-summary">
+    <div class="bd-sum-cell"><span>নাম</span><strong><?php echo ff_h($nameBn); ?></strong></div>
+    <div class="bd-sum-cell"><span>জন্ম তারিখ</span><strong><?php echo ff_h($dobEn); ?></strong></div>
+    <div class="bd-sum-cell"><span>পিতার নাম</span><strong><?php echo ff_h($fatherBn); ?></strong></div>
+    <div class="bd-sum-cell"><span>মাতার নাম</span><strong><?php echo ff_h($motherBn); ?></strong></div>
+    </div>
+    </div>
+    <div class="bd-result-actions">
+    <?php if ($copyUrl !== '') { ?><a class="bd-btn bd-btn-main" href="<?php echo ff_h($copyUrl); ?>" target="_blank" rel="noopener">আবেদন কপি প্রিন্ট</a><?php } ?>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo ff_h(basename(__FILE__)); ?>">নতুন আবেদন</a>
+    <a class="bd-btn bd-btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a>
+    </div>
+    </div></div></main>
+    <script>
+    (function () {
+        var btn = document.getElementById('bdCopyBtn');
+        if (!btn) return;
+        var txt = document.getElementById('bdCopyBtnText');
+        var data = <?php echo json_encode($copyText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        function done() {
+            btn.classList.add('is-copied');
+            if (txt) txt.textContent = 'কপি হয়েছে';
+            if (typeof toast === 'function') toast('কপি হয়েছে');
+            setTimeout(function () { btn.classList.remove('is-copied'); if (txt) txt.textContent = 'কপি করুন'; }, 2200);
+        }
+        function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = data;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+        btn.addEventListener('click', function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(data).then(done, fallback);
+            } else {
+                fallback();
+            }
+        });
+    })();
+    </script>
     <?php
     ff_page_close();
 }
@@ -2671,7 +2713,8 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div><strong>সংরক্ষিত আবেদন</strong><small><?php echo $ffAppCount > 0 ? 'সফলভাবে জমা হওয়া ' . $ffAppCount . 'টি আবেদনের তালিকা ও বিস্তারিত দেখুন' : 'সফলভাবে জমা হওয়া আবেদনের তালিকা ও বিস্তারিত দেখুন'; ?></small></div>
 <div class="actions" style="margin-top:0"><a class="btn btn-ghost" href="death.php">মৃত্যু নিবন্ধন আবেদন</a><a class="btn btn-ghost" href="correction.php">সংশোধন আবেদন</a><a class="btn btn-ghost" href="saved.php">সফল আবেদনসমূহ</a></div>
 </div>
-<div class="alert ok hidden" id="draftBar" role="status"><span style="flex:1;min-width:180px">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে (<b id="draftTime">—</b>)।</span><button type="button" class="btn btn-danger btn-sm" id="discardDraftBtn">খসড়া মুছুন</button></div>
+<div class="bd-save-row"><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span id="autosaveChipText">অটো-সেভ চালু</span></span></div>
+<div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></span><span style="flex:1;min-width:180px">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে (<b id="draftTime">—</b>)।</span><button type="button" class="btn btn-danger btn-sm" id="discardDraftBtn">খসড়া মুছুন</button></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
 <section class="card"><div class="card-head"><span class="num">১</span><h2>নিবন্ধন কার্যালয়<small>জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</small></h2></div><div class="card-body">
@@ -2850,16 +2893,15 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div></section>
 
 <section class="card" id="secReview"><div class="card-head"><span class="num">৯</span><h2>পর্যালোচনা<small>জমা দেওয়ার আগে তথ্য মিলিয়ে নিন</small></h2></div><div class="card-body">
-<div class="kv">
-<span>শিশুর নাম (বাংলা)</span><strong id="rvNameBn">—</strong>
-<span>শিশুর নাম (English)</span><strong id="rvNameEn">—</strong>
-<span>জন্ম তারিখ</span><strong id="rvDob">—</strong>
-<span>লিঙ্গ</span><strong id="rvGender">—</strong>
-<span>পিতার নাম</span><strong id="rvFather">—</strong>
-<span>মাতার নাম</span><strong id="rvMother">—</strong>
-<span>জন্মস্থান</span><strong id="rvAddress">—</strong>
-<span>মোবাইল</span><strong id="rvPhone">—</strong>
-<span>সংযুক্তি</span><strong id="rvDocs">—</strong>
+<div class="bd-review-grid" id="reviewGrid">
+<div class="bd-cell"><span class="bd-cell-label">নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvNameBn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label">নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvNameEn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label">জন্ম তারিখ</span><strong class="bd-cell-value" id="rvDob">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label">লিঙ্গ</span><strong class="bd-cell-value bd-gender-val"><span class="bd-face" id="rvGenderIcon" aria-hidden="true"></span><span class="bd-sr-only" id="rvGenderText">—</span></strong></div>
+<div class="bd-cell"><span class="bd-cell-label">পিতার নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvFatherBn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label">পিতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvFatherEn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label">মাতার নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvMotherBn">—</strong></div>
+<div class="bd-cell"><span class="bd-cell-label">মাতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvMotherEn">—</strong></div>
 </div>
 <div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-goto="secChild">শিশুর তথ্য</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secAddress">ঠিকানা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secParents">পিতা-মাতা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secDocs">সংযুক্তি</button></div>
 </div></section>
@@ -2871,6 +2913,26 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="actions"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>>আবেদন জমা দিন</button><span class="hint" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm" id="clearDraftBtn">খসড়া মুছুন</button></div>
 </div></section>
 </form>
+<div class="bd-modal-overlay" id="bdConfirmPop" hidden>
+    <div class="bd-modal wide" role="alertdialog" aria-modal="true" aria-labelledby="bdConfirmTitle">
+        <h3 class="bd-modal-title" id="bdConfirmTitle">জমা দেওয়ার আগে আবার মিলিয়ে নিন</h3>
+        <div class="bd-confirm-review" id="bdConfirmReview"></div>
+        <div class="bd-modal-actions">
+            <button type="button" class="bd-btn bd-btn-ghost" id="bdConfirmBack">আবার দেখুন</button>
+            <button type="button" class="bd-btn bd-btn-main" id="bdConfirmGo">নিশ্চিত করে জমা দিন</button>
+        </div>
+    </div>
+</div>
+<div class="bd-modal-overlay" id="bdFailPop" hidden>
+    <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="bdFailMsg">
+        <span class="bd-modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+        <p class="bd-modal-msg" id="bdFailMsg"></p>
+        <details class="bd-fail-debug" id="bdFailDebug" hidden><summary>প্রযুক্তিগত তথ্য</summary><pre id="bdFailDebugText"></pre></details>
+        <div class="bd-modal-actions single">
+            <button type="button" class="bd-btn bd-btn-main" id="bdFailBack">ফিরে যান</button>
+        </div>
+    </div>
+</div>
 </main>
 
 <script>
@@ -3038,21 +3100,22 @@ $('#fileInput').addEventListener('change',async function(){const f=this.files&&t
 
 const appForm=$('#appForm');
 function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=String(v||'').trim()||'—'}
+const BD_FACES={
+ MALE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg>',
+ FEMALE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M4.9 10.8c-.5 2.9-.4 5.9.3 8.6M19.1 10.8c.5 2.9.4 5.9-.3 8.6"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg>',
+ THIRD_GENDER:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.2 13.2h.01M14.8 13.2h.01"/><path d="M9.5 16.4h5"/></svg>'
+};
 function updateReview(){
  setText('rvNameBn',fullName('personFirstBn','personLastBn'));
  setText('rvNameEn',fullName('personFirstEn','personLastEn'));
- setText('rvDob',val('dob'));
- const g=$('#gender');setText('rvGender',g&&g.value?g.options[g.selectedIndex].textContent:'');
- setText('rvFather',val('fatherNameBn'));
- setText('rvMother',val('motherNameBn'));
- const parts=[];
- if(isBaluaOffice()){const va=$('#voterArea');const ao=va&&va.options[va.selectedIndex];if(ao&&ao.value)parts.push(ao.textContent)}
- else{const mv=val('manualVillageBn');if(mv)parts.push(mv)}
- const w=selectedWardNo();if(w)parts.push('ওয়ার্ড '+w);
- const un=val('geoUnionName');if(un){const co=currentOffice();parts.push(Number(co&&co.level)===4?un:un+' ইউনিয়ন')}
- setText('rvAddress',parts.join(', '));
- setText('rvPhone',val('phone'));
- setText('rvDocs',uploaded.map(function(a){return a.typeName||('সংযুক্তি #'+a.type)}).join(', '));
+ setText('rvDob',enDigits(val('dob')));
+ const g=$('#gender');const gv=g?g.value:'';
+ setText('rvGenderText',g&&gv?g.options[g.selectedIndex].textContent:'');
+ const gi=$('#rvGenderIcon');if(gi)gi.innerHTML=gv?(BD_FACES[gv]||''):'';
+ setText('rvFatherBn',val('fatherNameBn'));
+ setText('rvFatherEn',val('fatherNameEn'));
+ setText('rvMotherBn',val('motherNameBn'));
+ setText('rvMotherEn',val('motherNameEn'));
 }
 function clearFormError(){if(window.ffCloseErrPop)window.ffCloseErrPop()}
 function showFormError(msg,quiet){window.__popMsgAt={msg:msg,at:Date.now()};if(window.ffShowErrPop){window.ffShowErrPop(msg)}else{toast(msg,true)}}
@@ -3091,6 +3154,32 @@ function showSubmitSuccess(j){
  // page — the one allowed page change in this form.
  window.location.href=location.pathname+'?done=1';
 }
+// ── Redesign popups (confirm + failure) ──────────────────────
+// Same modal shell as the form's error popup, but these two are
+// dismissed ONLY by their buttons — no Esc / backdrop handler is
+// registered for them on purpose.
+let bdConfirmCb=null;
+function openBdConfirm(cb){
+ const pop=$('#bdConfirmPop');if(!pop){cb();return}
+ bdConfirmCb=cb;
+ const grid=$('#reviewGrid');const host=$('#bdConfirmReview');
+ if(grid&&host){host.innerHTML='';const clone=grid.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});host.appendChild(clone)}
+ pop.hidden=false;document.body.style.overflow='hidden';
+ const go=$('#bdConfirmGo');if(go)go.focus();
+}
+function closeBdConfirm(){const pop=$('#bdConfirmPop');if(pop)pop.hidden=true;document.body.style.overflow=''}
+$('#bdConfirmBack').addEventListener('click',function(){bdConfirmCb=null;closeBdConfirm()});
+$('#bdConfirmGo').addEventListener('click',function(){const cb=bdConfirmCb;bdConfirmCb=null;closeBdConfirm();if(cb)cb()});
+function showBdFail(msg,debug){
+ const pop=$('#bdFailPop');if(!pop){showFormError(msg);return}
+ const m=$('#bdFailMsg');if(m)m.textContent=msg;
+ const d=$('#bdFailDebug');const pre=$('#bdFailDebugText');
+ if(d&&pre){if(debug){pre.textContent=debug;d.hidden=false;d.open=false}else{d.hidden=true;pre.textContent=''}}
+ pop.hidden=false;document.body.style.overflow='hidden';
+ const b=$('#bdFailBack');if(b)b.focus();
+}
+function closeBdFail(){const pop=$('#bdFailPop');if(pop)pop.hidden=true;document.body.style.overflow=''}
+$('#bdFailBack').addEventListener('click',closeBdFail);
 appForm.addEventListener('submit',function(e){
  e.preventDefault();
  if(!verified){toast('আগে মোবাইল নম্বর যাচাই করুন',true);return}
@@ -3099,6 +3188,10 @@ appForm.addEventListener('submit',function(e){
  const sel=$('#attachmentType');const ids=Array.from(sel.options).filter(function(o){return o.value}).map(function(o){return Number(o.value)});const have=uploaded.map(function(a){return Number(a.type)});
  if(ids.some(function(id){return have.indexOf(id)<0})){toast('প্রতিটি প্রয়োজনীয় সংযুক্তি যোগ করুন',true);return}
  if(!appForm.checkValidity()){appForm.reportValidity();return}
+ // All validations passed — the redesign's double-check popup
+ // comes first; the original submit flow below runs unchanged
+ // only after the user confirms there.
+ openBdConfirm(function(){
  clearFormError();clearFieldErrors();hideSubmitBoxes();
  const b=$('#submitBtn');setBusy(b,true);b.classList.add('btn-busy');
  let netTries=0;
@@ -3122,10 +3215,11 @@ appForm.addEventListener('submit',function(e){
    if(err&&err.sessionExpired){showFormError(SESSION_EXPIRED_MSG);return}
    const p=(err&&err.payload)||{};const hasFields=Array.isArray(p.errors)&&p.errors.length>0;
    if(hasFields)showFieldErrors(p.errors,p.fields);
-   showSubmitError((p.message||err.message||'আবেদন জমা হয়নি')+' — তথ্য ঠিক করে আবার চেষ্টা করুন');
+   showBdFail(p.message||err.message||'আবেদন জমা হয়নি',typeof p.debug==='string'?p.debug:'');
   });
  };
  send();
+ });
 });
 
 const DRAFT_KEY='bdrisBirthDraftV1';
@@ -3134,7 +3228,19 @@ let draftDirty=false;let draftOff=false;
 function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return String(d.fields[k]||'').trim()!==''}))}
 function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.fields?d:null}catch(e){return null}}
 function dropDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-function saveDraft(){if(draftOff)return;try{const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});const d={v:1,at:Date.now(),fields:f};if(draftHasData(d))localStorage.setItem(DRAFT_KEY,JSON.stringify(d));else dropDraft()}catch(e){}}
+const BD_CHIP_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const BD_CHIP_SYNC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+let bdChipTimer=0;
+function bdSaveChip(state){
+ const chip=$('#autosaveChip');if(!chip)return;
+ const ic=$('#autosaveChipIcon');const tx=$('#autosaveChipText');
+ chip.classList.remove('is-saving','is-saved');
+ clearTimeout(bdChipTimer);
+ if(state==='saving'){chip.classList.add('is-saving');if(ic)ic.innerHTML=BD_CHIP_SYNC;if(tx)tx.textContent='সেভ হচ্ছে…'}
+ else if(state==='saved'){chip.classList.add('is-saved');if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='অটো-সেভ হয়েছে';bdChipTimer=setTimeout(function(){bdSaveChip('idle')},4000)}
+ else{if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='অটো-সেভ চালু'}
+}
+function saveDraft(){if(draftOff)return;try{const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});const d={v:1,at:Date.now(),fields:f};if(draftHasData(d)){bdSaveChip('saving');localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setTimeout(function(){bdSaveChip('saved')},450)}else{dropDraft();bdSaveChip('idle')}}catch(e){}}
 function scheduleDraft(){draftDirty=true}
 setInterval(function(){if(draftDirty&&!draftOff){draftDirty=false;saveDraft()}},1000);
 window.addEventListener('pagehide',function(){if(draftDirty&&!draftOff)saveDraft()});

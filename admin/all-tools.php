@@ -1,0 +1,71 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Repdoc — admin: সব টুলস (H4 redesign, 2026-12-08).
+ * Direct-access link cards for every tool, grouped by category.
+ * Cards only — management lives in the Tool Manager.
+ */
+
+require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/includes/catalogue.php';
+
+$map = admin_nav_tool_map();
+
+// Tools = registry entries NOT mapped to the generators area.
+$groups = [];
+foreach (array_merge(admin_tool_registry(), admin_nav_extra_tools()) as $tool) {
+    $slug = (string) ($tool['slug'] ?? '');
+    if (($map[$slug][0] ?? '') === 'generators') continue;
+    if (!is_file(__DIR__ . '/' . (string) ($tool['check'] ?? ''))) continue;
+    $cat = (string) ($tool['cat'] ?? 'Other');
+    $groups[$cat][] = $tool;
+}
+ksort($groups);
+
+// Admin review pages that belong with the tools.
+$extras = [
+    'Birth' => [
+        ['name' => 'Saved Applications (BDRIS)', 'url' => '../tools/bdris-tools/saved.php', 'icon' => 'a-file'],
+    ],
+    'Identity' => [
+        ['name' => 'Passport Reviews', 'url' => 'passport.php', 'icon' => 'a-camera'],
+    ],
+];
+foreach ($extras as $cat => $items) {
+    foreach ($items as $item) {
+        $groups[$cat][] = ['name' => $item['name'], 'url' => $item['url'], 'slug' => '', 'cat' => $cat, '_icon' => $item['icon']];
+    }
+}
+
+$total = 0;
+foreach ($groups as $items) $total += count($items);
+
+admin_page_start('সব টুলস', 'all-tools.php');
+admin_notice();
+?>
+
+<div class="admin-page-head dash-head">
+    <div>
+        <p class="kicker">Tools</p>
+        <h1 class="admin-title">সব টুলস</h1>
+        <p class="admin-sub">সব টুলের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই টুলটি খুলবে। দাম ও সেটিংসের জন্য Tool Manager।</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="tool-manager.php">Tool Manager</a>
+</div>
+
+<?php foreach ($groups as $cat => $items): ?>
+    <?php adm_catalogue_head($cat, count($items), 'build'); ?>
+    <div class="adm-tools-grid">
+        <?php foreach ($items as $tool): ?>
+            <?php adm_catalogue_card(
+                (string) $tool['name'],
+                (string) $tool['url'],
+                $cat,
+                (string) ($tool['_icon'] ?? adm_catalogue_icon((string) ($tool['slug'] ?? '')))
+            ); ?>
+        <?php endforeach; ?>
+    </div>
+<?php endforeach; ?>
+
+<?php admin_page_end(); ?>

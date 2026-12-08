@@ -222,7 +222,11 @@ function admin_nav_items(): array
         'subscriptions.php' => ['label' => 'Subscriptions',     'icon' => 'card_membership'],
         'transactions.php' => ['label' => 'Transactions',       'icon' => 'receipt_long'],
         'generator-manager.php' => ['label' => 'জেনারেটর ম্যানেজার', 'icon' => 'auto_fix_high'],
+        'all-generators.php' => ['label' => 'সব জেনারেটর', 'icon' => 'auto_fix_high'],
+        'tool-manager.php'   => ['label' => 'Tool Manager', 'icon' => 'build'],
+        'all-tools.php'      => ['label' => 'সব টুলস', 'icon' => 'build'],
         'prottoyon-manager.php' => ['label' => 'প্রত্যয়ন ম্যানেজার', 'icon' => 'verified'],
+        'all-prottoyons.php' => ['label' => 'সব প্রত্যয়ন', 'icon' => 'verified'],
         'changelog.php'    => ['label' => 'Changelog',          'icon' => 'update'],
         'seo.php'          => ['label' => 'SEO',                'icon' => 'travel_explore'],
         'seo-health.php'   => ['label' => 'SEO Health',         'icon' => 'monitor_heart'],
@@ -306,39 +310,6 @@ function admin_nav_items(): array
     }
     $items['my-union'] = $union;
 
-    // টুলস — Tool Manager first, then service sub-categories from the registry.
-    $toolsChildren = [
-        'tool-manager.php' => ['label' => 'Tool Manager', 'icon' => 'build'],
-    ];
-    $toolsExtra = [
-        'nid' => [
-            'passport.php' => ['label' => 'Passport Reviews', 'icon' => 'photo_camera'],
-        ],
-        'birthcert' => [
-            'tool-manager.php?tool=bdris-tools' => ['label' => 'Birth Search / Records / Export', 'icon' => 'search'],
-        ],
-        'bdris' => [
-            '../tools/bdris-tools/saved.php' => ['label' => 'Saved Applications', 'icon' => 'folder'],
-        ],
-    ];
-    foreach (admin_nav_service_group('tools', admin_nav_tools_subcats(), $toolsExtra) as $key => $child) {
-        $toolsChildren[$key] = $child;
-    }
-    $items['tools-nav'] = [
-        'label'      => 'সব টুলস',
-        'icon'       => 'build',
-        'keep_group' => true,
-        'children'   => $toolsChildren,
-    ];
-
-    // জেনারেটর — service sub-categories from the registry.
-    $items['generators-nav'] = [
-        'label'      => 'সব জেনারেটর',
-        'icon'       => 'auto_fix_high',
-        'keep_group' => true,
-        'children'   => admin_nav_service_group('generators', admin_nav_generators_subcats()),
-    ];
-
     $flat = [];
     foreach ($items as $key => $item) {
         if (!empty($item['children']) && is_array($item['children']) && empty($item['keep_group']) && count($item['children']) === 1) {
@@ -415,11 +386,11 @@ function admin_nav_sections_resolved(array $navItems): array
         ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php']],
         ['key' => 'my-union',   'label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union']],
         ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php']],
-        ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generator-manager.php', 'generators-nav']],
-        ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tools-nav']],
-        ['key' => 'prottoyon',  'label' => 'প্রত্যয়ন', 'icon' => 'verified', 'keys' => ['prottoyon-manager.php', 'prottoyon.php']],
+        ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generator-manager.php', 'all-generators.php']],
+        ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tool-manager.php', 'all-tools.php']],
+        ['key' => 'prottoyon',  'label' => 'প্রত্যয়ন', 'icon' => 'verified', 'keys' => ['prottoyon-manager.php', 'all-prottoyons.php']],
         ['key' => 'content',    'label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['blogs', 'document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
-        ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'emails.php', 'bad-requests.php']],
+        ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
         ['key' => 'seo',        'label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
         ['key' => 'system',     'label' => 'সিস্টেম', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
     ];
@@ -660,7 +631,7 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=1">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=3">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=4">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
     <?php endif; ?>

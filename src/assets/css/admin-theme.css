@@ -689,3 +689,35 @@
     color: var(--text-muted);
 }
 .adm-blog-thumb.is-none .material-icons { font-size: 20px; }
+
+/* ── Blog editor (blogs/edit.php) ───────────────────────────── */
+.adm-fieldset {
+    border: 1px solid var(--border-color); border-radius: 12px;
+    padding: 14px 16px; margin: 0 0 12px; background: #fff;
+}
+.adm-fieldset legend { font-size: .86rem; font-weight: 800; color: var(--a-ink); padding: 0 6px; }
+.adm-note {
+    font-size: .8rem; line-height: 1.7; color: var(--text-muted);
+    background: #F8FAFE; border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 10px 12px; margin: 0 0 12px;
+}
+.adm-cover-preview { width: 100%; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border-color); display: block; }
+
+.admin-body #blog-edit-form input[type="text"],
+.admin-body #blog-edit-form input[type="datetime-local"],
+.admin-body #blog-edit-form select,
+.admin-body #blog-edit-form textarea {
+    width: 100%; min-height: 36px; padding: 7px 11px;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    font-size: .88rem; background: #fff; color: var(--text-primary);
+}
+.admin-body #blog-edit-form #f-title { font-size: 1.05rem; font-weight: 700; min-height: 42px; }
+.admin-body #blog-edit-form label { font-size: .82rem; }
+
+.admin-body #blog-cat-form input[type="text"],
+.admin-body #blog-cat-form input[type="number"],
+.admin-body #blog-cat-form textarea {
+    width: 100%; min-height: 36px; padding: 7px 11px;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    font-size: .88rem; background: #fff; color: var(--text-primary);
+}

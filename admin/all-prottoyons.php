@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Repdoc — admin: সব প্রত্যয়ন (H4 redesign, 2026-12-08).
+ * Direct-access link cards for every certificate type, grouped by
+ * the type registry's own groups. Each card opens that type's form.
+ * Cards only — fees live in the Prottoyon Manager.
+ */
+
+require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/includes/catalogue.php';
+require_once dirname(__DIR__) . '/genaretor/prottoyon/types.php';
+
+$types = prottoyon_all_types();
+
+$groups = [];
+foreach ($types as $slug => $t) {
+    $group = !empty($t['legacy']) ? 'পুরাতন সনদ' : (string) ($t['group'] ?? 'অন্যান্য');
+    $groups[$group][] = ['slug' => (string) $slug] + $t;
+}
+
+admin_page_start('সব প্রত্যয়ন', 'all-prottoyons.php');
+admin_notice();
+?>
+
+<div class="admin-page-head dash-head">
+    <div>
+        <p class="kicker">Prottoyon</p>
+        <h1 class="admin-title">সব প্রত্যয়ন</h1>
+        <p class="admin-sub">সব প্রত্যয়নের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই ওই ধরনের ফর্ম খুলবে। ফি ও সেটিংসের জন্য প্রত্যয়ন ম্যানেজার।</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="prottoyon-manager.php">প্রত্যয়ন ম্যানেজার</a>
+</div>
+
+<?php foreach ($groups as $group => $items): ?>
+    <?php adm_catalogue_head($group, count($items), 'verified'); ?>
+    <div class="adm-tools-grid">
+        <?php foreach ($items as $t): ?>
+            <?php adm_catalogue_card(
+                (string) ($t['title'] ?? $t['slug']),
+                '../genaretor/prottoyon/form.php?type=' . rawurlencode($t['slug']),
+                (string) ($t['title_en'] ?? $group),
+                'a-check'
+            ); ?>
+        <?php endforeach; ?>
+    </div>
+<?php endforeach; ?>
+
+<?php admin_page_end(); ?>

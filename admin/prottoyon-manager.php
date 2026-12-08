@@ -102,6 +102,7 @@ admin_notice();
 
 <div class="panel">
     <div class="panel-head">প্রত্যয়নের ধরন <span class="count"><?= count($types) ?>টি</span>
+        <a class="panel-link" href="all-prottoyons.php">সব প্রত্যয়ন (কার্ড)</a>
     </div>
     <div class="adm-mgr-list">
         <?php foreach ($types as $slug => $t): ?>

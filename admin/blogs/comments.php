@@ -57,45 +57,54 @@ $pending = blog_pending_comment_count();
 admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/comments.php');
 ?>
 
+<div class="admin-page-head dash-head">
+    <div>
+        <p class="kicker">Blog</p>
+        <h1 class="admin-title">কমেন্ট মডারেশন</h1>
+        <p class="admin-sub">অপেক্ষমাণ কমেন্ট: <?= (int) $pending ?>টি — অনুমোদন, হোল্ড বা মুছে ফেলা এখান থেকেই।</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="index.php">← পোস্ট তালিকা</a>
+</div>
+
+<div class="adm-segments">
+    <?php foreach (['pending' => 'অপেক্ষমাণ', 'approved' => 'অনুমোদিত', 'reported' => 'রিপোর্ট করা', 'all' => 'সব'] as $k => $l): ?>
+        <a class="adm-seg<?= $filter === $k ? ' is-active' : '' ?>" href="?filter=<?= $k ?>"><?= $l ?></a>
+    <?php endforeach; ?>
+</div>
+
 <div class="panel">
-    <div class="panel-head">Blog — কমেন্ট মডারেশন (অপেক্ষমাণ: <?= (int) $pending ?>)</div>
+    <div class="panel-head">কমেন্ট তালিকা</div>
     <div class="panel-body">
         <?php if ($notice !== ''): ?>
             <p style="margin:0 0 12px;font-weight:600;color:<?= $noticeOk ? '#0E7A3D' : '#B3261E' ?>"><?= e($notice) ?></p>
         <?php endif; ?>
-        <p style="margin:0 0 14px">
-            <?php foreach (['pending' => 'অপেক্ষমাণ', 'approved' => 'অনুমোদিত', 'reported' => 'রিপোর্ট করা', 'all' => 'সব'] as $k => $l): ?>
-                <a class="btn" href="?filter=<?= $k ?>" style="<?= $filter === $k ? 'outline:2px solid #0B1424' : 'opacity:.75' ?>"><?= $l ?></a>
-            <?php endforeach; ?>
-            <a class="btn" href="index.php" style="opacity:.75">← পোস্ট তালিকা</a>
-        </p>
         <?php if (!$comments): ?>
             <p>এই ফিল্টারে কোনো কমেন্ট নেই।</p>
         <?php else: ?>
-        <div style="overflow-x:auto">
-        <table class="table" style="width:100%;border-collapse:collapse">
+        <div class="table-wrap">
+        <table class="data">
             <thead><tr>
-                <th style="text-align:left;padding:8px">কমেন্ট</th>
-                <th style="text-align:left;padding:8px">লেখক</th>
-                <th style="text-align:left;padding:8px">পোস্ট</th>
-                <th style="text-align:left;padding:8px">স্ট্যাটাস</th>
-                <th style="text-align:left;padding:8px">অ্যাকশন</th>
+                <th>কমেন্ট</th>
+                <th>লেখক</th>
+                <th>পোস্ট</th>
+                <th>স্ট্যাটাস</th>
+                <th>অ্যাকশন</th>
             </tr></thead>
             <tbody>
             <?php foreach ($comments as $c): ?>
-                <tr style="border-top:1px solid #E2E8F0;vertical-align:top">
-                    <td style="padding:8px;max-width:380px"><?= e(mb_strimwidth((string) $c['body'], 0, 220, '…')) ?>
-                        <?php if ((int) $c['report_count'] > 0): ?><br><span style="color:#B3261E;font-weight:700">⚑ <?= (int) $c['report_count'] ?>টি রিপোর্ট</span><?php endif; ?>
+                <tr>
+                    <td style="max-width:380px"><?= e(mb_strimwidth((string) $c['body'], 0, 220, '…')) ?>
+                        <?php if ((int) $c['report_count'] > 0): ?><br><span style="color:#B3261E;font-weight:700"><?= (int) $c['report_count'] ?>টি রিপোর্ট</span><?php endif; ?>
                         <br><small><?= e((string) $c['created_at']) ?><?= (int) $c['parent_id'] > 0 ? ' · রিপ্লাই' : '' ?></small></td>
-                    <td style="padding:8px"><?= e((string) ($c['user_name'] ?? '')) ?><br><small><?= e((string) ($c['user_email'] ?? '')) ?></small></td>
-                    <td style="padding:8px"><a href="../../blogs/<?= e((string) $c['post_slug']) ?>/" target="_blank" rel="noopener"><?= e(mb_strimwidth((string) $c['post_title'], 0, 40, '…')) ?></a></td>
-                    <td style="padding:8px"><?= e((string) $c['status']) ?></td>
-                    <td style="padding:8px;white-space:nowrap">
+                    <td><?= e((string) ($c['user_name'] ?? '')) ?><br><small><?= e((string) ($c['user_email'] ?? '')) ?></small></td>
+                    <td><a href="../../blogs/<?= e((string) $c['post_slug']) ?>/" target="_blank" rel="noopener"><?= e(mb_strimwidth((string) $c['post_title'], 0, 40, '…')) ?></a></td>
+                    <td><?= e((string) $c['status']) ?></td>
+                    <td style="white-space:nowrap">
                         <form method="post" style="display:inline">
                             <?= csrf_field() ?><input type="hidden" name="comment_id" value="<?= (int) $c['id'] ?>">
-                            <?php if ($c['status'] !== 'approved'): ?><button type="submit" name="action" value="approved" style="background:none;border:none;color:#0E7A3D;cursor:pointer;padding:0;font-weight:700">Approve</button> ·<?php endif; ?>
-                            <?php if ($c['status'] === 'approved'): ?><button type="submit" name="action" value="pending" style="background:none;border:none;color:#B45309;cursor:pointer;padding:0">Hold</button> ·<?php endif; ?>
-                            <button type="submit" name="action" value="deleted" onclick="return confirm('কমেন্টটি মুছে ফেলতে চান?')" style="background:none;border:none;color:#B3261E;cursor:pointer;padding:0">মুছুন</button>
+                            <?php if ($c['status'] !== 'approved'): ?><button type="submit" name="action" value="approved" class="btn btn-secondary btn-sm">Approve</button><?php endif; ?>
+                            <?php if ($c['status'] === 'approved'): ?><button type="submit" name="action" value="pending" class="btn btn-secondary btn-sm">Hold</button><?php endif; ?>
+                            <button type="submit" name="action" value="deleted" class="btn btn-danger btn-sm" onclick="return confirm('কমেন্টটি মুছে ফেলতে চান?')">মুছুন</button>
                         </form>
                     </td>
                 </tr>

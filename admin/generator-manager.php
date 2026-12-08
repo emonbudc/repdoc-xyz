@@ -104,6 +104,7 @@ admin_notice();
 
 <div class="panel">
     <div class="panel-head">সব জেনারেটর <span class="count"><?= count($generators) + count($editorGens) ?>টি</span>
+        <a class="panel-link" href="all-generators.php">সব জেনারেটর (কার্ড)</a>
     </div>
     <div class="adm-mgr-list" id="gmList">
         <?php foreach ($generators as $g): ?>

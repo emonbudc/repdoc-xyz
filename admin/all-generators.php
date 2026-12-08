@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Repdoc — admin: সব জেনারেটর (H4 redesign, 2026-12-08).
+ * Direct-access link cards for every generator, grouped by the
+ * generator sub-categories — including রিপোর্ট ও চিঠি, অফলাইন
+ * প্রত্যয়ন and মাতৃত্বকালীন ভাতা (owner corrections, 2026-12-08).
+ * Cards only — prices live in the Generator Manager.
+ */
+
+require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/includes/catalogue.php';
+
+$map     = admin_nav_tool_map();
+$subcats = admin_nav_generators_subcats();
+$tools   = [];
+foreach (array_merge(admin_tool_registry(), admin_nav_extra_tools()) as $tool) {
+    $tools[(string) ($tool['slug'] ?? '')] = $tool;
+}
+
+$groups = [];
+foreach ($map as $slug => $dest) {
+    if ($dest[0] !== 'generators' || !isset($tools[$slug])) continue;
+    $tool = $tools[$slug];
+    if (!is_file(__DIR__ . '/' . (string) ($tool['check'] ?? ''))) continue;
+    $groups[(string) $dest[1]][] = [
+        'name' => (string) $tool['name'],
+        'url'  => (string) $tool['url'],
+        'icon' => adm_catalogue_icon($slug),
+    ];
+}
+
+// Document-editor generators (admin modules, owner-required entries).
+$groups['docs'][] = ['name' => 'রিপোর্ট ও চিঠি', 'url' => 'my-union-reports.php', 'icon' => 'a-file'];
+$groups['cert'][] = ['name' => 'অফলাইন প্রত্যয়ন', 'url' => 'my-union-offline-prottoyon.php', 'icon' => 'a-check'];
+
+admin_page_start('সব জেনারেটর', 'all-generators.php');
+admin_notice();
+?>
+
+<div class="admin-page-head dash-head">
+    <div>
+        <p class="kicker">Generators</p>
+        <h1 class="admin-title">সব জেনারেটর</h1>
+        <p class="admin-sub">সব জেনারেটরের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই জেনারেটরটি খুলবে। দাম ও সেটিংসের জন্য জেনারেটর ম্যানেজার।</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="generator-manager.php">জেনারেটর ম্যানেজার</a>
+</div>
+
+<?php foreach ($subcats as $sub => $meta): ?>
+    <?php if (empty($groups[$sub])) continue; ?>
+    <?php adm_catalogue_head((string) $meta['label'], count($groups[$sub]), (string) $meta['icon']); ?>
+    <div class="adm-tools-grid">
+        <?php foreach ($groups[$sub] as $g): ?>
+            <?php adm_catalogue_card($g['name'], $g['url'], (string) $meta['label'], $g['icon']); ?>
+        <?php endforeach; ?>
+    </div>
+<?php endforeach; ?>
+
+<?php admin_page_end(); ?>

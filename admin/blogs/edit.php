@@ -91,6 +91,15 @@ $v = fn(string $k) => e((string) ($post[$k] ?? ''));
 admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — নতুন পোস্ট', 'blogs/edit.php');
 ?>
 
+<div class="admin-page-head dash-head">
+    <div>
+        <p class="kicker">Blog</p>
+        <h1 class="admin-title"><?= $post ? 'পোস্ট এডিট' : 'নতুন পোস্ট' ?></h1>
+        <p class="admin-sub">শিরোনাম, লেখা, কভার, ট্যাগ ও SEO — সব এক ফর্মে। কভার ছাড়া লেখার ভিতরে ছবি নয় (প্রচ্ছদই একমাত্র ছবি)।</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="index.php">← পোস্ট তালিকা</a>
+</div>
+
 <div class="panel">
     <div class="panel-head"><?= $post ? 'পোস্ট এডিট করুন' : 'নতুন পোস্ট লিখুন' ?></div>
     <div class="panel-body">
@@ -104,13 +113,13 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                 <div>
                     <p style="margin:0 0 12px">
                         <label><strong>শিরোনাম</strong></label><br>
-                        <input type="text" name="title" id="f-title" value="<?= $v('title') ?>" required style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:17px">
+                        <input type="text" name="title" id="f-title" value="<?= $v('title') ?>" required>
                     </p>
                     <p style="margin:0 0 12px">
                         <label><strong>মূল লেখা</strong></label><br>
                         <textarea name="content_html" id="f-content" rows="22" style="width:100%"><?= $v('content_html') ?></textarea>
                     </p>
-                    <p style="margin:0 0 12px;font-size:13px;line-height:1.7;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px">
+                    <p class="adm-note">
                         <strong>গাইড পোস্টের মার্কআপ নিয়ম</strong> (HTML মোডে বসান): এক নজরে বক্স —
                         <code>&lt;div class="blog-atglance"&gt;&lt;div class="blog-atglance-head"&gt;এক নজরে …&lt;/div&gt;&lt;dl&gt;&lt;div&gt;&lt;dt&gt;নাম&lt;/dt&gt;&lt;dd&gt;মান&lt;/dd&gt;&lt;/div&gt;&lt;/dl&gt;&lt;/div&gt;</code>;
                         চেকলিস্ট — <code>&lt;ul class="blog-checklist"&gt;</code>;
@@ -121,32 +130,32 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                     </p>
                     <p style="margin:0 0 12px">
                         <label><strong>সারাংশ (excerpt)</strong> — তালিকা ও মেটা ডেসক্রিপশনে যায়</label><br>
-                        <textarea name="excerpt" id="f-excerpt" rows="3" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px"><?= $v('excerpt') ?></textarea>
+                        <textarea name="excerpt" id="f-excerpt" rows="3"><?= $v('excerpt') ?></textarea>
                     </p>
-                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                    <fieldset class="adm-fieldset">
                         <legend><strong>SEO</strong></legend>
                         <p style="margin:0 0 10px"><label>Meta title (খালি রাখলে পোস্টের শিরোনাম)</label><br>
-                        <input type="text" name="meta_title" id="f-mtitle" value="<?= $v('meta_title') ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                        <input type="text" name="meta_title" id="f-mtitle" value="<?= $v('meta_title') ?>"></p>
                         <p style="margin:0"><label>Meta description (খালি রাখলে সারাংশ)</label><br>
-                        <textarea name="meta_desc" id="f-mdesc" rows="2" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"><?= $v('meta_desc') ?></textarea></p>
-                        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;margin-top:12px">
+                        <textarea name="meta_desc" id="f-mdesc" rows="2"><?= $v('meta_desc') ?></textarea></p>
+                        <div class="adm-note" style="margin-top:12px">
                             <small style="color:#64748B">Google প্রিভিউ</small>
                             <div id="seo-prev-title" style="color:#1A0DAB;font-size:17px;line-height:1.3"></div>
                             <div style="color:#006621;font-size:13px">repdoc.xyz › blogs › <span id="seo-prev-slug"></span></div>
                             <div id="seo-prev-desc" style="color:#545454;font-size:14px"></div>
                         </div>
                     </fieldset>
-                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                    <fieldset class="adm-fieldset">
                         <legend><strong>সংশ্লিষ্ট টুল কার্ড</strong></legend>
                         <p style="margin:0 0 10px"><label>বাটনের লেখা (খালি রাখলে কার্ড দেখাবে না)</label><br>
-                        <input type="text" name="related_tool_label" value="<?= $v('related_tool_label') ?>" placeholder="যেমন: CV Maker খুলুন" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                        <input type="text" name="related_tool_label" value="<?= $v('related_tool_label') ?>" placeholder="যেমন: CV Maker খুলুন"></p>
                         <p style="margin:0"><label>টুলের লিংক (সাইট-আপেক্ষিক পথ)</label><br>
-                        <input type="text" name="related_tool_url" value="<?= $v('related_tool_url') ?>" placeholder="যেমন: /genaretor/cvmaker/" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                        <input type="text" name="related_tool_url" value="<?= $v('related_tool_url') ?>" placeholder="যেমন: /genaretor/cvmaker/"></p>
                     </fieldset>
-                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                    <fieldset class="adm-fieldset">
                         <legend><strong>সরকারি সেবা ও তথ্যসূত্র সেকশন</strong></legend>
                         <p style="margin:0"><label>বিষয় (বেছে দিলে পোস্টের শেষে ওই বিষয়ের যাচাই করা সরকারি লিংকের সেকশন দেখাবে)</label><br>
-                        <select name="official_topic" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                        <select name="official_topic">
                             <option value="">কোনোটি নয়</option>
                             <?php foreach (repdoc_official_topics() as $tslug => $tlabel): ?>
                             <option value="<?= e($tslug) ?>"<?= ((string) ($post['official_topic'] ?? '') === $tslug) ? ' selected' : '' ?>><?= e($tlabel) ?> (<?= e($tslug) ?>)</option>
@@ -156,20 +165,20 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                 </div>
                 <div>
                     <p style="margin:0 0 12px"><label><strong>স্ট্যাটাস</strong></label><br>
-                        <select name="status" id="f-status" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                        <select name="status" id="f-status">
                             <?php foreach (['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled', 'archived' => 'Archived'] as $sv => $sl): ?>
                             <option value="<?= $sv ?>"<?= (($post['status'] ?? 'draft') === $sv) ? ' selected' : '' ?>><?= $sl ?></option>
                             <?php endforeach; ?>
                         </select>
                     </p>
                     <p style="margin:0 0 12px" id="sched-wrap" hidden><label><strong>প্রকাশের সময় (Scheduled)</strong></label><br>
-                        <input type="datetime-local" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                        <input type="datetime-local" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>">
                     </p>
                     <p style="margin:0 0 12px"><label><strong>Slug</strong> (ইংরেজি, ছোট)</label><br>
-                        <input type="text" name="slug" id="f-slug" value="<?= $v('slug') ?>" placeholder="খালি রাখলে শিরোনাম থেকে তৈরি হবে" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                        <input type="text" name="slug" id="f-slug" value="<?= $v('slug') ?>" placeholder="খালি রাখলে শিরোনাম থেকে তৈরি হবে">
                     </p>
                     <p style="margin:0 0 12px"><label><strong>ক্যাটাগরি</strong></label><br>
-                        <select name="category_id" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                        <select name="category_id">
                             <option value="0">— বেছে নিন —</option>
                             <?php foreach ($categories as $c): ?>
                             <option value="<?= (int) $c['id'] ?>"<?= ((int) ($post['category_id'] ?? 0) === (int) $c['id']) ? ' selected' : '' ?>><?= e((string) $c['name_bn']) ?></option>
@@ -177,22 +186,22 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                         </select>
                     </p>
                     <p style="margin:0 0 12px"><label><strong>ট্যাগ</strong> (কমা দিয়ে)</label><br>
-                        <input type="text" name="tags" value="<?= e($postTags) ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px">
+                        <input type="text" name="tags" value="<?= e($postTags) ?>">
                     </p>
                     <p style="margin:0 0 12px"><label><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>> <strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</label></p>
-                    <fieldset style="border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin:0 0 12px">
+                    <fieldset class="adm-fieldset">
                         <legend><strong>কভার ছবি</strong></legend>
                         <?php if (!empty($post['cover_image'])): ?>
-                            <img src="../../<?= e((string) $post['cover_image']) ?>" alt="" style="width:100%;border-radius:8px;margin-bottom:10px">
+                            <img class="adm-cover-preview" src="../../<?= e((string) $post['cover_image']) ?>" alt="">
                         <?php endif; ?>
                         <input type="hidden" name="cover_image" value="<?= $v('cover_image') ?>">
                         <p style="margin:0 0 8px"><input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/gif"> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></p>
                         <p style="margin:0"><label>Alt text (SEO — বাধ্যতামূলকভাবে অর্থবহ)</label><br>
-                        <input type="text" name="cover_alt" value="<?= $v('cover_alt') ?>" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px"></p>
+                        <input type="text" name="cover_alt" value="<?= $v('cover_alt') ?>"></p>
                     </fieldset>
-                    <p style="margin:0 0 10px"><button class="btn" type="submit" style="width:100%">সংরক্ষণ করুন</button></p>
+                    <p style="margin:0 0 10px"><button class="btn btn-primary" type="submit" style="width:100%">সংরক্ষণ করুন</button></p>
                     <?php if ($post && $post['status'] === 'published'): ?>
-                    <p style="margin:0"><a class="btn" href="../../blogs/<?= e((string) $post['slug']) ?>/" target="_blank" rel="noopener" style="width:100%;text-align:center">লাইভ পোস্ট দেখুন</a></p>
+                    <p style="margin:0"><a class="btn btn-secondary" href="../../blogs/<?= e((string) $post['slug']) ?>/" target="_blank" rel="noopener" style="width:100%;text-align:center">লাইভ পোস্ট দেখুন</a></p>
                     <?php endif; ?>
                     <p style="margin:10px 0 0"><a href="index.php">← পোস্ট তালিকায় ফিরুন</a></p>
                     <p id="autosave-note" style="margin:10px 0 0;color:#64748B;font-size:13px"></p>

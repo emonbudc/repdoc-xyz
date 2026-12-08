@@ -2077,345 +2077,125 @@ function ff_page_open(string $title): void
 {
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
+    // ── Shell context (presentation only; reads the existing session) ──
+    // Same role-aware shell as the BDRIS Tools dashboard (index.php):
+    // admins get the admin tag/panel link, entrepreneurs the UDC one.
+    $ffMe = function_exists('current_user') ? current_user() : null;
+    $ffIsAdmin = function_exists('is_admin') ? is_admin() : false;
+    $ffName = $ffMe
+        ? (trim((string)($ffMe['fullname'] ?? '')) !== '' ? (string)$ffMe['fullname'] : (string)($ffMe['email'] ?? ''))
+        : '';
+    $ffPhoto = ($ffMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($ffMe['id'] ?? 0)) : '';
+    $ffAvatar = $ffPhoto !== '' ? $ffPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $ffPanelHome = $ffIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $ffRoleTag = $ffIsAdmin ? 'Admin' : 'UDC Panel';
+    $ffLogout = repdoc_url('public/logout.php');
+    $ffSite = repdoc_url('');
+    $ffTopTitle = $title === 'জন্ম নিবন্ধন আবেদন ফর্ম' ? 'জন্ম নিবন্ধন আবেদন' : $title;
     echo '<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c4a35">
+<meta name="theme-color" content="#0A2540">
 <title>' . ff_h($title) . '</title>
 <link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/repdoc/favicon.png">
 <link rel="apple-touch-icon" href="assets/repdoc/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=4">
-<style>/* The shared redesign sheet is dashboard-first: keep the base
-font size and bottom padding of this page exactly as they were. */
-body{font-size:16px}
-@media(max-width:860px){body{padding-bottom:0}}
-</style>
-';
-    echo <<<'HTML'
-<style>
-:root{--ink:#132a20;--ink-soft:#344940;--muted:#63766c;--line:#e2eae5;--line-strong:#cfded5;--paper:#f3f7f4;--card:#fff;--brand:#0f5e43;--brand-deep:#0a4230;--brand-soft:#ecf4ef;--gold:#c19a4b;--gold-deep:#9c7729;--gold-soft:#fbf6e9;--danger:#b42318;--ok:#0d7a4c;--ok-soft:#edf9f2;--radius:15px;--radius-sm:10px;--shadow-1:0 1px 2px rgba(16,42,34,.04),0 2px 8px -2px rgba(16,42,34,.05);--shadow-2:0 1px 2px rgba(16,42,34,.04),0 18px 40px -24px rgba(16,42,34,.18);--shadow-3:0 2px 4px rgba(16,42,34,.04),0 30px 70px -30px rgba(16,42,34,.28);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;padding:0;font-family:var(--font-bn);color:var(--ink);line-height:1.55;background-color:var(--paper);background-image:radial-gradient(900px 340px at 50% -160px,rgba(15,94,67,.10),transparent 65%),radial-gradient(620px 320px at 100% 0,rgba(193,154,75,.07),transparent 62%),linear-gradient(180deg,#f8faf8 0,#f3f7f4 480px,#f3f7f4 100%);-webkit-font-smoothing:antialiased}
-::selection{background:rgba(15,94,67,.16)}
-a{color:var(--brand);text-decoration:none}
-.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
-.top{position:relative;overflow:hidden;background:linear-gradient(115deg,#082d21 0%,#0c4a35 45%,#116b4c 100%);color:#fff;border-bottom:3px solid var(--gold)}
-.top::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(65deg,rgba(255,255,255,.045) 0 1px,transparent 1px 15px),repeating-linear-gradient(-65deg,rgba(255,255,255,.035) 0 1px,transparent 1px 15px);pointer-events:none}
-.top::after{content:"";position:absolute;right:-130px;top:-180px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(193,154,75,.22),transparent 62%);pointer-events:none}
-.top .wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
-.brand{display:flex;align-items:center;gap:14px;min-width:0}
-.seal{width:48px;height:48px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:#0b3a2a;background:radial-gradient(circle at 30% 25%,#e8ce8b,#c19a4b 58%,#a37a2c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 0 0 4px rgba(255,255,255,.18),0 10px 22px -10px rgba(0,0,0,.55)}
-.seal svg{width:26px;height:26px;display:block}
-.brand-text strong{display:block;font-size:19px;font-weight:700;letter-spacing:.2px;line-height:1.25}
-.brand-text small{display:block;margin-top:2px;font-family:var(--font-en);font-size:10.5px;font-weight:500;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;backdrop-filter:blur(6px)}
-.pill svg{width:14px;height:14px;opacity:.85}
-main{padding:22px 0 44px}
-.parent-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;align-items:stretch}
-.parent-pair .card{margin:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-2);margin-bottom:18px;overflow:hidden}
-.card-head{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fdfefd,#f7faf8)}
-.num{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#12724f,#0b4a35);color:#fff;display:grid;place-items:center;font-family:var(--font-bn);font-weight:700;font-size:13.5px;flex:0 0 auto;box-shadow:0 8px 16px -10px rgba(10,66,48,.7),inset 0 1px 0 rgba(255,255,255,.18)}
-.card-head h2{font-size:15px;font-weight:700;margin:0;line-height:1.35;color:var(--ink)}
-.card-head small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:2px}
-.card-body{padding:20px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.span2{grid-column:1/-1}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.field{display:block;min-width:0}
-.field>span{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:#31453b;margin-bottom:7px;line-height:1.4}
-.field>span b{color:var(--danger);font-weight:700;font-size:13px;line-height:1}
-input,select,textarea{width:100%;border:1px solid #d8e3dc;background:#fcfdfc;border-radius:var(--radius-sm);padding:11px 13px;font:inherit;font-size:14px;color:var(--ink);outline:none;transition:border-color .16s,box-shadow .16s,background .16s;box-shadow:inset 0 1px 1px rgba(16,42,34,.02)}
-input::placeholder,textarea::placeholder{color:#a2b0a8}
-input:hover,select:hover,textarea:hover{border-color:#c2d2c8}
-input:focus,select:focus,textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(15,94,67,.10)}
-input[readonly]{background:#f3f7f4;color:#5b6e64;border-color:var(--line);box-shadow:none}
-input:disabled,select:disabled,textarea:disabled{background:#f3f7f4;color:#5b6e64;border-color:var(--line);cursor:not-allowed;opacity:1}
-select:disabled{background-image:none;padding-right:13px}
-textarea:disabled{resize:none}
-input[type=checkbox]{width:18px;height:18px;padding:0;border:0;background:transparent;box-shadow:none;accent-color:var(--brand);cursor:pointer}
-input[type=file]{padding:10px;background:#fff}
-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2363766c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:15px;padding-right:38px;cursor:pointer}
-textarea{min-height:84px;resize:vertical}
-.input-group{display:flex;gap:8px;align-items:stretch}
-.input-group input{flex:1;min-width:0}
-.input-group .btn{flex:0 0 auto}
-.verify-btn{padding:0 16px;font-size:12.5px}
-.verify-btn.is-done{background:var(--ok-soft);border-color:#bfe6d2;color:var(--ok)}
-.hint{display:block;font-size:11.5px;line-height:1.45;color:var(--muted);margin-top:5px}
-.field-err{display:block;font-size:11.5px;line-height:1.45;color:var(--danger);font-weight:600;margin-top:5px}
-.is-invalid,.is-invalid:hover{border-color:#e0a39c}
-.is-invalid:focus{border-color:#c9564b;box-shadow:0 0 0 4px rgba(180,35,24,.12)}
-.row{margin-bottom:16px}
-.row:last-child{margin-bottom:0}
-.office{position:relative;display:flex;gap:14px;align-items:center;border:1px solid #e8dec4;background:linear-gradient(120deg,#fdfaf2,#faf5e9);border-radius:12px;padding:14px 16px;margin-bottom:0;overflow:hidden}
-.office .ic{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid #ecdfc0;color:var(--gold-deep);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 14px -10px rgba(156,119,41,.55)}
-.office .ic svg{width:22px;height:22px}
-.office strong{display:block;font-size:14px;color:#40350f}
-.office small{display:block;color:#7b6a3e;font-size:11.5px;margin-top:2px}
-.status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;background:#f6f9f7;border:1px solid var(--line);font-size:12.5px;color:var(--muted);margin-top:12px}
-.status b{font-weight:700;color:var(--ink)}
-.status.ok{background:var(--ok-soft);border-color:#bfe6d2;color:var(--ok)}
-.status.ok b{color:var(--ok)}
-.btn{appearance:none;border:1px solid transparent;border-radius:var(--radius-sm);padding:11px 18px;font:inherit;font-weight:600;font-size:13.5px;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .18s,border-color .18s,box-shadow .18s,transform .06s}
-.btn:focus-visible{outline:3px solid rgba(15,94,67,.25);outline-offset:2px}
-.btn:active{transform:translateY(1px)}
-.btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
-.btn-main{background:linear-gradient(180deg,#127a55,#0c563e);color:#fff;border-color:#0a4a35;box-shadow:0 1px 2px rgba(10,66,48,.28),0 10px 20px -12px rgba(10,66,48,.6),inset 0 1px 0 rgba(255,255,255,.14)}
-.btn-main:hover{background:linear-gradient(180deg,#168761,#0e5f45)}
-.btn-ghost{background:#fff;border-color:#cbd9d1;color:var(--brand-deep);box-shadow:var(--shadow-1)}
-.btn-ghost:hover{background:#f5faf7;border-color:#b7cbc0}
-.btn-danger{background:#fff;border-color:#f0cfcb;color:var(--danger)}
-.btn-danger:hover{background:#fdf4f3}
-.btn-sm{padding:7px 11px;font-size:12px;border-radius:8px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.apps-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 18px;margin:0 0 18px;box-shadow:var(--shadow-1)}
-.apps-bar strong{display:block;font-size:14px;color:var(--ink)}
-.apps-bar small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.uploader{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
-.upload-prog{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8faf9;font-size:12px;color:var(--muted)}
-.upload-prog .bar{flex:1;height:7px;border-radius:999px;background:#e5efe9;overflow:hidden}
-.upload-prog .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--brand),#1a8a61);transition:width .18s ease}
-.upload-prog span{min-width:118px;text-align:right;font-variant-numeric:tabular-nums}
-.upload-prog.indeterminate .bar i{width:34%!important;animation:uploadSlide 1.1s ease-in-out infinite}
-@keyframes uploadSlide{0%{margin-left:-34%}100%{margin-left:100%}}
-@media(max-width:640px){.upload-prog span{min-width:92px}}
-.type-select{min-width:0}
-.files{margin-top:14px;border-top:1px solid var(--line)}
-.file{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
-.file:last-child{border-bottom:0}
-.file .t{flex:1;min-width:0}
-.file .t strong{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.file .t small{color:var(--muted);font-size:11.5px}
-.file .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--brand-deep);background:var(--brand-soft);border:1px solid #d9e9e0;padding:3px 7px;border-radius:6px}
-.file .thumb{width:46px;height:46px;flex:0 0 auto;border-radius:8px;border:1px solid var(--line);background:#f3f7f4;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-family:var(--font-en);font-size:9.5px;font-weight:700;letter-spacing:.4px;text-decoration:none}
-.file .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.notice{position:relative;font-size:12.5px;line-height:1.6;padding:11px 14px 11px 17px;border-radius:10px;border:1px solid #eee2c6;background:linear-gradient(120deg,#fdfbf4,#faf6ea);color:#6a5624;margin-top:12px}
-.notice::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
-.notice strong{color:#4d3d14}
-.name-preview{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
-.name-preview strong{color:var(--ink-soft);font-weight:600}
-.name-preview span{display:block;font-size:11.5px;margin-top:2px}
-.declaration{display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.55;background:#f8faf9;border:1px solid var(--line);border-radius:11px;padding:13px 15px;cursor:pointer}
-.declaration input{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--brand)}
-.alert{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;padding:13px 16px;border-radius:11px;margin-bottom:16px}
-.alert.err{background:#fdf1ef;border:1px solid #f1c7c2;color:#8a1f15}
-.alert.ok{background:var(--ok-soft);border:1px solid #bfe6d2;color:#0a5c3f}
-.hidden{display:none!important}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:#0c3326;color:#fff;padding:12px 18px;border:1px solid rgba(255,255,255,.12);border-radius:12px;font-size:13px;line-height:1.45;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:min(92vw,560px);text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.bad{background:#7a1f17;border-color:#8f2c22}
-.result{max-width:760px;margin:36px auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-3)}
-.result.wide{max-width:960px}
-.result-top{position:relative;padding:34px 30px 24px;text-align:center;background:radial-gradient(420px 200px at 50% -80px,rgba(15,94,67,.10),transparent 70%),linear-gradient(180deg,#fbfdfc,#fff)}
-.result-top::after{content:"";position:absolute;left:30px;right:30px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
-.result-mark{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:28px;font-weight:800}
-.result.ok .result-mark{background:linear-gradient(160deg,#e6f7ee,#d2f0e1);color:var(--ok);box-shadow:0 0 0 6px rgba(13,122,76,.06),0 12px 24px -14px rgba(13,122,76,.45)}
-.result.bad .result-mark{background:#fdeceb;color:var(--danger);box-shadow:0 0 0 6px rgba(180,35,24,.05)}
-.result h1{font-size:22px;font-weight:700;letter-spacing:.1px;margin:0 0 6px}
-.result p{margin:0;color:var(--muted);font-size:13px}
-.result-body{padding:0 30px 28px}
-.app-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;overflow:hidden;background:linear-gradient(120deg,#0a4230,#0f5e43 60%,#13724f);color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:18px 20px;margin:18px 0;box-shadow:0 18px 32px -22px rgba(10,66,48,.85)}
-.app-hero::after{content:"";position:absolute;right:-60px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(193,154,75,.30),transparent 62%)}
-.app-hero span{position:relative;z-index:1;font-family:var(--font-en);font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;opacity:.75}
-.app-hero strong{position:relative;z-index:1;font-family:var(--font-en);font-size:26px;font-weight:700;letter-spacing:1.4px}
-.info-sec{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden;background:#fff;box-shadow:var(--shadow-1)}
-.info-sec h3{margin:0;padding:11px 16px;background:linear-gradient(180deg,#fbfdfc,#f6f9f7);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:.1px}
-.info-sec .kv{margin:0;border:0;border-radius:0;background:#fff;grid-template-columns:190px 1fr;padding:14px 16px}
-.kv{display:grid;grid-template-columns:160px 1fr;gap:9px 16px;font-size:13px;background:#f8faf9;border:1px solid var(--line);border-radius:11px;padding:15px;margin:16px 0}
-.kv span{color:var(--muted)}
-.kv strong{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.appno{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;letter-spacing:.5px;color:var(--brand-deep)}
-.debug{margin-top:14px;font-size:11px;color:var(--muted)}
-.debug summary{cursor:pointer}
-.debug pre{white-space:pre-wrap;background:#f7faf8;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;font-size:11px}
-footer{position:relative;margin-top:10px;padding:22px 0 30px;color:var(--muted);font-size:11.5px;text-align:center}
-footer::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1180px,calc(100% - 32px));height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
-@media(max-width:960px){.parent-pair{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}.uploader{grid-template-columns:1fr}.brand-text strong{font-size:17px}.pill{display:none}.card-head{padding:14px 15px}.card-body{padding:15px}.kv{grid-template-columns:1fr}.top .wrap{padding:13px 0}.result{margin:18px auto}.result-body{padding:0 18px 22px}.result-top{padding:26px 18px 20px}.app-hero strong{font-size:22px}.info-sec .kv{grid-template-columns:1fr}input,select,textarea{font-size:16px}}
-@media print{:root{--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}.top,footer,.actions,.notice,.result-top .result-mark{display:none!important}body{background:#fff;background-image:none}.wrap{width:100%}.result{box-shadow:none;border:0;margin:0;max-width:none;border-radius:0}.info-sec{break-inside:avoid;box-shadow:none}.result-top{padding:0 0 8px;background:#fff}.app-hero{background:#fff;color:#000;border:1px solid #bbb;box-shadow:none}.app-hero strong{color:#000}.app-hero span{opacity:1;color:#444}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-<style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--ink-soft:#1e3554;--muted:#66758c;--line:#dfe7f2;--line-strong:#cfdcf0;--paper:#f4f7fc;--card:#fff;--brand:#0b57d0;--brand-deep:#093b9c;--brand-soft:#eef4ff;--gold:#0b57d0;--gold-deep:#093b9c;--gold-soft:#eef4ff;--danger:#b42318;--ok:#12a065;--ok-soft:#eaf8f1;--radius:16px;--radius-sm:10px;--shadow-1:0 1px 2px rgba(16,48,110,.04),0 2px 8px -2px rgba(16,48,110,.05);--shadow-2:0 1px 2px rgba(16,48,110,.04),0 18px 40px -24px rgba(16,48,110,.18);--shadow-3:0 2px 4px rgba(16,48,110,.04),0 30px 70px -30px rgba(16,48,110,.24);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
-body{background:var(--paper);background-image:radial-gradient(900px 320px at 50% -180px,rgba(11,87,208,.08),transparent 68%),linear-gradient(180deg,#f8fbff 0,#f4f7fc 420px,#f4f7fc 100%);color:var(--ink);-webkit-font-smoothing:antialiased}
-::selection{background:rgba(11,87,208,.14)}
-a{color:var(--blue)}
-.wrap{width:min(1120px,calc(100% - 32px))}
-.ico{width:15px;height:15px;flex:0 0 auto;display:inline-block;vertical-align:-2px}
-.site-head{background:#fff;border-bottom:1px solid #e8eef8;position:relative;z-index:5}
-.head-inner{display:flex;align-items:center;gap:24px;min-height:76px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto;color:var(--ink);min-width:0}
-.brand img{height:40px;width:auto;display:block}
-.brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-.brand-copy strong{font-size:14px;line-height:1.3;color:#142747;font-weight:700;white-space:nowrap}
-.brand-copy small{font-size:10px;color:#6c7c94;letter-spacing:.2px;padding-left:1px;white-space:nowrap}
-.main-nav{display:flex;align-items:center;gap:18px;margin-left:auto;font-size:12.5px;font-weight:600}
-.main-nav a{color:#25324a;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.main-nav a:hover{color:var(--blue)}
-.login-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;padding:9px 17px;border-radius:999px;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.login-pill:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
-.login-pill .ico{width:14px;height:14px}
-.hero-banner{background:linear-gradient(112deg,#083ea9 0%,#0b57d0 55%,#1d7ae6 100%);color:#fff;padding:40px 0 62px;position:relative;overflow:hidden}
-.hero-banner:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 80% -20%,rgba(255,255,255,.22),transparent 70%),radial-gradient(300px 200px at 12% 120%,rgba(0,20,80,.28),transparent 70%)}
-.hero-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;position:relative;z-index:1}
-.hero-copy h1{font-size:30px;line-height:1.35;margin:0 0 7px;font-weight:700;letter-spacing:-.2px}
-.hero-copy p{margin:0;color:#d9e8ff;font-size:14px;max-width:640px}
-.hero-art{width:300px;max-width:36%;height:auto;flex:0 0 auto;opacity:.96}
-main{padding:0 0 44px}
-.apps-bar{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #e2eaf7;border-radius:14px;padding:13px 16px;margin:-34px 0 18px;box-shadow:0 18px 40px -30px rgba(18,47,100,.45)}
-.apps-bar strong{display:block;font-size:13.5px;color:#142747}
-.apps-bar small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
-.apps-bar .actions{margin-top:0}
-.parent-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:0;align-items:stretch}
-.parent-pair .card{margin:0}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px -24px rgba(17,45,96,.45);margin:0 0 16px;overflow:hidden}
-.card-head{display:flex;gap:12px;align-items:center;padding:18px 20px 0;border-bottom:0;background:#fff}
-.num{width:29px;height:29px;border-radius:50%;background:linear-gradient(160deg,#1a73e8,#0b57d0);color:#fff;display:grid;place-items:center;font-family:var(--font-en);font-weight:700;font-size:12.5px;flex:0 0 auto;box-shadow:0 6px 12px -8px rgba(11,87,208,.9)}
-.card-head h2{font-size:15.5px;font-weight:700;margin:0;line-height:1.35;color:var(--ink)}
-.card-head small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:2px;line-height:1.5}
-.card-body{padding:14px 20px 20px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.span2{grid-column:1/-1}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.field{display:block;min-width:0}
-.field>span{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:#314766;margin-bottom:7px;line-height:1.4}
-.field>span b{color:var(--danger);font-weight:700;font-size:13px;line-height:1}
-input,select,textarea{width:100%;border:1px solid #cfdcf0;background:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;transition:border-color .16s,box-shadow .16s,background .16s;box-shadow:none}
-input::placeholder,textarea::placeholder{color:#9aabc2}
-input:hover,select:hover,textarea:hover{border-color:#b8ccec}
-input:focus,select:focus,textarea:focus{border-color:#7ea8ea;background:#fff;box-shadow:0 0 0 3px rgba(11,87,208,.10)}
-input[readonly]{background:#f5f8fd;color:#5f6f86;border-color:#dce6f4;box-shadow:none}
-input:disabled,select:disabled,textarea:disabled{background:#f5f8fd;color:#5f6f86;border-color:#dce6f4;cursor:not-allowed;opacity:1}
-select:disabled{background-image:none;padding-right:13px}
-textarea:disabled{resize:none}
-input[type=checkbox]{width:18px;height:18px;padding:0;border:0;background:transparent;box-shadow:none;accent-color:var(--blue);cursor:pointer}
-input[type=file]{padding:10px;background:#fff}
-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2366758c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:15px;padding-right:38px;cursor:pointer}
-textarea{min-height:84px;resize:vertical}
-.input-group{display:flex;gap:8px;align-items:stretch}
-.input-group input{flex:1;min-width:0}
-.input-group .btn{flex:0 0 auto}
-.verify-btn{padding:0 16px;font-size:12.5px}
-.verify-btn.is-done{background:var(--ok-soft);border-color:#bfe6d2;color:var(--ok)}
-.hint{display:block;font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:5px}
-.field-err{display:block;font-size:11.5px;line-height:1.45;color:var(--danger);font-weight:600;margin-top:5px}
-.is-invalid,.is-invalid:hover{border-color:#e0a39c}
-.is-invalid:focus{border-color:#c9564b;box-shadow:0 0 0 4px rgba(180,35,24,.12)}
-.row{margin-bottom:16px}
-.row:last-child{margin-bottom:0}
-.office{position:relative;display:flex;gap:14px;align-items:center;border:1px solid #cfe0ff;background:linear-gradient(120deg,#f5f9ff,#eef5ff);border-radius:12px;padding:14px 16px;margin-bottom:16px;overflow:hidden}
-.office .ic{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid #d5e4fa;color:var(--blue);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 14px -10px rgba(11,87,208,.35)}
-.office .ic svg{width:22px;height:22px}
-.office strong{display:block;font-size:14px;color:#173a72}
-.office small{display:block;color:#4d6b96;font-size:11.5px;margin-top:2px}
-.status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;background:#f5f8fd;border:1px solid #dce6f4;font-size:12.5px;color:var(--muted);margin-top:12px}
-.status b{font-weight:700;color:var(--ink)}
-.status.ok{background:var(--ok-soft);border-color:#bfe6d2;color:var(--ok)}
-.status.ok b{color:var(--ok)}
-.btn{appearance:none;border:1px solid transparent;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;font-size:12.5px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none;transition:background .18s,border-color .18s,box-shadow .18s,transform .06s}
-.btn:focus-visible{outline:3px solid rgba(11,87,208,.25);outline-offset:2px}
-.btn:active{transform:translateY(1px)}
-.btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
-.btn-main{background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-color:#0b57d0;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.btn-busy::after{content:'';flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:ffspin .7s linear infinite}
-@keyframes ffspin{to{transform:rotate(360deg)}}
-.btn-main:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
-.btn-ghost{background:#fff;border-color:#cfdcf0;color:#153a7a;box-shadow:0 1px 2px rgba(15,40,80,.04)}
-.btn-ghost:hover{background:#f5f9ff;border-color:#b8ccec;color:#0b3fae}
-.btn-danger{background:#fff;border-color:#f0cfcb;color:var(--danger)}
-.btn-danger:hover{background:#fdf4f3}
-.btn-sm{padding:7px 12px;font-size:11.5px;border-radius:999px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.uploader{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
-.upload-prog{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid #dce6f4;border-radius:10px;background:#f8fbff;font-size:12px;color:var(--muted)}
-.upload-prog .bar{flex:1;height:7px;border-radius:999px;background:#e7effb;overflow:hidden}
-.upload-prog .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--blue),#3b82f6);transition:width .18s ease}
-.upload-prog span{min-width:118px;text-align:right;font-variant-numeric:tabular-nums}
-.upload-prog.indeterminate .bar i{width:34%!important;animation:uploadSlide 1.1s ease-in-out infinite}
-.type-select{min-width:0}
-.files{margin-top:14px;border-top:1px solid var(--line)}
-.file{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
-.file:last-child{border-bottom:0}
-.file .t{flex:1;min-width:0}
-.file .t strong{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.file .t small{color:var(--muted);font-size:11.5px}
-.file .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--blue-dark);background:var(--blue-soft);border:1px solid #d9e6fb;padding:3px 7px;border-radius:6px}
-.file .thumb{width:46px;height:46px;flex:0 0 auto;border-radius:8px;border:1px solid var(--line);background:#f4f7fc;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-family:var(--font-en);font-size:9.5px;font-weight:700;letter-spacing:.4px;text-decoration:none}
-.notice{position:relative;display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.6;padding:12px 14px;border-radius:10px;border:1px solid #cfe0ff;background:#eff6ff;color:#1e4f9c;margin-top:12px}
-.notice::before{display:none}
-.notice strong{color:#173a72}
-.name-preview{margin-top:14px;padding-top:12px;border-top:1px dashed #dbe5f3;font-size:12px;line-height:1.6;color:var(--muted)}
-.name-preview strong{color:#1e3554;font-weight:600}
-.name-preview span{display:block;font-size:11.5px;margin-top:2px}
-.declaration{display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.55;background:#f8fbff;border:1px solid #dce6f4;border-radius:11px;padding:13px 15px;cursor:pointer}
-.declaration input{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--blue)}
-.alert{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;padding:13px 16px;border-radius:11px;margin-bottom:16px}
-.alert.err{background:#fdf1ef;border:1px solid #f1c7c2;color:#8a1f15}
-.alert.ok{background:var(--ok-soft);border:1px solid #bfe6d2;color:#0a5c3f}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:#082a66;color:#fff;padding:12px 18px;border:1px solid rgba(255,255,255,.14);border-radius:12px;font-size:13px;line-height:1.45;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:min(92vw,560px);text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.bad{background:#7a1f17;border-color:#8f2c22}
-.result{max-width:760px;margin:24px auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-3)}
-.result.wide{max-width:960px}
-.result-top{position:relative;padding:30px 30px 22px;text-align:center;background:radial-gradient(420px 200px at 50% -80px,rgba(11,87,208,.10),transparent 70%),linear-gradient(180deg,#fbfdff,#fff)}
-.result-top::after{content:"";position:absolute;left:30px;right:30px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
-.result-mark{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:28px;font-weight:800}
-.result.ok .result-mark{background:linear-gradient(160deg,#e6f7ee,#d2f0e1);color:var(--ok);box-shadow:0 0 0 6px rgba(18,160,101,.06),0 12px 24px -14px rgba(18,160,101,.45)}
-.result.bad .result-mark{background:#fdeceb;color:var(--danger);box-shadow:0 0 0 6px rgba(180,35,24,.05)}
-.result h1{font-size:22px;font-weight:700;letter-spacing:.1px;margin:0 0 6px;color:var(--ink)}
-.result p{margin:0;color:var(--muted);font-size:13px}
-.result-body{padding:0 30px 28px}
-.app-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;overflow:hidden;background:linear-gradient(120deg,#083ea9,#0b57d0 60%,#1d7ae6);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:18px 20px;margin:18px 0;box-shadow:0 18px 32px -22px rgba(11,87,208,.75)}
-.app-hero::after{content:"";position:absolute;right:-60px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 62%)}
-.app-hero span{position:relative;z-index:1;font-family:var(--font-en);font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;opacity:.78}
-.app-hero strong{position:relative;z-index:1;font-family:var(--font-en);font-size:26px;font-weight:700;letter-spacing:1.4px}
-.info-sec{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden;background:#fff;box-shadow:var(--shadow-1)}
-.info-sec h3{margin:0;padding:11px 16px;background:linear-gradient(180deg,#fbfdff,#f5f9ff);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:.1px}
-.info-sec .kv{margin:0;border:0;border-radius:0;background:#fff;grid-template-columns:190px 1fr;padding:14px 16px}
-.kv{display:grid;grid-template-columns:190px 1fr;gap:9px 16px;font-size:13px;background:transparent;border:0;border-radius:0;padding:0;margin:0}
-.kv span{color:var(--muted);font-size:12.5px;font-weight:600;padding-top:7px}
-.kv strong{font-weight:600;color:#142747;background:#f8faff;border:1px solid #e3eaf6;border-radius:9px;padding:7px 10px;word-break:break-word;overflow-wrap:anywhere}
-.appno{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;letter-spacing:.5px;color:var(--blue-dark)}
-.debug{margin-top:14px;font-size:11px;color:var(--muted)}
-.debug summary{cursor:pointer}
-.debug pre{white-space:pre-wrap;background:#f7faff;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;font-size:11px}
-.site-footer{position:relative;background:linear-gradient(112deg,#072c78,#0a3a9e 60%,#0b4bb8);color:#eaf2ff;padding:28px 0;margin-top:36px;font-size:12px;text-align:left}
-.site-footer::before{display:none}
-.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.footer-brand{display:flex;align-items:center;gap:12px}
-.footer-brand img{height:38px;width:auto;filter:brightness(0) invert(1);opacity:.96}
-.footer-brand strong{display:block;font-size:15px;color:#fff}
-.footer-brand small{display:block;font-size:11px;color:#c7d8fa}
-.footer-nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
-.footer-nav a{color:#dce9ff;text-decoration:none}
-.footer-nav a:hover{color:#fff}
-.footer-tag{font-size:12px;text-align:right;color:#d7e5ff;line-height:1.6}
-@media(max-width:980px){.main-nav{gap:12px}.main-nav a:nth-child(4){display:none}}
-@media(max-width:820px){.main-nav{display:none}.head-inner{min-height:68px;justify-content:space-between}.hero-banner{padding:32px 0 54px}.hero-copy h1{font-size:25px}.hero-art{max-width:32%}}
-@media(max-width:640px){.wrap{width:calc(100% - 22px)}.brand img{height:35px}.brand-copy small{display:none}.login-pill{padding:8px 13px;font-size:12px}.hero-inner{display:block}.hero-art{display:none}.hero-banner{padding:28px 0 50px}.hero-copy h1{font-size:22px}.hero-copy p{font-size:13px}.apps-bar{margin:-28px 0 16px;padding:12px}.apps-bar .actions{width:100%}.apps-bar .actions .btn{flex:1;justify-content:center}.parent-pair{grid-template-columns:1fr;gap:16px}.grid2,.grid3{grid-template-columns:1fr}.uploader{grid-template-columns:1fr}.card-head{padding:16px 15px 0}.card-body{padding:12px 15px 16px}.kv{grid-template-columns:1fr;gap:4px}.kv span{padding-top:0}.kv strong{margin-bottom:5px}.info-sec .kv{grid-template-columns:1fr}.result{margin:18px auto}.result-body{padding:0 18px 22px}.result-top{padding:26px 18px 20px}.app-hero strong{font-size:22px}.footer-inner{display:block;text-align:center}.footer-brand{justify-content:center;margin-bottom:10px}.footer-nav{justify-content:center;margin:10px 0}.footer-tag{text-align:center}input,select,textarea{font-size:16px}}
-@media print{:root{--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}.site-head,.hero-banner,.apps-bar,.site-footer,.actions,.notice,.toast{display:none!important}body{background:#fff!important;background-image:none!important}.wrap{width:100%;max-width:none;margin:0}main{padding:0}.card,.result{box-shadow:none!important;border:0!important;margin:0 0 12px!important;border-radius:0!important;overflow:visible!important}.card-head,.card-body{padding-left:0!important;padding-right:0!important}.card-head{padding-top:0!important}.num{box-shadow:none!important}.office{background:#fff!important;border-color:#bbb!important}.kv{grid-template-columns:190px 1fr!important}.kv strong{background:transparent!important;border:0!important;padding:0!important}.result-top{padding:0 0 8px!important;background:#fff!important}.app-hero{background:#fff!important;color:#000!important;border-color:#bbb!important;box-shadow:none!important}.app-hero span,.app-hero strong{color:#000!important;opacity:1!important}.info-sec{box-shadow:none!important;break-inside:avoid}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=5">
+<script>/* Rail state before paint, so the sidebar never flashes wide. */
+try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
-<body>
-<?php require __DIR__ . '/marquee.php'; ?>
-<header class="site-head"><div class="wrap head-inner"><a class="brand" href="index.php" aria-label="Repdoc"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>জন্ম নিবন্ধন · বিডিআরআইএস</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="find/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/></svg>জন্ম সার্চ</a><a href="saved.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>সংরক্ষিত আবেদন</a><a href="death.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>মৃত্যু নিবন্ধন</a><a href="correction.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>সংশোধন আবেদন</a></nav><a class="login-pill" href="form.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>নতুন আবেদন</a></div></header>
-<section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1>জন্ম নিবন্ধন আবেদন</h1><p>সহজ, দ্রুত ও সম্পূর্ণ অনলাইন প্রক্রিয়ায় আবেদন জমা দিন</p></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><path d="M18 121h264" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M36 121V78l22-13 22 13v43M46 121V92h24v29M88 121V66l18-10 18 10v55M96 121V92h20v29M188 121V84l16-9 16 9v37M196 121V98h16v23" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="118" y="14" width="92" height="112" rx="8" fill="#fff" opacity=".97"/><rect x="132" y="31" width="64" height="7" rx="3.5" fill="#d9e7ff"/><rect x="132" y="47" width="49" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="60" width="64" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="73" width="57" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="86" width="40" height="6" rx="3" fill="#d9e7ff"/><circle cx="230" cy="82" r="28" fill="#12a065"/><path d="m217 82 9 9 17-18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></section>
-HTML;
+<body class="bt-form">
+<div class="bt-shell">
+<div class="bt-scrim" id="btScrim" hidden></div>
+
+<aside class="bt-sidebar" id="btSidebar" aria-label="' . ff_h($ffRoleTag) . ' panel">
+  <div class="bt-brand-row">
+    <a class="bt-brand" href="' . ff_h($ffPanelHome) . '" aria-label="Repdoc ' . ff_h($ffRoleTag) . ' — প্যানেল হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="34">
+      <span class="bt-brand-tag">' . ff_h($ffRoleTag) . '</span>
+    </a>
+    <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
+      <span class="mi" aria-hidden="true">chevron_left</span>
+    </button>
+  </div>
+
+  <div class="bt-nav-search">
+    <span class="mi" aria-hidden="true">search</span>
+    <input type="search" id="btNavSearch" placeholder="মেনু খুঁজুন" autocomplete="off" aria-label="মেনু খুঁজুন">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+
+  <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
+    <a class="bt-link" href="index.php"><span class="mi" aria-hidden="true">dashboard</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <p class="bt-side-label">আবেদন</p>
+    <a class="bt-link is-active" href="form.php" aria-current="page"><span class="mi" aria-hidden="true">child_friendly</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">elderly</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link" href="correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
+    <p class="bt-side-label">রেকর্ড</p>
+    <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">archive</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge_type</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+  </nav>
+
+  <div class="bt-side-user">
+    <img class="bt-avatar" src="' . ff_h($ffAvatar) . '" alt="" aria-hidden="true">
+    <span class="bt-who"><strong>' . ff_h($ffName) . '</strong><span>' . ff_h($ffRoleTag) . '</span></span>
+    <span class="bt-side-actions">
+      <a class="bt-icon-btn" href="' . ff_h($ffSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
+      <a class="bt-icon-btn" href="' . ff_h($ffLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </span>
+  </div>
+</aside>
+
+<div class="bt-content">
+  <header class="bt-topbar">
+    <button type="button" class="bt-icon-btn bt-menu-btn" id="btMenuBtn" aria-label="মেনু খুলুন" aria-controls="btSidebar" aria-expanded="false">
+      <span class="mi" aria-hidden="true">menu</span>
+    </button>
+    <button type="button" class="bt-icon-btn bt-rail-btn" id="btRailBtn" aria-label="সাইডবার দেখান/লুকান" title="সাইডবার দেখান/লুকান" aria-pressed="false">
+      <span class="mi" aria-hidden="true">view_sidebar</span>
+    </button>
+    <a class="bt-topbar-brand" href="' . ff_h($ffPanelHome) . '" aria-label="Repdoc ' . ff_h($ffRoleTag) . ' — প্যানেল হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+    </a>
+    <p class="bt-topbar-title">' . ff_h($ffTopTitle) . '</p>
+    <div class="bt-topbar-right">
+      <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
+      <span class="bt-topbar-user"' . ($ffMe ? ' title="' . ff_h((string)($ffMe['email'] ?? '')) . '"' : '') . '>
+        <img class="bt-avatar" src="' . ff_h($ffAvatar) . '" alt="" aria-hidden="true">
+        <span class="bt-who"><strong>' . ff_h($ffName) . '</strong></span>
+      </span>
+      <a class="bt-icon-btn" href="' . ff_h($ffLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </div>
+  </header>
+
+  <main class="bt-main">
+    <div class="bt-marquee-wrap">';
+    require __DIR__ . '/marquee.php';
+    echo '</div>
+';
 }
 
 function ff_page_close(): void
 {
     echo <<<'HTML'
-<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>জন্ম নিবন্ধন আবেদন ব্যবস্থাপনা</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="index.php">হোম</a><a href="saved.php">সংরক্ষিত আবেদন</a><a href="death.php">মৃত্যু নিবন্ধন</a><a href="correction.php">সংশোধন আবেদন</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+  </main>
+</div>
+</div>
+
+<nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
+  <a href="index.php"><span class="mi" aria-hidden="true">dashboard</span>ড্যাশবোর্ড</a>
+  <a class="is-active" href="form.php" aria-current="page"><span class="mi" aria-hidden="true">child_friendly</span>জন্ম</a>
+  <a href="correction.php"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
+  <a href="death.php"><span class="mi" aria-hidden="true">elderly</span>মৃত্যু</a>
+  <a href="saved.php"><span class="mi" aria-hidden="true">archive</span>সংরক্ষিত</a>
+</nav>
+
 <div class="toast" id="toast"></div>
 <div class="err-pop-overlay" id="ffErrPop" hidden>
     <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="ffErrPopMsg">
@@ -2427,11 +2207,11 @@ function ff_page_close(): void
 <style>
 .err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .err-pop-overlay[hidden]{display:none}
-.err-pop{background:var(--bg-surface,#fff);border-radius:18px;box-shadow:var(--shadow-lg,0 18px 40px rgba(15,23,42,.25));max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:errPopIn .18s ease}
+.err-pop{background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(15,23,42,.25);max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:errPopIn .18s ease}
 @keyframes errPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-.err-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--danger-bg,#FEF5F4);color:var(--danger,#B42318);margin-bottom:12px}
+.err-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#FEF5F4;color:#B42318;margin-bottom:12px}
 .err-pop-icon svg{width:26px;height:26px}
-.err-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--text-primary,#12233F)}
+.err-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:#12233F}
 .err-pop-btn{width:100%}
 </style>
 <script>
@@ -2461,6 +2241,64 @@ function ff_page_close(): void
     if (window.__ffBootError) { showErrPop(window.__ffBootError); window.__ffBootError = ''; }
 })();
 </script>
+<script>
+(function () {
+  var sidebar = document.getElementById('btSidebar');
+  var scrim = document.getElementById('btScrim');
+  var menuBtn = document.getElementById('btMenuBtn');
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', open);
+    if (scrim) scrim.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+
+  function setRail(on) {
+    document.documentElement.classList.toggle('bt-rail', on);
+    try { localStorage.setItem('bdris-tools-rail', on ? '1' : '0'); } catch (e) {}
+    var rb = document.getElementById('btRailBtn');
+    if (rb) rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var cb = document.getElementById('btCollapse');
+    if (cb) cb.innerHTML = '<span class="mi" aria-hidden="true">' + (on ? 'chevron_right' : 'chevron_left') + '</span>';
+  }
+  var railBtn = document.getElementById('btRailBtn');
+  if (railBtn) railBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  var collapseBtn = document.getElementById('btCollapse');
+  if (collapseBtn) collapseBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  if (document.documentElement.classList.contains('bt-rail')) setRail(true);
+
+  /* Sidebar menu filter (same behaviour as the panel layouts). */
+  var search = document.getElementById('btNavSearch');
+  if (search) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-link'));
+    var labels = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-side-label'));
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      links.forEach(function (a) {
+        a.style.display = q === '' || a.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+      });
+      labels.forEach(function (p) { p.style.display = q === '' ? '' : 'none'; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !/^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '')) {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
 HTML;
@@ -2472,13 +2310,13 @@ function ff_render_result(array $result): void
     if (!$ok) {
         ff_page_open('আবেদন সম্পন্ন হয়নি');
         ?>
-        <main><div class="wrap"><div class="result bad">
+        <div class="result bad">
         <div class="result-top"><div class="result-mark">!</div><h1>আবেদন সম্পন্ন হয়নি</h1><p><?php echo ff_h((string)($result['message'] ?? 'আবার চেষ্টা করুন')); ?></p></div>
         <div class="result-body">
         <div class="notice" style="border-color:#f3c5bf;background:#fef5f4;color:#7a1f17"><?php echo ff_h((string)($result['message'] ?? 'অনুগ্রহ করে তথ্য যাচাই করে আবার চেষ্টা করুন')); ?></div>
         <?php if (!empty($result['debug'])) { ?><details class="debug"><summary>প্রযুক্তিগত তথ্য</summary><pre><?php echo ff_h((string)$result['debug']); ?></pre></details><?php } ?>
         <div class="actions"><a class="btn btn-main" href="<?php echo ff_h(basename(__FILE__)); ?>">ফিরে যান</a></div>
-        </div></div></div></main>
+        </div></div>
         <?php
         ff_page_close();
         return;
@@ -2508,7 +2346,7 @@ function ff_render_result(array $result): void
     $copyText = "জন্ম নিবন্ধন\n\n" . $app . "\n\n" . $nameBn . ' | ' . $fatherBn . ' | ' . $motherBn;
     ff_page_open('আবেদন জমা হয়েছে');
     ?>
-    <main><div class="wrap"><div class="bd-result">
+    <div class="bd-result">
     <div class="bd-id-card">
     <div class="bd-id-top">
     <div class="bd-id-main"><span class="bd-id-label">আবেদন আইডি</span><strong class="bd-id-value"><?php echo ff_h($app); ?></strong></div>
@@ -2526,7 +2364,7 @@ function ff_render_result(array $result): void
     <a class="bd-btn bd-btn-ghost" href="<?php echo ff_h(basename(__FILE__)); ?>">নতুন আবেদন</a>
     <a class="bd-btn bd-btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a>
     </div>
-    </div></div></main>
+    </div>
     <script>
     (function () {
         var btn = document.getElementById('bdCopyBtn');
@@ -2705,21 +2543,16 @@ if ($ffApplicantNeedsSetup) {
 $ffAppCount = count(ff_apps_list());
 ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 ?>
-<main><div class="wrap">
 <?php if ($ffBootError !== '') { ?>
 <script>window.__ffBootError=<?php echo json_encode('BDRIS সেশনে সংযোগ করা যায়নি: ' . $ffBootError . ' — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', JSON_UNESCAPED_UNICODE); ?>;</script>
 <?php } ?>
-<div class="apps-bar">
-<div><strong>সংরক্ষিত আবেদন</strong><small><?php echo $ffAppCount > 0 ? 'সফলভাবে জমা হওয়া ' . $ffAppCount . 'টি আবেদনের তালিকা ও বিস্তারিত দেখুন' : 'সফলভাবে জমা হওয়া আবেদনের তালিকা ও বিস্তারিত দেখুন'; ?></small></div>
-<div class="actions" style="margin-top:0"><a class="btn btn-ghost" href="death.php">মৃত্যু নিবন্ধন আবেদন</a><a class="btn btn-ghost" href="correction.php">সংশোধন আবেদন</a><a class="btn btn-ghost" href="saved.php">সফল আবেদনসমূহ</a></div>
-</div>
-<div class="bd-save-row"><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span id="autosaveChipText">অটো-সেভ চালু</span></span></div>
+<div class="bd-title-row"><h1>জন্ম নিবন্ধন আবেদন</h1><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span id="autosaveChipText">অটো-সেভ চালু</span></span></div>
 <div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></span><span style="flex:1;min-width:180px">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে (<b id="draftTime">—</b>)।</span><button type="button" class="btn btn-danger btn-sm" id="discardDraftBtn">খসড়া মুছুন</button></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
-<section class="card"><div class="card-head"><span class="num">১</span><h2>নিবন্ধন কার্যালয়<small>জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</small></h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">business</span></span><h2>নিবন্ধন কার্যালয়</h2></div><div class="card-body">
 <div class="office"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01M15 11h.01"/></svg></span><div style="flex:1;min-width:220px"><strong id="officeTitle"><?php echo ff_h(ff_office_label($ffDefaultOffice)); ?></strong><small><span id="officeSub"><?php echo ff_h($ffDefaultOffice['bn']); ?>, সোনাতলা, বগুড়া, রাজশাহী</span> · ডিফল্ট কার্যালয়</small>
-<label class="field" style="margin-top:10px"><span>কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select><small class="hint">বদলালে আপনার ডিফল্ট কার্যালয় হিসেবে সংরক্ষিত হবে। কার্যালয় শুধু সোনাতলার মধ্যে থেকে বাছা যাবে।</small></label>
+<label class="field" style="margin-top:10px"><span class="bd-sr-only">কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select></label>
 </div></div>
 <input type="hidden" name="geoDiv" id="geoDiv" value="6">
 <input type="hidden" name="geoDist" id="geoDist" value="52">
@@ -2742,69 +2575,69 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="geoWardNameEn" id="geoWardNameEn" value="">
 </div></section>
 
-<section class="card" id="secChild"><div class="card-head"><span class="num">২</span><h2>শিশুর তথ্য<small>জন্ম সনদের নাম অনুযায়ী</small></h2></div><div class="card-body">
+<section class="card" id="secChild"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">child_friendly</span></span><h2>শিশুর তথ্য</h2></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span>নামের প্রথম অংশ (বাংলা)</span><input name="personFirstBn" id="personFirstBn" autocomplete="off"><small class="hint">এক শব্দের নাম হলে খালি রাখুন</small></label>
-<label class="field"><span>নামের শেষ অংশ (বাংলা) <b>*</b></span><input name="personLastBn" id="personLastBn" autocomplete="off" required><small class="hint">এক শব্দের নাম হলে পুরো নাম এখানে দিন</small></label>
-<label class="field"><span>First name (English)</span><input name="personFirstEn" id="personFirstEn" autocomplete="off"><small class="hint">Leave blank for a single-word name</small></label>
-<label class="field"><span>Last name (English) <b>*</b></span><input name="personLastEn" id="personLastEn" autocomplete="off" required><small class="hint">Put the full single-word name here</small></label>
-<label class="field"><span>জন্ম তারিখ <b>*</b></span><input name="dob" id="dob" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10" required><small class="hint">যেমন: 05/08/2007</small></label>
-<label class="field"><span>লিঙ্গ <b>*</b></span><select name="gender" id="gender" required><option value="">নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></label>
-<label class="field"><span>সন্তান সংখ্যা <b>*</b></span><select name="thChild" id="thChild" required>
+<label class="field"><span class="bd-sr-only">নামের প্রথম অংশ (বাংলায়)</span><input name="personFirstBn" id="personFirstBn" autocomplete="off" placeholder="নামের প্রথম অংশ (বাংলায়)"></label>
+<label class="field"><span class="bd-sr-only">নামের শেষ অংশ (বাংলায়) *</span><input name="personLastBn" id="personLastBn" autocomplete="off" placeholder="নামের শেষ অংশ (বাংলায়)" required></label>
+<label class="field"><span class="bd-sr-only">First name (English)</span><input name="personFirstEn" id="personFirstEn" autocomplete="off" placeholder="First name (English)"></label>
+<label class="field"><span class="bd-sr-only">Last name (English) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="Last name (English)" required></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10" required></label>
+<div class="field"><span class="bd-sr-only" id="genderLabel">লিঙ্গ *</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="genderLabel"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false" aria-label="পুরুষ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg></button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false" aria-label="মহিলা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M4.2 11.1a8.4 8.4 0 0 1 15.6 0l-2 .4a6.5 6.5 0 0 0-11.6 0z" fill="currentColor" stroke="none"/><path d="M4.9 10.8c-.5 2.9-.4 5.9.3 8.6M19.1 10.8c.5 2.9.4 5.9-.3 8.6"/><path d="M9.2 13.4h.01M14.8 13.4h.01"/><path d="M9.3 16.2c.8.8 1.7 1.2 2.7 1.2s1.9-.4 2.7-1.2"/></svg></button><button type="button" class="bd-gender-opt bd-gender-opt-sm" data-gender="THIRD_GENDER" role="radio" aria-checked="false" aria-label="তৃতীয় লিঙ্গ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.2 13.2h.01M14.8 13.2h.01"/><path d="M9.5 16.4h5"/></svg></button></div><select name="gender" id="gender" class="bd-sr-select" required aria-label="লিঙ্গ"><option value="">নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></div>
+<label class="field"><span class="bd-sr-only">সন্তান সংখ্যা *</span><select name="thChild" id="thChild" required>
 <?php for ($i = 1; $i <= 11; $i++) { echo '<option value="' . $i . '">' . $i . '</option>'; } ?>
 </select></label>
-<label class="field"><span>জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="nid" id="nid" inputmode="numeric" maxlength="17"><small class="hint">১৮ বছরের বেশি হলে প্রযোজ্য</small></label>
+<label class="field"><span class="bd-sr-only">জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="nid" id="nid" inputmode="numeric" maxlength="17" placeholder="জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)"></label>
 </div>
-<div class="name-preview">পুরো নাম: <strong id="namePreviewBn">—</strong> / <strong id="namePreviewEn">—</strong><span>এক শব্দের নাম হলে প্রথম অংশ খালি রেখে পুরো নাম শেষ অংশে লিখুন।</span></div>
+<div class="name-preview">পুরো নাম: <strong id="namePreviewBn">—</strong> / <strong id="namePreviewEn">—</strong></div>
 </div></section>
 
-<section class="card" id="secAddress"><div class="card-head"><span class="num">৩</span><h2>জন্মস্থানের ঠিকানা</h2></div><div class="card-body">
+<section class="card" id="secAddress"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">place</span></span><h2>জন্মস্থানের ঠিকানা</h2></div><div class="card-body">
 <div class="grid2">
 <label class="field hidden"><span>দেশ <b>*</b></span><select id="birthPlaceCountry" disabled><option value="1" data-level="0" data-name-en="BANGLADESH" selected>বাংলাদেশ</option></select></label>
 <label class="field hidden"><span>বিভাগ <b>*</b></span><select id="birthPlaceDiv" disabled><option value="6" data-level="1" data-name-en="RAJSHAHI DIVISION" selected>রাজশাহী বিভাগ</option></select></label>
 <label class="field hidden"><span>জেলা <b>*</b></span><select id="birthPlaceDist" disabled><option value="52" data-level="2" data-name-en="BOGURA" selected>বগুড়া</option></select></label>
 <label class="field hidden"><span>সিটি কর্পোরেশন,ক্যান্টনমেন্ট/উপজেলা <b>*</b></span><select id="birthPlaceCityCorpCantOrUpazila" disabled><option value="121" data-level="3" data-name-en="SONATOLA" selected>সোনাতলা</option></select></label>
 <label class="field geo-union-row hidden"><span>পৌরসভা/ইউনিয়ন <b>*</b></span><select id="birthPlacePaurasavaOrUnion" disabled><option value="<?php echo (int)$ffDefaultOffice['id']; ?>" data-level="<?php echo (int)$ffDefaultOffice['level']; ?>" data-name-en="<?php echo ff_h($ffDefaultOffice['en']); ?>" selected><?php echo ff_h($ffDefaultOffice['bn']); ?></option></select></label>
-<label class="field geo-ward-row"><span>ওয়ার্ড <b>*</b></span><select id="birthPlaceWardInPaurasavaOrUnion" required><option value="">ওয়ার্ড নির্বাচন করুন</option></select></label>
+<label class="field geo-ward-row"><span class="bd-sr-only">ওয়ার্ড *</span><select id="birthPlaceWardInPaurasavaOrUnion" required><option value="">ওয়ার্ড নির্বাচন করুন</option></select></label>
 <label class="field hidden"><span>ডাকঘর (বাংলায়) <b>*</b></span><input id="birthPlacePostOfc" value="বালুয়াহাট ৫৮২৬" disabled><input type="hidden" name="birthPlacePostOfc" value="বালুয়াহাট ৫৮২৬"></label>
 <label class="field hidden"><span>ডাকঘর (ইংরেজিতে) <b>*</b></span><input id="birthPlacePostOfcEn" value="Baluahat -5826" disabled><input type="hidden" name="birthPlacePostOfcEn" value="Baluahat -5826"></label>
 <label class="field hidden"><span>গ্রাম/পাড়া/মহল্লা <b>*</b></span><input id="birthPlaceVilAreaTownBn" value="ডাকঘরঃ" disabled><input type="hidden" name="birthPlaceVilAreaTownBn" value="ডাকঘরঃ"></label>
 <label class="field hidden"><span>গ্রাম/পাড়া/মহল্লা (ইংরেজি) <b>*</b></span><input id="birthPlaceVilAreaTownEn" value="Post:" disabled><input type="hidden" name="birthPlaceVilAreaTownEn" value="Post:"></label>
-<label class="field" id="voterAreaRow"><span>গ্রাম/এলাকা নির্বাচন</span><select id="voterArea" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে। তালিকায় না থাকলে “অন্যান্য” বেছে নাম লিখুন।</small></label>
-<label class="field hidden" id="manualVillageBnRow"><span>গ্রাম (বাংলা) <b>*</b></span><input name="manualVillageBn" id="manualVillageBn" autocomplete="off"></label>
-<label class="field hidden" id="manualVillageEnRow"><span>Village (English) <b>*</b></span><input name="manualVillageEn" id="manualVillageEn" autocomplete="off"></label>
-<label class="field hidden" id="manualPostBnRow"><span>ডাকঘর (বাংলা) <b>*</b></span><input name="manualPostBn" id="manualPostBn" autocomplete="off"><small class="hint">নাম ও পোস্টকোডসহ লিখুন, যেমন “সোনাতলা ৫৮২০”</small></label>
-<label class="field hidden" id="manualPostEnRow"><span>Post office (English) <b>*</b></span><input name="manualPostEn" id="manualPostEn" autocomplete="off"><small class="hint">নাম ও পোস্টকোডসহ লিখুন, যেমন “Sonatala -5820”</small></label>
+<label class="field" id="voterAreaRow"><span class="bd-sr-only">গ্রাম/এলাকা নির্বাচন</span><select id="voterArea" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select></label>
+<label class="field hidden" id="manualVillageBnRow"><span class="bd-sr-only">গ্রাম (বাংলায়) *</span><input name="manualVillageBn" id="manualVillageBn" autocomplete="off" placeholder="গ্রাম (বাংলায়)"></label>
+<label class="field hidden" id="manualVillageEnRow"><span class="bd-sr-only">Village (English) *</span><input name="manualVillageEn" id="manualVillageEn" autocomplete="off" placeholder="Village (English)"></label>
+<label class="field hidden" id="manualPostBnRow"><span class="bd-sr-only">ডাকঘর (বাংলায়) *</span><input name="manualPostBn" id="manualPostBn" autocomplete="off" placeholder="ডাকঘর (বাংলায়) — যেমন: সোনাতলা ৫৮২০"></label>
+<label class="field hidden" id="manualPostEnRow"><span class="bd-sr-only">Post office (English) *</span><input name="manualPostEn" id="manualPostEn" autocomplete="off" placeholder="Post office (English) — e.g. Sonatala -5820"></label>
 <label class="field hidden"><span>বাসা ও সড়ক (নাম, নম্বর)</span><input name="birthPlaceHouseRoadBn" id="birthPlaceHouseRoadBn" value="গ্রামঃ "></label>
 <label class="field hidden"><span>বাসা ও সড়ক (নাম, নম্বর) (ইংরেজি)</span><input name="birthPlaceHouseRoadEn" id="birthPlaceHouseRoadEn" value="Village: "></label>
 </div>
 </div></section>
 
 <div class="parent-pair" id="secParents">
-<section class="card"><div class="card-head"><span class="num">৪</span><h2>পিতার তথ্য<small>নাম বাংলা ও ইংরেজিতে দিন</small></h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">man</span></span><h2>পিতার তথ্য</h2></div><div class="card-body">
 <div class="grid2 parent-verify-fields" style="margin-bottom:16px">
-<label class="field"><span>জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="17"></label>
-<label class="field"><span>জন্ম তারিখ (ঐচ্ছিক)</span><input name="fatherDob" id="fatherDob" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="17" placeholder="জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)"></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ (ঐচ্ছিক)</span><input name="fatherDob" id="fatherDob" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
-<label class="field"><span>পিতার নাম (বাংলা) <b>*</b></span><input name="fatherNameBn" id="fatherNameBn" required></label>
-<div class="field" style="margin-top:16px"><span>পিতার নাম (English) <b>*</b></span><div class="input-group"><input name="fatherNameEn" id="fatherNameEn" aria-label="পিতার নাম (English)" required><button type="button" class="btn btn-ghost verify-btn hidden" id="fatherVerifyBtn" data-type="father">যাচাই</button></div></div>
+<label class="field"><span class="bd-sr-only">পিতার নাম (বাংলায়) *</span><input name="fatherNameBn" id="fatherNameBn" placeholder="পিতার নাম (বাংলায়)" required></label>
+<div class="field" style="margin-top:16px"><span class="bd-sr-only">পিতার নাম (English) *</span><div class="input-group"><input name="fatherNameEn" id="fatherNameEn" aria-label="পিতার নাম (English)" placeholder="Father's name (English)" required><button type="button" class="btn btn-ghost verify-btn hidden" id="fatherVerifyBtn" data-type="father">যাচাই</button></div></div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="num">৫</span><h2>মাতার তথ্য<small>নাম বাংলা ও ইংরেজিতে দিন</small></h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">woman</span></span><h2>মাতার তথ্য</h2></div><div class="card-body">
 <div class="grid2 parent-verify-fields" style="margin-bottom:16px">
-<label class="field"><span>জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="17"></label>
-<label class="field"><span>জন্ম তারিখ (ঐচ্ছিক)</span><input name="motherDob" id="motherDob" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="17" placeholder="জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)"></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ (ঐচ্ছিক)</span><input name="motherDob" id="motherDob" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
-<label class="field"><span>মাতার নাম (বাংলা) <b>*</b></span><input name="motherNameBn" id="motherNameBn" required></label>
-<div class="field" style="margin-top:16px"><span>মাতার নাম (English) <b>*</b></span><div class="input-group"><input name="motherNameEn" id="motherNameEn" aria-label="মাতার নাম (English)" required><button type="button" class="btn btn-ghost verify-btn hidden" id="motherVerifyBtn" data-type="mother">যাচাই</button></div></div>
+<label class="field"><span class="bd-sr-only">মাতার নাম (বাংলায়) *</span><input name="motherNameBn" id="motherNameBn" placeholder="মাতার নাম (বাংলায়)" required></label>
+<div class="field" style="margin-top:16px"><span class="bd-sr-only">মাতার নাম (English) *</span><div class="input-group"><input name="motherNameEn" id="motherNameEn" aria-label="মাতার নাম (English)" placeholder="Mother's name (English)" required><button type="button" class="btn btn-ghost verify-btn hidden" id="motherVerifyBtn" data-type="mother">যাচাই</button></div></div>
 </div></section>
 </div>
 
 <input type="hidden" name="relationWithApplicant" id="relationWithApplicant" value="OTHERS">
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
-<section class="card" id="secDocs"><div class="card-head"><span class="num">৬</span><h2>সংযুক্তি<small>জন্ম তারিখ অনুযায়ী প্রয়োজনীয় কাগজ</small></h2></div><div class="card-body">
-<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg>মোবাইল থেকে ছবি পাঠান</button></div><?php } ?></div>
+<section class="card" id="secDocs"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">attach_file</span></span><h2>সংযুক্তি</h2></div><div class="card-body">
+<div class="uploader"><label class="field type-select"><span class="bd-sr-only">সংযুক্তির ধরন *</span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button></div><?php } ?></div>
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
 <div class="hint">JPG, PNG বা PDF · সর্বোচ্চ <?php echo ff_upload_cap_label(); ?> মেগাবাইট · প্রতিটি ধরনের জন্য আলাদা ফাইল</div>
@@ -2832,9 +2665,9 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div>
 </div>
 <style>
-.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(9,25,54,.55);display:grid;place-items:center;padding:18px;overflow-y:auto}
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;overflow-y:auto}
 .relay-modal.hidden{display:none}
-.relay-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -30px rgba(16,48,110,.35);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;text-align:center}
+.relay-box{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.25);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;text-align:center}
 .relay-ico{width:48px;height:48px;border-radius:12px;background:var(--brand-soft,#eef4ff);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
 .relay-ico svg{width:24px;height:24px}
 .relay-box h3{margin:0 0 4px;font-size:19px}
@@ -2866,33 +2699,33 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </style>
 <?php } ?>
 
-<section class="card" id="secApplicant"><div class="card-head"><span class="num">৭</span><h2>আবেদনকারী<small>যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</small></h2></div><div class="card-body">
+<section class="card" id="secApplicant"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" required><small class="hint">জন্ম নিবন্ধন অনুযায়ী ইংরেজিতে লিখুন</small></label>
-<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17"><small class="hint">১৭ ডিজিটের নম্বর</small></label>
-<label class="field"><span>আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"><small class="hint">যেমন: 18/01/2004</small></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর নাম (English) *</span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" placeholder="আবেদনকারীর নাম (English)" required></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর"></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
 <?php if ($ffApplicantNeedsSetup) { ?>
 <div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য একবার সেট করুন — তথ্য বদলালেই আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং পরের আবেদনগুলোতে স্বয়ংক্রিয়ভাবে বসবে।</div>
 <?php } else { ?>
-<small class="hint">তথ্য বদলালে আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে।</small>
+
 <?php } ?>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="num">৮</span><h2>মোবাইল যাচাই<small>ওটিপি কোড দিয়ে আবেদন নিশ্চিত করুন</small></h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">sms</span></span><h2>মোবাইল যাচাই</h2></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" id="phone" placeholder="01XXXXXXXXX" inputmode="tel" maxlength="14" required><small class="hint">একই নম্বরে বারবার আবেদন করা যাবে</small></label>
-<label class="field"><span>ইমেইল (ঐচ্ছিক)</span><input name="email" id="email" type="email" maxlength="120"></label>
+<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" id="phone" placeholder="মোবাইল নম্বর — 01XXXXXXXXX" inputmode="tel" maxlength="14" required></label>
+<label class="field"><span class="bd-sr-only">ইমেইল (ঐচ্ছিক)</span><input name="email" id="email" type="email" maxlength="120" placeholder="ইমেইল (ঐচ্ছিক)"></label>
 </div>
 <div class="actions"><button type="button" class="btn btn-ghost" id="sendOtpBtn">ওটিপি পাঠান</button></div>
 <div class="grid2 hidden" id="otpBox" style="margin-top:14px">
-<label class="field"><span>ওটিপি কোড <b>*</b></span><input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></label>
+<label class="field"><span class="bd-sr-only">ওটিপি কোড *</span><input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="ওটিপি কোড"></label>
 <div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-main" id="verifyOtpBtn">যাচাই করুন</button></div>
 </div>
 <div class="status" id="verifyStatus"><span>মোবাইল যাচাই</span><b>হয়নি</b></div>
 </div></section>
 
-<section class="card" id="secReview"><div class="card-head"><span class="num">৯</span><h2>পর্যালোচনা<small>জমা দেওয়ার আগে তথ্য মিলিয়ে নিন</small></h2></div><div class="card-body">
+<section class="card" id="secReview"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">fact_check</span></span><h2>পর্যালোচনা</h2></div><div class="card-body">
 <div class="bd-review-grid" id="reviewGrid">
 <div class="bd-cell"><span class="bd-cell-label">নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvNameBn">—</strong></div>
 <div class="bd-cell"><span class="bd-cell-label">নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvNameEn">—</strong></div>
@@ -2906,7 +2739,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-goto="secChild">শিশুর তথ্য</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secAddress">ঠিকানা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secParents">পিতা-মাতা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secDocs">সংযুক্তি</button></div>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="num">১০</span><h2>চূড়ান্ত জমা<small>তথ্য সঠিক থাকলে জমা দিন</small></h2></div><div class="card-body">
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">send</span></span><h2>চূড়ান্ত জমা</h2></div><div class="card-body">
 <input type="hidden" name="declaration" value="on">
 <div class="alert err hidden" id="submitErr" role="alert" style="margin-bottom:12px"></div>
 <div class="alert ok hidden" id="submitOk" role="status" style="margin-bottom:12px"></div>
@@ -2933,7 +2766,6 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
         </div>
     </div>
 </div>
-</main>
 
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -3396,6 +3228,37 @@ relayAllBtn.addEventListener('click',startSessRelay);
 sRetry.addEventListener('click',function(){sRetry.classList.add('hidden');startSessRelay()});
 sClose.addEventListener('click',sCloseModal);
 sModal.addEventListener('click',function(e){if(e.target===sModal)sCloseModal()});
+})();
+</script>
+<script>
+/* Gender face-icon picker: display-only front for the hidden
+   #gender select, which stays the single source of truth for the
+   draft, review and submit code. */
+(function () {
+    var sel = document.getElementById('gender');
+    if (!sel) return;
+    var opts = Array.prototype.slice.call(document.querySelectorAll('.bd-gender-opt'));
+    function sync() {
+        opts.forEach(function (b) {
+            var on = b.getAttribute('data-gender') === sel.value;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+    }
+    opts.forEach(function (b) {
+        b.addEventListener('click', function () {
+            sel.value = b.getAttribute('data-gender');
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            sel.dispatchEvent(new Event('input', { bubbles: true }));
+            sync();
+        });
+    });
+    sel.addEventListener('change', sync);
+    if (typeof window.updateReview === 'function') {
+        var origReview = window.updateReview;
+        window.updateReview = function () { origReview(); sync(); };
+    }
+    sync();
 })();
 </script>
 <?php ff_page_close(); ?>

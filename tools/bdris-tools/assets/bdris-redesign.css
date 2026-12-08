@@ -257,3 +257,160 @@ td.name{font-weight:600}
   .bd-result-actions,.bd-copy-btn{display:none!important}
   .bd-id-card{border-color:#000!important}
 }
+
+/* ── Birth form page (form.php) ────────────────────────────────
+   The whole form page inside the dashboard shell: white cards
+   with a Material-icon header, placeholder-as-label inputs, the
+   face-icon gender picker, and the legacy class names the form's
+   JS builds at runtime (.btn, .file, .status, .toast…). The old
+   green/gold and blue-override page styles are gone. */
+body.bt-form{--brand:#1677ff;--brand-soft:#eef4ff;--ok:#16a34a;--danger:#dc2626}
+body.bt-form .hidden{display:none!important}
+
+/* Page title row: title left, autosave chip right */
+.bd-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.bd-title-row h1{font-size:20px;font-weight:700;line-height:1.35;margin:0;color:#141a26}
+.bd-title-row .bd-save-chip{margin-left:auto}
+
+/* Cards */
+body.bt-form .card{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+body.bt-form .card-head{display:flex;gap:10px;align-items:center;padding:15px 18px 0}
+body.bt-form .card-ic{width:34px;height:34px;border-radius:10px;background:#eef4ff;color:#1e4fe0;display:grid;place-items:center;flex:0 0 auto}
+body.bt-form .card-ic .mi{font-size:19px}
+body.bt-form .card-head h2{font-size:15px;font-weight:700;margin:0;line-height:1.35;color:#141a26}
+body.bt-form .card-body{padding:14px 18px 18px}
+body.bt-form .parent-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px;align-items:stretch}
+body.bt-form .parent-pair .card{margin:0}
+body.bt-form .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+body.bt-form .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+body.bt-form .span2{grid-column:1/-1}
+body.bt-form .row{margin-bottom:14px}
+body.bt-form .row:last-child{margin-bottom:0}
+
+/* Fields: the descriptor lives in the placeholder; the real label
+   is visually hidden (bd-sr-only) for assistive technology. */
+body.bt-form .field{display:block;min-width:0;position:relative}
+body.bt-form input,body.bt-form select,body.bt-form textarea{width:100%;border:1px solid #dbe2ee;background:#fff;border-radius:10px;padding:11px 13px;font:inherit;font-size:14px;color:#141a26;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
+body.bt-form input::placeholder,body.bt-form textarea::placeholder{color:#9aa7bd}
+body.bt-form input:hover,body.bt-form select:hover,body.bt-form textarea:hover{border-color:#bccdea}
+body.bt-form input:focus,body.bt-form select:focus,body.bt-form textarea:focus{border-color:#1677ff;background:#fff;box-shadow:0 0 0 3px rgba(22,119,255,.16)}
+body.bt-form input[readonly]{background:#f7f9fc;color:#5b6579;border-color:#e4e8f0;box-shadow:none}
+body.bt-form input:disabled,body.bt-form select:disabled,body.bt-form textarea:disabled{background:#f7f9fc;color:#5b6579;border-color:#e4e8f0;cursor:not-allowed;opacity:1}
+body.bt-form select:disabled{background-image:none;padding-right:13px}
+body.bt-form textarea:disabled{resize:none}
+body.bt-form input[type=checkbox]{width:18px;height:18px;padding:0;border:0;background:transparent;box-shadow:none;accent-color:#1677ff;cursor:pointer}
+body.bt-form input[type=file]{padding:10px;background:#fff}
+body.bt-form select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2366758c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:15px;padding-right:38px;cursor:pointer}
+body.bt-form textarea{min-height:84px;resize:vertical}
+body.bt-form .input-group{display:flex;gap:8px;align-items:stretch}
+body.bt-form .input-group input{flex:1;min-width:0}
+body.bt-form .input-group .btn{flex:0 0 auto;height:auto}
+body.bt-form .hint{display:block;font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:5px}
+body.bt-form .field-err{display:block;font-size:11.5px;line-height:1.45;color:#dc2626;font-weight:600;margin-top:5px}
+body.bt-form .is-invalid,body.bt-form .is-invalid:hover{border-color:#e0a39c!important}
+body.bt-form .is-invalid:focus{border-color:#c9564b;box-shadow:0 0 0 3px rgba(180,35,24,.12)}
+
+/* Buttons (the form's runtime class names, redesign tokens) */
+body.bt-form .btn{appearance:none;border:1px solid transparent;border-radius:9px;padding:0 16px;height:40px;font:inherit;font-weight:600;font-size:13.5px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none;transition:background .18s,border-color .18s,box-shadow .18s,filter .15s,transform .06s}
+body.bt-form .btn:focus-visible{outline:3px solid rgba(22,119,255,.3);outline-offset:2px}
+body.bt-form .btn:active{transform:translateY(1px)}
+body.bt-form .btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
+body.bt-form .btn-main{background:linear-gradient(135deg,#1677ff,#4096ff);color:#fff;box-shadow:0 8px 18px -12px rgba(22,119,255,.8)}
+body.bt-form .btn-main:hover{filter:brightness(1.05);color:#fff}
+body.bt-form .btn-busy::after{content:'';flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:ffspin .7s linear infinite}
+@keyframes ffspin{to{transform:rotate(360deg)}}
+body.bt-form .btn-ghost{background:#fff;border-color:#cfdcf0;color:#153a7a}
+body.bt-form .btn-ghost:hover{background:#f5f9ff;border-color:#b8ccec}
+body.bt-form .btn-danger{background:#fff;border-color:#f0cfcb;color:#dc2626}
+body.bt-form .btn-danger:hover{background:#fdf4f3}
+body.bt-form .btn-sm{height:32px;padding:0 11px;font-size:12px;border-radius:8px}
+body.bt-form .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+body.bt-form .verify-btn{padding:0 16px;font-size:12.5px}
+body.bt-form .verify-btn.is-done{background:#f2fbf5;border-color:#bfe6d2;color:#16a34a}
+
+/* Office box (selected office summary + select) */
+body.bt-form .office{position:relative;display:flex;gap:14px;align-items:flex-start;border:1px solid #e4e8f0;background:#f7f9fc;border-radius:12px;padding:14px 16px;overflow:hidden}
+body.bt-form .office .ic{width:44px;height:44px;border-radius:12px;background:#eef4ff;color:#1e4fe0;display:grid;place-items:center;flex:0 0 auto}
+body.bt-form .office .ic svg{width:22px;height:22px}
+body.bt-form .office strong{display:block;font-size:14px;color:#141a26}
+body.bt-form .office small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+/* Status strip (mobile verification state) */
+body.bt-form .status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;background:#f7f9fc;border:1px solid #e4e8f0;font-size:12.5px;color:var(--muted);margin-top:12px}
+body.bt-form .status b{font-weight:700;color:#141a26}
+body.bt-form .status.ok{background:#f2fbf5;border-color:#bfe6d2;color:#16a34a}
+body.bt-form .status.ok b{color:#16a34a}
+
+/* Gender face-icon picker (male/female faces + one small
+   third-gender option; the real select stays clipped behind it) */
+.bd-gender-picker{display:flex;gap:10px;align-items:center}
+.bd-gender-opt{appearance:none;width:52px;height:52px;border-radius:12px;border:1.5px solid #dbe2ee;background:#fff;color:#5b6579;display:grid;place-items:center;cursor:pointer;padding:0;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
+.bd-gender-opt svg{width:30px;height:30px;display:block}
+.bd-gender-opt:hover{border-color:#b8ccec}
+.bd-gender-opt:focus-visible{outline:3px solid rgba(22,119,255,.3);outline-offset:2px}
+.bd-gender-opt.is-on{border-color:#1677ff;background:#eef4ff;color:#1e4fe0;box-shadow:0 0 0 3px rgba(22,119,255,.15)}
+.bd-gender-opt-sm{width:44px;height:44px;border-radius:10px}
+.bd-gender-opt-sm svg{width:24px;height:24px}
+.bd-sr-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+
+/* Attachments */
+body.bt-form .uploader{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end}
+body.bt-form .upload-prog{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid #e4e8f0;border-radius:10px;background:#f7f9fc;font-size:12px;color:var(--muted)}
+body.bt-form .upload-prog .bar{flex:1;height:7px;border-radius:999px;background:#e7effb;overflow:hidden}
+body.bt-form .upload-prog .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1677ff,#4096ff);transition:width .18s ease}
+body.bt-form .upload-prog span{min-width:118px;text-align:right;font-variant-numeric:tabular-nums}
+body.bt-form .upload-prog.indeterminate .bar i{width:34%!important;animation:uploadSlide 1.1s ease-in-out infinite}
+body.bt-form .type-select{min-width:0}
+body.bt-form .files{margin-top:14px;border-top:1px solid #e4e8f0}
+body.bt-form .file{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid #e4e8f0;font-size:12.5px}
+body.bt-form .file:last-child{border-bottom:0}
+body.bt-form .file .t{flex:1;min-width:0}
+body.bt-form .file .t strong{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.bt-form .file .t small{color:var(--muted);font-size:11.5px}
+body.bt-form .file .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#1e4fe0;background:#eef4ff;border:1px solid #d9e6fb;padding:3px 7px;border-radius:6px}
+body.bt-form .file .thumb{width:46px;height:46px;flex:0 0 auto;border-radius:8px;border:1px solid #e4e8f0;background:#f7f9fc;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-decoration:none}
+body.bt-form .file .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Notices, name preview, alerts, toast */
+body.bt-form .notice{position:relative;display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.6;padding:12px 14px;border-radius:10px;border:1px solid #cfe0ff;background:#eff6ff;color:#1e4f9c;margin-top:12px}
+body.bt-form .notice strong{color:#173a72}
+body.bt-form .name-preview{margin-top:14px;padding-top:12px;border-top:1px dashed #dbe5f3;font-size:12.5px;line-height:1.6;color:var(--muted)}
+body.bt-form .name-preview strong{color:#141a26;font-weight:600}
+body.bt-form .alert{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;padding:13px 16px;border-radius:11px;margin-bottom:16px}
+body.bt-form .alert.err{background:#fdf1ef;border:1px solid #f1c7c2;color:#8a1f15}
+body.bt-form .alert.ok{background:#f2fbf5;border:1px solid #bfe6d2;color:#0a5c3f}
+body.bt-form .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:#12233f;color:#fff;padding:12px 18px;border:1px solid rgba(255,255,255,.14);border-radius:12px;font-size:13px;line-height:1.45;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:300;max-width:min(92vw,560px);text-align:center}
+body.bt-form .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+body.bt-form .toast.bad{background:#7a1f17;border-color:#8f2c22}
+
+/* Failure result page (non-AJAX fallback) in the new language */
+body.bt-form .result{max-width:560px;margin:26px auto;background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:var(--shadow);padding:26px 22px 22px}
+body.bt-form .result-top{text-align:center}
+body.bt-form .result-mark{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;font-size:26px;font-weight:800;background:#fef5f4;color:#dc2626}
+body.bt-form .result h1{font-size:19px;font-weight:700;margin:0 0 6px;color:#141a26}
+body.bt-form .result p{margin:0;color:var(--muted);font-size:13px}
+body.bt-form .result-body{margin-top:6px}
+body.bt-form .debug{margin-top:14px;font-size:11.5px;color:var(--muted)}
+body.bt-form .debug summary{cursor:pointer;font-weight:600}
+body.bt-form .debug pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid #e4e8f0;border-radius:8px;padding:10px;max-height:220px;overflow:auto;font-size:11px;margin:8px 0 0}
+
+@media(max-width:960px){
+  body.bt-form .parent-pair{grid-template-columns:1fr}
+  body.bt-form .grid3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:860px){
+  body.bt-form .toast{bottom:76px}
+}
+@media(max-width:640px){
+  body.bt-form .grid2,body.bt-form .grid3{grid-template-columns:1fr}
+  body.bt-form .uploader{grid-template-columns:1fr}
+  body.bt-form .card-head{padding:14px 15px 0}
+  body.bt-form .card-body{padding:12px 15px 16px}
+  body.bt-form .upload-prog span{min-width:92px}
+  body.bt-form input,body.bt-form select,body.bt-form textarea{font-size:16px}
+  .bd-title-row h1{font-size:18px}
+}
+@media print{
+  body.bt-form .actions,body.bt-form .notice,body.bt-form .toast,body.bt-form .bd-title-row,body.bt-form .bd-gender-picker{display:none!important}
+  body.bt-form .card,body.bt-form .result{box-shadow:none!important}
+}

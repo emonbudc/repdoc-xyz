@@ -74,7 +74,7 @@ function tm_price_badge(array $tool, array $prices): array
 function tm_group_meta(string $url): array
 {
     return match (admin_tool_folder($url)) {
-        'genaretor' => ['genaretor', 'Genaretor', 'a-layout'],
+        'genaretor' => ['genaretor', 'Generator', 'a-layout'],
         'tools'     => ['tools', 'Tools', 'a-grid'],
         ''          => ['admin', 'Admin', 'a-lock'],
         default     => ['pages', 'Pages', 'a-file'],
@@ -332,7 +332,7 @@ foreach ($selected['price_rows'] as $row) {
 $selectedSuccess = $selected['calls'] > 0 ? (int) round($selected['ok_calls'] * 100 / $selected['calls']) : 0;
 
 $groupOrder = [
-    'genaretor' => ['Genaretor', 'a-layout'],
+    'genaretor' => ['Generator', 'a-layout'],
     'tools'     => ['Tools', 'a-grid'],
     'pages'     => ['Pages', 'a-file'],
     'admin'     => ['Admin', 'a-lock'],
@@ -342,14 +342,14 @@ foreach (array_keys($groupOrder) as $groupKey) $grouped[$groupKey] = [];
 foreach ($tools as $index => $tool) $grouped[$tool['group'][0]][] = $index;
 $groupCounts = array_map('count', $grouped);
 
-admin_page_start('Tools & Genaretor', 'tool-manager.php');
+admin_page_start('Tools & Generator', 'tool-manager.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head dash-head">
     <div>
         <p class="kicker">Services</p>
-        <h1 class="admin-title">Tools &amp; Genaretor</h1>
+        <h1 class="admin-title">Tools &amp; Generator</h1>
         <p class="admin-sub">Every tool on the site in one place — usage, credit price and the maintenance switch.</p>
     </div>
 </div>

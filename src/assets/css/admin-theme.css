@@ -732,3 +732,31 @@
 .admin-body table.table td { padding: 9px 16px; font-size: .86rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
 .admin-body table.table tbody tr:hover td { background: #F2F6FD; }
 .admin-body table.table tbody tr:last-child td { border-bottom: 0; }
+
+/* ════════════════════════════════════════════════════════════════
+   Follow-up fixes (2026-12-08, post-verification)
+   ════════════════════════════════════════════════════════════════ */
+
+/* Sidebar labels: wrap to two lines instead of ellipsis truncation
+   (app.css sets .admin-link-label to nowrap + ellipsis; at the
+   200px preview width long labels like "Users & Balance" were cut). */
+.admin-body .admin-link-label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.32;
+    overflow-wrap: anywhere;
+}
+
+/* Tool Manager: the selected item sits on the light-blue active
+   background, so the old navy-state white text (admin.css) must go —
+   name/meta/icon/badge get readable ink colours, matching the
+   preview's selected style. */
+.admin-body .tm-item.is-active { color: var(--a-ink); }
+.admin-body .tm-item.is-active .tm-item-name { color: var(--a-ink); }
+.admin-body .tm-item.is-active .tm-item-meta { color: var(--text-muted); }
+.admin-body .tm-item.is-active .tm-item-icon { background: #fff; color: var(--primary); }
+.admin-body .tm-item.is-active .tm-item-badge.is-free { background: #E5F6EC; color: #0E7A3D; }
+.admin-body .tm-item.is-active .tm-item-badge.is-paid { background: var(--primary-light); color: var(--primary); }
+.admin-body .tm-item.is-active .tm-item-badge.is-multi { background: #FFF4E0; color: #B45309; }
+.admin-body .tm-item.is-active .tm-item-badge.is-off { background: var(--danger-bg); color: var(--danger); }

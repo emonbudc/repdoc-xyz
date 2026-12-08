@@ -312,7 +312,7 @@ if (!function_exists('repdoc_union_programs_file')) {
 }
 
 if (!function_exists('repdoc_union_programs')) {
-    function repdoc_union_programs(): array
+    function repdoc_union_programs(bool $raw = false): array
     {
         $file = repdoc_union_programs_file();
         if (!is_file($file)) return [];
@@ -330,6 +330,33 @@ if (!function_exists('repdoc_union_programs')) {
                 'name'    => repdoc_union_clean((string) ($row['name'] ?? $id), 120),
                 'created' => (int) ($row['created'] ?? 0),
             ];
+        }
+
+        // Dedupe by display name: the same program was sometimes added
+        // twice (two rows, two folders), which made it appear twice in
+        // every program list. Keep one row per name — the folder that
+        // actually holds files wins, so no program's files are hidden.
+        // Internal save paths pass $raw = true so stored rows are
+        // never dropped as a side effect of saving.
+        if ($raw) return $out;
+        $byName = [];
+        foreach ($out as $i => $program) {
+            $key = mb_strtolower($program['name']);
+            if (!isset($byName[$key])) {
+                $byName[$key] = $i;
+                continue;
+            }
+            $kept = $out[$byName[$key]];
+            $keptFiles = count(repdoc_union_program_files($kept['id']));
+            $thisFiles = count(repdoc_union_program_files($program['id']));
+            if ($thisFiles > $keptFiles
+                || ($thisFiles === $keptFiles && $program['created'] < $kept['created'])) {
+                $byName[$key] = $i;
+            }
+        }
+        if (count($byName) !== count($out)) {
+            $keep = array_flip(array_values($byName));
+            $out = array_values(array_filter($out, static fn(array $p, int $i): bool => isset($keep[$i]), ARRAY_FILTER_USE_BOTH));
         }
         return $out;
     }
@@ -370,6 +397,14 @@ if (!function_exists('repdoc_union_program_add')) {
         $name = repdoc_union_clean($name, 120);
         if ($name === '') return ['ok' => false, 'error' => 'Program name is required.'];
 
+        // Same name already registered: reuse it instead of creating a
+        // duplicate program (the cause of double listings).
+        foreach (repdoc_union_programs() as $existing) {
+            if (mb_strtolower($existing['name']) === mb_strtolower($name)) {
+                return ['ok' => true, 'id' => $existing['id'], 'name' => $existing['name']];
+            }
+        }
+
         $root = repdoc_union_programs_root();
         if (!is_dir($root) && !@mkdir($root, 0755, true)) {
             return ['ok' => false, 'error' => 'Storage folder is not writable.'];
@@ -388,7 +423,7 @@ if (!function_exists('repdoc_union_program_add')) {
             return ['ok' => false, 'error' => 'Could not create the program folder.'];
         }
 
-        $programs = repdoc_union_programs();
+        $programs = repdoc_union_programs(true);
         $programs[] = ['id' => $id, 'name' => $name, 'created' => time()];
         if (!repdoc_union_programs_save($programs)) {
             @rmdir($root . '/' . $id);
@@ -404,7 +439,7 @@ if (!function_exists('repdoc_union_program_remove')) {
         $id = repdoc_union_normalize_path($id);
         if ($id === '' || str_contains($id, '/')) return false;
 
-        $programs = repdoc_union_programs();
+        $programs = repdoc_union_programs(true);
         $kept = array_values(array_filter($programs, static function (array $program) use ($id): bool {
             return $program['id'] !== $id;
         }));

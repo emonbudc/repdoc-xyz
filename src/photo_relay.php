@@ -26,10 +26,10 @@ declare(strict_types=1);
  *
  * Token model (column `mode`):
  *   'single'  — the original flow: one token, one attachment slot,
- *               one upload, 5-minute life (pr_create).
+ *               one upload, 10-minute life (pr_create).
  *   'session' — one parent token whose QR opens a phone page listing
  *               EVERY empty attachment slot of the form session
- *               (5-minute life, pr_create_session). Each slot is its
+ *               (10-minute life, pr_create_session). Each slot is its
  *               own row with mode='slot' and session_id=<parent id>;
  *               a slot row's hash is SHA-256(sessionRaw . ':' . type)
  *               — derived server-side, never exposed in a URL. Each
@@ -271,7 +271,7 @@ if (!function_exists('pr_create')) {
                 $type,
                 mb_substr($typeName, 0, 220),
                 date('Y-m-d H:i:s', $now),
-                date('Y-m-d H:i:s', $now + 300),
+                date('Y-m-d H:i:s', $now + 600),
             ]);
             $row = pr_find($raw);
             return $row === null ? null : ['raw' => $raw, 'row' => $row];
@@ -287,7 +287,7 @@ if (!function_exists('pr_create_session')) {
      *
      * $slots: list of ['type' => int, 'name' => string] (deduped by
      * type here; at most 10). Creates one parent row (mode='session',
-     * 5-minute life) plus one slot row per attachment type
+     * 10-minute life) plus one slot row per attachment type
      * (mode='slot', session_id=parent id, hash derived from the raw
      * session token — never exposed).
      *
@@ -317,7 +317,7 @@ if (!function_exists('pr_create_session')) {
         $raw = bin2hex(random_bytes(32));
         $now = time();
         $created = date('Y-m-d H:i:s', $now);
-        $expires = date('Y-m-d H:i:s', $now + 300);
+        $expires = date('Y-m-d H:i:s', $now + 600);
         $kind = $formKind !== '' ? $formKind : 'birth';
         try {
             $st = $db->prepare("INSERT INTO photo_relay_tokens (token_hash, user_id, form_kind, state_ref, mode, session_id, attachment_type, attachment_name, status, created_at, expires_at) VALUES (?, ?, ?, ?, 'session', 0, 0, '', 'pending', ?, ?)");
@@ -388,7 +388,7 @@ if (!function_exists('pr_create_session_open')) {
      * Mint a session parent with NO pre-created slots (correction
      * form model): the phone picks the attachment type per photo, and
      * each slot row is created at upload time by
-     * pr_session_slot_create(). 5-minute life, as with
+     * pr_session_slot_create(). 10-minute life, as with
      * pr_create_session().
      *
      * @return array{raw:string,row:array<string,mixed>}|null
@@ -410,7 +410,7 @@ if (!function_exists('pr_create_session_open')) {
                 $formKind !== '' ? $formKind : 'birth',
                 $stateRef,
                 date('Y-m-d H:i:s', $now),
-                date('Y-m-d H:i:s', $now + 300),
+                date('Y-m-d H:i:s', $now + 600),
             ]);
             $row = pr_find($raw);
             return $row === null ? null : ['raw' => $raw, 'row' => $row];
@@ -464,7 +464,7 @@ if (!function_exists('pr_session_slot_create')) {
                     $type,
                     mb_substr($typeName, 0, 220),
                     date('Y-m-d H:i:s'),
-                    (string) ($parent['expires_at'] ?? date('Y-m-d H:i:s', time() + 300)),
+                    (string) ($parent['expires_at'] ?? date('Y-m-d H:i:s', time() + 600)),
                 ]);
                 $st = $db->prepare('SELECT * FROM photo_relay_tokens WHERE token_hash = ?');
                 $st->execute([$hash]);

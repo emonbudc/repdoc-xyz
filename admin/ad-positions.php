@@ -182,7 +182,7 @@ admin_notice();
                     ?>
                     <article class="ad-placement-card">
                         <div class="ad-placement-demo" aria-hidden="true">
-                            <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;color:#0A2540;"><?= (int) $demoWidth ?> × <?= (int) $demoHeight ?></span>
+                            <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;color:#0A2540;"><?= e((string) $info['size']) ?></span>
                         </div>
                         <div class="ad-placement-body">
                             <div class="ad-placement-title">
@@ -192,7 +192,7 @@ admin_notice();
                             <p class="ad-placement-size"><?= e((string) $info['size']) ?></p>
                             <p class="ad-placement-where"><?= e((string) $info['where']) ?></p>
                             <div class="ad-placement-meta">
-                                <span><?= (int) $pos['ad_count'] ?> ads</span>
+                                <span><?= (int) $pos['ad_count'] ?> ad<?= ((int) $pos['ad_count'] === 1) ? '' : 's' ?></span>
                                 <span><?= (int) $pos['live_count'] ?> live</span>
                                 <span class="ad-tag"><?= $builtIn ? 'Built-in' : 'Custom' ?></span>
                             </div>

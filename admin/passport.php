@@ -305,7 +305,7 @@ admin_notice();
             <p class="pp-note" style="margin-top:12px">
                 ইউজাররা <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio</a>
                 থেকে নিজের Gemini key নিয়ে টুল পেজে সেভ করে। key <code>user_settings</code>-এ
-                AES-256-GCM দিয়ে এনক্রিপ্ট থাকে (secret: <code>love/passport_keys.secret</code>) এবং
+                AES-256-GCM দিয়ে এনক্রিপ্ট থাকে (secret: <code class="adm-code">love/passport_keys.secret</code>) এবং
                 কখনো এই পেজে বা টুল পেজে দেখানো হয় না। সার্ভারের
                 <code>GEMINI_API_KEY</code> / <code>POLLINATIONS_API_KEY</code> শুধু অ্যাডমিনের
                 fallback হিসেবে ব্যবহৃত হয়।

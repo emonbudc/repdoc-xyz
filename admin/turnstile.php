@@ -88,7 +88,7 @@ admin_notice();
         <?= csrf_field() ?>
         <div class="field">
             <label for="site_key">Site Key (পাবলিক)</label>
-            <input type="text" id="site_key" name="site_key" autocomplete="off" spellcheck="false"
+            <input type="text" id="site_key" name="site_key" autocomplete="off" spellcheck="false" style="font-family:var(--font-mono)"
                    value="<?= e($keys['source'] === 'env' ? $keys['site'] : $stored['site_key']) ?>"
                    placeholder="0x4AAAAAAA...">
         </div>

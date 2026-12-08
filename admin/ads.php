@@ -251,8 +251,10 @@ admin_notice();
                         ?>
                         <label class="ad-spot">
                             <input type="radio" name="position_slug" value="<?= e($slug) ?>" data-ad-name="<?= e((string) $info['label']) ?>" <?= $checked ? 'checked' : '' ?> required>
+                            <span class="ad-spot-radio" aria-hidden="true"></span>
                             <span class="ad-spot-demo" aria-hidden="true">
                                 <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;"></span>
+                                <span class="ad-demo-text"><?= e((string) $info['size']) ?></span>
                             </span>
                             <span class="ad-spot-copy">
                                 <strong><?= e((string) $info['label']) ?></strong>

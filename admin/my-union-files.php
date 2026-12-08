@@ -241,7 +241,7 @@ if (is_dir($filesRoot)) {
     }
 }
 
-$crumbNow = $activeProgram !== null ? $activeProgram['name'] : ($path !== '' ? basename($path) : 'PROGRAMS');
+$crumbNow = $activeProgram !== null ? $activeProgram['name'] : ($path !== '' ? basename($path) : 'Programs');
 
 
 admin_page_start('My Union — Files', 'my-union-files.php');
@@ -298,7 +298,7 @@ admin_notice();
                     <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
                     <span class="muf-tool-label">Add files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</span>
                     <label class="muf-filepick">
-                        <input class="muf-file-input" type="file" name="files[]" multiple required>
+                        <input class="muf-file-input" type="file" name="files[]" multiple required onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+' files':(this.files.length?this.files[0].name:'No file chosen');}">
                         <span class="muf-filepick-btn">Choose files</span>
                         <span class="muf-filepick-name">No file chosen</span>
                     </label>
@@ -361,7 +361,7 @@ admin_notice();
                 <div class="muf-field">
                     <label>Related files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</label>
                     <label class="muf-filepick">
-                        <input class="muf-file-input" type="file" name="files[]" multiple>
+                        <input class="muf-file-input" type="file" name="files[]" multiple onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+' files':(this.files.length?this.files[0].name:'No file chosen');}">
                         <span class="muf-filepick-btn">Choose files</span>
                         <span class="muf-filepick-name">No file chosen</span>
                     </label>
@@ -468,7 +468,7 @@ admin_notice();
                     <input type="hidden" name="path" value="<?= e($path) ?>">
                     <span class="muf-tool-label">Upload files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</span>
                     <label class="muf-filepick">
-                        <input class="muf-file-input" type="file" name="files[]" multiple required>
+                        <input class="muf-file-input" type="file" name="files[]" multiple required onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+' files':(this.files.length?this.files[0].name:'No file chosen');}">
                         <span class="muf-filepick-btn">Choose files</span>
                         <span class="muf-filepick-name">No file chosen</span>
                     </label>

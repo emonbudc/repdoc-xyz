@@ -97,14 +97,15 @@ admin_notice();
             <p style="margin:0"><span class="adm-chip adm-chip-bad">সমস্যা</span> — কোনো ব্যাকআপ ফোল্ডার লেখা যাচ্ছে না। হোস্টিংয়ে public_html-এর বাইরের ফোল্ডার বা love/ ফোল্ডারের লেখার অনুমতি দেখুন।</p>
         <?php else: ?>
             <p style="margin:0 0 8px">
-                <span class="adm-chip adm-chip-ok">সক্রিয়</span> — ব্যাকআপ ফোল্ডার: <code class="adm-code"><?= e($backupDir) ?></code>
+                <span class="adm-chip adm-chip-ok">সক্রিয়</span> — ব্যাকআপ ফোল্ডার:
                 <?php if (str_starts_with($backupDir, REPDOC_ROOT)): ?>
                     <br><span style="color:#b45309">সতর্কতা:</span> ফোল্ডারটা ওয়েবরুটের ভিতরে পড়েছে (love/backups) — .htaccess দিয়ে বন্ধ আছে, তবে বাইরের জায়গা পেলে সেটাই ভালো।
                 <?php else: ?>
                     <br>ফোল্ডারটা ওয়েবরুটের <strong>বাইরে</strong> — ওয়েব থেকে পৌঁছানো যায় না।
                 <?php endif; ?>
             </p>
-            <p style="margin:0 0 8px">সেট আছে: <strong><?= count($sets) ?></strong>টা, মোট <?= e($fmtBytes($totalBytes)) ?>।
+            <div class="adm-code-row"><span>ব্যাকআপ ফোল্ডার</span><code><?= e($backupDir) ?></code></div>
+            <p style="margin:8px 0 8px">সেট আছে: <strong><?= count($sets) ?></strong>টা, মোট <?= e($fmtBytes($totalBytes)) ?>।
                 <?php if ($lastRun !== null): ?>
                     শেষ ব্যাকআপ: <strong><?= e((string) $lastRun['set']) ?></strong>
                     (<?= e((string) $lastRun['at']) ?>, উৎস: <?= ($lastRun['source'] ?? '') === 'cron' ? 'cron (স্বয়ংক্রিয়)' : 'ম্যানুয়াল' ?>)।
@@ -179,7 +180,7 @@ admin_notice();
     <div class="panel-head">স্বয়ংক্রিয় ব্যাকআপ (Cron)</div>
     <div class="panel-body">
         <p style="margin:0 0 8px">cPanel → <strong>Cron Jobs</strong>-এ একটা job যোগ করুন — প্রতিদিন রাত ২:৩০ (Once Per Day) বেছে এই কমান্ডটা বসান:</p>
-        <p style="margin:0 0 8px"><code class="adm-code"><?= e($cronCommand) ?></code></p>
+        <div class="adm-code-row"><span>Cron command</span><code><?= e($cronCommand) ?></code></div>
         <p style="margin:0;color:#5d6470;font-size:.85rem;line-height:1.6">
             cron চালু হলে এই পেজের "Cron: চলছে" লেখাটা নিজে থেকে সবুজ হয়ে যাবে (শেষ চালানোর চিহ্ন থেকে বোঝা যায়)।
         </p>

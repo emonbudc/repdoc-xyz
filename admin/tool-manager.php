@@ -28,7 +28,7 @@ function tm_price_row(string $key, string $name, int $price, bool $active): stri
                 <span class="track"></span>
             </label>
             <span class="pill <?= $active ? 'pill-approved' : 'pill-rejected' ?>"><?= $active ? 'Active' : 'Off' ?></span>
-            <button type="submit" class="btn btn-secondary btn-sm">সেভ</button>
+            <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
         </form>
     </div>
     <?php

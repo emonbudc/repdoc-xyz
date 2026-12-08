@@ -458,6 +458,7 @@ if (!function_exists('repdoc_todo_render_item')) {
         $html .= '<input type="hidden" name="id" value="' . $id . '">';
         $html .= '<button type="submit" class="btn btn-danger btn-sm" aria-label="Delete">';
         $html .= '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>';
+        $html .= ' Delete';
         $html .= '</button>';
         $html .= '</form>';
         $html .= '</div>';

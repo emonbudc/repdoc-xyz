@@ -449,7 +449,7 @@ admin_notice();
     .cl-status-pending { background: var(--warning-bg, #FFF4E0); color: var(--warning, #B45309); }
     .cl-status-ongoing { background: var(--primary-light, #E3ECFD); color: var(--primary, #1E4FE0); }
     .cl-status-done { background: #E5F6EC; color: #0E7A3D; }
-    .cl-todo-body { display: flex; flex-direction: column; gap: 2px; }
+    .cl-todo-body { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
     .cl-todo-task { font-weight: 700; font-size: 1rem; color: var(--a-ink, #0A2540); }
     .cl-todo-detail { font-size: .78rem; color: var(--text-muted, #6b7280); }
     .cl-todo-actions { display: flex; gap: 6px; align-self: center; }

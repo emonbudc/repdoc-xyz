@@ -2,13 +2,21 @@
 declare(strict_types=1);
 
 /**
- * Repdoc — admin: users & balances.
+ * Repdoc — admin: the unified user page (owner decision, 2026-12-08).
  *
- * Approve / reject / delete accounts, switch roles, set passwords and adjust
- * each user's credit balance (every change is written to the ledger).
+ * Everything about a user lives here: accounts, roles, entrepreneur
+ * applications + profiles, credit balances (every change is written to
+ * the ledger) and subscriptions (payment-request queue, manual grants,
+ * plan/bKash settings, credit→subscription migration). One database —
+ * the users table carries role + balance; entrepreneur_apps (matched
+ * by email) carries the UDC profile; subscription_requests/grants
+ * carry subscriptions. The dedicated entrepreneur.php (create-UDC form,
+ * ID-document review) and subscriptions.php pages remain as deep
+ * links, but day-to-day work happens on this page.
  */
 
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/src/entrepreneur_account.php';
 
 $db    = repdoc_db();
 $me    = current_user();
@@ -31,6 +39,109 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         'status' => $returnStatus,
         'role'   => $returnRole,
     ], static fn($v) => $v !== ''));
+
+    // ── Queue + settings actions (no user_id target) ──
+    try {
+        if ($action === 'sub_decide') {
+            $reqId = (int) ($_POST['request_id'] ?? 0);
+            $approve = (string) ($_POST['decision'] ?? '') === 'approve';
+            $res = repdoc_subscription_request_decide($reqId, $approve, $selfId);
+            flash_set($res['ok'] ? 'ok' : 'error', $res['message']);
+            redirect($back);
+        }
+
+        if ($action === 'sub_settings') {
+            $plans = [];
+            foreach (repdoc_subscription_default_plans() as $def) {
+                $key = $def['key'];
+                $label = trim((string) ($_POST['label_' . $key] ?? $def['label']));
+                $months = max(1, (int) ($_POST['months_' . $key] ?? $def['months']));
+                $price = max(0, (int) ($_POST['price_' . $key] ?? $def['price']));
+                $plans[] = ['key' => $key, 'label' => $label !== '' ? $label : $def['label'], 'months' => $months, 'price' => $price];
+            }
+            $saved = repdoc_subscription_save_settings([
+                'bkash_number'      => trim((string) ($_POST['bkash_number'] ?? '')),
+                'subscription_only' => !empty($_POST['subscription_only']),
+                'plans'             => $plans,
+            ]);
+            flash_set($saved ? 'ok' : 'error', $saved ? 'সাবস্ক্রিপশন সেটিংস সেভ হয়েছে।' : 'সেটিংস সেভ করা যায়নি — love/ ফোল্ডারের অনুমতি দেখুন।');
+            redirect($back);
+        }
+
+        if ($action === 'sub_migrate') {
+            $done = 0; $monthsTotal = 0; $creditTotal = 0;
+            $rows = $db->query('SELECT id, balance FROM users WHERE balance >= 100')->fetchAll();
+            foreach ($rows as $row) {
+                $months = intdiv((int) $row['balance'], 100);
+                if ($months <= 0) continue;
+                $expires = repdoc_subscription_grant((int) $row['id'], $months, $months * 100, 'migration', 'balance-convert', $selfId);
+                if ($expires === null) continue;
+                $adj = adjust_balance((int) $row['id'], -$months * 100, 'subscription-migration', $selfId);
+                if (!empty($adj['ok'])) { $done++; $monthsTotal += $months; $creditTotal += $months * 100; }
+            }
+            flash_set('ok', "মাইগ্রেশন শেষ: {$done} জন ব্যবহারকারীর মোট ৳{$creditTotal} ব্যালেন্স {$monthsTotal} মাসের সাবস্ক্রিপশনে রূপান্তরিত হয়েছে।");
+            redirect($back);
+        }
+
+        if ($action === 'app_approve' || $action === 'app_reject') {
+            $appId = (int) ($_POST['app_id'] ?? 0);
+            if ($appId <= 0) {
+                flash_set('error', 'Application not found.');
+                redirect($back);
+            }
+            if ($action === 'app_reject') {
+                $db->prepare("UPDATE entrepreneur_apps SET status = 'rejected' WHERE id = ?")->execute([$appId]);
+                flash_set('ok', 'Application rejected.');
+                redirect($back);
+            }
+            // Same approval flow as entrepreneur.php: unverified email
+            // gets a verification mail first; approval links the office
+            // profile and sends the account-setup email.
+            $st = $db->prepare('SELECT * FROM entrepreneur_apps WHERE id = ?');
+            $st->execute([$appId]);
+            $app = $st->fetch() ?: null;
+            if (!$app) {
+                flash_set('error', 'Application not found.');
+                redirect($back);
+            }
+            $appEmail = trim((string) ($app['email'] ?? ''));
+            if ($appEmail !== '' && empty($app['email_verified_at'])) {
+                $verifyToken = repdoc_ent_issue_token($appId, 'verify', 172800);
+                $verifySent = $verifyToken !== '' && repdoc_ent_send_verification($app, $verifyToken);
+                flash_set($verifySent ? 'ok' : 'error', $verifySent
+                    ? 'Verification email sent. Approve again after the applicant verifies the email address.'
+                    : 'Applicant has not verified the email address yet.');
+                redirect($back);
+            }
+            $db->prepare("UPDATE entrepreneur_apps SET status = 'approved' WHERE id = ?")->execute([$appId]);
+            if (!empty($app['email'])) {
+                $st = $db->prepare('SELECT id FROM users WHERE email = ?');
+                $st->execute([$app['email']]);
+                $auid = (int) ($st->fetchColumn() ?: 0);
+                if ($auid > 0) {
+                    $existing = office_profile($auid);
+                    save_office_profile($auid, array_merge($existing, [
+                        'office_type'      => 'union',
+                        'office_name'      => (string) ($app['union_parishad'] ?? ''),
+                        'chairman_name'    => (string) (($app['chairman_name_bn'] ?? '') !== '' ? $app['chairman_name_bn'] : ($app['chairman_name_en'] ?? '')),
+                        'chairman_name_en' => (string) ($app['chairman_name_en'] ?? ''),
+                        'upazila'          => (string) ($app['upazila'] ?? ''),
+                        'district'         => (string) ($app['district'] ?? ''),
+                    ]));
+                }
+            }
+            $setupSent = false;
+            if ($appEmail !== '') {
+                $setupToken = repdoc_ent_issue_token($appId, 'setup', 604800);
+                $setupSent = $setupToken !== '' && repdoc_ent_send_setup($app, $setupToken);
+            }
+            flash_set('ok', 'Application approved.' . ($appEmail === '' ? '' : ($setupSent ? ' Setup email sent.' : ' Setup email could not be sent.')));
+            redirect($back);
+        }
+    } catch (Throwable $e) {
+        flash_set('error', 'Operation failed — please try again.');
+        redirect($back);
+    }
 
     if ($userId <= 0) {
         flash_set('error', 'User not found.');
@@ -83,6 +194,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('ok', 'Password changed.');
                 break;
 
+            case 'grant_sub':
+                $months = max(1, min(120, (int) ($_POST['months'] ?? 0)));
+                $expires = repdoc_subscription_grant($userId, $months, 0, 'manual', '', $selfId);
+                flash_set($expires ? 'ok' : 'error', $expires
+                    ? $months . ' মাসের সাবস্ক্রিপশন দেওয়া হয়েছে। মেয়াদ শেষ: ' . $expires
+                    : 'গ্রান্ট করা যায়নি।');
+                break;
+
             case 'balance':
                 $amount = (int) ($_POST['amount'] ?? 0);
                 $note   = trim((string) ($_POST['note'] ?? ''));
@@ -108,6 +227,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     redirect($back);
 }
 
+/** Approved entrepreneur profiles by lowercase email (UDC badge + union). */
+function admin_ent_map(?PDO $db): array
+{
+    static $map = null;
+    if ($map !== null) return $map;
+    $map = [];
+    if ($db instanceof PDO) {
+        try {
+            foreach ($db->query("SELECT email, union_parishad FROM entrepreneur_apps WHERE status = 'approved'") as $r) {
+                $em = strtolower(trim((string) ($r['email'] ?? '')));
+                if ($em !== '') $map[$em] = (string) ($r['union_parishad'] ?? '');
+            }
+        } catch (Throwable $e) {
+            $map = [];
+        }
+    }
+    return $map;
+}
+
+/** Active subscription expiry per user id. */
+function admin_sub_map(?PDO $db): array
+{
+    static $map = null;
+    if ($map !== null) return $map;
+    $map = [];
+    foreach (repdoc_active_subscribers(1000) as $s) {
+        $map[(int) ($s['id'] ?? 0)] = (string) ($s['until'] ?? '');
+    }
+    return $map;
+}
+
 /** Fresh row for one user, or null. */
 function admin_user_find(?PDO $db, int $userId): ?array
 {
@@ -127,6 +277,10 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
 {
     $uid = (int) $u['id'];
     $isSelf = $uid === $selfId;
+    $entMap = admin_ent_map($GLOBALS['db'] ?? null);
+    $subMap = admin_sub_map($GLOBALS['db'] ?? null);
+    $entUnion = $entMap[strtolower(trim((string) ($u['email'] ?? '')))] ?? null;
+    $subUntil = $subMap[$uid] ?? '';
     $uInitial = strtoupper((string) mb_substr($u['fullname'] !== '' ? $u['fullname'] : $u['email'], 0, 1, 'UTF-8'));
     $menuId = 'menu-' . $uid;
     ob_start();
@@ -144,6 +298,9 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                     <?php if (!empty($u['phone'])): ?>
                         <span class="cell-sub"><?= e($u['phone']) ?></span>
                     <?php endif; ?>
+                    <?php if ($entUnion !== null && $entUnion !== ''): ?>
+                        <span class="cell-sub">উদ্যোক্তা · <?= e($entUnion) ?></span>
+                    <?php endif; ?>
                     <span class="cell-sub">Joined: <?= e((string) $u['created_at']) ?></span>
                 </span>
             </span>
@@ -153,6 +310,12 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
             <?php $statusLabels = ['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed']; ?>
             <span class="pill pill-<?= e($u['status']) ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
             <span class="pill pill-<?= ((string) $u['role']) === 'admin' ? 'admin' : 'user' ?>"><?= e($u['role']) ?></span>
+            <?php if ($entUnion !== null): ?>
+                <span class="pill pill-approved">উদ্যোক্তা</span>
+            <?php endif; ?>
+            <?php if ($subUntil !== ''): ?>
+                <span class="pill pill-approved">সাবস্ক্রিপশন · <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?></span>
+            <?php endif; ?>
         </td>
 
         <td><span class="balance <?= ((int) $u['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $u['balance'] ?></span></td>
@@ -196,6 +359,21 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                             <input type="text" name="note" value=""
                                    aria-label="Reason" placeholder="Reason (optional)">
                             <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                        </form>
+                    </div>
+
+                    <div class="action-menu-group">
+                        <p class="action-menu-label">সাবস্ক্রিপশন দিন (মাস)<?php if ($subUntil !== ''): ?> · বর্তমান মেয়াদ <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?> পর্যন্ত<?php endif; ?></p>
+                        <form method="post" action="users.php" class="action-menu-form">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="grant_sub">
+                            <input type="hidden" name="user_id" value="<?= $uid ?>">
+                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
+                            <input type="number" name="months" value="1" min="1" max="120" step="1"
+                                   aria-label="Subscription months for <?= e($u['email']) ?>">
+                            <button type="submit" class="btn btn-primary btn-sm">Grant</button>
                         </form>
                     </div>
 
@@ -312,6 +490,9 @@ if ($db) {
         $where[] = 'role = ?';
         $params[] = $role;
     }
+    if ($role === 'entrepreneur') {
+        $where[] = "email IN (SELECT email FROM entrepreneur_apps WHERE status = 'approved')";
+    }
 
     $sql = 'SELECT * FROM users';
     if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
@@ -338,6 +519,30 @@ if ($db) {
     }
 }
 
+// ── Unified-page extras: queues + subscription settings ──
+$pendingSubReqs = $db ? repdoc_subscription_requests('pending') : [];
+$pendingApps = [];
+if ($db) {
+    try {
+        $pendingApps = $db->query("SELECT * FROM entrepreneur_apps WHERE status = 'pending' ORDER BY id DESC LIMIT 50")->fetchAll();
+    } catch (Throwable $e) {
+        $pendingApps = [];
+    }
+}
+$subSettings = repdoc_subscription_settings();
+$subPlanRows = [];
+foreach (repdoc_subscription_default_plans() as $def) {
+    $subPlanRows[] = repdoc_subscription_plan($def['key']) ?? $def;
+}
+$migratable = 0; $migratableCredit = 0;
+if ($db) {
+    try {
+        $mrow = $db->query('SELECT COUNT(*) AS c, COALESCE(SUM(balance),0) AS s FROM users WHERE balance >= 100')->fetch();
+        if ($mrow) { $migratable = (int) $mrow['c']; $migratableCredit = (int) $mrow['s']; }
+    } catch (Throwable $e) {
+    }
+}
+
 admin_page_start('Users & Balance', 'users.php');
 admin_notice();
 ?>
@@ -345,8 +550,8 @@ admin_notice();
 <div class="admin-page-head dash-head">
     <div>
         <p class="kicker">Accounts</p>
-        <h1 class="admin-title">Users & Balance</h1>
-        <p class="admin-sub">Approve accounts, set roles and adjust credit balances. Actions apply on the spot — the page only reloads when you switch sections.</p>
+        <h1 class="admin-title">Users, Entrepreneurs, Balance &amp; Subscriptions</h1>
+        <p class="admin-sub">সব এক পেজে: অ্যাকাউন্ট অনুমোদন, রোল, উদ্যোক্তা আবেদন, ব্যালেন্স ও সাবস্ক্রিপশন। Actions apply on the spot — the page only reloads when you switch sections.</p>
     </div>
     <?php if ($live['pending'] > 0): ?>
         <a class="btn btn-primary btn-sm" href="users.php?status=pending" data-live-pending-pill>Review pending (<?= number_format($live['pending']) ?>)</a>
@@ -395,6 +600,81 @@ admin_notice();
 <div class="dash-grid">
 <div class="dash-main">
 
+<?php if ($pendingSubReqs): ?>
+<div class="panel" style="margin-bottom:16px">
+    <div class="panel-head">সাবস্ক্রিপশন পেমেন্ট অনুরোধ — যাচাইয়ের অপেক্ষায় <span class="count"><?= count($pendingSubReqs) ?></span></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>ব্যবহারকারী</th><th>প্ল্যান</th><th>ট্রান্সাকশন আইডি</th><th>প্রেরকের নম্বর</th><th>তারিখ</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($pendingSubReqs as $r): ?>
+                <tr>
+                    <td><span class="cell-name"><?= e((string) ($r['fullname'] ?? '')) ?></span><span class="cell-sub"><?= e((string) ($r['email'] ?? '')) ?></span></td>
+                    <td><?= e((string) $r['plan_key']) ?> — ৳<?= (int) $r['price'] ?> (<?= (int) $r['months'] ?> মাস)</td>
+                    <td><code><?= e((string) $r['trx_id']) ?></code></td>
+                    <td><?= e((string) $r['sender_phone']) ?></td>
+                    <td><?= e((string) $r['created_at']) ?></td>
+                    <td style="white-space:nowrap">
+                        <form method="post" action="users.php" style="display:inline">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="sub_decide">
+                            <input type="hidden" name="request_id" value="<?= (int) $r['id'] ?>">
+                            <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">অনুমোদন</button>
+                            <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm">বাতিল</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">অনুমোদনের আগে বিকাশে ট্রান্সাকশন আইডি মিলিয়ে নিন। অনুমোদন হলেই মেয়াদ যোগ হয়ে যাবে।</p></div>
+</div>
+<?php endif; ?>
+
+<?php if ($pendingApps): ?>
+<div class="panel" style="margin-bottom:16px">
+    <div class="panel-head">উদ্যোক্তা আবেদন — পর্যালোচনার অপেক্ষায় <span class="count"><?= count($pendingApps) ?></span>
+        <a class="panel-link" href="entrepreneur.php?status=pending">সব আবেদন</a>
+    </div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>আবেদনকারী</th><th>ইউনিয়ন পরিষদ</th><th>উপজেলা / জেলা</th><th>তারিখ</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($pendingApps as $a): ?>
+                <tr>
+                    <td>
+                        <span class="cell-name"><?= e((string) ($a['fullname'] ?? '')) ?></span>
+                        <span class="cell-sub"><?= e((string) ($a['email'] ?? '')) ?></span>
+                        <span class="cell-sub"><?= e((string) ($a['mobile'] ?? '')) ?></span>
+                    </td>
+                    <td><?= e((string) ($a['union_parishad'] ?? '')) ?></td>
+                    <td><?= e((string) ($a['upazila'] ?? '')) ?> / <?= e((string) ($a['district'] ?? '')) ?></td>
+                    <td><?= e((string) ($a['created_at'] ?? '')) ?></td>
+                    <td style="white-space:nowrap">
+                        <form method="post" action="users.php" style="display:inline">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="app_approve">
+                            <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
+                            <button type="submit" class="btn btn-primary btn-sm">অনুমোদন</button>
+                        </form>
+                        <form method="post" action="users.php" style="display:inline" onsubmit="return confirm('আবেদনটি বাতিল করবেন?')">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="app_reject">
+                            <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
+                            <button type="submit" class="btn btn-secondary btn-sm">বাতিল</button>
+                        </form>
+                        <a class="btn btn-secondary btn-sm" href="entrepreneur.php?status=pending">বিস্তারিত</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">ইমেইল যাচাই না হলে অনুমোদনে প্রথমে যাচাইকরণ ইমেইল যাবে; যাচাই হলে আবার অনুমোদন চাপলেই অ্যাকাউন্ট সক্রিয় হবে। আইডি ডকুমেন্ট দেখতে "বিস্তারিত" ব্যবহার করুন।</p></div>
+</div>
+<?php endif; ?>
+
 <form class="filter-bar" method="get" action="users.php">
     <div class="field">
         <label for="q">Search</label>
@@ -415,6 +695,7 @@ admin_notice();
             <option value="">All</option>
             <option value="user"<?= $role === 'user' ? ' selected' : '' ?>>User</option>
             <option value="admin"<?= $role === 'admin' ? ' selected' : '' ?>>Admin</option>
+            <option value="entrepreneur"<?= $role === 'entrepreneur' ? ' selected' : '' ?>>উদ্যোক্তা (Entrepreneur)</option>
         </select>
     </div>
     <div class="field" style="flex:0 0 auto">
@@ -519,6 +800,54 @@ admin_notice();
     </div>
 </div><!-- /dash-side -->
 </div><!-- /dash-grid -->
+
+<form class="panel" method="post" action="users.php" style="margin-bottom:16px">
+    <div class="panel-head">সাবস্ক্রিপশন — প্ল্যান ও পেমেন্ট সেটিংস</div>
+    <div class="panel-body">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="sub_settings">
+        <div class="field">
+            <label for="bkash_number">বিকাশ নম্বর (পেমেন্ট নেওয়ার)</label>
+            <input type="text" id="bkash_number" name="bkash_number" value="<?= e($subSettings['bkash_number']) ?>" placeholder="01XXXXXXXXX" autocomplete="off">
+            <p style="margin:6px 0 0;color:#5d6470;font-size:.85rem">সাবস্ক্রাইব পেইজে এই নম্বরটাই ব্যবহারকারীকে দেখানো হবে। খালি থাকলে পেইজে "নম্বর শীঘ্রই আসছে" দেখাবে।</p>
+        </div>
+        <?php foreach ($subPlanRows as $p): ?>
+            <div class="field" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+                <div style="flex:2;min-width:140px">
+                    <label>প্ল্যানের নাম (<?= e($p['key']) ?>)</label>
+                    <input type="text" name="label_<?= e($p['key']) ?>" value="<?= e($p['label']) ?>">
+                </div>
+                <div style="flex:1;min-width:90px">
+                    <label>মেয়াদ (মাস)</label>
+                    <input type="number" name="months_<?= e($p['key']) ?>" value="<?= (int) $p['months'] ?>" min="1" max="120">
+                </div>
+                <div style="flex:1;min-width:90px">
+                    <label>দাম (৳)</label>
+                    <input type="number" name="price_<?= e($p['key']) ?>" value="<?= (int) $p['price'] ?>" min="0" max="100000">
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <label class="field checkbox-inline" style="margin-top:6px">
+            <input type="checkbox" name="subscription_only" value="1" <?= $subSettings['subscription_only'] ? 'checked' : '' ?>>
+            <strong>Subscription-only মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
+        </label>
+        <div class="field" style="margin-top:14px">
+            <button type="submit" class="btn btn-primary">সেভ করুন</button>
+        </div>
+    </div>
+</form>
+
+<div class="panel">
+    <div class="panel-head">ক্রেডিট → সাবস্ক্রিপশন মাইগ্রেশন (একবারই)</div>
+    <div class="panel-body">
+        <p style="margin:0 0 10px">বর্তমানে <strong><?= $migratable ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট ৳<?= $migratableCredit ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
+        <form method="post" action="users.php" onsubmit="return confirm('সত্যিই সবার ব্যালেন্স রূপান্তর করবেন? এটি একবারের কাজ।');">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="sub_migrate">
+            <button type="submit" class="btn btn-primary" <?= $migratable === 0 ? 'disabled' : '' ?>>মাইগ্রেশন চালান</button>
+        </form>
+    </div>
+</div>
 
 <?php endif; ?>
 

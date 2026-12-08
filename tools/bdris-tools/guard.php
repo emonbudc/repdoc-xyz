@@ -13,6 +13,7 @@ if (!defined('REPDOC_ROOT')) {
 }
 require_once REPDOC_ROOT . '/src/bootstrap.php';
 require_once REPDOC_ROOT . '/src/bdris_tools.php';
+require_once REPDOC_ROOT . '/src/bdris_apps.php';
 
 /**
  * Per-user saved applications (2026-11-30): every saved application is
@@ -44,7 +45,7 @@ function bt_my_user_id(): int
  */
 function bt_apps_migrate_owners(): void
 {
-    $dir = __DIR__ . '/cache/apps/';
+    $dir = bt_apps_dir();
     if (!is_dir($dir) || is_file($dir . '.owners_v1')) {
         return;
     }
@@ -61,58 +62,28 @@ function bt_apps_migrate_owners(): void
     } catch (Throwable $e) {
         // Keep the fallback name; ownership ids still get stamped.
     }
-    foreach (glob($dir . '*.json') ?: [] as $file) {
-        if (basename($file) === 'index.json') {
-            continue;
-        }
-        $d = json_decode((string) @file_get_contents($file), true);
+    foreach (bt_apps_keys() as $key) {
+        $d = bt_app_get($key);
         if (!is_array($d) || (int) ($d['user_id'] ?? 0) > 0) {
             continue;
         }
         $d['user_id'] = 1;
         $d['user_name'] = $adminName;
-        $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-        if ($json === false) {
-            continue;
-        }
-        $tmp = $file . '.tmp';
-        if (@file_put_contents($tmp, $json) !== false) {
-            @rename($tmp, $file);
-        } else {
-            @file_put_contents($file, $json);
-        }
-        @chmod($file, 0600);
+        bt_app_put_payload($key, $d);
     }
     $indexPath = $dir . 'index.json';
     if (is_file($indexPath)) {
-        $lock = @fopen($indexPath . '.lock', 'c+');
-        if ($lock !== false) {
-            @flock($lock, LOCK_EX);
-            $index = json_decode((string) @file_get_contents($indexPath), true);
-            if (is_array($index)) {
-                $changed = false;
-                foreach ($index as $k => $row) {
-                    if (is_array($row) && (int) ($row['user_id'] ?? 0) <= 0) {
-                        $index[$k]['user_id'] = 1;
-                        $index[$k]['user_name'] = $adminName;
-                        $changed = true;
-                    }
-                }
-                if ($changed) {
-                    $json = json_encode($index, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-                    if ($json !== false) {
-                        $tmp = $indexPath . '.tmp';
-                        if (@file_put_contents($tmp, $json) !== false) {
-                            @rename($tmp, $indexPath);
-                        } else {
-                            @file_put_contents($indexPath, $json);
-                        }
-                        @chmod($indexPath, 0600);
-                    }
-                }
+        $index = bt_apps_index();
+        $changed = false;
+        foreach ($index as $k => $row) {
+            if (is_array($row) && (int) ($row['user_id'] ?? 0) <= 0) {
+                $index[$k]['user_id'] = 1;
+                $index[$k]['user_name'] = $adminName;
+                $changed = true;
             }
-            @flock($lock, LOCK_UN);
-            @fclose($lock);
+        }
+        if ($changed) {
+            bt_apps_write_index($index);
         }
     }
     @file_put_contents($dir . '.owners_v1', date('c'));

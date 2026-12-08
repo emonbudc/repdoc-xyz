@@ -583,11 +583,7 @@ function ff_action_file(string $sid, string $id): void
 
 function ff_apps_dir(): string
 {
-    $dir = FF_CACHE . 'apps/';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0700, true);
-    }
-    return $dir;
+    return bt_apps_dir();
 }
 
 function ff_app_save(array $details): void
@@ -602,28 +598,7 @@ function ff_app_save(array $details): void
     $app = preg_replace('/[^0-9A-Za-z_-]/', '', (string)($details['application'] ?? ''));
     $iso = (string)($details['submitted_iso'] ?? date('c'));
     $key = $app !== '' ? $app : 'app-' . date('Ymd-His', strtotime($iso) ?: time());
-    $payload = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    if ($payload !== false) {
-        $file = $dir . $key . '.json';
-        $tmp = $file . '.tmp';
-        if (@file_put_contents($tmp, $payload) !== false) {
-            @rename($tmp, $file);
-        } else {
-            @file_put_contents($file, $payload);
-        }
-        @chmod($file, 0600);
-    }
-    $indexPath = $dir . 'index.json';
-    $lock = @fopen($indexPath . '.lock', 'c+');
-    if ($lock === false) {
-        return;
-    }
-    @flock($lock, LOCK_EX);
-    $index = json_decode((string)@file_get_contents($indexPath), true);
-    if (!is_array($index)) {
-        $index = [];
-    }
-    $index[$key] = [
+    bt_app_save($key, $details, [
         'kind' => 'birth',
         'user_id' => (int)($details['user_id'] ?? 0),
         'user_name' => (string)($details['user_name'] ?? ''),
@@ -641,44 +616,12 @@ function ff_app_save(array $details): void
         'phone' => (string)($details['phone'] ?? ''),
         'email' => (string)($details['email'] ?? ''),
         'file' => $key . '.json',
-    ];
-    ksort($index);
-    $json = json_encode($index, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    if ($json !== false) {
-        $tmp = $indexPath . '.tmp';
-        if (@file_put_contents($tmp, $json) !== false) {
-            @rename($tmp, $indexPath);
-        } else {
-            @file_put_contents($indexPath, $json);
-        }
-        @chmod($indexPath, 0600);
-    }
-    @flock($lock, LOCK_UN);
-    @fclose($lock);
+    ], false);
 }
 
 function ff_apps_list(): array
 {
-    $p = ff_apps_dir() . 'index.json';
-    if (!is_file($p)) {
-        return [];
-    }
-    $j = json_decode((string)@file_get_contents($p), true);
-    if (!is_array($j)) {
-        return [];
-    }
-    $items = [];
-    foreach ($j as $key => $row) {
-        if (!is_array($row)) {
-            continue;
-        }
-        $row['key'] = (string)$key;
-        $items[] = $row;
-    }
-    usort($items, function ($a, $b) {
-        return strcmp((string)($b['submitted_iso'] ?? ''), (string)($a['submitted_iso'] ?? ''));
-    });
-    return $items;
+    return bt_apps_list();
 }
 
 function ff_http(string $sid, string $url, $body, array $headers, bool $follow = false): array

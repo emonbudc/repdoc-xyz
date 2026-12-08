@@ -116,14 +116,7 @@ function bc_addr_chain(string $addr): array
 
 // ---------------------------------------------------------------- load
 $key = trim((string) ($_GET['id'] ?? ''));
-if ($key === 'index' || !preg_match('/^[0-9A-Za-z_-]+$/', $key)) {
-    bc_notice('আবেদনটি পাওয়া যায়নি।');
-}
-$path = __DIR__ . '/cache/apps/' . $key . '.json';
-if (!is_file($path)) {
-    bc_notice('আবেদনটি পাওয়া যায়নি।');
-}
-$app = json_decode((string) @file_get_contents($path), true);
+$app = bt_app_get($key);
 if (!is_array($app)) {
     bc_notice('আবেদনটি পাওয়া যায়নি।');
 }

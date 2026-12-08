@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/bdris_tools.php';
+require_once dirname(__DIR__) . '/src/bdris_apps.php';
 
 function tm_row_id(string $key): string
 {
@@ -265,24 +266,18 @@ if ($selectedSlug === 'bdris-tools') {
     // name_bn/name_en and submitted_iso/submitted_at (no 'key',
     // 'person_name' or 'saved_at' fields inside the rows).
     $appRows = [];
-    $idxFile = dirname(__DIR__) . '/tools/bdris-tools/cache/apps/index.json';
-    if (is_file($idxFile)) {
-        $idx = json_decode((string) @file_get_contents($idxFile), true);
-        if (is_array($idx)) {
-            foreach ($idx as $k => $r) {
-                if (!is_array($r)) continue;
-                $key = (string) ($r['key'] ?? $k);
-                if ($key === '') continue;
-                $appRows[] = [
-                    'key'         => $key,
-                    'kind'        => (string) ($r['kind'] ?? ''),
-                    'person_name' => (string) (($r['name_bn'] ?? '') !== '' ? $r['name_bn'] : ($r['name_en'] ?? '')),
-                    'saved_at'    => (string) (($r['submitted_iso'] ?? '') !== '' ? $r['submitted_iso'] : ($r['submitted_at'] ?? '')),
-                    'user_id'     => (int) ($r['user_id'] ?? 0),
-                    'user_name'   => (string) ($r['user_name'] ?? ''),
-                ];
-            }
-        }
+    foreach (bt_apps_index() as $k => $r) {
+        if (!is_array($r)) continue;
+        $key = (string) ($r['key'] ?? $k);
+        if ($key === '') continue;
+        $appRows[] = [
+            'key'         => $key,
+            'kind'        => (string) ($r['kind'] ?? ''),
+            'person_name' => (string) (($r['name_bn'] ?? '') !== '' ? $r['name_bn'] : ($r['name_en'] ?? '')),
+            'saved_at'    => (string) (($r['submitted_iso'] ?? '') !== '' ? $r['submitted_iso'] : ($r['submitted_at'] ?? '')),
+            'user_id'     => (int) ($r['user_id'] ?? 0),
+            'user_name'   => (string) ($r['user_name'] ?? ''),
+        ];
     }
     usort($appRows, static fn($a, $b) => strcmp((string) $b['saved_at'], (string) $a['saved_at']));
     if ($db) {

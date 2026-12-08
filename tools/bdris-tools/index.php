@@ -16,37 +16,11 @@ function ix_bn($v): string
 
 function ix_apps(): array
 {
-    $dir = __DIR__ . '/cache/apps/';
-    $rows = [];
-    $index = $dir . 'index.json';
-    if (is_file($index)) {
-        $data = json_decode((string)@file_get_contents($index), true);
-        if (is_array($data)) {
-            foreach ($data as $key => $row) {
-                if (!is_array($row)) {
-                    continue;
-                }
-                $row['key'] = (string)($row['key'] ?? $key);
-                $rows[] = $row;
-            }
-        }
+    $rows = bt_apps_list(true);
+    foreach ($rows as &$row) {
+        $row['key'] = (string)($row['key'] ?? '');
     }
-    if (!$rows) {
-        foreach (glob($dir . '*.json') ?: [] as $file) {
-            if (basename($file) === 'index.json') {
-                continue;
-            }
-            $row = json_decode((string)@file_get_contents($file), true);
-            if (!is_array($row)) {
-                continue;
-            }
-            $row['key'] = preg_replace('/\.json$/', '', basename($file));
-            $rows[] = $row;
-        }
-    }
-    usort($rows, function ($a, $b) {
-        return strcmp((string)($b['submitted_iso'] ?? $b['submitted_at'] ?? ''), (string)($a['submitted_iso'] ?? $a['submitted_at'] ?? ''));
-    });
+    unset($row);
     return $rows;
 }
 

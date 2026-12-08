@@ -541,11 +541,7 @@ function cp_post(string $k, string $d = ''): string
 
 function cp_apps_dir(): string
 {
-    $dir = FF_CACHE . 'apps/';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0700, true);
-    }
-    return $dir;
+    return bt_apps_dir();
 }
 
 function cp_new_ref(): string
@@ -567,29 +563,7 @@ function cp_save(array $details): bool
     $owner = bt_app_owner();
     $details['user_id'] = $owner['user_id'];
     $details['user_name'] = $owner['user_name'];
-    $payload = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    if ($payload === false) {
-        return false;
-    }
-    $file = $dir . $ref . '.json';
-    $tmp = $file . '.tmp';
-    if (@file_put_contents($tmp, $payload) !== false) {
-        @rename($tmp, $file);
-    } else {
-        @file_put_contents($file, $payload);
-    }
-    @chmod($file, 0600);
-    $indexPath = $dir . 'index.json';
-    $lock = @fopen($indexPath . '.lock', 'c+');
-    if ($lock === false) {
-        return true;
-    }
-    @flock($lock, LOCK_EX);
-    $index = json_decode((string)@file_get_contents($indexPath), true);
-    if (!is_array($index)) {
-        $index = [];
-    }
-    $index[$ref] = [
+    return bt_app_save($ref, $details, [
         'kind' => 'correction',
         'user_id' => (int)($details['user_id'] ?? 0),
         'user_name' => (string)($details['user_name'] ?? ''),
@@ -611,21 +585,7 @@ function cp_save(array $details): bool
         'corrected_name_en' => (string)($details['corrected_name_en'] ?? ''),
         'corrected_dob' => (string)($details['corrected_dob'] ?? ''),
         'file' => $ref . '.json',
-    ];
-    ksort($index);
-    $json = json_encode($index, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    if ($json !== false) {
-        $tmp = $indexPath . '.tmp';
-        if (@file_put_contents($tmp, $json) !== false) {
-            @rename($tmp, $indexPath);
-        } else {
-            @file_put_contents($indexPath, $json);
-        }
-        @chmod($indexPath, 0600);
-    }
-    @flock($lock, LOCK_UN);
-    @fclose($lock);
-    return true;
+    ]);
 }
 
 function cp_phone_raw(string $v): string

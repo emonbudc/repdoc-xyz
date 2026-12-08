@@ -19,11 +19,7 @@ function sv_num($v): string
 
 function sv_apps_dir(): string
 {
-    $dir = FF_CACHE . 'apps/';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0700, true);
-    }
-    return $dir;
+    return bt_apps_dir();
 }
 
 function sv_app_time(array $row): int
@@ -48,41 +44,7 @@ function sv_app_time(array $row): int
 
 function sv_row_from_details(array $d): array
 {
-    return [
-        'kind' => (string)($d['kind'] ?? 'birth'),
-        'user_id' => (int)($d['user_id'] ?? 0),
-        'user_name' => (string)($d['user_name'] ?? ''),
-        'application' => (string)($d['application'] ?? ''),
-        'submitted_at' => (string)($d['submitted_at'] ?? ''),
-        'submitted_iso' => (string)($d['submitted_iso'] ?? ''),
-        'office' => (string)($d['office'] ?? ''),
-        'office_union_id' => (int)($d['office_union_id'] ?? 0),
-        'office_union_bn' => (string)($d['office_union_bn'] ?? ''),
-        'deadline' => (string)($d['deadline'] ?? ''),
-        'live' => !empty($d['live']),
-        'live_application_no' => (string)($d['live_application_no'] ?? ''),
-        'name_bn' => (string)($d['name_bn'] ?? ''),
-        'name_en' => (string)($d['name_en'] ?? ''),
-        'dob' => (string)($d['dob'] ?? ''),
-        'dod' => (string)($d['dod'] ?? ''),
-        'cause' => (string)($d['cause'] ?? ''),
-        'gender' => (string)($d['gender'] ?? ''),
-        'phone' => (string)($d['phone'] ?? ''),
-        'email' => (string)($d['email'] ?? ''),
-        'correction_type' => (string)($d['correction_type'] ?? ''),
-        'corrected_name_bn' => (string)($d['corrected_name_bn'] ?? ''),
-        'corrected_name_en' => (string)($d['corrected_name_en'] ?? ''),
-        'corrected_dob' => (string)($d['corrected_dob'] ?? ''),
-        'address_correction' => !empty($d['address_correction']),
-        'corrected_birth_place_ward' => (string)($d['corrected_birth_place_ward'] ?? ''),
-        'corrected_birth_place_village' => (string)($d['corrected_birth_place_village'] ?? ''),
-        'corrected_birth_place_village_en' => (string)($d['corrected_birth_place_village_en'] ?? ''),
-        'perm_present_correction' => !empty($d['perm_present_correction']),
-        'corrected_perm_ward' => (string)($d['corrected_perm_ward'] ?? ''),
-        'corrected_perm_village' => (string)($d['corrected_perm_village'] ?? ''),
-        'corrected_perm_village_en' => (string)($d['corrected_perm_village_en'] ?? ''),
-        'file' => '',
-    ];
+    return bt_apps_row_from_details($d);
 }
 
 function sv_split_addr(string $addr): array
@@ -121,34 +83,23 @@ function sv_print_relation(string $label): string
 
 function sv_apps_index(bool $all = false): array
 {
-    $dir = sv_apps_dir();
     $items = [];
-    $p = $dir . 'index.json';
-    if (is_file($p)) {
-        $j = json_decode((string)@file_get_contents($p), true);
-        if (is_array($j)) {
-            foreach ($j as $key => $row) {
-                if (!is_array($row)) {
-                    continue;
-                }
-                $row['key'] = (string)$key;
-                $items[] = $row;
-            }
+    foreach (bt_apps_index() as $key => $row) {
+        if (!is_array($row)) {
+            continue;
         }
+        $row['key'] = (string)$key;
+        $items[] = $row;
     }
     if (!$items) {
-        foreach (glob($dir . '*.json') ?: [] as $file) {
-            $name = basename($file);
-            if ($name === 'index.json') {
-                continue;
-            }
-            $d = json_decode((string)@file_get_contents($file), true);
+        foreach (bt_apps_keys() as $key) {
+            $d = bt_app_get($key);
             if (!is_array($d)) {
                 continue;
             }
             $row = sv_row_from_details($d);
-            $row['key'] = preg_replace('/\.json$/', '', $name);
-            $row['file'] = $name;
+            $row['key'] = $key;
+            $row['file'] = $key . '.json';
             $items[] = $row;
         }
     }
@@ -177,14 +128,7 @@ function sv_apps_index(bool $all = false): array
 
 function sv_app_load(string $key): ?array
 {
-    if ($key === 'index' || !preg_match('/^[0-9A-Za-z_-]+$/', $key)) {
-        return null;
-    }
-    $p = sv_apps_dir() . $key . '.json';
-    if (!is_file($p)) {
-        return null;
-    }
-    $j = json_decode((string)@file_get_contents($p), true);
+    $j = bt_app_get($key);
     if (!is_array($j)) {
         return null;
     }

@@ -119,6 +119,34 @@ admin_notice();
     </div>
 <?php else: ?>
 
+<div class="adm-dash-top">
+    <div class="adm-hero-card">
+        <div class="adm-hero-row">
+            <div>
+                <div class="hc-k">সাইটের অবস্থা <span class="adm-pill-live">লাইভ</span></div>
+                <div class="hc-v"><?= number_format($stats['users']) ?> <small>মোট ব্যবহারকারী</small></div>
+            </div>
+            <a class="adm-btn-light" href="users.php">ব্যবহারকারী দেখুন</a>
+        </div>
+        <div class="adm-hero-stats">
+            <span class="hs"><span class="k">সক্রিয় ব্যবহারকারী</span><span class="v"><?= number_format($stats['approved']) ?></span></span>
+            <span class="hs"><span class="k">অনুমোদনের অপেক্ষায়</span><span class="v"><?= number_format($stats['pending']) ?></span></span>
+            <span class="hs"><span class="k">Entrepreneur আবেদন</span><span class="v"><?= number_format($stats['pendingApps']) ?></span></span>
+            <span class="hs"><span class="k">ক্রেডিট সার্কুলেশন</span><span class="v"><?= number_format($stats['balance']) ?></span></span>
+        </div>
+    </div>
+    <div class="adm-profile-mini">
+        <div>
+            <div class="pm-clock"><?= e(date('h:i A')) ?></div>
+            <div class="pm-date"><?= e(date('l, d M Y')) ?></div>
+        </div>
+        <div class="pm-user">
+            <div class="pm-name">Repdoc Admin</div>
+            <div class="pm-meta">অ্যাডমিন প্যানেল · <a href="profile.php">আমার প্রোফাইল</a></div>
+        </div>
+    </div>
+</div>
+
 <div class="stat-grid">
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span>

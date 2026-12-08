@@ -125,18 +125,21 @@ admin_notice();
     </div>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-    <div class="panel-body" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <img src="<?= e($avatarSrc) ?>" alt="প্রোফাইল ছবি" style="width:96px;height:96px;border-radius:18px;object-fit:cover;border:1px solid #dfe7f2;background:#eef3fa">
-        <div>
-            <strong style="display:block;font-size:19px;color:#142747"><?= e((string) ($row['fullname'] ?? '')) ?></strong>
-            <span style="display:block;color:#66758c;font-size:12.5px"><?= e((string) ($row['email'] ?? '')) ?></span>
-            <span style="display:block;color:#66758c;font-size:12.5px">অ্যাডমিন · <?= e((string) ($row['status'] ?? '')) ?></span>
+<div class="adm-profile-banner">
+    <img class="pb-avatar" src="<?= e($avatarSrc) ?>" alt="প্রোফাইল ছবি">
+    <div class="pb-main">
+        <div class="pb-name"><?= e((string) ($row['fullname'] ?? '')) ?></div>
+        <div class="pb-contact"><?= e((string) ($row['email'] ?? '')) ?></div>
+        <div class="pb-pills">
+            <span class="adm-pill-glass">অ্যাডমিন</span>
+            <span class="adm-pill-glass"><?= e((string) ($row['status'] ?? '')) ?></span>
+            <span class="adm-pill-glass"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span>
         </div>
     </div>
 </div>
 
-<form class="panel" method="post" action="profile.php" enctype="multipart/form-data" style="margin-bottom:16px">
+<div class="adm-profile-grid">
+<form class="panel adm-p-form" method="post" action="profile.php" enctype="multipart/form-data">
     <div class="panel-head">তথ্য ও ছবি</div>
     <div class="panel-body">
         <?= csrf_field() ?>
@@ -169,19 +172,19 @@ admin_notice();
     </div>
 </form>
 
-<div class="panel" style="margin-bottom:16px">
+<div class="panel adm-p-account">
     <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
     <div class="panel-body">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px">
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">রোল</span><strong>অ্যাডমিন</strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">ব্যালেন্স</span><strong><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">যোগদান</span><strong><?= e($fmtDate($row['created_at'] ?? '')) ?></strong></div>
-            <div><span style="display:block;font-size:11px;font-weight:700;color:#66758c">সর্বশেষ লগইন</span><strong><?= e($fmtDate($row['last_login_at'] ?? '')) ?></strong></div>
+        <div class="adm-info-rows">
+            <div class="adm-info-row"><span class="k">রোল</span><span class="v">অ্যাডমিন</span></div>
+            <div class="adm-info-row"><span class="k">ব্যালেন্স</span><span class="v"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span></div>
+            <div class="adm-info-row"><span class="k">যোগদান</span><span class="v"><?= e($fmtDate($row['created_at'] ?? '')) ?></span></div>
+            <div class="adm-info-row"><span class="k">সর্বশেষ লগইন</span><span class="v"><?= e($fmtDate($row['last_login_at'] ?? '')) ?></span></div>
         </div>
     </div>
 </div>
 
-<form class="panel" method="post" action="profile.php">
+<form class="panel adm-p-pass" method="post" action="profile.php">
     <div class="panel-head">পাসওয়ার্ড পরিবর্তন</div>
     <div class="panel-body">
         <?= csrf_field() ?>
@@ -203,5 +206,6 @@ admin_notice();
         </div>
     </div>
 </form>
+</div>
 
 <?php admin_page_end(); ?>

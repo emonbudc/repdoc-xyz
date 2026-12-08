@@ -939,7 +939,35 @@ function cp_upload_file(string $sid, array $file, string $type): array
     if (!isset($allowed[$mime])) {
         throw new RuntimeException('শুধুমাত্র JPG, PNG, GIF বা PDF ফাইল আপলোড করা যাবে');
     }
-    $up = bc_upload_doc(cp_jar_file($sid), (string)$st['csrf'], CP_UPLOAD, CP_CORR, new CURLFile((string)$file['tmp_name'], $mime, (string)$file['name']), $type, 90);
+    // Upload with ONE silent session renewal + retry: the correction
+    // state can be hours old (a search restored from disk), and by
+    // upload time the underlying BDRIS session may be dead — BDRIS
+    // then rejects the doc with no message ('ফাইল আপলোড হয়নি').
+    // Renewing re-bootstraps the page in the same jar; the search
+    // record survives (bootstrap only touches csrf/captcha) and the
+    // captcha answer is restored so the later submit binding is
+    // unchanged whenever BDRIS still honours it.
+    $up = null;
+    $lastErr = null;
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        try {
+            $up = bc_upload_doc(cp_jar_file($sid), (string)$st['csrf'], CP_UPLOAD, CP_CORR, new CURLFile((string)$file['tmp_name'], $mime, (string)$file['name']), $type, 90);
+            break;
+        } catch (RuntimeException $e) {
+            $lastErr = $e;
+            if ($attempt === 0) {
+                $keepAns = (string)($st['captcha_ans'] ?? '');
+                $st = cp_bootstrap($sid, true);
+                if ($keepAns !== '' && (string)($st['captcha_ans'] ?? '') !== $keepAns) {
+                    $st['captcha_ans'] = $keepAns;
+                    cp_state_save($sid, $st);
+                }
+            }
+        }
+    }
+    if ($up === null) {
+        throw $lastErr ?? new RuntimeException('ফাইল আপলোড হয়নি');
+    }
     $f = $up['file'];
     $st['csrf'] = $up['csrf'];
     $st['attachments'][] = [

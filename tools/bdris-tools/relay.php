@@ -82,22 +82,102 @@ function relay_base_url(): string
     return ($https ? 'https' : 'http') . '://' . $host . $path;
 }
 
+/**
+ * Shared phone-page stylesheet — Ant + Bento tokens in Repdoc's
+ * established application (Anek Bangla only, Ant blue #1677ff primary
+ * with the UDC-style blue gradient on primary actions, white card
+ * surfaces on the forms.css paper tone, 4/8/12/16/24/32 spacing rhythm,
+ * every interaction state explicit). Used by both the message page
+ * and the upload page so the two never drift apart.
+ */
+function relay_page_css(): string
+{
+    return <<<'CSS'
+:root{--primary:#1677ff;--primary-deep:#0958d9;--primary-soft:#eef4ff;--ink:#111827;--ink-soft:#314766;--muted:#66758c;--line:#dfe7f2;--line-strong:#cfdcf0;--paper:#f4f7fc;--card:#fff;--success:#16a34a;--success-soft:#f0fdf4;--danger:#dc2626;--danger-soft:#fef2f2;--warning:#d97706;--warning-soft:#fffbeb;--radius:16px;--radius-sm:12px;--shadow:0 1px 2px rgba(16,48,110,.04),0 18px 40px -24px rgba(16,48,110,.18)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;background:var(--paper);background-image:radial-gradient(900px 320px at 50% -180px,rgba(22,119,255,.08),transparent 68%),linear-gradient(180deg,#f8fbff 0,#f4f7fc 420px,#f4f7fc 100%);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{width:min(480px,calc(100% - 32px));margin:0 auto;padding:24px 0 40px}
+.brand{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:16px}
+.brand img{height:38px;width:auto;display:block;flex:0 0 auto}
+.brand-copy{display:flex;flex-direction:column;min-width:0}
+.brand-copy strong{font-size:16px;line-height:1.3;font-weight:700;color:var(--ink)}
+.brand-copy small{font-size:12px;color:var(--muted);line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card-label{font-size:12px;font-weight:600;letter-spacing:.2px;color:var(--muted);margin:0 0 4px}
+.attach{font-size:19px;font-weight:700;line-height:1.4;margin:0}
+.hint{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.chip svg{width:13px;height:13px;flex:0 0 auto}
+.btn{appearance:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1px solid transparent;border-radius:var(--radius-sm);padding:13px 16px;font:inherit;font-weight:600;font-size:16px;line-height:1.25;cursor:pointer;text-decoration:none;transition:background .18s,border-color .18s,box-shadow .18s,transform .06s}
+.btn svg{width:20px;height:20px;flex:0 0 auto}
+.btn:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
+.btn:active{transform:translateY(1px)}
+.btn-main{background:linear-gradient(180deg,#4096ff,#1677ff);border-color:var(--primary);color:#fff;box-shadow:0 10px 20px -12px rgba(22,119,255,.65)}
+.btn-main:hover{background:linear-gradient(180deg,#69b1ff,#4096ff);color:#fff}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:#153a7a;box-shadow:0 1px 2px rgba(15,40,80,.04)}
+.btn-ghost:hover{background:#f5f9ff;border-color:#b8ccec;color:var(--primary-deep)}
+.btn[disabled],.btn.is-disabled{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none;pointer-events:none}
+.btn.is-success{background:linear-gradient(180deg,#22c55e,#16a34a);border-color:var(--success);color:#fff;box-shadow:0 10px 20px -12px rgba(22,163,74,.6);opacity:1;cursor:default}
+.btn .spin{width:18px;height:18px;flex:0 0 auto;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:relay-spin .7s linear infinite}
+@keyframes relay-spin{to{transform:rotate(360deg)}}
+.actions{display:grid;gap:12px}
+.preview{display:none;margin-top:16px}
+.preview figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px;text-align:center}
+.preview img{max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto}
+.preview .meta{color:var(--muted);font-size:13px;margin-top:8px;text-align:center;word-break:break-all}
+.bar{display:none;height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4096ff,#1677ff);border-radius:99px;transition:width .15s}
+.status{display:none;align-items:flex-start;gap:10px;margin-top:16px;border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;line-height:1.5;border:1px solid transparent}
+.status svg{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.status.ok{display:flex;background:var(--success-soft);border-color:#bbf7d0;color:#166534}
+.status.bad{display:flex;background:var(--danger-soft);border-color:#fecaca;color:#991b1b}
+.state-ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:4px auto 16px}
+.state-ico svg{width:32px;height:32px}
+.state-ico.ok{background:var(--success-soft);color:var(--success);border:1px solid #bbf7d0}
+.state-ico.warn{background:var(--warning-soft);color:var(--warning);border:1px solid #fde68a}
+.state-ico.bad{background:var(--danger-soft);color:var(--danger);border:1px solid #fecaca}
+.msg-card{text-align:center;padding:28px 24px}
+.msg-card h1{font-size:20px;line-height:1.4;margin:0 0 8px;font-weight:700}
+.msg-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+CSS;
+}
+
+/** Small inline-SVG icon set (stroke style matches the BDRIS forms). */
+function relay_icon(string $name): string
+{
+    $paths = [
+        'check' => '<path d="M20 6 9 17l-5-5"/>',
+        'alert' => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'link' => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+        'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+    ];
+    $p = $paths[$name] ?? $paths['info'];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
+}
+
 /** Generic phone-side message page — never leaks why beyond the basics. */
-function relay_message_page(string $title, string $body, int $code = 200): void
+function relay_message_page(string $title, string $body, int $code = 200, string $state = 'bad'): void
 {
     http_response_code($code);
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
+    $icon = ['ok' => 'check', 'warn' => 'clock', 'bad' => 'link'][$state] ?? 'link';
     echo '<!doctype html><html lang="bn"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<title>' . relay_h($title) . '</title>'
+        . '<meta name="theme-color" content="#1677ff">'
+        . '<title>' . relay_h($title) . ' — Repdoc</title>'
+        . '<link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">'
         . '<link rel="preconnect" href="https://fonts.googleapis.com">'
-        . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=swap" rel="stylesheet">'
-        . '<style>body{margin:0;font-family:\'Anek Bangla\',system-ui,sans-serif;background:#f3f7f4;color:#132a20;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}'
-        . '.box{background:#fff;border:1px solid #e2eae5;border-radius:15px;box-shadow:0 18px 40px -24px rgba(16,42,34,.18);max-width:420px;width:100%;padding:28px 24px;text-align:center}'
-        . 'h1{font-size:20px;margin:0 0 10px}p{margin:0;color:#344940;line-height:1.6}</style></head><body>'
-        . '<div class="box"><h1>' . relay_h($title) . '</h1><p>' . relay_h($body) . '</p></div>'
-        . '</body></html>';
+        . '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+        . '<style>' . relay_page_css() . '</style></head><body>'
+        . '<div class="wrap">'
+        . '<div class="brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40"><span class="brand-copy"><strong>Repdoc</strong><small>BDRIS Tools — ফোন থেকে ছবি পাঠান</small></span></div>'
+        . '<div class="card msg-card"><div class="state-ico ' . relay_h($state) . '">' . relay_icon($icon) . '</div>'
+        . '<h1>' . relay_h($title) . '</h1><p>' . relay_h($body) . '</p></div>'
+        . '</div></body></html>';
     exit;
 }
 
@@ -209,18 +289,18 @@ if (isset($_GET['t'])) {
     $token = trim((string) $_GET['t']);
     $row = pr_find($token);
     if ($row === null) {
-        relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 'লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 404);
+        relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 'লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 404, 'bad');
     }
     $status = (string) $row['status'];
     if ($status === 'received') {
-        relay_message_page('ছবি পাঠানো হয়েছে', 'আপনার ছবিটি পাঠানো হয়েছে। এই পেজটি বন্ধ করতে পারেন।');
+        relay_message_page('ছবি পাঠানো হয়েছে', 'আপনার ছবিটি পাঠানো হয়েছে। এই পেজটি বন্ধ করতে পারেন।', 200, 'ok');
     }
     if ($status === 'consumed') {
-        relay_message_page('ছবি গৃহীত হয়েছে', 'আপনার ছবিটি আবেদনে যুক্ত হয়েছে। এই পেজটি বন্ধ করতে পারেন।');
+        relay_message_page('ছবি গৃহীত হয়েছে', 'আপনার ছবিটি আবেদনে যুক্ত হয়েছে। এই পেজটি বন্ধ করতে পারেন।', 200, 'ok');
     }
     if ($status !== 'pending' || pr_is_expired($row)) {
         pr_mark_expired((int) $row['id']);
-        relay_message_page('লিংকটির মেয়াদ শেষ', 'এই QR কোডটির মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 410);
+        relay_message_page('লিংকটির মেয়াদ শেষ', 'এই QR কোডটির মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 410, 'warn');
     }
     $attachName = (string) ($row['attachment_name'] ?? '');
     $capMb = rtrim(rtrim(number_format(pr_upload_cap() / 1048576, 1, '.', ''), '0'), '.');
@@ -232,51 +312,39 @@ if (isset($_GET['t'])) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c4a35">
+<meta name="theme-color" content="#1677ff">
 <title>ছবি পাঠান — Repdoc</title>
 <link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#132a20;--muted:#63766c;--line:#e2eae5;--paper:#f3f7f4;--card:#fff;--brand:#0f5e43;--brand-deep:#0a4230;--danger:#b42318;--ok:#0d7a4c}
-*{box-sizing:border-box}
-body{margin:0;font-family:'Anek Bangla',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
-.wrap{width:min(480px,calc(100% - 32px));margin:0 auto;padding:26px 0 44px}
-.top{background:linear-gradient(115deg,#082d21,#0c4a35 45%,#116b4c);color:#fff;border-radius:15px;padding:18px 20px;margin-bottom:16px}
-.top strong{display:block;font-size:19px;line-height:1.3}
-.top small{display:block;margin-top:3px;color:rgba(255,255,255,.7);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 2px 8px -2px rgba(16,42,34,.06)}
-.attach{font-size:17px;font-weight:700;margin:0 0 4px}
-.hint{color:var(--muted);font-size:13.5px;margin:0 0 16px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;margin-top:10px}
-.btn-main{background:var(--brand);color:#fff}
-.btn-main:active{background:var(--brand-deep)}
-.btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
-.btn[disabled]{opacity:.55;cursor:wait}
-.preview{display:none;margin-top:16px;text-align:center}
-.preview img{max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--line)}
-.preview .meta{color:var(--muted);font-size:13px;margin-top:6px}
-.status{display:none;margin-top:16px;border-radius:10px;padding:12px 14px;font-size:15px}
-.status.ok{display:block;background:#edf9f2;color:var(--ok)}
-.status.bad{display:block;background:#fdf0ef;color:var(--danger)}
-.bar{display:none;height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
-.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .15s}
+<style><?php echo relay_page_css(); ?>
+.send-wrap{margin-top:16px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><strong>ছবি পাঠান</strong><small>Repdoc BDRIS Tools — ফোন থেকে সংযুক্তি</small></div>
+  <div class="brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40"><span class="brand-copy"><strong>Repdoc</strong><small>BDRIS Tools — ফোন থেকে ছবি পাঠান</small></span></div>
   <div class="card">
+    <p class="card-label">সংযুক্তি</p>
     <p class="attach"><?php echo relay_h($attachName); ?></p>
-    <p class="hint">এই সংযুক্তির জন্য একটি ছবি তুলুন বা গ্যালারি থেকে বেছে নিন। JPG বা PNG, সর্বোচ্চ <?php echo relay_h($capMb); ?> মেগাবাইট। ছবি পাঠালেই এই লিংকটি শেষ হয়ে যাবে।</p>
-    <label class="btn btn-main" for="camInput">📷 ক্যামেরা দিয়ে ছবি তুলুন</label>
-    <label class="btn btn-ghost" for="galInput">🖼️ গ্যালারি থেকে বেছে নিন</label>
+    <p class="hint">এই সংযুক্তির জন্য একটি ছবি তুলুন বা গ্যালারি থেকে বেছে নিন। ছবি পাঠালেই এই লিংকটি শেষ হয়ে যাবে।</p>
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>JPG বা PNG</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>সর্বোচ্চ <?php echo relay_h($capMb); ?> মেগাবাইট</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>একবারই পাঠানো যাবে</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="actions">
+      <label class="btn btn-main" id="camLabel" for="camInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>ক্যামেরা দিয়ে ছবি তুলুন</label>
+      <label class="btn btn-ghost" id="galLabel" for="galInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>গ্যালারি থেকে বেছে নিন</label>
+    </div>
     <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="galInput" accept="image/*" hidden>
-    <div class="preview" id="preview"><img id="previewImg" alt="নির্বাচিত ছবি"><div class="meta" id="previewMeta"></div></div>
-    <div class="bar" id="bar"><i id="barFill"></i></div>
-    <button type="button" class="btn btn-main" id="sendBtn" disabled>ছবি পাঠান</button>
+    <div class="preview" id="preview"><figure><img id="previewImg" alt="নির্বাচিত ছবি"></figure><div class="meta" id="previewMeta"></div></div>
+    <div class="bar" id="bar" role="progressbar" aria-label="আপলোডের অগ্রগতি"><i id="barFill"></i></div>
+    <div class="send-wrap"><button type="button" class="btn btn-main" id="sendBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span id="sendLabel">ছবি পাঠান</span></button></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </div>
 </div>
@@ -285,10 +353,14 @@ body{margin:0;font-family:'Anek Bangla',system-ui,sans-serif;background:var(--pa
 var TOKEN=<?php echo json_encode($token, JSON_UNESCAPED_SLASHES); ?>;
 var picked=null;
 var cam=document.getElementById('camInput'),gal=document.getElementById('galInput');
-var sendBtn=document.getElementById('sendBtn'),statusEl=document.getElementById('status');
+var camLabel=document.getElementById('camLabel'),galLabel=document.getElementById('galLabel');
+var sendBtn=document.getElementById('sendBtn'),sendLabel=document.getElementById('sendLabel'),statusEl=document.getElementById('status');
 var preview=document.getElementById('preview'),previewImg=document.getElementById('previewImg'),previewMeta=document.getElementById('previewMeta');
 var bar=document.getElementById('bar'),barFill=document.getElementById('barFill');
-function showStatus(msg,ok){statusEl.textContent=msg;statusEl.className='status '+(ok?'ok':'bad')}
+var ICO_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICO_ALERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+function showStatus(msg,ok){statusEl.innerHTML=(ok?ICO_CHECK:ICO_ALERT)+'<span></span>';statusEl.querySelector('span').textContent=msg;statusEl.className='status '+(ok?'ok':'bad')}
+function setActionsEnabled(on){[camLabel,galLabel].forEach(function(l){if(l)l.classList.toggle('is-disabled',!on)})}
 function onPick(input){
   var f=input.files&&input.files[0];
   input.value='';
@@ -297,8 +369,11 @@ function onPick(input){
   previewImg.src=URL.createObjectURL(f);
   previewMeta.textContent=f.name+' · '+Math.max(1,Math.round(f.size/1024))+' KB';
   preview.style.display='block';
-  sendBtn.disabled=false;
-  statusEl.className='status';statusEl.textContent='';
+  sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+  var sSvg=sendBtn.querySelector('svg');if(sSvg)sSvg.style.display='';
+  sendLabel.textContent='ছবি পাঠান';
+  bar.style.display='none';barFill.style.width='0';
+  statusEl.className='status';statusEl.innerHTML='';
 }
 cam.addEventListener('change',function(){onPick(cam)});
 gal.addEventListener('change',function(){onPick(gal)});
@@ -336,10 +411,21 @@ function compress(file){
     });
   });
 }
+function sendFailed(msg){
+  showStatus(msg,false);
+  sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+  sendBtn.querySelector('svg').style.display='';
+  sendLabel.textContent='আবার চেষ্টা করুন';
+}
 sendBtn.addEventListener('click',function(){
   if(!picked)return;
-  sendBtn.disabled=true;sendBtn.textContent='পাঠানো হচ্ছে…';
-  bar.style.display='block';
+  sendBtn.disabled=true;setActionsEnabled(false);
+  sendBtn.querySelector('svg').style.display='none';
+  var spin=document.createElement('span');spin.className='spin';spin.id='sendSpin';
+  sendBtn.insertBefore(spin,sendLabel);
+  sendLabel.textContent='পাঠানো হচ্ছে…';
+  statusEl.className='status';statusEl.innerHTML='';
+  bar.style.display='block';barFill.style.width='0';
   compress(picked).then(function(blob){
     var fd=new FormData();
     fd.append('token',TOKEN);
@@ -350,17 +436,19 @@ sendBtn.addEventListener('click',function(){
     xhr.setRequestHeader('Accept','application/json');
     xhr.upload.onprogress=function(e){if(e.lengthComputable)barFill.style.width=Math.round(e.loaded/e.total*100)+'%'};
     xhr.onload=function(){
+      var spin=document.getElementById('sendSpin');if(spin)spin.remove();
       var j=null;try{j=JSON.parse(xhr.responseText)}catch(e){}
       if(xhr.status>=200&&xhr.status<300&&j&&j.ok){
         barFill.style.width='100%';
         showStatus('ছবি পাঠানো হয়েছে — এই পেজটি বন্ধ করতে পারেন।',true);
-        sendBtn.textContent='পাঠানো হয়েছে ✓';
+        sendBtn.classList.add('is-success');
+        sendBtn.innerHTML=ICO_CHECK+'<span>পাঠানো হয়েছে</span>';
       }else{
-        showStatus((j&&j.message)||'ছবি পাঠানো যায়নি — আবার চেষ্টা করুন',false);
-        sendBtn.disabled=false;sendBtn.textContent='আবার চেষ্টা করুন';
+        setActionsEnabled(true);
+        sendFailed((j&&j.message)||'ছবি পাঠানো যায়নি — আবার চেষ্টা করুন');
       }
     };
-    xhr.onerror=function(){showStatus('নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন',false);sendBtn.disabled=false;sendBtn.textContent='আবার চেষ্টা করুন'};
+    xhr.onerror=function(){var spin=document.getElementById('sendSpin');if(spin)spin.remove();setActionsEnabled(true);sendFailed('নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন')};
     xhr.send(fd);
   });
 });
@@ -372,4 +460,4 @@ sendBtn.addEventListener('click',function(){
     exit;
 }
 
-relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 'লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 404);
+relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 'লিংকটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। ল্যাপটপ থেকে নতুন QR কোড স্ক্যান করুন।', 404, 'bad');

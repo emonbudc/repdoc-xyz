@@ -2531,7 +2531,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
 <section class="card" id="secDocs"><div class="card-head"><span class="num">৬</span><h2>সংযুক্তি<small>জন্ম তারিখ অনুযায়ী প্রয়োজনীয় কাগজ</small></h2></div><div class="card-body">
-<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayBtn">📱 ফোন দিয়ে ছবি তুলুন</button></div><?php } ?></div>
+<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg>ফোন দিয়ে ছবি তুলুন</button></div><?php } ?></div>
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
 <div class="hint">JPG, PNG বা PDF · সর্বোচ্চ <?php echo ff_upload_cap_label(); ?> মেগাবাইট · প্রতিটি ধরনের জন্য আলাদা ফাইল</div>
@@ -2542,6 +2542,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
 <div class="relay-modal hidden" id="relayModal" role="dialog" aria-modal="true" aria-labelledby="relayTitle">
 <div class="relay-box">
+<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg></div>
 <h3 id="relayTitle">ফোন দিয়ে ছবি তুলুন</h3>
 <p class="relay-attach" id="relayAttach"></p>
 <div class="relay-qr" id="relayQr"></div>
@@ -2554,16 +2555,20 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div>
 </div>
 <style>
-.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(10,35,26,.55);display:grid;place-items:center;padding:18px}
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(9,25,54,.55);display:grid;place-items:center;padding:18px}
 .relay-modal.hidden{display:none}
-.relay-box{background:#fff;border-radius:15px;box-shadow:0 30px 70px -30px rgba(16,42,34,.4);max-width:360px;width:100%;padding:22px;text-align:center}
+.relay-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -30px rgba(16,48,110,.35);max-width:360px;width:100%;padding:24px;text-align:center}
+.relay-ico{width:48px;height:48px;border-radius:12px;background:var(--brand-soft,#eef4ff);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
+.relay-ico svg{width:24px;height:24px}
 .relay-box h3{margin:0 0 4px;font-size:19px}
 .relay-attach{margin:0 0 12px;color:var(--muted);font-size:14px}
-.relay-qr{display:grid;place-items:center;min-height:180px}
+.relay-qr{display:grid;place-items:center;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .relay-qr svg{width:210px;height:210px;max-width:70vw}
 .relay-status{margin:12px 0 2px;font-weight:600}
+.relay-status.relay-ok{color:var(--ok)}
 .relay-count{margin:0;color:var(--muted);font-size:13.5px}
 .relay-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.relay-actions .btn{min-height:44px}
 </style>
 <?php } ?>
 
@@ -2900,7 +2905,7 @@ async function poll(){
       stopTimers();
       if(j.items){uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)})}
       renderFiles();updateTypeHint();updateReview();
-      statusEl.textContent='ফোন থেকে ছবি এসেছে ✓';
+      statusEl.textContent='ফোন থেকে ছবি এসেছে';statusEl.classList.add('relay-ok');
       toast('ফোন থেকে ছবি এসেছে');
       setTimeout(closeModal,900);
     }else if(j.relay==='expired'){
@@ -2924,7 +2929,7 @@ async function startRelay(){
   stopTimers();token=null;
   modal.classList.remove('hidden');
   attachEl.textContent=typeName;
-  qrBox.innerHTML='';statusEl.textContent='QR কোড তৈরি হচ্ছে…';
+  qrBox.innerHTML='';statusEl.classList.remove('relay-ok');statusEl.textContent='QR কোড তৈরি হচ্ছে…';
   retryBtn.classList.add('hidden');countEl.textContent='১০:০০';
   try{
     var r=await fetch('relay.php?action=create',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({type:Number(type),typeName:typeName})});

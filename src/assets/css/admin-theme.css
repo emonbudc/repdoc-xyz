@@ -2230,3 +2230,121 @@ html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi
     background: #fff;
     color: var(--text-muted);
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Round-5 fixes (2026-12-08, post Round-4 browser diagnostic).
+   The diagnostic measured the LIVE pages (a11y tree + pixels);
+   each rule below names the root cause it kills.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── R5-1 · Log tables: td.cell-sub must stay a table cell ─────
+   ROOT CAUSE of the tall/stacked rows (Transactions 73px,
+   Bad Requests 182px, Document Log ~60px): app.css sets
+   .cell-sub{display:block} UNSCOPED, and the log templates put
+   class="cell-sub" on the <td> elements themselves (IP, Platform,
+   User, Device, Last seen / By, Time / dates…). A display:block td
+   leaves table-cell layout; consecutive block tds get wrapped by
+   the browser in ONE anonymous table cell, so they stack in a
+   single visual column at ~37px pitch with their border-bottoms
+   as hairline dividers, leaving the real header columns empty.
+   Round 4 inlined the spans INSIDE the cells but never reset the
+   td's own display. Pin it back to table-cell for every data
+   table (the same class-on-td pattern also occurs in seo.php,
+   software.php, prottoyon.php and blogs/index.php). */
+.admin-body table.data td.cell-sub { display: table-cell; }
+
+/* ── R5-5 · Category headings: final-word pins ─────────────────
+   adm_catalogue_head() emits <h2 class="adm-cat-head"> and the
+   dashboard uses <h2 class="ld-section-title"> inside
+   .ld-section-head. Element+class selectors below outrank every
+   earlier layer, and admin-dashboard.css now agrees at source. */
+.admin-body h2.adm-cat-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 18px 0 10px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.admin-body h2.adm-cat-head .n {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--text-muted);
+}
+.admin-body .ld-section-head > h2.ld-section-title {
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ── R5-6 · My Union staff tab: file-pick + details-button pins ─
+   The staff tab in my-union.php carries the same markup as the
+   chairman page (input.adm-file-input inside .adm-filepick,
+   summary.adm-details-btn, .btn-danger delete) — restated here
+   with attribute-strengthened selectors so the pattern cannot
+   fall back to native rendering. */
+.admin-body span.adm-filepick > input[type="file"].adm-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+.admin-body details > summary.adm-details-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 5px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-primary);
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+/* ── R5-7 · Nav-order: locked Dashboard row is white ──────────
+   admin-content.css also fixed at source (is-locked now uses
+   --bg-surface like every other row); this pin is the backstop. */
+.admin-body .navord-list .navord-row.is-locked { background: #fff; }
+
+/* ── R5-8 · Blog list: ~48px rows ──────────────────────────────
+   Title clamps to ONE line (was a 2-line -webkit-box clamp) with
+   the slug muted on the same line; tighter cell padding and a
+   shorter cover thumb keep the row at ~48px. */
+.admin-body table.data.adm-blog-table td { padding: 6px 12px; }
+.admin-body table.data.adm-blog-table .adm-blog-thumb { width: 52px; height: 34px; }
+.admin-body .adm-blog-title {
+    display: inline-block;
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    -webkit-line-clamp: unset;
+}
+.admin-body .adm-blog-slug {
+    display: inline;
+    margin-left: 8px;
+    font-size: .75rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.admin-body table.data.adm-blog-table td .cell-sub { display: inline; }
+
+/* ── R5-3 · TinyMCE header can never be hidden by a stray rule ── */
+.admin-body .tox .tox-editor-header {
+    display: block;
+    visibility: visible;
+    height: auto;
+}

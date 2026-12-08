@@ -94,8 +94,13 @@ function doc_file_cell(array $row, string $kind): string
     // through the admin-only endpoint; when it doesn't, render the
     // placeholder tile server-side. No blank boxes either way.
     $rel = ltrim($path, '/');
-    $exists = (str_starts_with($rel, 'love/') || str_starts_with($rel, 'genaretor/'))
-        && is_file(REPDOC_ROOT . '/' . $rel);
+    // Any root-relative stored path that resolves to a real file goes
+    // through the admin streamer (which re-checks the love//genaretor/
+    // sandbox itself and 404s otherwise → the onerror swap below then
+    // shows the placeholder tile). Round 5: the prefix-only check here
+    // kept app-submitted rows (whose stored paths don't always carry
+    // the love/ prefix) from ever reaching the streamer.
+    $exists = !str_contains($rel, '://') && is_file(REPDOC_ROOT . '/' . $rel);
     if (!$exists) {
         return '<span class="doc-thumb-ph doc-thumb-ph-only" aria-hidden="true"><span class="material-icons">image</span></span>';
     }

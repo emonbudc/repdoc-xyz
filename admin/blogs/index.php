@@ -112,7 +112,7 @@ foreach ($allPosts as $ap) {
             <div class="empty-state-sm">কোনো পোস্ট পাওয়া যায়নি।</div>
         <?php else: ?>
         <div class="table-wrap">
-        <table class="data">
+        <table class="data adm-blog-table">
             <thead><tr>
                 <th>কভার</th>
                 <th>শিরোনাম</th>
@@ -136,7 +136,7 @@ foreach ($allPosts as $ap) {
                             <span class="adm-blog-thumb is-none"><span class="material-icons">image</span></span>
                         <?php endif; ?>
                     </td>
-                    <td><span class="cell-name adm-blog-title"><?= e((string) $p['title']) ?></span><span class="cell-sub">/blogs/<?= e((string) $p['slug']) ?>/<?= !empty($p['featured']) ? ' · ★ Featured' : '' ?></span></td>
+                    <td><span class="cell-name adm-blog-title"><?= e((string) $p['title']) ?></span><span class="adm-blog-slug">/blogs/<?= e((string) $p['slug']) ?>/<?= !empty($p['featured']) ? ' · ★ Featured' : '' ?></span></td>
                     <td><?= e((string) ($p['cat_name'] ?? '—')) ?></td>
                     <td><span class="pill <?= $stCls ?>"><?= e((string) $p['status']) ?></span><?php if ($p['status'] === 'scheduled' && !empty($p['published_at'])): ?><span class="cell-sub"><?= e((string) $p['published_at']) ?></span><?php endif; ?></td>
                     <td style="text-align:right"><?= (int) $p['views'] ?></td>

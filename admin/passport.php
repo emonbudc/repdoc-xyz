@@ -310,6 +310,8 @@ admin_notice();
                 <code>GEMINI_API_KEY</code> / <code>POLLINATIONS_API_KEY</code> শুধু অ্যাডমিনের
                 fallback হিসেবে ব্যবহৃত হয়।
             </p>
+            <div class="adm-code-row"><span>এনক্রিপশন সিক্রেট</span><code>love/passport_keys.secret</code></div>
+            <div class="adm-code-row"><span>ইউজার ছবির ফোল্ডার</span><code>love/passport/&lt;ইউজার-আইডি&gt;/</code></div>
         </div>
     </div>
 </div>

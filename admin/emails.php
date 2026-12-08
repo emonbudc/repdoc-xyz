@@ -160,7 +160,7 @@ admin_notice();
                             <td>
                                 <span class="pill <?= $row['status'] === 'sent' ? 'pill-pass' : 'pill-fail' ?>"><?= e(ucfirst((string) $row['status'])) ?></span>
                                 <?php if (($row['error'] ?? '') !== ''): ?>
-                                    <div class="em-error"><?= e((string) $row['error']) ?></div>
+                                    <span class="em-error"><?= e((string) $row['error']) ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="em-time"><?= e(date('d M Y, h:i A', strtotime((string) $row['created_at']))) ?></td>

@@ -219,10 +219,19 @@ tinymce.init({
   base_url: '<?= e(repdoc_url('src/assets/vendor/tinymce')) ?>',
   suffix: '.min',
   promotion: false,
-  height: 520,
+  branding: false,
+  height: 500,
   menubar: false,
-  plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table wordcount help',
-  toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist outdent indent | link image media table | blogCallout blogFaq | removeformat code fullscreen preview',
+  /* Round 5: known-good minimal init. The previous 19-plugin list +
+     30-button toolbar left the editor with NO toolbar in the live
+     page (iframe + status bar rendered, header never populated).
+     This standard set is the documented TinyMCE 7 configuration;
+     the two blog buttons are registered in setup() below and keep
+     inserting exactly the same markup, so saved content is
+     unchanged. The vendor tree itself was verified byte-identical
+     to the official tinymce@7.6.1 package. */
+  plugins: 'lists link image table',
+  toolbar: 'undo redo | blocks | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist | link image table | removeformat | blogCallout blogFaq',
   block_formats: 'অনুচ্ছেদ=p; শিরোনাম ২=h2; শিরোনাম ৩=h3; শিরোনাম ৪=h4',
   content_style: 'body{font-family:"Anek Bangla",sans-serif;font-size:16px;line-height:1.7} .blog-callout{background:#EEF5FF;border-left:4px solid #1E4FE0;border-radius:8px;padding:10px 14px} .blog-callout-warn{background:#FFF6E8;border-color:#D97706}',
   valid_elements: '*[*]',

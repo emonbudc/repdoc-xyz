@@ -352,7 +352,6 @@ admin_notice();
         <h1 class="admin-title">Tools &amp; Genaretor</h1>
         <p class="admin-sub">Every tool on the site in one place — usage, credit price and the maintenance switch.</p>
     </div>
-    <a class="btn btn-secondary btn-sm" href="pricing.php">শুধু দামের তালিকা</a>
 </div>
 
 <div class="stat-grid">
@@ -496,7 +495,6 @@ admin_notice();
             <div class="tm-section-head">
                 <h3>ক্রেডিট ও অ্যাক্সেস</h3>
                 <span class="count"><?= number_format(count($selected['price_rows'])) ?> key · <?= number_format($selectedActiveKeys) ?> চালু</span>
-                <a class="panel-link" href="pricing.php">সব দাম</a>
             </div>
             <?php if ($selected['price_rows']): ?>
                 <div class="tp-price-list">

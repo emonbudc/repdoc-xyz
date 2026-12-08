@@ -3,6 +3,7 @@ require __DIR__ . '/guard.php';
 
 defined('FF_UP') || define('FF_UP', 'https://bdris.gov.bd');
 defined('FF_TTL') || define('FF_TTL', 1500);
+defined('FF_SUBMIT_FRESH') || define('FF_SUBMIT_FRESH', 600);
 defined('FF_CACHE') || define('FF_CACHE', __DIR__ . '/cache/');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -130,6 +131,8 @@ function ff_state_default(): array
         'verified_applicant' => '',
         'types_dob' => '',
         'required_types' => [],
+        'submit_key' => '',
+        'submitted_result' => null,
     ];
 }
 
@@ -667,6 +670,12 @@ function ff_ensure(string $sid, array $state, bool $force = false): array
 function ff_plain(string $html): string
 {
     $html = preg_replace('~<(script|style|noscript)[^>]*>.*?</\1>~is', ' ', $html) ?? '';
+    // Icon-font elements (Material Icons/Symbols) carry their ligature
+    // name as text ("check_circle"); drop the whole element so the
+    // name never leaks into extracted messages as literal text. Toast
+    // and alert close buttons likewise contribute a stray "×".
+    $html = preg_replace('~<(i|span|em|div)[^>]*class="[^"]*(?:material-icons|material-symbols)[^"]*"[^>]*>.*?</\1>~is', ' ', $html) ?? '';
+    $html = preg_replace('~<button[^>]*>\s*(?:×|&times;)\s*</button>~is', ' ', $html) ?? '';
     $text = strip_tags($html);
     $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $text = preg_replace('/\s+/u', ' ', $text) ?? '';
@@ -1547,7 +1556,26 @@ function ff_group_values(string $phrase, array $c): array
 
 function ff_action_submit(string $sid, array $state): array
 {
+    // Idempotency: the client sends a per-intent submit key. If this
+    // key already produced a successful submission — e.g. the success
+    // response was lost to a network failure and the client called
+    // again — return the stored result instead of submitting twice.
+    $submitKey = ff_post('submitKey');
+    if ($submitKey !== '' && (string)($state['submit_key'] ?? '') === $submitKey
+        && is_array($state['submitted_result'] ?? null)) {
+        $dup = $state['submitted_result'];
+        $dup['duplicate'] = true;
+        return $dup;
+    }
     $state = ff_ensure($sid, $state);
+    // Pre-submit freshness: a token older than FF_SUBMIT_FRESH may
+    // belong to a BDRIS session that has since died server-side.
+    // Silently re-bootstrap (same jar, so a live session continues;
+    // a dead one is replaced together with its matching CSRF token)
+    // instead of sending the user to a "session expired" error.
+    if ($state['token'] === '' || (time() - (int)$state['fetched_at']) > FF_SUBMIT_FRESH) {
+        $state = ff_ensure($sid, $state, true);
+    }
     $firstBn = ff_post('personFirstBn');
     $lastBn = ff_post('personLastBn');
     $firstEn = ff_post('personFirstEn');
@@ -1874,18 +1902,7 @@ function ff_action_submit(string $sid, array $state): array
     foreach ($attachments as $a) {
         $body['attachments'][] = (string)$a['id'];
     }
-    $pairs = [];
-    foreach ($body as $k => $v) {
-        if (is_array($v)) {
-            foreach ($v as $vv) {
-                $pairs[] = rawurlencode((string)$k) . '=' . rawurlencode((string)$vv);
-            }
-        } else {
-            $pairs[] = rawurlencode((string)$k) . '=' . rawurlencode((string)$v);
-        }
-    }
-    $encoded = implode('&', $pairs);
-    $r = ff_http($sid, FF_UP . '/br/application', $encoded, [
+    $postHeaders = [
         'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
         'Content-Type: application/x-www-form-urlencoded; charset=UTF-8',
         'Origin: ' . FF_UP,
@@ -1895,26 +1912,79 @@ function ff_action_submit(string $sid, array $state): array
         'Sec-Fetch-Site: same-origin',
         'Sec-Fetch-User: ?1',
         'Upgrade-Insecure-Requests: 1',
-    ]);
-    $page = $r;
-    $loc = ff_abs((string)$r['redirect']);
-    $hops = 0;
-    while ($loc !== '' && $hops < 4) {
-        if (ff_is_login($loc)) {
-            return ['ok' => false, 'message' => 'BDRIS সেশন শেষ হয়েছে, আবার চেষ্টা করুন'];
+    ];
+    $getHeaders = [
+        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Referer: ' . FF_UP . '/br/application',
+        'Sec-Fetch-Dest: document',
+        'Sec-Fetch-Mode: navigate',
+        'Sec-Fetch-Site: same-origin',
+        'Sec-Fetch-User: ?1',
+        'Upgrade-Insecure-Requests: 1',
+    ];
+    // One full submit attempt against BDRIS with the given state's
+    // CSRF token, following redirects like a browser navigation.
+    // 'login' in the result means BDRIS bounced us to its login
+    // screen mid-flow — its server-side session is dead.
+    $attempt = static function (array $st) use ($sid, $body, $postHeaders, $getHeaders): array {
+        $b = $body;
+        $b['_csrf'] = (string)$st['token'];
+        $pairs = [];
+        foreach ($b as $k => $v) {
+            if (is_array($v)) {
+                foreach ($v as $vv) {
+                    $pairs[] = rawurlencode((string)$k) . '=' . rawurlencode((string)$vv);
+                }
+            } else {
+                $pairs[] = rawurlencode((string)$k) . '=' . rawurlencode((string)$v);
+            }
         }
-        $page = ff_http($sid, $loc, null, [
-            'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-            'Referer: ' . FF_UP . '/br/application',
-            'Sec-Fetch-Dest: document',
-            'Sec-Fetch-Mode: navigate',
-            'Sec-Fetch-Site: same-origin',
-            'Sec-Fetch-User: ?1',
-            'Upgrade-Insecure-Requests: 1',
-        ]);
+        $page = ff_http($sid, FF_UP . '/br/application', implode('&', $pairs), $postHeaders);
         $loc = ff_abs((string)$page['redirect']);
-        $hops++;
+        $hops = 0;
+        while ($loc !== '' && $hops < 4) {
+            if (ff_is_login($loc)) {
+                return ['page' => $page, 'login' => true];
+            }
+            $page = ff_http($sid, $loc, null, $getHeaders);
+            $loc = ff_abs((string)$page['redirect']);
+            $hops++;
+        }
+        return ['page' => $page, 'login' => false];
+    };
+    // A BDRIS session expiry is a pre-submission rejection: BDRIS
+    // answers with its login screen, or with the application page
+    // carrying a "session has expired" toast, and records nothing.
+    // Detect exactly that outcome — an extracted application number
+    // means the submission DID go through and must never be retried.
+    $isExpired = static function (array $att): bool {
+        if (!empty($att['login'])) {
+            return true;
+        }
+        $html = (string)($att['page']['body'] ?? '');
+        [$appNo] = ff_extract_success($html, (string)($att['page']['url'] ?? ''));
+        if ($appNo !== '') {
+            return false;
+        }
+        return preg_match('/session\s+(?:has\s+)?expired/i', ff_plain($html)) === 1;
+    };
+    $att = $attempt($state);
+    $retries = 0;
+    while ($isExpired($att) && $retries < 2) {
+        // Silently re-bootstrap — a fresh BDRIS session with its
+        // matching CSRF token, exactly what the "please refresh the
+        // page" message would make the user do by hand — and resend
+        // the same form data. At most 2 retries (3 attempts total),
+        // and only for this expiry outcome; any other error is
+        // returned to the user without a retry.
+        $state = ff_ensure($sid, $state, true);
+        $att = $attempt($state);
+        $retries++;
     }
+    if ($isExpired($att)) {
+        return ['ok' => false, 'message' => 'BDRIS সেশন শেষ হয়েছে, আবার চেষ্টা করুন'];
+    }
+    $page = $att['page'];
     $status = (int)$page['status'];
     $html = (string)$page['body'];
     if ($status < 200 || $status >= 400) {
@@ -1968,8 +2038,7 @@ function ff_action_submit(string $sid, array $state): array
         $state['verified_location'] = 0;
         $state['verified_applicant'] = '';
         $state['required_types'] = [];
-        ff_state_save($sid, $state);
-        return [
+        $result = [
             'ok' => true,
             'application' => $app,
             'office' => $office,
@@ -1977,6 +2046,16 @@ function ff_action_submit(string $sid, array $state): array
             'message' => $app !== '' ? 'আবেদনপত্র সফলভাবে জমা হয়েছে' : 'আবেদন জমা হয়েছে',
             'details' => $details,
         ];
+        if ($submitKey !== '') {
+            // Remember which client intent produced this submission
+            // so a repeated call with the same key (lost response,
+            // network retry) returns this result instead of creating
+            // a duplicate application.
+            $state['submit_key'] = $submitKey;
+            $state['submitted_result'] = $result;
+        }
+        ff_state_save($sid, $state);
+        return $result;
     }
     $msg = ff_extract_errors($html);
     if ($msg === '' || strlen($msg) > 400) {
@@ -2240,6 +2319,8 @@ textarea{min-height:84px;resize:vertical}
 .btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .btn-main{background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-color:#0b57d0;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
+.btn-busy::after{content:'';flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:ffspin .7s linear infinite}
+@keyframes ffspin{to{transform:rotate(360deg)}}
 .btn-main:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
 .btn-ghost{background:#fff;border-color:#cfdcf0;color:#153a7a;box-shadow:0 1px 2px rgba(15,40,80,.04)}
 .btn-ghost:hover{background:#f5f9ff;border-color:#b8ccec;color:#0b3fae}
@@ -2742,6 +2823,8 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 
 <section class="card"><div class="card-head"><span class="num">১০</span><h2>চূড়ান্ত জমা<small>তথ্য সঠিক থাকলে জমা দিন</small></h2></div><div class="card-body">
 <input type="hidden" name="declaration" value="on">
+<div class="alert err hidden" id="submitErr" role="alert" style="margin-bottom:12px"></div>
+<div class="alert ok hidden" id="submitOk" role="status" style="margin-bottom:12px"></div>
 <div class="actions"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>>আবেদন জমা দিন</button><span class="hint" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm" id="clearDraftBtn">খসড়া মুছুন</button></div>
 </div></section>
 </form>
@@ -2947,6 +3030,24 @@ function clearFieldError(el){if(!el||!el.id)return;const n=document.querySelecto
 appForm.addEventListener('input',function(e){clearFieldError(e.target);updateReview();scheduleDraft()});
 appForm.addEventListener('change',function(e){clearFieldError(e.target);updateReview();scheduleDraft()});
 $$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){const t=document.getElementById(b.dataset.goto);if(!t)return;t.scrollIntoView({behavior:'smooth',block:'start'});const f=t.querySelector('input:not([type=hidden]),select');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},350)})});
+// Per-intent idempotency key for the final submit: one key per
+// submission intent, regenerated after a successful response. If a
+// network failure hides the server's answer, re-calling with the
+// same key is safe — the server returns the stored result for an
+// already-processed key instead of submitting a duplicate.
+let submitKey='';
+function newSubmitKey(){try{submitKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}catch(e){submitKey='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}}
+newSubmitKey();
+function hideSubmitBoxes(){const e=$('#submitErr');if(e){e.classList.add('hidden');e.textContent=''}const o=$('#submitOk');if(o){o.classList.add('hidden');o.innerHTML=''}}
+function showSubmitError(msg){const box=$('#submitErr');if(box){box.textContent=msg;box.classList.remove('hidden')}else{showFormError(msg,true)}}
+function showSubmitSuccess(j){
+ const box=$('#submitOk');if(!box)return;
+ box.innerHTML='';
+ const m=document.createElement('div');m.textContent=j.message||'আবেদন জমা হয়েছে';box.appendChild(m);
+ if(j.application){const a=document.createElement('div');a.appendChild(document.createTextNode('আবেদনপত্র নম্বর: '));const s=document.createElement('strong');s.textContent=j.application;a.appendChild(s);box.appendChild(a)}
+ const link=document.createElement('a');link.className='btn btn-ghost btn-sm';link.style.marginTop='8px';link.href=location.pathname+'?done=1';link.textContent='বিস্তারিত ও প্রিন্ট';box.appendChild(link);
+ box.classList.remove('hidden');
+}
 appForm.addEventListener('submit',function(e){
  e.preventDefault();
  if(!verified){toast('আগে মোবাইল নম্বর যাচাই করুন',true);return}
@@ -2955,12 +3056,32 @@ appForm.addEventListener('submit',function(e){
  const sel=$('#attachmentType');const ids=Array.from(sel.options).filter(function(o){return o.value}).map(function(o){return Number(o.value)});const have=uploaded.map(function(a){return Number(a.type)});
  if(ids.some(function(id){return have.indexOf(id)<0})){toast('প্রতিটি প্রয়োজনীয় সংযুক্তি যোগ করুন',true);return}
  if(!appForm.checkValidity()){appForm.reportValidity();return}
- clearFormError();clearFieldErrors();
- const b=$('#submitBtn');setBusy(b,true);
- fetch(api('submit'),{method:'POST',headers:{'Accept':'application/json'},body:new FormData(appForm)})
-  .then(function(r){return r.json().catch(function(){throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}).then(function(j){if(!r.ok||!j||!j.ok){const err=new Error((j&&(j.message||j.error))||'আবেদন জমা হয়নি');err.payload=j;throw err}return j})})
-  .then(function(){draftOff=true;draftDirty=false;dropDraft();hideDraftBar();location.href=location.pathname+'?done=1'})
-  .catch(function(err){setBusy(b,false);const p=(err&&err.payload)||{};const hasFields=Array.isArray(p.errors)&&p.errors.length>0;if(hasFields)showFieldErrors(p.errors,p.fields);showFormError((p.message||err.message||'আবেদন জমা হয়নি')+' — তথ্য ঠিক করে আবার চেষ্টা করুন',hasFields)});
+ clearFormError();clearFieldErrors();hideSubmitBoxes();
+ const b=$('#submitBtn');setBusy(b,true);b.classList.add('btn-busy');
+ let netTries=0;
+ const send=function(){
+  const fd=new FormData(appForm);fd.set('submitKey',submitKey);
+  fetch(api('submit'),{method:'POST',headers:{'Accept':'application/json'},body:fd})
+  .then(function(r){return r.json().catch(function(){throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}).then(function(j){if(!r.ok||!j||!j.ok){const err=new Error((j&&(j.message||j.error))||'আবেদন জমা হয়নি');err.payload=j;err.server=true;throw err}return j})})
+  .then(function(j){
+   setBusy(b,false);b.classList.remove('btn-busy');
+   draftOff=true;draftDirty=false;dropDraft();hideDraftBar();
+   newSubmitKey();
+   showSubmitSuccess(j);
+   b.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আবেদন জমা হয়েছে';
+  })
+  .catch(function(err){
+   // No JSON answer from the server (network failure): the request
+   // may or may not have been processed. Retry with the SAME submit
+   // key — the server-side idempotency guard makes this safe.
+   if(!err.server&&netTries<2){netTries++;send();return}
+   setBusy(b,false);b.classList.remove('btn-busy');
+   const p=(err&&err.payload)||{};const hasFields=Array.isArray(p.errors)&&p.errors.length>0;
+   if(hasFields)showFieldErrors(p.errors,p.fields);
+   showSubmitError((p.message||err.message||'আবেদন জমা হয়নি')+' — তথ্য ঠিক করে আবার চেষ্টা করুন');
+  });
+ };
+ send();
 });
 
 const DRAFT_KEY='bdrisBirthDraftV1';

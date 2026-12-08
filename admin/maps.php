@@ -83,42 +83,7 @@ $updatedAt = (string) (repdoc_maps_manifest()['updated_at'] ?? '');
 
 admin_page_start('Mouza Maps', $self);
 ?>
-<style>
-    .mp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
-    .mp-head h1 { font-size: 1.5rem; line-height: 1.25; }
-    .mp-head p { margin-top: 6px; color: var(--text-muted); font-size: .86rem; }
-    .mp-stats { display: flex; flex-wrap: wrap; gap: 8px; }
-    .mp-stat { min-width: 92px; padding: 9px 13px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-surface); box-shadow: var(--shadow-sm); }
-    .mp-stat strong { display: block; font-family: var(--font-mono); font-size: 1.06rem; line-height: 1.3; color: var(--text-primary); }
-    .mp-stat span { display: block; margin-top: 1px; color: var(--text-muted); font-size: .68rem; font-weight: 600; }
-    .mp-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 18px; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-surface); }
-    .mp-field { display: flex; flex-direction: column; gap: 4px; min-width: 168px; }
-    .mp-field label { color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
-    .mp-field select, .mp-field input { height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: var(--text-primary); font: inherit; font-size: .84rem; }
-    .mp-field input { min-width: 220px; }
-    .mp-actions { display: flex; gap: 8px; margin-inline-start: auto; }
-    .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 12px; }
-    .mp-card { display: flex; flex-direction: column; gap: 8px; padding: 13px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-surface); box-shadow: var(--shadow-sm); }
-    .mp-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .mp-name { min-width: 0; color: var(--text-primary); font-size: .95rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-    .mp-jl { flex: none; padding: 2px 7px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg-muted); color: var(--text-muted); font-family: var(--font-mono); font-size: .62rem; font-weight: 700; white-space: nowrap; }
-    .mp-alias { color: var(--text-muted); font-size: .7rem; line-height: 1.4; overflow-wrap: anywhere; }
-    .mp-sheets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
-    .mp-sheet { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid var(--primary); border-radius: 7px; background: var(--primary-light); color: var(--primary); font-size: .74rem; font-weight: 700; text-decoration: none; }
-    .mp-sheet:hover { background: var(--primary); color: #fff; }
-    .mp-sheet .tag { padding: 1px 4px; border-radius: 4px; background: #fff; color: var(--primary); font-family: var(--font-mono); font-size: .56rem; font-weight: 800; }
-    .mp-sheet:hover .tag { background: rgba(255, 255, 255, .22); color: #fff; }
-    .mp-empty { padding: 38px 22px; border: 2px dashed var(--border-strong); border-radius: 12px; background: var(--bg-surface); text-align: center; }
-    .mp-empty h3 { font-size: 1rem; color: var(--text-primary); }
-    .mp-empty p { max-width: 520px; margin: 8px auto 0; color: var(--text-muted); font-size: .84rem; line-height: 1.65; }
-    .mp-foot { margin-top: 16px; color: var(--text-muted); font-size: .74rem; line-height: 1.6; }
-    .mp-foot a { color: var(--primary); font-weight: 600; }
-    @media (max-width: 640px) {
-        .mp-field, .mp-field input { min-width: 0; width: 100%; }
-        .mp-actions { margin-inline-start: 0; width: 100%; }
-        .mp-actions .btn { flex: 1; }
-    }
-</style>
+<?php /* Page styles live in admin-theme.css (.mp-* preview components). */ ?>
 
 <div class="admin-page-head mp-head">
         <div>
@@ -128,10 +93,10 @@ admin_page_start('Mouza Maps', $self);
                 থানা → মৌজা বেছে নিন, তারপর ম্যাপের শিট ডাউনলোড করুন। ফাইলগুলো Google Drive থেকেই আসে।
             </p>
         </div>
-        <div class="mp-stats">
-            <div class="mp-stat"><strong><?= e(repdoc_maps_bn_digits($stats['upazilas'])) ?></strong><span>থানা</span></div>
-            <div class="mp-stat"><strong><?= e(repdoc_maps_bn_digits($stats['mouzas'])) ?></strong><span>মৌজা</span></div>
-            <div class="mp-stat"><strong><?= e(repdoc_maps_bn_digits($stats['files'])) ?></strong><span>ম্যাপ ফাইল</span></div>
+        <div class="adm-stat-chips is-inline">
+            <span class="adm-stat-chip"><span class="n"><?= e(repdoc_maps_bn_digits($stats['upazilas'])) ?></span>থানা</span>
+            <span class="adm-stat-chip"><span class="n"><?= e(repdoc_maps_bn_digits($stats['mouzas'])) ?></span>মৌজা</span>
+            <span class="adm-stat-chip"><span class="n"><?= e(repdoc_maps_bn_digits($stats['files'])) ?></span>ম্যাপ ফাইল</span>
         </div>
     </div>
 
@@ -203,14 +168,13 @@ admin_page_start('Mouza Maps', $self);
                 $sheets  = is_array($mouza['sheets'] ?? null) ? $mouza['sheets'] : [];
                 $aliases = array_values(array_filter((array) ($mouza['aliases'] ?? []), static fn($a): bool => trim((string) $a) !== ''));
                 ?>
-                <article class="mp-card">
-                    <div class="mp-card-top">
-                        <h2 class="mp-name"><?= e((string) ($mouza['name'] ?? '')) ?></h2>
-                        <span class="mp-jl">JL <?= e(repdoc_maps_bn_digits((int) ($mouza['jl'] ?? 0))) ?></span>
-                    </div>
-                    <?php if ($aliases !== []): ?>
-                        <p class="mp-alias"><?= e(implode(' · ', array_map('strval', $aliases))) ?></p>
-                    <?php endif; ?>
+                <article class="adm-tool-card">
+                    <span class="adm-tool-visual" aria-hidden="true">
+                        <svg class="wm" viewBox="0 0 24 24"><use href="#a-pin"/></svg>
+                        <span class="tv"><?= e((string) ($mouza['name'] ?? '')) ?></span>
+                    </span>
+                    <span class="adm-tool-name"><?= e((string) ($mouza['name'] ?? '')) ?> <span class="mp-jl">JL <?= e(repdoc_maps_bn_digits((int) ($mouza['jl'] ?? 0))) ?></span></span>
+                    <span class="adm-tool-cat"><?= $aliases !== [] ? e(implode(' · ', array_map('strval', $aliases))) : 'মৌজা ম্যাপ শিট' ?></span>
                     <div class="mp-sheets">
                         <?php foreach ($sheets as $sheet): ?>
                             <?php if (!is_array($sheet) || empty($sheet['id'])) continue; ?>

@@ -131,7 +131,7 @@
     height: 30px;
     border-radius: 50%;
     background: var(--a-rose);
-    color: #9E3F59;
+    color: var(--primary);
     font-size: .82rem;
     font-weight: 800;
 }
@@ -165,7 +165,7 @@
     margin: 0;
     padding: 10px;
     border: 1px solid var(--border-color);
-    border-radius: 16px;
+    border-radius: 14px;
     background: var(--bg-surface);
     cursor: pointer;
     transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
@@ -173,14 +173,14 @@
 
 .admin-body .ad-spot:hover {
     border-color: var(--border-strong);
-    background: #FBFAFE;
+    background: #F8FAFE;
 }
 
 .admin-body .ad-spot.is-selected,
 .admin-body .ad-spot:has(input:checked) {
-    border-color: var(--a-rose-deep);
-    background: #FFF7F9;
-    box-shadow: 0 0 0 3px rgba(217, 92, 124, .12);
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(30, 79, 224, .12);
 }
 
 .admin-body .ad-spot:has(input:focus-visible) {
@@ -353,8 +353,9 @@
     min-height: 168px;
     padding: 16px;
     border: 1px solid var(--border-color);
-    border-radius: 20px;
+    border-radius: 14px;
     background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
 }
 
 .admin-body .ad-live-card.is-paused {
@@ -432,8 +433,9 @@
     flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--border-color);
-    border-radius: 22px;
+    border-radius: 14px;
     background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
 }
 
 .admin-body .ad-placement-demo {
@@ -442,7 +444,7 @@
     height: 112px;
     padding: 12px;
     border-bottom: 1px solid var(--border-color);
-    background: linear-gradient(135deg, #F8F7FC, #EFECF8);
+    background: #EAF1FE;
 }
 
 .admin-body .ad-placement-body {

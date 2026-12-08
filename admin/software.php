@@ -165,29 +165,6 @@ admin_notice();
 ?>
 
 <style>
-    .sw-admin-stats {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: var(--space-5);
-    }
-    .sw-admin-stat {
-        padding: 14px 16px;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        background: var(--bg-surface);
-        box-shadow: var(--shadow-sm);
-    }
-    .sw-admin-stat .k { display: block; color: var(--text-muted); font-size: .74rem; font-weight: 600; }
-    .sw-admin-stat .v {
-        display: block;
-        margin-top: 3px;
-        color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: 1.28rem;
-        font-weight: 700;
-    }
-    .sw-admin-stat.is-warn { border-color: var(--warning); background: var(--warning-bg); }
     .sw-form {
         display: grid;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, .7fr) minmax(0, .65fr) minmax(0, .55fr);
@@ -290,11 +267,9 @@ admin_notice();
     .sw-help-list li::before { content: ""; position: absolute; top: .52em; inset-inline-start: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
     @media (max-width: 980px) {
         .sw-form { grid-template-columns: 1fr 1fr; }
-        .sw-admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
         .sw-form { grid-template-columns: 1fr; }
-        .sw-admin-stats { grid-template-columns: 1fr; }
         .sw-form-actions .btn { flex: 1 1 auto; justify-content: center; }
         .sw-actions { width: 100%; }
     }
@@ -314,23 +289,11 @@ admin_notice();
     </div>
 </div>
 
-<div class="sw-admin-stats">
-    <div class="sw-admin-stat">
-        <span class="k">Total entries</span>
-        <span class="v"><?= e(number_format($total)) ?></span>
-    </div>
-    <div class="sw-admin-stat">
-        <span class="k">Live on site</span>
-        <span class="v"><?= e(number_format($activeCount)) ?></span>
-    </div>
-    <div class="sw-admin-stat">
-        <span class="k">Platforms in use</span>
-        <span class="v"><?= e(number_format(count($platformsUsed))) ?></span>
-    </div>
-    <div class="sw-admin-stat<?= $invalidCount > 0 ? ' is-warn' : '' ?>">
-        <span class="k">Needs attention</span>
-        <span class="v"><?= e(number_format($invalidCount)) ?></span>
-    </div>
+<div class="adm-stat-chips">
+    <span class="adm-stat-chip"><span class="n"><?= e(number_format($total)) ?></span>Total entries</span>
+    <span class="adm-stat-chip"><span class="n"><?= e(number_format($activeCount)) ?></span>Live on site</span>
+    <span class="adm-stat-chip"><span class="n"><?= e(number_format(count($platformsUsed))) ?></span>Platforms in use</span>
+    <span class="adm-stat-chip<?= $invalidCount > 0 ? ' is-amber' : '' ?>"><span class="n"><?= e(number_format($invalidCount)) ?></span>Needs attention</span>
 </div>
 
 <div class="panel">

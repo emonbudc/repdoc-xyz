@@ -72,8 +72,7 @@ admin_notice();
     }
     .mq-form textarea { min-height: 120px; line-height: 1.6; resize: vertical; }
     .mq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .mq-switch { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-base); }
-    .mq-switch input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .mq-switch { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); cursor: pointer; }
     .mq-switch strong { display: block; font-size: .86rem; }
     .mq-switch small { display: block; margin-top: 2px; color: var(--text-muted); font-size: .74rem; }
     .mq-preview-stage { padding: 14px; border: 1px dashed var(--border-color); border-radius: 12px; background: var(--bg-base); }
@@ -101,7 +100,10 @@ admin_notice();
                 <input type="hidden" name="action" value="save">
 
                 <label class="mq-switch">
-                    <input type="checkbox" name="enabled" value="1"<?= $settings['enabled'] ? ' checked' : '' ?>>
+                    <span class="adm-switch">
+                        <input type="checkbox" name="enabled" value="1"<?= $settings['enabled'] ? ' checked' : '' ?>>
+                        <span class="track"></span>
+                    </span>
                     <span>
                         <strong>মার্কি চালু রাখুন</strong>
                         <small>বন্ধ থাকলে প্যানেলে কিছুই দেখাবে না।</small>

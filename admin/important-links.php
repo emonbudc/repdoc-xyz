@@ -91,29 +91,6 @@ admin_notice();
 <style>
 .link-admin-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .link-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.link-admin-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: var(--space-5);
-}
-.link-admin-stat {
-    padding: 14px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-sm);
-}
-.link-admin-stat .k { display: block; color: var(--text-muted); font-size: .74rem; font-weight: 600; }
-.link-admin-stat .v {
-    display: block;
-    margin-top: 3px;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 1.28rem;
-    font-weight: 700;
-}
-.link-admin-stat.is-warn { border-color: var(--warning); background: var(--warning-bg); }
 .link-editor { counter-reset: link-row; display: flex; flex-direction: column; gap: 10px; }
 .link-row {
     display: grid;
@@ -123,10 +100,11 @@ admin_notice();
         "no desc desc desc desc";
     gap: 8px 10px;
     align-items: end;
-    padding: 12px;
+    padding: 14px 16px;
     border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--bg-base);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
 }
 .link-row.is-invalid { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
 .link-row-no { grid-area: no; align-self: start; padding-top: 3px; color: var(--text-muted); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; }
@@ -237,7 +215,6 @@ admin_notice();
     .link-row-side { flex-direction: row; align-items: center; justify-content: space-between; }
 }
 @media (max-width: 640px) {
-    .link-admin-stats { grid-template-columns: 1fr; }
     .link-form-save { width: 100%; margin-inline-start: 0; }
     .link-form-save .btn { flex: 1 1 auto; }
     .link-admin-actions { width: 100%; }
@@ -259,19 +236,10 @@ admin_notice();
     </div>
 </div>
 
-<div class="link-admin-stats">
-    <div class="link-admin-stat">
-        <span class="k">Total rows</span>
-        <span class="v"><?= e(number_format(count($links))) ?></span>
-    </div>
-    <div class="link-admin-stat">
-        <span class="k">Live on site</span>
-        <span class="v"><?= e(number_format($validCount)) ?></span>
-    </div>
-    <div class="link-admin-stat<?= $invalidCount > 0 ? ' is-warn' : '' ?>">
-        <span class="k">Needs attention</span>
-        <span class="v"><?= e(number_format($invalidCount)) ?></span>
-    </div>
+<div class="adm-stat-chips">
+    <span class="adm-stat-chip"><span class="n"><?= e(number_format(count($links))) ?></span>Total rows</span>
+    <span class="adm-stat-chip"><span class="n"><?= e(number_format($validCount)) ?></span>Live on site</span>
+    <span class="adm-stat-chip<?= $invalidCount > 0 ? ' is-amber' : '' ?>"><span class="n"><?= e(number_format($invalidCount)) ?></span>Needs attention</span>
 </div>
 
 <div class="panel">

@@ -397,10 +397,11 @@ admin_notice();
 <style>
     .cl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
     .cl-item {
-        padding: 12px 14px;
+        padding: 14px 16px;
         border: 1px solid var(--border-color, #e2e4e9);
-        border-radius: 10px;
+        border-radius: 14px;
         background: var(--bg-surface, #fff);
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05));
     }
     .cl-item-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
     .cl-date {
@@ -418,21 +419,21 @@ admin_notice();
     .cl-link {
         font-size: .78rem;
         font-weight: 600;
-        color: var(--primary, #2f7d5a);
+        color: var(--primary, #1E4FE0);
         text-decoration: none;
         padding: 3px 8px;
         border: 1px solid var(--border-color, #e2e4e9);
         border-radius: 6px;
         background: var(--bg-base, #f6f7f9);
     }
-    .cl-link:hover { border-color: var(--primary, #2f7d5a); }
+    .cl-link:hover { border-color: var(--primary, #1E4FE0); }
     .cl-plan { padding: 12px 0; border-bottom: 1px dashed var(--border-color, #e2e4e9); }
     .cl-plan:last-child { border-bottom: none; }
     .cl-plan-title { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--text-primary, #1f2937); }
     .cl-plan-summary { margin: 0 0 6px; font-size: .86rem; color: var(--text-muted, #6b7280); }
     .cl-todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .cl-todo-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 14px 16px; border: 3px solid var(--primary, #2f7d5a); border-left: 8px solid var(--primary, #2f7d5a); border-radius: 12px; background: linear-gradient(135deg, #e8f5ee, #ffffff); box-shadow: 0 4px 12px rgba(47,125,90,.18); }
-    .cl-todo-item.is-done { opacity: .55; border-color: #9ca3af; border-left-color: #9ca3af; background: #f3f4f6; box-shadow: none; }
+    .cl-todo-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 14px 16px; border: 1px solid var(--border-color, #e2e4e9); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05)), inset 3px 0 0 var(--primary, #1E4FE0); }
+    .cl-todo-item.is-done { opacity: .55; background: var(--bg-base, #f6f7f9); box-shadow: inset 3px 0 0 var(--border-strong, #9ca3af); }
     .cl-todo-item.is-done .cl-todo-task { text-decoration: line-through; }
     .cl-todo-status {
         align-self: center;
@@ -443,11 +444,11 @@ admin_notice();
         text-transform: uppercase;
         letter-spacing: .03em;
     }
-    .cl-status-pending { background: #fef3c7; color: #92400e; }
-    .cl-status-ongoing { background: #dbeafe; color: #1e40af; }
-    .cl-status-done { background: #dcfce7; color: #166534; }
+    .cl-status-pending { background: var(--warning-bg, #FFF4E0); color: var(--warning, #B45309); }
+    .cl-status-ongoing { background: var(--primary-light, #E3ECFD); color: var(--primary, #1E4FE0); }
+    .cl-status-done { background: #E5F6EC; color: #0E7A3D; }
     .cl-todo-body { display: flex; flex-direction: column; gap: 2px; }
-    .cl-todo-task { font-weight: 700; font-size: 1rem; color: var(--primary-dark, #1f5a3f); }
+    .cl-todo-task { font-weight: 700; font-size: 1rem; color: var(--a-ink, #0A2540); }
     .cl-todo-detail { font-size: .78rem; color: var(--text-muted, #6b7280); }
     .cl-todo-actions { display: flex; gap: 6px; align-self: center; }
     .todo-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -487,21 +488,21 @@ admin_notice();
         align-items: center;
         gap: 6px;
         padding: 5px 12px;
-        border: 1px solid var(--primary, #2f7d5a);
+        border: 1px solid var(--primary, #1E4FE0);
         border-radius: 999px;
         background: #fff;
-        color: var(--primary, #2f7d5a);
+        color: var(--primary, #1E4FE0);
         font-size: .78rem;
         font-weight: 600;
         cursor: pointer;
         transition: background .15s, color .15s;
     }
-    .cl-subtask-toggle-btn:hover { background: var(--primary, #2f7d5a); color: #fff; }
-    .cl-subtask-toggle-btn[aria-expanded="true"] { background: var(--primary, #2f7d5a); color: #fff; }
+    .cl-subtask-toggle-btn:hover { background: var(--primary, #1E4FE0); color: #fff; }
+    .cl-subtask-toggle-btn[aria-expanded="true"] { background: var(--primary, #1E4FE0); color: #fff; }
     .cl-subtask-input { flex: 1; min-height: 32px; font-size: .8rem; }
     .cl-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
     .cl-progress-bar { flex: 1; height: 6px; background: var(--bg-base, #f6f7f9); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color, #e2e4e9); }
-    .cl-progress-fill { height: 100%; background: var(--primary, #2f7d5a); border-radius: 999px; transition: width .2s ease; }
+    .cl-progress-fill { height: 100%; background: var(--primary, #1E4FE0); border-radius: 999px; transition: width .2s ease; }
     .cl-progress-text { font-size: .72rem; color: var(--text-muted, #6b7280); font-family: var(--font-mono, monospace); white-space: nowrap; }
     .cl-subtask-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .cl-subtask-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: var(--bg-base, #f6f7f9); }
@@ -509,9 +510,9 @@ admin_notice();
     .cl-subtask-check {
         width: 18px; height: 18px; border: 1px solid var(--border-color, #e2e4e9);
         border-radius: 4px; background: #fff; cursor: pointer; font-size: .7rem;
-        display: grid; place-items: center; padding: 0; color: var(--primary, #2f7d5a);
+        display: grid; place-items: center; padding: 0; color: var(--primary, #1E4FE0);
     }
-    .cl-subtask-check.is-checked { background: var(--primary, #2f7d5a); color: #fff; border-color: var(--primary, #2f7d5a); }
+    .cl-subtask-check.is-checked { background: var(--primary, #1E4FE0); color: #fff; border-color: var(--primary, #1E4FE0); }
     .cl-subtask-text { flex: 1; font-size: .82rem; color: var(--text-primary, #1f2937); }
     .cl-subtask-del { border: none; background: transparent; color: var(--text-muted, #6b7280); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 4px; }
     .cl-subtask-del:hover { color: var(--danger, #dc2626); }

@@ -591,19 +591,19 @@ function admin_page_start(string $title, string $active): void
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Anek+Bangla:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
-    <link rel="stylesheet" href="../src/assets/css/admin.css?v=14">
+    <link rel="stylesheet" href="../src/assets/css/admin.css?v=15">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=1">
+        <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=2">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=6">
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=7">
     <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=6">
     <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=2">
     <?php if ($active === 'index.php'): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=1">
+        <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=2">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=6">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=7">
     <?php if (str_starts_with($active, 'my-union-')): ?>
-        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=1">
+        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=2">
     <?php endif; ?>
     <?php if (in_array($active, ['my-union-offline-prottoyon.php', 'my-union-reports.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union-docs.css?v=7">

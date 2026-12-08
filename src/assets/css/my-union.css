@@ -1,173 +1,170 @@
     .muf-page {
         margin: -24px -24px 0;
-        padding: 26px 24px 48px;
+        padding: 20px 24px 40px;
         min-height: calc(100vh - 60px);
-        background:
-            radial-gradient(900px 420px at 8% 0%, #dbeafe 0%, rgba(219, 234, 254, 0) 62%),
-            radial-gradient(760px 420px at 92% 6%, #ccfbf1 0%, rgba(204, 251, 241, 0) 58%),
-            linear-gradient(180deg, #eef6ff 0%, #f6fbff 46%, #f8fafc 100%);
-        color: #0b1b3f;
-        font-family: Inter, Roboto, "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #F4F7FC;
+        color: #0A2540;
+        font-family: 'Anek Bangla', system-ui, -apple-system, sans-serif;
     }
     .muf-page *, .muf-page *::before, .muf-page *::after { box-sizing: border-box; }
     .muf-svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
-    .muf-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 4px 0 26px; }
-    .muf-head-icon { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, #3b82f6, #1d4ed8); box-shadow: 0 12px 24px rgba(37, 99, 235, .32); }
-    .muf-head-icon .muf-svg { width: 32px; height: 32px; }
+    .muf-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 16px; }
+    .muf-head-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, #0A2540, #05080F); box-shadow: 0 10px 20px -12px rgba(10, 37, 64, .6); }
+    .muf-head-icon .muf-svg { width: 26px; height: 26px; }
     .muf-head-text { min-width: 0; }
-    .muf-head-text h1 { margin: 0; font-size: clamp(1.55rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -.025em; }
-    .muf-head-text p { margin: 3px 0 0; color: #4b5b76; font-size: .98rem; font-weight: 500; }
-    .muf-crumb-pill { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; background: #fff; box-shadow: 0 10px 24px rgba(15, 40, 80, .09); font-size: .92rem; font-weight: 700; }
-    .muf-crumb-pill a { color: #0b1b3f; text-decoration: none; }
-    .muf-crumb-pill a:hover { color: #0b4fd6; }
-    .muf-crumb-pill .muf-svg { width: 18px; height: 18px; color: #1d6ef5; }
-    .muf-crumb-pill .muf-sep { color: #94a3b8; display: inline-flex; }
+    .muf-head-text h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; }
+    .muf-head-text p { margin: 3px 0 0; color: #5B6B82; font-size: .86rem; font-weight: 500; }
+    .muf-crumb-pill { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid #D9E2F0; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(10, 37, 64, .06); font-size: .84rem; font-weight: 700; }
+    .muf-crumb-pill a { color: #0A2540; text-decoration: none; }
+    .muf-crumb-pill a:hover { color: #1E4FE0; }
+    .muf-crumb-pill .muf-svg { width: 18px; height: 18px; color: #1E4FE0; }
+    .muf-crumb-pill .muf-sep { color: #8CA0BC; display: inline-flex; }
     .muf-crumb-pill .muf-now { text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .muf-card { background: #fff; border-radius: 24px; box-shadow: 0 20px 44px rgba(15, 40, 80, .08); padding: 22px 26px; margin-bottom: 22px; }
-    .muf-tabs { display: inline-flex; gap: 6px; padding: 6px; border-radius: 16px; background: #f1f5fb; margin-bottom: 20px; }
-    .muf-tab { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; border-radius: 12px; padding: 14px 26px; font: inherit; font-size: 1rem; font-weight: 700; color: #0b1b3f; cursor: pointer; }
-    .muf-tab .muf-svg { width: 19px; height: 19px; }
-    .muf-tab.is-active { color: #fff; background: linear-gradient(135deg, #1d6ef5, #0b4fd6); box-shadow: 0 10px 20px rgba(29, 110, 245, .32); }
-    .muf-tab:not(.is-active):hover { background: #e7eef9; }
+    .muf-card { background: #fff; border: 1px solid #D9E2F0; border-radius: 14px; box-shadow: 0 1px 2px rgba(10, 37, 64, .05), 0 8px 22px -18px rgba(10, 37, 64, .35); padding: 18px 20px; margin-bottom: 14px; }
+    .muf-tabs { display: inline-flex; gap: 6px; padding: 5px; border: 1px solid #D9E2F0; border-radius: 14px; background: #fff; margin-bottom: 14px; }
+    .muf-tab { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; border-radius: 10px; padding: 8px 16px; font: inherit; font-size: .84rem; font-weight: 700; color: #0A2540; cursor: pointer; }
+    .muf-tab .muf-svg { width: 17px; height: 17px; }
+    .muf-tab.is-active { color: #fff; background: linear-gradient(135deg, #1677FF, #1E4FE0); box-shadow: 0 8px 16px -10px rgba(30, 79, 224, .55); }
+    .muf-tab:not(.is-active):hover { background: #E3ECFD; }
     .muf-addform { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.35fr) auto; gap: 20px; align-items: end; }
-    .muf-field { display: grid; gap: 9px; min-width: 0; }
-    .muf-field > label, .muf-tool-label { color: #0b1b3f; font-size: .95rem; font-weight: 800; }
+    .muf-field { display: grid; gap: 6px; min-width: 0; }
+    .muf-field > label, .muf-tool-label { color: #0A2540; font-size: .82rem; font-weight: 800; }
     .muf-input, .muf-select {
-        width: 100%; height: 56px; padding: 0 18px;
-        border: 1.5px solid #dfe8f5; border-radius: 13px;
-        background: #fff; color: #0b1b3f; font: inherit; font-size: .95rem;
+        width: 100%; height: 38px; padding: 0 12px;
+        border: 1px solid #D9E2F0; border-radius: 8px;
+        background: #fff; color: #0A2540; font: inherit; font-size: .88rem;
         outline: none; transition: border-color .15s ease, box-shadow .15s ease;
     }
-    .muf-input::placeholder { color: #94a3b8; }
-    .muf-input:focus, .muf-select:focus { border-color: #1d6ef5; box-shadow: 0 0 0 4px rgba(29, 110, 245, .12); }
+    .muf-input::placeholder { color: #8CA0BC; }
+    .muf-input:focus, .muf-select:focus { border-color: #1677FF; box-shadow: 0 0 0 3px rgba(22, 119, 255, .15); }
     .muf-filepick {
         position: relative; display: flex; align-items: center; gap: 12px;
-        min-height: 56px; padding: 8px 10px;
-        border: 1.5px solid #dfe8f5; border-radius: 13px; background: #fff;
+        min-height: 44px; padding: 6px 8px;
+        border: 1px solid #D9E2F0; border-radius: 8px; background: #fff;
         cursor: pointer; overflow: hidden;
     }
-    .muf-filepick:hover { border-color: #bcd3f5; }
+    .muf-filepick:hover { border-color: #B9C8DE; }
     .muf-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .muf-filepick-btn { flex: 0 0 auto; padding: 10px 16px; border-radius: 9px; background: #eef2f8; color: #1e293b; font-size: .9rem; font-weight: 700; }
-    .muf-filepick-name { color: #64748b; font-size: .9rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .muf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 13px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
-    .muf-btn-primary { height: 56px; padding: 0 30px; color: #fff; font-size: 1rem; background: linear-gradient(135deg, #1d6ef5, #0b4fd6); box-shadow: 0 12px 24px rgba(29, 110, 245, .3); }
+    .muf-filepick-btn { flex: 0 0 auto; padding: 7px 12px; border-radius: 8px; background: #E3ECFD; color: #0A2540; font-size: .82rem; font-weight: 700; }
+    .muf-filepick-name { color: #5B6B82; font-size: .85rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .muf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .muf-btn-primary { height: 40px; padding: 0 18px; color: #fff; font-size: .86rem; background: linear-gradient(135deg, #1677FF, #1E4FE0); box-shadow: 0 10px 20px -12px rgba(30, 79, 224, .55); }
     .muf-btn-primary:hover { filter: brightness(1.04); }
-    .muf-btn-outline { height: 56px; padding: 0 24px; border: 1.5px solid #cfdcf0; background: #fff; color: #0b1b3f; font-size: .96rem; }
-    .muf-btn-outline:hover { border-color: #1d6ef5; color: #0b4fd6; }
-    .muf-btn-ghost { height: 46px; padding: 0 18px; border: 1.5px solid #e2e8f0; background: #fff; color: #334155; font-size: .9rem; }
-    .muf-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-    .muf-tile { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; flex: 0 0 auto; }
-    .muf-tile .muf-svg { width: 24px; height: 24px; }
-    .muf-tile-cyan { background: #cffafe; color: #0891b2; }
-    .muf-tile-purple { background: #f3e8ff; color: #8b5cf6; }
-    .muf-tile-blue { background: #dbeafe; color: #1d6ef5; }
-    .muf-card-title { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
-    .muf-card-title span { color: #1d6ef5; font-weight: 800; }
-    .muf-viewall { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #1d6ef5; font: inherit; font-size: .95rem; font-weight: 800; cursor: pointer; text-decoration: none; }
+    .muf-btn-outline { height: 40px; padding: 0 16px; border: 1px solid #D9E2F0; background: #fff; color: #0A2540; font-size: .86rem; }
+    .muf-btn-outline:hover { border-color: #1E4FE0; color: #1E4FE0; }
+    .muf-btn-ghost { height: 38px; padding: 0 14px; border: 1px solid #D9E2F0; background: #fff; color: #3D4F6B; font-size: .84rem; }
+    .muf-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .muf-tile { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: 0 0 auto; }
+    .muf-tile .muf-svg { width: 21px; height: 21px; }
+    .muf-tile-cyan { background: #EAF1FE; color: #1E4FE0; }
+    .muf-tile-purple { background: #EAF1FE; color: #1E4FE0; }
+    .muf-tile-blue { background: #EAF1FE; color: #1E4FE0; }
+    .muf-card-title { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: 0; }
+    .muf-card-title span { color: #1E4FE0; font-weight: 800; }
+    .muf-viewall { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #1E4FE0; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; text-decoration: none; }
     .muf-viewall .muf-svg { width: 18px; height: 18px; }
-    .muf-newfolder { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #1d6ef5; font: inherit; font-size: .95rem; font-weight: 800; cursor: pointer; }
+    .muf-newfolder { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #1E4FE0; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
     .muf-newfolder .muf-svg { width: 20px; height: 20px; }
-    .muf-prog { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin-bottom: 12px; border: 1px solid #e6eefc; border-radius: 16px; background: #f2f6ff; }
+    .muf-prog { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid #D9E2F0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(10, 37, 64, .05); }
     .muf-prog:last-child { margin-bottom: 0; }
-    .muf-prog-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: #2f7bf6; box-shadow: 0 6px 12px rgba(37, 99, 235, .12); flex: 0 0 auto; }
-    .muf-prog-icon .muf-svg { width: 24px; height: 24px; }
+    .muf-prog-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; background: #EAF1FE; color: #1E4FE0; flex: 0 0 auto; }
+    .muf-prog-icon .muf-svg { width: 22px; height: 22px; }
     .muf-prog-body { min-width: 0; }
-    .muf-prog-name { margin: 0; font-size: 1.02rem; font-weight: 800; overflow-wrap: anywhere; }
-    .muf-prog-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: #64748b; font-size: .85rem; font-weight: 600; }
+    .muf-prog-name { margin: 0; font-size: .92rem; font-weight: 800; overflow-wrap: anywhere; }
+    .muf-prog-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: #5B6B82; font-size: .78rem; font-weight: 600; }
     .muf-prog-meta .muf-svg { width: 16px; height: 16px; }
     .muf-prog-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
-    .muf-open { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border: 1.5px solid #bfd4f7; border-radius: 999px; background: #fff; color: #0b4fd6; font-size: .92rem; font-weight: 700; text-decoration: none; }
-    .muf-open:hover { background: #eef4ff; }
+    .muf-open { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 1px solid #B9C8DE; border-radius: 999px; background: #fff; color: #1E4FE0; font-size: .82rem; font-weight: 700; text-decoration: none; }
+    .muf-open:hover { background: #E3ECFD; }
     .muf-open .muf-svg { width: 17px; height: 17px; }
-    .muf-kebab { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: #334155; cursor: pointer; }
-    .muf-kebab:hover { background: #e6eefc; }
+    .muf-kebab { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: #5B6B82; cursor: pointer; }
+    .muf-kebab:hover { background: #E3ECFD; }
     .muf-kebab .muf-svg { width: 20px; height: 20px; }
     .muf-menu-wrap { position: relative; display: inline-flex; }
-    .muf-menu { position: fixed; z-index: 600; min-width: 216px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 22px 48px rgba(15, 23, 42, .2); display: grid; gap: 2px; }
+    .muf-menu { position: fixed; z-index: 600; min-width: 216px; padding: 8px; border: 1px solid #D9E2F0; border-radius: 12px; background: #fff; box-shadow: 0 22px 48px rgba(10, 37, 64, .25); display: grid; gap: 2px; }
     .muf-menu[hidden] { display: none; }
     .muf-menu form { margin: 0; }
-    .muf-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 10px; background: none; color: #0f172a; font: inherit; font-size: .92rem; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
-    .muf-menu-item:hover { background: #f1f5fb; }
+    .muf-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: #0A2540; font: inherit; font-size: .85rem; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
+    .muf-menu-item:hover { background: #F2F6FD; }
     .muf-menu-item.is-danger { color: #dc2626; }
-    .muf-menu-item.is-danger:hover { background: #fef2f2; }
-    .muf-menu-item.is-disabled { color: #94a3b8; cursor: default; }
+    .muf-menu-item.is-danger:hover { background: #FDECEC; }
+    .muf-menu-item.is-disabled { color: #8CA0BC; cursor: default; }
     .muf-menu-item .muf-svg { width: 18px; height: 18px; }
-    .muf-toolbar { display: grid; grid-template-columns: minmax(250px, 1.2fr) auto minmax(200px, .85fr) auto; gap: 16px; align-items: end; padding-bottom: 18px; border-bottom: 1px solid #eef2f7; }
-    .muf-upgroup { display: grid; gap: 9px; min-width: 0; }
-    .muf-bulk { display: none; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 12px; border-radius: 12px; background: #eef4ff; color: #0b1b3f; font-size: .9rem; font-weight: 700; }
+    .muf-toolbar { display: grid; grid-template-columns: minmax(250px, 1.2fr) auto minmax(200px, .85fr) auto; gap: 12px; align-items: end; padding-bottom: 14px; border-bottom: 1px solid #D9E2F0; }
+    .muf-upgroup { display: grid; gap: 6px; min-width: 0; }
+    .muf-bulk { display: none; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 12px; border-radius: 10px; background: #E3ECFD; color: #0A2540; font-size: .84rem; font-weight: 700; }
     .muf-files-card.is-selecting .muf-bulk { display: flex; }
     .muf-bulk .muf-btn { height: 38px; padding: 0 16px; font-size: .85rem; }
     .muf-bulk .muf-btn-danger { background: #dc2626; color: #fff; }
     .muf-table-wrap { margin-top: 8px; }
     .muf-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-    .muf-table th { padding: 14px 16px; background: #f3f7ff; color: #0b1b3f; font-size: .9rem; font-weight: 800; text-align: left; white-space: nowrap; }
-    .muf-table th:first-child { border-radius: 12px 0 0 12px; }
-    .muf-table th:last-child { border-radius: 0 12px 12px 0; text-align: right; }
-    .muf-table td { padding: 15px 16px; border-bottom: 1px solid #eef2f7; font-size: .92rem; vertical-align: middle; }
+    .muf-table th { padding: 9px 14px; background: #F8FAFE; color: #0A2540; font-size: .8rem; font-weight: 800; text-align: left; white-space: nowrap; }
+    .muf-table th:first-child { border-radius: 10px 0 0 10px; }
+    .muf-table th:last-child { border-radius: 0 10px 10px 0; text-align: right; }
+    .muf-table td { padding: 11px 14px; border-bottom: 1px solid #E8EEF7; font-size: .86rem; vertical-align: middle; }
     .muf-table tbody tr:last-child td { border-bottom: 0; }
-    .muf-sort { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 0; color: #0b1b3f; font: inherit; font-weight: 800; cursor: pointer; }
-    .muf-arrow { color: #94a3b8; font-size: .82rem; font-weight: 700; }
-    .muf-sort.is-active .muf-arrow { color: #1d6ef5; }
-    .muf-name { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; color: #0b4fd6; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+    .muf-sort { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 0; color: #0A2540; font: inherit; font-weight: 800; cursor: pointer; }
+    .muf-arrow { color: #8CA0BC; font-size: .82rem; font-weight: 700; }
+    .muf-sort.is-active .muf-arrow { color: #1E4FE0; }
+    .muf-name { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; color: #1E4FE0; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
     .muf-name:hover { text-decoration: underline; }
     .muf-name .muf-svg { width: 22px; height: 22px; }
     .muf-name .is-folder { color: #f5b301; fill: #fde68a; stroke: #e2a800; }
-    .muf-name .is-file { color: #2f7bf6; }
-    .muf-type { display: inline-flex; align-items: center; gap: 9px; color: #475569; font-weight: 600; }
+    .muf-name .is-file { color: #1E4FE0; }
+    .muf-type { display: inline-flex; align-items: center; gap: 9px; color: #5B6B82; font-weight: 600; }
     .muf-type .muf-svg { width: 19px; height: 19px; }
     .muf-type .is-folder { color: #f5b301; fill: #fde68a; stroke: #e2a800; }
-    .muf-type .is-file { color: #64748b; }
-    .muf-size { color: #0b1b3f; font-weight: 600; }
-    .muf-mod { color: #334155; white-space: nowrap; }
+    .muf-type .is-file { color: #5B6B82; }
+    .muf-size { color: #0A2540; font-weight: 600; }
+    .muf-mod { color: #3D4F6B; white-space: nowrap; }
     .muf-check { display: none; width: 46px; }
     .muf-files-card.is-selecting .muf-check { display: table-cell; }
-    .muf-checkbox { width: 18px; height: 18px; accent-color: #1d6ef5; cursor: pointer; }
+    .muf-checkbox { width: 18px; height: 18px; accent-color: #1E4FE0; cursor: pointer; }
     .muf-actions-cell { text-align: right; white-space: nowrap; }
-    .muf-path { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 14px; color: #64748b; font-size: .86rem; font-weight: 600; }
-    .muf-path a { color: #0b4fd6; text-decoration: none; font-weight: 700; }
-    .muf-path .muf-sep { color: #94a3b8; }
-    .muf-empty { padding: 30px 18px; text-align: center; color: #64748b; font-size: .95rem; font-weight: 600; }
+    .muf-path { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 14px; color: #5B6B82; font-size: .86rem; font-weight: 600; }
+    .muf-path a { color: #1E4FE0; text-decoration: none; font-weight: 700; }
+    .muf-path .muf-sep { color: #8CA0BC; }
+    .muf-empty { padding: 30px 18px; text-align: center; color: #5B6B82; font-size: .95rem; font-weight: 600; }
     .muf-detail-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
     .muf-detail-head .muf-card-title { min-width: 0; overflow-wrap: anywhere; }
     .muf-detail-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
-    .muf-detail-actions .muf-btn-danger { height: 46px; padding: 0 20px; background: #dc2626; color: #fff; font-size: .9rem; }
+    .muf-detail-actions .muf-btn-danger { height: 40px; padding: 0 18px; background: #dc2626; color: #fff; font-size: .86rem; }
     .muf-modal { position: fixed; inset: 0; z-index: 700; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .muf-modal[hidden] { display: none; }
-    .muf-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .48); }
-    .muf-modal-card { position: relative; width: min(440px, 100%); padding: 26px; border-radius: 20px; background: #fff; box-shadow: 0 30px 70px rgba(15, 23, 42, .28); }
-    .muf-modal-card h3 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 800; }
-    .muf-modal-card p { margin: 0 0 18px; color: #64748b; font-size: .9rem; }
+    .muf-modal-backdrop { position: absolute; inset: 0; background: rgba(5, 8, 15, .5); }
+    .muf-modal-card { position: relative; width: min(440px, 100%); padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 30px 70px rgba(10, 37, 64, .3); }
+    .muf-modal-card h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 800; }
+    .muf-modal-card p { margin: 0 0 18px; color: #5B6B82; font-size: .85rem; }
     .muf-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-    .muf-modal-actions .muf-btn { height: 46px; padding: 0 22px; font-size: .92rem; }
+    .muf-modal-actions .muf-btn { height: 40px; padding: 0 18px; font-size: .86rem; }
     @media (max-width: 900px) {
         .muf-addform { grid-template-columns: 1fr; }
         .muf-toolbar { grid-template-columns: 1fr; }
         .muf-toolbar .muf-btn { width: 100%; }
         .muf-crumb-pill { margin-inline-start: 0; }
         .muf-page { margin: -16px -16px 0; padding: 20px 16px 36px; }
-        .muf-card { padding: 18px 16px; border-radius: 18px; }
+        .muf-card { padding: 16px 14px; border-radius: 14px; }
         .muf-table th:nth-child(3), .muf-table td:nth-child(3) { display: none; }
         .muf-prog { flex-wrap: wrap; }
         .muf-prog-actions { margin-inline-start: 0; width: 100%; justify-content: flex-end; }
-        .muf-tab { padding: 12px 16px; font-size: .9rem; }
+        .muf-tab { padding: 8px 14px; font-size: .84rem; }
     }
 
 .muf-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 18px; align-items: end; }
-.muf-form-grid .muf-input { height: 52px; }
+.muf-form-grid .muf-input { height: 38px; }
 .muf-form-actions { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; margin-top: 4px; }
-.muf-form-actions .muf-btn { height: 48px; padding: 0 24px; }
-.muf-divider { height: 1px; background: #eef2f7; margin: 22px 0; }
+.muf-form-actions .muf-btn { height: 40px; padding: 0 18px; }
+.muf-divider { height: 1px; background: #D9E2F0; margin: 18px 0; }
 .muf-profile { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 30px; align-items: start; }
-.muf-photo { width: 172px; height: 172px; border-radius: 22px; display: grid; place-items: center; overflow: hidden; background: #e8f1ff; color: #1d4ed8; border: 1px solid #dbe7fb; font-size: 3rem; font-weight: 800; }
+.muf-photo { width: 172px; height: 172px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; background: #EAF1FE; color: #1E4FE0; border: 1px solid #D9E2F0; font-size: 3rem; font-weight: 800; }
 .muf-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .muf-photo-forms { display: grid; gap: 8px; margin-top: 12px; }
 .muf-photo-forms .muf-btn { width: 100%; height: 42px; font-size: .85rem; }
 .muf-photo-forms input[type="file"] { width: 100%; font-size: .72rem; }
-.muf-profile-info h2 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.muf-profile-role { margin: 4px 0 18px; color: #64748b; font-weight: 600; }
+.muf-profile-info h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: 0; overflow-wrap: anywhere; }
+.muf-profile-role { margin: 4px 0 18px; color: #5B6B82; font-weight: 600; }
 .muf-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 0 0 20px; }
-.muf-dl dt { color: #64748b; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.muf-dl dt { color: #5B6B82; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .muf-dl dd { margin: 4px 0 0; font-weight: 700; overflow-wrap: anywhere; }
 .muf-edit summary { display: inline-flex; list-style: none; cursor: pointer; }
 .muf-edit summary::-webkit-details-marker { display: none; }
@@ -176,21 +173,21 @@
 .muf-table-scroll { overflow-x: auto; margin-top: 10px; }
 .muf-table-wide { min-width: 1040px; }
 .muf-btn-sm { height: 38px; padding: 0 16px; font-size: .84rem; border-radius: 10px; }
-.muf-btn-danger-soft { background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; }
-.muf-btn-danger-soft:hover { background: #fee2e2; }
-.muf-soon { display: grid; place-items: center; text-align: center; gap: 10px; padding: 54px 24px; }
-.muf-soon-icon { width: 78px; height: 78px; border-radius: 22px; display: grid; place-items: center; background: #e8f1ff; color: #1d6ef5; }
-.muf-soon-icon .muf-svg { width: 36px; height: 36px; }
-.muf-soon h2 { margin: 8px 0 0; font-size: 1.5rem; font-weight: 800; }
-.muf-soon p { margin: 0; max-width: 460px; color: #64748b; font-size: .95rem; }
-.muf-count-note { color: #64748b; font-size: .9rem; font-weight: 600; }
+.muf-btn-danger-soft { background: #FDECEC; color: #dc2626; border: 1px solid #F3C2C2; }
+.muf-btn-danger-soft:hover { background: #FAD9D9; }
+.muf-soon { display: grid; place-items: center; text-align: center; gap: 10px; padding: 44px 24px; }
+.muf-soon-icon { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; background: #EAF1FE; color: #1E4FE0; }
+.muf-soon-icon .muf-svg { width: 30px; height: 30px; }
+.muf-soon h2 { margin: 8px 0 0; font-size: 1.15rem; font-weight: 800; }
+.muf-soon p { margin: 0; max-width: 460px; color: #5B6B82; font-size: .95rem; }
+.muf-count-note { color: #5B6B82; font-size: .9rem; font-weight: 600; }
 @media (max-width: 760px) {
     .muf-profile { grid-template-columns: 1fr; }
     .muf-photo { width: 136px; height: 136px; font-size: 2.4rem; }
     .muf-photo-forms { width: 136px; }
 }
 
-.muf-field > span { color: #0b1b3f; font-size: .95rem; font-weight: 800; }
+.muf-field > span { color: #0A2540; font-size: .82rem; font-weight: 800; }
 .muf-row-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
 .muf-row-actions form { display: inline-flex; margin: 0; }
 .muf-row-actions .muf-svg { width: 16px; height: 16px; }

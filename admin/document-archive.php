@@ -248,13 +248,8 @@ admin_notice();
 <style>
     .da-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .da-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .da-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: var(--space-5); }
-    .da-stat { padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); box-shadow: var(--shadow-sm); }
-    .da-stat .k { display: block; color: var(--text-muted); font-size: .72rem; font-weight: 600; }
-    .da-stat .v { display: block; margin-top: 3px; color: var(--text-primary); font-family: var(--font-mono); font-size: 1.24rem; font-weight: 700; }
-    .da-stat.is-warn { border-color: var(--warning); background: var(--warning-bg); }
     .da-editor { counter-reset: da-row; display: flex; flex-direction: column; gap: 12px; }
-    .da-item { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-base); }
+    .da-item { padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); }
     .da-item.is-invalid { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
     .da-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .da-no { counter-increment: da-row; color: var(--text-muted); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; }
@@ -307,13 +302,13 @@ admin_notice();
     </div>
 </div>
 
-<div class="da-stats">
-    <div class="da-stat"><span class="k">মোট আইটেম</span><span class="v"><?= (int) $stats['total'] ?></span></div>
-    <div class="da-stat"><span class="k">সার্টিফিকেট</span><span class="v"><?= (int) $stats['certificate'] ?></span></div>
-    <div class="da-stat"><span class="k">প্রত্যয়ন</span><span class="v"><?= (int) $stats['prottoyon'] ?></span></div>
-    <div class="da-stat"><span class="k">জেনারেটর</span><span class="v"><?= (int) $stats['generator'] ?></span></div>
-    <div class="da-stat"><span class="k">ফাইল ডাউনলোড</span><span class="v"><?= (int) $stats['download'] ?></span></div>
-    <div class="da-stat<?= $stats['missing'] > 0 ? ' is-warn' : '' ?>"><span class="k">ফাইল পাওয়া যায়নি</span><span class="v"><?= (int) $stats['missing'] ?></span></div>
+<div class="adm-stat-chips">
+    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['total'] ?></span>মোট আইটেম</span>
+    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['certificate'] ?></span>সার্টিফিকেট</span>
+    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['prottoyon'] ?></span>প্রত্যয়ন</span>
+    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['generator'] ?></span>জেনারেটর</span>
+    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['download'] ?></span>ফাইল ডাউনলোড</span>
+    <span class="adm-stat-chip<?= $stats['missing'] > 0 ? ' is-amber' : '' ?>"><span class="n"><?= (int) $stats['missing'] ?></span>ফাইল পাওয়া যায়নি</span>
 </div>
 
 <form class="panel" id="daForm" method="post" action="document-archive.php">

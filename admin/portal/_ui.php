@@ -29,11 +29,11 @@ function portal_page_start(string $title, string $active): void
         .portal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
         .portal-tabs a{padding:8px 14px;border:1px solid #D9E2F0;border-radius:999px;background:#fff;color:#0A2540;text-decoration:none;font-size:.9rem;font-weight:600}
         .portal-tabs a.is-active{background:linear-gradient(135deg,#1677FF,#1E4FE0);border-color:transparent;color:#fff}
-        .portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:16px}
-        .portal-stat{background:#fff;border:1px solid #D9E2F0;border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(10,37,64,.05)}
-        .portal-stat .ps-label{margin:0 0 6px;color:#66758c;font-size:.85rem;font-weight:600}
-        .portal-stat .ps-value{margin:0;font-size:1.35rem;font-weight:700;color:#0A2540;line-height:1.3}
-        .portal-stat .ps-note{margin:6px 0 0;color:#66758c;font-size:.85rem;line-height:1.55}
+        .portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+        .portal-grid .stat-card:nth-child(4n+1){background:var(--a-rose)}
+        .portal-grid .stat-card:nth-child(4n+2){background:var(--a-butter)}
+        .portal-grid .stat-card:nth-child(4n+3){background:var(--a-lilac)}
+        .portal-grid .stat-card:nth-child(4n+4){background:var(--a-sky)}
         .portal-ok{color:#047857;font-weight:700}
         .portal-warn{color:#b45309;font-weight:700}
         .portal-fail{color:#b91c1c;font-weight:700}
@@ -59,13 +59,15 @@ function portal_page_end(): void
     admin_page_end();
 }
 
-/** One summary card for the Overview grid. */
+/** One summary card for the Overview grid — the preview stat card. */
 function portal_stat_card(string $label, string $valueHtml, string $note = ''): string
 {
-    $html = '<div class="portal-stat"><p class="ps-label">' . e($label) . '</p>'
-        . '<p class="ps-value">' . $valueHtml . '</p>';
-    if ($note !== '') $html .= '<p class="ps-note">' . $note . '</p>';
-    return $html . '</div>';
+    $html = '<div class="stat-card">'
+        . '<span class="stat-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-pulse"/></svg></span>'
+        . '<div class="stat-text"><span class="k">' . e($label) . '</span>'
+        . '<span class="v">' . $valueHtml . '</span>';
+    if ($note !== '') $html .= '<span class="s">' . $note . '</span>';
+    return $html . '</div></div>';
 }
 
 /** Coloured status word: ok | warn | fail | off. */

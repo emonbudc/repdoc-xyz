@@ -760,3 +760,36 @@
 .admin-body .tm-item.is-active .tm-item-badge.is-paid { background: var(--primary-light); color: var(--primary); }
 .admin-body .tm-item.is-active .tm-item-badge.is-multi { background: #FFF4E0; color: #B45309; }
 .admin-body .tm-item.is-active .tm-item-badge.is-off { background: var(--danger-bg); color: var(--danger); }
+
+/* Stat chips inside a page head sit flush (no bottom margin). */
+.adm-stat-chips.is-inline { margin-bottom: 0; }
+
+/* ── Audit rebuild: Mouza Maps (.mp-*) ──────────────────────────
+   The page's old inline <style> (own mini stat cards + plain
+   cards) is replaced by these preview components: stat chips in
+   the head, adm-tool-card mouza cards, preview sheet buttons. */
+.admin-body .mp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.admin-body .mp-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); }
+.admin-body .mp-field { display: flex; flex-direction: column; gap: 4px; min-width: 168px; }
+.admin-body .mp-field label { color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+.admin-body .mp-field select, .admin-body .mp-field input { height: 36px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-primary); font: inherit; font-size: .84rem; }
+.admin-body .mp-field input { min-width: 220px; }
+.admin-body .mp-actions { display: flex; gap: 8px; margin-inline-start: auto; }
+.admin-body .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.admin-body .mp-jl { display: inline-block; vertical-align: 1px; padding: 1px 7px; border-radius: 999px; background: var(--primary-light); color: var(--primary); font-size: .62rem; font-weight: 800; white-space: nowrap; }
+.admin-body .mp-alias { color: var(--text-muted); font-size: .78rem; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-body .mp-sheets { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 9px 10px; margin-top: auto; }
+.admin-body .mp-sheet { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid var(--primary); border-radius: 999px; background: var(--primary-light); color: var(--primary); font-size: .74rem; font-weight: 700; text-decoration: none; }
+.admin-body .mp-sheet:hover { background: var(--primary); color: #fff; }
+.admin-body .mp-sheet .tag { padding: 1px 4px; border-radius: 4px; background: #fff; color: var(--primary); font-size: .56rem; font-weight: 800; }
+.admin-body .mp-sheet:hover .tag { background: rgba(255, 255, 255, .22); color: #fff; }
+.admin-body .mp-empty { padding: 34px 22px; border: 2px dashed var(--border-strong); border-radius: 14px; background: #fff; text-align: center; }
+.admin-body .mp-empty h3 { font-size: 1rem; color: var(--a-ink); }
+.admin-body .mp-empty p { max-width: 520px; margin: 8px auto 0; color: var(--text-muted); font-size: .84rem; line-height: 1.65; }
+.admin-body .mp-foot { margin-top: 14px; color: var(--text-muted); font-size: .74rem; line-height: 1.6; }
+.admin-body .mp-foot a { color: var(--primary); font-weight: 600; }
+@media (max-width: 640px) {
+    .admin-body .mp-field, .admin-body .mp-field input { min-width: 0; width: 100%; }
+    .admin-body .mp-actions { margin-inline-start: 0; width: 100%; }
+    .admin-body .mp-actions .btn { flex: 1; }
+}

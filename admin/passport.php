@@ -196,10 +196,7 @@ admin_notice();
 <style>
     .pp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .pp-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: var(--space-5); }
-    .pp-stat { padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); box-shadow: var(--shadow-sm); }
-    .pp-stat .k { display: block; color: var(--text-muted); font-size: .72rem; font-weight: 600; }
-    .pp-stat .v { display: block; margin-top: 3px; color: var(--text-primary); font-family: var(--font-mono); font-size: 1.22rem; font-weight: 700; }
+
     .pp-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     .pp-form { display: grid; gap: 12px; }
     .pp-form label { display: grid; gap: 6px; }
@@ -214,13 +211,13 @@ admin_notice();
     .pp-form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .pp-note { color: var(--text-muted); font-size: .8rem; line-height: 1.6; }
     .pp-providers { display: flex; flex-direction: column; gap: 8px; }
-    .pp-provider { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-base); font-size: .84rem; }
+    .pp-provider { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; font-size: .84rem; }
     .pp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); flex: none; }
     .pp-dot.is-on { background: var(--success); }
     .pp-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
     .pp-filters .field { margin-bottom: 0; flex: 1 1 220px; }
     .pp-table { display: flex; flex-direction: column; gap: 8px; }
-    .pp-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-base); }
+    .pp-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); }
     .pp-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 9px; border: 1px solid var(--border-color); background: #fff; display: block; }
     .pp-thumb-empty { display: grid; place-items: center; text-align: center; color: var(--text-muted); font-size: .6rem; line-height: 1.2; background: var(--bg-muted); }
     .pp-item-main { min-width: 0; }
@@ -247,12 +244,12 @@ admin_notice();
     </div>
 </div>
 
-<div class="pp-stats">
-    <div class="pp-stat"><span class="k">সংরক্ষিত ফাইল</span><span class="v"><?= count($files) ?></span></div>
-    <div class="pp-stat"><span class="k">তৈরি করা ছবি</span><span class="v"><?= $generated ?></span></div>
-    <div class="pp-stat"><span class="k">মোট সাইজ</span><span class="v"><?= e($sizeLabel($totalSize)) ?></span></div>
-    <div class="pp-stat"><span class="k">ইউজার ফোল্ডার</span><span class="v"><?= count(array_unique(array_map(static fn(array $f): int => (int) $f['user'], $files))) ?></span></div>
-    <div class="pp-stat"><span class="k">রিটেনশন</span><span class="v"><?= (int) $settings['retention_hours'] ?> ঘণ্টা</span></div>
+<div class="adm-stat-chips">
+    <span class="adm-stat-chip"><span class="n"><?= count($files) ?></span>সংরক্ষিত ফাইল</span>
+    <span class="adm-stat-chip"><span class="n"><?= $generated ?></span>তৈরি করা ছবি</span>
+    <span class="adm-stat-chip"><span class="n"><?= e($sizeLabel($totalSize)) ?></span>মোট সাইজ</span>
+    <span class="adm-stat-chip"><span class="n"><?= count(array_unique(array_map(static fn(array $f): int => (int) $f['user'], $files))) ?></span>ইউজার ফোল্ডার</span>
+    <span class="adm-stat-chip"><span class="n"><?= (int) $settings['retention_hours'] ?> ঘণ্টা</span>রিটেনশন</span>
 </div>
 
 <div class="pp-grid">

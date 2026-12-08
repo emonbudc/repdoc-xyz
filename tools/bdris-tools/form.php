@@ -2684,13 +2684,13 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div>
 </div>
 <style>
-.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(9,25,54,.55);display:grid;place-items:center;padding:18px}
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(9,25,54,.55);display:grid;place-items:center;padding:18px;overflow-y:auto}
 .relay-modal.hidden{display:none}
-.relay-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -30px rgba(16,48,110,.35);max-width:360px;width:100%;padding:24px;text-align:center}
+.relay-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -30px rgba(16,48,110,.35);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;text-align:center}
 .relay-ico{width:48px;height:48px;border-radius:12px;background:var(--brand-soft,#eef4ff);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
 .relay-ico svg{width:24px;height:24px}
 .relay-box h3{margin:0 0 4px;font-size:19px}
-.relay-attach{margin:0 0 12px;color:var(--muted);font-size:14px}
+.relay-attach{margin:0 0 12px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .relay-qr{display:grid;place-items:center;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .relay-qr svg{width:210px;height:210px;max-width:70vw}
 .relay-status{margin:12px 0 2px;font-weight:600}
@@ -2707,11 +2707,11 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 .relay-copybtn:hover{background:#f5f9ff}
 .relay-copybtn:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
 .relay-copybtn.copied{color:var(--ok);border-color:var(--ok)}
-.relay-slots{display:grid;gap:8px;margin-top:14px;text-align:left}
+.relay-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px;text-align:left;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
 .relay-slots:empty{display:none}
-.relay-slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff}
-.relay-slot .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.relay-slot .st{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.relay-slot{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;min-width:0}
+.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.relay-slot .st{flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
 .relay-slot .st svg{width:15px;height:15px;flex:0 0 auto}
 .relay-slot.is-received .st{color:#b45309}
 .relay-slot.is-done{border-color:#bbf7d0;background:#f0fdf4}

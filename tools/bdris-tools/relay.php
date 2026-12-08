@@ -113,7 +113,7 @@ body{margin:0;font-family:'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif
 .brand-copy small{font-size:12px;color:var(--muted);line-height:1.4}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
 .card-label{font-size:12px;font-weight:600;letter-spacing:.2px;color:var(--muted);margin:0 0 4px}
-.attach{font-size:19px;font-weight:700;line-height:1.4;margin:0}
+.attach{font-size:19px;font-weight:700;line-height:1.4;margin:0;overflow-wrap:anywhere}
 .hint{color:var(--muted);font-size:13.5px;margin:8px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}

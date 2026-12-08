@@ -51,6 +51,17 @@ if ($db) {
     }
 }
 
+/* Round 6: preselect the first active spot when no valid position was
+   chosen (no ?position= and not editing an ad). A radio group with
+   nothing selected never shows the selected-dot state and fails the
+   required validation until a spot is picked by hand. */
+if ($positions) {
+    $positionSlugs = array_map(static fn($p) => (string) $p['slug'], $positions);
+    if (!in_array($selectedPosition, $positionSlugs, true)) {
+        $selectedPosition = $positionSlugs[0];
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch.');

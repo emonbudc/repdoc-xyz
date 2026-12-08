@@ -57,7 +57,7 @@ $dashIcons = [
     'passport-photo'        => 'a-camera',
     'nid-face'              => 'a-shield',
     'education-certificates' => 'a-file',
-    'prottoyon'             => 'a-check',
+    'prottoyon'             => 'a-shield',
     'cv-maker'              => 'a-file',
     'land-records'          => 'a-target',
     'dwamcbp'               => 'a-grid',
@@ -226,7 +226,7 @@ $dashSections = [
     <div class="adm-tools-grid adm-tools-grid-3">
         <a class="adm-tool-card" href="my-union-offline-prottoyon.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <svg class="wm" viewBox="0 0 24 24"><use href="#a-check"/></svg>
+                <svg class="wm" viewBox="0 0 24 24"><use href="#a-shield"/></svg>
                 <span class="tv">Offline Prottoyon</span>
             </span>
             <span class="adm-tool-name">Offline Prottoyon</span>

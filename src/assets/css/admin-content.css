@@ -264,7 +264,10 @@
     border-radius: var(--radius-md);
 }
 .admin-body .navord-row.is-dragging { opacity: .45; }
-.admin-body .navord-row.is-locked { background: var(--bg-surface); }
+/* Round 6: the locked (Dashboard) row has NO background rule of its
+   own any more — it is painted by the shared .navord-row rule above,
+   exactly like every other row. (Its old is-locked rule was the one
+   locked-row-specific paint in the stack.) */
 .admin-body .navord-handle {
     display: inline-flex;
     align-items: center;

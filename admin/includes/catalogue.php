@@ -23,7 +23,7 @@ function adm_catalogue_icon(string $slug): string
         'passport-photo'         => 'a-camera',
         'nid-face'               => 'a-shield',
         'education-certificates' => 'a-file',
-        'prottoyon'              => 'a-check',
+        'prottoyon'              => 'a-shield',
         'cv-maker'               => 'a-file',
         'land-records'           => 'a-target',
         'dwamcbp'                => 'a-grid',

@@ -33,7 +33,7 @@ foreach ($map as $slug => $dest) {
 
 // Document-editor generators (admin modules, owner-required entries).
 $groups['docs'][] = ['name' => 'রিপোর্ট ও চিঠি', 'url' => 'my-union-reports.php', 'icon' => 'a-file'];
-$groups['cert'][] = ['name' => 'অফলাইন প্রত্যয়ন', 'url' => 'my-union-offline-prottoyon.php', 'icon' => 'a-check'];
+$groups['cert'][] = ['name' => 'অফলাইন প্রত্যয়ন', 'url' => 'my-union-offline-prottoyon.php', 'icon' => 'a-shield'];
 
 admin_page_start('সব জেনারেটর', 'all-generators.php');
 admin_notice();

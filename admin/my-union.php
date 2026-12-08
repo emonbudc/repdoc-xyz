@@ -78,7 +78,7 @@ admin_notice();
 <div class="adm-tools-grid adm-tools-grid-3">
     <a class="adm-tool-card" href="my-union-offline-prottoyon.php">
         <span class="adm-tool-visual" aria-hidden="true">
-            <svg class="wm" viewBox="0 0 24 24"><use href="#a-check"/></svg>
+            <svg class="wm" viewBox="0 0 24 24"><use href="#a-shield"/></svg>
             <span class="tv">Offline Prottoyon</span>
         </span>
         <span class="adm-tool-name">Offline Prottoyon</span>
@@ -135,7 +135,7 @@ admin_notice();
                 <form method="post" enctype="multipart/form-data" action="my-union-chairman.php" style="margin-top:8px">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-photo">
-                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span></div>
+                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" style="position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span></div>
                     <button type="submit" class="btn btn-primary btn-sm">ছবি আপলোড</button>
                 </form>
                 <?php if ($photo !== ''): ?>

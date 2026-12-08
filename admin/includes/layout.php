@@ -596,11 +596,11 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=3">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=8">
-    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=4">
+    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=5">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=3">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=12">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=13">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">
     <?php endif; ?>

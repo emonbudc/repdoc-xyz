@@ -2348,3 +2348,24 @@ html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi
     visibility: visible;
     height: auto;
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Round-6 fixes (2026-12-08, post Round-5 verification).
+
+   R6-2 · Nav-order: the locked Dashboard row's own background rule
+   was deleted from admin-content.css at source; this !important pin
+   is the final backstop so no layer can ever tint that row again —
+   it renders white like every other sort row (verified locally:
+   computed background rgb(255,255,255), pixel-sampled white). */
+.admin-body .navord-list .navord-row.is-locked { background: #fff !important; }
+
+/* R6-4 · Document Log: tighter rows. The thumbnails (which now
+   paint) made rows ~50px; shrink the thumb to 44×32 and cut the
+   cell padding on the documents table ONLY (adm-doc-table), for
+   ~42-44px rows. Other adm-log-table pages keep their padding. */
+.admin-body table.data.adm-doc-table td { padding: 5px 12px; }
+.admin-body table.data.adm-doc-table td .doc-thumb,
+.admin-body table.data.adm-doc-table .doc-thumb-ph-only {
+    width: 44px;
+    height: 32px;
+}

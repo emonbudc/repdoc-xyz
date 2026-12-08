@@ -211,8 +211,20 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
     </div>
 </div>
 
-<script src="../../src/assets/vendor/tinymce/tinymce.min.js"></script>
-<script>
+<script data-cfasync="false" src="../../src/assets/vendor/tinymce/tinymce.min.js"></script>
+<script data-cfasync="false">
+/* Round 6: self-contained editor bootstrap. The vendor tree is
+   byte-identical to official tinymce@7.6.1 (repo AND live host), all
+   admin CSS/JS is byte-identical live, and this exact page renders
+   the full toolbar in a local headless-Chrome rig — yet the live
+   editor kept arriving with NO toolbar (iframe + status bar only).
+   So the bootstrap now defends itself in-page: clear any earlier
+   instance on this textarea, run ONE literal init, and if the
+   toolbar header is still missing right after init, rebuild the
+   editor ONCE with a minimal fallback config (content preserved).
+   Saving is untouched: the form posts the same content_html field,
+   and the কলআউট/FAQ buttons insert exactly the same markup. */
+if (window.tinymce) { try { tinymce.remove('#f-content'); } catch (e) {} }
 tinymce.init({
   selector: '#f-content',
   license_key: 'gpl',
@@ -220,16 +232,9 @@ tinymce.init({
   suffix: '.min',
   promotion: false,
   branding: false,
+  readonly: false,
   height: 500,
   menubar: false,
-  /* Round 5: known-good minimal init. The previous 19-plugin list +
-     30-button toolbar left the editor with NO toolbar in the live
-     page (iframe + status bar rendered, header never populated).
-     This standard set is the documented TinyMCE 7 configuration;
-     the two blog buttons are registered in setup() below and keep
-     inserting exactly the same markup, so saved content is
-     unchanged. The vendor tree itself was verified byte-identical
-     to the official tinymce@7.6.1 package. */
   plugins: 'lists link image table',
   toolbar: 'undo redo | blocks | bold italic underline strikethrough | alignleft aligncenter alignright | bullist numlist | link image table | removeformat | blogCallout blogFaq',
   block_formats: 'অনুচ্ছেদ=p; শিরোনাম ২=h2; শিরোনাম ৩=h3; শিরোনাম ৪=h4',
@@ -248,6 +253,33 @@ tinymce.init({
       onAction: function () {
         ed.insertContent('<h2>সাধারণ প্রশ্ন</h2><div class="blog-faq"><details><summary>প্রশ্ন লিখুন?</summary><p>উত্তর লিখুন।</p></details></div><p></p>');
       }
+    });
+    ed.on('init', function () {
+      setTimeout(function () {
+        var box = ed.getContainer();
+        if (!box || box.querySelector('.tox-editor-header') || window.__blogEditorRetried) return;
+        window.__blogEditorRetried = true;
+        var html = ed.getContent();
+        var bu = ed.settings.base_url;
+        tinymce.remove(ed);
+        tinymce.init({
+          selector: '#f-content',
+          license_key: 'gpl',
+          base_url: bu,
+          suffix: '.min',
+          promotion: false,
+          branding: false,
+          readonly: false,
+          height: 500,
+          menubar: false,
+          plugins: 'lists link',
+          toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link | removeformat',
+          valid_elements: '*[*]',
+          setup: function (ed2) {
+            ed2.on('init', function () { ed2.setContent(html); });
+          }
+        });
+      }, 400);
     });
   }
 });

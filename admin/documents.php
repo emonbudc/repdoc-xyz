@@ -170,7 +170,7 @@ admin_notice();
         <div class="empty-state-sm">No submissions yet. Entries appear here each time birth, NID or Smart NID is generated.</div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data adm-log-table">
+            <table class="data adm-log-table adm-doc-table">
                 <thead>
                     <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Action</th><th>Time</th></tr>
                 </thead>

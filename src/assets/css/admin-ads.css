@@ -197,21 +197,49 @@
 }
 
 .admin-body .ad-spot-demo {
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     flex: 0 0 98px;
     width: 98px;
-    height: 66px;
+    min-height: 66px;
+    padding: 6px 4px;
     border-radius: 10px;
-    background: var(--bg-muted);
+    background: #EAF1FE;
     overflow: hidden;
+}
+
+.admin-body .ad-demo-text {
+    font-size: .7rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0A2540;
+    white-space: nowrap;
+}
+
+.admin-body .ad-spot-radio {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: #fff;
+}
+
+.admin-body .ad-spot.is-selected .ad-spot-radio,
+.admin-body .ad-spot:has(input:checked) .ad-spot-radio {
+    border-color: var(--primary);
+    background: radial-gradient(circle at center, var(--primary) 0 5px, #fff 6px);
 }
 
 .admin-body .ad-demo-shape {
     display: block;
+    max-height: 42px;
     border: 1px solid rgba(35, 33, 54, .14);
     border-radius: 3px;
-    background: linear-gradient(135deg, var(--a-rose), var(--a-lilac));
+    background: #fff;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
 }
 

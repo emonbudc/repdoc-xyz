@@ -2010,3 +2010,223 @@ html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi
     margin: 0 0 0 8px;
     vertical-align: middle;
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Round-4 fixes (2026-12-08, post Round-3 visual re-audit).
+   Method note: every rule below was written against the ACTUAL
+   markup the templates emit. Several Round-1–3 misses happened
+   because the styled selector assumed a structure the template
+   doesn't produce (e.g. `.adm-inline-cell.cell-sub` on the td
+   itself, while the templates nest .cell-sub spans INSIDE an
+   .adm-inline-cell td). layout.php now loads ?v=11.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── R4-1 · Log tables: true single-line compact rows ──────────
+   Root cause of the tall rows: app.css sets .cell-sub{display:block}
+   and transactions/documents/bad-requests nest name+meta spans
+   inside one td (.adm-inline-cell > .cell-name + .cell-sub, or a
+   td carrying .cell-sub with nested .cell-sub spans), so every
+   cell stacked two lines with the td divider. Force the nested
+   spans inline inside the log tables (new .adm-log-table class
+   on the three templates) and tighten the cell padding. */
+.admin-body table.data.adm-log-table td {
+    padding: 7px 12px;
+    font-size: .84rem;
+    vertical-align: middle;
+}
+.admin-body table.data.adm-log-table th { padding: 8px 12px; }
+.admin-body table.data.adm-log-table .adm-inline-cell .cell-name,
+.admin-body table.data.adm-log-table .adm-inline-cell .cell-sub,
+.admin-body table.data.adm-log-table td.cell-sub .cell-name,
+.admin-body table.data.adm-log-table td.cell-sub .cell-sub,
+.admin-body table.data.adm-log-table .adm-ellipsis {
+    display: inline;
+}
+.admin-body table.data.adm-log-table .adm-inline-cell .cell-sub::before,
+.admin-body table.data.adm-log-table td.cell-sub .cell-sub::before {
+    content: " · ";
+    color: var(--text-muted);
+}
+
+/* ── R4-2 · Document Log: server-rendered placeholder tile ─────
+   doc_file_cell() now checks is_file() server-side and emits this
+   standalone tile when the upload is gone, so the cell is never a
+   blank grey box (the img's grey .doc-thumb background was the
+   box the audit kept seeing). */
+.admin-body .doc-thumb-ph-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: #EAF1FE;
+    color: var(--text-muted);
+}
+
+/* ── R4-3 · Sent Emails: status is a real chip, error muted ────
+   .em-error had NO rule in any stylesheet, and the pill shape
+   depended on layers the audit found flattened — pin the full
+   chip shape for pass/fail inside data tables. */
+.admin-body table.data td .pill-pass,
+.admin-body table.data td .pill-fail {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+.admin-body .em-error {
+    display: block;
+    margin-top: 3px;
+    font-size: .74rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+
+/* ── R4-4 · TinyMCE: toolbar row stays visible ─────────────────
+   (Init fix lives in blogs/edit.php: license_key gpl + explicit
+   base_url/suffix, so the silver theme/skin actually resolve.) */
+.admin-body .tox-tinymce {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.admin-body .tox .tox-editor-header { display: block; }
+
+/* ── R4-5 · Category headings: small muted labels ──────────────
+   Dashboard sections use .ld-section-* (admin-dashboard.css:
+   1.05rem/800 title + grey pill count); catalogue pages use
+   .adm-cat-head (icon removed from the markup in Round 4).
+   Both become the Space's small muted label + muted count. */
+.admin-body .adm-cat-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.admin-body .adm-cat-head .n {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--text-muted);
+}
+.admin-body .ld-section-head { margin-bottom: 10px; }
+.admin-body .ld-section-title {
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.admin-body .ld-section-count {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* ── R4-7 · Profile banner: credit chip gets the amber glass ─── */
+.adm-pill-glass.is-amber {
+    background: rgba(245, 158, 11, .30);
+    border-color: rgba(253, 224, 130, .55);
+}
+
+/* ── R4-8 · Changelog cards: no left accent, small toggle ──────
+   The page's inline <style> sits in the body after the head
+   sheets; these .admin-body-scoped rules outrank it. The toggle
+   stretched full-width because .cl-todo-body is a flex column
+   (default align stretch) — align-items:flex-start is also now
+   in the page's own inline style. Delete carries a text label
+   since Round 4 (src/todo.php), so it reads as a button. */
+.admin-body .cl-todo-item {
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+.admin-body .cl-todo-body { align-items: flex-start; }
+.admin-body .cl-subtask-toggle-btn { align-self: flex-start; }
+
+/* ── R4-9 · File-pick pattern (hidden input + label button) ────
+   The ::file-selector-button styling never took on the native
+   inputs, so the five remaining native inputs (blog cover,
+   software thumb, profile avatar, chairman photo) now use this
+   pattern; My Union Files keeps its .muf-filepick pattern and
+   only gained the missing filename-updating onchange. */
+.admin-body .adm-filepick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.admin-body .adm-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+.admin-body .adm-filepick > label.btn { cursor: pointer; margin: 0; }
+.admin-body .adm-file-input:focus-visible + label.btn {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+.admin-body .adm-file-name {
+    font-size: .82rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+/* ── R4-10 · My Union staff "এডিট" disclosure as a small button ─ */
+.admin-body summary.adm-details-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 5px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-primary);
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.admin-body summary.adm-details-btn::-webkit-details-marker { display: none; }
+.admin-body summary.adm-details-btn::after {
+    content: "▾";
+    font-size: .68rem;
+    color: var(--text-muted);
+}
+.admin-body details[open] > summary.adm-details-btn::after { content: "▴"; }
+
+/* ── R4-12 · Nav-order: white rows + standard small buttons ────
+   Higher-specificity pins (the Round-2/3 rules sat at the same
+   specificity as admin-content.css and could be overridden by
+   layer order on the served page). */
+.admin-body .navord-list .navord-row { background: #fff; }
+.admin-body .navord-list .navord-row.is-locked { background: #fff; }
+.admin-body .navord-row .navord-move,
+.admin-body .navord-row .navord-handle {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-muted);
+}

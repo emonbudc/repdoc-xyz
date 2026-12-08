@@ -593,16 +593,16 @@ function admin_page_start(string $title, string $active): void
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
     <link rel="stylesheet" href="../src/assets/css/admin.css?v=15">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=2">
+        <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=3">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=8">
     <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=3">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=2">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=10">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=11">
     <?php if (str_starts_with($active, 'my-union-')): ?>
-        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=2">
+        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">
     <?php endif; ?>
     <?php if (in_array($active, ['my-union-offline-prottoyon.php', 'my-union-reports.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union-docs.css?v=7">

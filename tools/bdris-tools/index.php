@@ -14,6 +14,29 @@ function ix_bn($v): string
     return strtr((string)$v, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
 }
 
+function ix_time_bn(string $v): string
+{
+    // Stored as "d/m/Y, h:i A" (English digits) — the preview shows
+    // the same moment in Bengali digits with a day-part word.
+    $dt = DateTime::createFromFormat('d/m/Y, h:i A', trim($v));
+    if (!$dt instanceof DateTime) {
+        return $v;
+    }
+    $h = (int)$dt->format('G');
+    if ($h >= 5 && $h < 12) {
+        $part = 'সকাল';
+    } elseif ($h >= 12 && $h < 15) {
+        $part = 'দুপুর';
+    } elseif ($h >= 15 && $h < 18) {
+        $part = 'বিকাল';
+    } elseif ($h >= 18 && $h < 20) {
+        $part = 'সন্ধ্যা';
+    } else {
+        $part = 'রাত';
+    }
+    return ix_bn($dt->format('d/m/Y')) . ', ' . $part . ' ' . ix_bn($dt->format('h:i'));
+}
+
 function ix_apps(): array
 {
     $rows = bt_apps_list(true);
@@ -85,8 +108,8 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=3">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=6">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -94,11 +117,12 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 <div class="bt-shell">
 <div class="bt-scrim" id="btScrim" hidden></div>
 
-<aside class="bt-sidebar" id="btSidebar" aria-label="<?php echo ix_h($ixRoleTag); ?> panel">
+<aside class="bt-sidebar <?php echo $ixIsAdmin ? 'bt-sidebar-admin' : 'bt-sidebar-udc'; ?>" id="btSidebar" aria-label="<?php echo ix_h($ixRoleTag); ?> panel">
+  <?php if ($ixIsAdmin) { ?>
   <div class="bt-brand-row">
     <a class="bt-brand" href="<?php echo ix_h($ixPanelHome); ?>" aria-label="Repdoc <?php echo ix_h($ixRoleTag); ?> — প্যানেল হোম">
-      <img src="assets/repdoc/logo.png" alt="Repdoc" height="34">
-      <span class="bt-brand-tag"><?php echo ix_h($ixRoleTag); ?></span>
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
     </a>
     <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
       <span class="mi" aria-hidden="true">chevron_left</span>
@@ -107,19 +131,25 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
   <div class="bt-nav-search">
     <span class="mi" aria-hidden="true">search</span>
-    <input type="search" id="btNavSearch" placeholder="মেনু খুঁজুন" autocomplete="off" aria-label="মেনু খুঁজুন">
+    <input type="search" id="btNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="মেনু খুঁজুন">
     <kbd aria-hidden="true">/</kbd>
   </div>
+  <?php } else { ?>
+  <a class="bt-brand-udc" href="<?php echo ix_h($ixPanelHome); ?>" aria-label="Repdoc UDC Panel — প্যানেল হোম">
+    <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+  </a>
+  <p class="bt-side-caption">UDC Panel</p>
+  <?php } ?>
 
   <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
-    <a class="bt-link is-active" href="index.php" aria-current="page"><span class="mi" aria-hidden="true">dashboard</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <a class="bt-link is-active" href="index.php" aria-current="page"><span class="mi" aria-hidden="true">grid_view</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
     <p class="bt-side-label">আবেদন</p>
-    <a class="bt-link" href="form.php"><span class="mi" aria-hidden="true">child_friendly</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
-    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">elderly</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link" href="form.php"><span class="mi" aria-hidden="true">child_care</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">church</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
     <a class="bt-link" href="correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
     <p class="bt-side-label">রেকর্ড</p>
-    <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">archive</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
-    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge_type</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+    <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
   </nav>
 
   <div class="bt-side-user">
@@ -143,7 +173,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <a class="bt-topbar-brand" href="<?php echo ix_h($ixPanelHome); ?>" aria-label="Repdoc <?php echo ix_h($ixRoleTag); ?> — প্যানেল হোম">
       <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
     </a>
-    <p class="bt-topbar-title">ড্যাশবোর্ড</p>
+    <p class="bt-topbar-title"><?php if (!$ixIsAdmin) { ?>UDC<span class="bt-crumb-sep">/</span><?php } ?><span class="bt-crumb-cur">ড্যাশবোর্ড</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
       <span class="bt-topbar-user"<?php echo $ixMe ? ' title="' . ix_h((string)($ixMe['email'] ?? '')) . '"' : ''; ?>>
@@ -159,7 +189,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
     <section class="svc-grid" aria-label="সেবা">
       <a class="svc-card feature birth" href="form.php">
-        <span class="svc-icon"><span class="mi" aria-hidden="true">child_friendly</span></span>
+        <span class="svc-icon"><span class="mi" aria-hidden="true">child_care</span></span>
         <span class="svc-kicker">নতুন আবেদন</span>
         <h3>জন্ম নিবন্ধন</h3>
         <span class="svc-foot">ফর্ম পূরণ করুন<span class="mi" aria-hidden="true">arrow_forward</span></span>
@@ -171,7 +201,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         <span class="svc-foot">আবেদন করুন<span class="mi" aria-hidden="true">arrow_forward</span></span>
       </a>
       <a class="svc-card death" href="death.php">
-        <span class="svc-icon"><span class="mi" aria-hidden="true">elderly</span></span>
+        <span class="svc-icon"><span class="mi" aria-hidden="true">church</span></span>
         <span class="svc-kicker">নতুন আবেদন</span>
         <h3>মৃত্যু নিবন্ধন</h3>
         <span class="svc-foot">ফর্ম পূরণ করুন<span class="mi" aria-hidden="true">arrow_forward</span></span>
@@ -184,15 +214,16 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       </a>
     </section>
 
+    <div class="sec-head">
+      <h2>সাম্প্রতিক আবেদন</h2>
+      <div class="sp"></div>
+      <a class="link" href="saved.php">সব দেখুন <span class="mi" aria-hidden="true">arrow_forward</span></a>
+    </div>
     <section class="panel-card">
-      <div class="panel-head">
-        <h2>সাম্প্রতিক আবেদন</h2>
-        <a class="panel-all" href="saved.php">সব দেখুন<span class="mi" aria-hidden="true">arrow_forward</span></a>
-      </div>
       <?php if ($recent) { ?>
       <div class="table-wrap"><table><thead><tr><th>আবেদন নম্বর</th><th>নাম</th><th>ধরন</th><th>জমার সময়</th><th>কার্যালয়</th><th></th></tr></thead><tbody>
       <?php foreach ($recent as $row) { $kind = (string)($row['kind'] ?? 'birth'); $name = trim((string)($row['name_bn'] ?? $row['name_en'] ?? '')); ?>
-      <tr><td class="app"><?php echo ix_h((string)($row['application'] ?? '—')); ?></td><td class="name"><?php echo ix_h($name !== '' ? $name : '—'); ?></td><td><span class="badge <?php echo ix_h($kindClass($kind)); ?>"><?php echo ix_h($kindLabel($kind)); ?></span></td><td class="muted"><?php echo ix_h((string)($row['submitted_at'] ?? '—')); ?></td><td class="muted"><?php echo ix_h((string)($row['office'] ?? '—')); ?></td><td><a class="row-link" href="<?php echo ix_h($appLink($row)); ?>">বিস্তারিত</a></td></tr>
+      <tr><td><?php echo ix_h((string)($row['application'] ?? '—')); ?></td><td class="name"><?php echo ix_h($name !== '' ? $name : '—'); ?></td><td><span class="badge <?php echo ix_h($kindClass($kind)); ?>"><?php echo ix_h($kindLabel($kind)); ?></span></td><td><?php echo ix_h(ix_time_bn((string)($row['submitted_at'] ?? '')) ?: '—'); ?></td><td><?php echo ix_h((string)($row['office'] ?? '—')); ?></td><td><a class="row-link" href="<?php echo ix_h($appLink($row)); ?>">বিস্তারিত</a></td></tr>
       <?php } ?>
       </tbody></table></div>
       <?php } else { ?>
@@ -204,11 +235,11 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 </div>
 
 <nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
-  <a class="is-active" href="index.php" aria-current="page"><span class="mi" aria-hidden="true">dashboard</span>ড্যাশবোর্ড</a>
-  <a href="form.php"><span class="mi" aria-hidden="true">child_friendly</span>জন্ম</a>
+  <a class="is-active" href="index.php" aria-current="page"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
+  <a href="form.php"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
   <a href="correction.php"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
-  <a href="death.php"><span class="mi" aria-hidden="true">elderly</span>মৃত্যু</a>
-  <a href="saved.php"><span class="mi" aria-hidden="true">archive</span>সংরক্ষিত</a>
+  <a href="death.php"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
 <script>

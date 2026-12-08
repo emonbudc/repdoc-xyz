@@ -1278,7 +1278,7 @@ function ff_action_relay_poll_session(string $sid, array $state): array
         return ['ok' => false, 'message' => 'রিলে লিংকটি পাওয়া যায়নি'];
     }
     $parentId = (int) $row['id'];
-    $progress = static function (array $slots) use ($state): array {
+    $progress = static function (array $slots) use (&$state): array {
         $out = [];
         $done = 0;
         foreach ($slots as $s) {

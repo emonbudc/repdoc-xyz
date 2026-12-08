@@ -104,7 +104,7 @@ admin_notice();
         <div class="empty-state-sm">No transactions. A tool priced at 0 is never charged, and admins are never charged.</div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="data adm-log-table">
                 <thead>
                     <tr><th>#</th><th>User</th><th>Change</th><th>Balance</th><th>Tool</th><th>Reason</th><th>By</th><th>Time</th></tr>
                 </thead>

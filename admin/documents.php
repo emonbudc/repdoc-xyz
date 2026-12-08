@@ -86,11 +86,20 @@ function doc_file_cell(array $row, string $kind): string
 {
     $path = (string) ($row[$kind] ?? '');
     if ($path === '') return '—';
-    // Files under love/ are blocked from direct web access — stream them
-    // through the admin-only endpoint instead of linking the dead URL.
-    $url = str_starts_with($path, 'love/')
-        ? repdoc_url('admin/document-file.php?log=' . (int) $row['id'] . '&kind=' . $kind)
-        : repdoc_url($path);
+    // Resolve the file on disk first. The root .htaccess 301-redirects
+    // every genaretor/ URL to the login-guarded tools host, so a direct
+    // <img src> never reaches the file — it rendered as a blank grey box
+    // (and the onerror placeholder never fired for love/ paths that
+    // streamed a 404 page either). When the file exists, stream it
+    // through the admin-only endpoint; when it doesn't, render the
+    // placeholder tile server-side. No blank boxes either way.
+    $rel = ltrim($path, '/');
+    $exists = (str_starts_with($rel, 'love/') || str_starts_with($rel, 'genaretor/'))
+        && is_file(REPDOC_ROOT . '/' . $rel);
+    if (!$exists) {
+        return '<span class="doc-thumb-ph doc-thumb-ph-only" aria-hidden="true"><span class="material-icons">image</span></span>';
+    }
+    $url = repdoc_url('admin/document-file.php?log=' . (int) $row['id'] . '&kind=' . $kind);
     return '<a href="' . e($url) . '" target="_blank" rel="noopener">'
          . '<img class="doc-thumb" src="' . e($url) . '" alt="" loading="lazy" onerror="this.classList.add(\'is-missing\')">'
          . '<span class="doc-thumb-ph" aria-hidden="true"><span class="material-icons">image</span></span>'
@@ -156,7 +165,7 @@ admin_notice();
         <div class="empty-state-sm">No submissions yet. Entries appear here each time birth, NID or Smart NID is generated.</div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="data adm-log-table">
                 <thead>
                     <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Action</th><th>Time</th></tr>
                 </thead>

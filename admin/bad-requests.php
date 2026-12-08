@@ -205,7 +205,7 @@ admin_notice();
             <div class="empty-state-sm">No records for this filter — nothing missing or blocked has been tracked yet.</div>
         <?php else: ?>
             <div class="table-wrap">
-                <table class="data">
+                <table class="data adm-log-table">
                     <thead>
                         <tr>
                             <th>Status</th>

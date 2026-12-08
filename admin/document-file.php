@@ -8,9 +8,10 @@ declare(strict_types=1);
  * love/uploads/, which the web server blocks from direct access — so the
  * direct URL the Document Logs list used to print always failed (403).
  * This endpoint authenticates an admin, loads the log row, checks the
- * stored path stays inside love/, then streams the file inline. Web-path
- * files (genaretor/... uploads) are not served here; the list links those
- * directly as before.
+ * stored path stays inside love/ or genaretor/, then streams the file
+ * inline. Web-path files (genaretor/... uploads) are streamed here too:
+ * the root .htaccess 301-redirects genaretor/ URLs to the login-guarded
+ * tools host, so a direct <img> link can never reach them.
  */
 
 require_once __DIR__ . '/../src/bootstrap.php';
@@ -36,15 +37,17 @@ if ($logId > 0 && ($db = repdoc_db())) {
     }
 }
 
-// Only love/ paths are private-streamed; anything else is a bad request here.
+// Only love/ and genaretor/ paths are streamed; anything else is a bad request here.
 $full = '';
-if ($path !== '' && str_starts_with($path, 'love/')) {
-    $root = realpath(REPDOC_ROOT . '/love');
+if ($path !== '') {
     $real = realpath(REPDOC_ROOT . '/' . ltrim($path, '/'));
-    if ($root !== false && $real !== false
-        && str_starts_with($real, $root . DIRECTORY_SEPARATOR)
-        && is_file($real)) {
-        $full = $real;
+    if ($real !== false && is_file($real)) {
+        foreach ([realpath(REPDOC_ROOT . '/love'), realpath(REPDOC_ROOT . '/genaretor')] as $root) {
+            if ($root !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
+                $full = $real;
+                break;
+            }
+        }
     }
 }
 

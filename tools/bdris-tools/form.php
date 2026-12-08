@@ -2879,8 +2879,10 @@ const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
 const $=function(s){return document.querySelector(s)};
 const $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 const api=function(n){return location.pathname+'?action='+n};
-function toast(msg,bad){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.className='toast'},4200)}
-async function post(name,data){const r=await fetch(api(name),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data||{})});let j=null;try{j=await r.json()}catch(e){throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}if(!r.ok||!j||!j.ok){throw new Error((j&&(j.message||j.error))||'অনুরোধ ব্যর্থ হয়েছে')}return j}
+function toast(msg,bad){if(bad&&window.__popMsgAt&&window.__popMsgAt.msg===msg&&Date.now()-window.__popMsgAt.at<2500)return;const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.className='toast'},4200)}
+const SESSION_EXPIRED_MSG='সেশন শেষ হয়ে গেছে — আবার লগইন করুন';
+function isSessionExpired(r){try{return !!(r&&(r.redirected||/login/i.test(String(r.url||''))))}catch(e){return false}}
+async function post(name,data){const r=await fetch(api(name),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data||{})});let j=null;try{j=await r.json()}catch(e){if(isSessionExpired(r)){showFormError(SESSION_EXPIRED_MSG);throw new Error(SESSION_EXPIRED_MSG)}throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}if(!r.ok||!j||!j.ok){throw new Error((j&&(j.message||j.error))||'অনুরোধ ব্যর্থ হয়েছে')}return j}
 function val(id){const e=document.getElementById(id);return e?String(e.value||'').trim():''}
 function enDigits(v){return String(v||'').replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d))})}
 function fullName(a,b){return (val(a)+' '+val(b)).trim()}
@@ -2939,7 +2941,7 @@ let typeTimer=null;$('#dob').addEventListener('input',function(){clearTimeout(ty
 function fmtSize(n){const b=Number(n)||0;if(b>=1048576)return (Math.round(b/104857.6)/10).toFixed(1)+' MB';return Math.max(1,Math.round(b/1024))+' KB'}
 function uploadProg(mode,loaded,total){const w=$('#uploadProg'),fill=$('#uploadFill'),t=$('#uploadProgText');if(!w||!fill||!t)return;w.classList.remove('hidden');if(mode==='determinate'){w.classList.remove('indeterminate');const pct=total>0?Math.min(100,Math.round(loaded/total*100)):0;fill.style.width=pct+'%';t.textContent=pct+'%'+(total>0?' · '+fmtSize(loaded)+' / '+fmtSize(total):'');return}if(mode==='forward'){w.classList.add('indeterminate');fill.style.width='';t.textContent='BDRIS-এ পাঠানো হচ্ছে…';return}w.classList.remove('indeterminate');fill.style.width='100%';t.textContent='সম্পন্ন'}
 function hideUploadProg(){const w=$('#uploadProg');if(!w)return;w.classList.add('hidden');w.classList.remove('indeterminate');const f=$('#uploadFill');if(f)f.style.width='0%';const t=$('#uploadProgText');if(t)t.textContent='0%'}
-function uploadXhr(f,type,typeName,onProgress){return new Promise(function(resolve,reject){const xhr=new XMLHttpRequest();xhr.open('POST',api('upload'));xhr.setRequestHeader('Accept','application/json');xhr.upload.onprogress=function(e){if(e.lengthComputable)onProgress(e.loaded,e.total)};xhr.upload.onload=function(){uploadProg('forward')};xhr.onload=function(){let j=null;try{j=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status<200||xhr.status>=300||!j||!j.ok){reject(new Error((j&&(j.message||j.error))||'আপলোড হয়নি'));return}resolve(j)};xhr.onerror=function(){reject(new Error('নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন'))};const fd=new FormData();fd.append('file',f);fd.append('attachmentType',String(type));fd.append('attachmentName',typeName);xhr.send(fd)})}
+function uploadXhr(f,type,typeName,onProgress){return new Promise(function(resolve,reject){const xhr=new XMLHttpRequest();xhr.open('POST',api('upload'));xhr.setRequestHeader('Accept','application/json');xhr.upload.onprogress=function(e){if(e.lengthComputable)onProgress(e.loaded,e.total)};xhr.upload.onload=function(){uploadProg('forward')};xhr.onload=function(){let j=null;try{j=JSON.parse(xhr.responseText)}catch(e){}if(!j&&xhr.responseURL&&/login/i.test(String(xhr.responseURL))){showFormError(SESSION_EXPIRED_MSG);reject(new Error(SESSION_EXPIRED_MSG));return}if(xhr.status<200||xhr.status>=300||!j||!j.ok){reject(new Error((j&&(j.message||j.error))||'আপলোড হয়নি'));return}resolve(j)};xhr.onerror=function(){reject(new Error('নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন'))};const fd=new FormData();fd.append('file',f);fd.append('attachmentType',String(type));fd.append('attachmentName',typeName);xhr.send(fd)})}
 
 function setHidden(k,v){const map={div:'geoDiv',dist:'geoDist',city:'geoCity',union:'geoUnion',ward:'geoWard',area:'geoArea',locationId:'geoLocationId',cityLevel:'geoCityLevel',wardKind:'geoWardKind'};const e=document.getElementById(map[k]);if(e)e.value=String(v)}
 function syncGeoName(selId,hidBn,hidEn){const el=document.getElementById(selId);const o=el?el.options[el.selectedIndex]:null;const bn=document.getElementById(hidBn);const en=document.getElementById(hidEn);if(!bn||!en)return;if(!o||!o.value){bn.value='';en.value='';return}bn.value=o.textContent;en.value=o.dataset.nameEn||''}
@@ -3009,7 +3011,7 @@ function setCustomVillage(on,clear){const bn=$('#birthPlaceVilAreaTownBn');const
 function resetVoterAreaFields(){const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ ';if(en)en.value='Village: ';setCustomVillage(false);const s=$('#voterArea');if(s)s.dataset.applied=''}
 function fillVoterAreas(){const s=$('#voterArea');if(!s)return;if(!isBaluaOffice()){s.disabled=true;return}const w=selectedWardNo();clearSelect(s,w?'এলাকা নির্বাচন করুন':'আগে ওয়ার্ড নির্বাচন করুন');s.disabled=!w;if(!w)return;voterAreas.filter(function(a){return a.ward===w}).forEach(function(a){const o=document.createElement('option');o.value=a.id;o.textContent=a.bn;o.dataset.bn=a.bn;o.dataset.en=a.en;s.appendChild(o)});const o=document.createElement('option');o.value='__other';o.textContent='অন্যান্য (নিজে লিখুন)';s.appendChild(o)}
 function onWardVoterChange(){if(!isBaluaOffice()){syncManualAddress();return}const s=$('#voterArea');if(s&&s.dataset.applied==='1')resetVoterAreaFields();fillVoterAreas()}
-function applyVoterArea(){const s=$('#voterArea');const o=s&&s.options[s.selectedIndex];if(!o||!o.value){if(s&&s.dataset.applied==='1')resetVoterAreaFields();return}if(o.value==='__other'){const hb=$('#birthPlaceHouseRoadBn');const he=$('#birthPlaceHouseRoadEn');if(hb)hb.value='গ্রামঃ ';if(he)he.value='Village: ';setCustomVillage(true,true);s.dataset.applied='1';const inp=$('#birthPlaceVilAreaTownBn');if(inp)inp.focus();return}setCustomVillage(false);const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ '+o.dataset.bn;if(en)en.value='Village: '+o.dataset.en;s.dataset.applied='1'}
+function applyVoterArea(){const s=$('#voterArea');const o=s&&s.options[s.selectedIndex];if(!o||!o.value){if(s&&s.dataset.applied==='1')resetVoterAreaFields();return}if(o.value==='__other'){const hb=$('#birthPlaceHouseRoadBn');const he=$('#birthPlaceHouseRoadEn');if(hb)hb.value='গ্রামঃ ';if(he)he.value='Village: ';setCustomVillage(true,true);s.dataset.applied='1';const inp=$('#birthPlaceVilAreaTownBn');if(inp)try{inp.focus({preventScroll:true})}catch(e){}return}setCustomVillage(false);const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ '+o.dataset.bn;if(en)en.value='Village: '+o.dataset.en;s.dataset.applied='1'}
 $('#birthPlaceDiv').addEventListener('change',onDivision);
 $('#birthPlaceDist').addEventListener('change',onDistrict);
 $('#birthPlaceCityCorpCantOrUpazila').addEventListener('change',onCity);
@@ -3028,7 +3030,7 @@ let verifiedLocation=<?php echo (int)($ffState['verified_location'] ?? 0); ?>;
 let verifiedPhone=<?php echo json_encode((string)preg_replace('/\D+/', '', (string)($ffState['otp_phone'] ?? ''))); ?>;
 if(verified){const vs=$('#verifyStatus');vs.className='status ok';vs.querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}
 function requireBasic(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return false}if(!fullName('personFirstEn','personLastEn')||!fullName('personFirstBn','personLastBn')){toast('শিশুর নাম আগে দিন',true);return false}if(!/^\d{11}$/.test(enDigits(val('phone')).replace(/\D/g,''))){toast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন',true);return false}if(!val('relationWithApplicant')||!val('applicantName')){toast('আবেদনকারীর তথ্য দিন',true);return false}return true}
-$('#sendOtpBtn').addEventListener('click',async function(){if(!requireBasic())return;const b=this;setBusy(b,true);try{await saveApplicantDefault();const j=await post('send_otp',otpPayload());toast(j.message||'ওটিপি পাঠানো হয়েছে');$('#otpBox').classList.remove('hidden');$('#otp').focus();$('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
+$('#sendOtpBtn').addEventListener('click',async function(){if(!requireBasic())return;const b=this;setBusy(b,true);try{await saveApplicantDefault();const j=await post('send_otp',otpPayload());toast(j.message||'ওটিপি পাঠানো হয়েছে');$('#otpBox').classList.remove('hidden');const oe=$('#otp');if(oe)try{oe.focus({preventScroll:true})}catch(e){}$('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
 $('#verifyOtpBtn').addEventListener('click',async function(){const code=enDigits(val('otp')).replace(/\D/g,'');if(code.length<4){toast('ওটিপি কোড দিন',true);return}const b=this;setBusy(b,true);try{await saveApplicantDefault();const p=otpPayload();p.otp=code;const j=await post('verify_otp',p);verified=true;verifiedLocation=Number(val('geoLocationId'))||0;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');toast(j.message||'যাচাই হয়েছে');$('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
 
 $('#uploadBtn').addEventListener('click',function(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return}const type=val('attachmentType');if(!type){toast('আগে জন্ম তারিখ দিন',true);return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){toast('এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন',true);return}$('#fileInput').click()});
@@ -3053,7 +3055,7 @@ function updateReview(){
  setText('rvDocs',uploaded.map(function(a){return a.typeName||('সংযুক্তি #'+a.type)}).join(', '));
 }
 function clearFormError(){if(window.ffCloseErrPop)window.ffCloseErrPop()}
-function showFormError(msg,quiet){if(window.ffShowErrPop){window.ffShowErrPop(msg)}else{toast(msg,true)}}
+function showFormError(msg,quiet){window.__popMsgAt={msg:msg,at:Date.now()};if(window.ffShowErrPop){window.ffShowErrPop(msg)}else{toast(msg,true)}}
 function clearFieldErrors(){$$('.field-err').forEach(function(n){n.remove()});$$('.is-invalid').forEach(function(n){n.classList.remove('is-invalid');n.removeAttribute('aria-invalid')})}
 function showFieldErrors(errors,fields){
  clearFieldErrors();
@@ -3067,7 +3069,7 @@ function showFieldErrors(errors,fields){
   host.insertAdjacentElement('afterend',n);
   if(!first)first=el;
  });
- if(first){first.scrollIntoView({behavior:'smooth',block:'center'});try{first.focus({preventScroll:true})}catch(e){try{first.focus()}catch(_){}}}
+ if(first){try{first.focus({preventScroll:true})}catch(e){}}
 }
 function clearFieldError(el){if(!el||!el.id)return;const n=document.querySelector('.field-err[data-for="'+el.id+'"]');if(n)n.remove();el.classList.remove('is-invalid');el.removeAttribute('aria-invalid')}
 appForm.addEventListener('input',function(e){clearFieldError(e.target);updateReview();scheduleDraft()});
@@ -3084,12 +3086,10 @@ newSubmitKey();
 function hideSubmitBoxes(){const e=$('#submitErr');if(e){e.classList.add('hidden');e.textContent=''}const o=$('#submitOk');if(o){o.classList.add('hidden');o.innerHTML=''}}
 function showSubmitError(msg){const box=$('#submitErr');if(box){box.textContent=msg;box.classList.remove('hidden')}else{showFormError(msg,true)}}
 function showSubmitSuccess(j){
- const box=$('#submitOk');if(!box)return;
- box.innerHTML='';
- const m=document.createElement('div');m.textContent=j.message||'আবেদন জমা হয়েছে';box.appendChild(m);
- if(j.application){const a=document.createElement('div');a.appendChild(document.createTextNode('আবেদনপত্র নম্বর: '));const s=document.createElement('strong');s.textContent=j.application;a.appendChild(s);box.appendChild(a)}
- const link=document.createElement('a');link.className='btn btn-ghost btn-sm';link.style.marginTop='8px';link.href=location.pathname+'?done=1';link.textContent='বিস্তারিত ও প্রিন্ট';box.appendChild(link);
- box.classList.remove('hidden');
+ // A successful submit (including the server's duplicate-key replay
+ // of an earlier success) goes straight to the application print
+ // page — the one allowed page change in this form.
+ window.location.href=location.pathname+'?done=1';
 }
 appForm.addEventListener('submit',function(e){
  e.preventDefault();
@@ -3105,7 +3105,7 @@ appForm.addEventListener('submit',function(e){
  const send=function(){
   const fd=new FormData(appForm);fd.set('submitKey',submitKey);
   fetch(api('submit'),{method:'POST',headers:{'Accept':'application/json'},body:fd})
-  .then(function(r){return r.json().catch(function(){throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}).then(function(j){if(!r.ok||!j||!j.ok){const err=new Error((j&&(j.message||j.error))||'আবেদন জমা হয়নি');err.payload=j;err.server=true;throw err}return j})})
+  .then(function(r){return r.json().catch(function(){if(isSessionExpired(r)){const se=new Error(SESSION_EXPIRED_MSG);se.server=true;se.sessionExpired=true;throw se}throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}).then(function(j){if(!r.ok||!j||!j.ok){const err=new Error((j&&(j.message||j.error))||'আবেদন জমা হয়নি');err.payload=j;err.server=true;throw err}return j})})
   .then(function(j){
    setBusy(b,false);b.classList.remove('btn-busy');
    draftOff=true;draftDirty=false;dropDraft();hideDraftBar();
@@ -3119,6 +3119,7 @@ appForm.addEventListener('submit',function(e){
    // key — the server-side idempotency guard makes this safe.
    if(!err.server&&netTries<2){netTries++;send();return}
    setBusy(b,false);b.classList.remove('btn-busy');
+   if(err&&err.sessionExpired){showFormError(SESSION_EXPIRED_MSG);return}
    const p=(err&&err.payload)||{};const hasFields=Array.isArray(p.errors)&&p.errors.length>0;
    if(hasFields)showFieldErrors(p.errors,p.fields);
    showSubmitError((p.message||err.message||'আবেদন জমা হয়নি')+' — তথ্য ঠিক করে আবার চেষ্টা করুন');
@@ -3270,6 +3271,7 @@ async function startSessRelay(){
   try{
     var r=await fetch('relay.php?action=create_session',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({slots:missing.map(function(t){return {type:t.id,typeName:t.name}})})});
     var j=null;try{j=await r.json()}catch(e){}
+    if(!j&&(r.redirected||/login/i.test(String(r.url||''))))throw new Error('সেশন শেষ হয়ে গেছে — আবার লগইন করুন');
     if(!r.ok||!j||!j.ok)throw new Error((j&&j.message)||'QR কোড তৈরি করা যায়নি');
     sToken=j.token;
     sUrl=j.url||'';

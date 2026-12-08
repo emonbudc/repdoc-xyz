@@ -2795,8 +2795,6 @@ if ($rowParts) {
         d.className = 'alert' + (type === 'success' ? ' ok' : (type === 'info' ? ' info' : ''));
         d.textContent = msg;
         alertBox.appendChild(d);
-        if (scroll === false) return;
-        try { alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { alertBox.scrollIntoView(); }
     }
 
     function setSave(cls, msg) {
@@ -2817,7 +2815,7 @@ if ($rowParts) {
         }
         if (j && j.clear_captcha) {
             var input = form && form.querySelector('input[name="captchaAns"]');
-            if (input) { input.value = ''; input.focus(); }
+            if (input) { input.value = ''; try { input.focus({ preventScroll: true }); } catch (e) {} }
         }
     }
 
@@ -2836,10 +2834,8 @@ if ($rowParts) {
             if (j.otp_time) { time.textContent = 'পাঠানোর সময়: ' + j.otp_time; time.style.display = ''; }
             else { time.style.display = 'none'; }
         }
-        var card = document.getElementById('cpOtpCard');
-        if (card) try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
         var otp = form && form.querySelector('input[name="otp"]');
-        if (otp) setTimeout(function () { otp.focus(); }, 250);
+        if (otp) setTimeout(function () { try { otp.focus({ preventScroll: true }); } catch (e) {} }, 250);
     }
 
     function setUploadProgress(pct, msg, state) {
@@ -2896,6 +2892,11 @@ if ($rowParts) {
         return f;
     }
 
+    var SESSION_EXPIRED_MSG = 'সেশন শেষ হয়ে গেছে — আবার লগইন করুন';
+    function sessExpired(r) {
+        try { return !!(r && (r.redirected || /login/i.test(String(r.url || '')))); } catch (e) { return false; }
+    }
+
     async function post(action, fd) {
         fd.set('cp_action', action);
         var r = await fetch(endpoint, {
@@ -2905,7 +2906,7 @@ if ($rowParts) {
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
         });
         var j = null;
-        try { j = await r.json(); } catch (e) { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); }
+        try { j = await r.json(); } catch (e) { throw new Error(sessExpired(r) ? SESSION_EXPIRED_MSG : 'সার্ভার থেকে সঠিক উত্তর আসেনি'); }
         if (!r.ok || !j || !j.ok) {
             throw new Error((j && j.message) || 'অনুরোধ ব্যর্থ হয়েছে');
         }
@@ -2933,6 +2934,10 @@ if ($rowParts) {
             xhr.addEventListener('load', function () {
                 var j = null;
                 try { j = JSON.parse(xhr.responseText || '{}'); } catch (e) { j = null; }
+                if (!j && xhr.responseURL && /login/i.test(String(xhr.responseURL))) {
+                    reject(new Error(SESSION_EXPIRED_MSG));
+                    return;
+                }
                 if (xhr.status < 200 || xhr.status >= 300 || !j || !j.ok) {
                     reject(new Error((j && j.message) || 'আপলোড ব্যর্থ হয়েছে'));
                     return;
@@ -2971,7 +2976,6 @@ if ($rowParts) {
         if (doc.title) document.title = doc.title;
         history.replaceState(null, '', target);
         init();
-        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     }
 
     async function restartApp() {
@@ -2983,6 +2987,7 @@ if ($rowParts) {
             });
             var j = null;
             try { j = await r.json(); } catch (e) { j = null; }
+            if (!j && sessExpired(r)) throw new Error(SESSION_EXPIRED_MSG);
             if (!r.ok || !j || !j.ok) throw new Error((j && j.message) || 'নতুন ফর্ম খোলা যায়নি');
             await refreshApp(pageUrl);
         } catch (e) {
@@ -3193,7 +3198,9 @@ if ($rowParts) {
                 return;
             }
             if (j.done) {
-                await refreshApp(j.url || (pageUrl + '?done=1'));
+                // Successful submit: straight to the application print
+                // page — the one allowed page change in this form.
+                window.location.href = j.url || (pageUrl + '?done=1');
                 return;
             }
             if (j.redirect) {
@@ -3386,6 +3393,7 @@ async function startRelay(){
   try{
     var r=await fetch('relay.php?action=create_session',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({form_kind:'correction'})});
     var j=null;try{j=await r.json()}catch(e){}
+    if(!j&&(r.redirected||/login/i.test(String(r.url||''))))throw new Error('সেশন শেষ হয়ে গেছে — আবার লগইন করুন');
     if(!r.ok||!j||!j.ok)throw new Error((j&&j.message)||'QR কোড তৈরি করা যায়নি');
     token=j.token;url=j.url||'';
     if(linkRow&&url){linkText.textContent=url;linkRow.classList.remove('hidden')}

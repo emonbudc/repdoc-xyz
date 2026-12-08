@@ -182,7 +182,7 @@ admin_notice();
                     ?>
                     <article class="ad-placement-card">
                         <div class="ad-placement-demo" aria-hidden="true">
-                            <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;"></span>
+                            <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;color:#0A2540;"><?= (int) $demoWidth ?> × <?= (int) $demoHeight ?></span>
                         </div>
                         <div class="ad-placement-body">
                             <div class="ad-placement-title">

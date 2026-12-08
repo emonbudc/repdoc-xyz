@@ -131,8 +131,8 @@ admin_notice();
         <div class="pb-name"><?= e((string) ($row['fullname'] ?? '')) ?></div>
         <div class="pb-contact"><?= e((string) ($row['email'] ?? '')) ?></div>
         <div class="pb-pills">
-            <span class="adm-pill-glass">অ্যাডমিন</span>
-            <span class="adm-pill-glass"><?= e((string) ($row['status'] ?? '')) ?></span>
+            <span class="adm-pill-glass is-blue">অ্যাডমিন</span>
+            <span class="adm-pill-glass<?= ($row['status'] ?? '') === 'approved' ? ' is-green' : '' ?>"><?= e((string) ($row['status'] ?? '')) ?></span>
             <span class="adm-pill-glass"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span>
         </div>
     </div>

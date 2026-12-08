@@ -93,11 +93,12 @@ admin_page_start('Mouza Maps', $self);
                 থানা → মৌজা বেছে নিন, তারপর ম্যাপের শিট ডাউনলোড করুন। ফাইলগুলো Google Drive থেকেই আসে।
             </p>
         </div>
-        <div class="adm-stat-chips is-inline">
-            <span class="adm-stat-chip"><span class="n"><?= e(repdoc_maps_bn_digits($stats['upazilas'])) ?></span>থানা</span>
-            <span class="adm-stat-chip"><span class="n"><?= e(repdoc_maps_bn_digits($stats['mouzas'])) ?></span>মৌজা</span>
-            <span class="adm-stat-chip"><span class="n"><?= e(repdoc_maps_bn_digits($stats['files'])) ?></span>ম্যাপ ফাইল</span>
-        </div>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pin"/></svg></span><span class="stat-text"><span class="k">থানা</span><span class="v"><?= e(repdoc_maps_bn_digits($stats['upazilas'])) ?></span><span class="s">এই জেলায়</span></span></div>
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-target"/></svg></span><span class="stat-text"><span class="k">মৌজা</span><span class="v"><?= e(repdoc_maps_bn_digits($stats['mouzas'])) ?></span><span class="s">মোট মৌজা</span></span></div>
+        <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span><span class="stat-text"><span class="k">ম্যাপ ফাইল</span><span class="v"><?= e(repdoc_maps_bn_digits($stats['files'])) ?></span><span class="s">ডাউনলোডযোগ্য শিট</span></span></div>
     </div>
 
     <form class="mp-toolbar" method="get" action="<?= e($self) ?>">

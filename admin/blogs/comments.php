@@ -63,7 +63,7 @@ admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/com
         <h1 class="admin-title">কমেন্ট মডারেশন</h1>
         <p class="admin-sub">অপেক্ষমাণ কমেন্ট: <?= (int) $pending ?>টি — অনুমোদন, হোল্ড বা মুছে ফেলা এখান থেকেই।</p>
     </div>
-    <a class="btn btn-secondary btn-sm" href="index.php">← পোস্ট তালিকা</a>
+    <a class="btn btn-secondary btn-sm" href="blogs/index.php">← পোস্ট তালিকা</a>
 </div>
 
 <div class="adm-segments">

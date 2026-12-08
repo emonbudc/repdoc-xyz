@@ -524,7 +524,7 @@ admin_notice();
         <p>Are you sure you want to delete this task? This cannot be undone.</p>
         <div class="todo-modal-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="todoModalCancel">Cancel</button>
-            <button type="button" class="btn btn-primary btn-sm" id="todoModalConfirm">Delete</button>
+            <button type="button" class="btn btn-danger btn-sm" id="todoModalConfirm">Delete</button>
         </div>
     </div>
 </div>

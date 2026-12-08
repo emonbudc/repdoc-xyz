@@ -151,9 +151,9 @@ admin_notice();
                 </div>
             </div>
         <?php endforeach; ?>
-        <label class="field checkbox-inline" style="margin-top:6px">
-            <input type="checkbox" name="subscription_only" value="1" <?= $settings['subscription_only'] ? 'checked' : '' ?>>
-            <strong>Subscription-only মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
+        <label class="field adm-switch-row" style="margin-top:6px">
+            <span class="adm-switch"><input type="checkbox" name="subscription_only" value="1" <?= $settings['subscription_only'] ? 'checked' : '' ?>><span class="track"></span></span>
+            <span class="adm-switch-text"><strong>Subscription-only মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)</span>
         </label>
         <div class="field" style="margin-top:14px">
             <button type="submit" class="btn btn-primary">সেভ করুন</button>

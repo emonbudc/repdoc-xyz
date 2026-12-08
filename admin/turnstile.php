@@ -73,11 +73,11 @@ admin_notice();
     <div class="panel-head">বর্তমান অবস্থা</div>
     <div class="panel-body">
         <?php if ($keys['source'] === 'none'): ?>
-            <p style="margin:0"><strong style="color:#b45309">নিষ্ক্রিয়</strong> — কোনো কী সেট করা নেই। নিচে কী দুটো বসিয়ে সেভ করলেই লগইন ও আবেদন পেইজে ক্যাপচা চালু হবে।</p>
+            <p style="margin:0"><span class="adm-chip adm-chip-amber">নিষ্ক্রিয়</span> — কোনো কী সেট করা নেই। নিচে কী দুটো বসিয়ে সেভ করলেই লগইন ও আবেদন পেইজে ক্যাপচা চালু হবে।</p>
         <?php elseif ($keys['source'] === 'env'): ?>
-            <p style="margin:0"><strong style="color:#047857">সক্রিয়</strong> — কী আসছে GitHub Secrets (environment) থেকে। এই পেইজ থেকে বদলানো যাবে না।</p>
+            <p style="margin:0"><span class="adm-chip adm-chip-ok">সক্রিয়</span> — কী আসছে GitHub Secrets (environment) থেকে। এই পেইজ থেকে বদলানো যাবে না।</p>
         <?php else: ?>
-            <p style="margin:0"><strong style="color:#047857">সক্রিয়</strong> — কী আসছে এই পেইজের সেভ করা সেটিংস থেকে।</p>
+            <p style="margin:0"><span class="adm-chip adm-chip-ok">সক্রিয়</span> — কী আসছে এই পেইজের সেভ করা সেটিংস থেকে।</p>
         <?php endif; ?>
     </div>
 </div>
@@ -98,9 +98,9 @@ admin_notice();
                    placeholder="<?= $stored['secret_key'] !== '' ? 'সংরক্ষিত আছে — বদলাতে চাইলে নতুনটা লিখুন' : 'Cloudflare ড্যাশবোর্ড থেকে Secret Key-টা বসান' ?>">
             <p style="margin:6px 0 0;color:#5d6470;font-size:.85rem">নিরাপত্তার জন্য সংরক্ষিত Secret Key কখনো দেখানো হয় না। খালি রাখলে আগেরটাই থাকবে।</p>
         </div>
-        <label class="field checkbox-inline" style="margin-top:10px">
-            <input type="checkbox" name="clear" value="1">
-            দুটো কী-ই মুছে ক্যাপচা বন্ধ করুন
+        <label class="field adm-switch-row" style="margin-top:10px">
+            <span class="adm-switch"><input type="checkbox" name="clear" value="1"><span class="track"></span></span>
+            <span class="adm-switch-text">দুটো কী-ই মুছে ক্যাপচা বন্ধ করুন</span>
         </label>
         <div class="field" style="margin-top:16px">
             <button type="submit" class="btn btn-primary" <?= $keys['source'] === 'env' ? 'disabled' : '' ?>>সেভ করুন</button>

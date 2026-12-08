@@ -97,7 +97,7 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
         <h1 class="admin-title"><?= $post ? 'পোস্ট এডিট' : 'নতুন পোস্ট' ?></h1>
         <p class="admin-sub">শিরোনাম, লেখা, কভার, ট্যাগ ও SEO — সব এক ফর্মে। কভার ছাড়া লেখার ভিতরে ছবি নয় (প্রচ্ছদই একমাত্র ছবি)।</p>
     </div>
-    <a class="btn btn-secondary btn-sm" href="index.php">← পোস্ট তালিকা</a>
+    <a class="btn btn-secondary btn-sm" href="blogs/index.php">← পোস্ট তালিকা</a>
 </div>
 
 <div class="panel">
@@ -188,7 +188,7 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                     <p style="margin:0 0 12px"><label><strong>ট্যাগ</strong> (কমা দিয়ে)</label><br>
                         <input type="text" name="tags" value="<?= e($postTags) ?>">
                     </p>
-                    <p style="margin:0 0 12px"><label><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>> <strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</label></p>
+                    <p style="margin:0 0 12px"><label class="adm-switch-row"><span class="adm-switch"><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>><span class="track"></span></span><span class="adm-switch-text"><strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</span></label></p>
                     <fieldset class="adm-fieldset">
                         <legend><strong>কভার ছবি</strong></legend>
                         <?php if (!empty($post['cover_image'])): ?>
@@ -203,7 +203,7 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                     <?php if ($post && $post['status'] === 'published'): ?>
                     <p style="margin:0"><a class="btn btn-secondary" href="../../blogs/<?= e((string) $post['slug']) ?>/" target="_blank" rel="noopener" style="width:100%;text-align:center">লাইভ পোস্ট দেখুন</a></p>
                     <?php endif; ?>
-                    <p style="margin:10px 0 0"><a href="index.php">← পোস্ট তালিকায় ফিরুন</a></p>
+                    <p style="margin:10px 0 0"><a href="blogs/index.php">← পোস্ট তালিকায় ফিরুন</a></p>
                     <p id="autosave-note" style="margin:10px 0 0;color:#64748B;font-size:13px"></p>
                 </div>
             </div>

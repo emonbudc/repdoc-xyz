@@ -55,22 +55,36 @@ foreach ($allPosts as $ap) {
         <p class="admin-sub">সব পোস্ট, স্ট্যাটাস ও কমেন্ট এক জায়গায়।</p>
     </div>
     <div>
-        <a class="btn btn-primary btn-sm" href="edit.php">+ নতুন পোস্ট</a>
+        <a class="btn btn-primary btn-sm" href="blogs/edit.php">+ নতুন পোস্ট</a>
         <a class="btn btn-secondary btn-sm" href="../../blogs/" target="_blank" rel="noopener">পাবলিক ব্লগ</a>
     </div>
 </div>
 
-<div class="adm-stat-chips">
-    <span class="adm-stat-chip"><span class="n"><?= number_format($statTotal) ?></span> মোট পোস্ট</span>
-    <span class="adm-stat-chip"><span class="n"><?= number_format($statPub) ?></span> Published</span>
-    <span class="adm-stat-chip"><span class="n"><?= number_format($statDraft) ?></span> Draft</span>
-    <span class="adm-stat-chip<?= $pendingComments > 0 ? ' is-amber' : '' ?>"><span class="n"><?= number_format($pendingComments) ?></span> পেন্ডিং কমেন্ট</span>
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span>
+        <span class="stat-text"><span class="k">মোট পোস্ট</span><span class="v"><?= number_format($statTotal) ?></span><span class="s">সব স্ট্যাটাস মিলিয়ে</span></span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
+        <span class="stat-text"><span class="k">Published</span><span class="v"><?= number_format($statPub) ?></span><span class="s">লাইভ পোস্ট</span></span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-layout"/></svg></span>
+        <span class="stat-text"><span class="k">Draft</span><span class="v"><?= number_format($statDraft) ?></span><span class="s">অপ্রকাশিত</span></span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-mail"/></svg></span>
+        <span class="stat-text"><span class="k">পেন্ডিং কমেন্ট</span><span class="v"><?= number_format($pendingComments) ?></span><span class="s">মডারেশনের অপেক্ষায়</span></span>
+    </div>
 </div>
 
 <div class="panel">
     <div class="panel-head">পোস্ট তালিকা <span class="count"><?= count($posts) ?>টি</span>
-        <a class="panel-link" href="comments.php">কমেন্ট মডারেশন<?= $pendingComments > 0 ? ' (' . (int) $pendingComments . ')' : '' ?></a>
-        <a class="panel-link" href="categories.php">ক্যাটাগরি ও ট্যাগ</a>
+        <span style="margin-inline-start:auto;display:inline-flex;gap:8px">
+            <a class="btn btn-secondary btn-sm" href="blogs/comments.php">কমেন্ট মডারেশন<?= $pendingComments > 0 ? ' (' . (int) $pendingComments . ')' : '' ?></a>
+            <a class="btn btn-secondary btn-sm" href="blogs/categories.php">ক্যাটাগরি ও ট্যাগ</a>
+        </span>
     </div>
     <div class="panel-body">
         <?php if ($notice !== ''): ?>
@@ -112,7 +126,7 @@ foreach ($allPosts as $ap) {
             <tbody>
             <?php foreach ($posts as $p): ?>
                 <?php
-                $stCls = ['published' => 'pill-approved', 'draft' => '', 'scheduled' => 'pill-pending', 'archived' => 'pill-rejected'][(string) $p['status']] ?? '';
+                $stCls = ['published' => 'pill-approved', 'draft' => 'pill-user', 'scheduled' => 'pill-pending', 'archived' => 'pill-rejected'][(string) $p['status']] ?? '';
                 ?>
                 <tr>
                     <td>
@@ -122,15 +136,15 @@ foreach ($allPosts as $ap) {
                             <span class="adm-blog-thumb is-none"><span class="material-icons">image</span></span>
                         <?php endif; ?>
                     </td>
-                    <td><span class="cell-name"><?= e((string) $p['title']) ?></span><span class="cell-sub">/blogs/<?= e((string) $p['slug']) ?>/<?= !empty($p['featured']) ? ' · ★ Featured' : '' ?></span></td>
+                    <td><span class="cell-name adm-blog-title"><?= e((string) $p['title']) ?></span><span class="cell-sub">/blogs/<?= e((string) $p['slug']) ?>/<?= !empty($p['featured']) ? ' · ★ Featured' : '' ?></span></td>
                     <td><?= e((string) ($p['cat_name'] ?? '—')) ?></td>
                     <td><span class="pill <?= $stCls ?>"><?= e((string) $p['status']) ?></span><?php if ($p['status'] === 'scheduled' && !empty($p['published_at'])): ?><span class="cell-sub"><?= e((string) $p['published_at']) ?></span><?php endif; ?></td>
                     <td style="text-align:right"><?= (int) $p['views'] ?></td>
                     <td style="text-align:right"><?= (int) $p['comment_total'] ?><?php if ((int) $p['comment_pending'] > 0): ?> <span style="color:#B3261E;font-weight:700">(<?= (int) $p['comment_pending'] ?> pending)</span><?php endif; ?></td>
                     <td class="cell-sub"><?= e(substr((string) $p['updated_at'], 0, 10)) ?></td>
                     <td style="white-space:nowrap">
-                        <a class="btn btn-secondary btn-sm" href="edit.php?id=<?= (int) $p['id'] ?>">এডিট</a>
-                        <?php if ($p['status'] === 'published'): ?><a class="btn btn-secondary btn-sm" href="../../blogs/<?= e((string) $p['slug']) ?>/" target="_blank" rel="noopener">দেখুন</a><?php endif; ?>
+                        <a class="btn btn-secondary btn-sm" href="blogs/edit.php?id=<?= (int) $p['id'] ?>">এডিট</a>
+                        <?php if ($p['status'] === 'published'): ?><a class="btn btn-ghost btn-sm" href="../../blogs/<?= e((string) $p['slug']) ?>/" target="_blank" rel="noopener">দেখুন</a><?php endif; ?>
                         <form method="post" style="display:inline">
                             <?= csrf_field() ?>
                             <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">

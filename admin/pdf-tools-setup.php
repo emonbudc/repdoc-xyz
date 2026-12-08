@@ -40,12 +40,12 @@ admin_page_start('Pdf Tools Setup', 'pdf-tools-setup.php');
     <div class="panel-body">
         <table class="data">
             <tr><td>Python</td><td><?= e($st['python'] !== '' ? $st['python'] : 'পাওয়া যায়নি') ?></td></tr>
-            <tr><td>PyPDF2 (ভোটার কনভার্টার)</td><td><?= $st['pypdf_ok'] ? '✅ ' . e($st['pypdf']) : '❌ বসানো নেই' ?></td></tr>
-            <tr><td>PyMuPDF / fitz (জন্ম বই কনভার্টার)</td><td><?= $st['fitz_ok'] ? '✅ ' . e($st['fitz']) : '❌ বসানো নেই' ?></td></tr>
-            <tr><td>আপলোড ফোল্ডার লেখা যায়</td><td><?= $st['jobs_writable'] ? '✅ হ্যাঁ' : '❌ না' ?></td></tr>
+            <tr><td>PyPDF2 (ভোটার কনভার্টার)</td><td><?= $st['pypdf_ok'] ? '<span class="adm-chip adm-chip-ok"><span class="material-icons">check_circle</span>' . e($st['pypdf']) . '</span>' : '<span class="adm-chip adm-chip-bad"><span class="material-icons">cancel</span>বসানো নেই</span>' ?></td></tr>
+            <tr><td>PyMuPDF / fitz (জন্ম বই কনভার্টার)</td><td><?= $st['fitz_ok'] ? '<span class="adm-chip adm-chip-ok"><span class="material-icons">check_circle</span>' . e($st['fitz']) . '</span>' : '<span class="adm-chip adm-chip-bad"><span class="material-icons">cancel</span>বসানো নেই</span>' ?></td></tr>
+            <tr><td>আপলোড ফোল্ডার লেখা যায়</td><td><?= $st['jobs_writable'] ? '<span class="adm-chip adm-chip-ok"><span class="material-icons">check_circle</span>হ্যাঁ</span>' : '<span class="adm-chip adm-chip-bad"><span class="material-icons">cancel</span>না</span>' ?></td></tr>
             <tr><td>PHP আপলোড সীমা</td><td>upload <?= e((string) $st['upload_max']) ?> · post <?= e((string) $st['post_max']) ?> (টুলের ক্যাপ 50 MB)</td></tr>
             <tr><td>শেষ সেটআপ</td><td><?= e((string) ($st['state']['installed_at'] ?? 'কখনো নয়')) ?></td></tr>
-            <tr><td>সার্বিক অবস্থা</td><td><?= $st['ready'] ? '✅ কনভার্টার প্রস্তুত' : '⚠️ সেটআপ বাকি' ?></td></tr>
+            <tr><td>সার্বিক অবস্থা</td><td><?= $st['ready'] ? '<span class="adm-chip adm-chip-ok"><span class="material-icons">check_circle</span>কনভার্টার প্রস্তুত</span>' : '<span class="adm-chip adm-chip-amber"><span class="material-icons">warning</span>সেটআপ বাকি</span>' ?></td></tr>
         </table>
     </div>
 </div>

@@ -88,7 +88,9 @@ admin_notice();
 <div class="admin-page-head">
     <div>
         <h1 class="admin-title">Panel Marquee</h1>
+        <p class="admin-sub">সব প্যানেলের ওপরে স্ক্রলিং নোটিশ বার — মেসেজ, লিংক ও গতি এখান থেকে বদলান।</p>
     </div>
+    <span class="adm-chip <?= $settings['enabled'] ? 'adm-chip-ok' : 'adm-chip-amber' ?>"><?= $settings['enabled'] ? 'চালু আছে' : 'বন্ধ আছে' ?></span>
 </div>
 
 <div class="mq-grid">

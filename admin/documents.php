@@ -92,7 +92,7 @@ function doc_file_cell(array $row, string $kind): string
         ? repdoc_url('admin/document-file.php?log=' . (int) $row['id'] . '&kind=' . $kind)
         : repdoc_url($path);
     return '<a href="' . e($url) . '" target="_blank" rel="noopener">'
-         . '<img src="' . e($url) . '" alt="" loading="lazy" style="height:44px;max-width:70px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);display:block">'
+         . '<img class="doc-thumb" src="' . e($url) . '" alt="" loading="lazy">'
          . '</a>';
 }
 
@@ -170,9 +170,8 @@ admin_notice();
                     ?>
                     <tr>
                         <td class="cell-sub"><?= (int) $row['id'] ?></td>
-                        <td>
-                            <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span>
-                            <span class="cell-sub"><?= e((string) $row['email']) ?></span>
+                        <td class="adm-inline-cell">
+                            <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span><span class="cell-sub"><?= e((string) $row['email']) ?></span>
                         </td>
                         <td><span class="pill pill-approved"><?= e($allowedTools[$row['tool_key']] ?? $row['tool_key']) ?></span></td>
                         <td class="balance"><?= e((string) $row['ref']) ?: '—' ?></td>

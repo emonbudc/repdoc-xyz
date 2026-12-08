@@ -1070,6 +1070,8 @@
     font-size: .7rem; font-weight: 700;
     padding: 4px 10px; border-radius: 999px;
 }
+.adm-pill-glass.is-blue { background: rgba(22, 119, 255, .30); border-color: rgba(120, 175, 255, .55); }
+.adm-pill-glass.is-green { background: rgba(22, 163, 74, .32); border-color: rgba(110, 231, 160, .5); }
 
 .adm-profile-grid {
     display: grid;
@@ -1546,6 +1548,10 @@
     font-size: .92rem;
     font-weight: 700;
     color: var(--a-ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 .admin-body .panel-head .count {
     background: var(--primary-light);
@@ -1556,6 +1562,7 @@
     font-weight: 800;
 }
 .admin-body .panel-body { padding: 16px 18px; }
+.admin-body .adm-danger-zone .panel-head { color: var(--danger); }
 
 /* ── 3 · Segment / tab pills: one standard ───────────────────
    Light #EEF2F9 container, inactive = transparent, active =
@@ -1747,6 +1754,22 @@
     .admin-body .adm-tools-grid-auto { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
 
+/* Ghost button (Blog row "দেখুন" etc.) */
+.admin-body .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--primary);
+}
+.admin-body .btn-ghost:hover { background: var(--primary-light); color: var(--primary); }
+
+/* Blog list: keep tall post titles from stretching the row */
+.admin-body .adm-blog-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 /* ── 12 · Users quick links: simple rows, no nested cards ──── */
 .adm-row-links { display: flex; flex-direction: column; }
 .adm-row-link {
@@ -1790,6 +1813,15 @@
 /* ── 12 · Changelog: no thick left border, no nested cards ─── */
 .admin-body .cl-todo-item { box-shadow: var(--shadow-sm); }
 .admin-body .cl-todo-item.is-done { box-shadow: var(--shadow-sm); }
+.admin-body .panel .cl-item {
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 12px 0;
+}
+.admin-body .panel .cl-item:last-child { border-bottom: 0; }
 
 /* ── 12 · Ads: spot preview = flat #EAF1FE visual area ─────── */
 .admin-body .ad-spot-demo { background: #EAF1FE; }

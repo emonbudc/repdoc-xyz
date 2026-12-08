@@ -112,11 +112,8 @@ admin_notice();
                 <?php foreach ($rows as $tx): ?>
                     <tr>
                         <td class="cell-sub"><?= (int) $tx['id'] ?></td>
-                        <td>
-                            <a class="cell-name" href="transactions.php?user_id=<?= (int) $tx['user_id'] ?>">
-                                <?= e($tx['fullname'] ?: ('#' . (int) $tx['user_id'])) ?>
-                            </a>
-                            <span class="cell-sub"><?= e((string) $tx['email']) ?></span>
+                        <td class="adm-inline-cell">
+                            <a class="cell-name" href="transactions.php?user_id=<?= (int) $tx['user_id'] ?>"><?= e($tx['fullname'] ?: ('#' . (int) $tx['user_id'])) ?></a><span class="cell-sub"><?= e((string) $tx['email']) ?></span>
                         </td>
                         <td class="<?= ((int) $tx['delta']) >= 0 ? 'delta-plus' : 'delta-minus' ?>">
                             <?= ((int) $tx['delta']) >= 0 ? '+' : '' ?><?= (int) $tx['delta'] ?>

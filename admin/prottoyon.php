@@ -190,7 +190,7 @@ admin_notice();
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                 <input type="hidden" name="act" value="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'restore' : 'revoke' ?>">
-                                <button type="submit" class="btn btn-sm" onclick="return confirm('নিশ্চিত?')"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'Restore' : 'Revoke' ?></button>
+                                <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" onclick="return confirm('নিশ্চিত?')"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'Restore' : 'Revoke' ?></button>
                             </form>
                         </td>
                     </tr>

@@ -236,10 +236,10 @@ admin_notice();
     </div>
 </div>
 
-<div class="adm-stat-chips">
-    <span class="adm-stat-chip"><span class="n"><?= e(number_format(count($links))) ?></span>Total rows</span>
-    <span class="adm-stat-chip"><span class="n"><?= e(number_format($validCount)) ?></span>Live on site</span>
-    <span class="adm-stat-chip<?= $invalidCount > 0 ? ' is-amber' : '' ?>"><span class="n"><?= e(number_format($invalidCount)) ?></span>Needs attention</span>
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-link"/></svg></span><span class="stat-text"><span class="k">Total rows</span><span class="v"><?= e(number_format(count($links))) ?></span><span class="s">সব লিংক এন্ট্রি</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">Live on site</span><span class="v"><?= e(number_format($validCount)) ?></span><span class="s">সাইটে দেখা যাচ্ছে</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">Needs attention</span><span class="v"><?= e(number_format($invalidCount)) ?></span><span class="s"><?= $invalidCount > 0 ? 'যাচাই করা দরকার' : 'সব ঠিক আছে' ?></span></span></div>
 </div>
 
 <div class="panel">
@@ -292,10 +292,7 @@ admin_notice();
                         </label>
 
                         <div class="link-row-side">
-                            <label class="link-remove">
-                                <input type="checkbox" name="remove[<?= e((string) $i) ?>]" value="1">
-                                Remove
-                            </label>
+                            <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" onclick="return confirm('Remove this link?')">Remove</button>
                             <div class="link-move">
                                 <button type="button" data-move="up" aria-label="Move link up" title="Move up">↑</button>
                                 <button type="button" data-move="down" aria-label="Move link down" title="Move down">↓</button>

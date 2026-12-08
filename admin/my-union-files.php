@@ -342,8 +342,8 @@ admin_notice();
     <?php else: ?>
         <div class="muf-card">
             <div class="muf-tabs" role="tablist" aria-label="Programs view">
-                <button type="button" class="muf-tab is-active" data-muf-tab="cards" role="tab" aria-selected="true"><?= muf_icon('grid') ?> Programs</button>
-                <button type="button" class="muf-tab" data-muf-tab="list" role="tab" aria-selected="false"><?= muf_icon('list') ?> PROGRAMS</button>
+                <button type="button" class="muf-tab is-active" data-muf-tab="cards" role="tab" aria-selected="true"><?= muf_icon('grid') ?> Cards</button>
+                <button type="button" class="muf-tab" data-muf-tab="list" role="tab" aria-selected="false"><?= muf_icon('list') ?> List</button>
             </div>
 
             <form class="muf-addform" id="mufAddForm" method="post" data-live action="my-union-files.php" enctype="multipart/form-data">

@@ -289,11 +289,11 @@ admin_notice();
     </div>
 </div>
 
-<div class="adm-stat-chips">
-    <span class="adm-stat-chip"><span class="n"><?= e(number_format($total)) ?></span>Total entries</span>
-    <span class="adm-stat-chip"><span class="n"><?= e(number_format($activeCount)) ?></span>Live on site</span>
-    <span class="adm-stat-chip"><span class="n"><?= e(number_format(count($platformsUsed))) ?></span>Platforms in use</span>
-    <span class="adm-stat-chip<?= $invalidCount > 0 ? ' is-amber' : '' ?>"><span class="n"><?= e(number_format($invalidCount)) ?></span>Needs attention</span>
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-grid"/></svg></span><span class="stat-text"><span class="k">Total entries</span><span class="v"><?= e(number_format($total)) ?></span><span class="s">সব সফটওয়্যার এন্ট্রি</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">Live on site</span><span class="v"><?= e(number_format($activeCount)) ?></span><span class="s">পাবলিক পেজে আছে</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-layout"/></svg></span><span class="stat-text"><span class="k">Platforms in use</span><span class="v"><?= e(number_format(count($platformsUsed))) ?></span><span class="s">ব্যবহৃত প্ল্যাটফর্ম</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">Needs attention</span><span class="v"><?= e(number_format($invalidCount)) ?></span><span class="s"><?= $invalidCount > 0 ? 'যাচাই করা দরকার' : 'সব ঠিক আছে' ?></span></span></div>
 </div>
 
 <div class="panel">
@@ -362,9 +362,9 @@ admin_notice();
                 <?php endif; ?>
             </div>
 
-            <label class="sw-check sw-wide">
-                <input type="checkbox" name="active" value="1"<?= !empty($form['active']) ? ' checked' : '' ?>>
-                Published on the public /software/ page
+            <label class="sw-check sw-wide adm-switch-row">
+                <span class="adm-switch"><input type="checkbox" name="active" value="1"<?= !empty($form['active']) ? ' checked' : '' ?>><span class="track"></span></span>
+                <span class="adm-switch-text">Published on the public /software/ page</span>
             </label>
 
             <div class="sw-form-actions">

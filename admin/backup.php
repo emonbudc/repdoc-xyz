@@ -94,10 +94,10 @@ admin_notice();
     <div class="panel-head">বর্তমান অবস্থা</div>
     <div class="panel-body">
         <?php if ($backupDir === null): ?>
-            <p style="margin:0"><strong style="color:#b91c1c">সমস্যা</strong> — কোনো ব্যাকআপ ফোল্ডার লেখা যাচ্ছে না। হোস্টিংয়ে public_html-এর বাইরের ফোল্ডার বা love/ ফোল্ডারের লেখার অনুমতি দেখুন।</p>
+            <p style="margin:0"><span class="adm-chip adm-chip-bad">সমস্যা</span> — কোনো ব্যাকআপ ফোল্ডার লেখা যাচ্ছে না। হোস্টিংয়ে public_html-এর বাইরের ফোল্ডার বা love/ ফোল্ডারের লেখার অনুমতি দেখুন।</p>
         <?php else: ?>
             <p style="margin:0 0 8px">
-                <strong style="color:#047857">সক্রিয়</strong> — ব্যাকআপ ফোল্ডার: <code><?= e($backupDir) ?></code>
+                <span class="adm-chip adm-chip-ok">সক্রিয়</span> — ব্যাকআপ ফোল্ডার: <code><?= e($backupDir) ?></code>
                 <?php if (str_starts_with($backupDir, REPDOC_ROOT)): ?>
                     <br><span style="color:#b45309">সতর্কতা:</span> ফোল্ডারটা ওয়েবরুটের ভিতরে পড়েছে (love/backups) — .htaccess দিয়ে বন্ধ আছে, তবে বাইরের জায়গা পেলে সেটাই ভালো।
                 <?php else: ?>
@@ -114,9 +114,9 @@ admin_notice();
             </p>
             <p style="margin:0">
                 Cron: <?php if ($cronSeen): ?>
-                    <strong style="color:#047857">চলছে</strong> — স্বয়ংক্রিয় ব্যাকআপের চিহ্ন পাওয়া গেছে।
+                    <span class="adm-chip adm-chip-ok">চলছে</span> — স্বয়ংক্রিয় ব্যাকআপের চিহ্ন পাওয়া গেছে।
                 <?php else: ?>
-                    <strong style="color:#b45309">এখনো ধরা পড়েনি</strong> — cPanel-এ cron job বসানো না থাকলে নিচের কমান্ডটা বসান।
+                    <span class="adm-chip adm-chip-amber">এখনো ধরা পড়েনি</span> — cPanel-এ cron job বসানো না থাকলে নিচের কমান্ডটা বসান।
                 <?php endif; ?>
             </p>
         <?php endif; ?>
@@ -156,12 +156,12 @@ admin_notice();
                         <td><?= (int) $s['files'] ?></td>
                         <td><?= e($fmtBytes($s['bytes'])) ?></td>
                         <td style="white-space:nowrap">
-                            <a class="btn" href="backup.php?download=<?= e(urlencode($s['set'])) ?>">ডাউনলোড (ZIP)</a>
+                            <a class="btn btn-secondary btn-sm" href="backup.php?download=<?= e(urlencode($s['set'])) ?>">ডাউনলোড (ZIP)</a>
                             <form method="post" action="backup.php" style="display:inline" onsubmit="return confirm('এই ব্যাকআপ সেটটি মুছে ফেলবেন?');">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="set" value="<?= e($s['set']) ?>">
-                                <button type="submit" class="btn">মুছুন</button>
+                                <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
                             </form>
                         </td>
                     </tr>

@@ -184,9 +184,9 @@ admin_notice();
     </div>
     <div class="field" style="flex:0 0 auto">
         <label for="probe">Filter</label>
-        <label class="tp-price-active" style="min-height:42px" for="probe">
-            <input type="checkbox" id="probe" name="probe" value="1"<?= $probeOnly ? ' checked' : '' ?>>
-            Probes only
+        <label class="adm-switch-row" style="min-height:42px;align-items:center" for="probe">
+            <span class="adm-switch"><input type="checkbox" id="probe" name="probe" value="1"<?= $probeOnly ? ' checked' : '' ?>><span class="track"></span></span>
+            <span class="adm-switch-text">Probes only</span>
         </label>
     </div>
     <div class="field" style="flex:0 0 auto;align-self:flex-end">
@@ -241,20 +241,14 @@ admin_notice();
                             $client    = (string) ($row['client_info'] ?? '');
                             ?>
                             <tr>
-                                <td>
+                                <td class="adm-inline-cell">
                                     <span class="pill <?= $statusClass ?>"><?= $status ?></span>
                                     <?php if ((int) $row['probe'] === 1): ?>
                                         <span class="pill pill-pending" title="Probe / debug pattern">probe</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <span class="cell-name" style="font-family:var(--font-mono);word-break:break-all"><?= e($path) ?></span>
-                                    <?php if ($query !== ''): ?>
-                                        <span class="cell-sub" style="font-family:var(--font-mono);word-break:break-all">?<?= e($query) ?></span>
-                                    <?php endif; ?>
-                                    <?php if ((string) ($row['referer'] ?? '') !== ''): ?>
-                                        <span class="cell-sub">ref: <?= e((string) $row['referer']) ?></span>
-                                    <?php endif; ?>
+                                    <span class="cell-name adm-ellipsis" style="font-family:var(--font-mono)" title="<?= e($path . ($query !== '' ? '?' . $query : '')) ?>"><?= e($path) ?><?php if ($query !== ''): ?><span style="color:var(--text-muted);font-weight:500">?<?= e($query) ?></span><?php endif; ?></span>
                                     <details class="br-details">
                                         <summary>details</summary>
                                         <div class="br-detail">
@@ -267,6 +261,9 @@ admin_notice();
                                                 <div><span>Remote user</span><strong><?= e($remoteU !== '' ? $remoteU : '—') ?></strong></div>
                                                 <div><span>Auth header</span><strong><?= e($authH !== '' ? $authH : '—') ?></strong></div>
                                                 <div><span>User agent</span><strong style="word-break:break-all"><?= e($ua) ?></strong></div>
+                                                <?php if ((string) ($row['referer'] ?? '') !== ''): ?>
+                                                    <div><span>Referer</span><strong style="word-break:break-all"><?= e((string) $row['referer']) ?></strong></div>
+                                                <?php endif; ?>
                                                 <div><span>First seen</span><strong><?= e((string) $row['first_seen']) ?></strong></div>
                                                 <div><span>Last seen</span><strong><?= e((string) $row['last_seen']) ?></strong></div>
                                                 <div><span>Hits</span><strong><?= (int) $row['hits'] ?></strong></div>
@@ -295,24 +292,15 @@ admin_notice();
                                 <td><span class="balance"><?= (int) $row['hits'] ?></span></td>
                                 <td class="cell-sub" style="font-family:var(--font-mono)"><?= e((string) $row['ip']) ?></td>
                                 <td class="cell-sub"><?= e($platform) ?></td>
-                                <td class="cell-sub">
+                                <td class="cell-sub adm-inline-cell">
                                     <?php if ($fullname !== '' || $email !== ''): ?>
-                                        <span class="cell-name"><?= e($fullname !== '' ? $fullname : '—') ?></span>
-                                        <?php if ($email !== ''): ?>
-                                            <span class="cell-sub" style="font-family:var(--font-mono)"><?= e($email) ?></span>
-                                        <?php endif; ?>
-                                        <?php if ($userId > 0): ?>
-                                            <span class="cell-sub">id <?= $userId ?></span>
-                                        <?php endif; ?>
+                                        <span class="cell-name"><?= e($fullname !== '' ? $fullname : '—') ?></span><?php if ($email !== ''): ?><span class="cell-sub" style="font-family:var(--font-mono)"><?= e($email) ?></span><?php endif; ?><?php if ($userId > 0): ?><span class="cell-sub">id <?= $userId ?></span><?php endif; ?>
                                     <?php else: ?>
                                         —
                                     <?php endif; ?>
                                 </td>
-                                <td class="cell-sub" title="<?= e($ua) ?>">
-                                    <?= e(badreq_device($ua)) ?>
-                                    <?php if ((string) $row['method'] !== 'GET'): ?>
-                                        <span class="cell-sub"><?= e((string) $row['method']) ?></span>
-                                    <?php endif; ?>
+                                <td class="cell-sub adm-inline-cell" title="<?= e($ua) ?>">
+                                    <?= e(badreq_device($ua)) ?><?php if ((string) $row['method'] !== 'GET'): ?><span class="cell-sub"><?= e((string) $row['method']) ?></span><?php endif; ?>
                                 </td>
                                 <td class="cell-sub" title="first seen <?= e((string) $row['first_seen']) ?>"><?= e((string) $row['last_seen']) ?></td>
                             </tr>

@@ -51,12 +51,12 @@ admin_notice();
         <h1 class="admin-title">সব টুলস</h1>
         <p class="admin-sub">সব টুলের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই টুলটি খুলবে। দাম ও সেটিংসের জন্য Tool Manager।</p>
     </div>
-    <a class="btn btn-secondary btn-sm" href="tool-manager.php">Tool Manager</a>
+    <a class="btn btn-primary btn-sm" href="tool-manager.php">Tool Manager</a>
 </div>
 
 <?php foreach ($groups as $cat => $items): ?>
     <?php adm_catalogue_head($cat, count($items), 'build'); ?>
-    <div class="adm-tools-grid">
+    <div class="adm-tools-grid adm-tools-grid-auto">
         <?php foreach ($items as $tool): ?>
             <?php adm_catalogue_card(
                 (string) $tool['name'],

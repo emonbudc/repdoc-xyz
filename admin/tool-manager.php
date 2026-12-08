@@ -23,10 +23,11 @@ function tm_price_row(string $key, string $name, int $price, bool $active): stri
             <input type="hidden" name="tool_key" value="<?= e($key) ?>">
             <input type="number" name="price" min="0" step="1" value="<?= $price ?>"
                    aria-label="<?= e($name) ?> — credits per use">
-            <label class="tp-price-active">
+            <label class="tp-price-active adm-switch">
                 <input type="checkbox" name="active" value="1"<?= $active ? ' checked' : '' ?>>
-                <span class="pill <?= $active ? 'pill-approved' : 'pill-rejected' ?>"><?= $active ? 'Active' : 'Off' ?></span>
+                <span class="track"></span>
             </label>
+            <span class="pill <?= $active ? 'pill-approved' : 'pill-rejected' ?>"><?= $active ? 'Active' : 'Off' ?></span>
             <button type="submit" class="btn btn-secondary btn-sm">সেভ</button>
         </form>
     </div>

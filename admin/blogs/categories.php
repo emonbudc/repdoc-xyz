@@ -68,7 +68,7 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
         <h1 class="admin-title">ক্যাটাগরি ও ট্যাগ</h1>
         <p class="admin-sub">ব্লগের ক্যাটাগরি ও ট্যাগ ব্যবস্থাপনা।</p>
     </div>
-    <a class="btn btn-secondary btn-sm" href="index.php">← পোস্ট তালিকা</a>
+    <a class="btn btn-secondary btn-sm" href="blogs/index.php">← পোস্ট তালিকা</a>
 </div>
 
 <div class="panel">
@@ -107,7 +107,7 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
             <p style="margin:0 0 10px"><label>Description (বাংলা — SEO)</label><br><textarea name="description" rows="3"><?= e((string) ($edit['description'] ?? '')) ?></textarea></p>
             <p style="margin:0 0 12px"><label>ক্রম (sort order)</label><br><input type="number" name="sort_order" value="<?= (int) ($edit['sort_order'] ?? 0) ?>" style="width:110px"></p>
             <button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button>
-            <?php if ($edit): ?><a href="categories.php" style="margin-left:10px">বাতিল</a><?php endif; ?>
+            <?php if ($edit): ?><a href="blogs/categories.php" style="margin-left:10px">বাতিল</a><?php endif; ?>
         </form>
     </div>
 </div>

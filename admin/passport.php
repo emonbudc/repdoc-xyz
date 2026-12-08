@@ -244,12 +244,12 @@ admin_notice();
     </div>
 </div>
 
-<div class="adm-stat-chips">
-    <span class="adm-stat-chip"><span class="n"><?= count($files) ?></span>সংরক্ষিত ফাইল</span>
-    <span class="adm-stat-chip"><span class="n"><?= $generated ?></span>তৈরি করা ছবি</span>
-    <span class="adm-stat-chip"><span class="n"><?= e($sizeLabel($totalSize)) ?></span>মোট সাইজ</span>
-    <span class="adm-stat-chip"><span class="n"><?= count(array_unique(array_map(static fn(array $f): int => (int) $f['user'], $files))) ?></span>ইউজার ফোল্ডার</span>
-    <span class="adm-stat-chip"><span class="n"><?= (int) $settings['retention_hours'] ?> ঘণ্টা</span>রিটেনশন</span>
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span><span class="stat-text"><span class="k">সংরক্ষিত ফাইল</span><span class="v"><?= count($files) ?></span><span class="s">আপলোড করা ফাইল</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-camera"/></svg></span><span class="stat-text"><span class="k">তৈরি করা ছবি</span><span class="v"><?= $generated ?></span><span class="s">জেনারেট করা ছবি</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-wallet"/></svg></span><span class="stat-text"><span class="k">মোট সাইজ</span><span class="v"><?= e($sizeLabel($totalSize)) ?></span><span class="s">সব ফাইল মিলিয়ে</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span><span class="stat-text"><span class="k">ইউজার ফোল্ডার</span><span class="v"><?= count(array_unique(array_map(static fn(array $f): int => (int) $f['user'], $files))) ?></span><span class="s">আলাদা ইউজার</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">রিটেনশন</span><span class="v"><?= (int) $settings['retention_hours'] ?> ঘণ্টা</span><span class="s">এর পর ফাইল মুছে যায়</span></span></div>
 </div>
 
 <div class="pp-grid">

@@ -326,8 +326,8 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
 
         <td data-label="স্ট্যাটাস">
             <?php $statusLabels = ['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed']; ?>
-            <?php $dotCls = $u['status'] === 'approved' ? 'is-on' : ($u['status'] === 'pending' ? 'is-pending' : 'is-off'); ?>
-            <span class="adm-status-dot <?= $dotCls ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
+            <?php $chipCls = $u['status'] === 'approved' ? 'adm-chip-ok' : ($u['status'] === 'pending' ? 'adm-chip-amber' : 'adm-chip-bad'); ?>
+            <span class="adm-chip <?= $chipCls ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
         </td>
 
         <td class="adm-cell-actions">
@@ -824,11 +824,11 @@ $segSep  = $q !== '' ? '&' : '?';
 
     <div class="panel">
         <div class="panel-head">Quick links</div>
-        <div class="panel-body quick-grid">
-            <a class="quick-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Entrepreneur apps</a>
-            <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
-            <a class="quick-link" href="documents.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document log</a>
-            <a class="quick-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool Manager</a>
+        <div class="panel-body adm-row-links">
+            <a class="adm-row-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Entrepreneur apps</a>
+            <a class="adm-row-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
+            <a class="adm-row-link" href="documents.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document log</a>
+            <a class="adm-row-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool Manager</a>
         </div>
     </div>
 </div><!-- /dash-side -->

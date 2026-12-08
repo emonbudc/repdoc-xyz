@@ -152,7 +152,7 @@ function archive_row_html(string $key, array $item, array $ctx): void
             <span class="da-item-tools">
                 <button type="submit" class="da-move" name="move_up" value="<?= e($key) ?>" title="উপরে নিন" aria-label="উপরে নিন">↑</button>
                 <button type="submit" class="da-move" name="move_down" value="<?= e($key) ?>" title="নিচে নিন" aria-label="নিচে নিন">↓</button>
-                <label class="da-remove"><input type="checkbox" name="remove[<?= e($key) ?>]" value="1"> বাদ</label>
+                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e($key) ?>]" value="1" onclick="return confirm('এই আইটেমটি বাদ দেবেন?')">বাদ দিন</button>
             </span>
         </div>
 
@@ -302,13 +302,13 @@ admin_notice();
     </div>
 </div>
 
-<div class="adm-stat-chips">
-    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['total'] ?></span>মোট আইটেম</span>
-    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['certificate'] ?></span>সার্টিফিকেট</span>
-    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['prottoyon'] ?></span>প্রত্যয়ন</span>
-    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['generator'] ?></span>জেনারেটর</span>
-    <span class="adm-stat-chip"><span class="n"><?= (int) $stats['download'] ?></span>ফাইল ডাউনলোড</span>
-    <span class="adm-stat-chip<?= $stats['missing'] > 0 ? ' is-amber' : '' ?>"><span class="n"><?= (int) $stats['missing'] ?></span>ফাইল পাওয়া যায়নি</span>
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-grid"/></svg></span><span class="stat-text"><span class="k">মোট আইটেম</span><span class="v"><?= (int) $stats['total'] ?></span><span class="s">আর্কাইভের সব এন্ট্রি</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span><span class="stat-text"><span class="k">সার্টিফিকেট</span><span class="v"><?= (int) $stats['certificate'] ?></span><span class="s">সার্টিফিকেট আইটেম</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">প্রত্যয়ন</span><span class="v"><?= (int) $stats['prottoyon'] ?></span><span class="s">প্রত্যয়ন আইটেম</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-layout"/></svg></span><span class="stat-text"><span class="k">জেনারেটর</span><span class="v"><?= (int) $stats['generator'] ?></span><span class="s">জেনারেটর আইটেম</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-download"/></svg></span><span class="stat-text"><span class="k">ফাইল ডাউনলোড</span><span class="v"><?= (int) $stats['download'] ?></span><span class="s">ডাউনলোড আইটেম</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-search"/></svg></span><span class="stat-text"><span class="k">ফাইল পাওয়া যায়নি</span><span class="v"><?= (int) $stats['missing'] ?></span><span class="s"><?= $stats['missing'] > 0 ? 'যাচাই করা দরকার' : 'সব ফাইল ঠিক আছে' ?></span></span></div>
 </div>
 
 <form class="panel" id="daForm" method="post" action="document-archive.php">

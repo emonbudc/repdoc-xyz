@@ -195,7 +195,7 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                             <img class="adm-cover-preview" src="../../<?= e((string) $post['cover_image']) ?>" alt="">
                         <?php endif; ?>
                         <input type="hidden" name="cover_image" value="<?= $v('cover_image') ?>">
-                        <p style="margin:0 0 8px"><input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp,image/gif"> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></p>
+                        <p style="margin:0 0 8px"><span class="adm-filepick"><input type="file" id="cover_file" name="cover_file" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="cover_file">কভার ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></p>
                         <p style="margin:0"><label>Alt text (SEO — বাধ্যতামূলকভাবে অর্থবহ)</label><br>
                         <input type="text" name="cover_alt" value="<?= $v('cover_alt') ?>"></p>
                     </fieldset>
@@ -215,6 +215,10 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
 <script>
 tinymce.init({
   selector: '#f-content',
+  license_key: 'gpl',
+  base_url: '<?= e(repdoc_url('src/assets/vendor/tinymce')) ?>',
+  suffix: '.min',
+  promotion: false,
   height: 520,
   menubar: false,
   plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table wordcount help',

@@ -133,7 +133,7 @@ admin_notice();
         <div class="pb-pills">
             <span class="adm-pill-glass is-blue">অ্যাডমিন</span>
             <span class="adm-pill-glass<?= ($row['status'] ?? '') === 'approved' ? ' is-green' : '' ?>"><?= e((string) ($row['status'] ?? '')) ?></span>
-            <span class="adm-pill-glass"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span>
+            <span class="adm-pill-glass is-amber"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span>
         </div>
     </div>
 </div>
@@ -146,7 +146,7 @@ admin_notice();
         <input type="hidden" name="action" value="profile">
         <div class="field">
             <label for="photo">প্রোফাইল ছবি (JPG/PNG, সর্বোচ্চ ২ MB)</label>
-            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png">
+            <span class="adm-filepick"><input type="file" id="photo" name="photo" class="adm-file-input" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
         </div>
         <?php if ($photoUrl !== ''): ?>
             <label class="field checkbox-inline" style="margin-top:8px">

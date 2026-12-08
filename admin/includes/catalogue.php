@@ -63,6 +63,6 @@ function adm_catalogue_card(string $name, string $url, string $catLabel, string 
 function adm_catalogue_head(string $label, int $count, string $icon = 'category'): void
 {
     ?>
-    <h2 class="adm-cat-head"><span class="material-icons" aria-hidden="true"><?= e($icon) ?></span><?= e($label) ?> <span class="n"><?= number_format($count) ?>টি</span></h2>
+    <h2 class="adm-cat-head"><?= e($label) ?> <span class="n"><?= number_format($count) ?>টি</span></h2>
     <?php
 }

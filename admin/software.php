@@ -353,10 +353,10 @@ admin_notice();
                 <?php if ($formThumb !== ''): ?>
                     <img class="sw-thumb-preview" src="<?= e($formThumb) ?>" alt="Current thumbnail" width="96" height="72" loading="lazy">
                 <?php endif; ?>
-                <label class="sw-thumb-input">
+                <div class="sw-thumb-input">
                     <span class="cell-sub">Thumbnail <span class="sw-note">— JPG, PNG, WebP or GIF · max 2 MB · 4:3 recommended</span></span>
-                    <input type="file" name="thumb" accept="image/jpeg,image/png,image/webp,image/gif">
-                </label>
+                    <span class="adm-filepick"><input type="file" id="sw-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="sw-thumb">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+                </div>
                 <?php if ($formThumb !== ''): ?>
                     <label class="sw-remove"><input type="checkbox" name="remove_thumb" value="1"> Remove thumbnail</label>
                 <?php endif; ?>

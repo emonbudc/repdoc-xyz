@@ -135,7 +135,7 @@ admin_notice();
                 <form method="post" enctype="multipart/form-data" action="my-union-chairman.php" style="margin-top:8px">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-photo">
-                    <div class="field"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" required></div>
+                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span></div>
                     <button type="submit" class="btn btn-primary btn-sm">ছবি আপলোড</button>
                 </form>
                 <?php if ($photo !== ''): ?>
@@ -191,7 +191,7 @@ admin_notice();
                         <td class="cell-sub"><?= e((string) $m['address']) ?></td>
                         <td style="white-space:nowrap">
                             <details>
-                                <summary style="cursor:pointer;color:var(--primary);font-weight:600">এডিট</summary>
+                                <summary class="adm-details-btn">এডিট</summary>
                                 <form method="post" action="my-union-members.php" style="margin-top:8px;min-width:230px">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="mp-save">
@@ -254,7 +254,7 @@ admin_notice();
                         <td><?= e((string) ($m['phone'] ?? '')) ?></td>
                         <td style="white-space:nowrap">
                             <details>
-                                <summary style="cursor:pointer;color:var(--primary);font-weight:600">এডিট</summary>
+                                <summary class="adm-details-btn">এডিট</summary>
                                 <form method="post" action="my-union-grampolice.php" style="margin-top:8px;min-width:230px">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="gp-save">

@@ -650,6 +650,7 @@ function ff_ensure(string $sid, array $state, bool $force = false): array
     if (!$force && $state['token'] !== '' && (time() - (int)$state['fetched_at']) < FF_TTL && is_file($jar)) {
         return $state;
     }
+    ff_prepare();
     $t = bc_ensure_token([
         'base' => FF_UP,
         'page' => '/br/application',

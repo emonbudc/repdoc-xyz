@@ -144,15 +144,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(420px 
 .size-row{display:flex;margin-top:8px}
 .size-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.65);color:var(--muted)}
 .size-chip .mi{font-size:13px}
-.filters{display:flex;gap:8px;margin-top:10px}
-.fopt{flex:1 1 0;appearance:none;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:12px;padding:5px 5px 4px;cursor:pointer;font:inherit;min-width:0}
-.fopt.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.fopt .fth{display:block;height:38px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.4)}
-.fopt .fth img{width:100%;height:100%;object-fit:cover;display:block}
-.f-magic{filter:brightness(1.08) contrast(1.18) saturate(1.25)}
-.f-gray{filter:grayscale(1) contrast(1.05)}
-.f-bw{filter:grayscale(1) contrast(1.6) brightness(1.1)}
-.flab{display:block;font-size:11.5px;font-weight:600;line-height:1.25;margin-top:4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-btns{display:flex;gap:9px;margin-top:10px}
 .row-btns .btn{flex:1 1 0}
 .send-main{margin-top:10px}
@@ -169,7 +160,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(420px 
 .icon-circle.grey{background:rgba(91,107,132,.13);color:var(--muted)}
 .state-page h2{font-size:19px;font-weight:700;line-height:1.4;margin:0}
 .slot-card.is-done [data-waiting],.slot-card.is-done [data-picked],.slot-card.is-done .progress{display:none}
-.slot-card.is-sent [data-filters],.slot-card.is-sent .row-btns{opacity:.45;pointer-events:none}
+.slot-card.is-sent .row-btns{opacity:.45;pointer-events:none}
 .type-select{appearance:none;width:100%;min-height:48px;border:1px solid rgba(255,255,255,.7);border-radius:12px;background-color:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font:inherit;font-size:15px;font-weight:500;line-height:1.4;padding:10px 38px 10px 13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B84' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:17px}
 .type-select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
 .sent-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(15,27,46,.08)}
@@ -559,8 +550,9 @@ HTML;
  * Shared capture engine for the phone pages: in-browser camera
  * (getUserMedia + frame guide + torch when the track offers it,
  * ImageCapture when available, native-capture fallback), gallery
- * pick, CamScanner-style filters (ম্যাজিক কালার default), draggable
- * crop, and the export pipeline — crop → filter → ≤1600px →
+ * pick, draggable crop, and the export pipeline — every photo is
+ * auto-processed with Magic Color (no filter UI): crop → Magic
+ * Color → ≤1600px →
  * JPEG quality ladder into the 200–300 KB band (floor 1200px /
  * q0.52, smallest achieved wins past the floor). Emitted once per
  * page; per-page scripts only wire pickers to their send semantics.
@@ -592,32 +584,28 @@ function blobToCanvas(blob){
     }else{viaImg()}
   });
 }
-function applyFilter(ctx,w,h,name){
-  if(name==='none')return;
-  var img=ctx.getImageData(0,0,w,h),d=img.data,i,lum,t;
-  if(name==='gray'){
-    for(i=0;i<d.length;i+=4){lum=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;d[i]=lum;d[i+1]=lum;d[i+2]=lum}
-  }else if(name==='bw'){
-    for(i=0;i<d.length;i+=4){lum=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;t=lum/255;t=t*t*(3-2*t);t=t*t*(3-2*t);lum=t*255;d[i]=lum;d[i+1]=lum;d[i+2]=lum}
-  }else if(name==='magic'){
-    var n=w*h,hr=new Uint32Array(256),hg=new Uint32Array(256),hb=new Uint32Array(256);
-    for(i=0;i<d.length;i+=4){hr[d[i]]++;hg[d[i+1]]++;hb[d[i+2]]++}
-    function pct(hist,p){var target=n*p,cum=0,k;for(k=0;k<256;k++){cum+=hist[k];if(cum>=target)return k}return 255}
-    function lut(hist){
-      var lo=pct(hist,0.004),hi=pct(hist,0.996);
-      if(hi-lo<40){lo=Math.max(0,lo-12);hi=Math.min(255,hi+12)}
-      if(hi<=lo){hi=lo+1}
-      var L=new Uint8ClampedArray(256),v,x;
-      for(v=0;v<256;v++){x=(v-lo)*255/(hi-lo);x=(x-128)*1.10+128;L[v]=x<0?0:(x>255?255:x)}
-      return L;
-    }
-    var LR=lut(hr),LG=lut(hg),LB=lut(hb),r,g,b;
-    for(i=0;i<d.length;i+=4){
-      r=LR[d[i]];g=LG[d[i+1]];b=LB[d[i+2]];
-      lum=(r*299+g*587+b*114)/1000;
-      r=lum+(r-lum)*1.28;g=lum+(g-lum)*1.28;b=lum+(b-lum)*1.28;
-      d[i]=r<0?0:(r>255?255:r);d[i+1]=g<0?0:(g>255?255:g);d[i+2]=b<0?0:(b>255?255:b);
-    }
+function applyFilter(ctx,w,h){
+  // The one fixed processing: Magic Color (per-channel black/white-
+  // point percentile stretch + contrast 1.10 + saturation 1.28,
+  // color retained). Applied automatically to every picked photo.
+  var img=ctx.getImageData(0,0,w,h),d=img.data,i,lum;
+  var n=w*h,hr=new Uint32Array(256),hg=new Uint32Array(256),hb=new Uint32Array(256);
+  for(i=0;i<d.length;i+=4){hr[d[i]]++;hg[d[i+1]]++;hb[d[i+2]]++}
+  function pct(hist,p){var target=n*p,cum=0,k;for(k=0;k<256;k++){cum+=hist[k];if(cum>=target)return k}return 255}
+  function lut(hist){
+    var lo=pct(hist,0.004),hi=pct(hist,0.996);
+    if(hi-lo<40){lo=Math.max(0,lo-12);hi=Math.min(255,hi+12)}
+    if(hi<=lo){hi=lo+1}
+    var L=new Uint8ClampedArray(256),v,x;
+    for(v=0;v<256;v++){x=(v-lo)*255/(hi-lo);x=(x-128)*1.10+128;L[v]=x<0?0:(x>255?255:x)}
+    return L;
+  }
+  var LR=lut(hr),LG=lut(hg),LB=lut(hb),r,g,b;
+  for(i=0;i<d.length;i+=4){
+    r=LR[d[i]];g=LG[d[i+1]];b=LB[d[i+2]];
+    lum=(r*299+g*587+b*114)/1000;
+    r=lum+(r-lum)*1.28;g=lum+(g-lum)*1.28;b=lum+(b-lum)*1.28;
+    d[i]=r<0?0:(r>255?255:r);d[i+1]=g<0?0:(g>255?255:g);d[i+2]=b<0?0:(b>255?255:b);
   }
   ctx.putImageData(img,0,0);
 }
@@ -630,7 +618,7 @@ function renderWork(p,maxEdge){
   var c=document.createElement('canvas');c.width=w;c.height=h;
   var ctx=c.getContext('2d');
   ctx.drawImage(src,sx,sy,sw,sh,0,0,w,h);
-  applyFilter(ctx,w,h,p.filter);
+  applyFilter(ctx,w,h);
   return c;
 }
 function produceBlob(p){
@@ -786,12 +774,11 @@ function createPicker(root,opts){
   var waiting=q('[data-waiting]'),pickedWrap=q('[data-picked]');
   var camBtn=q('[data-cam-btn]'),galIn=q('[data-gal]'),sysIn=q('[data-syscam]');
   var pvImg=q('[data-pv-img]'),sizeChip=q('[data-size-chip]'),sizeTxt=q('[data-size-txt]');
-  var filtersEl=q('[data-filters]');
   var retakeBtn=q('[data-retake]'),cropBtn=q('[data-crop]');
   var sendBtn=q('[data-send]'),bar=q('[data-bar]'),barFill=q('[data-bar-fill]'),statusEl=q('[data-status]');
   var procSeq=0;
   var p={
-    root:root,srcCanvas:null,srcUrl:'',crop:null,filter:'magic',outBlob:null,
+    root:root,srcCanvas:null,srcUrl:'',crop:null,outBlob:null,
     nativeCam:function(){sysIn.click()},
     setSource:function(blob){setSource(blob)},
     refresh:function(){renderPreview();produce()},
@@ -811,11 +798,6 @@ function createPicker(root,opts){
     sendBtn.disabled=!p.outBlob;
     sendBtn.classList.remove('is-success');
     sendBtn.innerHTML='<span class="mi">send</span><span data-send-label>ছবি পাঠান</span>';
-  }
-  function setFilterUI(name){
-    filtersEl.querySelectorAll('[data-filter]').forEach(function(b){
-      b.classList.toggle('sel',b.getAttribute('data-filter')===name);
-    });
   }
   function renderPreview(){
     if(!p.srcCanvas)return;
@@ -843,11 +825,9 @@ function createPicker(root,opts){
     if(!blob)return;
     p.outBlob=null;
     blobToCanvas(blob).then(function(c){
-      p.srcCanvas=c;p.crop=null;p.filter='magic';
+      p.srcCanvas=c;p.crop=null;
       if(p.srcUrl)URL.revokeObjectURL(p.srcUrl);
       p.srcUrl=URL.createObjectURL(blob);
-      root.querySelectorAll('[data-fth-img]').forEach(function(im){im.src=p.srcUrl});
-      setFilterUI('magic');
       waiting.style.display='none';
       pickedWrap.hidden=false;
       clearStatus();
@@ -858,8 +838,7 @@ function createPicker(root,opts){
   }
   function reset(){
     procSeq++;
-    p.srcCanvas=null;p.outBlob=null;p.crop=null;p.filter='magic';
-    setFilterUI('magic');
+    p.srcCanvas=null;p.outBlob=null;p.crop=null;
     pickedWrap.hidden=true;
     waiting.style.display='';
     sizeChip.hidden=true;sizeTxt.textContent='';
@@ -890,14 +869,6 @@ function createPicker(root,opts){
   sysIn.addEventListener('change',function(){
     var f=sysIn.files&&sysIn.files[0];sysIn.value='';
     if(f)setSource(f);
-  });
-  filtersEl.querySelectorAll('[data-filter]').forEach(function(b){
-    b.addEventListener('click',function(){
-      var name=b.getAttribute('data-filter');
-      if(name===p.filter)return;
-      p.filter=name;setFilterUI(name);
-      renderPreview();produce();
-    });
   });
   retakeBtn.addEventListener('click',reset);
   cropBtn.addEventListener('click',function(){CropSheet.open(p)});
@@ -939,18 +910,14 @@ JS;
 
 /**
  * The capture card body shared by every phone page: waiting state
- * (ক্যামেরা / গ্যালারি), picked state (preview, size chip, filter
- * strip with ম্যাজিক কালার default, আবার তুলুন / ক্রপ, ছবি পাঠান),
- * progress + status. Wired by createPicker() from relay_picker_js().
+ * (ক্যামেরা / গ্যালারি), picked state (preview, size chip,
+ * আবার তুলুন / ক্রপ, ছবি পাঠান), progress + status. Every picked
+ * photo is auto-processed with Magic Color in the export
+ * pipeline — there is no filter UI. Wired by createPicker()
+ * from relay_picker_js().
  */
 function relay_picker_html(string $galId): string
 {
-    $filters = '<div class="filters" data-filters>'
-        . '<button type="button" class="fopt" data-filter="none"><span class="fth"><img data-fth-img alt=""></span><span class="flab">আসল</span></button>'
-        . '<button type="button" class="fopt sel" data-filter="magic"><span class="fth"><img data-fth-img class="f-magic" alt=""></span><span class="flab">ম্যাজিক কালার</span></button>'
-        . '<button type="button" class="fopt" data-filter="gray"><span class="fth"><img data-fth-img class="f-gray" alt=""></span><span class="flab">গ্রেস্কেল</span></button>'
-        . '<button type="button" class="fopt" data-filter="bw"><span class="fth"><img data-fth-img class="f-bw" alt=""></span><span class="flab">সাদা-কালো</span></button>'
-        . '</div>';
     return '<div data-waiting>'
         . '<button type="button" class="btn btn-primary" data-cam-btn><span class="mi">photo_camera</span>ক্যামেরা</button>'
         . '<label class="btn btn-glass" for="' . relay_h($galId) . '"><span class="mi">photo_library</span>গ্যালারি</label>'
@@ -960,7 +927,6 @@ function relay_picker_html(string $galId): string
         . '<div data-picked hidden>'
         . '<div class="pv"><img data-pv-img alt="নির্বাচিত ছবি"></div>'
         . '<div class="size-row"><span class="size-chip" data-size-chip hidden><span class="mi">compress</span><span data-size-txt></span></span></div>'
-        . $filters
         . '<div class="row-btns">'
         . '<button type="button" class="btn btn-glass" data-retake><span class="mi">replay</span>আবার তুলুন</button>'
         . '<button type="button" class="btn btn-glass" data-crop><span class="mi">crop</span>ক্রপ</button>'

@@ -2375,7 +2375,7 @@ $isSel = function (string $value, string $current): string {
 cp_page_open('জন্ম নিবন্ধন সংশোধন আবেদন');
 cp_extra_styles();
 ?>
-<main id="cpApp"><div class="wrap">
+<main id="cpApp" data-has-search="<?php echo $hasSearch ? '1' : '0'; ?>"><div class="wrap">
 <?php if ($cpBootError !== '') { ?>
 <div class="alert"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo cp_h($cpBootError); ?><br><a class="btn btn-ghost" style="margin-top:8px" href="<?php echo cp_h($cpSelf); ?>?restart=1" data-cp-restart>আবার চেষ্টা করুন</a></div>
 <?php } ?>
@@ -3023,6 +3023,10 @@ if ($rowParts) {
         bindLinks();
         if (!form) return;
         hasSearch = <?php echo $hasSearch ? 'true' : 'false'; ?>;
+        var cpAppEl = document.getElementById('cpApp');
+        if (cpAppEl && cpAppEl.getAttribute('data-has-search') !== null) {
+            hasSearch = cpAppEl.getAttribute('data-has-search') === '1';
+        }
         endpoint = form.getAttribute('action') + '?ajax=1';
         attachmentFile = document.getElementById('cpAttachmentFile');
         fileNameText = document.getElementById('cpFileName');

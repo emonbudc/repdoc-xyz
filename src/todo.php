@@ -456,7 +456,7 @@ if (!function_exists('repdoc_todo_render_item')) {
         $html .= '<input type="hidden" name="csrf_token" value="' . $csrf . '">';
         $html .= '<input type="hidden" name="action" value="delete">';
         $html .= '<input type="hidden" name="id" value="' . $id . '">';
-        $html .= '<button type="submit" class="btn btn-secondary btn-sm" aria-label="Delete">';
+        $html .= '<button type="submit" class="btn btn-danger btn-sm" aria-label="Delete">';
         $html .= '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>';
         $html .= '</button>';
         $html .= '</form>';

@@ -264,9 +264,14 @@ admin_notice();
         </div>
         <nav class="muf-crumb-pill" aria-label="Breadcrumb">
             <a href="my-union-files.php" data-mu-nav aria-label="Files home"><?= muf_icon('home') ?></a>
-            <a href="my-union-files.php" data-mu-nav>Programs</a>
-            <span class="muf-sep"><?= muf_icon('chevron') ?></span>
-            <span class="muf-now"><?= e($crumbNow) ?></span>
+            <?php if ($activeProgram !== null || $path !== ''): ?>
+                <a href="my-union-files.php" data-mu-nav>Programs</a>
+                <span class="muf-sep"><?= muf_icon('chevron') ?></span>
+                <span class="muf-now"><?= e($crumbNow) ?></span>
+            <?php else: ?>
+                <span class="muf-sep"><?= muf_icon('chevron') ?></span>
+                <span class="muf-now">Programs</span>
+            <?php endif; ?>
         </nav>
     </div>
 

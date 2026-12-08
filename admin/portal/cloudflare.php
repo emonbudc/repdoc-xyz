@@ -21,7 +21,7 @@ portal_page_start('Site Portal — Cloudflare', 'portal/cloudflare.php');
 
 <?php if ($zone['state'] === 'not-configured'): ?>
     <div class="panel" style="margin-bottom:16px">
-        <div class="panel-head">সংযুক্ত নয়</div>
+        <div class="panel-head">Cloudflare <span class="adm-chip adm-chip-bad">সংযুক্ত নয়</span></div>
         <div class="panel-body">
             <p style="margin:0 0 8px;line-height:1.7">Cloudflare API টোকেন এখনো পোর্টালে বসানো হয়নি। বসাতে হলে সার্ভারে <code>love/portal_settings.json</code> ফাইলে টোকেন ও zone_id রাখুন — নমুনা কাঠামো <code>src/portal/settings.example.json</code>-এ আছে।</p>
             <p style="margin:0;line-height:1.7" class="portal-muted">টোকেনটি Cloudflare ড্যাশবোর্ড → API Tokens থেকে তৈরি করুন (Zone Read + DNS Read হলেই ফেজ ১ চলবে)। টোকেনের মান এই পোর্টালে কখনো দেখানো হয় না — শুধু API কলেই ব্যবহৃত হয়।</p>
@@ -29,7 +29,7 @@ portal_page_start('Site Portal — Cloudflare', 'portal/cloudflare.php');
     </div>
 <?php elseif ($zone['state'] === 'error'): ?>
     <div class="panel" style="margin-bottom:16px">
-        <div class="panel-head">তথ্য আনা যায়নি</div>
+        <div class="panel-head">Cloudflare <span class="adm-chip adm-chip-amber">তথ্য আনা যায়নি</span></div>
         <div class="panel-body">
             <p style="margin:0;line-height:1.7">টোকেন বসানো আছে, কিন্তু Cloudflare API সাড়া দিচ্ছে না। টোকেনের মেয়াদ ও অনুমতি (Zone Read, শুধু repdoc.xyz জোন) ঠিক আছে কিনা যাচাই করুন।</p>
         </div>

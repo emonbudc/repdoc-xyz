@@ -61,7 +61,7 @@ admin_page_start('Pdf Tools Setup', 'pdf-tools-setup.php');
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="install">
             <button type="submit" class="btn btn-primary">এখনই ইন্সটল করুন</button>
-            <a class="btn" href="<?= e(repdoc_url('tools/pdf-tools/')) ?>">Pdf Tools খুলুন</a>
+            <a class="btn btn-secondary" href="<?= e(repdoc_url('tools/pdf-tools/')) ?>">Pdf Tools খুলুন</a>
         </form>
         <?php if ($installLog !== null): ?>
             <pre style="margin:14px 0 0;background:#0B1424;color:#D6E4FF;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12.5px"><?= e($installLog) ?></pre>

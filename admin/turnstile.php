@@ -107,9 +107,9 @@ admin_notice();
         </div>
         <p style="margin:14px 0 0;color:#5d6470;font-size:.85rem;line-height:1.6">
             কী পাবেন: Cloudflare ড্যাশবোর্ড → Turnstile → <strong>Repdoc Login + Apply</strong> widget —
-            সেখানে Site Key ও Secret Key দুটোই দেওয়া আছে। Site Key-টা ইতিমধ্যে জানা:
-            <code>0x4AAAAAAGPvukJe0paK7s_Z</code>
+            সেখানে Site Key ও Secret Key দুটোই দেওয়া আছে।
         </p>
+        <div class="adm-code-row"><span>জানা Site Key</span><code>0x4AAAAAAGPvukJe0paK7s_Z</code></div>
     </div>
 </form>
 

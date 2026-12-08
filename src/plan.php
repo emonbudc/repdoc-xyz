@@ -260,7 +260,7 @@ if (!function_exists('repdoc_plan_render_item')) {
         $html .= '<input type="hidden" name="csrf_token" value="' . $csrf . '">';
         $html .= '<input type="hidden" name="action" value="delete_plan">';
         $html .= '<input type="hidden" name="id" value="' . $id . '">';
-        $html .= '<button type="submit" class="cl-link">Delete</button>';
+        $html .= '<button type="submit" class="cl-link is-danger">Delete</button>';
         $html .= '</form>';
         $html .= '</div>';
         $html .= '</div>';

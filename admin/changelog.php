@@ -395,14 +395,16 @@ admin_notice();
 </div>
 
 <style>
-    .cl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+    .cl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
     .cl-item {
-        padding: 14px 16px;
-        border: 1px solid var(--border-color, #e2e4e9);
-        border-radius: 14px;
-        background: var(--bg-surface, #fff);
-        box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05));
+        padding: 12px 0;
+        border: 0;
+        border-bottom: 1px solid var(--border-color, #e2e4e9);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
     }
+    .cl-item:last-child { border-bottom: 0; }
     .cl-item-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
     .cl-date {
         font-family: var(--font-mono, monospace);
@@ -432,8 +434,8 @@ admin_notice();
     .cl-plan-title { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--text-primary, #1f2937); }
     .cl-plan-summary { margin: 0 0 6px; font-size: .86rem; color: var(--text-muted, #6b7280); }
     .cl-todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .cl-todo-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 14px 16px; border: 1px solid var(--border-color, #e2e4e9); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05)), inset 3px 0 0 var(--primary, #1E4FE0); }
-    .cl-todo-item.is-done { opacity: .55; background: var(--bg-base, #f6f7f9); box-shadow: inset 3px 0 0 var(--border-strong, #9ca3af); }
+    .cl-todo-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 14px 16px; border: 1px solid var(--border-color, #e2e4e9); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05)); }
+    .cl-todo-item.is-done { opacity: .55; background: var(--bg-base, #f6f7f9); box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05)); }
     .cl-todo-item.is-done .cl-todo-task { text-decoration: line-through; }
     .cl-todo-status {
         align-self: center;
@@ -483,22 +485,23 @@ admin_notice();
     .todo-modal p { margin: 0 0 16px; font-size: .88rem; color: var(--text-muted, #6b7280); }
     .todo-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .cl-subtask-toggle-btn {
-        margin-top: 6px;
+        margin-top: 4px;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 5px 12px;
-        border: 1px solid var(--primary, #1E4FE0);
-        border-radius: 999px;
-        background: #fff;
+        gap: 4px;
+        padding: 2px 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
         color: var(--primary, #1E4FE0);
-        font-size: .78rem;
+        font-size: .76rem;
         font-weight: 600;
         cursor: pointer;
-        transition: background .15s, color .15s;
     }
-    .cl-subtask-toggle-btn:hover { background: var(--primary, #1E4FE0); color: #fff; }
-    .cl-subtask-toggle-btn[aria-expanded="true"] { background: var(--primary, #1E4FE0); color: #fff; }
+    .cl-subtask-toggle-btn:hover { text-decoration: underline; }
+    .cl-subtask-toggle-btn[aria-expanded="true"] { color: var(--primary, #1E4FE0); }
+    .cl-link.is-danger { background: var(--danger-bg, #FDECEC); border-color: transparent; color: var(--danger, #DC2626); }
+    .cl-link.is-danger:hover { border-color: var(--danger, #DC2626); }
     .cl-subtask-input { flex: 1; min-height: 32px; font-size: .8rem; }
     .cl-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
     .cl-progress-bar { flex: 1; height: 6px; background: var(--bg-base, #f6f7f9); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color, #e2e4e9); }

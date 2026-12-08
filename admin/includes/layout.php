@@ -596,12 +596,11 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=2">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=7">
-    <link rel="stylesheet" href="../src/assets/css/admin-sidebar.css?v=6">
     <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=2">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=2">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=7">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=8">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=2">
     <?php endif; ?>
@@ -652,15 +651,9 @@ function admin_page_start(string $title, string $active): void
         <div class="admin-scrim" id="adminScrim" hidden></div>
 
         <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin panel">
-            <div class="admin-brand">
-                <a class="admin-brand-link" href="index.php" aria-label="Repdoc Admin — Dashboard">
-                    <img src="assets/image/logo.png" alt="Repdoc Admin" height="30">
-                </a>
-                <span class="admin-brand-tag">Admin</span>
-                <button type="button" class="admin-collapse" id="adminRailBtn2" aria-label="Collapse navigation" aria-controls="adminSidebar">
-                    <span class="material-icons admin-mi" aria-hidden="true">chevron_left</span>
-                </button>
-            </div>
+            <a class="admin-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
+                <img src="assets/image/logo.png" alt="Repdoc" height="36">
+            </a>
 
             <div class="admin-nav-search">
                 <span class="material-icons admin-mi" aria-hidden="true">search</span>
@@ -677,19 +670,10 @@ function admin_page_start(string $title, string $active): void
                     }
                     if ($sectionItems === []) continue;
                     ?>
-                    <div class="admin-nav-section">
-                        <?php if (($navSection['label'] ?? '') !== ''): ?>
-                            <p class="admin-nav-label<?= !empty($navSection['pin']) ? ' has-pin' : '' ?>">
-                                <?php if (!empty($navSection['icon'])): ?>
-                                    <span class="material-icons admin-mi-label" aria-hidden="true"><?= e($navSection['icon']) ?></span>
-                                <?php endif; ?>
-                                <span><?= e($navSection['label']) ?></span>
-                                <?php if (!empty($navSection['pin'])): ?>
-                                    <span class="material-icons admin-mi-label admin-pin-ic" aria-hidden="true">push_pin</span>
-                                <?php endif; ?>
-                            </p>
-                        <?php endif; ?>
-                        <ul class="admin-links">
+                    <?php if (($navSection['label'] ?? '') !== '' && empty($navSection['pin'])): ?>
+                        <p class="admin-side-label" data-nav-label><?= e($navSection['label']) ?></p>
+                    <?php endif; ?>
+                    <ul class="admin-links" data-nav-list>
                     <?php foreach ($sectionItems as $file => $item): ?>
                         <?php if (!empty($item['children']) && is_array($item['children'])): ?>
                             <?php
@@ -807,8 +791,7 @@ function admin_page_start(string $title, string $active): void
                             </li>
                         <?php endif; ?>
                     <?php endforeach; ?>
-                        </ul>
-                    </div>
+                    </ul>
                 <?php endforeach; ?>
             </nav>
 
@@ -844,7 +827,7 @@ function admin_page_start(string $title, string $active): void
                 <a class="admin-topbar-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
                     <img src="assets/image/logo.png" alt="Repdoc Admin" height="30">
                 </a>
-                <p class="admin-crumb"><?= e($title) ?></p>
+                <p class="admin-crumb">Admin <span aria-hidden="true">/</span> <?= e($title) ?></p>
                 <div class="admin-topbar-right">
                     <?php if (($badges['users'] + $badges['entrepreneur']) > 0): ?>
                         <a class="pending-pill" href="users.php?status=pending" data-live-pending-pill
@@ -881,7 +864,7 @@ function admin_page_end(): void
     <div class="admin-toasts" id="adminToasts" aria-live="polite"></div>
 
     <?php
-    /* Mobile quick bar (≤860px only, styled in admin-sidebar.css): the four
+    /* Mobile quick bar (≤860px only, styled in admin-theme.css): the four
        most-used destinations, reachable without opening the drawer. */
     $qbScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
     $qbTool = $qbScript === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
@@ -1196,9 +1179,9 @@ function admin_page_end(): void
 
         function filter() {
             var query = input.value.trim().toLowerCase();
-            document.querySelectorAll('.admin-nav-section').forEach(function (section) {
+            document.querySelectorAll('#adminSidebar nav [data-nav-list]').forEach(function (list) {
                 var visible = 0;
-                section.querySelectorAll('.admin-links > li').forEach(function (item) {
+                list.querySelectorAll(':scope > li').forEach(function (item) {
                     var match = query === '' || item.textContent.toLowerCase().indexOf(query) !== -1;
                     item.hidden = !match;
                     if (match) visible++;
@@ -1210,10 +1193,12 @@ function admin_page_end(): void
                         });
                     }
                 });
-                section.querySelectorAll('.admin-sublinks > li').forEach(function (nested) {
+                list.querySelectorAll('.admin-sublinks > li').forEach(function (nested) {
                     nested.hidden = query !== '' && nested.textContent.toLowerCase().indexOf(query) === -1;
                 });
-                section.hidden = query !== '' && visible === 0;
+                list.hidden = query !== '' && visible === 0;
+                var label = list.previousElementSibling;
+                if (label && label.hasAttribute('data-nav-label')) label.hidden = list.hidden;
             });
         }
 

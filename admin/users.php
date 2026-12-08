@@ -286,7 +286,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
     ob_start();
     ?>
     <tr id="user-row-<?= $uid ?>">
-        <td>
+        <td class="adm-cell-user">
             <span class="user-cell">
                 <span class="admin-avatar" aria-hidden="true"><?= e($uInitial !== '' ? $uInitial : 'U') ?></span>
                 <span class="user-cell-text">
@@ -295,32 +295,42 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                         <?php if ($isSelf): ?><span class="pill pill-admin">You</span><?php endif; ?>
                     </span>
                     <span class="cell-sub">#<?= $uid ?> · <?= e($u['email']) ?></span>
-                    <?php if (!empty($u['phone'])): ?>
-                        <span class="cell-sub"><?= e($u['phone']) ?></span>
-                    <?php endif; ?>
-                    <?php if ($entUnion !== null && $entUnion !== ''): ?>
-                        <span class="cell-sub">উদ্যোক্তা · <?= e($entUnion) ?></span>
-                    <?php endif; ?>
                     <span class="cell-sub">Joined: <?= e((string) $u['created_at']) ?></span>
                 </span>
             </span>
         </td>
 
-        <td>
-            <?php $statusLabels = ['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed']; ?>
-            <span class="pill pill-<?= e($u['status']) ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
-            <span class="pill pill-<?= ((string) $u['role']) === 'admin' ? 'admin' : 'user' ?>"><?= e($u['role']) ?></span>
-            <?php if ($entUnion !== null): ?>
-                <span class="pill pill-approved">উদ্যোক্তা</span>
-            <?php endif; ?>
-            <?php if ($subUntil !== ''): ?>
-                <span class="pill pill-approved">সাবস্ক্রিপশন · <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?></span>
+        <td data-label="মোবাইল"><?= !empty($u['phone']) ? e($u['phone']) : '—' ?></td>
+
+        <td data-label="ভূমিকা">
+            <?php if (((string) $u['role']) === 'admin'): ?>
+                <span class="adm-chip adm-chip-role-admin">অ্যাডমিন</span>
+            <?php elseif ($entUnion !== null): ?>
+                <span class="adm-chip adm-chip-role-ent">উদ্যোক্তা</span>
+            <?php else: ?>
+                <span class="adm-chip adm-chip-role-user">ব্যবহারকারী</span>
             <?php endif; ?>
         </td>
 
-        <td><span class="balance <?= ((int) $u['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $u['balance'] ?></span></td>
+        <td data-label="ইউনিয়ন"><?= ($entUnion !== null && $entUnion !== '') ? e($entUnion) : '—' ?></td>
 
-        <td>
+        <td data-label="ব্যালেন্স"><span class="balance <?= ((int) $u['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $u['balance'] ?></span></td>
+
+        <td data-label="সাবস্ক্রিপশন">
+            <?php if ($subUntil !== ''): ?>
+                <span class="adm-chip adm-chip-sub-on">সক্রিয় · <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?></span>
+            <?php else: ?>
+                <span class="adm-chip adm-chip-sub-off">নেই</span>
+            <?php endif; ?>
+        </td>
+
+        <td data-label="স্ট্যাটাস">
+            <?php $statusLabels = ['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed']; ?>
+            <?php $dotCls = $u['status'] === 'approved' ? 'is-on' : ($u['status'] === 'pending' ? 'is-pending' : 'is-off'); ?>
+            <span class="adm-status-dot <?= $dotCls ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
+        </td>
+
+        <td class="adm-cell-actions">
             <div class="row-actions">
                 <button type="button" class="btn btn-secondary btn-sm" data-action-menu
                         aria-expanded="false" aria-controls="<?= $menuId ?>"
@@ -330,6 +340,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                 </button>
                 <div class="action-menu" id="<?= $menuId ?>" hidden>
                     <p class="action-menu-head"><?= e($u['fullname'] !== '' ? $u['fullname'] : $u['email']) ?></p>
+                    <p class="action-menu-label">ভূমিকা ও স্ট্যাটাস</p>
                 <?php if ($u['status'] !== 'approved'): ?>
                     <form method="post" action="users.php" data-live>
                         <?= csrf_field() ?>
@@ -346,7 +357,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                 <?php endif; ?>
 
                     <div class="action-menu-group">
-                        <p class="action-menu-label">Adjust balance · <span class="balance"><?= (int) $u['balance'] ?></span></p>
+                        <p class="action-menu-label">ব্যালেন্স সমন্বয় · <span class="balance"><?= (int) $u['balance'] ?></span></p>
                         <form method="post" action="users.php" class="action-menu-form" data-live>
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="balance">
@@ -363,7 +374,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                     </div>
 
                     <div class="action-menu-group">
-                        <p class="action-menu-label">সাবস্ক্রিপশন দিন (মাস)<?php if ($subUntil !== ''): ?> · বর্তমান মেয়াদ <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?> পর্যন্ত<?php endif; ?></p>
+                        <p class="action-menu-label">সাবস্ক্রিপশন — মাস দিন<?php if ($subUntil !== ''): ?> · বর্তমান মেয়াদ <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?> পর্যন্ত<?php endif; ?></p>
                         <form method="post" action="users.php" class="action-menu-form">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="grant_sub">
@@ -378,7 +389,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                     </div>
 
                     <div class="action-menu-group">
-                        <p class="action-menu-label">Change password</p>
+                        <p class="action-menu-label">পাসওয়ার্ড সেট করুন</p>
                         <form method="post" action="users.php" class="action-menu-form" data-live>
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="password">
@@ -422,6 +433,8 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                         </button>
                     </form>
 
+                    <div class="action-menu-group is-danger">
+                        <p class="action-menu-label">বিপদ অঞ্চল</p>
                     <form method="post" action="users.php" data-live
                           onsubmit="return confirm('This user will be deleted. Continue?')">
                         <?= csrf_field() ?>
@@ -435,6 +448,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                             <span>Delete</span>
                         </button>
                     </form>
+                    </div>
                 <?php endif; ?>
                 </div><!-- /action-menu -->
             </div>
@@ -529,6 +543,8 @@ if ($db) {
         $pendingApps = [];
     }
 }
+$entCount = count(admin_ent_map($db));
+$subCount = count(admin_sub_map($db));
 $subSettings = repdoc_subscription_settings();
 $subPlanRows = [];
 foreach (repdoc_subscription_default_plans() as $def) {
@@ -553,6 +569,7 @@ admin_notice();
         <h1 class="admin-title">Users, Entrepreneurs, Balance &amp; Subscriptions</h1>
         <p class="admin-sub">সব এক পেজে: অ্যাকাউন্ট অনুমোদন, রোল, উদ্যোক্তা আবেদন, ব্যালেন্স ও সাবস্ক্রিপশন। Actions apply on the spot — the page only reloads when you switch sections.</p>
     </div>
+    <span class="adm-head-chip">মোট ব্যবহারকারী <strong data-live-stat="users"><?= $live['stats']['users'] ?></strong></span>
     <?php if ($live['pending'] > 0): ?>
         <a class="btn btn-primary btn-sm" href="users.php?status=pending" data-live-pending-pill>Review pending (<?= number_format($live['pending']) ?>)</a>
     <?php endif; ?>
@@ -566,23 +583,23 @@ admin_notice();
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span>
         <span class="stat-text">
-            <span class="k">Total users</span>
+            <span class="k">মোট ব্যবহারকারী</span>
             <span class="v" data-live-stat="users"><?= $live['stats']['users'] ?></span>
             <span class="s"><?= $live['stats']['users_active'] ?> active accounts</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-lock"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
         <span class="stat-text">
-            <span class="k">Pending approval</span>
-            <span class="v" data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span>
-            <span class="s">waiting for review</span>
+            <span class="k">উদ্যোক্তা</span>
+            <span class="v"><?= number_format($entCount) ?></span>
+            <span class="s">অনুমোদিত UDC প্রোফাইল · <span data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span> pending users</span>
         </span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
         <span class="stat-text">
-            <span class="k">Active users</span>
+            <span class="k">সক্রিয়</span>
             <span class="v" data-live-stat="users_active"><?= $live['stats']['users_active'] ?></span>
             <span class="s">approved accounts</span>
         </span>
@@ -590,9 +607,9 @@ admin_notice();
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-wallet"/></svg></span>
         <span class="stat-text">
-            <span class="k">Credits in circulation</span>
-            <span class="v" data-live-stat="users_balance"><?= $live['stats']['users_balance'] ?></span>
-            <span class="s">across all users</span>
+            <span class="k">সাবস্ক্রিপশন সক্রিয়</span>
+            <span class="v"><?= number_format($subCount) ?></span>
+            <span class="s">মোট ব্যালেন্স <span data-live-stat="users_balance"><?= $live['stats']['users_balance'] ?></span> credits</span>
         </span>
     </div>
 </div>
@@ -706,6 +723,18 @@ admin_notice();
     </div>
 </form>
 
+<?php
+$segBase = 'users.php' . ($q !== '' ? '?q=' . urlencode($q) : '');
+$segSep  = $q !== '' ? '&' : '?';
+?>
+<div class="adm-segments" role="navigation" aria-label="User segments">
+    <a class="adm-seg<?= ($role === '' && $status === '') ? ' is-active' : '' ?>" href="<?= e($segBase) ?>">সকল</a>
+    <a class="adm-seg<?= $role === 'admin' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'role=admin') ?>">অ্যাডমিন</a>
+    <a class="adm-seg<?= $role === 'entrepreneur' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'role=entrepreneur') ?>">উদ্যোক্তা</a>
+    <a class="adm-seg<?= $role === 'user' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'role=user') ?>">সাধারণ</a>
+    <a class="adm-seg<?= $status === 'pending' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'status=pending') ?>">পেন্ডিং</a>
+</div>
+
 <div class="panel">
     <div class="panel-head">User list <span class="count">Showing <?= count($users) ?></span>
         <a class="panel-link" href="users.php?status=pending">Pending only</a>
@@ -715,13 +744,17 @@ admin_notice();
         <div class="empty-state-sm">No users match this filter.</div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="data adm-users-table">
                 <thead>
                     <tr>
-                        <th>User</th>
-                        <th>Status</th>
-                        <th>Balance</th>
-                        <th>Actions</th>
+                        <th>ব্যবহারকারী</th>
+                        <th>মোবাইল</th>
+                        <th>ভূমিকা</th>
+                        <th>ইউনিয়ন</th>
+                        <th>ব্যালেন্স</th>
+                        <th>সাবস্ক্রিপশন</th>
+                        <th>স্ট্যাটাস</th>
+                        <th>অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -795,7 +828,7 @@ admin_notice();
             <a class="quick-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Entrepreneur apps</a>
             <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
             <a class="quick-link" href="documents.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document log</a>
-            <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool prices</a>
+            <a class="quick-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool Manager</a>
         </div>
     </div>
 </div><!-- /dash-side -->

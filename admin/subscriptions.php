@@ -167,7 +167,7 @@ admin_notice();
         <?php if ($pending === []): ?>
             <p style="margin:0">কোনো অপেক্ষমাণ অনুরোধ নেই।</p>
         <?php else: ?>
-            <table class="table" style="width:100%">
+            <table class="data">
                 <thead><tr><th>ব্যবহারকারী</th><th>প্ল্যান</th><th>ট্রান্সাকশন আইডি</th><th>প্রেরকের নম্বর</th><th>তারিখ</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($pending as $r): ?>
@@ -220,7 +220,7 @@ admin_notice();
         <?php if ($subscribers === []): ?>
             <p style="margin:0">এখনো কোনো সক্রিয় সাবস্ক্রাইবার নেই।</p>
         <?php else: ?>
-            <table class="table" style="width:100%">
+            <table class="data">
                 <thead><tr><th>ব্যবহারকারী</th><th>ইমেইল</th><th>মেয়াদ শেষ</th></tr></thead>
                 <tbody>
                 <?php foreach ($subscribers as $s): ?>

@@ -27,12 +27,12 @@ function portal_page_start(string $title, string $active): void
     ?>
     <style>
         .portal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-        .portal-tabs a{padding:8px 14px;border:1px solid #dfe7f2;border-radius:999px;background:#fff;color:#12233f;text-decoration:none;font-size:.9rem;font-weight:600}
-        .portal-tabs a.is-active{background:#0b57d0;border-color:#0b57d0;color:#fff}
+        .portal-tabs a{padding:8px 14px;border:1px solid #D9E2F0;border-radius:999px;background:#fff;color:#0A2540;text-decoration:none;font-size:.9rem;font-weight:600}
+        .portal-tabs a.is-active{background:linear-gradient(135deg,#1677FF,#1E4FE0);border-color:transparent;color:#fff}
         .portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:16px}
-        .portal-stat{background:#fff;border:1px solid #dfe7f2;border-radius:14px;padding:16px}
+        .portal-stat{background:#fff;border:1px solid #D9E2F0;border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(10,37,64,.05)}
         .portal-stat .ps-label{margin:0 0 6px;color:#66758c;font-size:.85rem;font-weight:600}
-        .portal-stat .ps-value{margin:0;font-size:1.35rem;font-weight:700;color:#12233f;line-height:1.3}
+        .portal-stat .ps-value{margin:0;font-size:1.35rem;font-weight:700;color:#0A2540;line-height:1.3}
         .portal-stat .ps-note{margin:6px 0 0;color:#66758c;font-size:.85rem;line-height:1.55}
         .portal-ok{color:#047857;font-weight:700}
         .portal-warn{color:#b45309;font-weight:700}

@@ -143,7 +143,7 @@ admin_notice();
         <?php if ($sets === []): ?>
             <p style="margin:0">কোনো সেট নেই।</p>
         <?php else: ?>
-            <table class="admin-table" style="width:100%">
+            <table class="data">
                 <thead>
                     <tr><th>সেট</th><th>সময়</th><th>উৎস</th><th>ফাইল</th><th>সাইজ</th><th></th></tr>
                 </thead>

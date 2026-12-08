@@ -27,6 +27,14 @@ $st = pdf_tools_status();
 admin_page_start('Pdf Tools Setup', 'pdf-tools-setup.php');
 ?>
 
+<div class="admin-page-head">
+    <div>
+        <p class="kicker">System</p>
+        <h1 class="admin-title">Pdf Tools Setup</h1>
+        <p class="admin-sub">PDF কনভার্টার টুলগুলোর সার্ভার সেটআপ অবস্থা।</p>
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-head">সেটআপ অবস্থা</div>
     <div class="panel-body">

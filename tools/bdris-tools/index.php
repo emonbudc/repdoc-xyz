@@ -86,7 +86,7 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=2">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=3">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -176,15 +176,12 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         <h3>মৃত্যু নিবন্ধন</h3>
         <span class="svc-foot">ফর্ম পূরণ করুন<span class="mi" aria-hidden="true">arrow_forward</span></span>
       </a>
-      <div class="svc-card search">
-        <span class="svc-icon"><span class="mi" aria-hidden="true">search</span></span>
-        <span class="svc-kicker">অনুসন্ধান</span>
-        <h3>জন্ম সার্চ</h3>
-        <form class="svc-search" action="find/index.php" method="get" role="search">
-          <input type="search" name="q" placeholder="নাম বা নিবন্ধন নম্বর" aria-label="জন্ম রেকর্ড খুঁজুন">
-          <button type="submit">খুঁজুন</button>
-        </form>
-      </div>
+      <a class="svc-card saved" href="saved.php">
+        <span class="svc-icon"><span class="mi" aria-hidden="true">folder_open</span></span>
+        <span class="svc-kicker">জমা দেওয়া আবেদন</span>
+        <h3>সংরক্ষিত আবেদন</h3>
+        <span class="svc-foot">তালিকা দেখুন<span class="mi" aria-hidden="true">arrow_forward</span></span>
+      </a>
     </section>
 
     <section class="panel-card">

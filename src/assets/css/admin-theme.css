@@ -1485,3 +1485,333 @@
     .admin-body .mp-actions { margin-inline-start: 0; width: 100%; }
     .admin-body .mp-actions .btn { flex: 1; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Round-1 fixes (2026-12-08, post visual-audit): enforce the
+   preview primitives end to end — gradient primary buttons,
+   uniform white panels, segment-pill standard, tinted status
+   chips, compact tables. Scoped .admin-body; admin-theme.css is
+   NOT loaded by the entrepreneur panel, so UDC never sees these.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · Primary buttons: Ant-blue gradient, always ──────────
+   admin.css / admin-atum.css / admin-content.css each restate
+   .btn-primary flat (ink / atum-blue / var(--primary)); the
+   cascade winner varied by page layer order, so the theme now
+   enforces the gradient outright. */
+.admin-body .btn-primary {
+    background: var(--adm-grad-btn) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    box-shadow: 0 10px 20px -12px rgba(30, 79, 224, .55);
+}
+.admin-body .btn-primary:hover,
+.admin-body .btn-primary:focus {
+    background: linear-gradient(135deg, #0E63D8 0%, #1748B8 100%) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+.admin-body .btn-primary[disabled],
+.admin-body .btn-primary:disabled {
+    opacity: .55;
+    box-shadow: none;
+}
+
+/* Danger = red TINT (solid only on hover), everywhere */
+.admin-body .btn-danger {
+    background: var(--danger-bg) !important;
+    border-color: transparent !important;
+    color: var(--danger) !important;
+}
+.admin-body .btn-danger:hover {
+    background: var(--danger) !important;
+    border-color: var(--danger) !important;
+    color: #fff !important;
+}
+
+/* ── 2 · Panels: uniform white, no grey header band ──────────
+   The band came from admin-atum.css (.panel-head #f8f9fa) and the
+   26px radius from the shared --radius-lg. Panels are now one
+   white surface; the head is an in-body heading row. */
+.admin-body .panel {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+}
+.admin-body .panel-head {
+    background: transparent;
+    border-bottom: 1px solid var(--border-color);
+    padding: 13px 18px;
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--a-ink);
+}
+.admin-body .panel-head .count {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 0;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 800;
+}
+.admin-body .panel-body { padding: 16px 18px; }
+
+/* ── 3 · Segment / tab pills: one standard ───────────────────
+   Light #EEF2F9 container, inactive = transparent, active =
+   Ant-blue gradient pill with white text. */
+.admin-body .adm-segments {
+    display: inline-flex;
+    background: #EEF2F9;
+    border-radius: 999px;
+    padding: 4px;
+    gap: 2px;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+.admin-body .adm-seg {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.admin-body .adm-seg:hover { background: #fff; border-color: transparent; }
+.admin-body .adm-seg.is-active { background: var(--adm-grad-btn); border-color: transparent; color: #fff; }
+.admin-body .adm-seg.is-active:hover { background: var(--adm-grad-btn); color: #fff; }
+
+.admin-body .tm-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    background: #EEF2F9;
+    border-radius: 999px;
+    padding: 4px;
+    max-width: 100%;
+}
+.admin-body .tm-chip { border: 0; background: transparent; box-shadow: none; }
+.admin-body .tm-chip:hover { background: #fff; }
+.admin-body .tm-chip.is-active { background: var(--adm-grad-btn); color: #fff; border-color: transparent; }
+.admin-body .tm-chip.is-active:hover { background: var(--adm-grad-btn); color: #fff; }
+
+.admin-body .ent-tabs { background: #EEF2F9; }
+.admin-body .ent-tab.is-active {
+    background: var(--adm-grad-btn);
+    color: #fff;
+    box-shadow: 0 8px 16px -10px rgba(30, 79, 224, .65);
+}
+
+.admin-body .audit-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    background: #EEF2F9;
+    border-radius: 999px;
+    padding: 4px;
+}
+.admin-body .audit-tab { border: 0; background: transparent; }
+.admin-body .audit-tab:hover { background: #fff; }
+.admin-body .audit-tab.is-active { background: var(--adm-grad-btn); color: #fff; }
+
+.admin-body .adm-tabs {
+    background: #EEF2F9;
+    border-color: transparent;
+    border-radius: 999px;
+    box-shadow: none;
+    padding: 4px;
+    gap: 2px;
+}
+.admin-body .adm-tab { border-radius: 999px; }
+.admin-body .adm-tab:hover { background: #fff; color: var(--primary); }
+.admin-body .adm-tab.is-active { background: var(--adm-grad-btn); color: #fff; }
+.admin-body .adm-tab.is-active:hover { background: var(--adm-grad-btn); color: #fff; }
+
+/* ── 5 · Status = tinted chips everywhere ────────────────────
+   .pill-* colours in admin.css read the pastel slots, which this
+   theme remapped to blue tints — so "approved" rendered blue.
+   Pin the semantic tints here. */
+.admin-body .pill-approved,
+.admin-body .pill-pass { background: #E5F6EC; color: #0E7A3D; }
+.admin-body .pill-pending,
+.admin-body .pill-warn { background: var(--warning-bg); color: var(--warning); }
+.admin-body .pill-rejected,
+.admin-body .pill-fail { background: var(--danger-bg); color: var(--danger); }
+.admin-body .pill-admin,
+.admin-body .pill-info { background: var(--primary-light); color: var(--primary); }
+.admin-body .pill-user { background: #EDF1F7; color: var(--text-muted); }
+
+.adm-chip-ok    { background: #E5F6EC; color: #0E7A3D; }
+.adm-chip-amber { background: var(--warning-bg); color: var(--warning); }
+.adm-chip-bad   { background: var(--danger-bg); color: var(--danger); }
+.adm-chip-info  { background: var(--primary-light); color: var(--primary); }
+.adm-chip .material-icons { font-size: 14px; }
+
+/* ── 8 · Page head: subtitle under the title ─────────────────
+   admin-content.css makes .admin-page-head a space-between flex
+   row, which parked a direct-child .admin-sub on the title line.
+   Force it onto its own row under the title. */
+.admin-body .admin-page-head > .admin-sub {
+    flex: 1 1 100%;
+    order: 10;
+    margin-top: 2px;
+}
+
+/* ── 9 · Forms: small muted labels + styled file inputs ────── */
+.admin-body .field label {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.admin-body input[type="file"] {
+    font-size: .82rem;
+    color: var(--text-muted);
+}
+.admin-body input[type="file"]::file-selector-button {
+    min-height: 32px;
+    padding: 6px 14px;
+    margin-right: 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--a-ink);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.admin-body input[type="file"]::file-selector-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* Switch + text row (Subscriptions / Blog editor / Software …) */
+.adm-switch-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+.adm-switch-row .adm-switch { margin-top: 1px; }
+.adm-switch-row .adm-switch-text { font-size: .84rem; line-height: 1.5; color: var(--text-primary); }
+
+/* ── Stat grids: auto-fit so 5 cards never wrap 4+1 ────────── */
+.admin-body .stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+/* ── 7 · Compact table cells ─────────────────────────────────
+   Inline name+meta cells keep log tables on one line. */
+.admin-body .adm-inline-cell { white-space: nowrap; }
+.admin-body .adm-inline-cell .cell-sub {
+    display: inline;
+    margin-inline-start: 7px;
+}
+.admin-body .adm-ellipsis {
+    display: inline-block;
+    max-width: 330px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.admin-body table.data td .doc-thumb {
+    display: block;
+    width: 52px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-muted);
+}
+
+/* ── 12 · Catalogue headings + watermarks + grids ──────────── */
+.admin-body .adm-cat-head {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: .02em;
+    margin: 20px 0 10px;
+}
+.admin-body .adm-cat-head .material-icons { color: var(--text-muted); font-size: 17px; }
+.admin-body .adm-cat-head .n { color: var(--text-muted); font-weight: 600; }
+
+.admin-body .adm-tool-visual .wm {
+    width: 52%;
+    right: -6px;
+    bottom: -8px;
+    opacity: .08;
+}
+
+.admin-body .adm-tools-grid-auto {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+@media (max-width: 820px) {
+    .admin-body .adm-tools-grid-auto { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
+/* ── 12 · Users quick links: simple rows, no nested cards ──── */
+.adm-row-links { display: flex; flex-direction: column; }
+.adm-row-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: .86rem; font-weight: 600;
+    text-decoration: none;
+}
+.adm-row-link:last-child { border-bottom: 0; }
+.adm-row-link .icon { width: 18px; height: 18px; color: var(--primary); flex: 0 0 auto; }
+.adm-row-link:hover { color: var(--primary); }
+.adm-row-link::after {
+    content: "chevron_right";
+    font-family: "Material Icons";
+    margin-inline-start: auto;
+    color: var(--text-muted);
+    font-size: 18px;
+}
+
+/* ── 12 · Sidebar bottom user card: no truncated name ──────── */
+.admin-body .admin-side-user .who { min-width: 0; flex: 1 1 auto; }
+.admin-body .admin-side-user .who strong,
+.admin-body .admin-side-user .who span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── 12 · Marquee: toggle row without the nested card ──────── */
+.admin-body .mq-switch {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 4px 0 10px;
+    border-radius: 0;
+}
+
+/* ── 12 · Changelog: no thick left border, no nested cards ─── */
+.admin-body .cl-todo-item { box-shadow: var(--shadow-sm); }
+.admin-body .cl-todo-item.is-done { box-shadow: var(--shadow-sm); }
+
+/* ── 12 · Ads: spot preview = flat #EAF1FE visual area ─────── */
+.admin-body .ad-spot-demo { background: #EAF1FE; }
+.admin-body .ad-demo-shape {
+    background: #fff;
+    border-color: rgba(10, 37, 64, .18);
+    box-shadow: none;
+}
+.admin-body .ad-demo-shape.is-native,
+.admin-body .ad-demo-shape.is-script,
+.admin-body .ad-demo-shape.is-custom { background: #fff; }
+
+/* Nav-order: the locked (Dashboard) row was tinted — white now */
+.admin-body .navord-row.is-locked { background: #fff; }
+
+/* ── 12 · Nav-order: standard small move buttons ───────────── */
+.admin-body .navord-move,
+.admin-body .navord-handle {
+    border: 1px solid var(--border-color);
+    background: #fff;
+    border-radius: 8px;
+    color: var(--text-muted);
+}
+.admin-body .navord-move:hover,
+.admin-body .navord-handle:hover { border-color: var(--primary); color: var(--primary); }

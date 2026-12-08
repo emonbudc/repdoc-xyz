@@ -83,12 +83,12 @@
 .admin-body .btn-sm .material-icons { font-size: 16px; }
 .admin-body .btn-sm .icon { width: 15px; height: 15px; }
 .admin-body .btn-primary {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: linear-gradient(135deg, #1677FF, #1E4FE0);
+    border-color: transparent;
     color: #fff;
     box-shadow: 0 6px 16px -10px rgba(30, 79, 224, .75);
 }
-.admin-body .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.admin-body .btn-primary:hover { background: linear-gradient(135deg, #0E63D8, #1748B8); border-color: transparent; }
 .admin-body .btn-secondary {
     background: #fff;
     border-color: var(--border-strong);

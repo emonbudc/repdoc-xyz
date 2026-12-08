@@ -595,12 +595,12 @@ function admin_page_start(string $title, string $active): void
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=2">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=7">
-    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=2">
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=8">
+    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=3">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=2">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=8">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=9">
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=2">
     <?php endif; ?>
@@ -801,7 +801,7 @@ function admin_page_start(string $title, string $active): void
                 </a>
                 <span class="who">
                     <strong><?= e($me['fullname'] !== '' ? $me['fullname'] : $me['email']) ?></strong>
-                    <span><?= e($me['email']) ?></span>
+                    <span><?= e(($me['role'] ?? '') === 'admin' ? 'Administrator' : ucfirst((string) ($me['role'] ?? 'User'))) ?></span>
                 </span>
                 <span class="admin-side-actions">
                     <a class="icon-btn" href="../index.php" aria-label="View site" title="View site">

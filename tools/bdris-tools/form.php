@@ -2712,19 +2712,6 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <?php } ?>
 </div></section>
 
-<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">sms</span></span><h2>মোবাইল যাচাই</h2></div><div class="card-body">
-<div class="grid2">
-<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" id="phone" placeholder="মোবাইল নম্বর — 01XXXXXXXXX" inputmode="tel" maxlength="14" required></label>
-<label class="field"><span class="bd-sr-only">ইমেইল (ঐচ্ছিক)</span><input name="email" id="email" type="email" maxlength="120" placeholder="ইমেইল (ঐচ্ছিক)"></label>
-</div>
-<div class="actions"><button type="button" class="btn btn-ghost" id="sendOtpBtn">ওটিপি পাঠান</button></div>
-<div class="grid2 hidden" id="otpBox" style="margin-top:14px">
-<label class="field"><span class="bd-sr-only">ওটিপি কোড *</span><input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="ওটিপি কোড"></label>
-<div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-main" id="verifyOtpBtn">যাচাই করুন</button></div>
-</div>
-<div class="status" id="verifyStatus"><span>মোবাইল যাচাই</span><b>হয়নি</b></div>
-</div></section>
-
 <section class="card" id="secReview"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">fact_check</span></span><h2>পর্যালোচনা</h2></div><div class="card-body">
 <div class="bd-review-grid" id="reviewGrid">
 <div class="bd-cell"><span class="bd-cell-label">নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvNameBn">—</strong></div>
@@ -2737,6 +2724,18 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="bd-cell"><span class="bd-cell-label">মাতার নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvMotherEn">—</strong></div>
 </div>
 <div class="actions"><button type="button" class="btn btn-ghost btn-sm" data-goto="secChild">শিশুর তথ্য</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secAddress">ঠিকানা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secParents">পিতা-মাতা</button><button type="button" class="btn btn-ghost btn-sm" data-goto="secDocs">সংযুক্তি</button></div>
+</div></section>
+
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">sms</span></span><h2>মোবাইল যাচাই</h2></div><div class="card-body">
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" id="phone" placeholder="মোবাইল নম্বর — 01XXXXXXXXX" inputmode="tel" maxlength="14" required></label>
+</div>
+<div class="actions"><button type="button" class="btn btn-ghost" id="sendOtpBtn">ওটিপি পাঠান</button></div>
+<div class="grid2 hidden" id="otpBox" style="margin-top:14px">
+<label class="field"><span class="bd-sr-only">ওটিপি কোড *</span><input id="otp" name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="ওটিপি কোড"></label>
+<div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-main" id="verifyOtpBtn">যাচাই করুন</button></div>
+</div>
+<div class="status" id="verifyStatus"><span>মোবাইল যাচাই</span><b>হয়নি</b></div>
 </div></section>
 
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">send</span></span><h2>চূড়ান্ত জমা</h2></div><div class="card-body">
@@ -2918,7 +2917,7 @@ $('#voterArea').addEventListener('change',applyVoterArea);
 
 function setBusy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.old=btn.textContent;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.textContent=btn.dataset.old}}
 function otpNames(){return {'personInfoForBirth.personNameBn':fullName('personFirstBn','personLastBn'),'personInfoForBirth.personNameEn':fullName('personFirstEn','personLastEn'),'personInfoForBirth.father.personNameBn':val('fatherNameBn'),'personInfoForBirth.father.personNameEn':val('fatherNameEn'),'personInfoForBirth.mother.personNameBn':val('motherNameBn'),'personInfoForBirth.mother.personNameEn':val('motherNameEn')}}
-function otpPayload(){return {phone:val('phone'),email:val('email'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
+function otpPayload(){return {phone:val('phone'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
 let verified=<?php echo $ffVerified ? 'true' : 'false'; ?>;
 let verifiedLocation=<?php echo (int)($ffState['verified_location'] ?? 0); ?>;
 let verifiedPhone=<?php echo json_encode((string)preg_replace('/\D+/', '', (string)($ffState['otp_phone'] ?? ''))); ?>;
@@ -3055,7 +3054,7 @@ appForm.addEventListener('submit',function(e){
 });
 
 const DRAFT_KEY='bdrisBirthDraftV1';
-const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','officeSelect','birthPlaceWardInPaurasavaOrUnion','voterArea','manualVillageBn','manualVillageEn','manualPostBn','manualPostEn','phone','email'];
+const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','officeSelect','birthPlaceWardInPaurasavaOrUnion','voterArea','manualVillageBn','manualVillageEn','manualPostBn','manualPostEn','phone'];
 let draftDirty=false;let draftOff=false;
 function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return String(d.fields[k]||'').trim()!==''}))}
 function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.fields?d:null}catch(e){return null}}

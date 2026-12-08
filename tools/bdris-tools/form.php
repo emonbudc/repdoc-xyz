@@ -2637,7 +2637,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
 <section class="card" id="secDocs"><div class="card-head"><span class="num">৬</span><h2>সংযুক্তি<small>জন্ম তারিখ অনুযায়ী প্রয়োজনীয় কাগজ</small></h2></div><div class="card-body">
-<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg>ফোন দিয়ে ছবি তুলুন</button></div><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>একসঙ্গে সব ছবি তুলুন</button></div><?php } ?></div>
+<div class="uploader"><label class="field type-select"><span>সংযুক্তির ধরন <b>*</b></span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-main" id="uploadBtn">আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg>মোবাইল থেকে ছবি পাঠান</button></div><?php } ?></div>
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
 <div class="hint">JPG, PNG বা PDF · সর্বোচ্চ <?php echo ff_upload_cap_label(); ?> মেগাবাইট · প্রতিটি ধরনের জন্য আলাদা ফাইল</div>
@@ -2646,36 +2646,17 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div></section>
 
 <?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
-<div class="relay-modal hidden" id="relayModal" role="dialog" aria-modal="true" aria-labelledby="relayTitle">
-<div class="relay-box">
-<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg></div>
-<h3 id="relayTitle">ফোন দিয়ে ছবি তুলুন</h3>
-<p class="relay-attach" id="relayAttach"></p>
-<div class="relay-qr" id="relayQr"></div>
-<div class="relay-linkrow hidden" id="relayLinkRow">
-<span class="relay-linktext" id="relayLinkText"></span>
-<button type="button" class="relay-copybtn" id="relayCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>লিংক কপি করুন</span></button>
-</div>
-<p class="relay-status" id="relayStatus">QR কোড তৈরি হচ্ছে…</p>
-<p class="relay-count">মেয়াদ বাকি: <b id="relayCount">১০:০০</b></p>
-<div class="relay-actions">
-<button type="button" class="btn btn-main hidden" id="relayRetry">আবার চেষ্টা করুন</button>
-<button type="button" class="btn btn-ghost" id="relayClose">বন্ধ করুন</button>
-</div>
-</div>
-</div>
 <div class="relay-modal hidden" id="relaySessionModal" role="dialog" aria-modal="true" aria-labelledby="relaySessionTitle">
 <div class="relay-box wide">
-<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></div>
-<h3 id="relaySessionTitle">একসঙ্গে সব ছবি তুলুন</h3>
-<p class="relay-attach">একবার QR স্ক্যান করেই সব সংযুক্তির ছবি পরপর পাঠানো যাবে</p>
+<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg></div>
+<h3 id="relaySessionTitle">মোবাইল থেকে ছবি পাঠান</h3>
 <div class="relay-qr" id="relaySessQr"></div>
 <div class="relay-linkrow hidden" id="relaySessLinkRow">
 <span class="relay-linktext" id="relaySessLinkText"></span>
 <button type="button" class="relay-copybtn" id="relaySessCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>লিংক কপি করুন</span></button>
 </div>
 <div class="relay-slots" id="relaySessSlots"></div>
-<p class="relay-status" id="relaySessStatus">QR কোড তৈরি হচ্ছে…</p>
+<p class="relay-status" id="relaySessStatus">তৈরি হচ্ছে…</p>
 <p class="relay-count">মেয়াদ বাকি: <b id="relaySessCount">১৫:০০</b></p>
 <div class="relay-actions">
 <button type="button" class="btn btn-main hidden" id="relaySessRetry">নতুন QR কোড নিন</button>
@@ -2690,7 +2671,6 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 .relay-ico{width:48px;height:48px;border-radius:12px;background:var(--brand-soft,#eef4ff);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
 .relay-ico svg{width:24px;height:24px}
 .relay-box h3{margin:0 0 4px;font-size:19px}
-.relay-attach{margin:0 0 12px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .relay-qr{display:grid;place-items:center;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .relay-qr svg{width:210px;height:210px;max-width:70vw}
 .relay-status{margin:12px 0 2px;font-weight:600}
@@ -2709,9 +2689,9 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 .relay-copybtn.copied{color:var(--ok);border-color:var(--ok)}
 .relay-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px;text-align:left;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
 .relay-slots:empty{display:none}
-.relay-slot{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;min-width:0}
-.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
-.relay-slot .st{flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.relay-slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;min-width:0}
+.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.relay-slot .st{flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .relay-slot .st svg{width:15px;height:15px;flex:0 0 auto}
 .relay-slot.is-received .st{color:#b45309}
 .relay-slot.is-done{border-color:#bbf7d0;background:#f0fdf4}
@@ -3030,15 +3010,9 @@ if(draftHasData(autoDraft))applyDraft(autoDraft);
 
 <script>
 (function(){
-var relayBtn=document.getElementById('relayBtn');
-var modal=document.getElementById('relayModal');
-if(!relayBtn||!modal)return;
-var qrBox=document.getElementById('relayQr'),statusEl=document.getElementById('relayStatus'),
-    countEl=document.getElementById('relayCount'),attachEl=document.getElementById('relayAttach'),
-    retryBtn=document.getElementById('relayRetry'),closeBtn=document.getElementById('relayClose');
-var linkRow=document.getElementById('relayLinkRow'),linkText=document.getElementById('relayLinkText'),
-    copyBtn=document.getElementById('relayCopyBtn');
-var timer=null,countTimer=null,token=null,deadline=0,busy=false,retryMode='create',currentUrl='';
+var relayAllBtn=document.getElementById('relayAllBtn');
+var sModal=document.getElementById('relaySessionModal');
+if(!relayAllBtn||!sModal)return;
 var ICO_CHECK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 function wireCopy(btn,getText){
   if(!btn)return;
@@ -3060,77 +3034,10 @@ function wireCopy(btn,getText){
     }
   });
 }
-wireCopy(copyBtn,function(){return currentUrl});
 function relayBn(s){return String(s).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(Number(d))})}
-function stopTimers(){if(timer){clearInterval(timer);timer=null}if(countTimer){clearInterval(countTimer);countTimer=null}}
-function closeModal(){stopTimers();modal.classList.add('hidden');token=null;currentUrl=''}
 function fmtLeft(ms){if(ms<0)ms=0;var s=Math.ceil(ms/1000);var m=Math.floor(s/60);var r=s%60;return relayBn(m)+':'+relayBn((r<10?'0':'')+r)}
-function showRetry(mode,label){retryMode=mode;retryBtn.textContent=label;retryBtn.classList.remove('hidden')}
-function tickCount(){countEl.textContent=fmtLeft(deadline-Date.now());if(Date.now()>deadline){stopTimers();statusEl.textContent='QR কোডটির মেয়াদ শেষ হয়ে গেছে';showRetry('create','নতুন QR কোড নিন')}}
-async function poll(){
-  if(!token||busy)return;busy=true;
-  try{
-    var j=await post('relay_poll',{token:token});
-    if(!token)return;
-    if(j.relay==='consumed'){
-      stopTimers();
-      if(j.items){uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)})}
-      renderFiles();updateTypeHint();updateReview();
-      statusEl.textContent='ফোন থেকে ছবি এসেছে';statusEl.classList.add('relay-ok');
-      toast('ফোন থেকে ছবি এসেছে');
-      setTimeout(closeModal,900);
-    }else if(j.relay==='expired'){
-      stopTimers();statusEl.textContent=j.message||'QR কোডটির মেয়াদ শেষ হয়ে গেছে';showRetry('create','নতুন QR কোড নিন');
-    }else if(j.relay==='received'){
-      if(timer){clearInterval(timer);timer=null}
-      statusEl.textContent=(j.message||'ছবি এসেছে, কিন্তু BDRIS-এ আপলোড হয়নি');
-      showRetry('poll','আবার চেষ্টা করুন');
-    }else{
-      statusEl.textContent='ছবির জন্য অপেক্ষা করা হচ্ছে… ফোনে QR কোডটি স্ক্যান করুন';
-    }
-  }catch(e){/* transient poll errors are ignored; the next tick retries */}
-  busy=false;
-}
-async function startRelay(){
-  var sel=document.getElementById('attachmentType');
-  var type=sel?sel.value:'';
-  if(!type){toast('আগে সংযুক্তির ধরন নির্বাচন করুন',true);return}
-  if(uploaded.some(function(a){return Number(a.type)===Number(type)})){toast('এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন',true);return}
-  var o=sel.options[sel.selectedIndex];var typeName=o?o.textContent:'';
-  stopTimers();token=null;currentUrl='';
-  modal.classList.remove('hidden');
-  attachEl.textContent=typeName;
-  qrBox.innerHTML='';statusEl.classList.remove('relay-ok');statusEl.textContent='QR কোড তৈরি হচ্ছে…';
-  retryBtn.classList.add('hidden');countEl.textContent='১০:০০';
-  if(linkRow)linkRow.classList.add('hidden');
-  try{
-    var r=await fetch('relay.php?action=create',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({type:Number(type),typeName:typeName})});
-    var j=null;try{j=await r.json()}catch(e){}
-    if(!r.ok||!j||!j.ok)throw new Error((j&&j.message)||'QR কোড তৈরি করা যায়নি');
-    token=j.token;
-    currentUrl=j.url||'';
-    if(linkRow&&currentUrl){linkText.textContent=currentUrl;linkRow.classList.remove('hidden')}
-    qrBox.innerHTML=j.qr_svg||'';
-    deadline=Date.now()+((Number(j.ttl)||600)*1000);
-    statusEl.textContent='ছবির জন্য অপেক্ষা করা হচ্ছে… ফোনে QR কোডটি স্ক্যান করুন';
-    countTimer=setInterval(tickCount,500);tickCount();
-    timer=setInterval(poll,2000);poll();
-  }catch(e){
-    statusEl.textContent=e.message;showRetry('create','আবার চেষ্টা করুন');
-  }
-}
-relayBtn.addEventListener('click',startRelay);
-retryBtn.addEventListener('click',function(){
-  retryBtn.classList.add('hidden');
-  if(retryMode==='poll'){poll()}else{startRelay()}
-});
-closeBtn.addEventListener('click',closeModal);
-modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
 
 /* ── Session relay: one QR for every empty slot ─────────────────── */
-var relayAllBtn=document.getElementById('relayAllBtn');
-var sModal=document.getElementById('relaySessionModal');
-if(relayAllBtn&&sModal){
 var sQr=document.getElementById('relaySessQr'),sStatus=document.getElementById('relaySessStatus'),
     sCount=document.getElementById('relaySessCount'),sSlots=document.getElementById('relaySessSlots'),
     sRetry=document.getElementById('relaySessRetry'),sClose=document.getElementById('relaySessClose'),
@@ -3142,7 +3049,7 @@ var ICO_CLOCK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 var ICO_UP_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>';
 function sStopTimers(){if(sTimer){clearInterval(sTimer);sTimer=null}if(sCountTimer){clearInterval(sCountTimer);sCountTimer=null}}
 function sCloseModal(){sStopTimers();sModal.classList.add('hidden');sToken=null;sUrl=''}
-function sTickCount(){sCount.textContent=fmtLeft(sDeadline-Date.now());if(Date.now()>sDeadline){sStopTimers();sStatus.textContent='QR কোডটির মেয়াদ শেষ হয়ে গেছে';sRetry.classList.remove('hidden')}}
+function sTickCount(){sCount.textContent=fmtLeft(sDeadline-Date.now());if(Date.now()>sDeadline){sStopTimers();sStatus.textContent='মেয়াদ শেষ';sRetry.classList.remove('hidden')}}
 function slotStateHtml(st){
   if(st==='consumed')return {cls:'is-done',html:ICO_CHECK_SM+'<span>যুক্ত হয়েছে</span>'};
   if(st==='received')return {cls:'is-received',html:ICO_UP_SM+'<span>এসেছে</span>'};
@@ -3167,7 +3074,6 @@ function updateSessSlot(s){
   if(info.cls)row.classList.add(info.cls);
   var st=row.querySelector('.st');
   st.innerHTML=info.html;
-  if(s.message&&s.status==='received'){st.innerHTML=ICO_UP_SM+'<span>এসেছে — আবার চেষ্টা হচ্ছে</span>'}
 }
 async function sPoll(){
   if(!sToken||sBusy)return;sBusy=true;
@@ -3178,13 +3084,13 @@ async function sPoll(){
     (j.slots||[]).forEach(updateSessSlot);
     if(j.relay==='complete'){
       sStopTimers();
-      sStatus.textContent='সব ছবি এসেছে';sStatus.classList.add('relay-ok');
+      sStatus.textContent=relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';sStatus.classList.add('relay-ok');
       toast('ফোন থেকে সব ছবি এসেছে');
       setTimeout(sCloseModal,1200);
     }else if(j.relay==='expired'){
-      sStopTimers();sStatus.textContent=j.message||'QR কোডটির মেয়াদ শেষ হয়ে গেছে';sRetry.classList.remove('hidden');
+      sStopTimers();sStatus.textContent='মেয়াদ শেষ';sRetry.classList.remove('hidden');
     }else{
-      sStatus.textContent='ছবির জন্য অপেক্ষা করা হচ্ছে… '+relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';
+      sStatus.textContent=relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';
     }
   }catch(e){/* transient poll errors are ignored; the next tick retries */}
   sBusy=false;
@@ -3194,7 +3100,7 @@ async function startSessRelay(){
   if(!missing.length){toast('সব সংযুক্তি ইতিমধ্যে যোগ হয়েছে',true);return}
   sStopTimers();sToken=null;sUrl='';
   sModal.classList.remove('hidden');
-  sQr.innerHTML='';sSlots.innerHTML='';sStatus.classList.remove('relay-ok');sStatus.textContent='QR কোড তৈরি হচ্ছে…';
+  sQr.innerHTML='';sSlots.innerHTML='';sStatus.classList.remove('relay-ok');sStatus.textContent='তৈরি হচ্ছে…';
   sRetry.classList.add('hidden');sCount.textContent='১৫:০০';
   if(sLinkRow)sLinkRow.classList.add('hidden');
   try{
@@ -3207,7 +3113,7 @@ async function startSessRelay(){
     sQr.innerHTML=j.qr_svg||'';
     renderSessSlots(j.slots||missing.map(function(t){return {type:t.id,name:t.name,status:'pending'}}));
     sDeadline=Date.now()+((Number(j.ttl)||900)*1000);
-    sStatus.textContent='ছবির জন্য অপেক্ষা করা হচ্ছে… ফোনে QR কোডটি স্ক্যান করুন';
+    sStatus.textContent='০/'+relayBn((j.slots||[]).length||missing.length)+'টি এসেছে';
     sCountTimer=setInterval(sTickCount,500);sTickCount();
     sTimer=setInterval(sPoll,2000);sPoll();
   }catch(e){
@@ -3218,7 +3124,6 @@ relayAllBtn.addEventListener('click',startSessRelay);
 sRetry.addEventListener('click',function(){sRetry.classList.add('hidden');startSessRelay()});
 sClose.addEventListener('click',sCloseModal);
 sModal.addEventListener('click',function(e){if(e.target===sModal)sCloseModal()});
-}
 })();
 </script>
 <?php ff_page_close(); ?>

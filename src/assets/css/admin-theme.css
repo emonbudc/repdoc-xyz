@@ -884,7 +884,7 @@
     overflow-wrap: anywhere;
 }
 
-.admin-body table.data th { padding: 8px 16px; }
+.admin-body table.data th { padding: 8px 16px; background: transparent; }
 .admin-body table.data td { padding: 9px 16px; font-size: .86rem; }
 .admin-body table.data tbody tr:hover td { background: #F2F6FD; }
 
@@ -1131,9 +1131,9 @@
     padding: 8px;
 }
 .adm-tool-visual .wm {
-    position: absolute; right: -10px; bottom: -12px;
-    width: 68%; height: auto;
-    color: #1E4FE0; opacity: .11; pointer-events: none;
+    position: absolute; top: 6px; right: 6px;
+    width: 44px; height: 44px;
+    color: #1E4FE0; opacity: .10; pointer-events: none;
     fill: none; stroke: currentColor; stroke-width: 1.4;
 }
 .adm-tool-visual .tv {
@@ -1344,12 +1344,13 @@
 /* ── Catalogue pages (সব টুলস / জেনারেটর / প্রত্যয়ন) ───────── */
 .adm-cat-head {
     display: flex; align-items: center; gap: 8px;
-    font-size: .92rem; font-weight: 800; color: var(--a-ink);
-    margin: 18px 0 10px;
+    font-size: .8rem; font-weight: 700; color: var(--text-muted);
+    letter-spacing: .02em;
+    margin: 20px 0 10px;
 }
 .adm-cat-head:first-of-type { margin-top: 2px; }
-.adm-cat-head .material-icons { color: var(--primary); font-size: 20px; }
-.adm-cat-head .n { font-size: .72rem; font-weight: 700; color: var(--text-muted); }
+.adm-cat-head .material-icons { color: var(--text-muted); font-size: 17px; }
+.adm-cat-head .n { font-size: .72rem; font-weight: 600; color: var(--text-muted); }
 
 /* ── Tabs (My Union single page) ────────────────────────────── */
 .adm-tabs {
@@ -1741,10 +1742,12 @@
 .admin-body .adm-cat-head .n { color: var(--text-muted); font-weight: 600; }
 
 .admin-body .adm-tool-visual .wm {
-    width: 52%;
-    right: -6px;
-    bottom: -8px;
-    opacity: .08;
+    width: 44px;
+    height: 44px;
+    top: 6px;
+    right: 6px;
+    bottom: auto;
+    opacity: .10;
 }
 
 .admin-body .adm-tools-grid-auto {
@@ -1847,3 +1850,163 @@
 }
 .admin-body .navord-move:hover,
 .admin-body .navord-handle:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ════════════════════════════════════════════════════════════════
+   Round-3 fixes (2026-12-08, post Round-2 visual re-audit).
+   Root cause of most Round-1 misses: the deployed copy of this
+   file was the pre-Round-1 version (the whole Round-1 chapter
+   above never reached the host — layout.php carried the new
+   ?v=9 key while Cloudflare kept serving the old file under it).
+   This chapter therefore also re-pins the critical primitives at
+   the END of the cascade, and layout.php now loads ?v=10.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── R3-1 · Panel heads: no grey band, whatever the layer mix ── */
+.admin-body .panel > .panel-head { background: transparent; }
+
+/* ── R3-5 · Sidebar bottom user card: two-row grid so the full
+   name + role fit at 200px (avatar spans both rows, the two icon
+   actions sit under the name instead of squeezing it). ──────── */
+html:not(.admin-rail) .admin-body .admin-side-user {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-areas: "avatar who" "avatar actions";
+    column-gap: 10px;
+    row-gap: 3px;
+    align-items: center;
+    padding: 10px;
+}
+html:not(.admin-rail) .admin-body .admin-side-user > a:first-child { grid-area: avatar; }
+html:not(.admin-rail) .admin-body .admin-side-user .admin-avatar { width: 34px; height: 34px; }
+html:not(.admin-rail) .admin-body .admin-side-user .who { grid-area: who; min-width: 0; }
+html:not(.admin-rail) .admin-body .admin-side-user .who strong { font-size: .84rem; }
+html:not(.admin-rail) .admin-body .admin-side-user .who span { font-size: .68rem; }
+html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions {
+    grid-area: actions;
+    margin-inline-start: 0;
+    gap: 2px;
+}
+html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .icon-btn {
+    width: 26px; height: 24px; border-radius: 7px;
+}
+html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi { font-size: 16px; }
+
+/* ── R3-7 · Form labels: small + muted on EVERY admin form ─────
+   The Round-1 rule only covered .field label, and admin-content
+   pins .field label to the dark ink colour at equal specificity.
+   Pages also use bare <label>, <label><span>…</span></label> and
+   <label><strong>…</strong></label> (blog editor) — cover them all.
+   Switch rows keep their own body-text styling. ─────────────── */
+.admin-body .admin-content label:not(.adm-switch-row):not(.mq-switch) {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.admin-body .admin-content label:not(.adm-switch-row):not(.mq-switch) strong { font-weight: 600; }
+
+/* ── R3-8 · File inputs: styled selector button, everywhere ─── */
+.admin-body .admin-content input[type="file"] {
+    font-size: .82rem;
+    color: var(--text-muted);
+}
+.admin-body .admin-content input[type="file"]::file-selector-button {
+    min-height: 32px;
+    padding: 6px 14px;
+    margin-right: 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--a-ink);
+    cursor: pointer;
+}
+.admin-body .admin-content input[type="file"]::file-selector-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* ── R3-11 · Tool Manager detail metrics: mini stat cards ──────
+   admin.css builds .tm-metrics as a 1px-gap divider grid; turn it
+   into four separate Space-style stat cards. ─────────────────── */
+.admin-body .tm-metrics {
+    gap: 10px;
+    padding: 14px 18px 4px;
+    background: transparent;
+    border-bottom: 0;
+}
+.admin-body .tm-metric {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 12px 14px;
+}
+
+/* ── R3-14 · Glass pills on gradient banners: clearer tint ───── */
+.adm-pill-glass {
+    background: rgba(255, 255, 255, .18);
+    border-color: rgba(255, 255, 255, .38);
+}
+
+/* ── R3-3 · Stat-card icon in the danger tint (Sent Emails) ──── */
+.admin-body .stat-card .stat-icon.is-bad {
+    background: var(--danger-bg);
+    color: var(--danger);
+    box-shadow: none;
+}
+
+/* ── R3-15 · Muted code + code row (Backup paths, Turnstile) ─── */
+.admin-body .adm-code {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    background: var(--bg-muted);
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    word-break: break-all;
+}
+.admin-body .adm-code-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--bg-muted);
+    border-radius: 10px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.admin-body .adm-code-row code {
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    color: var(--a-ink);
+    word-break: break-all;
+}
+
+/* ── R3-4 · Document Log thumbnails: placeholder on error ──────
+   doc_file_cell() adds .is-missing via onerror when the streamed
+   file is gone; swap the blank box for the standard icon tile. ── */
+.admin-body table.data td .doc-thumb.is-missing { display: none; }
+.admin-body .doc-thumb-ph { display: none; }
+.admin-body .doc-thumb.is-missing + .doc-thumb-ph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-muted);
+    color: var(--text-muted);
+}
+.admin-body .doc-thumb-ph .material-icons { font-size: 19px; }
+
+/* ── R3-4 · Bad Requests: details toggle rides on the path line ── */
+.admin-body .br-details {
+    display: inline-block;
+    margin: 0 0 0 8px;
+    vertical-align: middle;
+}

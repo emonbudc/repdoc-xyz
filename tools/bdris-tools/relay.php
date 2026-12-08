@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Deliberately does NOT load guard.php: the phone page is reached by
  * scanning a QR code on a phone that is NOT logged in. Its only
- * credential is the relay token itself (64-hex, single use, 10-minute
+ * credential is the relay token itself (64-hex, single use, 5-minute
  * life, SHA-256 hash stored server-side — see src/photo_relay.php).
  *
  * Paths:
@@ -282,7 +282,7 @@ if ($relayAction === 'create') {
         'qr_svg' => pr_qr_svg($url),
         'attachment_name' => (string) ($made['row']['attachment_name'] ?? ''),
         'expires_at' => (string) ($made['row']['expires_at'] ?? ''),
-        'ttl' => 600,
+        'ttl' => 300,
     ]);
 }
 
@@ -327,7 +327,7 @@ if ($relayAction === 'create_session') {
             'url' => $url,
             'qr_svg' => pr_qr_svg($url),
             'expires_at' => (string) ($made['row']['expires_at'] ?? ''),
-            'ttl' => 900,
+            'ttl' => 300,
             'slots' => [],
         ]);
     }
@@ -366,7 +366,7 @@ if ($relayAction === 'create_session') {
         'url' => $url,
         'qr_svg' => pr_qr_svg($url),
         'expires_at' => (string) ($made['row']['expires_at'] ?? ''),
-        'ttl' => 900,
+        'ttl' => 300,
         'slots' => $slotOut,
     ]);
 }

@@ -2635,7 +2635,7 @@ if ($rowParts) {
 </div>
 <div class="relay-slots" id="cpRelaySlots"></div>
 <p class="relay-status" id="cpRelayStatus">তৈরি হচ্ছে…</p>
-<p class="relay-count">মেয়াদ বাকি: <b id="cpRelayCount">১৫:০০</b></p>
+<p class="relay-count">মেয়াদ বাকি: <b id="cpRelayCount">৫:০০</b></p>
 <div class="relay-actions">
 <button type="button" class="btn btn-main hidden" id="cpRelayRetry">নতুন QR কোড নিন</button>
 <button type="button" class="btn btn-ghost" id="cpRelayClose">বন্ধ করুন</button>
@@ -3388,7 +3388,7 @@ async function startRelay(){
   stopTimers();token=null;url='';
   modal.classList.remove('hidden');
   qrBox.innerHTML='';slotsBox.innerHTML='';statusEl.classList.remove('relay-ok');statusEl.textContent='তৈরি হচ্ছে…';
-  retryBtn.classList.add('hidden');countEl.textContent='১৫:০০';
+  retryBtn.classList.add('hidden');countEl.textContent='৫:০০';
   if(linkRow)linkRow.classList.add('hidden');
   try{
     var r=await fetch('relay.php?action=create_session',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({form_kind:'correction'})});
@@ -3398,7 +3398,7 @@ async function startRelay(){
     token=j.token;url=j.url||'';
     if(linkRow&&url){linkText.textContent=url;linkRow.classList.remove('hidden')}
     qrBox.innerHTML=j.qr_svg||'';
-    deadline=Date.now()+((Number(j.ttl)||900)*1000);
+    deadline=Date.now()+((Number(j.ttl)||300)*1000);
     statusEl.textContent='এসেছে: ০টি';
     countTimer=setInterval(tickCount,500);tickCount();
     timer=setInterval(poll,2000);poll();

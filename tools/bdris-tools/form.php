@@ -2781,7 +2781,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div>
 <div class="relay-slots" id="relaySessSlots"></div>
 <p class="relay-status" id="relaySessStatus">তৈরি হচ্ছে…</p>
-<p class="relay-count">মেয়াদ বাকি: <b id="relaySessCount">১৫:০০</b></p>
+<p class="relay-count">মেয়াদ বাকি: <b id="relaySessCount">৫:০০</b></p>
 <div class="relay-actions">
 <button type="button" class="btn btn-main hidden" id="relaySessRetry">নতুন QR কোড নিন</button>
 <button type="button" class="btn btn-ghost" id="relaySessClose">বন্ধ করুন</button>
@@ -3266,7 +3266,7 @@ async function startSessRelay(){
   sStopTimers();sToken=null;sUrl='';
   sModal.classList.remove('hidden');
   sQr.innerHTML='';sSlots.innerHTML='';sStatus.classList.remove('relay-ok');sStatus.textContent='তৈরি হচ্ছে…';
-  sRetry.classList.add('hidden');sCount.textContent='১৫:০০';
+  sRetry.classList.add('hidden');sCount.textContent='৫:০০';
   if(sLinkRow)sLinkRow.classList.add('hidden');
   try{
     var r=await fetch('relay.php?action=create_session',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({slots:missing.map(function(t){return {type:t.id,typeName:t.name}})})});
@@ -3278,7 +3278,7 @@ async function startSessRelay(){
     if(sLinkRow&&sUrl){sLinkText.textContent=sUrl;sLinkRow.classList.remove('hidden')}
     sQr.innerHTML=j.qr_svg||'';
     renderSessSlots(j.slots||missing.map(function(t){return {type:t.id,name:t.name,status:'pending'}}));
-    sDeadline=Date.now()+((Number(j.ttl)||900)*1000);
+    sDeadline=Date.now()+((Number(j.ttl)||300)*1000);
     sStatus.textContent='০/'+relayBn((j.slots||[]).length||missing.length)+'টি এসেছে';
     sCountTimer=setInterval(sTickCount,500);sTickCount();
     sTimer=setInterval(sPoll,2000);sPoll();

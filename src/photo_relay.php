@@ -383,6 +383,102 @@ if (!function_exists('pr_slot_find')) {
     }
 }
 
+if (!function_exists('pr_create_session_open')) {
+    /**
+     * Mint a session parent with NO pre-created slots (correction
+     * form model): the phone picks the attachment type per photo, and
+     * each slot row is created at upload time by
+     * pr_session_slot_create(). 15-minute life, as with
+     * pr_create_session().
+     *
+     * @return array{raw:string,row:array<string,mixed>}|null
+     */
+    function pr_create_session_open(int $userId, string $formKind, string $stateRef): ?array
+    {
+        $db = pr_db();
+        if ($db === null || $userId <= 0) {
+            return null;
+        }
+        pr_cleanup();
+        $raw = bin2hex(random_bytes(32));
+        $now = time();
+        try {
+            $st = $db->prepare("INSERT INTO photo_relay_tokens (token_hash, user_id, form_kind, state_ref, mode, session_id, attachment_type, attachment_name, status, created_at, expires_at) VALUES (?, ?, ?, ?, 'session', 0, 0, '', 'pending', ?, ?)");
+            $st->execute([
+                pr_hash($raw),
+                $userId,
+                $formKind !== '' ? $formKind : 'birth',
+                $stateRef,
+                date('Y-m-d H:i:s', $now),
+                date('Y-m-d H:i:s', $now + 900),
+            ]);
+            $row = pr_find($raw);
+            return $row === null ? null : ['raw' => $raw, 'row' => $row];
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+}
+
+if (!function_exists('pr_session_slot_create')) {
+    /**
+     * Create (or fetch) the slot row for one attachment type inside an
+     * open session — used when slots are NOT pre-created (correction):
+     * the phone supplies the type at upload time. The slot hash is
+     * derived exactly like pre-created slots for the FIRST photo of a
+     * type (SHA-256(raw . ':' . type)); repeat photos of the same
+     * type — allowed on the correction form, where uploads append —
+     * derive SHA-256(raw . ':' . type . ':' . n) for n = 2, 3, …
+     * Returns the slot row (status 'pending' when freshly created).
+     */
+    function pr_session_slot_create(array $parent, string $rawToken, int $type, string $typeName): ?array
+    {
+        $db = pr_db();
+        $parentId = (int) ($parent['id'] ?? 0);
+        if ($db === null || $parentId <= 0 || $type <= 0) {
+            return null;
+        }
+        $existing = 0;
+        foreach (pr_session_slots($parentId) as $s) {
+            if ((int) ($s['attachment_type'] ?? 0) === $type) {
+                $existing++;
+            }
+        }
+        for ($n = $existing + 1; $n <= $existing + 3; $n++) {
+            $derived = $n === 1 ? ($rawToken . ':' . $type) : ($rawToken . ':' . $type . ':' . $n);
+            $hash = pr_hash($derived);
+            try {
+                $st = $db->prepare('SELECT * FROM photo_relay_tokens WHERE token_hash = ?');
+                $st->execute([$hash]);
+                $row = $st->fetch(PDO::FETCH_ASSOC);
+                if (is_array($row)) {
+                    return $row;
+                }
+                $ins = $db->prepare("INSERT INTO photo_relay_tokens (token_hash, user_id, form_kind, state_ref, mode, session_id, attachment_type, attachment_name, status, created_at, expires_at) VALUES (?, ?, ?, ?, 'slot', ?, ?, ?, 'pending', ?, ?)");
+                $ins->execute([
+                    $hash,
+                    (int) ($parent['user_id'] ?? 0),
+                    (string) ($parent['form_kind'] ?? ''),
+                    (string) ($parent['state_ref'] ?? ''),
+                    $parentId,
+                    $type,
+                    mb_substr($typeName, 0, 220),
+                    date('Y-m-d H:i:s'),
+                    (string) ($parent['expires_at'] ?? date('Y-m-d H:i:s', time() + 900)),
+                ]);
+                $st = $db->prepare('SELECT * FROM photo_relay_tokens WHERE token_hash = ?');
+                $st->execute([$hash]);
+                $row = $st->fetch(PDO::FETCH_ASSOC);
+                return is_array($row) ? $row : null;
+            } catch (Throwable $e) {
+                // Hash collision (concurrent create) — try the next suffix.
+                continue;
+            }
+        }
+        return null;
+    }
+}
+
 if (!function_exists('pr_session_expire')) {
     /**
      * Expire a whole session: parent + every open slot; stored photos

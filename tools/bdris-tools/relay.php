@@ -154,6 +154,13 @@ body{margin:0;font-family:'Anek Bangla','Sora',sans-serif;background:var(--paper
 .state-page h2{font-size:20px;font-weight:700;line-height:1.4;margin:0}
 .slot-card.is-done .btn-stack,.slot-card.is-done .thumb,.slot-card.is-done .progress,.slot-card.is-done .send-wrap{display:none}
 .slot-card.is-sent .btn-stack{opacity:.45;pointer-events:none}
+.type-select{appearance:none;width:100%;min-height:50px;border:1px solid var(--border-strong);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:500;line-height:1.4;padding:11px 38px 11px 13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B84' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:17px}
+.type-select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.sent-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.sent-row:first-child{padding-top:2px;border-top:0}
+.sent-name{font-size:15px;font-weight:600;line-height:1.5;flex:1;min-width:0;overflow-wrap:anywhere}
+.sent-list:empty{display:none}
+.new-title{font-size:16px;font-weight:600;margin:0 0 12px}
 CSS;
 }
 
@@ -274,6 +281,30 @@ if ($relayAction === 'create_session') {
     } else {
         $in = $_POST;
     }
+    $formKind = (string) ($in['form_kind'] ?? 'birth');
+    if ($formKind === 'correction') {
+        // Correction model: NO pre-set slots — the phone picks the
+        // attachment type per photo, slots are created at upload time.
+        // Bound to the correction form's BDRIS state (cp_sid).
+        $sid = (string) ($_SESSION['cp_sid'] ?? '');
+        if (!preg_match('/^[a-f0-9]{32}$/', $sid)) {
+            relay_json(['ok' => false, 'message' => 'ফর্মের পেজটি একবার রিফ্রেশ করে আবার চেষ্টা করুন'], 422);
+        }
+        $made = pr_create_session_open($uid, 'correction', $sid);
+        if ($made === null) {
+            relay_json(['ok' => false, 'message' => 'QR কোড তৈরি করা যায়নি — আবার চেষ্টা করুন'], 500);
+        }
+        $url = relay_base_url() . '?t=' . $made['raw'];
+        relay_json([
+            'ok' => true,
+            'token' => $made['raw'],
+            'url' => $url,
+            'qr_svg' => pr_qr_svg($url),
+            'expires_at' => (string) ($made['row']['expires_at'] ?? ''),
+            'ttl' => 900,
+            'slots' => [],
+        ]);
+    }
     $slotsIn = isset($in['slots']) && is_array($in['slots']) ? $in['slots'] : [];
     $slots = [];
     foreach ($slotsIn as $s) {
@@ -343,6 +374,25 @@ if ($relayAction === 'upload') {
         } else {
             $slotType = (int) ($_POST['slot'] ?? 0);
             $slot = $slotType > 0 ? pr_slot_find((int) $parent['id'], $slotType) : null;
+            if ((string) ($parent['form_kind'] ?? '') === 'correction') {
+                // Correction sessions have no pre-set slots: the phone
+                // picks the type per photo. STRICT server-side check —
+                // the type must be in correction.php's own list (the
+                // shared correction-types.php), anything else is a 422.
+                $cpTypes = require __DIR__ . '/correction-types.php';
+                if ($slotType <= 0 || !isset($cpTypes[(string) $slotType])) {
+                    relay_json(['ok' => false, 'message' => 'সংযুক্তির ধরন সঠিক নয় — তালিকা থেকে ধরন বেছে নিন'], 422);
+                }
+                if ($slot === null || in_array((string) ($slot['status'] ?? ''), ['received', 'consumed', 'expired'], true)) {
+                    // First photo of this type, or a repeat (the
+                    // correction form appends same-type attachments):
+                    // mint the next slot row for the type.
+                    $slot = pr_session_slot_create($parent, $token, $slotType, (string) $cpTypes[(string) $slotType]);
+                    if ($slot === null) {
+                        relay_json(['ok' => false, 'message' => 'ছবি পাঠানো যায়নি — আবার চেষ্টা করুন'], 500);
+                    }
+                }
+            }
             if ($slot === null) {
                 relay_json(['ok' => false, 'message' => 'সংযুক্তির স্লটটি পাওয়া যায়নি'], 422);
             }
@@ -415,13 +465,17 @@ if ($relayAction === 'session_status') {
         if ($st === 'consumed') {
             $done++;
         }
-        $slots[] = ['type' => (int) $s['attachment_type'], 'status' => $st];
+        $slots[] = ['id' => (int) $s['id'], 'type' => (int) $s['attachment_type'], 'name' => (string) $s['attachment_name'], 'status' => $st];
     }
     $total = count($slots);
+    $kind = (string) ($row['form_kind'] ?? 'birth');
     relay_json([
         'ok' => true,
         'expired' => false,
-        'complete' => $total > 0 && $done === $total,
+        // Open (correction) sessions never "complete" — more photos
+        // may follow until the session itself expires.
+        'complete' => $kind !== 'correction' && $total > 0 && $done === $total,
+        'form_kind' => $kind,
         'done' => $done,
         'total' => $total,
         'slots' => $slots,
@@ -641,6 +695,247 @@ setInterval(refreshStatus,4000);
     exit;
 }
 
+/**
+ * The correction session phone page: NO pre-set slots. The top card
+ * lists the photos sent so far (type name + status); below it, a
+ * "new photo" card where the phone user picks the attachment type
+ * (correction.php's own list) for each photo before sending. Any
+ * number of photos, the same type more than once included.
+ */
+function relay_correction_page(array $parent, string $token): void
+{
+    $cpTypes = require __DIR__ . '/correction-types.php';
+    $slots = pr_session_slots((int) $parent['id']);
+    header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: no-store');
+    $icoCheckSm = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    $icoClockSm = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    $icoUpSm = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>';
+    $chipFor = static function (string $st) use ($icoCheckSm, $icoClockSm, $icoUpSm): array {
+        switch ($st) {
+            case 'received':
+                return ['', $icoUpSm, 'পাঠানো হয়েছে'];
+            case 'consumed':
+                return ['green', $icoCheckSm, 'গৃহীত হয়েছে'];
+            case 'expired':
+                return ['neutral', $icoClockSm, 'মেয়াদ শেষ'];
+            default:
+                return ['neutral', $icoClockSm, 'অপেক্ষমাণ'];
+        }
+    };
+    $icoCam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    $icoGal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
+    $icoSend = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+    ?>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B1424">
+<title>ছবি পাঠান — Repdoc</title>
+<link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style><?php echo relay_page_css(); ?></style>
+</head>
+<body>
+<div class="app">
+  <?php echo relay_brand_header(); ?>
+  <div class="body-pad">
+  <div class="card<?php echo $slots !== [] ? '' : ' hidden'; ?>" id="sentCard"<?php echo $slots !== [] ? '' : ' style="display:none"'; ?>>
+    <div class="sent-list" id="sentList">
+    <?php foreach ($slots as $s) {
+        [$chipCls, $chipIco, $chipLabel] = $chipFor((string) $s['status']);
+        ?>
+    <div class="sent-row" data-sent-row data-id="<?php echo (int) $s['id']; ?>">
+      <span class="sent-name"><?php echo relay_h((string) $s['attachment_name']); ?></span>
+      <span class="chip<?php echo $chipCls !== '' ? ' ' . relay_h($chipCls) : ''; ?>" data-chip><?php echo $chipIco; ?><span data-chip-label><?php echo relay_h($chipLabel); ?></span></span>
+    </div>
+    <?php } ?>
+    </div>
+  </div>
+  <div class="card" id="newCard">
+    <h3 class="new-title">নতুন ছবি</h3>
+    <select class="type-select" id="cpType" aria-label="সংযুক্তির ধরন">
+      <option value="">সংযুক্তির ধরন বেছে নিন</option>
+      <?php foreach ($cpTypes as $tid => $tname) { ?>
+      <option value="<?php echo relay_h((string) $tid); ?>"><?php echo relay_h((string) $tname); ?></option>
+      <?php } ?>
+    </select>
+    <div class="btn-stack" data-actions>
+      <label class="btn btn-primary" data-cam-label for="cpCam"><?php echo $icoCam; ?>ক্যামেরা</label>
+      <label class="btn btn-outline" data-gal-label for="cpGal"><?php echo $icoGal; ?>গ্যালারি</label>
+    </div>
+    <input type="file" id="cpCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="cpGal" accept="image/*" hidden>
+    <div class="thumb" data-preview><img data-preview-img alt="নির্বাচিত ছবি"></div>
+    <div class="progress" data-bar role="progressbar" aria-label="আপলোডের অগ্রগতি"><i data-bar-fill></i></div>
+    <div class="send-wrap" data-send-wrap><button type="button" class="btn btn-primary" data-send disabled><?php echo $icoSend; ?><span data-send-label>ছবি পাঠান</span></button></div>
+    <div class="status" data-status role="status" aria-live="polite"></div>
+  </div>
+  </div>
+</div>
+<script>
+(function(){
+var TOKEN=<?php echo json_encode($token, JSON_UNESCAPED_SLASHES); ?>;
+var ICO_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICO_CHECK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICO_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>';
+var ICO_CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var ICO_ALERT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+function compress(file){
+  return new Promise(function(resolve){
+    if(!('createImageBitmap' in window)){resolve(file);return}
+    var opts={};
+    try{opts={imageOrientation:'from-image'}}catch(e){}
+    createImageBitmap(file,opts).then(function(bmp){
+      var scale=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+      if(scale>=1&&(file.type==='image/jpeg'||file.type==='image/png')&&file.size<=2*1024*1024){resolve(file);return}
+      var w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,w,h);
+      if(bmp.close)bmp.close();
+      c.toBlob(function(b){resolve(b||file)},'image/jpeg',0.85);
+    }).catch(function(){
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+          var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+          var c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(img,0,0,w,h);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){resolve(b||file)},'image/jpeg',0.85);
+        }catch(e){URL.revokeObjectURL(url);resolve(file)}
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);resolve(file)};
+      img.src=url;
+    });
+  });
+}
+var card=document.getElementById('newCard');
+var typeSel=document.getElementById('cpType');
+var cam=document.getElementById('cpCam'),gal=document.getElementById('cpGal');
+var actions=card.querySelector('[data-actions]'),sendWrap=card.querySelector('[data-send-wrap]');
+var sendBtn=card.querySelector('[data-send]'),sendLabel=card.querySelector('[data-send-label]');
+var statusEl=card.querySelector('[data-status]');
+var preview=card.querySelector('[data-preview]'),previewImg=card.querySelector('[data-preview-img]');
+var bar=card.querySelector('[data-bar]'),barFill=card.querySelector('[data-bar-fill]');
+var picked=null;
+function showStatus(msg){statusEl.innerHTML=ICO_ALERT+'<span></span>';statusEl.querySelector('span').textContent=msg;statusEl.className='status bad'}
+function resetCard(){
+  picked=null;
+  preview.style.display='none';previewImg.removeAttribute('src');
+  actions.style.display='';
+  sendWrap.classList.remove('show');
+  bar.style.display='none';barFill.style.width='0';
+  statusEl.className='status';statusEl.innerHTML='';
+  sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+  sendBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span data-send-label>ছবি পাঠান</span>';
+  sendLabel=sendBtn.querySelector('[data-send-label]');
+}
+function onPick(input){
+  var f=input.files&&input.files[0];
+  input.value='';
+  if(!f)return;
+  picked=f;
+  previewImg.src=URL.createObjectURL(f);
+  preview.style.display='block';
+  actions.style.display='none';
+  sendWrap.classList.add('show');
+  sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+  var sv=sendBtn.querySelector('svg');if(sv)sv.style.display='';
+  if(sendLabel)sendLabel.textContent='ছবি পাঠান';
+  bar.style.display='none';barFill.style.width='0';
+  statusEl.className='status';statusEl.innerHTML='';
+}
+cam.addEventListener('change',function(){onPick(cam)});
+gal.addEventListener('change',function(){onPick(gal)});
+function sendFailed(msg){
+  showStatus(msg);
+  sendBtn.disabled=false;sendBtn.classList.remove('is-success');
+  var sv=sendBtn.querySelector('svg');if(sv)sv.style.display='';
+  if(sendLabel)sendLabel.textContent='আবার চেষ্টা করুন';
+}
+sendBtn.addEventListener('click',function(){
+  if(!picked)return;
+  var type=typeSel.value;
+  if(!type){showStatus('আগে সংযুক্তির ধরন বেছে নিন');typeSel.focus();return}
+  sendBtn.disabled=true;
+  var sv=sendBtn.querySelector('svg');if(sv)sv.style.display='none';
+  var spin=document.createElement('span');spin.className='spin';spin.setAttribute('data-spin','');
+  sendBtn.insertBefore(spin,sendLabel);
+  if(sendLabel)sendLabel.textContent='পাঠানো হচ্ছে…';
+  statusEl.className='status';statusEl.innerHTML='';
+  bar.style.display='block';barFill.style.width='0';
+  compress(picked).then(function(blob){
+    var fd=new FormData();
+    fd.append('token',TOKEN);
+    fd.append('slot',type);
+    var name=(blob&&blob.type==='image/png')?'photo.png':'photo.jpg';
+    fd.append('file',blob,name);
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','relay.php?action=upload');
+    xhr.setRequestHeader('Accept','application/json');
+    xhr.upload.onprogress=function(e){if(e.lengthComputable)barFill.style.width=Math.round(e.loaded/e.total*100)+'%'};
+    xhr.onload=function(){
+      var sp=sendBtn.querySelector('[data-spin]');if(sp)sp.remove();
+      var j=null;try{j=JSON.parse(xhr.responseText)}catch(e){}
+      if(xhr.status>=200&&xhr.status<300&&j&&j.ok){
+        barFill.style.width='100%';
+        sendBtn.classList.add('is-success');
+        sendBtn.innerHTML=ICO_CHECK+'<span>পাঠানো হয়েছে</span>';
+        refreshStatus();
+        setTimeout(resetCard,900);
+      }else{
+        sendFailed((j&&j.message)||'ছবি পাঠানো যায়নি — আবার চেষ্টা করুন');
+        if(xhr.status===410){setTimeout(function(){window.location.reload()},600)}
+      }
+    };
+    xhr.onerror=function(){var sp=sendBtn.querySelector('[data-spin]');if(sp)sp.remove();sendFailed('নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন')};
+    xhr.send(fd);
+  });
+});
+function chipFor(st){
+  if(st==='consumed')return ['green',ICO_CHECK_SM,'গৃহীত হয়েছে'];
+  if(st==='received')return ['',ICO_UP,'পাঠানো হয়েছে'];
+  if(st==='expired')return ['neutral',ICO_CLOCK,'মেয়াদ শেষ'];
+  return ['neutral',ICO_CLOCK,'অপেক্ষমাণ'];
+}
+function refreshStatus(){
+  fetch('relay.php?action=session_status&t='+encodeURIComponent(TOKEN),{headers:{'Accept':'application/json'}}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok)return;
+    if(j.expired){window.location.reload();return}
+    var list=document.getElementById('sentList'),card2=document.getElementById('sentCard');
+    (j.slots||[]).forEach(function(s){
+      var row=list.querySelector('[data-id="'+s.id+'"]');
+      var c=chipFor(s.status);
+      if(!row){
+        row=document.createElement('div');row.className='sent-row';row.setAttribute('data-id',String(s.id));
+        var nm=document.createElement('span');nm.className='sent-name';nm.textContent=s.name||'';
+        var chip=document.createElement('span');chip.setAttribute('data-chip','');
+        row.appendChild(nm);row.appendChild(chip);list.appendChild(row);
+      }
+      var chip=row.querySelector('[data-chip]');
+      chip.className='chip'+(c[0]?' '+c[0]:'');
+      chip.innerHTML=c[1]+'<span></span>';
+      chip.querySelector('span').textContent=c[2];
+    });
+    if((j.slots||[]).length){card2.style.display='';card2.classList.remove('hidden')}
+  }).catch(function(){});
+}
+setInterval(refreshStatus,4000);
+})();
+</script>
+</body>
+</html>
+    <?php
+    exit;
+}
+
 /* ── Phone page (token in the query string) ──────────────────────── */
 if (isset($_GET['t'])) {
     pr_cleanup();
@@ -650,6 +945,13 @@ if (isset($_GET['t'])) {
         relay_message_page('লিংকটি ব্যবহার করা যাচ্ছে না', 404, 'bad');
     }
     $mode = (string) ($row['mode'] ?? 'single');
+    if ($mode === 'session' && (string) ($row['form_kind'] ?? '') === 'correction') {
+        if ((string) $row['status'] !== 'pending' || pr_is_expired($row)) {
+            pr_session_expire((int) $row['id']);
+            relay_message_page('লিংকটির মেয়াদ শেষ', 410, 'warn');
+        }
+        relay_correction_page($row, $token);
+    }
     if ($mode === 'session') {
         $slots = pr_session_slots((int) $row['id']);
         $allDone = $slots !== [];

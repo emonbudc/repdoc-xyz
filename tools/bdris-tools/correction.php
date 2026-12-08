@@ -953,6 +953,114 @@ function cp_upload_file(string $sid, array $file, string $type): array
     return $st;
 }
 
+/**
+ * Photo relay attach step (correction): take one `received` relay
+ * row's stored photo and push it to BDRIS through the EXACT desktop
+ * path — cp_upload_file() under this laptop session, with the type
+ * the phone user picked. On success the token row is consumed and
+ * the relay copy deleted; a failure leaves the row `received` so the
+ * operator can retry from the modal ('gone' = stored file vanished).
+ */
+function cp_relay_attach_photo(string $sid, array $row): array
+{
+    $path = (string)($row['file_path'] ?? '');
+    $ext = strtolower((string)pathinfo($path, PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'png'], true) || $path === '' || !is_file($path)) {
+        return ['ok' => false, 'gone' => true, 'message' => 'ছবির ফাইলটি পাওয়া যায়নি — নতুন QR কোড নিন'];
+    }
+    $file = [
+        'name' => 'phone-photo.' . $ext,
+        'tmp_name' => $path,
+        'size' => (int)@filesize($path),
+        'error' => UPLOAD_ERR_OK,
+    ];
+    try {
+        cp_upload_file($sid, $file, (string)(int)($row['attachment_type'] ?? 0));
+    } catch (Throwable $e) {
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+    pr_mark_consumed((int)$row['id']);
+    @unlink($path);
+    return ['ok' => true];
+}
+
+/**
+ * Correction relay session poll: the laptop correction form polls
+ * this while the relay QR modal is open. Every `received` slot (one
+ * phone-sent photo, type chosen on the phone) is attached into the
+ * form under its own type via cp_relay_attach_photo(); per-slot
+ * progress + the refreshed attachment list go back for the modal.
+ * Correction sessions never "complete" — photos may keep arriving
+ * until the session expires or the application is submitted.
+ */
+function cp_action_relay_poll_session(string $sid): array
+{
+    if (!function_exists('pr_find')) {
+        return ['ok' => false, 'message' => 'রিলে ব্যবস্থা পাওয়া যায়নি'];
+    }
+    $token = trim(cp_post('relay_token'));
+    $row = pr_find($token);
+    $owner = bt_app_owner();
+    if ($row === null
+        || (string)($row['mode'] ?? '') !== 'session'
+        || (int)($row['user_id'] ?? 0) !== (int)$owner['user_id']
+        || (string)($row['form_kind'] ?? '') !== 'correction'
+        || (string)($row['state_ref'] ?? '') !== $sid) {
+        return ['ok' => false, 'message' => 'রিলে লিংকটি পাওয়া যায়নি'];
+    }
+    $parentId = (int)$row['id'];
+    $build = static function () use ($parentId, $sid): array {
+        $slots = [];
+        $done = 0;
+        foreach (pr_session_slots($parentId) as $s) {
+            if ((string)($s['status'] ?? '') === 'consumed') {
+                $done++;
+            }
+            $slots[] = [
+                'id' => (int)$s['id'],
+                'type' => (int)($s['attachment_type'] ?? 0),
+                'name' => (string)($s['attachment_name'] ?? ''),
+                'status' => (string)($s['status'] ?? ''),
+            ];
+        }
+        $stNow = cp_state_load($sid);
+        return [
+            'slots' => $slots,
+            'done' => $done,
+            'total' => count($slots),
+            'attachments_html' => cp_attachments_html($stNow['attachments'] ?? []),
+            'count' => count($stNow['attachments'] ?? []),
+        ];
+    };
+    if ((string)($row['status'] ?? '') === 'expired' || pr_is_expired($row)) {
+        pr_session_expire($parentId);
+        return ['ok' => true, 'relay' => 'expired'] + $build();
+    }
+    $messages = [];
+    foreach (pr_session_slots($parentId) as $slot) {
+        if ((string)($slot['status'] ?? '') !== 'received') {
+            continue;
+        }
+        $att = cp_relay_attach_photo($sid, $slot);
+        if (!$att['ok']) {
+            if (!empty($att['gone'])) {
+                pr_mark_expired((int)$slot['id']);
+            } else {
+                $messages[(int)$slot['id']] = (string)$att['message'];
+            }
+        }
+    }
+    $res = $build();
+    foreach ($res['slots'] as $i => $s) {
+        if (isset($messages[$s['id']])) {
+            $res['slots'][$i]['message'] = $messages[$s['id']];
+        }
+    }
+    $res['ok'] = true;
+    $res['relay'] = 'active';
+    return $res;
+}
+
 function cp_attachments_html(array $attachments): string
 {
     $html = '';
@@ -1747,43 +1855,8 @@ $cpRelations = [
     'GUARDIAN' => 'অভিভাবক',
     'OTHERS' => 'অন্যান্য',
 ];
-$cpAttachmentTypes = [
-    '1' => 'পিতার জন্ম নিবন্ধন সনদ',
-    '2' => 'মাতার জন্ম নিবন্ধন সনদ',
-    '3' => 'পিতার জাতীয় পরিচয়পত্র',
-    '4' => 'মাতার জাতীয় পরিচয়পত্র',
-    '5' => 'ই পি আই কার্ড',
-    '6' => 'স্থায়ী ঠিকানার প্রমাণ',
-    '7' => 'বর্তমান ঠিকানার প্রমাণ',
-    '8' => 'পিতার পাসপোর্টের স্ক্যান করা কপি',
-    '9' => 'মাতার পাসপোর্টের স্ক্যান করা কপি',
-    '10' => 'পিতার পাসপোর্ট সাইজের ছবি',
-    '11' => 'মাতার পাসপোর্ট সাইজের ছবি',
-    '12' => 'নিবন্ধনাধীন ব্যক্তির পাসপোর্ট সাইজের ছবি',
-    '13' => 'নিবন্ধনাধীন ব্যক্তির এস এস সি সার্টিফিকেটের স্ক্যান করা কপি',
-    '14' => 'পিতার মৃত্যুর প্রমাণ',
-    '15' => 'মাতার মৃত্যুর প্রমাণ',
-    '16' => 'নিবন্ধনাধীন ব্যাক্তির জাতীয় পরিচয়পত্র',
-    '44' => 'ইস্যু সম্পর্কিত ফাইল',
-    '17' => 'প্রাথমিক স্কুল সার্টিফিকেট (পিএসসি)',
-    '45' => 'অঙ্গীকারনামা',
-    '46' => 'নিবন্ধকের প্রত্যয়নপত্র',
-    '47' => 'হাতে লিখা বইয়ের সংশ্লিষ্ট পৃষ্ঠার সত্যায়িত কপি',
-    '18' => 'জুনিয়র স্কুল সার্টিফিকেট (জেএসসি)',
-    '48' => 'হাতে লিখা সনদের কপি',
-    '20' => 'চিকিৎসা প্রতিষ্ঠানের ছাড়পত্র বা চিকিৎসা প্রতিষ্ঠান প্রদত্ত জন্ম সংক্রান্ত সনদের সত্যায়িত কপি বা পূরণকৃ্ত আবেদনপত্রে বার্থ এটেন্ডের এর প্রত্যায়ন বা ইপিআই কার্ডের সত্যায়িত অনুলিপি',
-    '21' => 'পিতা / মাতা/ পিতামহ / পিতামহীর দ্বারা স্বনামে স্থায়ী ঠিকানা হিসেবে ঘোষিত আবাস স্থলের বিপরীতে হালনাগাদ কর পরিশোধের প্রমানপত্র বা পিতা / মাতা/ পিতামহ / পিতামহীর জাতীয় পরিচয়পত্র বা পাসপোর্ট ঘোষিত স্থায়ী ঠিকানা বা জমি অথবা বাড়ি ক্রয়ের দলিল , খাজনা ও কর পরিশোধ রশিদ। (নদীভাঙ্গন অন্য কোন কারনে স্থায়ী ঠিকানা বিলুপ্ত হলে)',
-    '22' => 'জন্ম নিবন্ধনাধীন ব্যক্তির পিতার জন্ম নিবন্ধন নম্বরসহ সনদ',
-    '23' => 'জন্ম নিবন্ধনাধীন ব্যক্তির মাতার জন্ম নিবন্ধন নম্বরসহ সনদ',
-    '30' => 'চিকিৎসা প্রতিষ্ঠানের ছাড়পত্র বা চিকিৎসা প্রতিষ্ঠান প্রদত্ত জন্ম সংক্রান্ত সনদের সত্যায়িত কপি বা পূরণকৃ্ত আবেদনপত্রে বার্থ এটেন্ডের এর প্রত্যায়ন বা ইপিআই কার্ডের সত্যায়িত অনুলিপি ।',
-    '31' => 'পিতা / মাতা/ পিতামহ / পিতামহীর দ্বারা স্বনামে স্থায়ী ঠিকানা হিসেবে ঘোষিত আবাস স্থলের বিপরীতে হালনাগাদ কর পরিশোধের প্রমানপত্র বা পিতা / মাতা/ পিতামহ / পিতামহীর জাতীয় পরিচয়পত্র বা পাসপোর্ট ঘোষিত স্থায়ী ঠিকানা বা জমি অথবা বাড়ি ক্রয়ের দলিল , খাজনা ও কর পরিশোধ রশিদ। (নদীভাঙ্গন অন্য কোন কারনে স্থায়ী ঠিকানা বিলুপ্ত হলে)',
-    '32' => 'জন্ম নিবন্ধনাধীন ব্যক্তির পিতার জন্ম নিবন্ধন নম্বরসহ সনদ',
-    '33' => 'জন্ম নিবন্ধনাধীন ব্যক্তির মাতার জন্ম নিবন্ধন নম্বরসহ সনদ',
-    '40' => 'চিকিৎসক কর্তৃক প্রত্যায়ন পত্র (বাংলাদেশ মেডিক্যাল এন্ড ডেন্টাল কাউন্সিল কর্তৃক স্বীকৃত এমবিবিএস বা তদূর্ধ্ব ডিগ্রিধারী) বা সরকার কর্তৃক পরিচালিত প্রথমিক শিক্ষা সমাপনী, জুনিয়র স্কুল সার্টিফিকেট এবং শিক্ষা বোর্ড কর্তৃক পরিচালিত মাধ্যমিক স্কুল সার্টিফিকেট',
-    '41' => 'পিতা / মাতা/ পিতামহ / পিতামহীর দ্বারা স্বনামে স্থায়ী ঠিকানা হিসেবে ঘোষিত আবাস স্থলের বিপরীতে হালনাগাদ কর পরিশোধের প্রমানপত্র বা পিতা / মাতা/ পিতামহ / পিতামহীর জাতীয় পরিচয়পত্র বা পাসপোর্ট ঘোষিত স্থায়ী ঠিকানা বা জমি অথবা বাড়ি ক্রয়ের দলিল , খাজনা ও কর পরিশোধ রশিদ। (নদীভাঙ্গন অন্য কোন কারনে স্থায়ী ঠিকানা বিলুপ্ত হলে)',
-    '42' => 'জন্ম নিবন্ধনাধীন ব্যক্তির পিতার জন্ম নিবন্ধন নম্বরসহ সনদ',
-    '43' => 'জন্ম নিবন্ধনাধীন ব্যক্তির মাতার জন্ম নিবন্ধন নম্বরসহ সনদ',
-];
+
+$cpAttachmentTypes = require __DIR__ . '/correction-types.php';
 $cpGenders = [
     'MALE' => 'পুরুষ',
     'FEMALE' => 'মহিলা',
@@ -1994,6 +2067,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             cp_redirect($cpSelf);
         }
 
+        if ($cpAction === 'relay_poll_session') {
+            $res = cp_action_relay_poll_session($cpSid);
+            if ($cpAjax) {
+                cp_json($res);
+            }
+            cp_redirect($cpSelf);
+        }
+
         if (str_starts_with($cpAction, 'remove_')) {
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
@@ -2106,6 +2187,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['completed'] = true;
             $st['verified'] = true;
             cp_state_save($cpSid, $st);
+            // The application has moved on: no relay photo may still
+            // arrive for this form state — cancel every open token.
+            if (function_exists('pr_cancel_for_state')) {
+                $cpOwner = bt_app_owner();
+                pr_cancel_for_state((int)$cpOwner['user_id'], $cpSid);
+            }
             $message = $saved ? 'আবেদন সফলভাবে জমা হয়েছে' : 'আবেদন সফলভাবে জমা হয়েছে, তবে স্থানীয়ভাবে সংরক্ষণ করা যায়নি';
             cp_flash('success', $message);
             if ($cpAjax) {
@@ -2502,8 +2589,66 @@ if ($rowParts) {
 <div class="upload-bar"><i id="cpUploadBar"></i></div>
 </div>
 <div id="cpFileList" style="margin-top:10px"><?php echo cp_attachments_html($attachments); ?></div>
+<?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
+<div style="margin-top:12px"><button type="button" class="btn btn-ghost" id="cpRelayBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg>মোবাইল থেকে ছবি পাঠান</button></div>
+<?php } ?>
 <input type="hidden" name="declaration" value="on">
 </div></section>
+
+<?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
+<div class="relay-modal hidden" id="cpRelayModal" role="dialog" aria-modal="true" aria-labelledby="cpRelayTitle">
+<div class="relay-box wide">
+<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg></div>
+<h3 id="cpRelayTitle">মোবাইল থেকে ছবি পাঠান</h3>
+<div class="relay-qr" id="cpRelayQr"></div>
+<div class="relay-linkrow hidden" id="cpRelayLinkRow">
+<span class="relay-linktext" id="cpRelayLinkText"></span>
+<button type="button" class="relay-copybtn" id="cpRelayCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>লিংক কপি করুন</span></button>
+</div>
+<div class="relay-slots" id="cpRelaySlots"></div>
+<p class="relay-status" id="cpRelayStatus">তৈরি হচ্ছে…</p>
+<p class="relay-count">মেয়াদ বাকি: <b id="cpRelayCount">১৫:০০</b></p>
+<div class="relay-actions">
+<button type="button" class="btn btn-main hidden" id="cpRelayRetry">নতুন QR কোড নিন</button>
+<button type="button" class="btn btn-ghost" id="cpRelayClose">বন্ধ করুন</button>
+</div>
+</div>
+</div>
+<style>
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(9,25,54,.55);display:grid;place-items:center;padding:18px;overflow-y:auto}
+.relay-modal.hidden{display:none}
+.relay-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -30px rgba(10,66,48,.35);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;text-align:center}
+.relay-ico{width:48px;height:48px;border-radius:12px;background:#eaf3ee;color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
+.relay-ico svg{width:24px;height:24px}
+.relay-box h3{margin:0 0 4px;font-size:19px}
+.relay-qr{display:grid;place-items:center;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.relay-qr svg{width:210px;height:210px;max-width:70vw}
+.relay-status{margin:12px 0 2px;font-weight:600}
+.relay-status.relay-ok{color:var(--ok)}
+.relay-count{margin:0;color:var(--muted);font-size:13.5px}
+.relay-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.relay-actions .btn{min-height:44px}
+.relay-box.wide{max-width:430px}
+.relay-linkrow{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.relay-linkrow.hidden{display:none}
+.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f4f7f5;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;text-align:left}
+.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--brand);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.relay-copybtn svg{width:15px;height:15px;flex:0 0 auto}
+.relay-copybtn:hover{background:#f5faf7}
+.relay-copybtn:focus-visible{outline:3px solid rgba(15,94,67,.35);outline-offset:2px}
+.relay-copybtn.copied{color:var(--ok);border-color:var(--ok)}
+.relay-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px;text-align:left;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
+.relay-slots:empty{display:none}
+.relay-slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;min-width:0}
+.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.relay-slot .st{flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.relay-slot .st svg{width:15px;height:15px;flex:0 0 auto}
+.relay-slot.is-received .st{color:#b45309}
+.relay-slot.is-done{border-color:#bbf7d0;background:#f0fdf4}
+.relay-slot.is-done .st{color:var(--ok)}
+.relay-slot .msg{flex:1 1 100%;font-size:12px;color:var(--danger);line-height:1.45}
+</style>
+<?php } ?>
 
 <section class="card" id="cpApplicantCard"><div class="card-head"><h1><span class="num">৪</span>আবেদনকারী</h1><p>যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য। একবার সেট করলে আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং সব আবেদনে (জন্ম, মৃত্যু, সংশোধন) স্বয়ংক্রিয়ভাবে বসবে।</p></div><div class="card-body">
 <div class="grid2">
@@ -3131,5 +3276,106 @@ if ($rowParts) {
 })();
 
 </script>
+<?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
+<script>
+(function(){
+var relayBtn=document.getElementById('cpRelayBtn');
+var modal=document.getElementById('cpRelayModal');
+if(!relayBtn||!modal)return;
+var qrBox=document.getElementById('cpRelayQr'),slotsBox=document.getElementById('cpRelaySlots'),
+    statusEl=document.getElementById('cpRelayStatus'),countEl=document.getElementById('cpRelayCount'),
+    retryBtn=document.getElementById('cpRelayRetry'),closeBtn=document.getElementById('cpRelayClose'),
+    linkRow=document.getElementById('cpRelayLinkRow'),linkText=document.getElementById('cpRelayLinkText'),
+    copyBtn=document.getElementById('cpRelayCopyBtn'),fileList=document.getElementById('cpFileList');
+var ICO_CHECK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICO_CLOCK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var ICO_UP_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>';
+var timer=null,countTimer=null,token=null,deadline=0,busy=false,url='';
+function bn(s){return String(s).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(Number(d))})}
+function fmtLeft(ms){if(ms<0)ms=0;var s=Math.ceil(ms/1000);var m=Math.floor(s/60);var r=s%60;return bn(m)+':'+bn((r<10?'0':'')+r)}
+function stopTimers(){if(timer){clearInterval(timer);timer=null}if(countTimer){clearInterval(countTimer);countTimer=null}}
+function closeModal(){stopTimers();modal.classList.add('hidden');token=null;url=''}
+function tickCount(){countEl.textContent=fmtLeft(deadline-Date.now());if(Date.now()>deadline){stopTimers();statusEl.textContent='মেয়াদ শেষ';retryBtn.classList.remove('hidden')}}
+if(copyBtn){copyBtn.addEventListener('click',async function(){
+  if(!url)return;
+  var ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){
+    try{var ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
+  }
+  if(ok){var orig=copyBtn.innerHTML;copyBtn.innerHTML=ICO_CHECK_SM+'<span>কপি হয়েছে</span>';copyBtn.classList.add('copied');setTimeout(function(){copyBtn.innerHTML=orig;copyBtn.classList.remove('copied')},2500)}
+})}
+function slotStateHtml(st){
+  if(st==='consumed')return {cls:'is-done',html:ICO_CHECK_SM+'<span>যুক্ত হয়েছে</span>'};
+  if(st==='received')return {cls:'is-received',html:ICO_UP_SM+'<span>এসেছে</span>'};
+  if(st==='expired')return {cls:'',html:'<span>মেয়াদ শেষ</span>'};
+  return {cls:'',html:ICO_CLOCK_SM+'<span>অপেক্ষমাণ</span>'};
+}
+function renderSlots(slots){
+  (slots||[]).forEach(function(s){
+    var row=slotsBox.querySelector('[data-id="'+s.id+'"]');
+    if(!row){
+      row=document.createElement('div');row.className='relay-slot';row.setAttribute('data-id',String(s.id));
+      var nm=document.createElement('span');nm.className='nm';nm.textContent=s.name||('সংযুক্তি #'+s.type);
+      var st=document.createElement('span');st.className='st';
+      row.appendChild(nm);row.appendChild(st);slotsBox.appendChild(row);
+    }
+    var info=slotStateHtml(s.status);
+    row.classList.remove('is-done','is-received');
+    if(info.cls)row.classList.add(info.cls);
+    row.querySelector('.st').innerHTML=info.html;
+    var old=row.querySelector('.msg');if(old)old.remove();
+    if(s.message){var m=document.createElement('span');m.className='msg';m.textContent=s.message;row.appendChild(m)}
+  });
+}
+async function poll(){
+  if(!token||busy)return;busy=true;
+  try{
+    var form=document.getElementById('cpForm');
+    var endpoint=(form?form.getAttribute('action'):'correction.php')+'?ajax=1';
+    var fd=new FormData();
+    fd.set('cp_action','relay_poll_session');
+    fd.set('relay_token',token);
+    var r=await fetch(endpoint,{method:'POST',body:fd,credentials:'same-origin',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!token||!j||!j.ok){busy=false;return}
+    if(typeof j.attachments_html==='string'&&fileList)fileList.innerHTML=j.attachments_html;
+    renderSlots(j.slots||[]);
+    if(j.relay==='expired'){
+      stopTimers();statusEl.textContent='মেয়াদ শেষ';retryBtn.classList.remove('hidden');
+    }else{
+      statusEl.textContent='এসেছে: '+bn(j.done||0)+'টি';
+      if((j.done||0)>0)statusEl.classList.add('relay-ok');
+    }
+  }catch(e){/* transient poll errors are ignored; the next tick retries */}
+  busy=false;
+}
+async function startRelay(){
+  stopTimers();token=null;url='';
+  modal.classList.remove('hidden');
+  qrBox.innerHTML='';slotsBox.innerHTML='';statusEl.classList.remove('relay-ok');statusEl.textContent='তৈরি হচ্ছে…';
+  retryBtn.classList.add('hidden');countEl.textContent='১৫:০০';
+  if(linkRow)linkRow.classList.add('hidden');
+  try{
+    var r=await fetch('relay.php?action=create_session',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({form_kind:'correction'})});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok||!j||!j.ok)throw new Error((j&&j.message)||'QR কোড তৈরি করা যায়নি');
+    token=j.token;url=j.url||'';
+    if(linkRow&&url){linkText.textContent=url;linkRow.classList.remove('hidden')}
+    qrBox.innerHTML=j.qr_svg||'';
+    deadline=Date.now()+((Number(j.ttl)||900)*1000);
+    statusEl.textContent='এসেছে: ০টি';
+    countTimer=setInterval(tickCount,500);tickCount();
+    timer=setInterval(poll,2000);poll();
+  }catch(e){
+    statusEl.textContent=e.message;retryBtn.classList.remove('hidden');
+  }
+}
+relayBtn.addEventListener('click',startRelay);
+retryBtn.addEventListener('click',function(){retryBtn.classList.add('hidden');startRelay()});
+closeBtn.addEventListener('click',closeModal);
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+})();
+</script>
+<?php } ?>
 <?php
 cp_page_close();

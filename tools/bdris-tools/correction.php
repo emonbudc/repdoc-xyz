@@ -875,68 +875,15 @@ function cp_redirect(string $to): void
 
 function cp_http(string $url, array $o = []): array
 {
-    global $cpUA, $cpUADesktop;
-    $jar = (string)($o['jar'] ?? '');
-    $headers = $o['headers'] ?? [];
-    $ua = (string)($o['ua'] ?? $cpUA);
-    $base = [
-        'Accept-Language: en-US,en;q=0.9,bn;q=0.8',
-        'User-Agent: ' . $ua,
-        'Cache-Control: no-cache',
-        'Pragma: no-cache',
-    ];
-    if (!empty($o['referer'])) {
-        $headers[] = 'Referer: ' . $o['referer'];
-    }
-    $opt = [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HEADER => true,
-        CURLOPT_FOLLOWLOCATION => !empty($o['follow']),
-        CURLOPT_MAXREDIRS => 5,
-        CURLOPT_TIMEOUT => 90,
-        CURLOPT_CONNECTTIMEOUT => 20,
-        CURLOPT_ENCODING => '',
-        CURLOPT_HTTPHEADER => array_merge($base, $headers),
-    ];
-    if ($jar !== '') {
-        $opt[CURLOPT_COOKIEJAR] = $jar;
-        $opt[CURLOPT_COOKIEFILE] = $jar;
-    }
-    if (array_key_exists('post', $o)) {
-        $opt[CURLOPT_POST] = true;
-        $opt[CURLOPT_POSTFIELDS] = $o['post'];
-    }
-    if (array_key_exists('raw', $o)) {
-        $opt[CURLOPT_POST] = true;
-        $opt[CURLOPT_POSTFIELDS] = $o['raw'];
-    }
-    $ch = curl_init($url);
-    curl_setopt_array($ch, $opt);
-    $raw = curl_exec($ch);
-    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $hsize = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-    $final = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-    $err = curl_error($ch);
-    curl_close($ch);
-    if ($raw === false) {
-        throw new RuntimeException('BDRIS সংযোগ ব্যর্থ: ' . $err);
-    }
-    return [$status, substr($raw, 0, $hsize), substr($raw, $hsize), $final];
+    global $cpUA;
+    $o['ua'] = (string)($o['ua'] ?? $cpUA);
+    $o['timeout'] = (int)($o['timeout'] ?? 90);
+    return bc_http($url, $o);
 }
 
 function cp_api_headers(string $csrf): array
 {
-    return [
-        'client: bris',
-        'Accept: application/json, text/plain, */*',
-        'X-Requested-With: XMLHttpRequest',
-        'X-CSRF-TOKEN: ' . $csrf,
-        'Origin: https://bdris.gov.bd',
-        'Referer: https://bdris.gov.bd/br/correction',
-        'Sec-Fetch-Dest: empty',
-        'Sec-Fetch-Mode: cors',
-        'Sec-Fetch-Site: same-origin',
-    ];
+    return bc_api_headers($csrf, CP_CORR);
 }
 
 function cp_bootstrap(string $sid, bool $force = false): array
@@ -946,84 +893,27 @@ function cp_bootstrap(string $sid, bool $force = false): array
     if (!$force && $st['csrf'] !== '' && $st['captcha'] !== '') {
         return $st;
     }
-    $jar = cp_jar_file($sid);
-    $accept = 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
-    cp_http(CP_HOME, ['jar' => $jar, 'ua' => $cpUADesktop, 'headers' => [$accept]]);
-    [$s, $h, $b, $u] = cp_http(CP_CORR, [
-        'jar' => $jar,
-        'ua' => $cpUADesktop,
-        'referer' => CP_HOME,
-        'headers' => [$accept],
+    return bc_bootstrap_page($st, [
+        'home' => CP_HOME,
+        'page' => CP_CORR,
+        'jar' => cp_jar_file($sid),
+        'timeout' => 90,
+        'ua_first' => $cpUADesktop,
+        'ua_retry' => $cpUADesktop,
+        'retry_mode' => 'status403_or_marker',
+        'csrf_patterns' => ['~<input[^>]+name="_csrf"[^>]+value="([^"]+)"~i'],
+        'captcha_mode' => 'tag',
+        'force' => $force,
+        'save' => static function (array $s) use ($sid): void {
+            cp_state_save($sid, $s);
+        },
     ]);
-    if ($s === 403 || stripos($b, 'Please type on browser') !== false) {
-        cp_http(CP_HOME, ['jar' => $jar, 'ua' => $cpUADesktop, 'headers' => [$accept]]);
-        [$s, $h, $b, $u] = cp_http(CP_CORR, [
-            'jar' => $jar,
-            'ua' => $cpUADesktop,
-            'referer' => CP_HOME,
-            'headers' => [$accept],
-        ]);
-    }
-    if ($s !== 200) {
-        throw new RuntimeException('BDRIS পেজ লোড হয়নি (HTTP ' . $s . ')');
-    }
-    if (stripos($b, 'Please type on browser') !== false) {
-        throw new RuntimeException('BDRIS নিরাপত্তা ফিল্টার অনুরোধটি আটকে দিয়েছে। আবার চেষ্টা করুন।');
-    }
-    if (!preg_match('~<input[^>]+name="_csrf"[^>]+value="([^"]+)"~i', $b, $m)) {
-        throw new RuntimeException('BDRIS পেজে CSRF টোকেন পাওয়া যায়নি');
-    }
-    if (!preg_match('~<img[^>]*id="captcha"[^>]*>~i', $b, $im) || !preg_match('~src="data:image/png;base64,([^"]+)"~i', $im[0], $cm)) {
-        throw new RuntimeException('BDRIS ক্যাপচা পাওয়া যায়নি');
-    }
-    $st['csrf'] = $m[1];
-    $st['captcha'] = $cm[1];
-    $st['fetched_at'] = time();
-    if ($force) {
-        $st['captcha_ans'] = '';
-    }
-    cp_state_save($sid, $st);
-    return $st;
 }
 
 function cp_search_api(string $sid, string $brn, string $dob, string $cap): array
 {
     $st = cp_bootstrap($sid);
-    $body = http_build_query([
-        'draw' => 1,
-        'start' => 0,
-        'length' => 10,
-        'officeAddressType' => 'BANGLADESH',
-        'ubrn' => $brn,
-        'personBirthDate' => $dob,
-        'captchaAns' => $cap,
-    ]);
-    [$s, $h, $b, $u] = cp_http(CP_SEARCH, [
-        'jar' => cp_jar_file($sid),
-        'post' => $body,
-        'referer' => CP_CORR,
-        'headers' => array_merge(cp_api_headers((string)$st['csrf']), [
-            'Content-Type: application/x-www-form-urlencoded; charset=UTF-8',
-            'Accept: application/json, text/javascript, */*; q=0.01',
-        ]),
-    ]);
-    $j = json_decode($b, true);
-    if (!is_array($j)) {
-        throw new RuntimeException('জন্ম তথ্য সার্চ সার্ভার থেকে সঠিক উত্তর আসেনি');
-    }
-    if ($s === 200) {
-        if (!empty($j['data']) && is_array($j['data'])) {
-            return $j;
-        }
-        if (array_is_list($j) && !empty($j)) {
-            return ['data' => $j];
-        }
-    }
-    $msg = trim((string)($j['message'] ?? ''));
-    if ($msg === '') {
-        $msg = 'এই জন্ম নিবন্ধন নম্বর ও তারিখে কোনো তথ্য পাওয়া যায়নি';
-    }
-    throw new RuntimeException($msg);
+    return bc_search_by_ubrn_dob(cp_jar_file($sid), (string)$st['csrf'], CP_SEARCH, CP_CORR, $brn, $dob, $cap, 90);
 }
 
 function cp_upload_file(string $sid, array $file, string $type): array
@@ -1049,33 +939,9 @@ function cp_upload_file(string $sid, array $file, string $type): array
     if (!isset($allowed[$mime])) {
         throw new RuntimeException('শুধুমাত্র JPG, PNG, GIF বা PDF ফাইল আপলোড করা যাবে');
     }
-    $post = [
-        '_csrf' => $st['csrf'],
-        'attachmentType' => $type,
-        'attachmentSubType' => '-1',
-        'files' => new CURLFile((string)$file['tmp_name'], $mime, (string)$file['name']),
-    ];
-    [$s, $h, $b, $u] = cp_http(CP_UPLOAD, [
-        'jar' => cp_jar_file($sid),
-        'post' => $post,
-        'referer' => CP_CORR,
-        'headers' => array_merge(cp_api_headers($st['csrf']), [
-            'Accept: application/json, text/plain, */*',
-        ]),
-    ]);
-    $j = json_decode($b, true);
-    if ($s !== 200 || empty($j['files'][0]['id'])) {
-        $msg = is_array($j) ? trim((string)($j['message'] ?? '')) : '';
-        throw new RuntimeException($msg !== '' ? $msg : 'ফাইল আপলোড হয়নি');
-    }
-    $f = $j['files'][0];
-    if (!empty($f['deleteUrl'])) {
-        $q = [];
-        parse_str((string)parse_url((string)$f['deleteUrl'], PHP_URL_QUERY), $q);
-        if (!empty($q['_csrf'])) {
-            $st['csrf'] = (string)$q['_csrf'];
-        }
-    }
+    $up = bc_upload_doc(cp_jar_file($sid), (string)$st['csrf'], CP_UPLOAD, CP_CORR, new CURLFile((string)$file['tmp_name'], $mime, (string)$file['name']), $type, 90);
+    $f = $up['file'];
+    $st['csrf'] = $up['csrf'];
     $st['attachments'][] = [
         'id' => (string)$f['id'],
         'name' => (string)($f['attachmentType'] ?? 'সংযুক্তি'),
@@ -1358,19 +1224,7 @@ function cp_build_fields(array $st, array $f, string $otp = ''): array
 
 function cp_multipart(array $fields): array
 {
-    $boundary = '----BDRIS' . bin2hex(random_bytes(12));
-    $eol = "\r\n";
-    $body = '';
-    foreach ($fields as $name => $value) {
-        $items = is_array($value) ? $value : [$value];
-        foreach ($items as $v) {
-            $body .= '--' . $boundary . $eol;
-            $body .= 'Content-Disposition: form-data; name="' . str_replace(['"', "\r", "\n"], ['%22', '', ''], (string)$name) . '"' . $eol . $eol;
-            $body .= (string)$v . $eol;
-        }
-    }
-    $body .= '--' . $boundary . '--' . $eol;
-    return [$body, 'multipart/form-data; boundary=' . $boundary];
+    return bc_multipart($fields);
 }
 
 function cp_validate_live(string $sid, array $st, array $f): array
@@ -1399,7 +1253,7 @@ function cp_otp_send_live(string $sid, array $st, array $f): array
     // Resolved server-side before any BDRIS call (throws when a
     // non-admin has no saved applicant).
     $cpApplicant = cp_resolve_applicant($st, $f);
-    $q = http_build_query([
+    $j = bc_otp_send(CP_OTP_SEND, cp_jar_file($sid), (string)$st['csrf'], CP_CORR, [
         'appType' => CP_APP_TYPE,
         'phone' => (string)($f['phone'] ?? ''),
         'email' => (string)($f['email'] ?? ''),
@@ -1410,18 +1264,7 @@ function cp_otp_send_live(string $sid, array $st, array $f): array
         'applicantBrn' => (string)$cpApplicant['brn'],
         'applicantDob' => (string)$cpApplicant['dob'],
         'officeAddressType' => '',
-    ]);
-    [$s, $h, $b, $u] = cp_http(CP_OTP_SEND . '?' . $q, [
-        'jar' => cp_jar_file($sid),
-        'post' => '',
-        'referer' => CP_CORR,
-        'headers' => cp_api_headers((string)$st['csrf']),
-    ]);
-    $j = json_decode($b, true);
-    if (!is_array($j) || $s !== 200 || empty($j['success'])) {
-        $msg = is_array($j) ? trim((string)($j['message'] ?? '')) : '';
-        throw new RuntimeException($msg !== '' ? $msg : 'OTP পাঠানো যায়নি');
-    }
+    ], 90);
     $st['otp_sent'] = true;
     $st['otp_phone'] = (string)($f['phone'] ?? '');
     $st['otp_email'] = (string)($f['email'] ?? '');
@@ -1438,7 +1281,7 @@ function cp_otp_send_live(string $sid, array $st, array $f): array
 function cp_otp_verify_live(string $sid, array $st, array $f, string $otp): array
 {
     $cpApplicant = cp_resolve_applicant($st, $f);
-    $q = http_build_query([
+    $j = bc_otp_verify(CP_OTP_VERIFY, cp_jar_file($sid), (string)$st['csrf'], CP_CORR, [
         'otp' => $otp,
         'appType' => CP_APP_TYPE,
         'personUbrn' => (string)($f['brn'] ?? ''),
@@ -1451,18 +1294,7 @@ function cp_otp_verify_live(string $sid, array $st, array $f, string $otp): arra
         'applicantBrn' => (string)$cpApplicant['brn'],
         'applicantDob' => (string)$cpApplicant['dob'],
         'officeAddressType' => '',
-    ]);
-    [$s, $h, $b, $u] = cp_http(CP_OTP_VERIFY . '?' . $q, [
-        'jar' => cp_jar_file($sid),
-        'post' => '',
-        'referer' => CP_CORR,
-        'headers' => cp_api_headers((string)$st['csrf']),
-    ]);
-    $j = json_decode($b, true);
-    if (!is_array($j) || empty($j['isVerified'])) {
-        $msg = is_array($j) ? trim((string)($j['message'] ?? '')) : '';
-        throw new RuntimeException($msg !== '' ? $msg : 'OTP মেলেনি বা মেয়াদোত্তীর্ণ হয়েছে');
-    }
+    ], 90);
     $st['verified'] = true;
     $st['verified_binding'] = cp_otp_binding($st, $f);
     cp_state_save($sid, $st);
@@ -1471,46 +1303,17 @@ function cp_otp_verify_live(string $sid, array $st, array $f, string $otp): arra
 
 function cp_extract_application_no(string $html): string
 {
-    $patterns = [
-        '~আপনার\s*আবেদন\s*পত্রের\s*নম্বর\s*:\s*(?:<[^>]*>\s*)*([0-9]{6,})~u',
-        '~আবেদন\s*পত্রের\s*নম্বর\s*:\s*(?:<[^>]*>\s*)*([0-9]{6,})~u',
-        '~আবেদন\s*(?:নম্বর|নং|আইডি)[^0-9]{0,80}([0-9]{6,})~u',
-        '~Application\s*(?:No|Number|ID)[^0-9]{0,80}([0-9]{6,})~i',
-    ];
-    foreach ($patterns as $p) {
-        if (preg_match($p, $html, $m)) {
-            return trim($m[1]);
-        }
-    }
-    return '';
+    return bc_extract_application_no($html);
 }
 
 function cp_extract_deadline(string $html): string
 {
-    if (preg_match('~([0-9]{2}/[0-9]{2}/[0-9]{4})[^0-9]{0,160}তারিখের\s*মধ্যে~u', $html, $m)) {
-        return $m[1];
-    }
-    return '';
+    return bc_extract_deadline($html);
 }
 
 function cp_extract_errors(string $html): array
 {
-    $errors = [];
-    if (preg_match_all('~<div[^>]*class="[^"]*(?:alert-danger|alert-error|toast-message|invalid-feedback|error)[^"]*"[^>]*>(.*?)</div>~is', $html, $mm)) {
-        foreach ($mm[1] as $t) {
-            $t = trim((string)preg_replace('~\s+~u', ' ', strip_tags($t)));
-            if ($t !== '') {
-                $errors[] = mb_substr($t, 0, 300, 'UTF-8');
-            }
-        }
-    }
-    if (!$errors && preg_match('~<title>(.*?)</title>~is', $html, $m)) {
-        $t = trim(strip_tags($m[1]));
-        if (stripos($t, 'error') !== false || str_contains($t, 'ভুল')) {
-            $errors[] = $t;
-        }
-    }
-    return array_values(array_unique($errors));
+    return bc_extract_errors($html);
 }
 
 function cp_submit_live(string $sid, array $st, array $f, string $otp): array

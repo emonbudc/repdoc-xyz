@@ -186,12 +186,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(420px 
 .crop-main{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;min-height:0}
 .crop-stage{position:relative;display:inline-block;max-width:min(94vw,520px)}
 .crop-stage>img{display:block;max-width:100%;max-height:calc(100vh - 180px);width:auto;height:auto;border-radius:6px}
-.crop-frame{position:absolute;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);cursor:move;touch-action:none;background-image:linear-gradient(to right,rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.5) 1px,transparent 1px);background-size:33.334% 100%,100% 33.334%}
-.crop-frame .h{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);touch-action:none;padding:0}
-.h-tl{left:0;top:0;cursor:nwse-resize}
-.h-tr{left:100%;top:0;cursor:nesw-resize}
-.h-bl{left:0;top:100%;cursor:nesw-resize}
-.h-br{left:100%;top:100%;cursor:nwse-resize}
+.crop-svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:move}
+.crop-h{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);touch-action:none;padding:0;cursor:grab;z-index:2}
 .crop-bar{display:flex;gap:10px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 .crop-bar .btn{flex:1}
 .crop-bar .btn-glass{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);box-shadow:none}
@@ -533,9 +529,14 @@ function relay_sheets_html(): string
   <div class="crop-main">
     <div class="crop-stage" id="cropStage">
       <img id="cropImg" alt="ক্রপের ছবি">
-      <div class="crop-frame" id="cropFrame">
-        <span class="h h-tl" data-h="tl"></span><span class="h h-tr" data-h="tr"></span><span class="h h-bl" data-h="bl"></span><span class="h h-br" data-h="br"></span>
-      </div>
+      <svg class="crop-svg" id="cropSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path id="cropMask" fill="rgba(0,0,0,.55)" fill-rule="evenodd" d=""/>
+        <polygon id="cropPoly" points="" fill="rgba(255,255,255,.05)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <g stroke="rgba(255,255,255,.55)" stroke-width="1">
+          <line class="cg" vector-effect="non-scaling-stroke"/><line class="cg" vector-effect="non-scaling-stroke"/><line class="cg" vector-effect="non-scaling-stroke"/><line class="cg" vector-effect="non-scaling-stroke"/>
+        </g>
+      </svg>
+      <span class="crop-h" data-c="0"></span><span class="crop-h" data-c="1"></span><span class="crop-h" data-c="2"></span><span class="crop-h" data-c="3"></span>
     </div>
   </div>
   <div class="crop-bar">
@@ -550,8 +551,9 @@ HTML;
  * Shared capture engine for the phone pages: in-browser camera
  * (getUserMedia + frame guide + torch when the track offers it,
  * ImageCapture when available, native-capture fallback), gallery
- * pick, draggable crop, and the export pipeline — every photo is
- * auto-processed with Magic Color (no filter UI): crop → Magic
+ * pick, free-quad crop (4 independent corners + perspective
+ * rectification), and the export pipeline — every photo is
+ * auto-processed with Magic Color (no filter UI): warp → Magic
  * Color → ≤1600px →
  * JPEG quality ladder into the 200–300 KB band (floor 1200px /
  * q0.52, smallest achieved wins past the floor). Emitted once per
@@ -609,15 +611,93 @@ function applyFilter(ctx,w,h){
   }
   ctx.putImageData(img,0,0);
 }
+function homography(dst,src){
+  // 3x3 projective map dst->src (h33=1), solved from 4 correspondences.
+  var A=[],B=[],i;
+  for(i=0;i<4;i++){
+    var u=dst[i][0],v=dst[i][1],x=src[i][0],y=src[i][1];
+    A.push([u,v,1,0,0,0,-u*x,-v*x]);B.push(x);
+    A.push([0,0,0,u,v,1,-u*y,-v*y]);B.push(y);
+  }
+  var n=8,r,c,piv,tmp,f,k;
+  for(c=0;c<n;c++){
+    piv=c;
+    for(r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;
+    if(piv!==c){tmp=A[c];A[c]=A[piv];A[piv]=tmp;tmp=B[c];B[c]=B[piv];B[piv]=tmp}
+    var d=A[c][c]||1e-12;
+    for(r=0;r<n;r++){
+      if(r===c)continue;
+      f=A[r][c]/d;
+      if(!f)continue;
+      for(k=c;k<n;k++)A[r][k]-=f*A[c][k];
+      B[r]-=f*B[c];
+    }
+  }
+  var H=[];for(i=0;i<n;i++)H.push(B[i]/A[i][i]);
+  return H;
+}
+function applyH(H,u,v){
+  var w=H[6]*u+H[7]*v+1;
+  return [(H[0]*u+H[1]*v+H[2])/w,(H[3]*u+H[4]*v+H[5])/w];
+}
+function drawTri(ctx,img,s0,s1,s2,d0,d1,d2){
+  // Affine-warp one source triangle onto one destination triangle.
+  // Destination points are pushed 0.6px out from the centroid so
+  // neighbouring cells overlap slightly instead of leaving seams.
+  var cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3;
+  function ex(d){
+    var dx=d[0]-cx,dy=d[1]-cy,L=Math.sqrt(dx*dx+dy*dy);
+    if(!L)return [d[0],d[1]];
+    return [d[0]+dx/L*0.6,d[1]+dy/L*0.6];
+  }
+  var e0=ex(d0),e1=ex(d1),e2=ex(d2);
+  var x0=e0[0],y0=e0[1],x1=e1[0],y1=e1[1],x2=e2[0],y2=e2[1];
+  var den=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);
+  if(!den)return;
+  var a=((s1[0]-s0[0])*(y2-y0)-(s2[0]-s0[0])*(y1-y0))/den;
+  var b=((s2[0]-s0[0])*(x1-x0)-(s1[0]-s0[0])*(x2-x0))/den;
+  var c2=s0[0]-a*x0-b*y0;
+  var d=((s1[1]-s0[1])*(y2-y0)-(s2[1]-s0[1])*(y1-y0))/den;
+  var e=((s2[1]-s0[1])*(x1-x0)-(s1[1]-s0[1])*(x2-x0))/den;
+  var f2=s0[1]-d*x0-e*y0;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.closePath();ctx.clip();
+  ctx.transform(a,d,b,e,c2,f2);
+  ctx.drawImage(img,0,0);
+  ctx.restore();
+}
 function renderWork(p,maxEdge){
-  var src=p.srcCanvas,r=p.crop||{x:0,y:0,w:1,h:1};
-  var sx=Math.round(r.x*src.width),sy=Math.round(r.y*src.height);
-  var sw=Math.max(1,Math.round(r.w*src.width)),sh=Math.max(1,Math.round(r.h*src.height));
-  var scale=Math.min(1,maxEdge/Math.max(sw,sh));
-  var w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+  // Perspective-rectify the picked quad (p.crop = 4 corners as
+  // [x,y] fractions, TL TR BR BL; null = full frame) into a flat
+  // rectangle via a 16x16 triangle mesh, then Magic Color.
+  var src=p.srcCanvas,SW=src.width,SH=src.height;
+  var q=p.crop||[[0,0],[1,0],[1,1],[0,1]];
+  var sp=q.map(function(pt){return [pt[0]*SW,pt[1]*SH]});
+  function dist(aa,bb){var dx=aa[0]-bb[0],dy=aa[1]-bb[1];return Math.sqrt(dx*dx+dy*dy)}
+  var ow=Math.max(dist(sp[0],sp[1]),dist(sp[3],sp[2]));
+  var oh=Math.max(dist(sp[0],sp[3]),dist(sp[1],sp[2]));
+  if(!(ow>=2)||!(oh>=2)){ow=SW;oh=SH;q=[[0,0],[1,0],[1,1],[0,1]];sp=[[0,0],[SW,0],[SW,SH],[0,SH]]}
+  var scale=Math.min(1,maxEdge/Math.max(ow,oh));
+  var w=Math.max(1,Math.round(ow*scale)),h=Math.max(1,Math.round(oh*scale));
   var c=document.createElement('canvas');c.width=w;c.height=h;
   var ctx=c.getContext('2d');
-  ctx.drawImage(src,sx,sy,sw,sh,0,0,w,h);
+  var H=homography([[0,0],[1,0],[1,1],[0,1]],q);
+  var N=16,i,j,pts=[];
+  for(j=0;j<=N;j++){
+    pts.push([]);
+    for(i=0;i<=N;i++){
+      var s=applyH(H,i/N,j/N);
+      pts[j].push([s[0]*SW,s[1]*SH]);
+    }
+  }
+  for(j=0;j<N;j++){
+    for(i=0;i<N;i++){
+      var a=[i/N*w,j/N*h],b=[(i+1)/N*w,j/N*h],cc=[i/N*w,(j+1)/N*h],dd=[(i+1)/N*w,(j+1)/N*h];
+      drawTri(ctx,src,pts[j][i],pts[j][i+1],pts[j+1][i],a,b,cc);
+      drawTri(ctx,src,pts[j][i+1],pts[j+1][i+1],pts[j+1][i],b,dd,cc);
+    }
+  }
   applyFilter(ctx,w,h);
   return c;
 }
@@ -718,18 +798,39 @@ var CropSheet=(function(){
   var sheet=document.getElementById('cropSheet');
   if(!sheet)return {open:function(){}};
   var stage=document.getElementById('cropStage'),img=document.getElementById('cropImg'),
-      frame=document.getElementById('cropFrame'),
+      svg=document.getElementById('cropSvg'),poly=document.getElementById('cropPoly'),
+      mask=document.getElementById('cropMask'),
+      grid=stage.querySelectorAll('.cg'),
+      handles=stage.querySelectorAll('[data-c]'),
       cancelBtn=document.getElementById('cropCancel'),applyBtn=document.getElementById('cropApply');
-  var picker=null,rect={x:0.05,y:0.05,w:0.9,h:0.9},drag=null;
+  // Corners: 0=TL 1=TR 2=BR 3=BL, as [x,y] fractions of the image.
+  function defQuad(){return [[0.06,0.06],[0.94,0.06],[0.94,0.94],[0.06,0.94]]}
+  function copyQuad(qq){return qq.map(function(pt){return [pt[0],pt[1]]})}
+  var picker=null,quad=defQuad(),drag=null;
   function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+  function lerpPt(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
   function place(){
-    frame.style.left=(rect.x*100)+'%';frame.style.top=(rect.y*100)+'%';
-    frame.style.width=(rect.w*100)+'%';frame.style.height=(rect.h*100)+'%';
+    var pts=quad.map(function(pt){return (pt[0]*100)+','+(pt[1]*100)}).join(' ');
+    poly.setAttribute('points',pts);
+    mask.setAttribute('d','M0 0H100V100H0Z M'+pts.replace(/ /g,' L')+' Z');
+    handles.forEach(function(hEl,i){
+      hEl.style.left=(quad[i][0]*100)+'%';hEl.style.top=(quad[i][1]*100)+'%';
+    });
+    var lines=[
+      [lerpPt(quad[0],quad[1],1/3),lerpPt(quad[3],quad[2],1/3)],
+      [lerpPt(quad[0],quad[1],2/3),lerpPt(quad[3],quad[2],2/3)],
+      [lerpPt(quad[0],quad[3],1/3),lerpPt(quad[1],quad[2],1/3)],
+      [lerpPt(quad[0],quad[3],2/3),lerpPt(quad[1],quad[2],2/3)]
+    ];
+    grid.forEach(function(ln,i){
+      ln.setAttribute('x1',lines[i][0][0]*100);ln.setAttribute('y1',lines[i][0][1]*100);
+      ln.setAttribute('x2',lines[i][1][0]*100);ln.setAttribute('y2',lines[i][1][1]*100);
+    });
   }
   function open(p){
     if(!p.srcCanvas)return;
     picker=p;
-    rect=p.crop?{x:p.crop.x,y:p.crop.y,w:p.crop.w,h:p.crop.h}:{x:0.05,y:0.05,w:0.9,h:0.9};
+    quad=p.crop?copyQuad(p.crop):defQuad();
     p.srcCanvas.toBlob(function(b){
       if(b)img.src=URL.createObjectURL(b);
       sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
@@ -737,33 +838,50 @@ var CropSheet=(function(){
     },'image/jpeg',0.85);
   }
   function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');picker=null;drag=null}
-  frame.addEventListener('pointerdown',function(e){
-    var h=e.target&&e.target.getAttribute?e.target.getAttribute('data-h'):null;
-    drag={mode:h?'resize':'move',h:h,sx:e.clientX,sy:e.clientY,r:{x:rect.x,y:rect.y,w:rect.w,h:rect.h}};
-    try{frame.setPointerCapture(e.pointerId)}catch(err){}
+  function frac(e){
+    var sr=stage.getBoundingClientRect();
+    if(!sr.width||!sr.height)return null;
+    return [(e.clientX-sr.left)/sr.width,(e.clientY-sr.top)/sr.height];
+  }
+  handles.forEach(function(hEl){
+    hEl.addEventListener('pointerdown',function(e){
+      drag={corner:parseInt(hEl.getAttribute('data-c'),10)};
+      try{hEl.setPointerCapture(e.pointerId)}catch(err){}
+      e.preventDefault();e.stopPropagation();
+    });
+    hEl.addEventListener('pointermove',function(e){
+      if(!drag||drag.corner==null)return;
+      var f=frac(e);
+      if(!f)return;
+      quad[drag.corner]=[clamp(f[0],0,1),clamp(f[1],0,1)];
+      place();
+    });
+    hEl.addEventListener('pointerup',function(){drag=null});
+    hEl.addEventListener('pointercancel',function(){drag=null});
+  });
+  svg.addEventListener('pointerdown',function(e){
+    var f=frac(e);
+    if(!f)return;
+    drag={move:true,sx:f[0],sy:f[1],q:copyQuad(quad)};
+    try{svg.setPointerCapture(e.pointerId)}catch(err){}
     e.preventDefault();
   });
-  frame.addEventListener('pointermove',function(e){
-    if(!drag)return;
-    var sr=stage.getBoundingClientRect();
-    if(!sr.width||!sr.height)return;
-    var dx=(e.clientX-drag.sx)/sr.width,dy=(e.clientY-drag.sy)/sr.height,r={x:drag.r.x,y:drag.r.y,w:drag.r.w,h:drag.r.h};
-    if(drag.mode==='move'){
-      r.x=clamp(r.x+dx,0,1-r.w);r.y=clamp(r.y+dy,0,1-r.h);
-    }else{
-      if(drag.h.indexOf('l')>=0){var nx=clamp(r.x+dx,0,r.x+r.w-0.15);r.w=r.x+r.w-nx;r.x=nx}
-      if(drag.h.indexOf('r')>=0){r.w=clamp(r.w+dx,0.15,1-r.x)}
-      if(drag.h.indexOf('t')>=0){var ny=clamp(r.y+dy,0,r.y+r.h-0.15);r.h=r.y+r.h-ny;r.y=ny}
-      if(drag.h.indexOf('b')>=0){r.h=clamp(r.h+dy,0.15,1-r.y)}
-    }
-    rect=r;place();
+  svg.addEventListener('pointermove',function(e){
+    if(!drag||!drag.move)return;
+    var f=frac(e);
+    if(!f)return;
+    var dx=f[0]-drag.sx,dy=f[1]-drag.sy,i,pt;
+    var minX=1,minY=1,maxX=0,maxY=0;
+    for(i=0;i<4;i++){pt=drag.q[i];if(pt[0]<minX)minX=pt[0];if(pt[0]>maxX)maxX=pt[0];if(pt[1]<minY)minY=pt[1];if(pt[1]>maxY)maxY=pt[1]}
+    dx=clamp(dx,-minX,1-maxX);dy=clamp(dy,-minY,1-maxY);
+    quad=drag.q.map(function(p0){return [p0[0]+dx,p0[1]+dy]});
+    place();
   });
-  function endDrag(){drag=null}
-  frame.addEventListener('pointerup',endDrag);
-  frame.addEventListener('pointercancel',endDrag);
+  svg.addEventListener('pointerup',function(){drag=null});
+  svg.addEventListener('pointercancel',function(){drag=null});
   cancelBtn.addEventListener('click',close);
   applyBtn.addEventListener('click',function(){
-    if(picker){picker.crop={x:rect.x,y:rect.y,w:rect.w,h:rect.h};picker.refresh()}
+    if(picker){picker.crop=copyQuad(quad);picker.refresh()}
     close();
   });
   return {open:open,close:close};

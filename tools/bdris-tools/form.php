@@ -627,78 +627,21 @@ function ff_apps_list(): array
 function ff_http(string $sid, string $url, $body, array $headers, bool $follow = false): array
 {
     ff_prepare();
-    $base = [
-        'Accept-Language: en-US,en;q=0.9,bn;q=0.8',
-        'User-Agent: Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
-        'Cache-Control: no-cache',
-        'Pragma: no-cache',
-    ];
-    $ch = curl_init($url);
-    $opt = [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HEADER => true,
-        CURLOPT_FOLLOWLOCATION => $follow,
-        CURLOPT_MAXREDIRS => 5,
-        CURLOPT_TIMEOUT => 75,
-        CURLOPT_CONNECTTIMEOUT => 20,
-        CURLOPT_COOKIEJAR => ff_jar_path($sid),
-        CURLOPT_COOKIEFILE => ff_jar_path($sid),
-        CURLOPT_HTTPHEADER => array_merge($base, $headers),
-        CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_SSL_VERIFYHOST => 2,
-        CURLOPT_ENCODING => '',
-    ];
-    if ($body !== null) {
-        $opt[CURLOPT_POST] = true;
-        $opt[CURLOPT_POSTFIELDS] = $body;
-    }
-    curl_setopt_array($ch, $opt);
-    $raw = curl_exec($ch);
-    if ($raw === false) {
-        $msg = curl_error($ch);
-        curl_close($ch);
-        throw new RuntimeException('BDRIS connection failed: ' . $msg);
-    }
-    $hsize = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $effective = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-    curl_close($ch);
-    $head = substr($raw, 0, $hsize);
-    $resBody = substr($raw, $hsize);
-    $redirect = '';
-    if (preg_match('/^Location:\s*(.+?)\s*$/mi', $head, $m)) {
-        $redirect = trim($m[1]);
-    }
-    return [
-        'status' => $status,
-        'head' => $head,
-        'body' => $resBody,
-        'redirect' => $redirect,
-        'url' => $effective,
-    ];
+    return bc_http_map($url, $body, $headers, [
+        'jar' => ff_jar_path($sid),
+        'follow' => $follow,
+        'timeout' => 75,
+    ]);
 }
 
 function ff_abs(string $loc): string
 {
-    if ($loc === '') {
-        return '';
-    }
-    if (preg_match('~^https?://~i', $loc)) {
-        return $loc;
-    }
-    if (str_starts_with($loc, '//')) {
-        return 'https:' . $loc;
-    }
-    if (str_starts_with($loc, '/')) {
-        return FF_UP . $loc;
-    }
-    return FF_UP . '/' . ltrim($loc, '/');
+    return bc_abs($loc, FF_UP);
 }
 
 function ff_is_login(string $url): bool
 {
-    $u = strtolower($url);
-    return str_contains($u, '/login') || str_contains($u, 'signin');
+    return bc_is_login($url);
 }
 
 function ff_ensure(string $sid, array $state, bool $force = false): array
@@ -707,59 +650,14 @@ function ff_ensure(string $sid, array $state, bool $force = false): array
     if (!$force && $state['token'] !== '' && (time() - (int)$state['fetched_at']) < FF_TTL && is_file($jar)) {
         return $state;
     }
-    $docHeaders = [
-        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Sec-Fetch-Dest: document',
-        'Sec-Fetch-Mode: navigate',
-        'Sec-Fetch-Site: none',
-        'Sec-Fetch-User: ?1',
-        'Upgrade-Insecure-Requests: 1',
-    ];
-    ff_http($sid, FF_UP . '/', null, $docHeaders);
-    $pageHeaders = [
-        'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Sec-Fetch-Dest: document',
-        'Sec-Fetch-Mode: navigate',
-        'Sec-Fetch-Site: same-origin',
-        'Sec-Fetch-User: ?1',
-        'Upgrade-Insecure-Requests: 1',
-        'Referer: ' . FF_UP . '/',
-    ];
-    $page = ff_http($sid, FF_UP . '/br/application', null, $pageHeaders);
-    $html = (string)$page['body'];
-    if (str_contains($html, 'Please type on browser')) {
-        ff_http($sid, FF_UP . '/', null, $docHeaders);
-        $page = ff_http($sid, FF_UP . '/br/application', null, $pageHeaders);
-        $html = (string)$page['body'];
-    }
-    if (ff_is_login((string)$page['redirect'])) {
-        throw new RuntimeException('BDRIS session could not be established');
-    }
-    $token = '';
-    $header = 'X-CSRF-TOKEN';
-    $patterns = [
-        '~<meta[^>]+name=["\']_csrf["\'][^>]+content=["\']([^"\']+)["\']~i',
-        '~<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']_csrf["\']~i',
-        '~<input[^>]+name=["\']_csrf["\'][^>]+value=["\']([^"\']+)["\']~i',
-        '~<input[^>]+value=["\']([^"\']+)["\'][^>]+name=["\']_csrf["\']~i',
-    ];
-    foreach ($patterns as $p) {
-        if (preg_match($p, $html, $m)) {
-            $token = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            break;
-        }
-    }
-    if (preg_match('~<meta[^>]+name=["\']_csrf_headerName["\'][^>]+content=["\']([^"\']+)["\']~i', $html, $m)) {
-        $h = trim($m[1]);
-        if ($h !== '') {
-            $header = $h;
-        }
-    }
-    if ($token === '') {
-        throw new RuntimeException('BDRIS session token not found');
-    }
-    $state['token'] = $token;
-    $state['header'] = $header;
+    $t = bc_ensure_token([
+        'base' => FF_UP,
+        'page' => '/br/application',
+        'jar' => $jar,
+        'timeout' => 75,
+    ]);
+    $state['token'] = $t['token'];
+    $state['header'] = $t['header'];
     $state['fetched_at'] = time();
     ff_state_save($sid, $state);
     return $state;

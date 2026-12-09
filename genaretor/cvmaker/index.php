@@ -516,7 +516,7 @@ $CV_TEMPLATES = [
         .nid-row-remove { margin-top: 4px; }
     </style>
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
 </head>
 <body class="nid-page">

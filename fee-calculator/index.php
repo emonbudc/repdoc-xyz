@@ -80,7 +80,7 @@ repdoc_jsonld([
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=5')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=5')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=7')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('fee-calculator/assets/feecalc.css?v=1')) ?>">
 </head>

@@ -220,10 +220,22 @@
    panel listing every link (with icons) at 44px+ touch targets.
    The breakpoint matches the base stylesheets' panel switch. */
 @media (max-width: 1560px) {
+    /* Panel mechanics for the 1121–1560 band: public-theme.css's base
+       .home-v2 rule forces display:flex !important + align-items:center
+       on .main-nav at every width, and its own panel rules stop at
+       1120px — so in this band bdris-shell's display:none never wins
+       and the nav hangs open as a centred sheet. Restore the designed
+       panel here (same values bdris-shell / public-theme use ≤1120). */
     .site-head.bdris-head.site-head-v2 .main-nav {
+        display: none !important;
+        align-items: stretch;
+        margin: 0;
         background: var(--hd-surface);
         border-bottom: 1px solid var(--hd-line);
         padding: 12px 16px 16px;
+    }
+    .site-head.bdris-head.site-head-v2 .main-nav.is-open {
+        display: flex !important;
     }
     .site-head.bdris-head.site-head-v2 .main-nav a {
         min-height: 44px;

@@ -2108,7 +2108,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=10">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=11">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2591,7 +2591,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="personFirstEn" id="personFirstEn" value="">
 <label class="field"><span class="bd-sr-only">পুরো নাম (ইংরেজিতে) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="পুরো নাম (ইংরেজিতে) *" required></label>
 <label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY *" inputmode="numeric" maxlength="10" required></label>
-<div class="field"><span class="bd-sr-only" id="genderLabel">লিঙ্গ *</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="genderLabel"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false" aria-label="পুরুষ"><span class="mi" aria-hidden="true">face</span></button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false" aria-label="মহিলা"><span class="mi" aria-hidden="true">face_3</span></button><button type="button" class="bd-gender-opt bd-gender-opt-sm" data-gender="THIRD_GENDER" role="radio" aria-checked="false" aria-label="তৃতীয় লিঙ্গ"><span class="mi" aria-hidden="true">face_2</span></button></div><select name="gender" id="gender" class="bd-sr-select" required aria-label="লিঙ্গ"><option value="">লিঙ্গ নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></div>
+<label class="field"><span class="bd-sr-only">লিঙ্গ *</span><select name="gender" id="gender" required aria-label="লিঙ্গ"><option value="">লিঙ্গ নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></label>
 <label class="field"><span class="bd-sr-only">সন্তান সংখ্যা *</span><select name="thChild" id="thChild" required>
 <?php for ($i = 1; $i <= 11; $i++) { echo '<option value="' . $i . '">' . $i . '</option>'; } ?>
 </select></label>
@@ -3251,37 +3251,6 @@ sClose.addEventListener('click',sCloseModal);
 var sX=document.getElementById('relaySessX');
 if(sX)sX.addEventListener('click',sCloseModal);
 sModal.addEventListener('click',function(e){if(e.target===sModal)sCloseModal()});
-})();
-</script>
-<script>
-/* Gender face-icon picker: display-only front for the hidden
-   #gender select, which stays the single source of truth for the
-   draft, review and submit code. */
-(function () {
-    var sel = document.getElementById('gender');
-    if (!sel) return;
-    var opts = Array.prototype.slice.call(document.querySelectorAll('.bd-gender-opt'));
-    function sync() {
-        opts.forEach(function (b) {
-            var on = b.getAttribute('data-gender') === sel.value;
-            b.classList.toggle('is-on', on);
-            b.setAttribute('aria-checked', on ? 'true' : 'false');
-        });
-    }
-    opts.forEach(function (b) {
-        b.addEventListener('click', function () {
-            sel.value = b.getAttribute('data-gender');
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
-            sel.dispatchEvent(new Event('input', { bubbles: true }));
-            sync();
-        });
-    });
-    sel.addEventListener('change', sync);
-    if (typeof window.updateReview === 'function') {
-        var origReview = window.updateReview;
-        window.updateReview = function () { origReview(); sync(); };
-    }
-    sync();
 })();
 </script>
 <?php ff_page_close(); ?>

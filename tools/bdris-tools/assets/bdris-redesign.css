@@ -332,8 +332,8 @@ td.name{font-weight:600}
 
 /* ── Birth form page (form.php) ────────────────────────────────
    The whole form page inside the dashboard shell: white cards
-   with a Material-icon header, placeholder-as-label inputs, the
-   face-icon gender picker, and the legacy class names the form's
+   with a Material-icon header, placeholder-as-label inputs, and
+   the legacy class names the form's
    JS builds at runtime (.btn, .file, .status, .toast…). The old
    green/gold and blue-override page styles are gone. */
 body.bt-form{--brand:#1677ff;--brand-soft:#eef4ff;--ok:#16a34a;--danger:#dc2626}
@@ -420,20 +420,6 @@ body.bt-form .status{display:flex;align-items:center;gap:6px;font-size:12.5px;fo
 body.bt-form .status b{font-weight:700;color:#141a26}
 body.bt-form .status.ok b{color:#16a34a}
 
-/* Gender picker — preview .gender-pick: two full-width face
-   buttons (Material face / face_3), selected = blue gradient;
-   plus the approved small third-gender option. The real select
-   stays clipped behind it. */
-.bd-gender-picker{display:flex;gap:8px;align-items:stretch}
-.bd-gender-opt{appearance:none;flex:1;display:grid;place-items:center;height:48px;border:1px solid #e4e8f0;border-radius:10px;background:#fff;color:#5b6579;cursor:pointer;padding:0;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
-.bd-gender-opt .mi{font-size:28px}
-.bd-gender-opt:hover{border-color:#4096ff;color:#1677ff}
-.bd-gender-opt:focus-visible{outline:3px solid rgba(22,119,255,.3);outline-offset:2px}
-.bd-gender-opt.is-on{background:linear-gradient(135deg,#1677ff,#4096ff);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(22,119,255,.3)}
-.bd-gender-opt-sm{flex:0 0 64px;height:48px;border-radius:10px}
-.bd-gender-opt-sm .mi{font-size:24px}
-.bd-sr-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
-
 /* Attachments — preview: type select + two buttons in one row */
 body.bt-form .uploader{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
 body.bt-form .upload-prog{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid #e4e8f0;border-radius:10px;background:#f7f8fb;font-size:12px;color:var(--muted)}
@@ -500,7 +486,7 @@ body.bt-form .debug pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid
   body.bt-form input,body.bt-form select,body.bt-form textarea{font-size:16px}
 }
 @media print{
-  body.bt-form .actions,body.bt-form .notice,body.bt-form .toast,body.bt-form .bd-gender-picker{display:none!important}
+  body.bt-form .actions,body.bt-form .notice,body.bt-form .toast{display:none!important}
   body.bt-form .card,body.bt-form .result{box-shadow:none!important}
 }
 

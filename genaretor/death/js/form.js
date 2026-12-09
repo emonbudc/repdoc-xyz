@@ -1,8 +1,20 @@
-/* ── Inline SVG helper ──
-   The page ships one <symbol> sprite instead of an icon font, so dynamically
-   added icons are injected as <svg><use href="#id"/></svg> markup. */
+/* ── Icon helper ──
+   The themed page loads the Material Icons font instead of the old
+   SVG sprite, so dynamically added icons are injected as .mi spans.
+   Callers keep using the legacy sprite ids; GEN_ICON_MAP translates. */
+const GEN_ICON_MAP = {
+    'i-spinner': 'autorenew',
+    'i-check-circle': 'check_circle',
+    'i-refresh': 'refresh',
+    'i-circle': 'radio_button_unchecked',
+    'i-trash': 'delete',
+    'i-lock': 'lock'
+};
 function icon(name, extraClass) {
-    return '<svg class="icon' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + name + '"/></svg>';
+    const mi = GEN_ICON_MAP[name] || 'info';
+    const spin = name === 'i-spinner' ? ' spin' : '';
+    const extra = extraClass && extraClass !== 'spin' ? ' ' + extraClass : '';
+    return '<span class="mi' + spin + extra + '" aria-hidden="true">' + mi + '</span>';
 }
 
 /* ── Mobile nav toggle ── */

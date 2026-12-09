@@ -1,26 +1,37 @@
 <?php
 // Central auth + wallet (replaces the old per-tool auth/config.php).
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
-require_once dirname(__DIR__, 2) . '/src/nav.php';
 require_login();
 
-// index.php — Repdoc death certificate form.
-// Presentation lives in src/assets/css/{tokens,shell,tool}.css and js/form.js;
-// the certificate itself is rendered by output.php.
-$repdocUser    = current_user();
-$repdocBalance = user_balance($repdocUser['id']);
-$repdocPrice   = tool_price('death_generator');
-$repdocIsAdmin = $repdocUser['role'] === 'admin';
+// BDRIS Tools house ads (own tool promos, no ad network) — the same
+// component the BDRIS Tools pages render.
+require_once dirname(__DIR__, 2) . '/tools/bdris-tools/house-ad.php';
 
-$deathAdDevice   = repdoc_detect_device();
-$deathAdIsMobile = $deathAdDevice === 'mobile';
-$deathAdTop      = repdoc_render_ad_slot($deathAdIsMobile ? 'home_mobile_banner' : 'home_top_banner', 'death', $deathAdDevice);
-$deathAdBand     = repdoc_render_ad_slot($deathAdIsMobile ? 'home_native_banner' : 'home_middle_banner', 'death', $deathAdDevice);
-$deathAdNative   = $deathAdIsMobile ? '' : repdoc_render_ad_slot('home_native_banner', 'death', $deathAdDevice);
-$deathAdRect     = repdoc_render_ad_slot('sidebar_right', 'death', $deathAdDevice);
+// index.php — Death Certificate Generator (মৃত্যু নিবন্ধন প্রতিলিপি).
+// Presentation: the BDRIS Tools theme (genaretor/assets/gen-shell.css)
+// + js/form.js; the certificate itself is rendered by output.php.
+function gen_h($v): string
+{
+    return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+// ── Shell context (same pattern as the BDRIS Tools pages) ──
+$gMe        = current_user();
+$gIsAdmin   = is_admin();
+$gName      = $gMe
+    ? (trim((string)($gMe['fullname'] ?? '')) !== '' ? (string)$gMe['fullname'] : (string)($gMe['email'] ?? ''))
+    : '';
+$gPhoto     = $gMe ? repdoc_profile_photo_url((int)($gMe['id'] ?? 0)) : '';
+$gAvatar    = $gPhoto !== '' ? $gPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$gPanelHome = $gIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+$gRoleTag   = $gIsAdmin ? 'Admin' : 'UDC Panel';
+$gLogout    = repdoc_url('public/logout.php');
+$gSite      = repdoc_url('');
+$gLogo      = repdoc_url('tools/bdris-tools/assets/repdoc/logo.png');
+$gTools     = repdoc_url('tools/bdris-tools/');
 
 // Admin-only preview record. Open /genaretor/death/?demo=1 to load it.
-$repdocDemoMode = $repdocIsAdmin && (($_GET['demo'] ?? '') === '1');
+$repdocDemoMode = $gIsAdmin && (($_GET['demo'] ?? '') === '1');
 $repdocDemoRecord = [
     'drn'            => '19621019510120806',
     'reg_date'       => '2025-06-24',
@@ -51,10 +62,10 @@ $repdocDemoRecord = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-    <title>মৃত্যু নিবন্ধন সনদ তৈরি করুন — Repdoc</title>
+    <title>মৃত্যু নিবন্ধন প্রতিলিপি — Repdoc</title>
     <meta name="robots" content="noindex">
-    <meta name="description" content="নিবন্ধন তথ্য দিয়ে প্রিন্ট-রেডি মৃত্যু নিবন্ধন সনদ তৈরি করুন — বাল্ক পেস্ট, PDF ও যাচাই করে অটো-ফিল সহ।">
-    <meta name="theme-color" content="#F4F7FC">
+    <meta name="description" content="নিবন্ধন তথ্য দিয়ে প্রিন্ট-রেডি মৃত্যু নিবন্ধন সনদ তৈরি করুন — যাচাই করে অটো-ফিল সহ।">
+    <meta name="theme-color" content="#0A2540">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
     <link rel="icon" type="image/png" sizes="192x192" href="<?= e(repdoc_url('public/icon-192.png')) ?>">
@@ -63,405 +74,447 @@ $repdocDemoRecord = [
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tool-form.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=6')) ?>">
-        <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
-    <!-- Apply the saved theme before paint so there is no flash of the wrong theme. -->
-    <script>
-        (function () {
-            try {
-                if (localStorage.getItem('siteTheme') === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=1')) ?>">
+    <script>/* Rail state before paint, so the sidebar never flashes wide. */
+    try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
-<body class="tool-body">
-    <a class="skip-link" href="#deathForm">ফর্মে যান (Skip to form)</a>
+<body class="bt-form">
+<div class="bt-shell">
+<div class="bt-scrim" id="btScrim" hidden></div>
 
-    <!-- Inline SVG sprite: outline icons only, no icon font, no emoji. -->
-    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <g id="i-sun"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="3.5" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="20.5" y2="12"/><line x1="5.6" y1="5.6" x2="7.4" y2="7.4"/><line x1="16.6" y1="16.6" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="7.4" y2="16.6"/><line x1="16.6" y1="7.4" x2="18.4" y2="5.6"/></g>
-            <g id="i-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></g>
-            <g id="i-settings"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 6.1 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.3H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 6.1l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g>
-            <g id="i-logout"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></g>
-            <g id="i-menu"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></g>
-            <g id="i-x"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></g>
-            <g id="i-refresh"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></g>
-            <g id="i-calendar"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></g>
-            <g id="i-calendar-check"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></g>
-            <g id="i-certificate"><circle cx="12" cy="8" r="5"/><path d="M8.2 12.9 7 22l5-3 5 3-1.2-9.1"/></g>
-            <g id="i-building"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="7" x2="9" y2="7.01"/><line x1="15" y1="7" x2="15" y2="7.01"/><line x1="9" y1="12" x2="9" y2="12.01"/><line x1="15" y1="12" x2="15" y2="12.01"/><path d="M10 22v-4h4v4"/></g>
-            <g id="i-map-pin"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></g>
-            <g id="i-id-card"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5 16.5a3.6 3.6 0 0 1 7 0"/><line x1="14.5" y1="9.5" x2="19" y2="9.5"/><line x1="14.5" y1="13.5" x2="19" y2="13.5"/></g>
-            <g id="i-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
-            <g id="i-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></g>
-            <g id="i-female"><circle cx="12" cy="9" r="5"/><line x1="12" y1="14" x2="12" y2="22"/><line x1="9" y1="18" x2="15" y2="18"/></g>
-            <g id="i-male"><circle cx="10" cy="14" r="5"/><line x1="13.5" y1="10.5" x2="20" y2="4"/><polyline points="15 4 20 4 20 9"/></g>
-            <g id="i-file-text"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></g>
-            <g id="i-heart"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></g>
-            <g id="i-activity"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></g>
-            <g id="i-copy"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g>
-            <g id="i-pencil"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></g>
-            <g id="i-undo"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6.4 2.6L3 13"/></g>
-            <g id="i-check-circle"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14.01 9 11.01"/></g>
-            <g id="i-trash"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></g>
-            <g id="i-circle"><circle cx="12" cy="12" r="9"/></g>
-            <g id="i-lock"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>
-            <g id="i-wallet"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h11A2.5 2.5 0 0 1 19 7.5"/><rect x="3" y="7.5" width="18" height="12" rx="2"/><circle cx="16.5" cy="13.5" r="1.2"/></g>
-            <g id="i-spinner"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></g>
-            <g id="i-cloud-download"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.9 18.4A5 5 0 0 0 18 9h-1.3A8 8 0 1 0 4 16.2"/></g>
-        </defs>
-    </svg>
-
-    <!-- ─── Header ─── -->
-    <?php repdoc_render_tool_header('death', 'মৃত্যু নিবন্ধন সনদ', (int) $repdocBalance, $repdocIsAdmin); ?>
-    <?php repdoc_render_bdris_hero('মৃত্যু নিবন্ধন সনদ', 'মৃত ব্যক্তির তথ্য দিয়ে প্রিন্ট-রেডি মৃত্যু নিবন্ধন সনদ তৈরি করুন।'); ?>
-
-    <main class="tool-main" id="mainContent">
-        <h1 class="sr-only">মৃত্যু নিবন্ধন সনদ যাচাই ও ডাউনলোড</h1>
-        <div class="container">
-                <?php if ($deathAdTop !== ''): ?>
-                    <div class="tool-ad-slot tool-ad-slot--top tool-ad-frame" aria-label="বিজ্ঞাপন"><?= $deathAdTop ?></div>
-                <?php endif; ?>
-
-                <div class="tool-workspace tool-ad-workspace<?= $deathAdRect !== '' ? ' has-rail' : '' ?>">
-                    <div class="tool-ad-main">
-
-                    <!-- Verify (permanent entry point — no hide, no box) -->
-                    <section class="verify-card" aria-label="যাচাই"<?= $repdocDemoMode ? ' hidden' : '' ?>>
-                        <div class="verify-grid">
-                            <div class="verify-field">
-                                <label for="fetchUbrn">মৃত্যু নিবন্ধন নম্বর (UDRN)</label>
-                                <input type="text" id="fetchUbrn" inputmode="numeric" pattern="[0-9]{17}" maxlength="17" placeholder="১৭ অংকের নিবন্ধন নম্বর লিখুন">
-                            </div>
-                            <div class="verify-field">
-                                <label for="fetchDod">মৃত্যুর তারিখ</label>
-                                <input type="date" id="fetchDod">
-                            </div>
-                        </div>
-                                <div class="fetch-row">
-                                    <div class="captcha-wrap">
-                                        <img id="fetchCaptchaImg" src="" alt="ক্যাপচা ছবি">
-                                        <button class="captcha-refresh-btn" type="button" onclick="refreshCaptcha()">
-                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"/></svg>
-                                            Refresh
-                                        </button>
-                                    </div>
-                                    <label class="sr-only" for="fetchCaptchaInput">ক্যাপচার উত্তর</label>
-                                    <input type="text" id="fetchCaptchaInput" placeholder="উপরের ছবির উত্তর লিখুন" autocomplete="off">
-                                    <input type="hidden" id="fetchCaptchaToken">
-                                </div>
-                                <div class="bulk-actions">
-                                    <button class="btn-blue" type="button" onclick="doDirectFetch()">
-                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cloud-download"/></svg>
-                                        Verify and Fill
-                                    </button>
-                                    <button class="btn-ghost" type="button" onclick="clearDirectFetch()">
-                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
-                                        Clear
-                                    </button>
-                                </div>
-                                <div class="bulk-status" id="fetchStatus" role="status" aria-live="polite"></div>
-                    </section>
-
-                    <?php if ($deathAdBand !== ''): ?>
-                        <div class="tool-ad-slot tool-ad-slot--band tool-ad-frame" aria-label="বিজ্ঞাপন"><?= $deathAdBand ?></div>
-                    <?php endif; ?>
-
-                    <!-- Form card (hidden until verify-and-fill succeeds) -->
-                    <div class="form-card" id="formCard" hidden>
-                        <div class="progress-track" role="progressbar" aria-label="ফর্ম পূরণের অগ্রগতি" aria-valuemin="0" aria-valuemax="100">
-                            <div class="progress-fill" id="formProgress"></div>
-                        </div>
-
-                        <div class="form-stepper" id="formStepper">
-                            <div class="step-item active" data-section="0" onclick="scrollToSection(0)"><span class="step-num">১</span> সাধারণ</div>
-                            <div class="step-item" data-section="1" onclick="scrollToSection(1)"><span class="step-num">২</span> জন্ম</div>
-                            <div class="step-item" data-section="2" onclick="scrollToSection(2)"><span class="step-num">৩</span> ব্যক্তি</div>
-                            <div class="step-item" data-section="3" onclick="scrollToSection(3)"><span class="step-num">৪</span> পিতা-মাতা</div>
-                            <div class="step-item" data-section="4" onclick="scrollToSection(4)"><span class="step-num">৫</span> মৃত্যু</div>
-                        </div>
-
-                        <form action="output.php" method="post" id="deathForm" novalidate>
-                            <?= csrf_field() ?>
-                            <div class="lock-note" id="formLockNote" role="status">
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg>
-                                <span>আগে উপরে “যাচাই করে ফিল করুন” সম্পন্ন করুন — যাচাই ছাড়া ফর্মে কিছু লেখা বা জমা দেওয়া যাবে না।</span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-                                <span class="save-indicator" id="saveIndicator">
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg>
-                                    স্বয়ংক্রিয় সংরক্ষণ প্রস্তুত
-                                </span>
-                                <button type="button" class="preview-toggle" id="clearDraftBtn" onclick="clearAutoSaveDraft()">
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg>
-                                    খসড়া মুছুন
-                                </button>
-                            </div>
-
-                            <!-- ১ · সাধারণ -->
-                            <div class="form-section" data-section="0">
-                                <p class="form-section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-certificate"/></svg> সাধারণ তথ্য</p>
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="reg_date"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg> নিবন্ধনের তারিখ</label>
-                                        <input type="date" id="reg_date" name="reg_date" required>
-                                        <span class="field-hint">যেদিন নিবন্ধন করা হয়েছে</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="issue_date"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar-check"/></svg> সনদের ইস্যু তারিখ</label>
-                                        <input type="date" id="issue_date" name="issue_date" required>
-                                        <span class="field-hint">সনদ প্রদানের তারিখ</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="reg_code"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file-text"/></svg> নিবন্ধন কোড</label>
-                                        <input type="text" id="reg_code" name="reg_code" placeholder="যেমন: ZTDEI" value="ZTDEI">
-                                        <span class="field-hint">সনদে ছাপা রেজিস্ট্রেশন কোড</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="nibkar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg> নিবন্ধন কার্যালয়</label>
-                                        <input type="text" id="nibkar" name="nibkar" required placeholder="নিবন্ধন কার্যালয়ের নাম লিখুন" value="Balua Union Parishad">
-                                        <span class="field-hint">যে অফিসে নিবন্ধন করা হয়েছে</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="thanaandzilla"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> থানা ও জেলা</label>
-                                        <input type="text" id="thanaandzilla" name="thanaandzilla" required placeholder="থানা ও জেলা লিখুন" value="Sonatola, Bogura">
-                                        <span class="field-hint">যেমন: সোনাতলা, বগুড়া</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="death_registration_number"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-id-card"/></svg> মৃত্যু নিবন্ধন নং</label>
-                                        <input type="text" id="death_registration_number" name="death_registration_number" required placeholder="১৭ সংখ্যার নিবন্ধন নম্বর লিখুন" maxlength="17">
-                                        <span class="field-hint">১৭ অংকের নিবন্ধন নম্বর</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="gender"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg> লিঙ্গ</label>
-                                        <select id="gender" name="gender" required>
-                                            <option value="">-- নির্বাচন করুন --</option>
-                                            <option value="Male">পুরুষ</option>
-                                            <option value="Female">মহিলা</option>
-                                        </select>
-                                        <span class="field-hint">লিঙ্গ নির্বাচন করুন</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ২ · জন্ম -->
-                            <div class="form-section" data-section="1">
-                                <p class="form-section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg> জন্ম তথ্য</p>
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="dob"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg> জন্ম তারিখ</label>
-                                        <input type="date" id="dob" name="dob" required>
-                                        <span class="field-hint">মৃত ব্যক্তির জন্ম তারিখ</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ৩ · ব্যক্তি -->
-                            <div class="form-section" data-section="2">
-                                <p class="form-section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg> মৃত ব্যক্তির নাম</p>
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="name_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg> নাম (বাংলায়)</label>
-                                        <input type="text" id="name_bn" name="name_bn" required placeholder="বাংলায় নাম লিখুন">
-                                        <span class="field-hint">পূর্ণ নাম বাংলায়</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="name_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg> নাম (ইংরেজিতে)</label>
-                                        <input type="text" id="name_en" name="name_en" required placeholder="ইংরেজিতে পূর্ণ নাম লিখুন">
-                                        <span class="field-hint">ইংরেজিতে বড় হরফে পূর্ণ নাম লিখুন</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <?php if ($deathAdNative !== ''): ?>
-                                <div class="tool-ad-slot tool-ad-slot--native tool-ad-frame" aria-label="বিজ্ঞাপন"><?= $deathAdNative ?></div>
-                            <?php endif; ?>
-
-                            <!-- ৪ · পিতা-মাতা -->
-                            <div class="form-section" data-section="3">
-                                <p class="form-section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"/></svg> পিতা-মাতার তথ্য</p>
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="mother_name_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-female"/></svg> মাতার নাম (বাংলায়)</label>
-                                        <input type="text" id="mother_name_bn" name="mother_name_bn" required placeholder="মাতার নাম বাংলায়">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="mother_name_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-female"/></svg> মাতার নাম (ইংরেজিতে)</label>
-                                        <input type="text" id="mother_name_en" name="mother_name_en" required placeholder="ইংরেজিতে মাতার নাম লিখুন">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="mother_nat_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> মাতার জাতীয়তা (বাংলায়)</label>
-                                        <input type="text" id="mother_nat_bn" name="mother_nat_bn" value="বাংলাদেশী">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="mother_nat_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> মাতার জাতীয়তা (ইংরেজিতে)</label>
-                                        <input type="text" id="mother_nat_en" name="mother_nat_en" value="Bangladeshi">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="father_name_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-male"/></svg> পিতার নাম (বাংলায়)</label>
-                                        <input type="text" id="father_name_bn" name="father_name_bn" required placeholder="পিতার নাম বাংলায়">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="father_name_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-male"/></svg> পিতার নাম (ইংরেজিতে)</label>
-                                        <input type="text" id="father_name_en" name="father_name_en" required placeholder="ইংরেজিতে পিতার নাম লিখুন">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="father_nat_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> পিতার জাতীয়তা (বাংলায়)</label>
-                                        <input type="text" id="father_nat_bn" name="father_nat_bn" value="বাংলাদেশী">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="father_nat_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> পিতার জাতীয়তা (ইংরেজিতে)</label>
-                                        <input type="text" id="father_nat_en" name="father_nat_en" value="Bangladeshi">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ৫ · মৃত্যু -->
-                            <div class="form-section" data-section="4">
-                                <p class="form-section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg> মৃত্যুর তথ্য</p>
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="dod"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg> মৃত্যুর তারিখ</label>
-                                        <input type="date" id="dod" name="dod" required onchange="updateDodText()">
-                                        <span class="field-hint">মৃত্যুর তারিখ নির্বাচন করুন</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="dodt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file-text"/></svg> মৃত্যুর তারিখ (কথায়)</label>
-                                        <input type="text" id="dodt" name="dodt" required readonly placeholder="উপরের তারিখ থেকে স্বয়ংক্রিয়ভাবে পূরণ হবে">
-                                        <span class="field-hint">তারিখ থেকে স্বয়ংক্রিয়ভাবে পূরণ হয়</span>
-                                    </div>
-                                    <div class="form-group col-span-2">
-                                        <label for="pod_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> মৃত্যুর স্থান (বাংলায়)</label>
-                                        <input type="text" id="pod_bn" name="pod_bn" required placeholder="মৃত্যুর স্থান বাংলায়">
-                                        <span class="field-hint">যেমন: বগুড়া, বাংলাদেশ</span>
-                                    </div>
-                                    <div class="form-group col-span-2">
-                                        <label for="pod_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map-pin"/></svg> মৃত্যুর স্থান (ইংরেজিতে)</label>
-                                        <input type="text" id="pod_en" name="pod_en" required placeholder="ইংরেজিতে মৃত্যুর স্থান লিখুন">
-                                        <span class="field-hint">যেমন: Bogura, Bangladesh</span>
-                                    </div>
-                                    <div class="form-group col-span-2">
-                                        <label for="cause_bn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"/></svg> মৃত্যুর কারণ (বাংলায়)</label>
-                                        <input type="text" id="cause_bn" name="cause_bn" required placeholder="মৃত্যুর কারণ বাংলায়">
-                                        <span class="field-hint">আইসিডি অনুসারে মৃত্যুর কারণ</span>
-                                    </div>
-                                    <div class="form-group col-span-2">
-                                        <label for="cause_en"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"/></svg> মৃত্যুর কারণ (ইংরেজিতে)</label>
-                                        <input type="text" id="cause_en" name="cause_en" required placeholder="ইংরেজিতে মৃত্যুর কারণ লিখুন">
-                                        <span class="field-hint">যেমন: Natural Death</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="checkbox-row">
-                                <div class="checkbox-group">
-                                    <input type="checkbox" id="is_duplicate" name="is_duplicate">
-                                    <label for="is_duplicate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg> প্রতিলিপি</label>
-                                </div>
-                                <div class="checkbox-group">
-                                    <input type="checkbox" id="is_corrected" name="is_corrected">
-                                    <label for="is_corrected"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pencil"/></svg> সংশোধিত</label>
-                                </div>
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="button" id="resetBtn" class="btn-reset" disabled>
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-undo"/></svg>
-                                    রিসেট করুন
-                                </button>
-                                <button type="submit" id="submitBtn" class="btn-submit" disabled>
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-circle"/></svg>
-                                    যাচাই ও ডাউনলোড
-                                </button>
-                            </div>
-                        </form>
-                    </div><!-- /form-card -->
-
-                    </div><!-- /tool-ad-main -->
-
-                    <?php if ($deathAdRect !== ''): ?>
-                        <aside class="tool-ad-rail" aria-label="বিজ্ঞাপন">
-                            <div class="tool-ad-slot tool-ad-slot--rect tool-ad-frame"><?= $deathAdRect ?></div>
-                        </aside>
-                    <?php endif; ?>
-                </div>
-        </div>
-    </main>
-
-    <!-- ─── Footer ─── -->
-    <?php repdoc_render_bdris_footer(); ?>
-
-    <!-- Loading overlay -->
-    <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
-        <div class="loading-spinner" aria-hidden="true"></div>
-        <div class="loading-text">সনদ তৈরি হচ্ছে…</div>
-    </div>
-
-    <!-- In-page error popup (same pattern as the BDRIS forms): failures
-         float over the form — the page never navigates away and no
-         entered data is lost. Driven from js/form.js. -->
-    <div class="err-pop-overlay" id="genErrPop" hidden>
-        <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="genErrPopMsg">
-            <span class="err-pop-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
-            <p class="err-pop-msg" id="genErrPopMsg"></p>
-            <button type="button" class="btn-submit err-pop-btn" id="genErrPopBtn">ঠিক আছে</button>
-        </div>
-    </div>
-    <style>
-    .err-pop-overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-    .err-pop-overlay[hidden]{display:none}
-    .err-pop{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:340px;width:100%;padding:22px 20px 18px;text-align:center;animation:errPopIn .2s ease}
-    @keyframes errPopIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
-    .err-pop-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fdecec;color:#dc2626;margin:0 auto 12px}
-    .err-pop-icon .icon{width:26px;height:26px}
-    .err-pop-msg{margin:0 0 16px;font-size:14.5px;font-weight:600;line-height:1.55;color:#141a26}
-    .err-pop-btn{width:100%}
-    </style>
-
-    <?php if ($repdocDemoMode): ?>
-    <script>
-        window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-    </script>
-    <?php endif; ?>
-    <script src="js/form.js?v=6" defer></script>
-
-<?php if (!is_admin()): ?>
-<div id="adblockWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;">
-  <div style="max-width:420px;">
-    <h2 style="margin:0 0 12px;font-size:1.5rem;">বিজ্ঞাপন ব্লকার বন্ধ করুন</h2>
-    <p style="margin:0 0 16px;line-height:1.5;">এই পেজ ব্যবহার করতে বিজ্ঞাপন ব্লকার বা Brave Shields বন্ধ করুন, তারপর রিফ্রেশ করুন।</p>
-    <button onclick="location.reload()" style="padding:10px 22px;border:0;border-radius:8px;background:#0b57d0;color:#fff;font-size:1rem;cursor:pointer;">রিফ্রেশ</button>
+<aside class="bt-sidebar <?php echo $gIsAdmin ? 'bt-sidebar-admin' : 'bt-sidebar-udc'; ?>" id="btSidebar" aria-label="<?php echo gen_h($gRoleTag); ?> panel">
+  <?php if ($gIsAdmin) { ?>
+  <div class="bt-brand-row">
+    <a class="bt-brand" href="<?php echo gen_h($gPanelHome); ?>" aria-label="Repdoc <?php echo gen_h($gRoleTag); ?> — প্যানেল হোম">
+      <img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
+    </a>
+    <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
+      <span class="mi" aria-hidden="true">chevron_left</span>
+    </button>
   </div>
+
+  <div class="bt-nav-search">
+    <span class="mi" aria-hidden="true">search</span>
+    <input type="search" id="btNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="মেনু খুঁজুন">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <?php } else { ?>
+  <a class="bt-brand-udc" href="<?php echo gen_h($gPanelHome); ?>" aria-label="Repdoc UDC Panel — প্যানেল হোম">
+    <img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="28">
+  </a>
+  <p class="bt-side-caption">UDC Panel</p>
+  <?php } ?>
+
+  <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'index.php'); ?>"><span class="mi" aria-hidden="true">grid_view</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <p class="bt-side-label">আবেদন</p>
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'form.php'); ?>"><span class="mi" aria-hidden="true">child_care</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'death.php'); ?>"><span class="mi" aria-hidden="true">church</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'correction.php'); ?>"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
+    <p class="bt-side-label">রেকর্ড</p>
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'saved.php'); ?>"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'merge.php'); ?>"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+    <a class="bt-link" href="<?php echo gen_h($gTools . 'find/index.php'); ?>"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
+    <p class="bt-side-label">জেনারেটর</p>
+    <a class="bt-link" href="<?php echo gen_h(repdoc_url('genaretor/birth/')); ?>"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
+    <a class="bt-link" href="<?php echo gen_h(repdoc_url('genaretor/birth-v2/')); ?>"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
+    <a class="bt-link is-active" href="<?php echo gen_h(repdoc_url('genaretor/death/')); ?>" aria-current="page"><span class="mi" aria-hidden="true">approval</span><span class="bt-link-label">মৃত্যু নিবন্ধন প্রতিলিপি</span></a>
+  </nav>
+
+  <div class="bt-side-user">
+    <img class="bt-avatar" src="<?php echo gen_h($gAvatar); ?>" alt="" aria-hidden="true">
+    <span class="bt-who"><strong><?php echo gen_h($gName); ?></strong><span><?php echo gen_h($gRoleTag); ?></span></span>
+    <span class="bt-side-actions">
+      <a class="bt-icon-btn" href="<?php echo gen_h($gSite); ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
+      <a class="bt-icon-btn" href="<?php echo gen_h($gLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </span>
+  </div>
+</aside>
+
+<div class="bt-content">
+  <header class="bt-topbar">
+    <button type="button" class="bt-icon-btn bt-menu-btn" id="btMenuBtn" aria-label="মেনু খুলুন" aria-controls="btSidebar" aria-expanded="false">
+      <span class="mi" aria-hidden="true">menu</span>
+    </button>
+    <button type="button" class="bt-icon-btn bt-rail-btn" id="btRailBtn" aria-label="সাইডবার দেখান/লুকান" title="সাইডবার দেখান/লুকান" aria-pressed="false">
+      <span class="mi" aria-hidden="true">view_sidebar</span>
+    </button>
+    <a class="bt-topbar-brand" href="<?php echo gen_h($gPanelHome); ?>" aria-label="Repdoc <?php echo gen_h($gRoleTag); ?> — প্যানেল হোম">
+      <img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="28">
+    </a>
+    <p class="bt-topbar-title"><?php if (!$gIsAdmin) { ?>UDC<span class="bt-crumb-sep">/</span><?php } ?><span class="bt-crumb-cur">মৃত্যু নিবন্ধন প্রতিলিপি</span></p>
+    <div class="bt-topbar-right">
+      <a class="bt-icon-btn" href="<?php echo gen_h($gTools . 'find/index.php'); ?>" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
+      <span class="bt-topbar-user"<?php echo $gMe ? ' title="' . gen_h((string)($gMe['email'] ?? '')) . '"' : ''; ?>>
+        <img class="bt-avatar" src="<?php echo gen_h($gAvatar); ?>" alt="" aria-hidden="true">
+        <span class="bt-who"><strong><?php echo gen_h($gName); ?></strong></span>
+      </span>
+      <a class="bt-icon-btn" href="<?php echo gen_h($gLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </div>
+  </header>
+
+  <main class="bt-main">
+    <div class="bt-marquee-wrap"><?php require dirname(__DIR__, 2) . '/tools/bdris-tools/marquee.php'; ?></div>
+
+    <!-- Verify (permanent entry point) -->
+    <section class="card gen-col verify-card" aria-label="তথ্য যাচাই"<?= $repdocDemoMode ? ' hidden' : '' ?>>
+        <div class="card-head">
+            <span class="card-ic"><span class="mi" aria-hidden="true">verified_user</span></span>
+            <h2>তথ্য যাচাই</h2>
+            <span class="card-sub">Death Record Search</span>
+        </div>
+        <div class="card-body">
+            <div class="grid2">
+                <div class="field">
+                    <label for="fetchUbrn">মৃত্যু নিবন্ধন নম্বর (UDRN) *</label>
+                    <input type="text" id="fetchUbrn" inputmode="numeric" pattern="[0-9]{17}" maxlength="17" placeholder="১৭ অংকের নিবন্ধন নম্বর লিখুন">
+                </div>
+                <div class="field">
+                    <label for="fetchDod">মৃত্যুর তারিখ *</label>
+                    <input type="date" id="fetchDod">
+                </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+                <label for="fetchCaptchaInput">ক্যাপচার উত্তর *</label>
+                <div class="gen-captcha-row">
+                    <img id="fetchCaptchaImg" src="" alt="ক্যাপচা ছবি">
+                    <input type="text" id="fetchCaptchaInput" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
+                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha()" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
+                        <span class="mi" aria-hidden="true">refresh</span>
+                    </button>
+                </div>
+                <input type="hidden" id="fetchCaptchaToken">
+            </div>
+            <div class="gen-status" id="fetchStatus" role="status" aria-live="polite"></div>
+            <div class="actions">
+                <button class="btn btn-main gen-verify-btn" type="button" onclick="doDirectFetch()">
+                    <span class="mi" aria-hidden="true">search</span>
+                    যাচাই করুন
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certificate form (hidden until verify-and-fill succeeds) -->
+    <div id="formCard" hidden>
+        <form action="output.php" method="post" id="deathForm" novalidate>
+            <?= csrf_field() ?>
+            <!-- মৃত্যুর তারিখ কথায় (dodt): মৃত্যুর তারিখ থেকে নিজে তৈরি
+                 হয় (updateDodText), তাই লেআউটে আলাদা ঘর নেই — কার্যালয়
+                 কার্ডের disabled ঘরটি মৃত্যুর তারিখের প্রতিচ্ছবি। -->
+            <input type="hidden" id="dodt" name="dodt">
+            <div hidden aria-hidden="true"><div id="formProgress"></div></div>
+
+            <!-- নিবন্ধন কার্যালয় -->
+            <section class="card gen-col">
+                <div class="card-head">
+                    <span class="card-ic"><span class="mi" aria-hidden="true">apartment</span></span>
+                    <h2>নিবন্ধন কার্যালয় / Registration Office</h2>
+                    <span class="save-indicator" id="saveIndicator"><span class="mi" aria-hidden="true">radio_button_unchecked</span> স্বয়ংক্রিয় সংরক্ষণ প্রস্তুত</span>
+                </div>
+                <div class="card-body">
+                    <div class="grid2">
+                        <div class="field">
+                            <label for="nibkar">নিবন্ধন কার্যালয়ের নাম</label>
+                            <input type="text" id="nibkar" name="nibkar" required placeholder="নিবন্ধন কার্যালয়ের নাম লিখুন" value="Balua Union Parishad">
+                        </div>
+                        <div class="field">
+                            <label for="thanaandzilla">থানা ও জেলা</label>
+                            <input type="text" id="thanaandzilla" name="thanaandzilla" required placeholder="থানা ও জেলা লিখুন" value="Sonatola, Bogura">
+                        </div>
+                        <div class="field">
+                            <label for="death_registration_number">নিবন্ধন নম্বর</label>
+                            <input type="text" id="death_registration_number" name="death_registration_number" required placeholder="১৭ সংখ্যার নিবন্ধন নম্বর লিখুন" maxlength="17">
+                        </div>
+                        <div class="field">
+                            <label for="dodDisplay">মৃত্যুর তারিখ</label>
+                            <input type="text" id="dodDisplay" disabled placeholder="উপরের তারিখ থেকে স্বয়ংক্রিয়ভাবে পূরণ হবে">
+                        </div>
+                        <div class="field">
+                            <label for="reg_date">নিবন্ধনের তারিখ</label>
+                            <input type="date" id="reg_date" name="reg_date" required>
+                        </div>
+                        <div class="field">
+                            <label for="issue_date">সনদের ইস্যু তারিখ</label>
+                            <input type="date" id="issue_date" name="issue_date" required>
+                        </div>
+                        <div class="field">
+                            <label for="reg_code">নিবন্ধন কোড</label>
+                            <input type="text" id="reg_code" name="reg_code" placeholder="যেমন: ZTDEI" value="ZTDEI">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- মৃত ব্যক্তির তথ্য -->
+            <section class="card gen-col">
+                <div class="card-head">
+                    <span class="card-ic"><span class="mi" aria-hidden="true">person</span></span>
+                    <h2>মৃত ব্যক্তির তথ্য / Deceased Information</h2>
+                </div>
+                <div class="card-body">
+                    <div class="field row">
+                        <label>নাম</label>
+                        <div class="pair-row">
+                            <input type="text" id="name_bn" name="name_bn" required placeholder="বাংলায় নাম লিখুন" aria-label="নাম (বাংলায়)">
+                            <input type="text" id="name_en" name="name_en" required placeholder="ইংরেজিতে পূর্ণ নাম লিখুন" aria-label="নাম (ইংরেজিতে)">
+                        </div>
+                    </div>
+                    <div class="grid2">
+                        <div class="field">
+                            <label id="genderLabel">লিঙ্গ</label>
+                            <div class="gen-gender" role="radiogroup" aria-labelledby="genderLabel">
+                                <button type="button" role="radio" aria-checked="false" data-value="Male">পুরুষ</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="Female">মহিলা</button>
+                            </div>
+                            <select id="gender" name="gender" class="bd-sr-select" required aria-label="লিঙ্গ">
+                                <option value="">-- নির্বাচন করুন --</option>
+                                <option value="Male">পুরুষ</option>
+                                <option value="Female">মহিলা</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="dob">জন্ম তারিখ</label>
+                            <input type="date" id="dob" name="dob" required>
+                        </div>
+                    </div>
+                    <div class="field row">
+                        <label>মাতার নাম</label>
+                        <div class="pair-row">
+                            <input type="text" id="mother_name_bn" name="mother_name_bn" required placeholder="মাতার নাম বাংলায়" aria-label="মাতার নাম (বাংলায়)">
+                            <input type="text" id="mother_name_en" name="mother_name_en" required placeholder="ইংরেজিতে মাতার নাম লিখুন" aria-label="মাতার নাম (ইংরেজিতে)">
+                        </div>
+                    </div>
+                    <div class="field row">
+                        <label>মাতার জাতীয়তা</label>
+                        <div class="pair-row">
+                            <input type="text" id="mother_nat_bn" name="mother_nat_bn" value="বাংলাদেশী" aria-label="মাতার জাতীয়তা (বাংলায়)">
+                            <input type="text" id="mother_nat_en" name="mother_nat_en" value="Bangladeshi" aria-label="মাতার জাতীয়তা (ইংরেজিতে)">
+                        </div>
+                    </div>
+                    <div class="field row">
+                        <label>পিতার নাম</label>
+                        <div class="pair-row">
+                            <input type="text" id="father_name_bn" name="father_name_bn" required placeholder="পিতার নাম বাংলায়" aria-label="পিতার নাম (বাংলায়)">
+                            <input type="text" id="father_name_en" name="father_name_en" required placeholder="ইংরেজিতে পিতার নাম লিখুন" aria-label="পিতার নাম (ইংরেজিতে)">
+                        </div>
+                    </div>
+                    <div class="field row">
+                        <label>পিতার জাতীয়তা</label>
+                        <div class="pair-row">
+                            <input type="text" id="father_nat_bn" name="father_nat_bn" value="বাংলাদেশী" aria-label="পিতার জাতীয়তা (বাংলায়)">
+                            <input type="text" id="father_nat_en" name="father_nat_en" value="Bangladeshi" aria-label="পিতার জাতীয়তা (ইংরেজিতে)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- মৃত্যুর বিবরণ -->
+            <section class="card gen-col">
+                <div class="card-head">
+                    <span class="card-ic"><span class="mi" aria-hidden="true">medical_information</span></span>
+                    <h2>মৃত্যুর বিবরণ / Death Details</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid2">
+                        <div class="field">
+                            <label for="dod">মৃত্যুর তারিখ</label>
+                            <input type="date" id="dod" name="dod" required onchange="updateDodText()">
+                        </div>
+                    </div>
+                    <div class="field row">
+                        <label>মৃত্যুর স্থান</label>
+                        <div class="pair-row">
+                            <input type="text" id="pod_bn" name="pod_bn" required placeholder="মৃত্যুর স্থান বাংলায়" aria-label="মৃত্যুর স্থান (বাংলায়)">
+                            <input type="text" id="pod_en" name="pod_en" required placeholder="ইংরেজিতে মৃত্যুর স্থান লিখুন" aria-label="মৃত্যুর স্থান (ইংরেজিতে)">
+                        </div>
+                    </div>
+                    <div class="field row">
+                        <label>মৃত্যুর কারণ</label>
+                        <div class="pair-row">
+                            <input type="text" id="cause_bn" name="cause_bn" required placeholder="মৃত্যুর কারণ বাংলায়" aria-label="মৃত্যুর কারণ (বাংলায়)">
+                            <input type="text" id="cause_en" name="cause_en" required placeholder="ইংরেজিতে মৃত্যুর কারণ লিখুন" aria-label="মৃত্যুর কারণ (ইংরেজিতে)">
+                        </div>
+                    </div>
+
+                    <div class="gen-checks">
+                        <label class="gen-check">
+                            <input type="checkbox" id="is_duplicate" name="is_duplicate">
+                            প্রতিলিপি
+                        </label>
+                        <label class="gen-check">
+                            <input type="checkbox" id="is_corrected" name="is_corrected">
+                            সংশোধিত
+                        </label>
+                    </div>
+
+                    <div class="actions end">
+                        <button type="button" id="resetBtn" class="btn btn-ghost" disabled>
+                            <span class="mi" aria-hidden="true">restart_alt</span>
+                            রিসেট করুন
+                        </button>
+                        <button type="submit" id="submitBtn" class="btn btn-main" disabled>
+                            <span class="mi" aria-hidden="true">workspace_premium</span>
+                            সনদ তৈরি করুন
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </div><!-- /formCard -->
+
+    <div class="gen-col">
+        <?php bt_house_ad(); ?>
+    </div>
+  </main>
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>মৃত্যু নিবন্ধন প্রতিলিপি</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="<?php echo gen_h($gSite); ?>">হোম</a><a href="<?php echo gen_h($gTools . 'index.php'); ?>">BDRIS টুলস</a><a href="<?php echo gen_h($gTools . 'saved.php'); ?>">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
 </div>
+</div>
+
+<nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
+  <a href="<?php echo gen_h($gTools . 'index.php'); ?>"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
+  <a href="<?php echo gen_h($gTools . 'form.php'); ?>"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
+  <a class="is-active" href="<?php echo gen_h(repdoc_url('genaretor/death/')); ?>" aria-current="page"><span class="mi" aria-hidden="true">church</span>মৃত্যু প্রতিলিপি</a>
+  <a href="<?php echo gen_h($gTools . 'correction.php'); ?>"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
+  <button type="button" id="btMenuBtn2"><span class="mi" aria-hidden="true">menu</span>মেনু</button>
+</nav>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <div class="loading-text">সনদ তৈরি হচ্ছে…</div>
+</div>
+
+<!-- In-page error popup (same pattern as the BDRIS forms): failures
+     float over the form — the page never navigates away and no
+     entered data is lost. Driven from js/form.js. -->
+<div class="err-pop-overlay" id="genErrPop" hidden>
+    <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="genErrPopMsg">
+        <span class="err-pop-icon" aria-hidden="true"><span class="mi">lock</span></span>
+        <p class="err-pop-msg" id="genErrPopMsg"></p>
+        <button type="button" class="btn btn-main err-pop-btn" id="genErrPopBtn">ঠিক আছে</button>
+    </div>
+</div>
+
 <script>
-setTimeout(function(){
-  var slots=document.querySelectorAll('.repdoc-ad-slot');
-  var blocked = slots.length > 0;
-  slots.forEach(function(s){
-    if(!s) return;
-    var real = Array.prototype.filter.call(s.children, function(c){ return c.tagName !== 'SCRIPT' && c.tagName !== 'NOSCRIPT'; });
-    if(real.length > 0 && s.offsetHeight > 10){ blocked = false; }
-  });
-  if(blocked){
-    var w=document.getElementById('adblockWall');
-    if(w){ w.style.display='flex'; }
-    document.body.style.overflow='hidden';
+/* Shell behaviour — same IIFE the BDRIS Tools pages run. */
+(function () {
+  var sidebar = document.getElementById('btSidebar');
+  var scrim = document.getElementById('btScrim');
+  var menuBtn = document.getElementById('btMenuBtn');
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', open);
+    if (scrim) scrim.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
-}, 6000);
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  var menuBtn2 = document.getElementById('btMenuBtn2');
+  if (menuBtn2) menuBtn2.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+
+  function setRail(on) {
+    document.documentElement.classList.toggle('bt-rail', on);
+    try { localStorage.setItem('bdris-tools-rail', on ? '1' : '0'); } catch (e) {}
+    var rb = document.getElementById('btRailBtn');
+    if (rb) rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var cb = document.getElementById('btCollapse');
+    if (cb) cb.innerHTML = '<span class="mi" aria-hidden="true">' + (on ? 'chevron_right' : 'chevron_left') + '</span>';
+  }
+  var railBtn = document.getElementById('btRailBtn');
+  if (railBtn) railBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  var collapseBtn = document.getElementById('btCollapse');
+  if (collapseBtn) collapseBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  if (document.documentElement.classList.contains('bt-rail')) setRail(true);
+
+  /* Sidebar menu filter (same behaviour as the panel layouts). */
+  var search = document.getElementById('btNavSearch');
+  if (search) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-link'));
+    var labels = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-side-label'));
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      links.forEach(function (a) {
+        a.style.display = q === '' || a.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+      });
+      labels.forEach(function (p) { p.style.display = q === '' ? '' : 'none'; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !/^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '')) {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+  }
+})();
+
+/* Generator UI wiring: gender pills drive the real <select>, and the
+   disabled মৃত্যুর তারিখ box in the office card mirrors the form's
+   dod field (the words version, dodt, stays hidden — js/form.js
+   builds it from dod). */
+document.addEventListener('DOMContentLoaded', function () {
+  var sel = document.getElementById('gender');
+  var pills = Array.prototype.slice.call(document.querySelectorAll('.gen-gender [data-value]'));
+  function syncPills() {
+    pills.forEach(function (b) {
+      var on = sel && b.getAttribute('data-value') === sel.value;
+      b.classList.toggle('is-on', !!on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  pills.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!sel || sel.disabled) return;
+      sel.value = b.getAttribute('data-value');
+      sel.dispatchEvent(new Event('change'));
+      syncPills();
+    });
+  });
+  if (sel) {
+    sel.addEventListener('change', syncPills);
+    sel.addEventListener('input', syncPills);
+  }
+  syncPills();
+
+  var dod = document.getElementById('dod');
+  var disp = document.getElementById('dodDisplay');
+  function syncDod() {
+    if (!dod || !disp) return;
+    disp.value = dod.value ? dod.value.split('-').reverse().join('/') : '';
+  }
+  if (dod) {
+    dod.addEventListener('change', syncDod);
+    dod.addEventListener('input', syncDod);
+  }
+  var form = document.getElementById('deathForm');
+  if (form) {
+    form.addEventListener('reset', function () {
+      setTimeout(function () { syncPills(); syncDod(); }, 0);
+    });
+  }
+  syncDod();
+});
+</script>
+
+<?php if ($repdocDemoMode): ?>
+<script>
+    window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
-
+<script src="js/form.js?v=7" defer></script>
 </body>
 </html>

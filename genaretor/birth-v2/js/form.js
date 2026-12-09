@@ -716,14 +716,16 @@ function updateDobText() {
 /* ── Direct Fetch ── */
 let fetchSessionActive = false;
 
-async function initDirectFetch() {
+async function initDirectFetch(force = false) {
     if (fetchSessionActive) return;
     const statusEl = document.getElementById('fetchStatus');
     statusEl.style.display = 'block';            statusEl.innerHTML = icon('i-spinner','spin') + ' CAPTCHA লোড হচ্ছে…';
     statusEl.style.color = 'var(--text-muted)';
 
     try {
-        const resp = await fetch('api/fetch-birth-v2.php?action=init');
+        // No force: the API reuses a still-valid portal session (instant).
+        // force=1 (manual refresh button only): always a brand-new captcha.
+        const resp = await fetch('api/fetch-birth-v2.php?action=init' + (force ? '&force=1' : ''));
         const data = await resp.json();
         if (!data.ok) {
             statusEl.innerHTML = (data.error || 'Failed to load captcha');
@@ -754,7 +756,7 @@ function autoRetryCaptchaOnce(statusEl) {
     setTimeout(() => { fetchSessionActive = false; initDirectFetch(); }, 2000);
 }
 
-async function refreshCaptcha() {
+async function refreshCaptcha(force = false) {
     fetchSessionActive = false;
     captchaAutoRetried = false;
     const statusEl = document.getElementById('fetchStatus');
@@ -762,7 +764,7 @@ async function refreshCaptcha() {
     statusEl.innerHTML = icon('i-spinner','spin') + ' CAPTCHA Refresh হচ্ছে…';
     statusEl.style.color = 'var(--text-muted)';
     document.getElementById('fetchCaptchaInput').value = '';
-    await initDirectFetch();
+    await initDirectFetch(force);
 }
 
 function clearDirectFetch() {
@@ -823,8 +825,9 @@ async function doDirectFetch() {
             statusEl.innerHTML = errMsg;
             statusEl.style.color = 'var(--danger)';
             // V2 rule (per owner): ANY failure loads a fresh captcha
-            // automatically — no manual refresh needed.
-            setTimeout(refreshCaptcha, 1200);
+            // automatically — no manual refresh needed. Not forced: the
+            // search POST already stored a fresh session server-side.
+            setTimeout(() => refreshCaptcha(), 1200);
             return;
         }
 
@@ -926,7 +929,7 @@ async function doDirectFetch() {
     } catch (err) {
         statusEl.innerHTML = 'Network error: ' + err.message;
         statusEl.style.color = 'var(--danger)';
-        setTimeout(refreshCaptcha, 1200);
+        setTimeout(() => refreshCaptcha(), 1200);
     }
 }
 

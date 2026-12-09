@@ -21,6 +21,25 @@ require_once __DIR__ . '/../proxy/init.php';
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'init') {
+    // Reuse-first: a stored session's captcha is unconsumed by definition —
+    // the only consumer is the search POST below, and it unsets the session
+    // after every attempt (bdrisV2RefreshSession). So when a valid session
+    // exists, serve its captcha straight back with zero upstream calls
+    // instead of paying for a full portal bootstrap on every page load.
+    // ?force=1 (the manual refresh button) always builds a fresh session.
+    if (($_GET['force'] ?? '') !== '1') {
+        $existing = bdrisV2GetSession();
+        if ($existing) {
+            echo json_encode([
+                'ok' => true,
+                'captcha_base64' => $existing['captcha_base64'],
+                'captcha_mime' => 'image/png',
+                'captcha_token' => $existing['marker'],
+            ]);
+            exit;
+        }
+    }
+
     $result = bdrisV2InitSession();
     if (!$result['ok']) {
         http_response_code(500);

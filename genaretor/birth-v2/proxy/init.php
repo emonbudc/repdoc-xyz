@@ -35,14 +35,14 @@ define('BDRIS_V2_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
  * Redirects are NOT followed for POSTs: a 302 from the API means the
  * session/CSRF was rejected and must be reported, not chased to /login.
  */
-function bdrisV2Request($url, $method = 'GET', $postData = null, $cookieStore = '', $extraHeaders = [], $captureCookies = false, $referer = '') {
+function bdrisV2Request($url, $method = 'GET', $postData = null, $cookieStore = '', $extraHeaders = [], $captureCookies = false, $referer = '', $timeout = 30) {
     $ch = curl_init($url);
     $opts = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_USERAGENT => BDRIS_V2_UA,
         CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 30,
+        CURLOPT_TIMEOUT => $timeout,
     ];
     if ($method === 'POST') {
         $opts[CURLOPT_POST] = true;
@@ -133,25 +133,26 @@ function bdrisV2ExtractCaptcha($html) {
 /**
  * Build a fresh portal session: root visit, then the correction page.
  * Stores cookies + CSRF token + captcha in $_SESSION['bdris_v2'].
- * Retries the whole sequence a few times — the portal connection can be
- * intermittently reset from some networks.
+ * Retries the whole sequence once — the portal connection can be
+ * intermittently reset from some networks. The GET steps use a shorter
+ * timeout than the search POST so a slow portal fails faster here.
  */
 function bdrisV2InitSession() {
     $lastError = 'Failed to initialize session';
-    for ($attempt = 1; $attempt <= 3; $attempt++) {
+    for ($attempt = 1; $attempt <= 2; $attempt++) {
         if ($attempt > 1) {
             sleep(1); // connection resets tend to come in bursts — space retries out
         }
         $cookies = '';
 
-        $root = bdrisV2Request(BDRIS_V2_BASE . '/', 'GET', null, $cookies, [], true);
+        $root = bdrisV2Request(BDRIS_V2_BASE . '/', 'GET', null, $cookies, [], true, '', 20);
         if (!$root['ok']) {
             $lastError = $root['error'];
             continue;
         }
         $cookies = $root['cookies'];
 
-        $page = bdrisV2Request(BDRIS_V2_BASE . '/br/correction', 'GET', null, $cookies, [], true, BDRIS_V2_BASE . '/');
+        $page = bdrisV2Request(BDRIS_V2_BASE . '/br/correction', 'GET', null, $cookies, [], true, BDRIS_V2_BASE . '/', 20);
         if (!$page['ok']) {
             $lastError = $page['error'];
             continue;

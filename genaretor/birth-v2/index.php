@@ -50,7 +50,7 @@ $gTools     = repdoc_url('tools/bdris-tools/');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=1')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=2')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -156,7 +156,7 @@ $gTools     = repdoc_url('tools/bdris-tools/');
                 <div class="gen-captcha-row">
                     <img id="fetchCaptchaImg" src="" alt="ক্যাপচা ছবি">
                     <input type="text" id="fetchCaptchaInput" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
-                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha()" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
+                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha(true)" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
                         <span class="mi" aria-hidden="true">refresh</span>
                     </button>
                 </div>
@@ -448,6 +448,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<script src="js/form.js?v=4" defer></script>
+<script src="js/form.js?v=5" defer></script>
 </body>
 </html>

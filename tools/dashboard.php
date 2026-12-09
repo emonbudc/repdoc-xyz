@@ -178,5 +178,6 @@ $untilBn = $subUntil ? repdoc_bn_digits(date('d M Y', (int) strtotime($subUntil)
     });
 })();
 </script>
+<?php if (function_exists('repdoc_device_popup_html')) echo repdoc_device_popup_html(); ?>
 </body>
 </html>

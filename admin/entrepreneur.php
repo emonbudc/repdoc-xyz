@@ -350,6 +350,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 }
                 $db->prepare('UPDATE users SET password = ? WHERE id = ?')
                    ->execute([password_hash($newPw, PASSWORD_DEFAULT), $auid]);
+                repdoc_device_unbind($auid);
                 flash_set('ok', 'পাসওয়ার্ড রিসেট হয়েছে (' . $app['email'] . ')।');
                 break;
 

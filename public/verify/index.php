@@ -50,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     repdoc_otp_mark_verified((int) $pending['id']);
                     repdoc_otp_clear_pending();
                     login_user($pending);
+                    repdoc_device_bind((int) $pending['id']);
                     redirect($next !== '' ? $next : repdoc_panel_home());
                 } elseif ($result['status'] === 'invalid') {
                     $error = 'কোডটি সঠিক নয়। আরও ' . (int) ($result['remaining'] ?? 0) . ' বার চেষ্টা করতে পারবেন।';

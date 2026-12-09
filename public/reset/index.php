@@ -66,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row !== null) {
             $now = date('Y-m-d H:i:s');
             $db->prepare('UPDATE users SET password = ? WHERE id = ?')
                ->execute([password_hash($password, PASSWORD_DEFAULT), (int) $row['user_id']]);
+            repdoc_device_unbind((int) $row['user_id']);
             $db->prepare('UPDATE password_resets SET used_at = ? WHERE id = ?')
                ->execute([$now, (int) $row['id']]);
             $db->prepare('DELETE FROM password_resets WHERE user_id = ? AND id <> ?')

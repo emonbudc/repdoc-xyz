@@ -191,7 +191,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 }
                 $db->prepare('UPDATE users SET password = ? WHERE id = ?')
                    ->execute([password_hash($new, PASSWORD_DEFAULT), $userId]);
+                repdoc_device_unbind($userId);
                 flash_set('ok', 'Password changed.');
+                break;
+
+            case 'device_reset':
+                // The only recovery from a lost device: drop the binding
+                // so the next successful login binds a fresh device.
+                // No audit log — the owner is the only admin (2026-12-10).
+                repdoc_device_unbind($userId);
+                flash_set('ok', 'ডিভাইস রিসেট হয়েছে — পরের লগইনে নতুন ডিভাইস বাঁধা হবে।');
                 break;
 
             case 'grant_sub':
@@ -385,6 +394,23 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
                             <input type="number" name="months" value="1" min="1" max="120" step="1"
                                    aria-label="Subscription months for <?= e($u['email']) ?>">
                             <button type="submit" class="btn btn-primary btn-sm">Grant</button>
+                        </form>
+                    </div>
+
+                    <div class="action-menu-group">
+                        <p class="action-menu-label">ডিভাইস</p>
+                        <form method="post" action="users.php" data-live
+                              onsubmit="return confirm('এই ইউজারের বাঁধা ডিভাইস মুছে যাবে। পরের লগইনে নতুন ডিভাইস বাঁধা হবে। Continue?')">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="device_reset">
+                            <input type="hidden" name="user_id" value="<?= $uid ?>">
+                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-shield"/></svg>
+                                <span>ডিভাইস রিসেট</span>
+                            </button>
                         </form>
                     </div>
 

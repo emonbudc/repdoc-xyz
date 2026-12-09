@@ -28,6 +28,10 @@ $msg   = (string) ($_GET['msg'] ?? '');
 
 if ($msg === 'logged_out') {
     $error = 'আপনি সফলভাবে লগআউট হয়েছেন।';
+} elseif ($msg === 'idle') {
+    $error = 'নিষ্ক্রিয়তার কারণে লগআউট হয়েছে।';
+} elseif ($msg === 'device') {
+    $error = 'এই অ্যাকাউন্টটি অন্য ডিভাইসে লগইন করা হয়েছে — আবার লগইন করুন।';
 } elseif ($msg === 'pending') {
     $error = 'আপনার অ্যাকাউন্ট এখনো অনুমোদিত নয়, অথবা অ্যাক্সেস বন্ধ করা হয়েছে।';
 } elseif ($msg === 'expired') {
@@ -36,6 +40,20 @@ if ($msg === 'logged_out') {
     $success = 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
 } elseif ($msg === 'setup') {
     $success = 'আপনার অ্যাকাউন্ট প্রস্তুত। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
+}
+
+// New-device approval wait: after a correct password on an unbound
+// device, the browser holds a pending cookie and lands here with
+// ?pending=1 — show the waiting screen (with the matching code) instead
+// of the form until the old device decides.
+$pendingReq = null;
+if (($_GET['pending'] ?? '') === '1') {
+    $pendingReq = repdoc_device_request_by_cookie();
+    if ($pendingReq === null || (string) $pendingReq['status'] === 'rejected'
+        || ((string) $pendingReq['status'] === 'pending' && strtotime((string) $pendingReq['expires_at']) < time())) {
+        repdoc_device_set_cookie(REPDOC_DEVICE_PENDING_COOKIE, '', time() - 3600);
+        redirect(repdoc_url('public/login/'));
+    }
 }
 
 // AJAX login: the page's script posts with ajax=1 and expects JSON back,
@@ -49,6 +67,14 @@ $ajaxJson = static function (array $payload): void {
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
 };
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'device_cancel') {
+    // The waiting device gives up: kill its approval request.
+    if (csrf_verify($_POST['csrf_token'] ?? null)) {
+        repdoc_device_request_cancel_own();
+    }
+    redirect(repdoc_url('public/login/'));
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim((string) ($_POST['email'] ?? ''));
@@ -81,8 +107,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = $user['status'] === 'pending'
                             ? 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'
                             : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
-                    } elseif (repdoc_login_verified_recently($user)) {
+                    } elseif (($deviceRow = repdoc_device_row((int) $user['id'])) !== null
+                        && !repdoc_device_cookie_matches((int) $user['id'])) {
+                        // The account is bound to ANOTHER device: no session
+                        // here — the old device must approve this login.
+                        $req = repdoc_device_request_create($user, $next);
+                        if (!$req['ok']) {
+                            $error = (string) $req['error'];
+                        } else {
+                            $dest = repdoc_url('public/login/') . '?pending=1';
+                            if ($isAjax) {
+                                $ajaxJson(['ok' => true, 'redirect' => $dest]);
+                            }
+                            redirect($dest);
+                        }
+                    } elseif ($deviceRow !== null || repdoc_login_verified_recently($user)) {
+                        // Bound device (password-only, the email-OTP step is
+                        // skipped) — or no binding yet and today's rules
+                        // already let this login through; bind this device.
                         login_user($user);
+                        repdoc_device_bind((int) $user['id']);
                         $dest = $next !== '' ? repdoc_safe_next($next) : repdoc_panel_home();
                         if ($isAjax) {
                             $ajaxJson(['ok' => true, 'redirect' => $dest]);
@@ -210,12 +254,69 @@ if ($flash && $error === '') {
                 <div class="alert alert-info">লগইন শেষে আপনাকে আগের পাতায় ফিরিয়ে নেওয়া হবে।</div>
             <?php endif; ?>
 
+            <?php if ($pendingReq): ?>
+            <?php $boundDevice = repdoc_device_row((int) $pendingReq['user_id']); ?>
+            <section class="panel login-card" aria-labelledby="loginPanelTitle">
+                <div class="panel-head">
+                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-mobile"/></svg></span>
+                    <div>
+                        <h2 id="loginPanelTitle">অনুমোদনের অপেক্ষায়</h2>
+                        <p>এই অ্যাকাউন্টটি অন্য একটি ডিভাইসে লগইন করা আছে।</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <p style="margin:0 0 6px;font-size:15px;line-height:1.6">
+                        আপনার বর্তমান ডিভাইসে<?php if ($boundDevice && (string) $boundDevice['label'] !== ''): ?> (<?= e((string) $boundDevice['label']) ?>)<?php endif; ?>
+                        একটি অনুমোদনের অনুরোধ পাঠানো হয়েছে। সেখানে নিচের কোডটি মিলিয়ে দেখে <strong>অনুমোদন দিন</strong>:
+                    </p>
+                    <p style="margin:14px 0 6px;text-align:center;font-size:34px;font-weight:800;letter-spacing:.35em;text-indent:.35em;color:#0B1424" id="pendingCode"><?= e(repdoc_bn_digits((string) $pendingReq['code'])) ?></p>
+                    <p style="margin:0 0 16px;text-align:center;font-size:13px;color:#66758C" id="pendingStatus">অনুমোদনের জন্য অপেক্ষা করা হচ্ছে… অনুরোধটির মেয়াদ ১০ মিনিট।</p>
+                    <form method="post" novalidate>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="device_cancel">
+                        <button type="submit" class="btn btn-secondary" style="width:100%">অনুরোধ বাতিল করুন</button>
+                    </form>
+                </div>
+            </section>
+            <script>
+            (function () {
+                var statusEl = document.getElementById('pendingStatus');
+                var url = <?= json_encode(repdoc_url('public/device/')) ?> + '?action=status';
+                var done = false;
+                function poll() {
+                    if (done) return;
+                    fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            if (!data) return;
+                            if (data.state === 'approved' && data.redirect) {
+                                done = true;
+                                location.href = data.redirect;
+                                return;
+                            }
+                            if (data.state === 'rejected' || data.state === 'expired' || data.state === 'none' || data.state === 'error') {
+                                done = true;
+                                if (statusEl) {
+                                    statusEl.textContent = data.error || 'অনুরোধটি শেষ হয়ে গেছে — আবার লগইন করুন।';
+                                    statusEl.style.color = '#B42318';
+                                    statusEl.style.fontWeight = '600';
+                                }
+                                setTimeout(function () { location.href = <?= json_encode(repdoc_url('public/login/')) ?>; }, 3500);
+                            }
+                        })
+                        .catch(function () { /* next poll retries */ });
+                }
+                poll();
+                setInterval(poll, 3000);
+            })();
+            </script>
+            <?php else: ?>
             <section class="panel login-card" aria-labelledby="loginPanelTitle">
                 <div class="panel-head">
                     <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
                     <div>
                         <h2 id="loginPanelTitle">অ্যাকাউন্টে প্রবেশ</h2>
-                        <p>ইমেইল ও পাসওয়ার্ড দিন — প্রতি ২৪ ঘণ্টায় একবার ইমেইলে পাঠানো ৬ ডিজিটের কোড দিয়ে যাচাই করুন।</p>
+                        <p>ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
                     </div>
                 </div>
                 <div class="panel-body">
@@ -253,6 +354,7 @@ if ($flash && $error === '') {
                     </div>
                 </div>
             </section>
+            <?php endif; ?>
 
         </div>
 

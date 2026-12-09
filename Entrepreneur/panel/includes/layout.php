@@ -422,6 +422,7 @@ function udc_page_end(): void
         });
     })();
     </script>
+<?php if (function_exists('repdoc_device_popup_html')) echo repdoc_device_popup_html(); ?>
 </body>
 </html>
     <?php

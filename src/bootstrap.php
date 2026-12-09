@@ -624,6 +624,13 @@ if (PHP_SAPI !== 'cli') {
     }
 }
 
+// ── Device binding + idle session policy ─────────────────────────
+// One account = one bound device, and a session dies after 1 hour of
+// inactivity (the clock resets on every request — never from login).
+// See src/device_auth.php and repdoc-session-device-plan-2026-12-10.md.
+require_once __DIR__ . '/device_auth.php';
+repdoc_device_enforce_request();
+
 // Count public page views for the homepage counter. No-op for CLI, admin
 // panels, bots and non-GET requests (see repdoc_track_view()).
 repdoc_track_view();
@@ -929,6 +936,31 @@ function repdoc_ensure_schema(PDO $db): void
         attempts INT NOT NULL DEFAULT 0,
         used_at DATETIME NULL,
         ip VARCHAR(64) DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )$suffix");
+
+    // Device binding + new-device approval requests (src/device_auth.php):
+    // one bound device per account; the only recovery from a lost device
+    // is an admin device reset.
+    $db->exec("CREATE TABLE IF NOT EXISTS user_devices (
+        user_id INT NOT NULL PRIMARY KEY,
+        token_hash CHAR(64) NOT NULL DEFAULT '',
+        session_id VARCHAR(128) NOT NULL DEFAULT '',
+        label VARCHAR(190) NOT NULL DEFAULT '',
+        bound_at DATETIME NULL,
+        last_seen DATETIME NULL
+    )$suffix");
+
+    $db->exec("CREATE TABLE IF NOT EXISTS device_login_requests (
+        id $id,
+        user_id INT NOT NULL,
+        token_hash CHAR(64) NOT NULL UNIQUE,
+        code VARCHAR(8) NOT NULL DEFAULT '',
+        label VARCHAR(190) NOT NULL DEFAULT '',
+        next_url VARCHAR(255) NOT NULL DEFAULT '',
+        status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        attempts INT NOT NULL DEFAULT 0,
+        expires_at DATETIME NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
@@ -1630,6 +1662,9 @@ function login_user(array $user): void
     $_SESSION['repdoc_email']    = (string) $user['email'];
     $_SESSION['repdoc_fullname'] = (string) $user['fullname'];
     $_SESSION['repdoc_role']     = (string) ($user['role'] ?? 'user');
+    // The idle clock (src/device_auth.php) starts at login; the login
+    // POST itself is an exempt path, so enforcement cannot set it there.
+    $_SESSION['repdoc_last_activity'] = time();
 
     $db = repdoc_db();
     if ($db) {

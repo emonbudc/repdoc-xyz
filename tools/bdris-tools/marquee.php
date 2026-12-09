@@ -22,3 +22,11 @@ $btMarqueeText = "সুখবর: BDRIS Tools-এ নতুন সুবিধ�
 @media (prefers-reduced-motion:reduce){.bt-notice-marquee-track{animation:none}}
 </style>
 <div class="bt-notice-marquee" role="status" aria-label="জরুরি বিজ্ঞপ্তি"><div class="bt-notice-marquee-track"><span><?php echo htmlspecialchars($btMarqueeText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span><span aria-hidden="true"><?php echo htmlspecialchars($btMarqueeText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span></div></div>
+<?php
+// New-device approval popup (src/device_auth.php): this include sits at
+// the top of <body> on every BDRIS/generator shell page, and the popup
+// is position:fixed, so it can ride along here. Guests get '' back.
+if (function_exists('repdoc_device_popup_html')) {
+    echo repdoc_device_popup_html();
+}
+?>

@@ -10,7 +10,8 @@ declare(strict_types=1);
  *  - GET  ?action=status  — the waiting (new) device asks whether its
  *                           request was approved; on approval this very
  *                           response performs the login + binding.
- *  - POST action=approve|reject (old device, CSRF-protected)
+ *  - POST action=approve|reject (old device, CSRF-protected; approve
+ *    also requires the code shown on the NEW device's screen)
  *  - POST action=cancel   (the waiting device cancels its own request)
  *
  * The path is exempt from the per-request idle/device guard in
@@ -48,7 +49,6 @@ if ($action === 'poll') {
         'ok'      => true,
         'pending' => $req ? [
             'id'         => (int) $req['id'],
-            'code'       => (string) $req['code'],
             'label'      => (string) $req['label'],
             'created_at' => (string) $req['created_at'],
             'expires_at' => (string) $req['expires_at'],
@@ -92,7 +92,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($action === 'approve' || $action =
         $json(['ok' => false, 'error' => 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'csrf' => csrf_token()], 403);
     }
     $requestId = (int) ($_POST['request_id'] ?? 0);
-    $done = repdoc_device_request_decide($requestId, (int) $user['id'], $action === 'approve');
+    if ($action === 'approve') {
+        // Approval requires the code shown on the NEW device's screen —
+        // it is never sent to or displayed on this (old) device.
+        $res = repdoc_device_request_approve($requestId, (int) $user['id'], (string) ($_POST['code'] ?? ''));
+        $json(['ok' => $res['ok'], 'csrf' => csrf_token(), 'error' => $res['error'], 'cancelled' => $res['cancelled']]);
+    }
+    $done = repdoc_device_request_decide($requestId, (int) $user['id'], false);
     $json(['ok' => $done, 'csrf' => csrf_token(), 'error' => $done ? '' : 'অনুরোধটি আর সক্রিয় নেই।']);
 }
 

@@ -18,8 +18,11 @@ declare(strict_types=1);
  *  3. New-device login needs the OLD device's approval (Gmail-style):
  *     a correct password on an unbound device creates a row in
  *     `device_login_requests` (10-minute expiry); the old device sees a
- *     popup and approves/rejects. Approval completes the new login and
- *     moves the binding, which kills the old session on its next hit.
+ *     popup and approves/rejects. The matching code is shown ONLY on the
+ *     new device's screen — on the old device it must be typed into the
+ *     popup (never displayed there); wrong codes burn attempts (max 5,
+ *     then the request is cancelled). Approval completes the new login
+ *     and moves the binding, which kills the old session on its next hit.
  *  4. The only recovery from a lost device is an admin device reset
  *     (admin/users.php) — deliberately no email-OTP fallback and no
  *     audit log (owner decisions, 2026-12-10).
@@ -313,6 +316,48 @@ if (!function_exists('repdoc_device_request_decide')) {
     }
 }
 
+if (!function_exists('repdoc_device_request_approve')) {
+    /**
+     * Old device approves a pending request ONLY by entering the code
+     * shown on the NEW device's screen — the code is never displayed on
+     * the old device (owner instruction, 2026-12-10). A wrong code burns
+     * one attempt; at REPDOC_DEVICE_REQUEST_MAX attempts the request is
+     * cancelled. Returns ['ok'=>bool, 'error'=>string, 'cancelled'=>bool].
+     */
+    function repdoc_device_request_approve(int $requestId, int $userId, string $code): array
+    {
+        $db = repdoc_db();
+        if (!$db || $requestId <= 0 || $userId <= 0) {
+            return ['ok' => false, 'error' => 'অনুরোধটি আর সক্রিয় নেই।', 'cancelled' => false];
+        }
+        // The new device shows the code in Bengali digits; accept either.
+        $code = strtr(trim($code), ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        try {
+            $st = $db->prepare("SELECT * FROM device_login_requests WHERE id = ? AND user_id = ? AND status = 'pending' AND expires_at > ? LIMIT 1");
+            $st->execute([$requestId, $userId, date('Y-m-d H:i:s')]);
+            $req = $st->fetch();
+            if (!$req) {
+                return ['ok' => false, 'error' => 'অনুরোধটি আর সক্রিয় নেই।', 'cancelled' => false];
+            }
+            if (!hash_equals((string) $req['code'], $code)) {
+                $attempts = (int) $req['attempts'] + 1;
+                if ($attempts >= REPDOC_DEVICE_REQUEST_MAX) {
+                    $db->prepare("UPDATE device_login_requests SET status = 'rejected', attempts = ? WHERE id = ?")
+                       ->execute([$attempts, $requestId]);
+                    return ['ok' => false, 'error' => 'কোড মেলেনি — বারবার ভুল হওয়ায় অনুরোধটি বাতিল করা হয়েছে।', 'cancelled' => true];
+                }
+                $db->prepare('UPDATE device_login_requests SET attempts = ? WHERE id = ?')
+                   ->execute([$attempts, $requestId]);
+                return ['ok' => false, 'error' => 'কোড মেলেনি — আবার চেষ্টা করুন।', 'cancelled' => false];
+            }
+            $db->prepare("UPDATE device_login_requests SET status = 'approved' WHERE id = ?")->execute([$requestId]);
+            return ['ok' => true, 'error' => '', 'cancelled' => false];
+        } catch (Throwable $e) {
+            return ['ok' => false, 'error' => 'অনুরোধটি আর সক্রিয় নেই।', 'cancelled' => false];
+        }
+    }
+}
+
 if (!function_exists('repdoc_device_request_cancel_own')) {
     /** The waiting (new) device cancels its own request. */
     function repdoc_device_request_cancel_own(): void
@@ -455,9 +500,12 @@ if (!function_exists('repdoc_device_popup_html')) {
 .rddev-icon svg{width:26px;height:26px}
 .rddev-title{margin:0 0 6px;font-size:17px;font-weight:700;color:#12233F}
 .rddev-text{margin:0 0 6px;font-size:14px;line-height:1.55;color:#43536B}
-.rddev-code{margin:10px 0 4px;font-size:30px;font-weight:800;letter-spacing:.35em;text-indent:.35em;color:#0B1424}
-.rddev-meta{margin:0 0 16px;font-size:12.5px;color:#66758C}
-.rddev-actions{display:flex;gap:10px}
+.rddev-input{display:block;width:100%;box-sizing:border-box;margin:12px 0 4px;padding:10px 12px;text-align:center;font:700 22px 'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;letter-spacing:.35em;text-indent:.35em;color:#0B1424;background:#F6F9FF;border:1.5px solid #CFDCF0;border-radius:12px;outline:none}
+.rddev-input:focus{border-color:#1E4FE0;background:#fff}
+.rddev-input:disabled{opacity:.55}
+.rddev-error{margin:8px 0 0;font-size:13.5px;font-weight:600;color:#C62828}
+.rddev-meta{margin:0;font-size:12.5px;color:#66758C}
+.rddev-actions{display:flex;gap:10px;margin-top:16px}
 .rddev-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid #CFDCF0;background:#fff;color:#12233F;font:600 14.5px 'Anek Bangla','Noto Sans Bengali',system-ui,sans-serif;cursor:pointer}
 .rddev-btn-primary{background:#1E4FE0;border-color:#1E4FE0;color:#fff}
 .rddev-btn:active{transform:scale(.97)}
@@ -467,9 +515,10 @@ if (!function_exists('repdoc_device_popup_html')) {
     <div class="rddev-card" role="alertdialog" aria-modal="true" aria-labelledby="rddevTitle">
         <span class="rddev-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg></span>
         <h3 class="rddev-title" id="rddevTitle">নতুন ডিভাইসে লগইনের অনুরোধ</h3>
-        <p class="rddev-text" id="rddevText">অন্য একটি ডিভাইস থেকে আপনার অ্যাকাউন্টে লগইনের চেষ্টা হচ্ছে। নতুন ডিভাইসের স্ক্রিনের কোডটির সঙ্গে মিলিয়ে দেখুন:</p>
-        <div class="rddev-code" id="rddevCode">------</div>
+        <p class="rddev-text" id="rddevText">অন্য একটি ডিভাইস থেকে আপনার অ্যাকাউন্টে লগইনের চেষ্টা হচ্ছে। নতুন ডিভাইসের স্ক্রিনে দেখানো কোডটি এখানে বসান:</p>
         <p class="rddev-meta" id="rddevMeta"></p>
+        <input class="rddev-input" id="rddevCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="কোড বসান" aria-label="অনুমোদনের কোড">
+        <p class="rddev-error" id="rddevError" hidden></p>
         <div class="rddev-actions" id="rddevActions">
             <button type="button" class="rddev-btn" id="rddevReject">বাতিল করুন</button>
             <button type="button" class="rddev-btn rddev-btn-primary" id="rddevApprove">অনুমোদন দিন</button>
@@ -487,12 +536,13 @@ if (!function_exists('repdoc_device_popup_html')) {
     var currentId = 0;
     var decided = false;
 
-    function bnDigits(s) {
-        return String(s).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[Number(d)]; });
-    }
     function show(req) {
         currentId = req.id;
-        document.getElementById('rddevCode').textContent = bnDigits(req.code);
+        var input = document.getElementById('rddevCodeInput');
+        input.value = '';
+        input.disabled = false;
+        document.getElementById('rddevApprove').disabled = false;
+        document.getElementById('rddevError').hidden = true;
         var when = '';
         if (req.created_at) {
             var t = new Date(String(req.created_at).replace(' ', 'T'));
@@ -518,10 +568,15 @@ if (!function_exists('repdoc_device_popup_html')) {
     }
     function decide(action) {
         if (!currentId) return;
+        var errEl = document.getElementById('rddevError');
+        errEl.hidden = true;
         var fd = new FormData();
         fd.set('action', action);
         fd.set('request_id', String(currentId));
         fd.set('csrf_token', csrf);
+        if (action === 'approve') {
+            fd.set('code', document.getElementById('rddevCodeInput').value);
+        }
         fetch(ENDPOINT, { method: 'POST', body: fd, credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (data) {
@@ -531,9 +586,17 @@ if (!function_exists('repdoc_device_popup_html')) {
                     if (action === 'approve') {
                         document.getElementById('rddevActions').hidden = true;
                         document.getElementById('rddevText').hidden = true;
+                        document.getElementById('rddevCodeInput').hidden = true;
                         document.getElementById('rddevDone').hidden = false;
                     } else {
                         hide();
+                    }
+                } else if (action === 'approve' && data && data.error) {
+                    errEl.textContent = data.error;
+                    errEl.hidden = false;
+                    if (data.cancelled) {
+                        document.getElementById('rddevCodeInput').disabled = true;
+                        document.getElementById('rddevApprove').disabled = true;
                     }
                 }
             })

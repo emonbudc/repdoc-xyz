@@ -105,6 +105,7 @@ a{color:var(--blue)}
 .bt-topbar-user .bt-avatar{width:34px;height:34px}
 .bt-topbar-user .bt-who strong{color:var(--ink);font-size:13.5px;font-weight:700}
 .bt-main{width:100%;max-width:1180px;margin:0 auto;padding:18px 20px 28px;flex:1}
+.bd-footer{width:100%;max-width:1180px;margin:0 auto;padding:14px 20px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
 .bt-marquee-wrap{border-radius:12px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
 
 /* ── Service cards (preview .bento/.tool: জন্ম hero → সংশোধন → মৃত্যু → সংরক্ষিত) ── */
@@ -167,6 +168,7 @@ td.name{font-weight:600}
   .bt-topbar-brand img{height:26px}
   .bt-topbar-user .bt-who{display:none}
   .bt-main{padding:12px 12px 116px}
+  .bd-footer{padding:12px 12px 18px;margin-bottom:44px}
   body{padding-bottom:62px}
   .bt-bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .bt-bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 2px;border-radius:9px;min-height:48px;min-width:0}
@@ -178,10 +180,11 @@ td.name{font-weight:600}
   .svc-card{padding:12px}
   .sec-head{margin:14px 0 10px}
   .bt-topbar-title{display:none}
+  .bd-footer{flex-direction:column;justify-content:center;text-align:center;gap:2px}
 }
 @media print{
   body{font-family:var(--font-print);background:#fff}
-  .bt-sidebar,.bt-topbar,.bt-bottomnav,.bt-marquee-wrap{display:none!important}
+  .bt-sidebar,.bt-topbar,.bt-bottomnav,.bt-marquee-wrap,.bd-footer{display:none!important}
   .bt-content{margin-left:0}
   .bt-main{padding:0;max-width:none}
   .panel-card,.svc-card{box-shadow:none!important;border-color:#ccc!important}

@@ -1662,7 +1662,7 @@ function ff_action_submit(string $sid, array $state): array
         $errorFields[] = $field;
     };
     if ($lastBn === '' || $lastEn === '') {
-        $addError('personLastBn', 'শিশুর নাম (বাংলা ও ইংরেজি) দিন — এক শব্দের নাম হলে শুধু শেষ অংশে লিখুন');
+        $addError('personLastBn', 'শিশুর নাম (বাংলা ও ইংরেজি) দিন');
     }
     if ($dob === '') {
         $addError('dob', 'জন্ম তারিখ DD/MM/YYYY আকারে দিন');
@@ -2586,10 +2586,10 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 
 <section class="card" id="secChild"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>শিশুর তথ্য</h2></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">নামের প্রথম অংশ (বাংলায়)</span><input name="personFirstBn" id="personFirstBn" autocomplete="off" placeholder="নামের প্রথম অংশ (বাংলায়)"></label>
-<label class="field"><span class="bd-sr-only">নামের শেষ অংশ (বাংলায়) *</span><input name="personLastBn" id="personLastBn" autocomplete="off" placeholder="নামের শেষ অংশ (বাংলায়) *" required></label>
-<label class="field"><span class="bd-sr-only">First name (English)</span><input name="personFirstEn" id="personFirstEn" autocomplete="off" placeholder="First name (English)"></label>
-<label class="field"><span class="bd-sr-only">Last name (English) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="Last name (English) *" required></label>
+<input type="hidden" name="personFirstBn" id="personFirstBn" value="">
+<label class="field"><span class="bd-sr-only">পুরো নাম (বাংলায়) *</span><input name="personLastBn" id="personLastBn" autocomplete="off" placeholder="পুরো নাম (বাংলায়) *" required></label>
+<input type="hidden" name="personFirstEn" id="personFirstEn" value="">
+<label class="field"><span class="bd-sr-only">পুরো নাম (ইংরেজিতে) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="পুরো নাম (ইংরেজিতে) *" required></label>
 <label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY *" inputmode="numeric" maxlength="10" required></label>
 <div class="field"><span class="bd-sr-only" id="genderLabel">লিঙ্গ *</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="genderLabel"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false" aria-label="পুরুষ"><span class="mi" aria-hidden="true">face</span></button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false" aria-label="মহিলা"><span class="mi" aria-hidden="true">face_3</span></button><button type="button" class="bd-gender-opt bd-gender-opt-sm" data-gender="THIRD_GENDER" role="radio" aria-checked="false" aria-label="তৃতীয় লিঙ্গ"><span class="mi" aria-hidden="true">face_2</span></button></div><select name="gender" id="gender" class="bd-sr-select" required aria-label="লিঙ্গ"><option value="">লিঙ্গ নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></div>
 <label class="field"><span class="bd-sr-only">সন্তান সংখ্যা *</span><select name="thChild" id="thChild" required>
@@ -3100,6 +3100,8 @@ function draftStamp(ms){try{return new Date(Number(ms)||Date.now()).toLocaleStri
 function showDraftBar(d){const b=$('#draftBar');if(!b)return;const t=$('#draftTime');if(t)t.textContent=draftStamp(d.at);b.classList.remove('hidden')}
 function applyDraft(d){
  const f=(d&&d.fields)||{};
+ if(f.personFirstBn){f.personLastBn=((f.personFirstBn+' '+(f.personLastBn||'')).trim());f.personFirstBn=''}
+ if(f.personFirstEn){f.personLastEn=((f.personFirstEn+' '+(f.personLastEn||'')).trim());f.personFirstEn=''}
  draftFields.forEach(function(id){if(id==='voterArea'||id==='birthPlaceWardInPaurasavaOrUnion'||id==='officeSelect'||id==='manualVillageBn'||id==='manualVillageEn'||id==='manualPostBn'||id==='manualPostEn')return;const e=document.getElementById(id);if(e&&(id in f))e.value=f[id]});
  const os=$('#officeSelect');
  if(os&&f['officeSelect']){os.value=f['officeSelect'];if(os.value===String(f['officeSelect']))applyOffice()}

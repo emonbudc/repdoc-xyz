@@ -17,4 +17,22 @@ header('Content-Type: application/xml; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: public, max-age=3600');
 
-echo repdoc_sitemap_xml();
+$xml = repdoc_sitemap_xml();
+
+// sitemap-static.xml is the default sitemap submitted to search engines
+// (owner decision, 2026-12-09: GSC read the static file immediately
+// after months of "Couldn't fetch" on this dynamic one). Keep it fresh
+// from this generator: at most one refresh attempt every 6 hours, and
+// only when the generated content actually changed. Best-effort — a
+// read-only web root or a failed write must never break this response.
+$staticSitemap = __DIR__ . '/sitemap-static.xml';
+if (!is_file($staticSitemap) || filemtime($staticSitemap) < time() - 21600) {
+    $current = is_file($staticSitemap) ? @file_get_contents($staticSitemap) : false;
+    if ($current !== $xml) {
+        @file_put_contents($staticSitemap, $xml, LOCK_EX);
+    } else {
+        @touch($staticSitemap);
+    }
+}
+
+echo $xml;

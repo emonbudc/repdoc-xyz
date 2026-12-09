@@ -44,5 +44,5 @@ Allow: /sonod/
 Allow: /blogs/
 Allow: /verify/
 
-Sitemap: https://repdoc.xyz/sitemap.xml
 Sitemap: https://repdoc.xyz/sitemap-static.xml
+Sitemap: https://repdoc.xyz/sitemap.xml

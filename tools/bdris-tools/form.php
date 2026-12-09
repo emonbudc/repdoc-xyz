@@ -1002,23 +1002,52 @@ function ff_action_parent_info(string $sid, array $state): array
 function ff_remote_upload(string $sid, array $state, int $type, string $path, string $mime, string $name): array
 {
     $state = ff_ensure($sid, $state);
-    $post = [
-        '_csrf' => $state['token'],
-        'attachmentType' => (string)$type,
-        'attachmentSubType' => '-1',
-        'files' => new CURLFile($path, $mime, $name),
-    ];
-    $r = ff_http($sid, FF_UP . '/admin/doc/upload', $post, [
-        'client: bris',
-        'Accept: application/json, text/plain, */*',
-        'X-Requested-With: XMLHttpRequest',
-        $state['header'] . ': ' . $state['token'],
-        'Referer: ' . FF_UP . '/br/application',
-    ]);
-    $j = json_decode((string)$r['body'], true);
-    $item = is_array($j) && isset($j['files'][0]) && is_array($j['files'][0]) ? $j['files'][0] : null;
+    $send = static function (array $st) use ($sid, $type, $path, $mime, $name): array {
+        $post = [
+            '_csrf' => $st['token'],
+            'attachmentType' => (string)$type,
+            'attachmentSubType' => '-1',
+            'files' => new CURLFile($path, $mime, $name),
+        ];
+        $r = ff_http($sid, FF_UP . '/admin/doc/upload', $post, [
+            'client: bris',
+            'Accept: application/json, text/plain, */*',
+            'X-Requested-With: XMLHttpRequest',
+            $st['header'] . ': ' . $st['token'],
+            'Referer: ' . FF_UP . '/br/application',
+        ]);
+        $j = json_decode((string)$r['body'], true);
+        $item = is_array($j) && isset($j['files'][0]) && is_array($j['files'][0]) ? $j['files'][0] : null;
+        return [$r, $item];
+    };
+    [$r, $item] = $send($state);
     if (!$item || empty($item['id'])) {
-        $msg = ff_extract_errors((string)$r['body']);
+        // Silent dead-session recovery + ONE retry (same pattern as the
+        // correction upload fix bdc0426d and this form's own parent-info
+        // retry): ff_ensure trusts a cached token for FF_TTL based only
+        // on fetch time, but the BDRIS session behind it can die
+        // server-side well inside that window — BDRIS then answers the
+        // upload with a login redirect / error page and no file. Force
+        // a fresh bootstrap in the same jar (ff_ensure only replaces
+        // token/header/fetched_at, so attachments, OTP verification and
+        // every other state field carry over) and send the file once
+        // more. Direct upload, reuse and the relay attach all share
+        // this path, so all three recover together.
+        $state['token'] = '';
+        $state['fetched_at'] = 0;
+        $renewed = false;
+        try {
+            $state = ff_ensure($sid, $state, true);
+            $renewed = true;
+        } catch (Throwable $e) {
+            $renewed = false;
+        }
+        if ($renewed) {
+            [$r, $item] = $send($state);
+        }
+    }
+    if (!$item || empty($item['id'])) {
+        $msg = ff_extract_errors((string)($r['body'] ?? ''));
         return ['ok' => false, 'message' => $msg !== '' ? $msg : 'সংযুক্তি আপলোড হয়নি', 'state' => $state];
     }
     return ['ok' => true, 'item' => $item, 'state' => $state];

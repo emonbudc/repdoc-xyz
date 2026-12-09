@@ -105,7 +105,16 @@ a{color:var(--blue)}
 .bt-topbar-user .bt-avatar{width:34px;height:34px}
 .bt-topbar-user .bt-who strong{color:var(--ink);font-size:13.5px;font-weight:700}
 .bt-main{width:100%;max-width:1180px;margin:0 auto;padding:18px 20px 28px;flex:1}
-.bd-footer{width:100%;max-width:1180px;margin:0 auto;padding:14px 20px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.bd-footer{background:linear-gradient(150deg,#0A2540,#05080F);color:#eaf2ff;padding:28px 0;margin-top:36px;font-size:12px}
+.bd-footer-inner{width:100%;max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.bd-footer-brand{display:flex;align-items:center;gap:12px}
+.bd-footer-brand img{height:38px;width:auto;filter:brightness(0) invert(1);opacity:.96}
+.bd-footer-brand strong{display:block;font-size:15px;color:#fff}
+.bd-footer-brand small{display:block;font-size:11px;color:#c7d8fa}
+.bd-footer-nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
+.bd-footer-nav a{color:#dce9ff;text-decoration:none}
+.bd-footer-nav a:hover{color:#fff}
+.bd-footer-tag{font-size:12px;text-align:right;color:#d7e5ff;line-height:1.6}
 .bt-marquee-wrap{border-radius:12px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
 
 /* ── Service cards (preview .bento/.tool: জন্ম hero → সংশোধন → মৃত্যু → সংরক্ষিত) ── */
@@ -168,7 +177,8 @@ td.name{font-weight:600}
   .bt-topbar-brand img{height:26px}
   .bt-topbar-user .bt-who{display:none}
   .bt-main{padding:12px 12px 116px}
-  .bd-footer{padding:12px 12px 18px;margin-bottom:44px}
+  .bd-footer{margin-bottom:44px}
+  .bd-footer-inner{padding:0 12px}
   body{padding-bottom:62px}
   .bt-bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .bt-bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 2px;border-radius:9px;min-height:48px;min-width:0}
@@ -180,7 +190,12 @@ td.name{font-weight:600}
   .svc-card{padding:12px}
   .sec-head{margin:14px 0 10px}
   .bt-topbar-title{display:none}
-  .bd-footer{flex-direction:column;justify-content:center;text-align:center;gap:2px}
+}
+@media(max-width:640px){
+  .bd-footer-inner{display:block;text-align:center}
+  .bd-footer-brand{justify-content:center;margin-bottom:10px}
+  .bd-footer-nav{justify-content:center;margin:10px 0}
+  .bd-footer-tag{text-align:center}
 }
 @media print{
   body{font-family:var(--font-print);background:#fff}

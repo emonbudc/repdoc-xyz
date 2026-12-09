@@ -426,112 +426,61 @@ document.addEventListener('DOMContentLoaded', ssRestoreDraft);
     form.addEventListener('change', ssSaveDraft);
 })();
 
-/* ── Self-healing generate submit ──
-   The form posts via fetch with an X-Repdoc-Ajax header. A stale CSRF
-   token now comes back as JSON instead of the bare 403 page: the page
-   fetches the session's current token, adopts it and retries ONCE —
-   silently. The automatic retry can only trigger on the CSRF failure,
-   which output.php checks BEFORE charge_tool(), so it can never
-   double-charge. Other failures surface in the popup above the
-   untouched form. */
-function ajaxGenerate(isRetry, resultWin) {
-    if (genBusy) { if (resultWin && !resultWin.closed) resultWin.close(); return; }
-    genBusy = true;
+/* ── Generate submit: CSRF preflight + NATIVE submit ──
+   output.php does not return a PDF file — it returns the certificate
+   HTML page, and that page's own scripts (jspdf + pdf-export.js) run
+   in the browser to render and download the PDF. That only works when
+   output.php loads at its REAL URL in this tab; the fetch+blob detour
+   from the CSRF fix left the result tab blank white, so the form
+   submits natively again, exactly as it did before that fix.
+   The CSRF recovery survives as a PREFLIGHT: before the native submit
+   the page GETs ?action=csrf, which returns the session's CURRENT
+   token without rotating it, and adopts it into the hidden field — a
+   stale token therefore never reaches output.php, and the bare 403
+   page never eats the filled form. If the preflight itself fails the
+   session is dead: the popup says so and the form stays on screen.
+   The sessionStorage draft (saved on every input and again in the
+   submit handler) is the safety net if a native submit ever does land
+   on an error page: coming back refills the fields. */
+let genPreflightOk = false;
+function genSetBusy(busy) {
+    genBusy = busy;
     const btn = document.getElementById('submitBtn');
-    if (btn) btn.disabled = true;
+    if (btn) btn.disabled = busy || !formVerified;
     const overlay = document.getElementById('loadingOverlay');
-    if (overlay) overlay.style.display = 'flex';
-    ajaxGenerateRun(isRetry, resultWin).catch(() => {
-        genFinish(resultWin, false);
-        showGenPop('সনদ তৈরি করা যায়নি — আবার চেষ্টা করুন।', null);
-    });
+    if (overlay) overlay.style.display = busy ? 'flex' : 'none';
 }
-function genFinish(resultWin, keepWin) {
-    genBusy = false;
-    const btn = document.getElementById('submitBtn');
-    if (btn && formVerified) btn.disabled = false;
-    const overlay = document.getElementById('loadingOverlay');
-    if (overlay) overlay.style.display = 'none';
-    if (!keepWin && resultWin && !resultWin.closed) resultWin.close();
-}
-async function ajaxGenerateRun(isRetry, resultWin) {
+async function preflightNativeSubmit() {
+    if (genBusy) return;
+    genSetBusy(true);
+    let ok = false;
+    try { ok = await refreshCsrfToken(); } catch (e) {}
+    if (!ok) {
+        genSetBusy(false);
+        showGenPop('সেশন শেষ হয়ে গেছে — আবার লগইন করুন।', null);
+        return;
+    }
+    genPreflightOk = true;
     const form = document.getElementById(GEN_FORM_ID);
-    let resp;
-    try {
-        resp = await fetch(form.action, {
-            method: 'POST',
-            body: new FormData(form),
-            headers: { 'X-Repdoc-Ajax': '1' },
-            credentials: 'same-origin'
-        });
-    } catch (err) {
-        genFinish(resultWin, false);
-        showGenPop('নেটওয়ার্ক সমস্যা — সংযোগ যাচাই করে আবার চেষ্টা করুন।', null);
-        return;
-    }
-    adoptCsrfFromResponse(resp);
-    const ctype = resp.headers.get('Content-Type') || '';
-
-    if (resp.status === 403 && ctype.indexOf('application/json') !== -1) {
-        let code = '';
-        try { code = (await resp.json()).error || ''; } catch (e) {}
-        if (code === 'csrf') {
-            if (!isRetry && await refreshCsrfToken()) {
-                genBusy = false; // release the guard; ajaxGenerate re-arms it
-                ajaxGenerate(true, resultWin);
-                return;
-            }
-            genFinish(resultWin, false);
-            showGenPop('নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।', retryGenerateWithFreshToken);
-            return;
-        }
-    }
-
-    if (resp.status === 402) {
-        let msg = 'ব্যালেন্স পর্যাপ্ত নয়।';
-        try { const d = await resp.json(); if (d && d.message) msg = d.message; } catch (e) {}
-        genFinish(resultWin, false);
-        showGenPop(msg, null);
-        return;
-    }
-
-    if (!resp.ok) {
-        genFinish(resultWin, false);
-        showGenPop('সনদ তৈরি করা যায়নি — আবার চেষ্টা করুন।', null);
-        return;
-    }
-
-    // Success: output.php returned the certificate page. Its relative
-    // assets (fonts, images, PDF scripts) resolve against output.php's
-    // own directory via the injected <base>.
-    const html = await resp.text();
-    const outUrl = new URL(form.getAttribute('action'), window.location.href);
-    const baseHref = outUrl.href.replace(/[^/]*$/, '');
-    const withBase = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + baseHref + '">');
-    const blobUrl = URL.createObjectURL(new Blob([withBase], { type: 'text/html' }));
-    try { localStorage.removeItem(GEN_DRAFT_KEY); } catch (e) {}
-    ssClearDraft();
-    genFinish(resultWin, true);
-    if (resultWin && !resultWin.closed) {
-        resultWin.location.href = blobUrl;
-    } else {
-        window.location.href = blobUrl;
-    }
-}
-function retryGenerateWithFreshToken() {
-    (async () => {
-        const w = window.open('', '_blank');
-        if (await refreshCsrfToken()) {
-            ajaxGenerate(true, w);
-        } else {
-            if (w && !w.closed) w.close();
-            showGenPop('নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।', retryGenerateWithFreshToken);
-        }
-    })();
+    // requestSubmit() re-fires the submit handlers; genPreflightOk
+    // tells them to let this one through to the browser untouched.
+    if (form.requestSubmit) form.requestSubmit();
+    else form.submit();
 }
 
-/* ── Submit ── */
+/* ── Submit (CSRF preflight, then native — see the block above) ── */
 document.getElementById('birthForm').addEventListener('submit', function(e) {
+    if (genPreflightOk) {
+        // Preflight passed — let the browser submit natively to
+        // output.php (its real URL, where the PDF export runs). The
+        // localStorage draft is dropped, as before; the sessionStorage
+        // net is kept so a landing on an error page loses nothing.
+        genPreflightOk = false;
+        try { localStorage.removeItem(GEN_DRAFT_KEY); } catch (err) {}
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.style.display = 'flex';
+        return;
+    }
     e.preventDefault();
     if (!formVerified || genBusy) return; // the gate handler above shows the lock note
     const fields = document.querySelectorAll('input[required], select[required]');
@@ -544,10 +493,7 @@ document.getElementById('birthForm').addEventListener('submit', function(e) {
         return;
     }
     ssSaveDraft();
-    // Open the result tab inside the click gesture so popup blockers
-    // don't eat it; the certificate is navigated into it on success.
-    const resultWin = window.open('', '_blank');
-    ajaxGenerate(false, resultWin);
+    preflightNativeSubmit();
 });
 
 /* ── Bulk fill ── */

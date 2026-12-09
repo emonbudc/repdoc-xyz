@@ -173,176 +173,167 @@ function sv_ajax_out(string $title, string $main, string $typeLinks, bool $print
     exit;
 }
 
+function sv_en_num($v): string
+{
+    // Bengali digits → English digits (dates of birth are shown with
+    // English digits in the redesign, as in the preview).
+    return strtr((string)$v, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+}
+
+function sv_time_bn(string $v): string
+{
+    // Stored as "d/m/Y, h:i A" (English digits) — the preview shows
+    // the same moment in Bengali digits with a day-part word.
+    $dt = DateTime::createFromFormat('d/m/Y, h:i A', trim($v));
+    if (!$dt instanceof DateTime) {
+        return $v;
+    }
+    $h = (int)$dt->format('G');
+    if ($h >= 5 && $h < 12) {
+        $part = 'সকাল';
+    } elseif ($h >= 12 && $h < 15) {
+        $part = 'দুপুর';
+    } elseif ($h >= 15 && $h < 18) {
+        $part = 'বিকাল';
+    } elseif ($h >= 18 && $h < 20) {
+        $part = 'সন্ধ্যা';
+    } else {
+        $part = 'রাত';
+    }
+    return sv_num($dt->format('d/m/Y')) . ', ' . $part . ' ' . sv_num($dt->format('h:i'));
+}
+
 function sv_page_open(string $title, string $layout = 'report', string $quickLinks = ''): void
 {
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
-    $safeTitle = sv_h($title);
     $layout = $layout === 'detail' ? 'detail' : 'report';
-    $icoHome = sv_icon('home');
-    $icoSaved = sv_icon('file');
-    $icoPlus = sv_icon('plus');
-    $icoUser = sv_icon('user');
-    $icoSpeaker = sv_icon('speaker');
-    $icoDoc = sv_icon('doc');
-    $icoArrow = sv_icon('arrow');
-    $icoCheck = sv_icon('check');
-    if ($quickLinks === '') {
-        $quickLinks = '<a class="qb-link primary" href="form.php">' . $icoPlus . 'জন্ম নিবন্ধন</a><a class="qb-link" href="death.php">' . $icoDoc . 'মৃত্যু নিবন্ধন</a><a class="qb-link" href="correction.php">' . $icoArrow . 'সংশোধন</a>';
-    }
-    // Announcement marquee — full-page render only; the ajax path
-    // (sv_ajax_out JSON) never reaches this function.
-    ob_start();
-    require __DIR__ . '/marquee.php';
-    $mqHtml = (string)ob_get_clean();
-    echo <<<HTML
-<!doctype html>
+    // ── Shell context (presentation only; reads the existing session) ──
+    // Same role-aware shell as the BDRIS Tools dashboard (index.php):
+    // admins get the admin tag/panel link, entrepreneurs the UDC one.
+    $svMe = function_exists('current_user') ? current_user() : null;
+    $svIsAdmin = function_exists('is_admin') ? is_admin() : false;
+    $svName = $svMe
+        ? (trim((string)($svMe['fullname'] ?? '')) !== '' ? (string)$svMe['fullname'] : (string)($svMe['email'] ?? ''))
+        : '';
+    $svPhoto = ($svMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($svMe['id'] ?? 0)) : '';
+    $svAvatar = $svPhoto !== '' ? $svPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $svPanelHome = $svIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $svRoleTag = $svIsAdmin ? 'Admin' : 'UDC Panel';
+    $svLogout = repdoc_url('public/logout.php');
+    $svSite = repdoc_url('');
+    echo '<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b57d0">
-<title>{$safeTitle}</title>
+<meta name="theme-color" content="#0A2540">
+<title>' . sv_h($title) . '</title>
 <link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/repdoc/favicon.png">
 <link rel="apple-touch-icon" href="assets/repdoc/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:14px;line-height:1.55}
-a{color:var(--blue)}
-.wrap{width:min(1120px,calc(100% - 32px));margin:0 auto}
-.ico{width:15px;height:15px;flex:0 0 auto;display:inline-block;vertical-align:-2px}
-.top{background:#fff;border-bottom:1px solid #e8eef8;position:relative;z-index:3}
-.head-inner{display:flex;align-items:center;gap:24px;min-height:76px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
-.brand-box{display:flex;flex-direction:column;gap:1px}
-.brand img{height:40px;width:auto;display:block}
-.brand small{font-size:10px;color:#6c7c94;letter-spacing:.2px;padding-left:2px}
-.main-nav{display:flex;align-items:center;gap:18px;margin-left:auto;font-size:12.5px;font-weight:600}
-.main-nav a{color:#25324a;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.main-nav a:hover{color:var(--blue)}
-.login-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;padding:9px 17px;border-radius:999px;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.login-pill:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
-.login-pill .ico{width:14px;height:14px}
-.hero-banner{background:linear-gradient(112deg,#083ea9 0%,#0b57d0 55%,#1d7ae6 100%);color:#fff;padding:40px 0 62px;position:relative;overflow:hidden}
-.hero-banner:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 80% -20%,rgba(255,255,255,.22),transparent 70%),radial-gradient(300px 200px at 12% 120%,rgba(0,20,80,.28),transparent 70%)}
-.hero-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;position:relative;z-index:1}
-.hero-copy h1{font-size:30px;line-height:1.35;margin:0 0 7px;font-weight:700;letter-spacing:-.2px}
-.hero-copy p{margin:0;color:#d9e8ff;font-size:14px;max-width:640px}
-.hero-art{width:300px;max-width:36%;height:auto;flex:0 0 auto;opacity:.96}
-.quickbar{position:relative;z-index:4;margin-top:-34px;background:#fff;border:1px solid #e2eaf7;border-radius:14px;box-shadow:0 18px 40px -30px rgba(18,47,100,.45);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.qb-note{display:flex;align-items:center;gap:11px;min-width:0}
-.qb-badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff7e8;color:#d78b00;flex:0 0 auto}
-.qb-badge .ico{width:18px;height:18px}
-.qb-note strong{display:block;font-size:13.5px;color:#142747}
-.qb-note small{display:block;font-size:11.5px;color:var(--muted)}
-.qb-links{display:flex;gap:8px;flex-wrap:wrap}
-.qb-link{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5e2f6;background:#f8fbff;color:#1d4ed8;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
-.qb-link:hover{background:#eef5ff;border-color:#bcd3f4}
-.qb-link.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 16px -12px rgba(11,87,208,.8)}
-.qb-link.primary:hover{background:#0d5edc}.qb-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#eef4ff;color:#0b3fae;font-family:var(--font-en);font-size:10px;font-weight:700;margin-left:2px}.qb-link.primary .qb-count{background:rgba(255,255,255,.18);color:#fff}
-main{padding:18px 0 36px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
-.card-head{padding:20px 22px 0}
-.card-head h1{font-size:20px;margin:0 0 4px;color:#112240}
-.card-head p{margin:0;color:var(--muted);font-size:12.5px}
-.card-body{padding:18px 22px 22px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s}
-.btn-main{background:linear-gradient(180deg,#1a73e8,#0b57d0);border-color:#0b57d0;color:#fff;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.btn-main:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
-.btn-ghost{background:#fff;border-color:#cfdcf0;color:#153a7a;box-shadow:0 1px 2px rgba(15,40,80,.04)}
-.btn-ghost:hover{background:#f5f9ff;border-color:#b8ccec;color:#0b3fae}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{display:inline-flex;align-items:center;border:1px solid #d6e2f4;background:#fff;color:#1d4f9a;border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:600;text-decoration:none;transition:background .15s,border-color .15s}
-.tab:hover{background:#f5f9ff;border-color:#b8ccec}
-.tab.active{background:linear-gradient(180deg,#1a73e8,#0b57d0);border-color:#0b57d0;color:#fff;box-shadow:0 8px 16px -12px rgba(11,87,208,.9)}
-.dates{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:15px;padding-top:15px;border-top:1px dashed #dbe5f3}
-.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
-.field input{font-family:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1px solid #cfdcf0;border-radius:9px;padding:8px 11px;min-width:160px;outline:none}
-.field input:focus{border-color:#7ea8ea;box-shadow:0 0 0 3px rgba(11,87,208,.10)}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.stat{flex:1 1 170px;background:linear-gradient(180deg,#f8fbff,#f2f7ff);border:1px solid #e1eaf8;border-radius:12px;padding:12px 14px}
-.stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
-.stat strong{display:block;font-size:20px;margin-top:2px;font-family:var(--font-en);color:#0b3fae}
-.report-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 10px}
-.report-bar h2{font-size:15px;margin:0;color:#142747}
-.report-bar small{color:var(--muted);font-size:12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.table-wrap{overflow-x:auto;border:1px solid #e1e9f5;border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:860px}
-thead th{background:#eef4ff;color:#284a82;text-align:left;font-size:11.5px;letter-spacing:.2px;padding:11px 12px;border-bottom:1px solid #dce7f6;white-space:nowrap}
-tbody td{padding:10px 12px;border-bottom:1px solid #eef3fa;vertical-align:top}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#f8fbff}
-td.app{font-weight:700;color:#0b3fae;font-family:var(--font-en)}
-td.name{font-weight:600}
-.muted{color:var(--muted)}
-.empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:13px}
-.row-link{font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--blue)}
-.badge{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;line-height:1;border-radius:999px;padding:3px 8px;letter-spacing:.2px}
-.badge.birth{background:#eaf3ee;color:#0a5a3f}
-.badge.death{background:#fdf0e6;color:#8a4b16}
-.badge.correction{background:#e8f0fa;color:#1d4f8a}
-.detail-card{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
-.detail-card>.card-body{padding:0}
-.detail-card .card-body{counter-reset:detail-sec}
-.hero{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.hero>div{min-width:150px}
-.hero span{display:block;font-size:11.5px;letter-spacing:.2px;color:var(--muted);font-weight:600}
-.hero strong{display:block;font-size:20px;margin-top:3px;font-family:var(--font-en);letter-spacing:.2px;color:#0b3fae}
-.hero .time{font-size:14px;font-family:var(--font-bn);font-weight:600;color:#1f2f4a}
-.sec{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 26px -24px rgba(17,45,96,.45);padding:16px 18px;margin-top:14px}
-.sec h2{display:flex;align-items:center;gap:10px;font-size:15.5px;margin:0 0 13px;padding:0;border:0;color:#12233f}
-.sec h2:before{counter-increment:detail-sec;content:counter(detail-sec);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#1a73e8,#0b57d0);color:#fff;font-size:12.5px;font-weight:700;font-family:var(--font-en);flex:0 0 auto;box-shadow:0 6px 12px -8px rgba(11,87,208,.9)}
-.corr-detail-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;border:1px solid #e3eaf6;border-radius:10px;overflow:hidden}
-.corr-detail-table th,.corr-detail-table td{padding:9px 10px;border-bottom:1px solid #edf1f8;text-align:left;vertical-align:top}
-.corr-detail-table thead th{background:#f4f7fd;color:#334;font-size:11.5px}
-.corr-detail-table tbody tr:last-child th,.corr-detail-table tbody tr:last-child td{border-bottom:0}
-.corr-detail-table tbody th{font-weight:600;color:#243b30;background:#fbfcff}
-.corr-detail-table td.cur{color:#5b6b82}
-.kv{display:grid;grid-template-columns:190px 1fr;gap:9px 16px;font-size:13px;background:transparent;border:0;border-radius:0;padding:0;margin:0}
-.kv span{color:var(--muted);font-size:12.5px;font-weight:600;padding-top:7px}
-.kv strong{font-weight:600;color:#142747;background:#f8faff;border:1px solid #e3eaf6;border-radius:9px;padding:7px 10px;word-break:break-word}
-.detail-card .actions{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow)}
-.notice{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.6;padding:12px 14px;border-radius:10px;border:1px solid #cfe0ff;background:#eff6ff;color:#1e4f9c;margin-top:16px}
-.sv-ajax-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;background:linear-gradient(90deg,#1a73e8,#12a065);transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
-.sv-ajax-bar.on{transform:scaleX(.72);transition:transform 1.6s cubic-bezier(.1,.7,.2,1)}
-.sv-pending{opacity:.55;pointer-events:none;transition:opacity .15s}
-.site-footer{background:linear-gradient(112deg,#072c78,#0a3a9e 60%,#0b4bb8);color:#eaf2ff;padding:28px 0;margin-top:36px}
-.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.footer-brand{display:flex;align-items:center;gap:12px}
-.footer-brand img{height:38px;width:auto;filter:brightness(0) invert(1);opacity:.96}
-.footer-brand strong{display:block;font-size:15px;color:#fff}
-.footer-brand small{display:block;font-size:11px;color:#c7d8fa}
-.footer-nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
-.footer-nav a{color:#dce9ff;text-decoration:none}
-.footer-nav a:hover{color:#fff}
-.footer-tag{font-size:12px;text-align:right;color:#d7e5ff;line-height:1.6}
-.print-note{display:none}
-@media(max-width:980px){.main-nav{gap:12px}.main-nav a:nth-child(4){display:none}}
-@media(max-width:820px){.main-nav{display:none}.head-inner{min-height:68px;justify-content:space-between}.hero-banner{padding:32px 0 54px}.hero-copy h1{font-size:25px}.hero-art{max-width:32%}}
-@media(max-width:620px){.wrap{width:calc(100% - 22px)}.brand img{height:35px}.brand small{display:none}.login-pill{padding:8px 13px;font-size:12px}.hero-inner{display:block}.hero-art{display:none}.hero-banner{padding:28px 0 50px}.hero-copy h1{font-size:22px}.hero-copy p{font-size:13px}.quickbar{margin-top:-28px;padding:12px}.qb-note small{display:none}.qb-links{width:100%}.qb-link{flex:1;justify-content:center}.kv{grid-template-columns:1fr;gap:4px}.kv span{padding-top:0}.kv strong{margin-bottom:5px}.stats .stat{flex:1 1 calc(50% - 10px)}.card-head,.card-body{padding-left:15px;padding-right:15px}.sec{padding:14px}.footer-inner{display:block;text-align:center}.footer-brand{justify-content:center;margin-bottom:10px}.footer-nav{justify-content:center;margin:10px 0}.footer-tag{text-align:center}.detail-card .actions{padding:12px}}
-@media print{:root{--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}body{background:#fff!important}.site-head,.hero-banner,.quickbar,.site-footer,.tabs,.dates,.report-bar .actions,.actions,.notice,footer{display:none!important}main{padding:0}.wrap{width:100%;max-width:none;margin:0}.card,.detail-card{box-shadow:none!important;border:0!important;background:#fff!important;margin:0!important;border-radius:0!important;overflow:visible!important}.card-head,.card-body{padding:0!important}.detail-card>.card-body{padding:0!important}.sec{border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0 0 14px!important}.sec h2:before{display:none!important}.sec h2{border-bottom:1px solid #bbb;padding-bottom:4px}.kv{grid-template-columns:190px 1fr!important}.kv strong{background:transparent!important;border:0!important;padding:0!important}.hero{box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 12px!important}.hero strong{color:#000!important}.print-note{display:block;margin:0 0 12px;font-size:12px;color:#444}.table-wrap{overflow:visible!important;border-color:#bbb!important}table{min-width:0!important}thead th{background:#fff!important;color:#000!important}tbody td{border-color:#ddd!important}a{color:#000!important;text-decoration:none!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=9">
+<script>/* Rail state before paint, so the sidebar never flashes wide. */
+try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
-<body class="{$layout}">
-{$mqHtml}
-<header class="top site-head"><div class="wrap head-inner"><a class="brand" href="index.php" aria-label="Repdoc"><span class="brand-box"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><small>সনদপত্রের সহজ সমাধান</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="index.php">{$icoHome}হোম</a><a href="find/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/></svg>জন্ম সার্চ</a><a href="saved.php">{$icoSaved}সংরক্ষিত আবেদন</a><a href="death.php">{$icoDoc}মৃত্যু নিবন্ধন</a><a href="correction.php">{$icoArrow}সংশোধন আবেদন</a></nav><a class="login-pill" href="form.php">{$icoPlus}নতুন আবেদন</a></div></header>
-<section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1 id="svHeroTitle">{$safeTitle}</h1><p>সহজ, দ্রুত ও নির্ভরযোগ্য আবেদন ব্যবস্থাপনা</p></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><path d="M18 121h264" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M36 121V78l22-13 22 13v43M46 121V92h24v29M88 121V66l18-10 18 10v55M96 121V92h20v29M188 121V84l16-9 16 9v37M196 121V98h16v23" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="118" y="14" width="92" height="112" rx="8" fill="#fff" opacity=".97"/><rect x="132" y="31" width="64" height="7" rx="3.5" fill="#d9e7ff"/><rect x="132" y="47" width="49" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="60" width="64" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="73" width="57" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="86" width="40" height="6" rx="3" fill="#d9e7ff"/><circle cx="230" cy="82" r="28" fill="#12a065"/><path d="m217 82 9 9 17-18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></section>
-<div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge">{$icoSpeaker}</span><div><strong>সংরক্ষিত আবেদন ও রিপোর্ট</strong><small>ধরন অনুযায়ী সংরক্ষিত আবেদন ফিল্টার করুন</small></div></div><div class="qb-links" id="svTypeLinks">{$quickLinks}</div></div></div>
-HTML;
+<body class="bt-saved ' . $layout . '">
+<div class="bt-shell">
+<div class="bt-scrim" id="btScrim" hidden></div>
+
+<aside class="bt-sidebar ' . ($svIsAdmin ? 'bt-sidebar-admin' : 'bt-sidebar-udc') . '" id="btSidebar" aria-label="' . sv_h($svRoleTag) . ' panel">
+  ' . ($svIsAdmin ? '
+  <div class="bt-brand-row">
+    <a class="bt-brand" href="' . sv_h($svPanelHome) . '" aria-label="Repdoc ' . sv_h($svRoleTag) . ' — প্যানেল হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
+    </a>
+    <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
+      <span class="mi" aria-hidden="true">chevron_left</span>
+    </button>
+  </div>
+
+  <div class="bt-nav-search">
+    <span class="mi" aria-hidden="true">search</span>
+    <input type="search" id="btNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="মেনু খুঁজুন">
+    <kbd aria-hidden="true">/</kbd>
+  </div>' : '
+  <a class="bt-brand-udc" href="' . sv_h($svPanelHome) . '" aria-label="Repdoc UDC Panel — প্যানেল হোম">
+    <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+  </a>
+  <p class="bt-side-caption">UDC Panel</p>') . '
+
+  <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
+    <a class="bt-link" href="index.php"><span class="mi" aria-hidden="true">grid_view</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <p class="bt-side-label">আবেদন</p>
+    <a class="bt-link" href="form.php"><span class="mi" aria-hidden="true">child_care</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">church</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link" href="correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
+    <p class="bt-side-label">রেকর্ড</p>
+    <a class="bt-link is-active" href="saved.php" aria-current="page"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+  </nav>
+
+  <div class="bt-side-user">
+    <img class="bt-avatar" src="' . sv_h($svAvatar) . '" alt="" aria-hidden="true">
+    <span class="bt-who"><strong>' . sv_h($svName) . '</strong><span>' . sv_h($svRoleTag) . '</span></span>
+    <span class="bt-side-actions">
+      <a class="bt-icon-btn" href="' . sv_h($svSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
+      <a class="bt-icon-btn" href="' . sv_h($svLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </span>
+  </div>
+</aside>
+
+<div class="bt-content">
+  <header class="bt-topbar">
+    <button type="button" class="bt-icon-btn bt-menu-btn" id="btMenuBtn" aria-label="মেনু খুলুন" aria-controls="btSidebar" aria-expanded="false">
+      <span class="mi" aria-hidden="true">menu</span>
+    </button>
+    <button type="button" class="bt-icon-btn bt-rail-btn" id="btRailBtn" aria-label="সাইডবার দেখান/লুকান" title="সাইডবার দেখান/লুকান" aria-pressed="false">
+      <span class="mi" aria-hidden="true">view_sidebar</span>
+    </button>
+    <a class="bt-topbar-brand" href="' . sv_h($svPanelHome) . '" aria-label="Repdoc ' . sv_h($svRoleTag) . ' — প্যানেল হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+    </a>
+    <p class="bt-topbar-title">' . ($svIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur" id="svHeroTitle">' . sv_h($title) . '</span></p>
+    <div class="bt-topbar-right">
+      <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
+      <span class="bt-topbar-user"' . ($svMe ? ' title="' . sv_h((string)($svMe['email'] ?? '')) . '"' : '') . '>
+        <img class="bt-avatar" src="' . sv_h($svAvatar) . '" alt="" aria-hidden="true">
+        <span class="bt-who"><strong>' . sv_h($svName) . '</strong></span>
+      </span>
+      <a class="bt-icon-btn" href="' . sv_h($svLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </div>
+  </header>
+
+  <main class="bt-main">
+    <div class="bt-marquee-wrap">';
+    // Announcement marquee — full-page render only; the ajax path
+    // (sv_ajax_out JSON) never reaches this function.
+    require __DIR__ . '/marquee.php';
+    echo '</div>
+';
 }
 
 function sv_page_close(): void
 {
-    echo <<<HTML
-<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS আবেদন ব্যবস্থাপনা</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="index.php">হোম</a><a href="saved.php">সংরক্ষিত আবেদন</a><a href="form.php">জন্ম নিবন্ধন</a><a href="death.php">মৃত্যু নিবন্ধন</a><a href="correction.php">সংশোধন আবেদন</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
-HTML;
     echo <<<'HTML'
+  </main>
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+</div>
+</div>
+
+<nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
+  <a href="index.php"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
+  <a href="form.php"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
+  <a href="correction.php"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
+  <a href="death.php"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a class="is-active" href="saved.php" aria-current="page"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
+</nav>
+
 <script>
 (function () {
     'use strict';
@@ -550,6 +541,106 @@ HTML;
     });
 })();
 </script>
+<script>
+(function () {
+    /* Detail ID-card copy button (event-delegated: the detail view
+       can arrive through the AJAX swap above). Copies the exact
+       multi-line summary held in data-copy-text. */
+    document.addEventListener('click', function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest('.bd-copy-btn[data-copy-text]') : null;
+        if (!btn) {
+            return;
+        }
+        var data = btn.getAttribute('data-copy-text') || '';
+        var txt = btn.querySelector('.bd-copy-txt');
+        function done() {
+            btn.classList.add('is-copied');
+            if (txt) {
+                txt.textContent = 'কপি হয়েছে';
+            }
+            setTimeout(function () {
+                btn.classList.remove('is-copied');
+                if (txt) {
+                    txt.textContent = 'কপি করুন';
+                }
+            }, 2200);
+        }
+        function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = data;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(data).then(done, fallback);
+        } else {
+            fallback();
+        }
+    });
+})();
+</script>
+<script>
+(function () {
+  var sidebar = document.getElementById('btSidebar');
+  var scrim = document.getElementById('btScrim');
+  var menuBtn = document.getElementById('btMenuBtn');
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', open);
+    if (scrim) scrim.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+
+  function setRail(on) {
+    document.documentElement.classList.toggle('bt-rail', on);
+    try { localStorage.setItem('bdris-tools-rail', on ? '1' : '0'); } catch (e) {}
+    var rb = document.getElementById('btRailBtn');
+    if (rb) rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var cb = document.getElementById('btCollapse');
+    if (cb) cb.innerHTML = '<span class="mi" aria-hidden="true">' + (on ? 'chevron_right' : 'chevron_left') + '</span>';
+  }
+  var railBtn = document.getElementById('btRailBtn');
+  if (railBtn) railBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  var collapseBtn = document.getElementById('btCollapse');
+  if (collapseBtn) collapseBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  if (document.documentElement.classList.contains('bt-rail')) setRail(true);
+
+  /* Sidebar menu filter (same behaviour as the panel layouts). */
+  var search = document.getElementById('btNavSearch');
+  if (search) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-link'));
+    var labels = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-side-label'));
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      links.forEach(function (a) {
+        a.style.display = q === '' || a.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+      });
+      labels.forEach(function (p) { p.style.display = q === '' ? '' : 'none'; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !/^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '')) {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
 HTML;
@@ -694,7 +785,7 @@ $typeShortLabels = ['all' => 'সব', 'birth' => 'জন্ম', 'death' => '�
 $typeQuickLinks = '';
 foreach ($typeShortLabels as $typeKey => $typeShortLabel) {
     $active = $typeFilter === $typeKey;
-    $typeQuickLinks .= '<a class="qb-link' . ($active ? ' primary' : '') . '" href="' . sv_h($typeUrl($typeKey)) . '">' . $typeShortLabel . '<span class="qb-count">' . sv_num($typeCounts[$typeKey]) . '</span></a>';
+    $typeQuickLinks .= '<a class="sv-seg-link' . ($active ? ' on' : '') . '" href="' . sv_h($typeUrl($typeKey)) . '">' . $typeShortLabel . '</a>';
 }
 
 $viewId = isset($_GET['id']) ? trim((string)$_GET['id']) : '';
@@ -704,7 +795,7 @@ if ($viewId !== '') {
     if (!$app) {
         ob_start();
         ?>
-        <main id="svMain"><div class="wrap"><div class="card"><div class="card-body"><div class="empty">সংরক্ষিত আবেদনটি পাওয়া যায়নি।</div><div class="actions" style="justify-content:center"><a class="btn btn-main" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a></div></div></div></div></main>
+        <div id="svMain"><div class="panel-card"><div class="empty">সংরক্ষিত আবেদনটি পাওয়া যায়নি।</div><div class="sv-empty-actions"><a class="bd-btn bd-btn-main" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a></div></div><div id="svTypeLinks" hidden><?php echo $typeQuickLinks; ?></div></div>
         <?php
         $detailMain = ob_get_clean();
         if ($svAjax) {
@@ -719,16 +810,58 @@ if ($viewId !== '') {
         $v = trim((string)($app[$k] ?? ''));
         return $v !== '' ? $v : $fallback;
     };
-    $row = function (string $label, string $value): void {
-        if (trim($value) === '' || $value === '—') {
-            return;
-        }
-        echo '<span>' . sv_h($label) . '</span><strong>' . sv_h($value) . '</strong>';
-    };
     $kindRaw = (string)($app['kind'] ?? 'birth');
     $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth';
     $kindLabel = $kind === 'death' ? 'মৃত্যু নিবন্ধন' : ($kind === 'correction' ? 'সংশোধন আবেদন' : 'জন্ম নিবন্ধন');
     $attachments = is_array($app['attachments'] ?? null) ? $app['attachments'] : [];
+    // Review-grid cell (preview .review-cell): small grey label with
+    // an icon + bold value; empty values are skipped, as before.
+    $cell = function (string $icon, string $label, string $value, bool $full = false): void {
+        if (trim($value) === '' || $value === '—') {
+            return;
+        }
+        echo '<div class="bd-cell' . ($full ? ' full' : '') . '"><span class="bd-cell-label"><span class="mi" aria-hidden="true">' . sv_h($icon) . '</span>' . sv_h($label) . '</span><span class="bd-cell-value">' . sv_h($value) . '</span></div>';
+    };
+    $secOpen = function (string $icon, string $title): void {
+        echo '<section class="sv-sec"><h3><span class="mi" aria-hidden="true">' . sv_h($icon) . '</span>' . sv_h($title) . '</h3><div class="bd-review-grid">';
+    };
+    $secClose = function (): void {
+        echo '</div></section>';
+    };
+    // Attachments list (preview .attach-list): one row per file,
+    // type name — file name. Shared by all three record types.
+    $attachCells = function () use ($app, $val, $cell, $attachments): void {
+        if ($attachments) {
+            echo '<div class="bd-cell full"><div class="sv-attach-list">';
+            foreach ($attachments as $a) {
+                $text = trim((string)($a['type_name'] ?? ''));
+                $file = trim((string)($a['name'] ?? ''));
+                $label = $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file;
+                if ($label === '') {
+                    continue;
+                }
+                echo '<div class="sv-attach-item"><span class="sv-aic"><span class="mi" aria-hidden="true">image</span></span><span class="sv-anm">' . sv_h($label) . '</span></div>';
+            }
+            echo '</div></div>';
+        } elseif (trim((string)($app['attachments_note'] ?? '')) !== '') {
+            $cell('attach_file', 'সংযুক্তি', $val('attachments_note'), true);
+        } else {
+            echo '<div class="bd-cell full"><span class="bd-cell-label"><span class="mi" aria-hidden="true">attach_file</span>সংযুক্তি</span><span class="bd-cell-value">—</span></div>';
+        }
+    };
+    // ID-card summary + copy text (the approved multi-line format;
+    // the first line is the bare record-type name).
+    $copyKind = $kind === 'death' ? 'মৃত্যু নিবন্ধন' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম নিবন্ধন');
+    $copyText = $copyKind . "\n\n" . $val('application', '') . "\n\n" . $val('name_bn') . ' | ' . $val('father_bn') . ' | ' . $val('mother_bn');
+    $genderRaw = trim((string)($app['gender'] ?? ''));
+    $genderIcon = in_array($genderRaw, ['পুরুষ', 'MALE'], true) ? 'face' : (in_array($genderRaw, ['মহিলা', 'FEMALE'], true) ? 'face_3' : 'face_2');
+    $genderCell = function () use ($val, $genderIcon): void {
+        $g = $val('gender', '');
+        if ($g === '') {
+            return;
+        }
+        echo '<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">wc</span>লিঙ্গ</span><span class="bd-cell-value"><span class="bd-gender-val"><span class="bd-gic"><span class="mi" aria-hidden="true">' . sv_h($genderIcon) . '</span></span>' . sv_h($g) . '</span></span></div>';
+    };
     $printData = null;
     if ($kind === 'birth') {
         $addrBnRaw = $val('address_bn', '');
@@ -753,8 +886,8 @@ if ($viewId !== '') {
         $enChain = sv_addr_chain($addrEnRaw);
         $bnTail = count($bnChain) >= 3 ? array_slice($bnChain, -3) : ['', '', ''];
         $enTail = count($enChain) >= 3 ? array_slice($enChain, -3) : ['', '', ''];
-        $genderRaw = trim((string)($app['gender'] ?? ''));
-        $genderPrint = in_array($genderRaw, ['পুরুষ', 'MALE'], true) ? 'Male' : (in_array($genderRaw, ['মহিলা', 'FEMALE'], true) ? 'Female' : 'Other');
+        $genderPrintRaw = trim((string)($app['gender'] ?? ''));
+        $genderPrint = in_array($genderPrintRaw, ['পুরুষ', 'MALE'], true) ? 'Male' : (in_array($genderPrintRaw, ['মহিলা', 'FEMALE'], true) ? 'Female' : 'Other');
         $submitted = trim((string)($app['submitted_at'] ?? ''));
         $printDate = preg_match('~^\d{1,2}/\d{1,2}/\d{4}~', $submitted, $dm) ? $dm[0] : $submitted;
         $applicantName = $val('applicant_name', '');
@@ -807,54 +940,70 @@ if ($viewId !== '') {
     } else {
         $printJson = '';
     }
+    $adminView = is_admin() && (string)($_GET['admin_view'] ?? '') === '1';
+    $copyUrl = 'copy.php?id=' . rawurlencode($viewId) . ($adminView ? '&admin_view=1' : '');
+    $newUrl = $kind === 'death' ? 'death.php' : ($kind === 'correction' ? 'correction.php' : 'form.php');
     ob_start();
     ?>
-    <main id="svMain"><div class="wrap">
-    <div class="card detail-card"><div class="card-body">
-    <div class="hero"><div><span>আবেদন নম্বর</span><strong><?php echo sv_h($val('application')); ?></strong></div><div><span>ধরন</span><strong class="time"><?php echo sv_h($kindLabel); ?></strong></div><div><span>জমার সময়</span><strong class="time"><?php echo sv_h($val('submitted_at')); ?></strong></div></div>
+    <div id="svMain"><div class="sv-detail">
+    <div class="bd-result">
+    <div class="bd-id-card">
+    <span class="bd-id-label">আবেদন আইডি</span>
+    <div class="bd-id-row">
+    <strong class="bd-id-value"><?php echo sv_h($val('application')); ?></strong>
+    <button type="button" class="bd-copy-btn" data-copy-text="<?php echo sv_h($copyText); ?>"><span class="mi" aria-hidden="true">content_copy</span><span class="bd-copy-txt">কপি করুন</span></button>
+    </div>
+    <div class="bd-id-summary">
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>নাম</span><strong><?php echo sv_h($val('name_bn')); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">calendar_month</span>জন্ম তারিখ</span><strong><?php echo sv_h(sv_en_num($val('dob'))); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>পিতার নাম</span><strong><?php echo sv_h($val('father_bn')); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>মাতার নাম</span><strong><?php echo sv_h($val('mother_bn')); ?></strong></div>
+    </div>
+    </div>
+    </div>
+    <div class="sv-detail-actions">
+    <a class="bd-btn bd-btn-main" href="<?php echo sv_h($copyUrl); ?>" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">description</span>আবেদন কপি প্রিন্ট</a>
+    <?php if ($kind === 'birth') { ?><button type="button" class="bd-btn bd-btn-ghost" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="bd-btn bd-btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="bd-btn bd-btn-ghost" onclick="window.print()"><span class="mi" aria-hidden="true">print</span>প্রিন্ট / PDF</button><?php } ?>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo sv_h($newUrl); ?>"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>"><span class="mi" aria-hidden="true">arrow_back</span>রিপোর্টে ফিরে যান</a>
+    <?php if ($adminView) { ?><a class="bd-btn bd-btn-ghost" href="https://repdoc.xyz/admin/tool-manager.php?tool=bdris-tools&user=<?php echo (int)($app['user_id'] ?? 0); ?>"><span class="mi" aria-hidden="true">admin_panel_settings</span>Admin তালিকায় ফিরুন</a><?php } ?>
+    </div>
     <?php if ($kind === 'death') { ?>
-    <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('লাইভ আবেদন নম্বর', $val('live_application_no')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); $row('স্থানীয় রেফারেন্স', $val('application')); ?>
-    </div></div>
-    <div class="sec"><h2>মৃত ব্যক্তির তথ্য</h2><div class="kv">
-    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('মৃত্যুর তারিখ', $val('dod')); $row('লিঙ্গ', $val('gender')); ?>
-    </div></div>
-    <div class="sec"><h2>পিতা-মাতার তথ্য</h2><div class="kv">
-    <?php $row('পিতার নাম (বাংলা)', $val('father_bn')); $row('পিতার নাম (English)', $val('father_en')); $row('মাতার নাম (বাংলা)', $val('mother_bn')); $row('মাতার নাম (English)', $val('mother_en')); ?>
-    </div></div>
-    <div class="sec"><h2>মৃত্যুর তথ্য</h2><div class="kv">
-    <?php $row('মৃত্যুর কারণ', $val('cause')); $row('স্বামী/স্ত্রীর জন্ম নিবন্ধন নম্বর', $val('spouse_brn')); $row('স্বামী/স্ত্রীর নাম (বাংলা)', $val('spouse_name_bn')); $row('স্বামী/স্ত্রীর নাম (English)', $val('spouse_name_en')); $row('মৃত্যুস্থান', $val('death_place')); $row('মৃত্যুর সময় বসবাসের ঠিকানা', $val('residence')); ?>
-    </div></div>
-    <div class="sec"><h2>তথ্য প্রদানকারী/আবেদনকারী</h2><div class="kv">
-    <?php $row('নাম', $val('applicant_name')); $row('জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $row('জন্ম তারিখ', $val('applicant_dob')); $row('জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $row('ঠিকানা', $val('applicant_address')); ?>
-    </div></div>
-    <div class="sec"><h2>সংযুক্তি</h2><div class="kv">
-    <?php
-    if ($attachments) {
-        foreach ($attachments as $a) {
-            $text = trim((string)($a['type_name'] ?? ''));
-            $file = trim((string)($a['name'] ?? ''));
-            $row('সংযুক্তি', $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file);
-        }
-    } else {
-        $row('সংযুক্তি', $val('attachments_note'));
-    }
-    ?>
-    </div></div>
+    <?php $secOpen('info', 'আবেদনের তথ্য'); ?>
+    <?php $cell('apartment', 'কার্যালয়', $val('office')); $cell('tag', 'লাইভ আবেদন নম্বর', $val('live_application_no')); $cell('event', 'জমা দেওয়ার শেষ তারিখ', $val('deadline')); $cell('bookmark', 'স্থানীয় রেফারেন্স', $val('application')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('person', 'মৃত ব্যক্তির তথ্য'); ?>
+    <?php $cell('person', 'নাম (বাংলায়)', $val('name_bn')); $cell('language', 'নাম (ইংরেজিতে)', $val('name_en')); $cell('badge', 'জন্ম নিবন্ধন নম্বর', $val('brn')); $cell('calendar_month', 'জন্ম তারিখ', sv_en_num($val('dob'))); $genderCell(); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('family_restroom', 'পিতা-মাতার তথ্য'); ?>
+    <?php $cell('person', 'পিতার নাম (বাংলায়)', $val('father_bn')); $cell('language', 'পিতার নাম (ইংরেজিতে)', $val('father_en')); $cell('person', 'মাতার নাম (বাংলায়)', $val('mother_bn')); $cell('language', 'মাতার নাম (ইংরেজিতে)', $val('mother_en')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('church', 'মৃত্যুর তথ্য'); ?>
+    <?php $cell('calendar_month', 'মৃত্যুর তারিখ', $val('dod')); $cell('medical_services', 'মৃত্যুর কারণ', $val('cause')); $cell('place', 'মৃত্যুস্থান', $val('death_place')); $cell('home', 'মৃত্যুর সময় বসবাসের ঠিকানা', $val('residence')); $cell('badge', 'স্বামী/স্ত্রীর জন্ম নিবন্ধন নম্বর', $val('spouse_brn')); $cell('person', 'স্বামী/স্ত্রীর নাম (বাংলায়)', $val('spouse_name_bn')); $cell('language', 'স্বামী/স্ত্রীর নাম (ইংরেজিতে)', $val('spouse_name_en')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('badge', 'আবেদনকারী'); ?>
+    <?php $cell('person', 'নাম', $val('applicant_name')); $cell('family_restroom', 'সম্পর্ক', $val('relation')); $cell('badge', 'জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $cell('calendar_month', 'জন্ম তারিখ', sv_en_num($val('applicant_dob'))); $cell('credit_card', 'জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $cell('home', 'ঠিকানা', $val('applicant_address'), true); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('smartphone', 'যোগাযোগ'); ?>
+    <?php $cell('smartphone', 'মোবাইল নম্বর', $val('phone'), true); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('upload_file', 'সংযুক্তি'); ?>
+    <?php $attachCells(); ?>
+    <?php $secClose(); ?>
     <?php } elseif ($kind === 'correction') { ?>
-    <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('লাইভ আবেদন নম্বর', $val('live_application_no')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); $row('স্থানীয় রেফারেন্স', $val('application')); ?>
-    </div></div>
-    <div class="sec"><h2>জন্মগ্রহণকারীর তথ্য</h2><div class="kv">
-    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম নিবন্ধন নম্বর', $val('brn')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); ?>
-    </div></div>
-    <div class="sec"><h2>পিতা-মাতার তথ্য</h2><div class="kv">
-    <?php $row('পিতার নাম (বাংলা)', $val('father_bn')); $row('পিতার নাম (English)', $val('father_en')); $row('মাতার নাম (বাংলা)', $val('mother_bn')); $row('মাতার নাম (English)', $val('mother_en')); ?>
-    </div></div>
-    <div class="sec"><h2>সংশোধনের অনুরোধ</h2>
+    <?php $secOpen('info', 'আবেদনের তথ্য'); ?>
+    <?php $cell('apartment', 'কার্যালয়', $val('office')); $cell('tag', 'লাইভ আবেদন নম্বর', $val('live_application_no')); $cell('event', 'জমা দেওয়ার শেষ তারিখ', $val('deadline')); $cell('bookmark', 'স্থানীয় রেফারেন্স', $val('application')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('person', 'ব্যক্তির তথ্য'); ?>
+    <?php $cell('person', 'নাম (বাংলায়)', $val('name_bn')); $cell('language', 'নাম (ইংরেজিতে)', $val('name_en')); $cell('badge', 'জন্ম নিবন্ধন নম্বর', $val('brn')); $cell('calendar_month', 'জন্ম তারিখ', sv_en_num($val('dob'))); $genderCell(); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('family_restroom', 'পিতা-মাতার তথ্য'); ?>
+    <?php $cell('person', 'পিতার নাম (বাংলায়)', $val('father_bn')); $cell('language', 'পিতার নাম (ইংরেজিতে)', $val('father_en')); $cell('person', 'মাতার নাম (বাংলায়)', $val('mother_bn')); $cell('language', 'মাতার নাম (ইংরেজিতে)', $val('mother_en')); ?>
+    <?php $secClose(); ?>
+    <section class="sv-sec"><h3><span class="mi" aria-hidden="true">edit_note</span>সংশোধনের অনুরোধ</h3>
     <?php $corrections = is_array($app['corrections'] ?? null) ? $app['corrections'] : []; ?>
     <?php if ($corrections) { ?>
-    <div class="table-wrap"><table class="corr-detail-table">
+    <div class="sv-corr-wrap"><table class="sv-corr-table">
     <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
     <tbody>
     <?php
@@ -874,78 +1023,70 @@ if ($viewId !== '') {
         echo '<tr><th>' . sv_h($label) . '</th><td class="cur">' . ($current !== '' ? sv_h($current) : '—') . '</td><td>' . sv_h((string)($c['val'] ?? '')) . '</td><td>' . sv_h($reason !== '' ? $reason : 'ভুল লিপিবদ্ধ হয়েছিলো') . '</td></tr>';
     } ?>
     </tbody></table></div>
-    <?php } else { ?>
-    <div class="kv">
-    <?php $row('সংশোধনের ধরন', $val('correction_type')); $row('সংশোধিত নাম (বাংলা)', $val('corrected_name_bn')); $row('সংশোধিত নাম (English)', $val('corrected_name_en')); $row('সংশোধিত জন্ম তারিখ', $val('corrected_dob')); $row('সংশোধিত পিতার নাম', $val('corrected_father_bn')); $row('সংশোধিত মাতার নাম', $val('corrected_mother_bn')); $row('সংশোধিত লিঙ্গ', $val('corrected_gender')); ?>
-    </div>
     <?php } ?>
-    <div class="kv" style="margin-top:10px">
+    <div class="bd-review-grid">
     <?php
-    if ($val('address_correction')) {
-        $row('জন্মস্থান সংশোধন', 'হ্যাঁ');
-        $row('সংশোধিত জন্মস্থানের ওয়ার্ড', $val('corrected_birth_place_ward'));
-        $row('সংশোধিত জন্মস্থানের গ্রাম/এলাকা', $val('corrected_birth_place_village'));
+    if (!$corrections) {
+        $cell('edit_note', 'সংশোধনের ধরন', $val('correction_type'));
+        $cell('person', 'সংশোধিত নাম (বাংলায়)', $val('corrected_name_bn'));
+        $cell('language', 'সংশোধিত নাম (ইংরেজিতে)', $val('corrected_name_en'));
+        $cell('calendar_month', 'সংশোধিত জন্ম তারিখ', sv_en_num($val('corrected_dob')));
+        $cell('person', 'সংশোধিত পিতার নাম', $val('corrected_father_bn'));
+        $cell('person', 'সংশোধিত মাতার নাম', $val('corrected_mother_bn'));
+        $cell('wc', 'সংশোধিত লিঙ্গ', $val('corrected_gender'));
     }
-    if ($val('perm_present_correction')) {
-        $row('স্থায়ী ও বর্তমান ঠিকানা সংশোধন', 'হ্যাঁ (একই)');
-        $row('সংশোধিত স্থায়ী/বর্তমান ওয়ার্ড', $val('corrected_perm_ward'));
-        $row('সংশোধিত স্থায়ী/বর্তমান গ্রাম/এলাকা', $val('corrected_perm_village'));
+    if ($val('address_correction', '') !== '') {
+        $cell('home', 'জন্মস্থান সংশোধন', 'হ্যাঁ');
+        $cell('location_on', 'সংশোধিত জন্মস্থানের ওয়ার্ড', $val('corrected_birth_place_ward'));
+        $cell('home', 'সংশোধিত জন্মস্থানের গ্রাম/এলাকা', $val('corrected_birth_place_village'));
     }
-    $row('অতিরিক্ত বিবরণ', $val('correction_details'));
+    if ($val('perm_present_correction', '') !== '') {
+        $cell('home', 'স্থায়ী ও বর্তমান ঠিকানা সংশোধন', 'হ্যাঁ (একই)');
+        $cell('location_on', 'সংশোধিত স্থায়ী/বর্তমান ওয়ার্ড', $val('corrected_perm_ward'));
+        $cell('home', 'সংশোধিত স্থায়ী/বর্তমান গ্রাম/এলাকা', $val('corrected_perm_village'));
+    }
+    $cell('notes', 'অতিরিক্ত বিবরণ', $val('correction_details'), true);
     ?>
-    </div></div>
-    <div class="sec"><h2>তথ্য প্রদানকারী/আবেদনকারী</h2><div class="kv">
-    <?php $row('নাম', $val('applicant_name')); $row('জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $row('জন্ম তারিখ', $val('applicant_dob')); $row('জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $row('ঠিকানা', $val('applicant_address')); ?>
-    </div></div>
-    <div class="sec"><h2>সংযুক্তি</h2><div class="kv">
-    <?php
-    if ($attachments) {
-        foreach ($attachments as $a) {
-            $text = trim((string)($a['type_name'] ?? ''));
-            $file = trim((string)($a['name'] ?? ''));
-            $row('সংযুক্তি', $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file);
-        }
-    } else {
-        $row('সংযুক্তি', $val('attachments_note'));
-    }
-    ?>
-    </div></div>
-    <?php } else { ?>
-    <div class="sec"><h2>আবেদনের তথ্য</h2><div class="kv">
-    <?php $row('কার্যালয়', $val('office')); $row('নিবন্ধন অফিস (ইউনিয়ন/পৌরসভা)', $val('office_union_bn', '')); $row('জমা দেওয়ার শেষ তারিখ', $val('deadline')); $row('সম্পর্ক', $val('relation')); $row('মোবাইল', $val('phone')); $row('ইমেইল', $val('email')); ?>
-    </div></div>
-    <div class="sec"><h2>জন্মগ্রহণকারীর তথ্য</h2><div class="kv">
-    <?php $row('নাম (বাংলা)', $val('name_bn')); $row('নাম (English)', $val('name_en')); $row('জন্ম তারিখ', $val('dob')); $row('লিঙ্গ', $val('gender')); $row('সন্তান সংখ্যা', $val('th_child')); $row('জাতীয় পরিচয়পত্র', $val('nid')); ?>
-    </div></div>
-    <div class="sec"><h2>পিতা-মাতার তথ্য</h2><div class="kv">
-    <?php $row('পিতার নাম (বাংলা)', $val('father_bn')); $row('পিতার নাম (English)', $val('father_en')); $row('পিতার জন্ম তারিখ', $val('father_dob')); $row('পিতার জন্ম নিবন্ধন নম্বর', $val('father_ubrn')); $row('মাতার নাম (বাংলা)', $val('mother_bn')); $row('মাতার নাম (English)', $val('mother_en')); $row('মাতার জন্ম তারিখ', $val('mother_dob')); $row('মাতার জন্ম নিবন্ধন নম্বর', $val('mother_ubrn')); ?>
-    </div></div>
-    <div class="sec"><h2>ঠিকানা</h2><div class="kv">
-    <?php $row('ঠিকানা (বাংলা)', $val('address_bn')); $row('Address (English)', $val('address_en')); $row('পোস্ট কোড', $val('postcode')); ?>
-    </div></div>
-    <div class="sec"><h2>সংযুক্তি</h2><div class="kv">
-    <?php
-    if ($attachments) {
-        foreach ($attachments as $a) {
-            $label = 'সংযুক্তি #' . (string)($a['type'] ?? '');
-            $text = trim((string)($a['type_name'] ?? ''));
-            $file = trim((string)($a['name'] ?? ''));
-            $value = $text !== '' ? mb_substr($text, 0, 120) . ($file !== '' ? ' — ' . $file : '') : $file;
-            $row($label, $value);
-        }
-    } else {
-        echo '<span>সংযুক্তি</span><strong>—</strong>';
-    }
-    ?>
-    </div></div>
-    <?php } ?>
-    <div class="actions" style="margin-top:18px"><?php if ($kind === 'birth') { ?><button type="button" class="btn btn-main" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="btn btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><?php } ?><?php if ($kind === 'birth' || $kind === 'correction') { ?><a class="btn btn-ghost" href="copy.php?id=<?php echo sv_h($viewId); ?><?php echo (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') ? '&amp;admin_view=1' : ''; ?>" target="_blank" rel="noopener">আবেদন কপি</a><?php } ?><a class="btn btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a><?php if (is_admin() && (string)($_GET['admin_view'] ?? '') === '1') { ?><a class="btn btn-ghost" href="https://repdoc.xyz/admin/tool-manager.php?tool=bdris-tools&user=<?php echo (int)($app['user_id'] ?? 0); ?>">Admin তালিকায় ফিরুন</a><?php } ?><a class="btn btn-ghost" href="<?php echo $kind === 'death' ? 'death.php' : ($kind === 'correction' ? 'correction.php' : 'form.php'); ?>">নতুন আবেদন</a></div>
-    </div></div>
     </div>
+    </section>
+    <?php $secOpen('badge', 'আবেদনকারী'); ?>
+    <?php $cell('person', 'নাম', $val('applicant_name')); $cell('family_restroom', 'সম্পর্ক', $val('relation')); $cell('badge', 'জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $cell('calendar_month', 'জন্ম তারিখ', sv_en_num($val('applicant_dob'))); $cell('credit_card', 'জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $cell('home', 'ঠিকানা', $val('applicant_address'), true); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('smartphone', 'যোগাযোগ'); ?>
+    <?php $cell('smartphone', 'মোবাইল নম্বর', $val('phone'), true); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('upload_file', 'সংযুক্তি'); ?>
+    <?php $attachCells(); ?>
+    <?php $secClose(); ?>
+    <?php } else { ?>
+    <?php $secOpen('info', 'আবেদনের তথ্য'); ?>
+    <?php $cell('apartment', 'কার্যালয়', $val('office')); $cell('event', 'জমা দেওয়ার শেষ তারিখ', $val('deadline')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('person', 'ব্যক্তির তথ্য'); ?>
+    <?php $cell('person', 'নাম (বাংলায়)', $val('name_bn')); $cell('language', 'নাম (ইংরেজিতে)', $val('name_en')); $cell('calendar_month', 'জন্ম তারিখ', sv_en_num($val('dob'))); $genderCell(); $cell('format_list_numbered', 'পিতা-মাতার কততম সন্তান', $val('th_child')); $cell('credit_card', 'জাতীয় পরিচয়পত্র নম্বর', $val('nid')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('family_restroom', 'পিতা-মাতার তথ্য'); ?>
+    <?php $cell('person', 'পিতার নাম (বাংলায়)', $val('father_bn')); $cell('language', 'পিতার নাম (ইংরেজিতে)', $val('father_en')); $cell('badge', 'পিতার জন্ম নিবন্ধন নম্বর', $val('father_ubrn')); $cell('calendar_month', 'পিতার জন্ম তারিখ', sv_en_num($val('father_dob'))); $cell('person', 'মাতার নাম (বাংলায়)', $val('mother_bn')); $cell('language', 'মাতার নাম (ইংরেজিতে)', $val('mother_en')); $cell('badge', 'মাতার জন্ম নিবন্ধন নম্বর', $val('mother_ubrn')); $cell('calendar_month', 'মাতার জন্ম তারিখ', sv_en_num($val('mother_dob'))); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('home', 'জন্মস্থান'); ?>
+    <?php $cell('home', 'ঠিকানা (বাংলায়)', $val('address_bn')); $cell('language', 'ঠিকানা (ইংরেজিতে)', $val('address_en')); $cell('local_post_office', 'পোস্ট কোড', $val('postcode')); $cell('apartment', 'নিবন্ধন অফিস (ইউনিয়ন/পৌরসভা)', $val('office_union_bn', '')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('badge', 'আবেদনকারী'); ?>
+    <?php $cell('person', 'নাম', $val('applicant_name')); $cell('family_restroom', 'সম্পর্ক', $val('relation')); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('smartphone', 'যোগাযোগ'); ?>
+    <?php $cell('smartphone', 'মোবাইল নম্বর', $val('phone'), true); ?>
+    <?php $secClose(); ?>
+    <?php $secOpen('upload_file', 'সংযুক্তি'); ?>
+    <?php $attachCells(); ?>
+    <?php $secClose(); ?>
+    <?php } ?>
+    </div>
+    <div id="svTypeLinks" hidden><?php echo $typeQuickLinks; ?></div>
     <?php if ($kind === 'birth') { ?>
     <script type="application/json" id="bdrisPrintData"><?php echo $printJson; ?></script>
     <?php } ?>
-    </main>
+    </div>
     <?php
     $detailMain = ob_get_clean();
     if ($svAjax) {
@@ -960,98 +1101,95 @@ if ($viewId !== '') {
     exit;
 }
 
-$reportTitle = 'সফল আবেদনসমূহ';
+$reportTitle = 'সংরক্ষিত আবেদন';
 ob_start();
 ?>
-<main id="svMain"><div class="wrap">
-<div class="card">
-<div class="card-head"><h1>সংরক্ষিত আবেদনের তালিকা</h1><p>তারিখ অনুযায়ী সংরক্ষিত আবেদনের রিপোর্ট তৈরি করুন।</p></div>
-<div class="card-body">
+<div id="svMain">
 <?php if ($svIsAdmin) { ?>
-<div class="tabs" style="margin-bottom:10px">
-<a class="tab<?php echo !$viewAll ? ' active' : ''; ?>" href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">আমার আবেদন</a>
-<a class="tab<?php echo $viewAll ? ' active' : ''; ?>" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">সকল আবেদন (অ্যাডমিন)</a>
+<div class="sv-seg sv-seg-big" role="group" aria-label="আবেদনের তালিকা নির্বাচন করুন">
+<a class="sv-seg-link<?php echo !$viewAll ? ' on' : ''; ?>" href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">আমার আবেদন</a>
+<a class="sv-seg-link<?php echo $viewAll ? ' on' : ''; ?>" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">সকল আবেদন (অ্যাডমিন)</a>
 </div>
 <?php } ?>
-<div class="tabs">
-<a class="tab<?php echo $mode === 'today' ? ' active' : ''; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">আজ</a>
-<a class="tab<?php echo $mode === '7' ? ' active' : ''; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৭ দিন</a>
-<a class="tab<?php echo $mode === '30' ? ' active' : ''; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৩০ দিন</a>
-<a class="tab<?php echo $mode === 'date' ? ' active' : ''; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>">তারিখ অনুযায়ী</a>
+<div class="sv-period-row">
+<div class="sv-seg" role="group" aria-label="সময়কাল নির্বাচন করুন">
+<a class="sv-seg-link<?php echo $mode === 'today' ? ' on' : ''; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">আজ</a>
+<a class="sv-seg-link<?php echo $mode === '7' ? ' on' : ''; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৭ দিন</a>
+<a class="sv-seg-link<?php echo $mode === '30' ? ' on' : ''; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৩০ দিন</a>
+<a class="sv-seg-link<?php echo $mode === 'date' ? ' on' : ''; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>">তারিখ অনুযায়ী</a>
 </div>
-<form method="get" class="dates">
+<form method="get" class="dates sv-dates">
 <input type="hidden" name="range" value="date">
 <input type="hidden" name="type" value="<?php echo sv_h($typeFilter); ?>">
 <?php if ($viewAll) { ?><input type="hidden" name="view" value="all"><?php if ($userFilter !== null) { ?><input type="hidden" name="user" value="<?php echo $userFilter; ?>"><?php } } ?>
-<label class="field">শুরুর তারিখ<input type="date" name="from" value="<?php echo sv_h($fromInput); ?>" required></label>
-<label class="field">শেষ তারিখ<input type="date" name="to" value="<?php echo sv_h($toInput); ?>" required></label>
-<button type="submit" class="btn btn-main">রিপোর্ট তৈরি করুন</button>
+<label class="sv-date-field"><span>শুরুর তারিখ</span><input type="date" name="from" value="<?php echo sv_h($fromInput); ?>" required></label>
+<label class="sv-date-field"><span>শেষ তারিখ</span><input type="date" name="to" value="<?php echo sv_h($toInput); ?>" required></label>
+<button type="submit" class="bd-btn bd-btn-main sv-report-btn"><span class="mi" aria-hidden="true">assessment</span>রিপোর্ট তৈরি করুন</button>
 </form>
-<div class="stats">
-<div class="stat"><span>মোট আবেদন</span><strong><?php echo sv_num(count($reportAll)); ?></strong></div>
-<div class="stat"><span>জন্ম নিবন্ধন</span><strong><?php echo sv_num($birthCount); ?></strong></div>
-<div class="stat"><span>মৃত্যু নিবন্ধন</span><strong><?php echo sv_num($deathCount); ?></strong></div>
-<div class="stat"><span>সংশোধন আবেদন</span><strong><?php echo sv_num($correctionCount); ?></strong></div>
-<div class="stat"><span>রিপোর্টের সময়কাল</span><strong style="font-size:15px;font-family:var(--font-bn);font-weight:600"><?php echo sv_h($period); ?></strong></div>
-<div class="stat"><span>সর্বমোট সংরক্ষিত</span><strong><?php echo sv_num(count($items)); ?></strong></div>
+</div>
+<div class="sv-stats">
+<div class="sv-stat"><div class="sv-ic blue"><span class="mi" aria-hidden="true">folder_open</span></div><div style="min-width:0"><div class="sv-sl">মোট আবেদন</div><div class="sv-sv"><?php echo sv_num(count($reportAll)); ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic green"><span class="mi" aria-hidden="true">child_care</span></div><div style="min-width:0"><div class="sv-sl">জন্ম নিবন্ধন</div><div class="sv-sv"><?php echo sv_num($birthCount); ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic amber"><span class="mi" aria-hidden="true">church</span></div><div style="min-width:0"><div class="sv-sl">মৃত্যু নিবন্ধন</div><div class="sv-sv"><?php echo sv_num($deathCount); ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic violet"><span class="mi" aria-hidden="true">edit_note</span></div><div style="min-width:0"><div class="sv-sl">সংশোধন আবেদন</div><div class="sv-sv"><?php echo sv_num($correctionCount); ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic cyan"><span class="mi" aria-hidden="true">storage</span></div><div style="min-width:0"><div class="sv-sl">সর্বমোট সংরক্ষিত</div><div class="sv-sv"><?php echo sv_num(count($items)); ?></div></div></div>
 </div>
 <?php if ($viewAll && $ownerSummary) { ?>
-<div class="report-bar">
-<div><h2>ইউজার অনুযায়ী সারাংশ</h2><small>এই সময়কালে কে কয়টি আবেদন করেছে<?php echo $userFilter !== null ? ' · একজন ইউজার নির্বাচিত' : ''; ?></small></div>
-<?php if ($userFilter !== null) { ?><div class="actions"><a class="btn btn-ghost" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?>">সবাইকে দেখুন</a></div><?php } ?>
-</div>
+<div class="sec-head" style="margin-top:6px"><h2>ইউজার অনুযায়ী সারাংশ</h2></div>
+<div class="panel-card sv-summary-card">
 <div class="table-wrap">
 <table>
-<thead><tr><th>#</th><th>ইউজার</th><th>মোট</th><th>জন্ম</th><th>মৃত্যু</th><th>সংশোধন</th><th></th></tr></thead>
+<thead><tr><th>ইউজার</th><th>মোট</th><th>জন্ম</th><th>মৃত্যু</th><th>সংশোধন</th><th></th></tr></thead>
 <tbody>
-<?php $on = 0; foreach ($ownerSummary as $ow) { $on++; $owName = $ow['name'] !== '' ? $ow['name'] : ('User #' . $ow['user_id']); $owActive = $userFilter !== null && $userFilter === $ow['user_id']; ?>
-<tr<?php echo $owActive ? ' style="background:#eef4ff"' : ''; ?>>
-<td class="muted"><?php echo sv_num($on); ?></td>
+<?php foreach ($ownerSummary as $ow) { $owName = $ow['name'] !== '' ? $ow['name'] : ('User #' . $ow['user_id']); $owActive = $userFilter !== null && $userFilter === $ow['user_id']; ?>
+<tr<?php echo $owActive ? ' class="sv-row-active"' : ''; ?>>
 <td class="name"><?php echo sv_h($owName); ?></td>
 <td><strong><?php echo sv_num($ow['total']); ?></strong></td>
 <td><?php echo sv_num($ow['birth']); ?></td>
 <td><?php echo sv_num($ow['death']); ?></td>
 <td><?php echo sv_num($ow['correction']); ?></td>
-<td><a class="row-link" href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>">আবেদন দেখুন →</a></td>
+<td><a class="sv-link" href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>">আবেদন দেখুন <span class="mi" aria-hidden="true">arrow_forward</span></a></td>
 </tr>
 <?php } ?>
 </tbody>
 </table>
 </div>
-<?php } ?>
-<div class="report-bar">
-<div><h2>আবেদনের তালিকা<?php echo $typeFilter !== 'all' ? ' · ' . sv_h($typeFilterLabel) : ''; ?></h2><small><?php echo sv_h($period); ?><?php echo $typeFilter !== 'all' ? ' · ' . sv_h($typeFilterLabel) : ''; ?></small></div>
-<div class="actions"><button type="button" class="btn btn-ghost" onclick="window.print()">প্রিন্ট / PDF</button></div>
 </div>
+<?php } ?>
+<?php if ($viewAll && $userFilter !== null) { $filterName = isset($ownerSummary[$userFilter]) && $ownerSummary[$userFilter]['name'] !== '' ? $ownerSummary[$userFilter]['name'] : ('User #' . $userFilter); ?>
+<div class="sv-userbar"><span class="mi" aria-hidden="true">person</span><span>নির্বাচিত ইউজার: <?php echo sv_h($filterName); ?></span><div class="sp"></div><a class="sv-link" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?>">সবাইকে দেখুন</a></div>
+<?php } ?>
+<div class="sv-filters">
+<div class="sv-seg" id="svTypeLinks"><?php echo $typeQuickLinks; ?></div>
+<div class="sp"></div>
+<button type="button" class="bd-btn bd-btn-ghost sv-print-btn" onclick="window.print()"><span class="mi" aria-hidden="true">print</span>প্রিন্ট / PDF</button>
+</div>
+<div class="panel-card">
 <?php if (!$report) { ?>
 <div class="empty"><?php echo $typeFilter === 'all' ? 'এই সময়কালে কোনো সংরক্ষিত আবেদন নেই।' : 'এই সময়কালে নির্বাচিত ধরনের কোনো সংরক্ষিত আবেদন নেই।'; ?></div>
 <?php } else { ?>
 <div class="table-wrap">
 <table>
-<thead><tr><th>#</th><th>আবেদন নম্বর</th><th>জমার সময়</th><th>নাম (বাংলা)</th><?php if ($viewAll) { ?><th>ইউজার</th><?php } ?><th>জন্ম/মৃত্যু তারিখ</th><th>মোবাইল</th><th>কার্যালয়</th><th>শেষ তারিখ / কারণ</th><th></th></tr></thead>
+<thead><tr><th>আবেদন নম্বর</th><th>জমার সময়</th><th>নাম (বাংলা)</th><th>জন্ম / মৃত্যু</th><th>মোবাইল</th><th>কার্যালয়</th><?php if ($viewAll) { ?><th>ইউজার</th><?php } ?><th></th></tr></thead>
 <tbody>
-<?php $n = 0; foreach ($report as $it) { $n++; $key = (string)($it['key'] ?? ''); if ($key === '') { continue; } $kindRaw = (string)($it['kind'] ?? 'birth'); $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth'; $badge = $kind === 'death' ? 'মৃত্যু' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম'); $dateVal = $kind === 'death' ? ($it['dod'] ?? '—') : ($it['dob'] ?? '—'); $lastVal = $kind === 'death' ? ($it['cause'] ?? '—') : ($kind === 'correction' ? ($it['correction_type'] ?? '—') : ($it['deadline'] ?? '—')); ?>
+<?php foreach ($report as $it) { $key = (string)($it['key'] ?? ''); if ($key === '') { continue; } $kindRaw = (string)($it['kind'] ?? 'birth'); $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth'; $badge = $kind === 'death' ? 'মৃত্যু' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম'); $dateVal = $kind === 'death' ? ($it['dod'] ?? '—') : ($it['dob'] ?? '—'); ?>
 <tr>
-<td class="muted"><?php echo sv_num($n); ?></td>
-<td class="app"><?php echo sv_h((string)($it['application'] ?? '—')); ?><br><span class="badge <?php echo $kind; ?>"><?php echo $badge; ?></span></td>
-<td><?php echo sv_h((string)($it['submitted_at'] ?? '—')); ?></td>
+<td><span class="sv-app-no"><?php echo sv_h((string)($it['application'] ?? '—')); ?></span><br><span class="badge <?php echo $kind; ?>"><?php echo $badge; ?></span></td>
+<td><?php echo sv_h(sv_time_bn((string)($it['submitted_at'] ?? '')) ?: '—'); ?></td>
 <td class="name"><?php echo sv_h((string)($it['name_bn'] ?? '')); ?><?php $en = trim((string)($it['name_en'] ?? '')); echo $en !== '' ? '<br><small class="muted">' . sv_h($en) . '</small>' : ''; ?></td>
-<?php if ($viewAll) { ?><td><?php $owCell = trim((string)($it['user_name'] ?? '')); echo sv_h($owCell !== '' ? $owCell : ('User #' . (int)($it['user_id'] ?? 0))); ?></td><?php } ?>
 <td><?php echo sv_h((string)$dateVal); ?></td>
 <td><?php echo sv_h((string)($it['phone'] ?? '—')); ?></td>
 <td><?php echo sv_h((string)($it['office'] ?? '—')); ?><?php $unionBn = trim((string)($it['office_union_bn'] ?? '')); echo $unionBn !== '' ? '<br><small class="muted">' . sv_h($unionBn) . '</small>' : ''; ?></td>
-<td><?php echo sv_h((string)$lastVal); ?></td>
-<td><a class="row-link" href="<?php echo sv_h($detailUrl($key)); ?>">বিস্তারিত →</a></td>
+<?php if ($viewAll) { ?><td><?php $owCell = trim((string)($it['user_name'] ?? '')); echo sv_h($owCell !== '' ? $owCell : ('User #' . (int)($it['user_id'] ?? 0))); ?></td><?php } ?>
+<td><a class="row-link" href="<?php echo sv_h($detailUrl($key)); ?>">বিস্তারিত</a></td>
 </tr>
 <?php } ?>
 </tbody>
 </table>
 </div>
 <?php } ?>
-<div class="notice">এই তালিকা শুধু সফলভাবে জমা হওয়া আবেদনের স্থানীয় রেকর্ড। প্রিন্ট করে সংরক্ষণ করতে পারেন।</div>
 </div>
 </div>
-</div></main>
 <?php
 $reportMain = ob_get_clean();
 if ($svAjax) {

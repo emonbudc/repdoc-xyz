@@ -2584,7 +2584,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="geoWardNameEn" id="geoWardNameEn" value="">
 </div></section>
 
-<section class="card" id="secChild"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>শিশুর তথ্য</h2></div><div class="card-body">
+<section class="card" id="secChild"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>আবেদনকারীর তথ্য</h2></div><div class="card-body">
 <div class="grid2">
 <input type="hidden" name="personFirstBn" id="personFirstBn" value="">
 <label class="field"><span class="bd-sr-only">পুরো নাম (বাংলায়) *</span><input name="personLastBn" id="personLastBn" autocomplete="off" placeholder="পুরো নাম (বাংলায়) *" required></label>

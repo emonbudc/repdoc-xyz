@@ -759,3 +759,56 @@ body.bt-merge .mg-msg .mi{font-size:19px;flex:0 0 auto}
 body.bt-merge .mg-msg.ok{background:#ecfdf3;border:1px solid #b7ebce;color:#0f7a4d}
 body.bt-merge .mg-msg.err{background:#fef3f2;border:1px solid #fecdca;color:#b42318}
 @media(max-width:900px){body.bt-merge .sv-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ── Record search (find/index.php) ───────────────────────
+   Preview search view on the shared shell: big search box
+   card, filter card (placeholder-only fields), results panel
+   with pager + record detail dialog. Scoped body.bt-find. */
+body.bt-find #searchForm{display:flex;flex-direction:column;gap:12px}
+body.bt-find #searchForm .card{margin-bottom:0}
+body.bt-find .fx-search-card .card-body{padding:14px 16px}
+body.bt-find .fx-search-row{display:flex;align-items:center;gap:10px}
+body.bt-find .fx-search-ic{font-size:22px;color:var(--faint);flex:0 0 auto}
+body.bt-find .fx-search-row input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid #e3e8f0;border-radius:10px;padding:0 13px;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;outline:none;transition:border-color .18s,box-shadow .18s}
+body.bt-find .fx-search-row input:focus{border-color:#1677ff;box-shadow:0 0 0 3px rgba(22,119,255,.15)}
+body.bt-find .fx-search-row input::placeholder{color:#9aa7ba}
+body.bt-find .fx-search-btn{height:44px;padding:0 22px;font-size:14.5px;flex:0 0 auto}
+body.bt-find .fx-filter-actions{display:flex;gap:10px;margin-top:14px}
+body.bt-find .fx-grow{flex:1}
+body.bt-find .sec-head{flex-wrap:wrap}
+body.bt-find .fx-meta{font-size:12.5px;color:var(--muted)}
+body.bt-find .fx-perpage{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:600}
+body.bt-find .mini-select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:0 8px;height:32px;font:inherit;font-size:12.5px;color:var(--ink);outline:none}
+body.bt-find .mini-select:focus{border-color:#1677ff;box-shadow:0 0 0 3px rgba(22,119,255,.15)}
+body.bt-find table{min-width:880px}
+body.bt-find td.app{font-weight:700;color:#1e4fe0;white-space:nowrap}
+body.bt-find .link-btn{font:inherit;cursor:pointer}
+body.bt-find .empty strong{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
+body.bt-find .results-loading{opacity:.55;pointer-events:none;transition:opacity .15s}
+body.bt-find .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid var(--line);background:var(--surface2)}
+body.bt-find .pager-info{font-size:12.5px;color:var(--muted)}
+body.bt-find .pager-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body.bt-find .pg{min-width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#1677ff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+body.bt-find .pg:hover{border-color:#4096ff}
+body.bt-find .pg.active{background:linear-gradient(135deg,#1677ff 0%,#4096ff 100%);border-color:transparent;color:#fff}
+body.bt-find .pg:disabled{opacity:.45;cursor:not-allowed}
+body.bt-find .fx-dialog{border:0;border-radius:16px;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 40px);box-shadow:0 30px 80px -30px rgba(6,28,84,.6);color:var(--ink);font-family:var(--font-bn)}
+body.bt-find .fx-dialog::backdrop{background:rgba(6,20,54,.5)}
+body.bt-find .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--surface2)}
+body.bt-find .dialog-head h3{margin:0;font-size:15px}
+body.bt-find .dialog-close{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+body.bt-find .dialog-close .mi{font-size:19px}
+body.bt-find .detail-body{padding:16px 18px 20px;overflow:auto;max-height:calc(100vh - 180px)}
+body.bt-find .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+body.bt-find .detail-grid>div{min-width:0;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+body.bt-find .d-label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--muted);margin-bottom:2px}
+body.bt-find .d-value{display:block;font-size:13.5px;overflow-wrap:anywhere}
+@media(max-width:640px){
+  body.bt-find .detail-grid{grid-template-columns:1fr}
+  body.bt-find .pager{justify-content:center}
+  body.bt-find .pager-info{width:100%;text-align:center}
+}
+@media print{
+  body.bt-find #searchForm,body.bt-find .pager,body.bt-find .fx-perpage,body.bt-find #printBtn{display:none!important}
+  body.bt-find table{min-width:0!important}
+}

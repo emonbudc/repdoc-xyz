@@ -40,192 +40,206 @@ $statFemale = (int)($totals['female'] ?? 0);
 $statPages = (int)($totals['pages'] ?? 0);
 $generatedAt = (string)($manifest['generated_at'] ?? '');
 ?>
+<?php
+// ── Shell context (presentation only; guard.php already ran) ──
+$fxMe = function_exists('current_user') ? current_user() : null;
+$fxIsAdmin = function_exists('is_admin') ? is_admin() : false;
+$fxName = $fxMe
+    ? (trim((string)($fxMe['fullname'] ?? '')) !== '' ? (string)$fxMe['fullname'] : (string)($fxMe['email'] ?? ''))
+    : '';
+$fxPhoto = ($fxMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($fxMe['id'] ?? 0)) : '';
+$fxAvatar = $fxPhoto !== '' ? $fxPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$fxPanelHome = $fxIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+$fxRoleTag = $fxIsAdmin ? 'Admin' : 'UDC Panel';
+$fxLogout = repdoc_url('public/logout.php');
+$fxSite = repdoc_url('');
+?>
 <!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b57d0">
+<meta name="theme-color" content="#0A2540">
 <title>জন্ম রেকর্ড অনুসন্ধান — Repdoc</title>
 <link rel="icon" href="../assets/repdoc/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="../assets/repdoc/favicon.png">
 <link rel="apple-touch-icon" href="../assets/repdoc/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:14px;line-height:1.55;background-image:radial-gradient(900px 320px at 50% -180px,rgba(11,87,208,.08),transparent 68%),linear-gradient(180deg,#f8fbff 0,#f4f7fc 420px,#f4f7fc 100%);-webkit-font-smoothing:antialiased}
-::selection{background:rgba(11,87,208,.14)}
-a{color:var(--blue)}
-.wrap{width:min(1120px,calc(100% - 32px));margin:0 auto}
-.ico{width:15px;height:15px;flex:0 0 auto;display:inline-block;vertical-align:-2px}
-.site-head{background:#fff;border-bottom:1px solid #e8eef8;position:relative;z-index:5}
-.head-inner{display:flex;align-items:center;gap:24px;min-height:76px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto;color:var(--ink);min-width:0}
-.brand img{height:40px;width:auto;display:block}
-.brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-.brand-copy strong{font-size:14px;line-height:1.3;color:#142747;font-weight:700;white-space:nowrap}
-.brand-copy small{font-size:10px;color:#6c7c94;letter-spacing:.2px;padding-left:1px;white-space:nowrap}
-.main-nav{display:flex;align-items:center;gap:18px;margin-left:auto;font-size:12.5px;font-weight:600}
-.main-nav a{color:#25324a;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.main-nav a:hover,.main-nav a.active{color:var(--blue)}
-.login-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;padding:9px 17px;border-radius:999px;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.login-pill:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
-.login-pill .ico{width:14px;height:14px}
-.hero-banner{background:linear-gradient(112deg,#083ea9 0%,#0b57d0 55%,#1d7ae6 100%);color:#fff;padding:42px 0 64px;position:relative;overflow:hidden}
-.hero-banner:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 80% -20%,rgba(255,255,255,.22),transparent 70%),radial-gradient(300px 200px at 12% 120%,rgba(0,20,80,.28),transparent 70%)}
-.hero-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;position:relative;z-index:1}
-.hero-copy h1{font-size:32px;line-height:1.32;margin:0 0 8px;font-weight:700;letter-spacing:-.3px}
-.hero-copy p{margin:0;color:#d9e8ff;font-size:14.5px;max-width:620px}
-.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.btn-white{background:#fff;border-color:#fff;color:#0b4bb8;box-shadow:0 12px 24px -16px rgba(0,0,0,.35)}
-.btn-white:hover{background:#eef5ff;color:#083ea9}
-.btn-clear{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.35);color:#fff}
-.btn-clear:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55)}
-.hero-art{width:300px;max-width:36%;height:auto;flex:0 0 auto;opacity:.96}
-.quickbar{position:relative;z-index:4;margin-top:-34px;background:#fff;border:1px solid #e2eaf7;border-radius:14px;box-shadow:0 18px 40px -30px rgba(18,47,100,.45);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.qb-note{display:flex;align-items:center;gap:11px;min-width:0}
-.qb-badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff7e8;color:#d78b00;flex:0 0 auto}
-.qb-badge .ico{width:18px;height:18px}
-.qb-note strong{display:block;font-size:13.5px;color:#142747}
-.qb-note small{display:block;font-size:11.5px;color:var(--muted)}
-.qb-links{display:flex;gap:8px;flex-wrap:wrap}
-.qb-link{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5e2f6;background:#f8fbff;color:#1d4ed8;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
-.qb-link:hover{background:#eef5ff;border-color:#bcd3f4;color:#0b4bb8}
-.qb-link.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 16px -12px rgba(11,87,208,.8)}
-.qb-link.primary:hover{background:#0d5edc;color:#fff}
-main{padding:22px 0 40px}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 28px}
-.stat-card{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 15px;box-shadow:var(--shadow)}
-.stat-card .stat-ico{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:0 0 auto}
-.stat-card .stat-ico .ico{width:18px;height:18px}
-.stat-card.birth .stat-ico{background:#eaf8f1;color:#0a8a57}
-.stat-card.death .stat-ico{background:#fdf3e7;color:#b87412}
-.stat-card.correction .stat-ico{background:#eef4ff;color:#0b57d0}
-.stat-card span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
-.stat-card strong{display:block;font-family:var(--font-en);font-size:21px;line-height:1.2;color:#0b3fae}
-.section{margin:0 0 30px}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 13px}
-.section-head h2{font-size:20px;margin:3px 0 0;color:#112240;letter-spacing:-.2px}
-.section-head p{margin:4px 0 0;color:var(--muted);font-size:12.5px;max-width:620px}
-.eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-en);font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:4px 9px}
-.panel-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:28px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid #eef3fa;background:linear-gradient(180deg,#fbfdff,#f7faff)}
-.panel-head h2{font-size:15.5px;margin:0;color:#142747}
-.panel-head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
-.panel-head .actions{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.search-form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px}
-.field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field.full{grid-column:1/-1}
-.field label{font-size:11.5px;font-weight:600;color:#284a82}
-.field input,.field select{width:100%;border:1px solid #cfdcf0;background:#fbfdff;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12.5px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;appearance:none}
-.field select{background-image:linear-gradient(45deg,transparent 50%,#6c7c94 50%),linear-gradient(135deg,#6c7c94 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
-.field input:focus,.field select:focus{border-color:#8db4ea;box-shadow:0 0 0 3px rgba(11,87,208,.12);background:#fff}
-.field input::placeholder{color:#9aa8bd}
-.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s,transform .06s}
-.btn:active{transform:translateY(1px)}
-.btn-main{background:linear-gradient(180deg,#1a73e8,#0b57d0);border-color:#0b57d0;color:#fff;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.btn-main:hover{background:linear-gradient(180deg,#2b82f0,#0d5edc);color:#fff}
-.btn-ghost{background:#fff;border-color:#cfdcf0;color:#153a7a;box-shadow:0 1px 2px rgba(15,40,80,.04)}
-.btn-ghost:hover{background:#f5f9ff;border-color:#b8ccec;color:#0b3fae}
-.btn .ico{width:14px;height:14px}
-.mini-select{border:1px solid #cfdcf0;background:#fff;border-radius:9px;padding:7px 9px;font-family:inherit;font-size:12px;color:#153a7a;outline:none}
-.mini-select:focus{border-color:#8db4ea;box-shadow:0 0 0 3px rgba(11,87,208,.12)}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:880px}
-thead th{background:#eef4ff;color:#284a82;text-align:left;font-size:11.5px;letter-spacing:.2px;padding:11px 12px;border-bottom:1px solid #dce7f6;white-space:nowrap}
-tbody td{padding:11px 12px;border-bottom:1px solid #eef3fa;vertical-align:top}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#f8fbff}
-td.app{font-weight:700;color:#0b3fae;font-family:var(--font-en);white-space:nowrap}
-td.name{font-weight:600;min-width:150px}
-.muted{color:var(--muted)}
-.row-link{font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--blue)}
-.link-btn{background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
-.link-btn:hover{text-decoration:underline}
-.empty{padding:30px 18px;text-align:center;color:var(--muted);font-size:12.5px}
-.empty strong{display:block;color:#142747;font-size:14px;margin-bottom:4px}
-.results-loading{opacity:.55;pointer-events:none;transition:opacity .15s}
-.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid #eef3fa;background:#fbfdff}
-.pager-info{font-size:11.5px;color:var(--muted)}
-.pager-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pg{min-width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;border-radius:9px;border:1px solid #d5e2f6;background:#f8fbff;color:#1d4ed8;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
-.pg:hover{background:#eef5ff;border-color:#bcd3f4}
-.pg.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.pg:disabled{opacity:.45;cursor:not-allowed}
-.cta-band{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(112deg,#072c78,#0a3a9e 60%,#0b4bb8);color:#fff;border-radius:18px;padding:24px 26px;margin:0 0 28px;box-shadow:0 22px 44px -30px rgba(6,28,84,.75)}
-.cta-band:after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 62%)}
-.cta-band>div{position:relative;z-index:1}
-.cta-band h2{font-size:21px;margin:4px 0 5px}
-.cta-band p{margin:0;color:#d7e5ff;font-size:12.5px}
-.cta-actions{display:flex;gap:9px;flex-wrap:wrap}
-.site-footer{background:linear-gradient(112deg,#072c78,#0a3a9e 60%,#0b4bb8);color:#eaf2ff;padding:28px 0;margin-top:36px;font-size:12px}
-.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.footer-brand{display:flex;align-items:center;gap:12px}
-.footer-brand img{height:38px;width:auto;filter:brightness(0) invert(1);opacity:.96}
-.footer-brand strong{display:block;font-size:15px;color:#fff}
-.footer-brand small{display:block;font-size:11px;color:#c7d8fa}
-.footer-nav{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
-.footer-nav a{color:#dce9ff;text-decoration:none}
-.footer-nav a:hover{color:#fff}
-.footer-tag{font-size:12px;text-align:right;color:#d7e5ff;line-height:1.6}
-.detail-dialog{border:0;border-radius:16px;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 40px);box-shadow:0 30px 80px -30px rgba(6,28,84,.6);color:var(--ink);font-family:var(--font-bn)}
-.detail-dialog::backdrop{background:rgba(6,20,54,.5)}
-.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #eef3fa;background:linear-gradient(180deg,#fbfdff,#f7faff)}
-.dialog-head h3{margin:0;font-size:15px;color:#142747}
-.dialog-close{width:30px;height:30px;border-radius:9px;border:1px solid #d5e2f6;background:#fff;color:#284a82;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;font-family:inherit}
-.dialog-close:hover{background:#eef5ff;border-color:#bcd3f4}
-.detail-body{padding:16px 18px 20px;overflow:auto;max-height:calc(100vh - 180px)}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}
-.detail-grid>div{min-width:0;padding-bottom:10px;border-bottom:1px dashed #e8eef8}
-.d-label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
-.d-value{display:block;font-size:13px;color:#142747;overflow-wrap:anywhere}
-@media(max-width:980px){.main-nav{gap:12px}.main-nav a:nth-child(4){display:none}.stats-grid{grid-template-columns:1fr 1fr}.search-form{grid-template-columns:1fr 1fr}}
-@media(max-width:820px){.main-nav{display:none}.head-inner{min-height:68px;justify-content:space-between}.hero-banner{padding:32px 0 56px}.hero-copy h1{font-size:26px}.hero-art{max-width:32%}.hero-inner{gap:20px}}
-@media(max-width:640px){.wrap{width:calc(100% - 22px)}.brand img{height:35px}.brand-copy small{display:none}.login-pill{padding:8px 13px;font-size:12px}.hero-inner{display:block}.hero-art{display:none}.hero-banner{padding:28px 0 50px}.hero-copy h1{font-size:23px}.hero-copy p{font-size:13px}.hero-actions .btn{flex:1;justify-content:center}.quickbar{margin-top:-28px;padding:12px}.qb-note small{display:none}.qb-links{width:100%}.qb-link{flex:1;justify-content:center}.stats-grid{grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 24px}.stat-card{padding:12px}.stat-card strong{font-size:19px}.search-form{grid-template-columns:1fr;padding:14px}.section-head h2{font-size:18px}.panel-head{padding:14px 15px}.cta-band{padding:20px}.cta-actions .btn{flex:1;justify-content:center}.footer-inner{display:block;text-align:center}.footer-brand{justify-content:center;margin-bottom:10px}.footer-nav{justify-content:center;margin:10px 0}.footer-tag{text-align:center}.detail-grid{grid-template-columns:1fr}.pager{justify-content:center}.pager-info{width:100%;text-align:center}}
-@media print{:root{--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}.site-head,.hero-banner,.quickbar,.site-footer,.cta-band,.search-panel,.pager,.mini-select,.actions{display:none!important}body{background:#fff;background-image:none}.wrap{width:100%;max-width:none;margin:0}main{padding:0}.panel-card,.stat-card{box-shadow:none!important;border-color:#ccc!important}.table-wrap{overflow:visible!important}table{min-width:0!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=15">
+<script>/* Rail state before paint, so the sidebar never flashes wide. */
+try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
-<body>
-<?php require __DIR__ . '/../marquee.php'; ?>
-<header class="site-head"><div class="wrap head-inner"><a class="brand" href="../index.php" aria-label="Repdoc"><img src="../assets/repdoc/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>সনদপত্রের সহজ সমাধান</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="../index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="../saved.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>সংরক্ষিত আবেদন</a><a class="active" href="index.php" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>জন্ম সার্চ</a><a href="../death.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>মৃত্যু নিবন্ধন</a><a href="../correction.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>সংশোধন আবেদন</a></nav><a class="login-pill" href="../form.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>নতুন আবেদন</a></div></header>
-<section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1>জন্ম নিবন্ধন<br>রেকর্ড খুঁজুন</h1><p><?php echo fx_h($union); ?>র পুরনো জন্ম নিবন্ধন বইয়ের <?php echo fx_bn($statRecords); ?>টি রেকর্ড—নাম, নিবন্ধন নম্বর, পিতা-মাতার নাম বা জন্ম তারিখ দিয়ে খুঁজুন।</p><div class="hero-actions"><a class="btn btn-white" href="#search">সার্চ শুরু করুন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="#results">ফলাফল দেখুন</a></div></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><circle cx="150" cy="62" r="50" fill="rgba(255,255,255,.09)"/><rect x="86" y="24" width="96" height="106" rx="9" fill="#fff" opacity=".97"/><rect x="99" y="41" width="68" height="7" rx="3.5" fill="#d9e7ff"/><rect x="99" y="57" width="52" height="6" rx="3" fill="#d9e7ff"/><rect x="99" y="70" width="68" height="6" rx="3" fill="#d9e7ff"/><rect x="99" y="83" width="60" height="6" rx="3" fill="#d9e7ff"/><rect x="99" y="96" width="42" height="6" rx="3" fill="#d9e7ff"/><circle cx="207" cy="58" r="33" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="5"/><path d="m231 82 24 24" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M193 58h28M207 44v28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></section>
-<div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5z"/><path d="M8 7h8M8 11h8"/></svg></span><div><strong><?php echo fx_bn($bookCount); ?>টি বই, <?php echo fx_bn($statPages); ?> পৃষ্ঠা</strong><small><?php echo fx_h($union); ?> — সংরক্ষিত জন্ম রেকর্ড আর্কাইভ</small></div></div><div class="qb-links"><a class="qb-link" href="../form.php">জন্ম নিবন্ধন</a><a class="qb-link" href="../death.php">মৃত্যু নিবন্ধন</a><a class="qb-link" href="../correction.php">সংশোধন</a><a class="qb-link primary" href="index.php">জন্ম সার্চ</a></div></div></div>
-<main><div class="wrap">
-<div class="stats-grid">
-<div class="stat-card"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5z"/><path d="M8 7h8M8 11h8"/></svg></span><div><span>মোট রেকর্ড</span><strong id="statRecords"><?php echo fx_bn($statRecords); ?></strong></div></div>
-<div class="stat-card birth"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><div><span>পুরুষ</span><strong id="statMale"><?php echo fx_bn($statMale); ?></strong></div></div>
-<div class="stat-card death"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M12 12v6"/></svg></span><div><span>মহিলা</span><strong id="statFemale"><?php echo fx_bn($statFemale); ?></strong></div></div>
-<div class="stat-card correction"><span class="stat-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-1.5z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><div><span>মোট পৃষ্ঠা</span><strong><?php echo fx_bn($statPages); ?></strong></div></div>
+<body class="bt-form bt-find">
+<div class="bt-shell">
+<div class="bt-scrim" id="btScrim" hidden></div>
+
+<aside class="bt-sidebar <?php echo $fxIsAdmin ? 'bt-sidebar-admin' : 'bt-sidebar-udc'; ?>" id="btSidebar" aria-label="<?php echo fx_h($fxRoleTag); ?> panel">
+  <?php if ($fxIsAdmin) { ?>
+  <div class="bt-brand-row">
+    <a class="bt-brand" href="<?php echo fx_h($fxPanelHome); ?>" aria-label="Repdoc Admin — প্যানেল হোম">
+      <img src="../assets/repdoc/logo.png" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
+    </a>
+    <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
+      <span class="mi" aria-hidden="true">chevron_left</span>
+    </button>
+  </div>
+
+  <div class="bt-nav-search">
+    <span class="mi" aria-hidden="true">search</span>
+    <input type="search" id="btNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="মেনু খুঁজুন">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <?php } else { ?>
+  <a class="bt-brand-udc" href="<?php echo fx_h($fxPanelHome); ?>" aria-label="Repdoc UDC Panel — প্যানেল হোম">
+    <img src="../assets/repdoc/logo.png" alt="Repdoc" height="28">
+  </a>
+  <p class="bt-side-caption">UDC Panel</p>
+  <?php } ?>
+
+  <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
+    <a class="bt-link" href="../index.php"><span class="mi" aria-hidden="true">grid_view</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <p class="bt-side-label">আবেদন</p>
+    <a class="bt-link" href="../form.php"><span class="mi" aria-hidden="true">child_care</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="../death.php"><span class="mi" aria-hidden="true">church</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link" href="../correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
+    <p class="bt-side-label">রেকর্ড</p>
+    <a class="bt-link" href="../saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="../merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+  </nav>
+
+  <div class="bt-side-user">
+    <img class="bt-avatar" src="<?php echo fx_h($fxAvatar); ?>" alt="" aria-hidden="true">
+    <span class="bt-who"><strong><?php echo fx_h($fxName); ?></strong><span><?php echo fx_h($fxRoleTag); ?></span></span>
+    <span class="bt-side-actions">
+      <a class="bt-icon-btn" href="<?php echo fx_h($fxSite); ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
+      <a class="bt-icon-btn" href="<?php echo fx_h($fxLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </span>
+  </div>
+</aside>
+
+<div class="bt-content">
+  <header class="bt-topbar">
+    <button type="button" class="bt-icon-btn bt-menu-btn" id="btMenuBtn" aria-label="মেনু খুলুন" aria-controls="btSidebar" aria-expanded="false">
+      <span class="mi" aria-hidden="true">menu</span>
+    </button>
+    <button type="button" class="bt-icon-btn bt-rail-btn" id="btRailBtn" aria-label="সাইডবার দেখান/লুকান" title="সাইডবার দেখান/লুকান" aria-pressed="false">
+      <span class="mi" aria-hidden="true">view_sidebar</span>
+    </button>
+    <a class="bt-topbar-brand" href="<?php echo fx_h($fxPanelHome); ?>" aria-label="Repdoc <?php echo fx_h($fxRoleTag); ?> — প্যানেল হোম">
+      <img src="../assets/repdoc/logo.png" alt="Repdoc" height="30">
+    </a>
+    <p class="bt-topbar-title"><?php echo $fxIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>'; ?><span class="bt-crumb-cur">জন্ম রেকর্ড অনুসন্ধান</span></p>
+    <div class="bt-topbar-right">
+      <a class="bt-icon-btn" href="index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান" aria-current="page"><span class="mi" aria-hidden="true">search</span></a>
+      <span class="bt-topbar-user"<?php echo $fxMe ? ' title="' . fx_h((string)($fxMe['email'] ?? '')) . '"' : ''; ?>>
+        <img class="bt-avatar" src="<?php echo fx_h($fxAvatar); ?>" alt="" aria-hidden="true">
+        <span class="bt-who"><strong><?php echo fx_h($fxName); ?></strong></span>
+      </span>
+      <a class="bt-icon-btn" href="<?php echo fx_h($fxLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </div>
+  </header>
+
+<main class="bt-main" id="fxApp">
+<div class="bt-marquee-wrap"><?php require __DIR__ . '/../marquee.php'; ?></div>
+
+<form id="searchForm" autocomplete="off">
+<section class="card fx-search-card"><div class="card-body">
+<div class="fx-search-row">
+<span class="mi fx-search-ic" aria-hidden="true">search</span>
+<input type="text" id="q" name="q" placeholder="নাম, নিবন্ধন নম্বর, পিতা-মাতার নাম বা ঠিকানা লিখুন" aria-label="মূল অনুসন্ধান">
+<button type="submit" class="btn btn-main fx-search-btn">খুঁজুন</button>
 </div>
-<section class="panel-card search-panel" id="search"><div class="panel-head"><div><span class="eyebrow">অনুসন্ধান</span><h2>জন্ম রেকর্ড খুঁজুন</h2><p>যতগুলো ঘর পূরণ করবেন, ফলাফল তত নির্দিষ্ট হবে</p></div></div>
-<form class="search-form" id="searchForm" autocomplete="off">
-<div class="field full"><label for="q">মূল অনুসন্ধান</label><input type="text" id="q" name="q" placeholder="নাম, নিবন্ধন নম্বর, পিতা-মাতার নাম বা ঠিকানা লিখুন"></div>
-<div class="field"><label for="name">নাম</label><input type="text" id="name" name="name" placeholder="যেমন: ফাতেমা"></div>
-<div class="field"><label for="reg_no">নিবন্ধন নম্বর</label><input type="text" id="reg_no" name="reg_no" inputmode="numeric" placeholder="যেমন: 20071019510102401"></div>
-<div class="field"><label for="father">পিতার নাম</label><input type="text" id="father" name="father" placeholder="পিতার নাম"></div>
-<div class="field"><label for="mother">মাতার নাম</label><input type="text" id="mother" name="mother" placeholder="মাতার নাম"></div>
-<div class="field"><label for="dob">জন্ম তারিখ</label><input type="text" id="dob" name="dob" inputmode="numeric" placeholder="যেমন: ১১/০৬/২০০৭"></div>
-<div class="field"><label for="gender">লিঙ্গ</label><select id="gender" name="gender"><option value="">সবাই</option><option value="MALE">পুরুষ</option><option value="FEMALE">মহিলা</option></select></div>
-<div class="field"><label for="ward">ওয়ার্ড</label><input type="text" id="ward" name="ward" inputmode="numeric" placeholder="১–৯"></div>
-<div class="field"><label for="record_page">পৃষ্ঠা নম্বর</label><input type="text" id="record_page" name="record_page" inputmode="numeric" placeholder="বইয়ের পৃষ্ঠা"></div>
-<div class="form-actions"><button type="reset" class="btn btn-ghost">সব মুছুন</button><button type="submit" class="btn btn-main"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>খুঁজুন</button></div>
+</div></section>
+
+<section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">filter_alt</span></span><h2>ফিল্টার</h2></div><div class="card-body">
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">নাম</span><input type="text" id="name" name="name" placeholder="নাম"></label>
+<label class="field"><span class="bd-sr-only">নিবন্ধন নম্বর</span><input type="text" id="reg_no" name="reg_no" inputmode="numeric" placeholder="নিবন্ধন নম্বর"></label>
+<label class="field"><span class="bd-sr-only">পিতার নাম</span><input type="text" id="father" name="father" placeholder="পিতার নাম"></label>
+<label class="field"><span class="bd-sr-only">মাতার নাম</span><input type="text" id="mother" name="mother" placeholder="মাতার নাম"></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ</span><input type="text" id="dob" name="dob" inputmode="numeric" placeholder="জন্ম তারিখ — DD/MM/YYYY"></label>
+<label class="field"><span class="bd-sr-only">লিঙ্গ</span><select id="gender" name="gender"><option value="">লিঙ্গ — সবাই</option><option value="MALE">পুরুষ</option><option value="FEMALE">মহিলা</option></select></label>
+<label class="field"><span class="bd-sr-only">ওয়ার্ড</span><input type="text" id="ward" name="ward" inputmode="numeric" placeholder="ওয়ার্ড"></label>
+<label class="field"><span class="bd-sr-only">বইয়ের পৃষ্ঠা</span><input type="text" id="record_page" name="record_page" inputmode="numeric" placeholder="বইয়ের পৃষ্ঠা"></label>
+</div>
+<div class="fx-filter-actions"><button type="reset" class="btn btn-ghost">সব মুছুন</button><button type="submit" class="btn btn-main fx-grow"><span class="mi" aria-hidden="true">search</span>খুঁজুন</button></div>
+</div></section>
 </form>
-</section>
-<section class="panel-card" id="results"><div class="panel-head"><div><span class="eyebrow">ফলাফল</span><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><p id="resultMeta">রেকর্ড লোড হচ্ছে…</p></div><div class="actions"><label for="perPage" class="muted" style="font-size:11.5px">প্রতি পৃষ্ঠায়</label><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select><button type="button" class="btn btn-ghost" id="printBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>প্রিন্ট</button></div></div>
+
+<div class="sec-head"><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><span class="sp"></span><span class="fx-meta" id="resultMeta">রেকর্ড লোড হচ্ছে…</span><label class="fx-perpage"><span>প্রতি পৃষ্ঠায়</span><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select></label><button type="button" class="btn btn-ghost btn-sm" id="printBtn"><span class="mi" aria-hidden="true">print</span>প্রিন্ট</button></div>
+<section class="panel-card" id="results">
 <div class="table-wrap"><table><thead><tr><th>নিবন্ধন নম্বর</th><th>নাম</th><th>জন্ম তারিখ</th><th>লিঙ্গ</th><th>পিতা</th><th>মাতা</th><th>ওয়ার্ড</th><th>পৃষ্ঠা</th><th></th></tr></thead><tbody id="resultBody"></tbody></table></div>
 <div class="empty" id="resultEmpty" hidden><strong>কোনো রেকর্ড পাওয়া যায়নি</strong>অন্য নাম, নিবন্ধন নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।</div>
 <div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
 </section>
-<section class="cta-band"><div><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">দরকারি লিংক</span><h2>রেকর্ড পেয়েছেন?</h2><p>জন্ম, মৃত্যু ও সংশোধন—সব আবেদন এক জায়গায় সম্পন্ন করুন।</p></div><div class="cta-actions"><a class="btn btn-white" href="../form.php">নতুন আবেদন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="../saved.php">সংরক্ষিত আবেদন</a></div></section>
+
 <?php bt_house_ad('find'); ?>
-</div></main>
-<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS আবেদন ব্যবস্থাপনা</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="../index.php">হোম</a><a href="../saved.php">সংরক্ষিত আবেদন</a><a href="../form.php">জন্ম নিবন্ধন</a><a href="../death.php">মৃত্যু নিবন্ধন</a><a href="../correction.php">সংশোধন আবেদন</a><a href="index.php">জন্ম সার্চ</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
-<dialog class="detail-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">রেকর্ডের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন">×</button></div><div class="detail-body"><div class="detail-grid" id="detailGrid"></div></div></dialog>
+</main>
+
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="../assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../../index.php">হোম</a><a href="../index.php">BDRIS টুলস</a><a href="../saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+</div>
+</div>
+
+<nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
+  <a href="../index.php"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
+  <a href="../form.php"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
+  <a href="../correction.php"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
+  <a href="../death.php"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a href="../saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
+</nav>
+
+<dialog class="fx-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">রেকর্ডের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div><div class="detail-body"><div class="detail-grid" id="detailGrid"></div></div></dialog>
+
+<script>
+(function () {
+  var sidebar = document.getElementById('btSidebar');
+  var scrim = document.getElementById('btScrim');
+  var menuBtn = document.getElementById('btMenuBtn');
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', open);
+    if (scrim) scrim.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+  var railBtn = document.getElementById('btRailBtn');
+  var collapse = document.getElementById('btCollapse');
+  function setRail(on) {
+    document.documentElement.classList.toggle('bt-rail', on);
+    if (railBtn) railBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try { localStorage.setItem('bdris-tools-rail', on ? '1' : '0'); } catch (e) {}
+  }
+  if (railBtn) railBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  if (collapse) collapse.addEventListener('click', function () { setRail(true); });
+  var navSearch = document.getElementById('btNavSearch');
+  if (navSearch) navSearch.addEventListener('input', function () {
+    var q = navSearch.value.trim().toLowerCase();
+    document.querySelectorAll('.bt-nav .bt-link').forEach(function (a) {
+      var label = a.querySelector('.bt-link-label');
+      var t = label ? label.textContent.toLowerCase() : '';
+      a.style.display = !q || t.indexOf(q) !== -1 ? '' : 'none';
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && navSearch && document.activeElement !== navSearch && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      navSearch.focus();
+    }
+  });
+})();
+</script>
 <script>
 (function () {
     var form = document.getElementById('searchForm');

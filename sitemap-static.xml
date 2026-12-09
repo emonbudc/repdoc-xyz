@@ -515,6 +515,17 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://repdoc.xyz/blogs/bdris-tools-ki/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://repdoc.xyz/blogs/uploads/cover-33-bdris-tools.webp</image:loc>
+      <image:title>BDRIS Tools কি? জন্ম নিবন্ধনের আবেদন থেকে সংশোধন — সব কাজ এক টুলে, তাও আবার সম্পূর্ণ ফ্রি!</image:title>
+      <image:caption>ইউনিয়ন পরিষদের অফিসে অপারেটর ল্যাপটপে BDRIS Tools ড্যাশবোর্ডে কাজ করছেন, ডেস্কে জন্ম নিবন্ধনের কাগজপত্র, সনদ ও QR কোডসহ স্মার্টফোন, সামনে সন্তানসহ একটি পরিবার আবেদন কপি নিচ্ছে — নেভি-নীল ফ্ল্যাট ইলাস্ট্রেশন, ছবিতে কোনো লেখা নেই</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://repdoc.xyz/blogs/registryr-por-koroniyo/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
@@ -538,7 +549,7 @@
   </url>
   <url>
     <loc>https://repdoc.xyz/blogs/jonmo-nibondhon-jachai-guide/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -670,7 +681,7 @@
   </url>
   <url>
     <loc>https://repdoc.xyz/blogs/jonmo-nibondhon-abedon-guide/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>

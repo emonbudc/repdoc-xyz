@@ -805,7 +805,6 @@ function repdoc_ensure_schema(PDO $db): void
         starts_at DATETIME NOT NULL,
         expires_at DATETIME NOT NULL,
         created_by INT NOT NULL DEFAULT 0,
-        plan_key VARCHAR(32) NOT NULL DEFAULT '',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
 
@@ -1009,7 +1008,6 @@ function repdoc_ensure_schema(PDO $db): void
         ['office_profiles', 'website', 'ALTER TABLE office_profiles ADD COLUMN website ' . ($mysql ? 'VARCHAR(190)' : 'TEXT')],
         ['office_profiles', 'logo_path', 'ALTER TABLE office_profiles ADD COLUMN logo_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
         ['office_profiles', 'stamp_path', 'ALTER TABLE office_profiles ADD COLUMN stamp_path ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
-        ['subscription_grants', 'plan_key', "ALTER TABLE subscription_grants ADD COLUMN plan_key VARCHAR(32) NOT NULL DEFAULT ''"],
         ['users', 'login_verified_at', 'ALTER TABLE users ADD COLUMN login_verified_at DATETIME NULL'],
         ['users', 'photo', "ALTER TABLE users ADD COLUMN photo VARCHAR(255) NOT NULL DEFAULT ''"],
         ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
@@ -2680,26 +2678,6 @@ function charge_tool(string $toolKey, string $ref = ''): array
     // An active subscription covers every generator — no per-use charge
     // (src/subscription.php; loaded at the end of this file).
     if (user_has_active_subscription($userId)) {
-        // Tier plans (Pro/Heavy/Max) carry a per-calendar-month quota.
-        // The gate binds only active tier-plan holders: generators
-        // always count, other tools only when they carry a price
-        // (free tools never consume quota). Legacy subscribers pass
-        // through untouched (repdoc_plan_quota_gate fails open).
-        $isGenerator = in_array($toolKey, ['birth_generator', 'death_generator', 'smartnid', 'cvmaker', 'nid'], true)
-            || str_starts_with($toolKey, 'prottoyon');
-        if ($isGenerator || tool_price($toolKey) > 0) {
-            $gate = repdoc_plan_quota_gate($userId, $isGenerator ? 'generator' : 'tool');
-            if (!$gate['allowed']) {
-                log_usage($userId, $toolKey, 'denied_quota', 'plan:' . (string) ($gate['plan']['key'] ?? ''));
-                return [
-                    'ok'      => false,
-                    'charged' => 0,
-                    'balance' => $balance,
-                    'reason'  => 'quota',
-                    'message' => 'আপনার প্ল্যানের মাসিক লিমিট শেষ হয়ে গেছে। প্ল্যান আপগ্রেড করুন: ' . repdoc_url('public/subscribe/'),
-                ];
-            }
-        }
         log_usage($userId, $toolKey, 'ok', 'subscription');
         return ['ok' => true, 'charged' => 0, 'balance' => $balance, 'reason' => 'subscription', 'message' => ''];
     }

@@ -36,12 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $label = trim((string) ($_POST['label_' . $key] ?? $def['label']));
             $months = max(1, (int) ($_POST['months_' . $key] ?? $def['months']));
             $price = max(0, (int) ($_POST['price_' . $key] ?? $def['price']));
-            $plans[] = [
-                'key' => $key, 'label' => $label !== '' ? $label : $def['label'], 'months' => $months, 'price' => $price,
-                'tool_quota' => max(0, (int) ($_POST['tool_quota_' . $key] ?? $def['tool_quota'] ?? 0)),
-                'bdris_quota' => max(0, (int) ($_POST['bdris_quota_' . $key] ?? $def['bdris_quota'] ?? 0)),
-                'generator_quota' => max(0, (int) ($_POST['generator_quota_' . $key] ?? $def['generator_quota'] ?? 0)),
-            ];
+            $plans[] = ['key' => $key, 'label' => $label !== '' ? $label : $def['label'], 'months' => $months, 'price' => $price];
         }
         $saved = repdoc_subscription_save_settings([
             'bkash_number'      => trim((string) ($_POST['bkash_number'] ?? '')),
@@ -63,18 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'grant') {
         $who = trim((string) ($_POST['user_ref'] ?? ''));
         $months = max(1, min(120, (int) ($_POST['months'] ?? 0)));
-        $price = 0;
-        $planKey = '';
-        $planLabel = '';
-        $grantPlan = repdoc_subscription_plan(trim((string) ($_POST['grant_plan'] ?? '')));
-        if ($grantPlan !== null) {
-            // Plan selected: months/price/quotas come from the plan and
-            // the grant carries its key, so the monthly quotas bind.
-            $months = max(1, (int) $grantPlan['months']);
-            $price = max(0, (int) $grantPlan['price']);
-            $planKey = (string) $grantPlan['key'];
-            $planLabel = (string) $grantPlan['label'];
-        }
         $target = null;
         $db = repdoc_db();
         if ($db && $who !== '') {
@@ -90,9 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($target === null) {
             flash_set('error', 'ব্যবহারকারী পাওয়া যায়নি — সঠিক ইমেইল বা আইডি দিন।');
         } else {
-            $expires = repdoc_subscription_grant((int) $target['id'], $months, $price, 'manual', '', $adminId, $planKey);
+            $expires = repdoc_subscription_grant((int) $target['id'], $months, 0, 'manual', '', $adminId);
             flash_set($expires ? 'ok' : 'error', $expires
-                ? $target['fullname'] . '-কে ' . ($planLabel !== '' ? $planLabel . ' প্ল্যানে ' : '') . $months . ' মাসের সাবস্ক্রিপশন দেওয়া হয়েছে। মেয়াদ শেষ: ' . $expires
+                ? $target['fullname'] . '-কে ' . $months . ' মাসের সাবস্ক্রিপশন দেওয়া হয়েছে। মেয়াদ শেষ: ' . $expires
                 : 'গ্রান্ট করা যায়নি।');
         }
         redirect('subscriptions.php');
@@ -166,18 +149,6 @@ admin_notice();
                     <label>দাম (৳)</label>
                     <input type="number" name="price_<?= e($p['key']) ?>" value="<?= (int) $p['price'] ?>" min="0" max="100000">
                 </div>
-                <div style="flex:1;min-width:90px">
-                    <label>টুল কোটা/মাস (০ = আনলিমিটেড)</label>
-                    <input type="number" name="tool_quota_<?= e($p['key']) ?>" value="<?= (int) ($p['tool_quota'] ?? 0) ?>" min="0" max="100000">
-                </div>
-                <div style="flex:1;min-width:90px">
-                    <label>BDRIS কোটা/মাস (০ = আনলিমিটেড)</label>
-                    <input type="number" name="bdris_quota_<?= e($p['key']) ?>" value="<?= (int) ($p['bdris_quota'] ?? 0) ?>" min="0" max="100000">
-                </div>
-                <div style="flex:1;min-width:90px">
-                    <label>জেনারেটর কোটা/মাস (০ = আনলিমিটেড)</label>
-                    <input type="number" name="generator_quota_<?= e($p['key']) ?>" value="<?= (int) ($p['generator_quota'] ?? 0) ?>" min="0" max="100000">
-                </div>
             </div>
         <?php endforeach; ?>
         <label class="field adm-switch-row" style="margin-top:6px">
@@ -234,17 +205,8 @@ admin_notice();
                 <label for="user_ref">ব্যবহারকারীর ইমেইল বা আইডি</label>
                 <input type="text" id="user_ref" name="user_ref" placeholder="email@example.com বা 42">
             </div>
-            <div class="field" style="flex:1;min-width:170px;margin:0">
-                <label for="grant_plan">প্ল্যান (কোটাসহ)</label>
-                <select id="grant_plan" name="grant_plan">
-                    <option value="">কাস্টম — শুধু মাস (কোটা নেই)</option>
-                    <?php foreach ($planRows as $p): ?>
-                        <option value="<?= e($p['key']) ?>"><?= e($p['label']) ?> — <?= (int) $p['months'] ?> মাস · ৳<?= (int) $p['price'] ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
             <div class="field" style="flex:1;min-width:110px;margin:0">
-                <label for="months">মেয়াদ (মাস) — শুধু কাস্টমে</label>
+                <label for="months">মেয়াদ (মাস)</label>
                 <input type="number" id="months" name="months" value="1" min="1" max="120">
             </div>
             <button type="submit" class="btn btn-primary">গ্রান্ট করুন</button>
@@ -259,11 +221,10 @@ admin_notice();
             <p style="margin:0">এখনো কোনো সক্রিয় সাবস্ক্রাইবার নেই।</p>
         <?php else: ?>
             <table class="data">
-                <thead><tr><th>ব্যবহারকারী</th><th>ইমেইল</th><th>প্ল্যান</th><th>মেয়াদ শেষ</th></tr></thead>
+                <thead><tr><th>ব্যবহারকারী</th><th>ইমেইল</th><th>মেয়াদ শেষ</th></tr></thead>
                 <tbody>
                 <?php foreach ($subscribers as $s): ?>
-                    <?php $sPlan = user_current_plan((int) $s['id']); ?>
-                    <tr><td><?= e((string) $s['fullname']) ?></td><td><?= e((string) $s['email']) ?></td><td><?= $sPlan !== null ? e((string) $sPlan['label']) : '—' ?></td><td><?= e((string) $s['until']) ?></td></tr>
+                    <tr><td><?= e((string) $s['fullname']) ?></td><td><?= e((string) $s['email']) ?></td><td><?= e((string) $s['until']) ?></td></tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>

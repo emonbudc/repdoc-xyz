@@ -722,3 +722,26 @@ body.bt-form .cp-phone-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:f
 @media print{
   body.bt-form .cp-record-strip{display:none!important}
 }
+
+/* ── Death form (death.php) ───────────────────────────────
+   Same shell + card system (body.bt-form). Death-only pieces:
+   the one-line captcha row (image | input | search button —
+   the owner's rule, shared pattern with correction), the
+   searched-record box, the OTP box and the checkbox row. */
+body.bt-form #dpForm{max-width:860px}
+body.bt-form .dp-narrow{max-width:860px}
+body.bt-form .alert.info{background:#eff6ff;border:1px solid #cfe0ff;color:#1e4f9c}
+body.bt-form .dp-captcha-row{display:flex;align-items:stretch;gap:10px;margin-top:14px}
+body.bt-form .dp-captcha-row img{width:132px;max-width:38%;height:auto;min-height:44px;object-fit:contain;border:1.5px solid #e3e8f0;border-radius:10px;background:#f4f8ff}
+body.bt-form .dp-captcha-row .field{flex:1 1 auto;min-width:0}
+body.bt-form .dp-captcha-row .btn{flex:0 0 auto;min-height:44px}
+body.bt-form .dp-record{border:1.5px solid #dbeafe;background:#f4f8ff;border-radius:12px;padding:14px 16px}
+body.bt-form .dp-record h3{margin:0 0 6px;font-size:16px;font-weight:700;color:#0a2540}
+body.bt-form .dp-record p{margin:3px 0;font-size:13.5px;color:#4b5563}
+body.bt-form .dp-otp-box{margin-top:16px;border:1.5px solid #dbeafe;background:#fbfdff;border-radius:12px;padding:16px}
+body.bt-form .dp-otp-box p{margin:0 0 10px;font-size:13.5px;color:#374151}
+body.bt-form .dp-check{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13.5px;font-weight:500;color:#1f2937;cursor:pointer}
+body.bt-form .dp-check input{width:17px;height:17px;accent-color:#1677ff;flex:0 0 auto}
+@media (max-width:640px){
+  body.bt-form .dp-captcha-row img{width:104px}
+}

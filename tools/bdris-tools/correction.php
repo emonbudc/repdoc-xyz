@@ -1812,66 +1812,8 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
 
 function cp_extra_styles(): void
 {
-    echo '<style>
-.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 2px;font-size:12px}
-.steps>span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #d7e5dc;border-radius:999px;background:#fff;color:#63766c;font-weight:600}
-.steps>span.on{background:#eaf6ef;border-color:#b9ddc9;color:#0f5e43}
-.steps .live-pill{margin-left:auto;border-color:#cfe3d8;background:#f6fbf8;color:#0d6b43}
-.steps .live-pill i{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
-.captcha-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f8fbf9;border:1px dashed #cfe0d7;border-radius:11px;padding:12px}
-.captcha-box img{height:48px;width:auto;border-radius:6px;background:#fff;border:1px solid #e2eae5;padding:3px}
-.captcha-box small{color:#63766c}
-.record{background:#f8fbf9;border:1px solid #e2eae5;border-radius:11px;padding:14px 16px;margin:4px 0 12px}
-.record h3{margin:0 0 4px;font-size:16px}
-.record p{margin:2px 0;color:#52665b;font-size:12.5px}
-.btn-danger{background:#fef5f4;border-color:#f3c5bf;color:#b42318}
-.btn-danger:hover{background:#fdecea}
-.btn-soft{background:#eef6f2;border-color:#cfe3d8;color:#0f5e43}
-.btn-soft:hover{background:#e3f1e9}
-.alert.ok{background:#f0fbf5;border-color:#bfe6d2;color:#0d6b43}
-.alert.info{background:#f2f7ff;border-color:#c9dbf5;color:#1d4e89}
-.file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2eae5;border-radius:9px;margin-top:8px;font-size:12.5px;background:#fbfdfc}
-.file-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.otp-box{background:#f6fbf8;border:1px solid #d7e5dc;border-radius:11px;padding:14px 16px;margin-top:12px}
-.muted{color:#63766c;font-size:12px}
-.corr-table-wrap{overflow-x:auto;border:1px solid #e2eae5;border-radius:11px;background:#fff}
-.corr-table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px;font-size:12.5px}
-.corr-table th,.corr-table td{padding:10px 11px;border-bottom:1px solid #eef3f0;vertical-align:middle;text-align:left}
-.corr-table thead th{background:#f4f9f6;color:#3d5247;font-size:11.5px;letter-spacing:.2px;position:sticky;top:0;z-index:1}
-.corr-table tbody tr:last-child th,.corr-table tbody tr:last-child td{border-bottom:0}
-.corr-table tbody th{width:21%;font-weight:600;color:#243b30;background:#fbfdfc}
-.corr-table tbody th small{display:block;font-weight:400;color:#8a9a90;font-size:10.5px;margin-top:2px}
-.corr-table td.cur{width:22%;color:#52665b;background:#fbfdfc}
-.corr-table td:nth-child(3){width:30%}
-.corr-table td:nth-child(4){width:27%}
-.corr-table input,.corr-table select{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:#fff;border:1px solid #cfded5;border-radius:8px;padding:8px 9px;outline:none}
-.corr-table input:focus,.corr-table select:focus{border-color:#8fb7a4;box-shadow:0 0 0 3px rgba(15,94,67,.10)}
-.corr-table td:nth-child(4) input{background:#fbfdfc;color:#3d5247}
-.save-state{float:right;font-size:11px;color:#63766c;background:#f4f9f6;border:1px solid #e2eae5;border-radius:999px;padding:5px 9px;margin-top:4px}
-.save-state.saving{color:#8a6d1d;background:#fff8e8;border-color:#f0e0b8}
-.save-state.saved{color:#0d7b4f;background:#eef9f2;border-color:#c9ebd8}
-.save-state.error{color:#b42318;background:#fef5f4;border-color:#f3c5bf}
-.addr-correction{margin-top:10px;padding:14px;border:1px solid #dbe8df;border-radius:12px;background:#f8fbf9}
-.addr-correction .hint{display:block;margin-top:10px;font-size:11px;color:#63766c;font-weight:400}
-.file-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
-.file-picker input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.file-pick-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid #cfe3d8;border-radius:8px;background:#eef6f2;color:#0f5e43;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.file-pick-btn:hover{background:#e3f1e9}
-.file-pick-name{font-size:11.5px;color:#63766c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.file-preview{margin-top:10px;padding:8px;border:1px solid #d9e5de;border-radius:10px;background:#f7faf8;max-width:220px}
-.file-preview img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:7px}
-.file-preview-pdf{display:inline-flex;align-items:center;justify-content:center;min-width:74px;min-height:42px;padding:6px 12px;border-radius:7px;background:#fdeceb;color:#a0251c;font-size:12px;font-weight:700}
-.upload-progress{margin-top:10px}
-.upload-progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:6px;font-size:11.5px;color:#63766c}
-.upload-bar{height:8px;border-radius:999px;background:#e4eee9;overflow:hidden}
-.upload-bar i{display:block;height:100%;width:0;border-radius:999px;background:#0f5e43;transition:width .2s ease}
-.upload-progress.error .upload-bar i{background:#b3261e}
-.upload-progress.error .upload-progress-top{color:#b3261e}
-.phone-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
-.phone-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:700px){.phone-row{grid-template-columns:1fr}.phone-actions{justify-content:flex-start}}
-@media(max-width:640px){.corr-table-wrap{border-radius:10px}.corr-table{min-width:700px}}
-</style>';
+    // The redesign's component styles live in the shared stylesheet
+    // (assets/bdris-redesign.css); nothing page-local remains.
 }
 
 $cpRelations = [
@@ -2261,86 +2203,175 @@ function cp_page_open(string $title): void
 {
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
-    ob_start();
-    require __DIR__ . '/marquee.php';
-    $mqHtml = (string) ob_get_clean();
+    // ── Shell context (presentation only; reads the existing session) ──
+    // Same role-aware shell as the birth form (form.php): admins get
+    // the admin tag/panel link, entrepreneurs the UDC one.
+    $cpMe = function_exists('current_user') ? current_user() : null;
+    $cpIsAdmin = function_exists('is_admin') ? is_admin() : false;
+    $cpName = $cpMe
+        ? (trim((string)($cpMe['fullname'] ?? '')) !== '' ? (string)$cpMe['fullname'] : (string)($cpMe['email'] ?? ''))
+        : '';
+    $cpPhoto = ($cpMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($cpMe['id'] ?? 0)) : '';
+    $cpAvatar = $cpPhoto !== '' ? $cpPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $cpPanelHome = $cpIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $cpRoleTag = $cpIsAdmin ? 'Admin' : 'UDC Panel';
+    $cpLogout = repdoc_url('public/logout.php');
+    $cpSite = repdoc_url('');
+    $cpTopTitle = $title === 'সংশোধন আবেদন সফল' ? 'সংশোধন আবেদন — রেজাল্ট' : 'সংশোধন আবেদন';
     echo '<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b57d0">
+<meta name="theme-color" content="#0A2540">
 <title>' . cp_h($title) . '</title>
 <link rel="icon" href="assets/repdoc/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/repdoc/favicon.png">
 <link rel="apple-touch-icon" href="assets/repdoc/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#132a20;--muted:#63766c;--line:#e2eae5;--paper:#f3f7f4;--card:#fff;--brand:#0f5e43;--brand-deep:#0a4230;--danger:#b42318;--ok:#0d7a4c;--radius:15px;--shadow-1:0 1px 2px rgba(16,42,34,.04),0 2px 8px -2px rgba(16,42,34,.05);--shadow-2:0 1px 2px rgba(16,42,34,.04),0 18px 40px -24px rgba(16,42,34,.18);--font-bn:\'Anek Bangla\',\'Noto Sans Bengali\',system-ui,-apple-system,\'Segoe UI\',sans-serif;--font-en:\'Inter\',system-ui,-apple-system,\'Segoe UI\',sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-bn);font-size:14px;line-height:1.55;background-image:radial-gradient(700px 320px at 50% -160px,rgba(15,94,67,.08),transparent 70%)}
-a{color:var(--brand)}
-.wrap{width:min(980px,calc(100% - 32px));margin:0 auto}
-.top{padding:18px 0 8px}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px}
-.seal{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#127a55,#0a4230);color:#fff;font-size:18px;font-weight:700;box-shadow:0 10px 18px -12px rgba(10,66,48,.8)}
-.brand strong{display:block;font-size:17px;letter-spacing:.1px}
-.brand small{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.3px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
-.btn-main{background:linear-gradient(180deg,#127a55,#0c563e);border-color:#0a4a35;color:#fff;box-shadow:0 1px 2px rgba(10,66,48,.28),0 10px 20px -12px rgba(10,66,48,.6)}
-.btn-main:hover{background:linear-gradient(180deg,#168761,#0e5f45)}
-.btn-ghost{background:#fff;border-color:#cbd9d1;color:var(--brand-deep);box-shadow:var(--shadow-1)}
-.btn-ghost:hover{background:#f5faf7;border-color:#b7cbc0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-2);margin:16px 0;overflow:hidden}
-.card-head{padding:18px 22px 0}
-.card-head h1{font-size:19px;margin:0 0 4px}
-.card-head p{margin:0;color:var(--muted);font-size:12.5px}
-.card-body{padding:18px 22px 22px}
-.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#eaf3ee;color:var(--brand-deep);font-size:12.5px;font-weight:700;margin-right:8px}
-.sec-title{display:flex;align-items:center;font-size:16px;font-weight:700;margin:0 0 14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#3d5247;font-weight:600}
-.field b{color:var(--danger)}
-.field input,.field select,.field textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #cfded5;border-radius:9px;padding:9px 11px;outline:none;width:100%}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#8fb7a4;box-shadow:0 0 0 3px rgba(15,94,67,.10)}
-.field small{font-size:11px;color:var(--muted);font-weight:400}
-.full{grid-column:1/-1}
-.check{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:#3d5247;margin:12px 0}
-.check input{width:17px;height:17px;accent-color:var(--brand)}
-.alert{font-size:12.5px;line-height:1.6;padding:12px 15px;border-radius:11px;margin-bottom:16px;border:1px solid #f3c5bf;background:#fef5f4;color:#7a1f17}
-.alert ul{margin:6px 0 0;padding-left:18px}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#0a4230,#0f5e43 60%,#13724f);color:#fff;border-radius:13px;padding:18px 20px;margin:4px 0 8px;box-shadow:0 18px 32px -22px rgba(10,66,48,.85)}
-.hero span{display:block;font-size:11.5px;letter-spacing:.4px;opacity:.82}
-.hero strong{display:block;font-size:23px;font-family:var(--font-en);letter-spacing:.4px}
-.hero .time{font-size:14px;font-family:var(--font-bn);font-weight:600}
-.kv{display:grid;grid-template-columns:190px 1fr;gap:9px 16px;font-size:13px;background:#f8faf9;border:1px solid var(--line);border-radius:11px;padding:15px;margin:12px 0}
-.kv span{color:var(--muted)}
-.kv strong{font-weight:600}
-.notice{font-size:12.5px;line-height:1.6;padding:11px 14px;border-radius:10px;border:1px solid #eee2c6;background:#fdfbf4;color:#6a5624;margin-top:14px}
-footer{padding:10px 0 34px;color:var(--muted);font-size:11.5px;text-align:center}
-.hidden{display:none!important}
-@media(max-width:700px){.grid2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.card-head,.card-body{padding-left:16px;padding-right:16px}.hero strong{font-size:20px}.save-state{float:none;display:inline-flex;margin:8px 0 0;max-width:100%;white-space:nowrap}}
-@media print{:root{--font-bn:\'Hind Siliguri\',\'Noto Sans Bengali\',system-ui,-apple-system,\'Segoe UI\',sans-serif}.top,.actions,.notice,footer,.no-print{display:none!important}body{background:#fff;background-image:none}.wrap{width:100%}.card{box-shadow:none;border:0;margin:0;border-radius:0}.hero{background:#fff;color:#000;border:1px solid #bbb;box-shadow:none}.hero span{opacity:1;color:#444}.kv{break-inside:avoid}}
-</style>
-<link rel="stylesheet" href="assets/repdoc/forms.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=13">
+<script>/* Rail state before paint, so the sidebar never flashes wide. */
+try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
-<body>' . $mqHtml . '
-<header class="site-head"><div class="wrap head-inner"><a class="brand" href="index.php" aria-label="Repdoc"><img src="assets/repdoc/logo.png" alt="Repdoc" width="120" height="40" decoding="async"><span class="brand-copy"><strong>Repdoc</strong><small>BDRIS আবেদন ব্যবস্থাপনা</small></span></a><nav class="main-nav" aria-label="প্রধান মেনু"><a href="index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>হোম</a><a href="find/index.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/></svg>জন্ম সার্চ</a><a href="saved.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>সংরক্ষিত আবেদন</a><a href="death.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>মৃত্যু নিবন্ধন</a><a class="active" href="correction.php" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 20 9-9-4-4-9 9-1 5z"/><path d="m14 8 4 4"/></svg>সংশোধন আবেদন</a></nav><a class="login-pill" href="form.php"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>নতুন আবেদন</a></div></header>
-<section class="hero-banner"><div class="wrap hero-inner"><div class="hero-copy"><h1>জন্ম নিবন্ধন সংশোধন</h1><p>নাম, জন্ম তারিখ ও অন্যান্য তথ্য সংশোধনের আবেদন সহজে জমা দিন।</p></div><svg class="hero-art" viewBox="0 0 300 140" fill="none" aria-hidden="true"><path d="M18 121h264" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/><path d="M36 121V78l22-13 22 13v43M46 121V92h24v29M88 121V66l18-10 18 10v55M96 121V92h20v29M188 121V84l16-9 16 9v37M196 121V98h16v23" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="118" y="14" width="92" height="112" rx="8" fill="#fff" opacity=".97"/><rect x="132" y="31" width="64" height="7" rx="3.5" fill="#d9e7ff"/><rect x="132" y="47" width="49" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="60" width="64" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="73" width="57" height="6" rx="3" fill="#d9e7ff"/><rect x="132" y="86" width="40" height="6" rx="3" fill="#d9e7ff"/><circle cx="230" cy="82" r="28" fill="#12a065"/><path d="m217 82 9 9 17-18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></section>
-<div class="wrap"><div class="quickbar"><div class="qb-note"><span class="qb-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg></span><div><strong>আবেদন ফর্ম</strong><small>তথ্য পূরণ করে সংশোধনের আবেদন জমা দিন</small></div></div><form class="quick-search" action="find/index.php" method="get" role="search"><input type="search" name="q" placeholder="নাম বা নিবন্ধন নম্বর..." aria-label="জন্ম রেকর্ড খুঁজুন"><button type="submit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>খুঁজুন</button></form><div class="qb-links"><a class="qb-link" href="form.php">জন্ম নিবন্ধন</a><a class="qb-link" href="death.php">মৃত্যু নিবন্ধন</a><a class="qb-link" href="correction.php">সংশোধন</a><a class="qb-link" href="find/index.php">জন্ম সার্চ</a><a class="qb-link primary" href="saved.php">সংরক্ষিত আবেদন</a></div></div></div>
+<body class="bt-form">
+<div class="bt-shell">
+<div class="bt-scrim" id="btScrim" hidden></div>
+
+<aside class="bt-sidebar ' . ($cpIsAdmin ? 'bt-sidebar-admin' : 'bt-sidebar-udc') . '" id="btSidebar" aria-label="' . cp_h($cpRoleTag) . ' panel">
+  ' . ($cpIsAdmin ? '
+  <div class="bt-brand-row">
+    <a class="bt-brand" href="' . cp_h($cpPanelHome) . '" aria-label="Repdoc ' . cp_h($cpRoleTag) . ' — প্যানেল হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
+    </a>
+    <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
+      <span class="mi" aria-hidden="true">chevron_left</span>
+    </button>
+  </div>
+
+  <div class="bt-nav-search">
+    <span class="mi" aria-hidden="true">search</span>
+    <input type="search" id="btNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="মেনু খুঁজুন">
+    <kbd aria-hidden="true">/</kbd>
+  </div>' : '
+  <a class="bt-brand-udc" href="' . cp_h($cpPanelHome) . '" aria-label="Repdoc UDC Panel — প্যানেল হোম">
+    <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+  </a>
+  <p class="bt-side-caption">UDC Panel</p>') . '
+
+  <nav class="bt-nav" aria-label="BDRIS Tools মেনু">
+    <a class="bt-link" href="index.php"><span class="mi" aria-hidden="true">grid_view</span><span class="bt-link-label">ড্যাশবোর্ড</span></a>
+    <p class="bt-side-label">আবেদন</p>
+    <a class="bt-link" href="form.php"><span class="mi" aria-hidden="true">child_care</span><span class="bt-link-label">জন্ম নিবন্ধন</span></a>
+    <a class="bt-link" href="death.php"><span class="mi" aria-hidden="true">church</span><span class="bt-link-label">মৃত্যু নিবন্ধন</span></a>
+    <a class="bt-link is-active" href="correction.php" aria-current="page"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
+    <p class="bt-side-label">রেকর্ড</p>
+    <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
+  </nav>
+
+  <div class="bt-side-user">
+    <img class="bt-avatar" src="' . cp_h($cpAvatar) . '" alt="" aria-hidden="true">
+    <span class="bt-who"><strong>' . cp_h($cpName) . '</strong><span>' . cp_h($cpRoleTag) . '</span></span>
+    <span class="bt-side-actions">
+      <a class="bt-icon-btn" href="' . cp_h($cpSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
+      <a class="bt-icon-btn" href="' . cp_h($cpLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </span>
+  </div>
+</aside>
+
+<div class="bt-content">
+  <header class="bt-topbar">
+    <button type="button" class="bt-icon-btn bt-menu-btn" id="btMenuBtn" aria-label="মেনু খুলুন" aria-controls="btSidebar" aria-expanded="false">
+      <span class="mi" aria-hidden="true">menu</span>
+    </button>
+    <button type="button" class="bt-icon-btn bt-rail-btn" id="btRailBtn" aria-label="সাইডবার দেখান/লুকান" title="সাইডবার দেখান/লুকান" aria-pressed="false">
+      <span class="mi" aria-hidden="true">view_sidebar</span>
+    </button>
+    <a class="bt-topbar-brand" href="' . cp_h($cpPanelHome) . '" aria-label="Repdoc ' . cp_h($cpRoleTag) . ' — প্যানেল হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+    </a>
+    <p class="bt-topbar-title">' . ($cpIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur">' . cp_h($cpTopTitle) . '</span></p>
+    <div class="bt-topbar-right">
+      <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
+      <span class="bt-topbar-user"' . ($cpMe ? ' title="' . cp_h((string)($cpMe['email'] ?? '')) . '"' : '') . '>
+        <img class="bt-avatar" src="' . cp_h($cpAvatar) . '" alt="" aria-hidden="true">
+        <span class="bt-who"><strong>' . cp_h($cpName) . '</strong></span>
+      </span>
+      <a class="bt-icon-btn" href="' . cp_h($cpLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
+    </div>
+  </header>
 ';
 }
 
 function cp_page_close(): void
 {
-    echo '<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS আবেদন ব্যবস্থাপনা</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="index.php">হোম</a><a href="saved.php">সংরক্ষিত আবেদন</a><a href="form.php">জন্ম নিবন্ধন</a><a href="death.php">মৃত্যু নিবন্ধন</a><a href="correction.php">সংশোধন আবেদন</a><a href="find/index.php">জন্ম সার্চ</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+    echo <<<'HTML'
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+</div>
+</div>
+
+<nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
+  <a href="index.php"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
+  <a href="form.php"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
+  <a class="is-active" href="correction.php" aria-current="page"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
+  <a href="death.php"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
+</nav>
+<script>
+(function () {
+  var sidebar = document.getElementById('btSidebar');
+  var scrim = document.getElementById('btScrim');
+  var menuBtn = document.getElementById('btMenuBtn');
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', open);
+    if (scrim) scrim.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+  var railBtn = document.getElementById('btRailBtn');
+  var collapse = document.getElementById('btCollapse');
+  function setRail(on) {
+    document.documentElement.classList.toggle('bt-rail', on);
+    if (railBtn) railBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try { localStorage.setItem('bdris-tools-rail', on ? '1' : '0'); } catch (e) {}
+  }
+  if (railBtn) railBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  if (collapse) collapse.addEventListener('click', function () { setRail(true); });
+  var navSearch = document.getElementById('btNavSearch');
+  if (navSearch) navSearch.addEventListener('input', function () {
+    var q = navSearch.value.trim().toLowerCase();
+    document.querySelectorAll('.bt-nav .bt-link').forEach(function (a) {
+      var label = a.querySelector('.bt-link-label');
+      var t = label ? label.textContent.toLowerCase() : '';
+      a.style.display = !q || t.indexOf(q) !== -1 ? '' : 'none';
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && navSearch && document.activeElement !== navSearch && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      navSearch.focus();
+    }
+  });
+})();
+</script>
 </body>
-</html>';
+</html>
+HTML;
 }
+
 
 function cp_row(string $label, string $value): void
 {
@@ -2374,68 +2405,70 @@ if (isset($_GET['done'])) {
         return $v !== '' ? $v : $fallback;
     };
     cp_page_open('সংশোধন আবেদন সফল');
-    cp_extra_styles();
+    // Result view — the preview's minimal ID card (same as the birth
+    // form's): white card, black outline, copy button, 4-cell summary
+    // and the three actions. The full record lives in saved.php.
+    $cpRef = (string)($d['application'] ?? '');
+    $cpCopyUrl = $cpRef !== '' ? 'copy.php?id=' . rawurlencode($cpRef) : '';
+    $cpBnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    $cpDobEn = str_replace($cpBnDigits, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], $pick('dob'));
+    $cpIdShown = $appNo !== '' ? $appNo : $cpRef;
+    $cpCopyText = "সংশোধন\n\n" . $cpIdShown . "\n\n" . $pick('name_bn') . ' | ' . $pick('father_bn') . ' | ' . $pick('mother_bn');
     ?>
-    <main id="cpApp"><div class="wrap">
-    <div class="steps"><span class="on">১. জন্ম তথ্য সার্চ</span><span class="on">২. তথ্য ও সংযুক্তি</span><span class="on">৩. OTP ও জমা</span><span class="live-pill"><i></i> Live BDRIS</span></div>
-    <div class="card"><div class="card-body">
-    <div class="hero"><div><span>বিআরআইএস আবেদন নম্বর</span><strong><?php echo cp_h($appNo !== '' ? $appNo : '—'); ?></strong></div><div><span>জমা দেওয়ার শেষ তারিখ</span><strong class="time"><?php echo cp_h($deadline !== '' ? $deadline : '—'); ?></strong></div><div><span>জমার সময়</span><strong class="time"><?php echo cp_h($pick('submitted_at')); ?></strong></div></div>
-    <div class="alert ok" style="margin-top:16px"><strong>আবেদন সফলভাবে জমা হয়েছে।</strong> আবেদনটি সংশ্লিষ্ট কার্যালয়ে দাখিল হয়েছে।</div>
-    <div class="sec-title" style="margin-top:18px"><span class="num">১</span>আবেদনের তথ্য</div>
-    <div class="kv">
-    <?php cp_row('কার্যালয়', $pick('office')); cp_row('জমা দেওয়ার শেষ তারিখ', $deadline); cp_row('সম্পর্ক', $pick('relation')); cp_row('মোবাইল', $pick('phone')); cp_row('ইমেইল', $pick('email')); cp_row('স্থানীয় রেফারেন্স', $pick('application')); ?>
+    <main class="bt-main" id="cpApp">
+    <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
+    <div class="bd-result">
+    <div class="bd-id-card">
+    <span class="bd-id-label">আবেদন আইডি</span>
+    <div class="bd-id-row">
+    <strong class="bd-id-value"><?php echo cp_h($cpIdShown !== '' ? $cpIdShown : '—'); ?></strong>
+    <button type="button" class="bd-copy-btn" id="bdCopyBtn"><span class="mi" aria-hidden="true">content_copy</span><span id="bdCopyBtnText">কপি করুন</span></button>
     </div>
-    <div class="sec-title"><span class="num">২</span>জন্মগ্রহণকারীর তথ্য</div>
-    <div class="kv">
-    <?php cp_row('নাম (বাংলা)', $pick('name_bn')); cp_row('নাম (English)', $pick('name_en')); cp_row('জন্ম নিবন্ধন নম্বর', $pick('brn')); cp_row('জন্ম তারিখ', $pick('dob')); cp_row('লিঙ্গ', $pick('gender')); ?>
+    <div class="bd-id-summary">
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>নাম</span><strong><?php echo cp_h($pick('name_bn')); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">calendar_month</span>জন্ম তারিখ</span><strong><?php echo cp_h($cpDobEn); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>পিতার নাম</span><strong><?php echo cp_h($pick('father_bn')); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>মাতার নাম</span><strong><?php echo cp_h($pick('mother_bn')); ?></strong></div>
     </div>
-    <div class="sec-title"><span class="num">৩</span>পিতা-মাতার তথ্য</div>
-    <div class="kv">
-    <?php cp_row('পিতার নাম (বাংলা)', $pick('father_bn')); cp_row('পিতার নাম (English)', $pick('father_en')); cp_row('মাতার নাম (বাংলা)', $pick('mother_bn')); cp_row('মাতার নাম (English)', $pick('mother_en')); ?>
     </div>
-    <div class="sec-title"><span class="num">৪</span>সংশোধনের অনুরোধ</div>
-    <div class="corr-table-wrap"><table class="corr-table">
-    <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th></tr></thead>
-    <tbody>
-    <?php
-    if (!empty($d['corrections']) && is_array($d['corrections'])) {
-        foreach ($d['corrections'] as $c) {
-            $label = (string)($c['label'] ?? cp_info_label((string)($c['id'] ?? '')));
-            $current = (string)($c['current'] ?? '');
-            echo '<tr><th>' . cp_h($label) . '</th><td class="cur">' . ($current !== '' ? cp_h($current) : '<span class="muted">—</span>') . '</td><td>' . cp_h((string)($c['val'] ?? '')) . '</td></tr>';
-        }
-    } else {
-        cp_row('সংশোধনের ধরন', $pick('correction_type'));
-        cp_row('সংশোধিত নাম (বাংলা)', $pick('corrected_name_bn'));
-        cp_row('সংশোধিত নাম (English)', $pick('corrected_name_en'));
-        cp_row('সংশোধিত জন্ম তারিখ', $pick('corrected_dob'));
-        cp_row('সংশোধিত লিঙ্গ', $pick('corrected_gender'));
-    }
-    ?>
-    </tbody></table></div>
-    <?php cp_row('অতিরিক্ত বিবরণ', $pick('correction_details')); ?>
-    <div class="sec-title"><span class="num">৫</span>তথ্য প্রদানকারী/আবেদনকারী</div>
-    <div class="kv">
-    <?php cp_row('নাম', $pick('applicant_name')); cp_row('জন্ম নিবন্ধন নম্বর', $pick('applicant_brn')); cp_row('জন্ম তারিখ', $pick('applicant_dob')); cp_row('জাতীয় পরিচয়পত্র নম্বর', $pick('applicant_nid')); cp_row('ঠিকানা', $pick('applicant_address')); ?>
+    <div class="bd-result-actions">
+    <?php if ($cpCopyUrl !== '') { ?><a class="bd-btn bd-btn-main" href="<?php echo cp_h($cpCopyUrl); ?>" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">description</span>আবেদন কপি প্রিন্ট</a><?php } ?>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo cp_h($cpSelf); ?>?restart=1"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a>
+    <a class="bd-btn bd-btn-ghost" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত আবেদন</a>
     </div>
-    <div class="sec-title"><span class="num">৬</span>সংযুক্তি</div>
-    <div class="kv">
-    <?php
-    $att = is_array($d['attachments'] ?? null) ? $d['attachments'] : [];
-    if ($att) {
-        foreach ($att as $a) {
-            cp_row('সংযুক্তি', trim((string)($a['type_name'] ?? '') . (($a['name'] ?? '') !== '' ? ' — ' . (string)$a['name'] : '')));
-        }
-    } else {
-        cp_row('সংযুক্তি', $pick('attachments_note'));
-    }
-    ?>
     </div>
-    <div class="notice">নিচের প্রিন্ট বাটনে ক্লিক করে আবেদনপত্রটি প্রিন্ট করে প্রয়োজনীয় কাগজপত্রসহ আগামী <strong><?php echo cp_h($deadline !== '' ? $deadline : '—'); ?></strong> তারিখের মধ্যে সংশ্লিষ্ট নিবন্ধকের নিকট দাখিল করুন। আবেদন পত্রের নম্বরটি সংরক্ষণ করুন।</div>
-    <div class="actions no-print" style="margin-top:18px"><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a><a class="btn btn-ghost" href="<?php echo cp_h($cpSelf); ?>?restart=1" data-cp-restart>নতুন সংশোধন আবেদন</a></div>
-    </div></div>
     <?php bt_house_ad('correction-result'); ?>
-    </div></main>
+    </main>
+    <script>
+    (function () {
+        var btn = document.getElementById('bdCopyBtn');
+        if (!btn) return;
+        var txt = document.getElementById('bdCopyBtnText');
+        var data = <?php echo json_encode($cpCopyText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        function done() {
+            btn.classList.add('is-copied');
+            if (txt) txt.textContent = 'কপি হয়েছে';
+            setTimeout(function () { btn.classList.remove('is-copied'); if (txt) txt.textContent = 'কপি করুন'; }, 2200);
+        }
+        function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = data;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+        btn.addEventListener('click', function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(data).then(done, fallback);
+            } else {
+                fallback();
+            }
+        });
+    })();
+    </script>
     <?php
     cp_page_close();
     exit;
@@ -2493,122 +2526,133 @@ $isSel = function (string $value, string $current): string {
 cp_page_open('জন্ম নিবন্ধন সংশোধন আবেদন');
 cp_extra_styles();
 ?>
-<main id="cpApp" data-has-search="<?php echo $hasSearch ? '1' : '0'; ?>"><div class="wrap">
+<main class="bt-main" id="cpApp" data-has-search="<?php echo $hasSearch ? '1' : '0'; ?>">
+<div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
 <?php if ($cpBootError !== '') { ?>
-<div class="alert"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo cp_h($cpBootError); ?><br><a class="btn btn-ghost" style="margin-top:8px" href="<?php echo cp_h($cpSelf); ?>?restart=1" data-cp-restart>আবার চেষ্টা করুন</a></div>
+<div class="alert err"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo cp_h($cpBootError); ?><br><a class="btn btn-ghost btn-sm" style="margin-top:8px" href="<?php echo cp_h($cpSelf); ?>?restart=1" data-cp-restart>আবার চেষ্টা করুন</a></div>
 <?php } ?>
 <?php if (is_array($cpFlash) && !empty($cpFlash['message'])) {
     $flashType = (string)($cpFlash['type'] ?? 'error');
-    $flashClass = $flashType === 'success' ? 'alert ok' : ($flashType === 'info' ? 'alert info' : 'alert');
+    $flashClass = $flashType === 'success' ? 'alert ok' : 'alert err';
     // Error flashes are not rendered as a top banner: init() picks the
     // hidden node up and shows it in the error popup instead.
     $flashExtra = $flashType === 'error' ? ' data-cp-flash-error hidden' : '';
     echo '<div class="' . $flashClass . '"' . $flashExtra . '>' . cp_h((string)$cpFlash['message']) . '</div>';
 } ?>
+<?php
+// Draft-restore bar (server-side autosave is the draft store — see
+// the autosave action): shown when a previous session's entries are
+// back in the form, mirroring the birth form's draft bar.
+$cpDraftData = false;
+if ($hasSearch && empty($st['completed'])) {
+    foreach (['correctedNameBn', 'correctedNameEn', 'correctedDob', 'correctedGender', 'correctedFatherBn', 'correctedFatherEn', 'correctedMotherBn', 'correctedMotherEn', 'correctedThChild', 'correctedNationality', 'correctedNid', 'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality', 'correctionDetails', 'phone', 'birthPlaceWard', 'birthPlaceVillage'] as $cpDk) {
+        if (trim((string)($form[$cpDk] ?? '')) !== '') {
+            $cpDraftData = true;
+            break;
+        }
+    }
+}
+if ($cpDraftData) { ?>
+<div class="cp-draft-wrap"><div class="alert ok bd-draft-bar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে</span><button type="button" class="btn btn-ghost btn-sm" data-cp-restart><span class="mi" aria-hidden="true">delete</span>খসড়া মুছুন</button></div></div>
+<?php } ?>
 <form method="post" action="<?php echo cp_h($cpSelf); ?>" enctype="multipart/form-data" novalidate id="cpForm">
 <div id="cpAlert"></div>
-<?php if ($hasSearch) { ?>
 
-<input type="hidden" name="brn" value="<?php echo cp_h($form['brn']); ?>">
-<input type="hidden" name="dob" value="<?php echo cp_h($form['dob']); ?>">
-<input type="hidden" name="captchaAns" value="<?php echo cp_h((string)($st['captcha_ans'] ?? '')); ?>">
-
-<section class="card"><div class="card-head"><h1><span class="num">১</span>নির্বাচিত জন্ম তথ্য</h1><p>নিচের তথ্যগুলোই সংশোধনের ভিত্তি। ভিন্ন তথ্য হলে নতুন করে সার্চ করুন।</p></div><div class="card-body">
-<div class="record">
-<h3><?php echo cp_h(trim((string)($row['personNameBn'] ?? '') . ' — ' . (string)($row['personNameEn'] ?? ''), ' —')); ?></h3>
-<p>জন্ম নিবন্ধন: <?php echo cp_h($form['brn']); ?> · জন্ম তারিখ: <?php echo cp_h($form['dob']); ?></p>
-<?php
-$rowParts = [];
-if ($rowGenderLabel !== '') {
-    $rowParts[] = 'লিঙ্গ: ' . $rowGenderLabel;
-}
-if ((string)($row['fatherNameBn'] ?? '') !== '') {
-    $rowParts[] = 'পিতা: ' . (string)$row['fatherNameBn'];
-}
-if ((string)($row['motherNameBn'] ?? '') !== '') {
-    $rowParts[] = 'মাতা: ' . (string)$row['motherNameBn'];
-}
-if ($rowParts) {
-    echo '<p>' . cp_h(implode(' · ', $rowParts)) . '</p>';
-}
-?>
-<?php if ((string)($row['registrationOfficeNameBn'] ?? '') !== '') { ?><p>নিবন্ধন অফিস: <?php echo cp_h((string)$row['registrationOfficeNameBn']); ?></p><?php } ?>
-<?php if ((string)($row['phone'] ?? '') !== '') { ?><p>নিবন্ধিত মোবাইল: <?php echo cp_h((string)$row['phone']); ?></p><?php } ?>
-</div>
-<div class="actions" style="margin-top:12px"><a class="btn btn-ghost" href="<?php echo cp_h($cpSelf); ?>?restart=1" data-cp-restart>ভিন্ন জন্ম তথ্য সার্চ</a></div>
-</div></section>
-
-
-<?php } else { ?>
-
-<section class="card"><div class="card-head"><h1><span class="num">১</span>জন্ম তথ্য সার্চ</h1><p>জন্ম নিবন্ধন সনদ অনুযায়ী নম্বর ও জন্ম তারিখ দিয়ে সার্চ করুন।</p></div><div class="card-body">
+<section class="card" id="cpSearchCard"<?php echo $hasSearch ? ' style="display:none"' : ''; ?>>
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">search</span></span><h2>জন্ম তথ্য সার্চ</h2><span class="bd-save-chip" id="cpSaveState"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon" aria-hidden="true">cloud_done</span></span><span id="cpSaveText">অটো-সেভ চালু</span></span></div>
+<div class="card-body">
 <div class="grid2">
-<label class="field"><span>জন্ম নিবন্ধন নম্বর <b>*</b></span><input name="brn" inputmode="numeric" maxlength="17" value="<?php echo $v('brn'); ?>" placeholder="১৭ ডিজিট"></label>
-<label class="field"><span>জন্ম তারিখ <b>*</b></span><input name="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('dob'); ?>" placeholder="DD/MM/YYYY"></label>
-<label class="field full"><span>ক্যাপচা কোড <b>*</b></span><input name="captchaAns" autocomplete="off" placeholder="ছবিতে দেখা কোড"></label>
+<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর *</span><input name="brn" inputmode="numeric" maxlength="17" value="<?php echo $v('brn'); ?>" placeholder="জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)"></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('dob'); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *"></label>
+</div>
 <?php if (!empty($st['captcha'])) { ?>
-<div class="captcha-box full"><img id="cpCaptchaImg" src="data:image/png;base64,<?php echo cp_h($st['captcha']); ?>" alt="BDRIS captcha"><small>ছবিতে দেখা কোডটি লিখুন।</small></div>
+<div class="cp-captcha-row">
+<img id="cpCaptchaImg" src="data:image/png;base64,<?php echo cp_h($st['captcha']); ?>" alt="BDRIS captcha">
+<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" autocomplete="off" placeholder="ক্যাপচা কোড *" value="<?php echo $hasSearch ? cp_h((string)($st['captcha_ans'] ?? '')) : ''; ?>"></label>
+<button type="submit" name="cp_action" value="search" class="btn btn-main"><span class="mi" aria-hidden="true">search</span>সার্চ করুন</button>
+</div>
 <?php } else { ?>
-<div class="alert full">ক্যাপচা লোড হয়নি; পেজ রিফ্রেশ করে আবার চেষ্টা করুন।</div>
+<div class="alert err" style="margin:12px 0 0">ক্যাপচা লোড হয়নি; পেজ রিফ্রেশ করে আবার চেষ্টা করুন।</div>
 <?php } ?>
 </div>
-<div class="actions" style="margin-top:16px"><button type="submit" name="cp_action" value="search" class="btn btn-main">জন্ম তথ্য সার্চ করুন</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a></div>
-</div></section>
+</section>
 
-<?php } ?>
-<?php if (!$hasSearch) { ?>
-<div class="alert info">প্রথমে জন্ম তথ্য সার্চ করুন। সার্চের পর বর্তমান তথ্য ও সংশোধনের ঘরগুলো দেখানো হবে।</div>
-<?php } ?>
-<section class="card"><div class="card-head"><h1><span class="num">২</span>সংশোধনের তথ্য</h1><p>বর্তমান তথ্য দেখে শুধু যেটুকু সংশোধন করতে চান সেই ঘরটি পূরণ করুন।</p><div class="save-state" id="cpSaveState">স্বয়ংক্রিয় সংরক্ষণ চালু</div></div><div class="card-body">
-<div class="corr-table-wrap">
-<table class="corr-table">
-<thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th></tr></thead>
-<tbody>
+<div id="cpAfterSearch"<?php echo $hasSearch ? '' : ' style="display:none"'; ?>>
+
+<div class="cp-record-strip"><span class="cp-rs-ic"><span class="mi" aria-hidden="true">person</span></span><span class="cp-rs-txt"><strong><?php echo cp_h(trim((string)($row['personNameBn'] ?? '')) !== '' ? (string)$row['personNameBn'] : (string)($row['personNameEn'] ?? '')); ?></strong><span> · জন্ম তারিখ: <?php echo cp_h((string)$form['dob']); ?></span></span><button type="button" class="btn btn-ghost btn-sm" id="cpReSearchBtn"><span class="mi" aria-hidden="true">search</span>অন্য রেকর্ড সার্চ করুন</button></div>
+
+<section class="card">
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">edit_note</span></span><h2>সংশোধনের তথ্য</h2></div>
+<div class="office cp-office-box"><span class="ic"><span class="mi" aria-hidden="true">apartment</span></span><div style="flex:1;min-width:200px"><strong id="cpRecordOffice"><?php echo cp_h(trim((string)($row['registrationOfficeNameBn'] ?? '')) !== '' ? (string)$row['registrationOfficeNameBn'] : 'বালুয়া ইউনিয়ন পরিষদ'); ?></strong><small>নিবন্ধন কার্যালয়</small></div></div>
+<div class="cp-diff" id="cpDiff">
+<div class="cp-dhead"><span>সংশোধনের ধরন</span><span>বর্তমান তথ্য</span><span>সংশোধিত তথ্য</span></div>
 <?php foreach ($cpFieldMap as $field => $meta) {
     $current = cp_current_info($row, $form, (string)$meta['id']);
     $type = (string)($meta['type'] ?? 'text');
     $max  = isset($meta['maxlength']) ? ' maxlength="' . (int)$meta['maxlength'] . '"' : '';
     $ph   = (string)($meta['placeholder'] ?? '');
+    $curCode = $type === 'gender' ? cp_gender_code((string)($row['gender'] ?? '')) : '';
 ?>
-<tr>
-<th><span><?php echo cp_h($meta['label']); ?></span><?php if ($current === '') { ?><small>বর্তমান তথ্য পাওয়া যায়নি</small><?php } ?></th>
-<td class="cur"><?php echo $current !== '' ? cp_h($current) : '<span class="muted">—</span>'; ?></td>
-<td><?php if ($type === 'gender') { ?>
-<select name="<?php echo cp_h($field); ?>"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form[$field]) . '>' . cp_h($label) . '</option>'; } ?></select>
+<div class="cp-drow" data-field="<?php echo cp_h($field); ?>" data-label="<?php echo cp_h($meta['label']); ?>" data-current="<?php echo cp_h($current); ?>"<?php echo $type === 'gender' ? ' data-current-code="' . cp_h($curCode) . '"' : ''; ?>>
+<span class="cp-dl"><?php echo cp_h($meta['label']); ?><?php if ($current === '') { ?><small>বর্তমান তথ্য পাওয়া যায়নি</small><?php } ?></span>
+<span class="cp-old"><?php echo $current !== '' ? cp_h($current) : '—'; ?></span>
+<?php if ($type === 'gender') { ?>
+<div class="cp-gender-cell"><div class="bd-gender-picker" role="radiogroup" aria-label="সংশোধিত লিঙ্গ"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false">পুরুষ</button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false">মহিলা</button><button type="button" class="bd-gender-opt" data-gender="THIRD_GENDER" role="radio" aria-checked="false">তৃতীয় লিঙ্গ</button></div><select name="<?php echo cp_h($field); ?>" id="cpCorrectedGender" class="bd-sr-select" aria-label="সংশোধিত লিঙ্গ"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form[$field]) . '>' . cp_h($label) . '</option>'; } ?></select></div>
 <?php } else { ?>
-<input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="10"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>">
-<?php } ?><input type="hidden" name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>"></td>
-</tr>
+<input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="10"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>" aria-label="<?php echo cp_h($meta['label']); ?>">
+<?php } ?><input type="hidden" name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>">
+</div>
 <?php } ?>
-</tbody>
-</table>
 </div>
-<div class="addr-correction" id="cpAddressBox">
-<small class="hint" style="display:block;margin-bottom:10px">কার্যালয়, ওয়ার্ড ও গ্রাম/এলাকা নির্বাচন করলে জন্মস্থান, স্থায়ী ও বর্তমান ঠিকানা একই তথ্য দিয়ে স্বয়ংক্রিয়ভাবে সংশোধন হবে। কার্যালয় শুধু সোনাতলার মধ্যে থেকে বাছা যাবে; বদলালে আপনার ডিফল্ট কার্যালয় হিসেবে সংরক্ষিত হবে। বালুয়া ছাড়া অন্য ইউনিয়নে গ্রাম ও ডাকঘরের নাম হাতে লিখতে হবে।</small>
-<div class="grid2">
-<label class="field full"><span>কার্যালয় (ইউনিয়ন/পৌরসভা)</span><select name="office" id="cpOfficeSelect"><?php foreach ($cpOffices as $cpOff) { echo '<option value="' . (int)$cpOff['id'] . '"' . ((int)$cpOff['id'] === $cpSelOfficeId ? ' selected' : '') . '>' . cp_h(cp_office_label($cpOff)) . '</option>'; } ?></select></label>
-<label class="field"><span>ঠিকানার ওয়ার্ড</span><select name="birthPlaceWard" id="birthPlaceWard"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpSelOffice['wards'] as $ward) { $wardId = (string)$ward['id']; echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['birthPlaceWard'] === $wardId ? ' selected' : '') . '>ওয়ার্ড ' . cp_h(cp_num($ward['no'])) . '</option>'; } ?></select></label>
-<label class="field" id="cpVillageRow"<?php echo $cpIsBaluaOffice ? '' : ' style="display:none"'; ?>><span>ঠিকানার গ্রাম/এলাকা</span><select name="birthPlaceVillage" id="birthPlaceVillage"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpAddrWardNo = 0; foreach ($cpSelOffice['wards'] as $ward) { if ((string)$ward['id'] === (string)$form['birthPlaceWard']) { $cpAddrWardNo = (int)$ward['no']; break; } } foreach ($cpVoterAreas as $areaId => $area) { if (!$cpIsBaluaOffice) { break; } if ($cpAddrWardNo > 0 && (int)$area['ward'] !== $cpAddrWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['birthPlaceVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select><small class="hint">ওয়ার্ড নির্বাচন করলে এলাকার তালিকা আসবে।</small></label>
-<label class="field" id="cpAddrVillageBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>গ্রাম (বাংলা) <b>*</b></span><input name="addrVillageBn" id="addrVillageBn" value="<?php echo $v('addrVillageBn'); ?>" autocomplete="off"></label>
-<label class="field" id="cpAddrVillageEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>গ্রাম (English) <b>*</b></span><input name="addrVillageEn" id="addrVillageEn" value="<?php echo $v('addrVillageEn'); ?>" autocomplete="off"></label>
-<label class="field" id="cpAddrPostBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>ডাকঘর (বাংলা) <b>*</b></span><input name="addrPostBn" id="addrPostBn" value="<?php echo $v('addrPostBn'); ?>" autocomplete="off"></label>
-<label class="field" id="cpAddrPostEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>ডাকঘর (English) <b>*</b></span><input name="addrPostEn" id="addrPostEn" value="<?php echo $v('addrPostEn'); ?>" autocomplete="off"></label>
-<label class="field" id="cpAddrPostCodeRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span>পোস্ট কোড <b>*</b></span><input name="addrPostCode" id="addrPostCode" value="<?php echo $v('addrPostCode'); ?>" inputmode="numeric" maxlength="4" placeholder="5820"></label>
-</div>
-</div>
-<label class="field" style="margin-top:14px"><span>অতিরিক্ত বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="প্রয়োজনে সংক্ষেপে লিখুন"><?php echo $v('correctionDetails'); ?></textarea></label>
-</div></section>
+<div style="display:none"><label class="field"><span class="bd-sr-only">অতিরিক্ত বিবরণ (ঐচ্ছিক)</span><textarea name="correctionDetails" rows="2" placeholder="অতিরিক্ত বিবরণ (ঐচ্ছিক)"><?php echo $v('correctionDetails'); ?></textarea></label></div>
+</section>
 
-<section class="card"><div class="card-head"><h1><span class="num">৩</span>সংযুক্তি</h1><p>সংশোধনের সহায়ক দলিল (জন্ম সনদ, এনআইডি, পাসপোর্ট ইত্যাদি) সংযুক্ত করুন।</p></div><div class="card-body">
+<section class="card">
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">home</span></span><h2>ঠিকানা</h2></div>
+<div class="card-body">
 <div class="grid2">
-<label class="field"><span>সংযুক্তির ধরন</span><select name="attachmentType"><?php foreach ($cpAttachmentTypes as $typeId => $typeName) { echo '<option value="' . cp_h($typeId) . '"' . $isSel((string)$typeId, (string)$form['attachmentType']) . '>' . cp_h($typeName) . '</option>'; } ?></select></label>
-<div class="field"><span>সংযুক্তি ফাইল (JPG, PNG, GIF বা PDF, সর্বোচ্চ ২MB)</span>
+<label class="field span2"><span class="bd-sr-only">কার্যালয় (ইউনিয়ন/পৌরসভা)</span><select name="office" id="cpOfficeSelect" aria-label="কার্যালয় (ইউনিয়ন/পৌরসভা)"><?php foreach ($cpOffices as $cpOff) { echo '<option value="' . (int)$cpOff['id'] . '"' . ((int)$cpOff['id'] === $cpSelOfficeId ? ' selected' : '') . '>' . cp_h(cp_office_label($cpOff)) . '</option>'; } ?></select></label>
+<label class="field"><span class="bd-sr-only">ঠিকানার ওয়ার্ড</span><select name="birthPlaceWard" id="birthPlaceWard" aria-label="ঠিকানার ওয়ার্ড"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpSelOffice['wards'] as $ward) { $wardId = (string)$ward['id']; echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['birthPlaceWard'] === $wardId ? ' selected' : '') . '>ওয়ার্ড ' . cp_h(cp_num($ward['no'])) . '</option>'; } ?></select></label>
+<label class="field" id="cpVillageRow"<?php echo $cpIsBaluaOffice ? '' : ' style="display:none"'; ?>><span class="bd-sr-only">ঠিকানার গ্রাম/এলাকা</span><select name="birthPlaceVillage" id="birthPlaceVillage" aria-label="ঠিকানার গ্রাম/এলাকা"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpAddrWardNo = 0; foreach ($cpSelOffice['wards'] as $ward) { if ((string)$ward['id'] === (string)$form['birthPlaceWard']) { $cpAddrWardNo = (int)$ward['no']; break; } } foreach ($cpVoterAreas as $areaId => $area) { if (!$cpIsBaluaOffice) { break; } if ($cpAddrWardNo > 0 && (int)$area['ward'] !== $cpAddrWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['birthPlaceVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select></label>
+<label class="field" id="cpAddrVillageBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">গ্রাম (বাংলা) *</span><input name="addrVillageBn" id="addrVillageBn" value="<?php echo $v('addrVillageBn'); ?>" autocomplete="off" placeholder="গ্রাম (বাংলায়) *"></label>
+<label class="field" id="cpAddrVillageEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">গ্রাম (English) *</span><input name="addrVillageEn" id="addrVillageEn" value="<?php echo $v('addrVillageEn'); ?>" autocomplete="off" placeholder="Village (English) *"></label>
+<label class="field" id="cpAddrPostBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">ডাকঘর (বাংলা) *</span><input name="addrPostBn" id="addrPostBn" value="<?php echo $v('addrPostBn'); ?>" autocomplete="off" placeholder="ডাকঘর (বাংলায়) *"></label>
+<label class="field" id="cpAddrPostEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">ডাকঘর (English) *</span><input name="addrPostEn" id="addrPostEn" value="<?php echo $v('addrPostEn'); ?>" autocomplete="off" placeholder="Post office (English) *"></label>
+<label class="field" id="cpAddrPostCodeRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">পোস্ট কোড *</span><input name="addrPostCode" id="addrPostCode" value="<?php echo $v('addrPostCode'); ?>" inputmode="numeric" maxlength="4" placeholder="পোস্ট কোড *"></label>
+</div>
+</div>
+</section>
+
+<section class="card" id="cpApplicantCard">
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2><span class="card-sub">যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</span></div>
+<div class="card-body">
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">সম্পর্ক *</span><select name="relation" id="cpRelation" aria-label="সম্পর্ক"><?php foreach ($cpRelations as $rCode => $rLabel) { echo '<option value="' . cp_h($rCode) . '"' . $isSel($rCode, (string)$form['relation']) . '>' . cp_h($rLabel) . '</option>'; } ?></select></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর নাম (English) *</span><input name="applicantName" id="cpApplicantName" value="<?php echo cp_h($cpApplicantName); ?>" autocomplete="off" placeholder="আবেদনকারীর নাম (English) *"></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর *</span><input name="applicantBrn" id="cpApplicantBrn" value="<?php echo cp_h($cpApplicantBrn); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)"></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম তারিখ *</span><input name="applicantDob" id="cpApplicantDob" class="date" value="<?php echo cp_h($cpApplicantDob); ?>" placeholder="আবেদনকারীর জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="applicantNid" value="<?php echo $v('applicantNid'); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)"></label>
+</div>
+<?php if ($cpEffApplicant === null && (string)$form['relation'] !== 'SELF') { ?>
+<div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য এখনো সেট করা হয়নি — উপরের ঘরগুলো পূরণ করুন, তথ্য বদলালেই ডিফল্ট হিসেবে সংরক্ষিত হবে। তথ্য সেট না থাকলে যাচাই/OTP পাঠানো যাবে না।</div>
+<?php } ?>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">upload_file</span></span><h2>সংযুক্তি</h2></div>
+<div class="card-body">
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">সংযুক্তির ধরন</span><select name="attachmentType" aria-label="সংযুক্তির ধরন"><?php foreach ($cpAttachmentTypes as $typeId => $typeName) { echo '<option value="' . cp_h($typeId) . '"' . $isSel((string)$typeId, (string)$form['attachmentType']) . '>' . cp_h($typeName) . '</option>'; } ?></select></label>
+<div class="field"><span class="bd-sr-only">সংযুক্তি ফাইল (JPG, PNG, GIF বা PDF, সর্বোচ্চ ২MB)</span>
 <div class="file-picker">
 <input type="file" name="attachmentFile" id="cpAttachmentFile" accept=".jpg,.jpeg,.png,.gif,.pdf">
-<label class="file-pick-btn" for="cpAttachmentFile">ফাইল নির্বাচন করুন</label>
+<label class="file-pick-btn" for="cpAttachmentFile"><span class="mi" aria-hidden="true">upload_file</span>আপলোড</label>
+<?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
+<button type="button" class="btn btn-ghost" id="cpRelayBtn"><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button>
+<?php } ?>
 <span class="file-pick-name" id="cpFileName">কোনো ফাইল নির্বাচিত হয়নি</span>
 </div>
-<small class="hint">ফাইল নির্বাচন করলেই স্বয়ংক্রিয়ভাবে আপলোড শুরু হবে।</small>
 <div class="file-preview hidden" id="cpFilePreview">
 <img id="cpFilePreviewImg" alt="সংযুক্তির প্রিভিউ">
 <span class="file-preview-pdf hidden" id="cpFilePreviewPdf">PDF ফাইল</span>
@@ -2619,120 +2663,141 @@ if ($rowParts) {
 <div class="upload-progress-top"><span id="cpUploadText">আপলোড হচ্ছে…</span><span id="cpUploadPct">0%</span></div>
 <div class="upload-bar"><i id="cpUploadBar"></i></div>
 </div>
-<div id="cpFileList" style="margin-top:10px"><?php echo cp_attachments_html($attachments); ?></div>
-<?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
-<div style="margin-top:12px"><button type="button" class="btn btn-ghost" id="cpRelayBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg>মোবাইল থেকে ছবি পাঠান</button></div>
-<?php } ?>
+<div id="cpFileList"><?php echo cp_attachments_html($attachments); ?></div>
 <input type="hidden" name="declaration" value="on">
-</div></section>
+</div>
+</section>
 
 <?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
 <div class="relay-modal hidden" id="cpRelayModal" role="dialog" aria-modal="true" aria-labelledby="cpRelayTitle">
 <div class="relay-box wide">
-<div class="relay-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/><path d="M10.5 6.5a1.8 1.8 0 1 0 3 0"/></svg></div>
-<h3 id="cpRelayTitle">মোবাইল থেকে ছবি পাঠান</h3>
+<div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">qr_code_2</span></span><h3 id="cpRelayTitle">মোবাইল থেকে ছবি পাঠান</h3><button type="button" class="relay-x" id="cpRelayX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
+<div class="relay-body">
+<div class="relay-qrcard">
 <div class="relay-qr" id="cpRelayQr"></div>
+<div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="cpRelayCount">১০:০০</b></div>
+</div>
 <div class="relay-linkrow hidden" id="cpRelayLinkRow">
 <span class="relay-linktext" id="cpRelayLinkText"></span>
-<button type="button" class="relay-copybtn" id="cpRelayCopyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>লিংক কপি করুন</span></button>
+<button type="button" class="relay-copybtn" id="cpRelayCopyBtn"><span class="mi" aria-hidden="true">content_copy</span><span>কপি</span></button>
 </div>
 <div class="relay-slots" id="cpRelaySlots"></div>
 <p class="relay-status" id="cpRelayStatus">তৈরি হচ্ছে…</p>
-<p class="relay-count">মেয়াদ বাকি: <b id="cpRelayCount">১০:০০</b></p>
-<div class="relay-actions">
-<button type="button" class="btn btn-main hidden" id="cpRelayRetry">নতুন QR কোড নিন</button>
-<button type="button" class="btn btn-ghost" id="cpRelayClose">বন্ধ করুন</button>
+</div>
+<div class="relay-foot">
+<button type="button" class="btn btn-ghost hidden" id="cpRelayRetry">নতুন QR কোড নিন</button>
+<button type="button" class="btn btn-main" id="cpRelayClose">বন্ধ করুন</button>
 </div>
 </div>
 </div>
 <style>
-.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(9,25,54,.55);display:grid;place-items:center;padding:18px;overflow-y:auto}
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow-y:auto}
 .relay-modal.hidden{display:none}
-.relay-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px -30px rgba(10,66,48,.35);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 36px);overflow-y:auto;padding:24px;text-align:center}
-.relay-ico{width:48px;height:48px;border-radius:12px;background:#eaf3ee;color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
-.relay-ico svg{width:24px;height:24px}
-.relay-box h3{margin:0 0 4px;font-size:19px}
-.relay-qr{display:grid;place-items:center;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.relay-qr svg{width:210px;height:210px;max-width:70vw}
-.relay-status{margin:12px 0 2px;font-weight:600}
-.relay-status.relay-ok{color:var(--ok)}
-.relay-count{margin:0;color:var(--muted);font-size:13.5px}
-.relay-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
-.relay-actions .btn{min-height:44px}
+.relay-box{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:360px;width:100%;min-width:0;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:left}
 .relay-box.wide{max-width:430px}
-.relay-linkrow{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.relay-head{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid #e4e8f0;position:sticky;top:0;background:#fff;z-index:1}
+.relay-head h3{margin:0;font-size:15px;font-weight:700;color:#141a26}
+.relay-hicon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:#e6f0ff;color:#1677ff}
+.relay-hicon .mi{font-size:19px}
+.relay-x{margin-left:auto;border:0;background:#f7f8fb;border-radius:50%;width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;color:#5b6579;cursor:pointer;padding:0}
+.relay-x:hover{background:#e4e8f0;color:#141a26}
+.relay-x .mi{font-size:19px}
+.relay-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.relay-qrcard{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.relay-qr{display:grid;place-items:center;line-height:0;min-height:164px}
+.relay-qr svg{width:164px;height:164px;max-width:70vw;display:block}
+.relay-count{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#3c465c;background:#eef1f6;border-radius:99px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.relay-count .mi{font-size:15px;color:#5b6579}
+.relay-count b{font-weight:700}
+.relay-status{margin:0;font-size:13.5px;font-weight:600;color:#5b6579;text-align:center}
+.relay-status.relay-ok{color:#16a34a}
+.relay-foot{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.relay-foot .btn{width:100%;min-height:44px}
+.relay-linkrow{display:flex;gap:8px;align-items:stretch}
 .relay-linkrow.hidden{display:none}
-.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f4f7f5;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;text-align:left}
-.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--brand);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
-.relay-copybtn svg{width:15px;height:15px;flex:0 0 auto}
-.relay-copybtn:hover{background:#f5faf7}
-.relay-copybtn:focus-visible{outline:3px solid rgba(15,94,67,.35);outline-offset:2px}
-.relay-copybtn.copied{color:var(--ok);border-color:var(--ok)}
-.relay-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px;text-align:left;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
+.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f7f8fb;border:1px solid #e4e8f0;border-radius:9px;padding:0 11px;height:40px;font-size:12.5px;color:#5b6579;display:flex;align-items:center;text-align:left}
+.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#141a26;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.relay-copybtn .mi{font-size:18px}
+.relay-copybtn:hover{background:#f7f8fb}
+.relay-copybtn:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
+.relay-copybtn.copied{background:#16a34a;border-color:transparent;color:#fff}
+.relay-slots{display:flex;flex-direction:column;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
 .relay-slots:empty{display:none}
-.relay-slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff;min-width:0}
-.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
-.relay-slot .st{flex:0 0 auto;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
-.relay-slot .st svg{width:15px;height:15px;flex:0 0 auto}
-.relay-slot.is-received .st{color:#b45309}
-.relay-slot.is-done{border-color:#bbf7d0;background:#f0fdf4}
-.relay-slot.is-done .st{color:var(--ok)}
-.relay-slot .msg{flex:1 1 100%;font-size:12px;color:var(--danger);line-height:1.45}
+.relay-slot{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #e4e8f0;font-size:13.5px;background:#fff;min-width:0}
+.relay-slot:last-child{border-bottom:0;padding-bottom:2px}
+.relay-slot:first-child{padding-top:2px}
+.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45;font-weight:600;color:#141a26}
+.relay-slot .st{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f7f8fb;color:#5b6579;white-space:nowrap}
+.relay-slot .st .mi{font-size:14px}
+.relay-slot .st svg{width:14px;height:14px;flex:0 0 auto}
+.relay-slot.is-received .st{background:#fdf3e3;color:#d97706}
+.relay-slot.is-done .st{background:#e8f7ee;color:#16a34a}
+.relay-slot .msg{flex:1 1 100%;font-size:12px;color:#dc2626;line-height:1.45}
+@media(max-width:520px){.relay-modal{padding:12px}.relay-body{padding:14px}.relay-foot{padding:0 14px 14px}.relay-qrcard{padding:16px 12px 14px}.relay-qr svg{width:156px;height:156px}}
 </style>
 <?php } ?>
 
-<section class="card" id="cpApplicantCard"><div class="card-head"><h1><span class="num">৪</span>আবেদনকারী</h1><p>যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য। একবার সেট করলে আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং সব আবেদনে (জন্ম, মৃত্যু, সংশোধন) স্বয়ংক্রিয়ভাবে বসবে।</p></div><div class="card-body">
-<div class="grid2">
-<label class="field"><span>আবেদনকারীর নাম (English) <b>*</b></span><input name="applicantName" id="cpApplicantName" value="<?php echo cp_h($cpApplicantName); ?>" autocomplete="off"><small class="hint">জন্ম নিবন্ধন অনুযায়ী ইংরেজিতে লিখুন</small></label>
-<label class="field"><span>আবেদনকারীর জন্ম নিবন্ধন নম্বর <b>*</b></span><input name="applicantBrn" id="cpApplicantBrn" value="<?php echo cp_h($cpApplicantBrn); ?>" inputmode="numeric" maxlength="17"><small class="hint">১৭ ডিজিটের নম্বর</small></label>
-<label class="field"><span>আবেদনকারীর জন্ম তারিখ <b>*</b></span><input name="applicantDob" id="cpApplicantDob" class="date" value="<?php echo cp_h($cpApplicantDob); ?>" placeholder="DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
-<label class="field"><span>আবেদনকারীর জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="applicantNid" value="<?php echo $v('applicantNid'); ?>" inputmode="numeric" maxlength="17"></label>
+<section class="card">
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">fact_check</span></span><h2>পর্যালোচনা</h2><span class="card-sub">জমা দেওয়ার আগে সংশোধনগুলো মিলিয়ে নিন</span></div>
+<div class="cp-review-grid" id="cpReviewGrid" role="table" aria-label="সংশোধন পর্যালোচনা">
+<span class="cp-rv-head"><span class="mi" aria-hidden="true">label</span>কি তথ্য</span><span class="cp-rv-head"><span class="mi" aria-hidden="true">history</span>বর্তমান</span><span class="cp-rv-head"><span class="mi" aria-hidden="true">edit_note</span>চাহিত সংশোধিত তথ্য</span>
 </div>
-<?php if ($cpEffApplicant === null && (string)$form['relation'] !== 'SELF') { ?>
-<div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য এখনো সেট করা হয়নি — উপরের ঘরগুলো পূরণ করুন, তথ্য বদলালেই ডিফল্ট হিসেবে সংরক্ষিত হবে। তথ্য সেট না থাকলে যাচাই/OTP পাঠানো যাবে না।</div>
-<?php } ?>
-</div></section>
+<div class="cp-review-empty" id="cpReviewEmpty">এখনো কোনো সংশোধন দেওয়া হয়নি</div>
+</section>
 
-<section class="card" id="cpOtpCard"><div class="card-head"><h1><span class="num">৫</span>মোবাইল যাচাই ও আবেদন জমা</h1></div><div class="card-body">
-<div class="phone-row">
-<label class="field"><span>মোবাইল নম্বর <b>*</b></span><input name="phone" inputmode="tel" maxlength="14" value="<?php echo $v('phone'); ?>" placeholder="01XXXXXXXXX"><small class="hint">সাধারণত ১১ ডিজিট; ড্যাশ/স্পেস ও শেষে + রাখা যাবে।</small></label>
-<div class="phone-actions">
+<section class="card" id="cpOtpCard">
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">smartphone</span></span><h2>মোবাইল যাচাই</h2><span class="card-sub">ওটিপি কোড দিয়ে আবেদন নিশ্চিত করুন</span></div>
+<div class="card-body">
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" inputmode="tel" maxlength="14" value="<?php echo $v('phone'); ?>" placeholder="মোবাইল নম্বর * — 01XXXXXXXXX"></label>
+<div class="cp-phone-actions">
 <button type="submit" name="cp_action" value="validate" class="btn btn-ghost">বিআরআইএস যাচাই</button>
 <button type="submit" name="cp_action" value="send_otp" class="btn btn-main" id="cpSendOtpBtn"><?php echo $otpSent ? 'আবার OTP পাঠান' : 'OTP পাঠান'; ?></button>
-<a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a>
 </div>
 </div>
-<div class="notice" style="margin-top:12px">OTP পাঠানোর আগে তথ্য বিআরআইএস যাচাই করে নেওয়া হয়। OTP পাঠানোর পর কোডটি দিয়ে আবেদন জমা দিন।</div>
-<div class="otp-box" id="cpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
-<p style="margin:0 0 8px"><strong>OTP পাঠানো হয়েছে:</strong> <span id="cpOtpPhone"><?php echo cp_h(cp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></span></p>
+<div class="cp-otp-box" id="cpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
+<p><strong>OTP পাঠানো হয়েছে:</strong> <span id="cpOtpPhone"><?php echo cp_h(cp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></span></p>
 <p class="muted" style="margin:0 0 10px<?php echo !empty($st['otp_sent_at']) ? '' : ';display:none'; ?>" id="cpOtpTime">পাঠানোর সময়: <?php echo cp_h(!empty($st['otp_sent_at']) ? date('d/m/Y, h:i A', (int)$st['otp_sent_at']) : ''); ?></p>
-<div class="grid2">
-<label class="field full"><span>OTP কোড <b>*</b></span><input name="otp" inputmode="numeric" maxlength="8" value="<?php echo $v('otp'); ?>" placeholder="SMS-এ পাওয়া কোড"></label>
-</div>
-<div class="actions" style="margin-top:12px"><button type="submit" name="cp_action" value="submit" class="btn btn-main">OTP যাচাই ও আবেদন জমা দিন</button></div>
+<label class="field"><span class="bd-sr-only">OTP কোড *</span><input name="otp" inputmode="numeric" maxlength="8" value="<?php echo $v('otp'); ?>" placeholder="OTP কোড *"></label>
+<div class="actions"><button type="submit" name="cp_action" value="submit" class="btn btn-main"><span class="mi" aria-hidden="true">send</span>OTP যাচাই ও আবেদন জমা দিন</button></div>
 <p class="muted" style="margin:10px 0 0">একটি মোবাইল নম্বরে সর্বোচ্চ ৫ বার OTP পাঠানো যায়; বারবার চেষ্টা করবেন না।</p>
 </div>
-<div class="notice" id="cpOtpNotice" style="margin-top:0<?php echo $otpSent ? ';display:none' : ''; ?>">OTP এখনো পাঠানো হয়নি। উপরের <strong>OTP পাঠান</strong> বাটনে ক্লিক করলে তথ্য যাচাই করে মোবাইলে কোড পাঠানো হবে।</div>
-</div></section>
+<div class="notice" id="cpOtpNotice"<?php echo $otpSent ? ' style="display:none"' : ''; ?>>OTP এখনো পাঠানো হয়নি। <strong>OTP পাঠান</strong> বাটনে ক্লিক করলে তথ্য যাচাই করে মোবাইলে কোড পাঠানো হবে।</div>
+</div>
+</section>
 
+</div>
 </form>
 <?php bt_house_ad('correction-form'); ?>
-</div></main>
+</main>
 <div class="err-pop-overlay" id="cpErrPop" hidden>
     <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="cpErrPopMsg">
-        <span class="err-pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
+        <span class="err-pop-icon" aria-hidden="true"><span class="mi">error</span></span>
         <p class="err-pop-msg" id="cpErrPopMsg"></p>
         <button type="button" class="btn btn-main err-pop-btn" id="cpErrPopBtn">ঠিক আছে</button>
     </div>
 </div>
+<div class="bd-modal-overlay" id="cpConfirmPop" hidden>
+    <div class="bd-modal wide" role="alertdialog" aria-modal="true" aria-labelledby="cpConfirmTitle">
+        <div class="bd-confirm-head">
+            <span class="bd-confirm-ic" aria-hidden="true"><span class="mi">fact_check</span></span>
+            <h3 class="bd-modal-title" id="cpConfirmTitle">জমা দেওয়ার আগে আবার মিলিয়ে নিন</h3>
+        </div>
+        <div class="bd-confirm-review" id="cpConfirmReview"></div>
+        <div class="bd-modal-actions">
+            <button type="button" class="bd-btn bd-btn-ghost" id="cpConfirmBack"><span class="mi" aria-hidden="true">arrow_back</span>আবার দেখুন</button>
+            <button type="button" class="bd-btn bd-btn-main" id="cpConfirmGo"><span class="mi" aria-hidden="true">check_circle</span>নিশ্চিত করে জমা দিন</button>
+        </div>
+    </div>
+</div>
 <style>
-.err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.err-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .err-pop-overlay[hidden]{display:none}
-.err-pop{background:var(--bg-surface,#fff);border-radius:18px;box-shadow:var(--shadow-lg,0 18px 40px rgba(15,23,42,.25));max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:errPopIn .18s ease}
-@keyframes errPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-.err-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--danger-bg,#FEF5F4);color:var(--danger,#B42318);margin-bottom:12px}
-.err-pop-icon svg{width:26px;height:26px}
-.err-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--text-primary,#12233F)}
+.err-pop{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:340px;width:100%;padding:22px 20px 18px;text-align:center;animation:errPopIn .2s ease}
+@keyframes errPopIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.err-pop-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fdecec;color:#dc2626;margin:0 auto 12px}
+.err-pop-icon .mi{font-size:28px}
+.err-pop-msg{margin:0 0 16px;font-size:14.5px;font-weight:600;line-height:1.55;color:#141a26}
 .err-pop-btn{width:100%}
 </style>
 <script>
@@ -2803,9 +2868,155 @@ if ($rowParts) {
 
     function setSave(cls, msg) {
         if (!saveState) return;
-        saveState.className = 'save-state' + (cls ? ' ' + cls : '');
-        saveState.textContent = msg;
+        saveState.className = 'bd-save-chip' + (cls === 'saved' ? ' is-saved' : (cls === 'saving' ? ' is-saving' : (cls === 'error' ? ' is-error' : '')));
+        var t = document.getElementById('cpSaveText');
+        if (t) t.textContent = msg;
+        var ic = document.getElementById('cpSaveIcon');
+        if (ic) ic.textContent = cls === 'saving' ? 'sync' : (cls === 'error' ? 'error' : 'cloud_done');
     }
+
+    // ── Gender pills (inline text options; the clipped select holds
+    // the value, exactly like the birth form) ──
+    var CP_GENDER_LABELS = { MALE: 'পুরুষ', FEMALE: 'মহিলা', THIRD_GENDER: 'তৃতীয় লিঙ্গ' };
+    function syncGenderPills() {
+        var sel = document.getElementById('cpCorrectedGender');
+        document.querySelectorAll('.bd-gender-opt[data-gender]').forEach(function (b) {
+            var on = !!sel && sel.value === b.getAttribute('data-gender');
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+    }
+    function bindGenderPills() {
+        var sel = document.getElementById('cpCorrectedGender');
+        if (!sel) return;
+        document.querySelectorAll('.bd-gender-opt[data-gender]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var g = b.getAttribute('data-gender');
+                sel.value = sel.value === g ? '' : g;
+                syncGenderPills();
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                buildReview();
+            });
+        });
+        syncGenderPills();
+    }
+
+    // ── Review grid + the no-change guard ──
+    // A row counts as a change only when the wanted value is filled
+    // AND differs from the record's current value (the server blocks
+    // a fully empty correction; this guard also blocks values that
+    // merely repeat the current ones).
+    function cpNormVal(s) {
+        return String(s || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+    function cpNormDate(s) {
+        var d = String(s || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\D/g, '');
+        if (d.length === 8) return d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+        return cpNormVal(s);
+    }
+    function collectChanges() {
+        var out = [];
+        if (!form) return out;
+        document.querySelectorAll('.cp-drow').forEach(function (row) {
+            var field = row.getAttribute('data-field');
+            var el = form.querySelector('[name="' + field + '"]');
+            if (!el) return;
+            var raw = String(el.value || '');
+            if (!raw.trim()) return;
+            var current = row.getAttribute('data-current') || '';
+            var isGender = field === 'correctedGender';
+            var isDate = field === 'correctedDob';
+            var curNorm = isGender ? (row.getAttribute('data-current-code') || '') : (isDate ? cpNormDate(current) : cpNormVal(current));
+            var newNorm = isGender ? raw : (isDate ? cpNormDate(raw) : cpNormVal(raw));
+            out.push({
+                label: row.getAttribute('data-label') || '',
+                current: current,
+                wanted: isGender ? (CP_GENDER_LABELS[raw] || raw) : raw,
+                changed: newNorm !== curNorm
+            });
+        });
+        // Address: choosing a ward/village (or typing the manual
+        // address for other offices) is an address correction —
+        // the same derivation cp_collect_form() applies server-side.
+        var ward = document.getElementById('birthPlaceWard');
+        var village = document.getElementById('birthPlaceVillage');
+        var mv = document.getElementById('addrVillageBn');
+        var manual = ['addrVillageBn', 'addrVillageEn', 'addrPostBn', 'addrPostEn'].some(function (id) {
+            var e = document.getElementById(id);
+            return e && !e.disabled && String(e.value || '').trim() !== '';
+        });
+        if ((ward && ward.value) || (village && village.value) || manual) {
+            var parts = [];
+            if (ward && ward.value && ward.selectedIndex > 0) parts.push(ward.options[ward.selectedIndex].textContent);
+            if (village && village.value && village.selectedIndex > 0) parts.push(village.options[village.selectedIndex].textContent);
+            if (manual && mv && String(mv.value || '').trim()) parts.push(mv.value.trim());
+            out.push({ label: 'ঠিকানা', current: '', wanted: parts.join(' · '), changed: true });
+        }
+        return out;
+    }
+    function cpAnyChange() {
+        return collectChanges().some(function (c) { return c.changed; });
+    }
+    function rvCell(cls, text) {
+        var s = document.createElement('span');
+        s.className = cls;
+        s.textContent = text;
+        return s;
+    }
+    function reviewGridEl(changes) {
+        var grid = document.createElement('div');
+        grid.className = 'cp-review-grid';
+        [['label', 'কি তথ্য'], ['history', 'বর্তমান'], ['edit_note', 'চাহিত সংশোধিত তথ্য']].forEach(function (h) {
+            var s = document.createElement('span');
+            s.className = 'cp-rv-head';
+            s.innerHTML = '<span class="mi" aria-hidden="true">' + h[0] + '</span>' + h[1];
+            grid.appendChild(s);
+        });
+        changes.forEach(function (c) {
+            grid.appendChild(rvCell('cp-rv-field', c.label));
+            grid.appendChild(rvCell('cp-rv-cur', c.current !== '' ? c.current : '—'));
+            grid.appendChild(rvCell('cp-rv-want', c.wanted));
+        });
+        return grid;
+    }
+    function buildReview() {
+        var host = document.getElementById('cpReviewGrid');
+        if (!host) return;
+        var changes = collectChanges();
+        var empty = document.getElementById('cpReviewEmpty');
+        host.innerHTML = reviewGridEl(changes).innerHTML;
+        host.style.display = changes.length ? '' : 'none';
+        if (empty) empty.style.display = changes.length ? 'none' : '';
+    }
+
+    // ── Confirm popup before the final submit (same rule as the
+    // birth form: only its own buttons close it) ──
+    var confirmPop = document.getElementById('cpConfirmPop');
+    var confirmReview = document.getElementById('cpConfirmReview');
+    var confirmGo = document.getElementById('cpConfirmGo');
+    var confirmBack = document.getElementById('cpConfirmBack');
+    var confirmProceed = null;
+    function openCpConfirm(proceed) {
+        if (!confirmPop || !confirmReview) { proceed(); return; }
+        confirmReview.innerHTML = '';
+        confirmReview.appendChild(reviewGridEl(collectChanges()));
+        confirmProceed = proceed;
+        confirmPop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (confirmGo) confirmGo.focus();
+    }
+    function closeCpConfirm() {
+        if (!confirmPop) return;
+        confirmPop.hidden = true;
+        document.body.style.overflow = '';
+        confirmProceed = null;
+    }
+    if (confirmBack) confirmBack.addEventListener('click', closeCpConfirm);
+    if (confirmGo) confirmGo.addEventListener('click', function () {
+        var p = confirmProceed;
+        closeCpConfirm();
+        if (p) p();
+    });
 
     function applyAttachments(html) {
         var box = document.getElementById('cpFileList');
@@ -3177,6 +3388,23 @@ if ($rowParts) {
         ev.preventDefault();
         if (busy || !form) return;
         var action = ev.submitter && ev.submitter.name === 'cp_action' ? ev.submitter.value : (hasSearch ? 'submit' : 'search');
+        if (action === 'validate' || action === 'send_otp' || action === 'submit') {
+            // Owner's guard: nothing actually changed vs the record
+            // → no submission, just the popup.
+            if (!cpAnyChange()) {
+                showErrPop('কোনো তথ্য বদলানো হয়নি');
+                return;
+            }
+        }
+        if (action === 'submit') {
+            openCpConfirm(function () { runAction('submit'); });
+            return;
+        }
+        runAction(action);
+    }
+
+    async function runAction(action) {
+        if (busy || !form) return;
         setAlert('', '');
         setSave('saving', 'সংরক্ষণ হচ্ছে…');
         lock(true);
@@ -3300,6 +3528,19 @@ if ($rowParts) {
         bindAddress();
         bindOffice();
         bindApplicant();
+        bindGenderPills();
+        buildReview();
+        form.addEventListener('input', buildReview);
+        form.addEventListener('change', buildReview);
+        var reBtn = document.getElementById('cpReSearchBtn');
+        if (reBtn) reBtn.addEventListener('click', function () {
+            var card = document.getElementById('cpSearchCard');
+            if (!card) return;
+            card.style.display = '';
+            try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+            var brnIn = card.querySelector('input[name="brn"]');
+            if (brnIn) setTimeout(function () { try { brnIn.focus({ preventScroll: true }); } catch (e) {} }, 350);
+        });
     }
 
     init();
@@ -3413,6 +3654,7 @@ async function startRelay(){
 relayBtn.addEventListener('click',startRelay);
 retryBtn.addEventListener('click',function(){retryBtn.classList.add('hidden');startRelay()});
 closeBtn.addEventListener('click',closeModal);
+var xBtn=document.getElementById('cpRelayX');if(xBtn)xBtn.addEventListener('click',closeModal);
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
 })();
 </script>

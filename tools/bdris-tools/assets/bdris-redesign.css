@@ -745,3 +745,17 @@ body.bt-form .dp-check input{width:17px;height:17px;accent-color:#1677ff;flex:0 
 @media (max-width:640px){
   body.bt-form .dp-captcha-row img{width:104px}
 }
+
+/* ── Merge page (merge.php) ───────────────────────────────
+   Stats row (4 cards) + parts table + left-aligned actions +
+   inline message bar, per the approved preview. Reuses the
+   .sv-stat components; scoped to body.bt-merge. */
+body.bt-merge .sv-stats{grid-template-columns:repeat(4,1fr)}
+body.bt-merge table{min-width:0}
+body.bt-merge .mg-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+body.bt-merge .mg-actions form{margin:0}
+body.bt-merge .mg-msg{display:flex;align-items:center;gap:9px;margin-top:14px;border-radius:10px;padding:11px 14px;font-size:13.5px;font-weight:600}
+body.bt-merge .mg-msg .mi{font-size:19px;flex:0 0 auto}
+body.bt-merge .mg-msg.ok{background:#ecfdf3;border:1px solid #b7ebce;color:#0f7a4d}
+body.bt-merge .mg-msg.err{background:#fef3f2;border:1px solid #fecdca;color:#b42318}
+@media(max-width:900px){body.bt-merge .sv-stats{grid-template-columns:repeat(2,1fr)}}

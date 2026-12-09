@@ -20,7 +20,21 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     exit;
 }
 
+// AJAX generate (the form posts via fetch with this header): CSRF and
+// balance failures come back as JSON so the page can refresh its token
+// and retry in place — no bare error page, no lost form. Plain posts
+// keep the classic HTML responses below.
+$repdocAjax = (($_SERVER['HTTP_X_REPDOC_AJAX'] ?? '') === '1');
+
+// CSRF is verified BEFORE billing, so a token-failed attempt is never
+// charged — the form's automatic refresh-and-retry cannot double-charge.
 if (!$repdocAdminRender && !csrf_verify($_POST['csrf_token'] ?? null)) {
+    if ($repdocAjax) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => 'csrf']);
+        exit;
+    }
     csrf_fail_html();
 }
 
@@ -29,6 +43,12 @@ if (!$repdocAdminRender && !csrf_verify($_POST['csrf_token'] ?? null)) {
 if (!$repdocAdminRender) {
     $charge = charge_tool('death_generator');
     if (!$charge['ok']) {
+        if ($repdocAjax) {
+            http_response_code(402);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'error' => 'balance', 'message' => $charge['message']]);
+            exit;
+        }
         http_response_code(402);
         header('Content-Type: text/html; charset=utf-8');
         echo '<!doctype html><meta charset="utf-8"><title>ব্যালেন্স পর্যাপ্ত নয়</title>'

@@ -271,6 +271,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
         document.getElementById('givendate').value = today;
         document.querySelectorAll('input, select').forEach(i => { i.classList.remove('invalid'); i.classList.remove('valid'); });
         localStorage.removeItem('birthCertDraftV2');
+        ssClearDraft();
         refreshAll();
         updatePreview();
         updateStepper();
@@ -282,6 +283,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 function clearAutoSaveDraft() {
     if (confirm('সংরক্ষিত খসড়া মুছে ফেলতে চান কি?')) {
         localStorage.removeItem('birthCertDraftV2');
+        ssClearDraft();
         document.getElementById('birthForm').reset();
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('issuedate').value = today;
@@ -301,20 +303,239 @@ function clearAutoSaveDraft() {
     }
 }
 
+/* ── CSRF token adoption ──
+   Tokens are single-use: every verified request rotates them and the
+   fresh one returns in the X-CSRF-Token header. The verify call used to
+   adopt it into the meta tag ONLY, leaving the form's hidden field two
+   generations behind after a couple of verify attempts — the generate
+   submit then died on the bare 403 page and the filled form was lost.
+   Adopt into BOTH, every time. */
+const GEN_FORM_ID = 'birthForm';
+const GEN_API_URL = 'api/fetch-birth-v2.php';
+const GEN_SS_KEY = 'repdocGenBirthV2';
+const GEN_DRAFT_KEY = 'birthCertDraftV2';
+let genBusy = false;
+
+function adoptCsrfToken(tok) {
+    if (!tok) return;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) meta.content = tok;
+    document.querySelectorAll('input[name="csrf_token"]').forEach(f => { f.value = tok; });
+}
+function adoptCsrfFromResponse(resp) {
+    if (resp && resp.headers) adoptCsrfToken(resp.headers.get('X-CSRF-Token'));
+}
+async function refreshCsrfToken() {
+    try {
+        const resp = await fetch(GEN_API_URL + '?action=csrf', { credentials: 'same-origin' });
+        adoptCsrfFromResponse(resp);
+        const data = await resp.json();
+        if (data && data.ok && data.csrf_token) {
+            adoptCsrfToken(data.csrf_token);
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
+/* ── In-page error popup (markup in index.php, BDRIS-form pattern) ── */
+let genPopRetry = null;
+function showGenPop(msg, onRetry) {
+    const pop = document.getElementById('genErrPop');
+    const msgEl = document.getElementById('genErrPopMsg');
+    const btn = document.getElementById('genErrPopBtn');
+    if (!pop || !msgEl || !btn) { alert(msg); return; }
+    msgEl.textContent = msg;
+    genPopRetry = (typeof onRetry === 'function') ? onRetry : null;
+    btn.textContent = genPopRetry ? 'আবার চেষ্টা করুন' : 'ঠিক আছে';
+    pop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    btn.focus();
+}
+function closeGenPop() {
+    const pop = document.getElementById('genErrPop');
+    if (pop) pop.hidden = true;
+    document.body.style.overflow = '';
+}
+(function () {
+    const btn = document.getElementById('genErrPopBtn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        const fn = genPopRetry;
+        genPopRetry = null;
+        closeGenPop();
+        if (fn) fn();
+    });
+})();
+
+/* ── Session safety net (sessionStorage) ──
+   The localStorage draft is the cross-visit store; this per-tab copy is
+   the disaster net: it survives any in-tab navigation (e.g. an error
+   page) and quietly refills fields that come back empty. Cleared on a
+   successful generate and whenever the operator wipes the draft. */
+function ssSaveDraft() {
+    try {
+        const form = document.getElementById(GEN_FORM_ID);
+        if (!form) return;
+        const data = {};
+        form.querySelectorAll('input, select, textarea').forEach(f => {
+            if (!f.name || f.name === 'csrf_token') return;
+            data[f.name] = f.type === 'checkbox' ? (f.checked ? '1' : '0') : f.value;
+        });
+        sessionStorage.setItem(GEN_SS_KEY, JSON.stringify(data));
+    } catch (e) {}
+}
+function ssRestoreDraft() {
+    try {
+        const raw = sessionStorage.getItem(GEN_SS_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        const form = document.getElementById(GEN_FORM_ID);
+        if (!form) return;
+        Object.keys(data).forEach(name => {
+            const f = form.querySelector('[name="' + name + '"]');
+            if (!f) return;
+            if (f.type === 'checkbox') { f.checked = data[name] === '1'; }
+            else if (!f.value && data[name]) {
+                f.value = data[name];
+                f.dispatchEvent(new Event('change'));
+            }
+        });
+    } catch (e) {}
+}
+function ssClearDraft() {
+    try { sessionStorage.removeItem(GEN_SS_KEY); } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', ssRestoreDraft);
+(function () {
+    const form = document.getElementById(GEN_FORM_ID);
+    if (!form) return;
+    form.addEventListener('input', ssSaveDraft);
+    form.addEventListener('change', ssSaveDraft);
+})();
+
+/* ── Self-healing generate submit ──
+   The form posts via fetch with an X-Repdoc-Ajax header. A stale CSRF
+   token now comes back as JSON instead of the bare 403 page: the page
+   fetches the session's current token, adopts it and retries ONCE —
+   silently. The automatic retry can only trigger on the CSRF failure,
+   which output.php checks BEFORE charge_tool(), so it can never
+   double-charge. Other failures surface in the popup above the
+   untouched form. */
+function ajaxGenerate(isRetry, resultWin) {
+    if (genBusy) { if (resultWin && !resultWin.closed) resultWin.close(); return; }
+    genBusy = true;
+    const btn = document.getElementById('submitBtn');
+    if (btn) btn.disabled = true;
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.style.display = 'flex';
+    ajaxGenerateRun(isRetry, resultWin).catch(() => {
+        genFinish(resultWin, false);
+        showGenPop('সনদ তৈরি করা যায়নি — আবার চেষ্টা করুন।', null);
+    });
+}
+function genFinish(resultWin, keepWin) {
+    genBusy = false;
+    const btn = document.getElementById('submitBtn');
+    if (btn && formVerified) btn.disabled = false;
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.style.display = 'none';
+    if (!keepWin && resultWin && !resultWin.closed) resultWin.close();
+}
+async function ajaxGenerateRun(isRetry, resultWin) {
+    const form = document.getElementById(GEN_FORM_ID);
+    let resp;
+    try {
+        resp = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'X-Repdoc-Ajax': '1' },
+            credentials: 'same-origin'
+        });
+    } catch (err) {
+        genFinish(resultWin, false);
+        showGenPop('নেটওয়ার্ক সমস্যা — সংযোগ যাচাই করে আবার চেষ্টা করুন।', null);
+        return;
+    }
+    adoptCsrfFromResponse(resp);
+    const ctype = resp.headers.get('Content-Type') || '';
+
+    if (resp.status === 403 && ctype.indexOf('application/json') !== -1) {
+        let code = '';
+        try { code = (await resp.json()).error || ''; } catch (e) {}
+        if (code === 'csrf') {
+            if (!isRetry && await refreshCsrfToken()) {
+                genBusy = false; // release the guard; ajaxGenerate re-arms it
+                ajaxGenerate(true, resultWin);
+                return;
+            }
+            genFinish(resultWin, false);
+            showGenPop('নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।', retryGenerateWithFreshToken);
+            return;
+        }
+    }
+
+    if (resp.status === 402) {
+        let msg = 'ব্যালেন্স পর্যাপ্ত নয়।';
+        try { const d = await resp.json(); if (d && d.message) msg = d.message; } catch (e) {}
+        genFinish(resultWin, false);
+        showGenPop(msg, null);
+        return;
+    }
+
+    if (!resp.ok) {
+        genFinish(resultWin, false);
+        showGenPop('সনদ তৈরি করা যায়নি — আবার চেষ্টা করুন।', null);
+        return;
+    }
+
+    // Success: output.php returned the certificate page. Its relative
+    // assets (fonts, images, PDF scripts) resolve against output.php's
+    // own directory via the injected <base>.
+    const html = await resp.text();
+    const outUrl = new URL(form.getAttribute('action'), window.location.href);
+    const baseHref = outUrl.href.replace(/[^/]*$/, '');
+    const withBase = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + baseHref + '">');
+    const blobUrl = URL.createObjectURL(new Blob([withBase], { type: 'text/html' }));
+    try { localStorage.removeItem(GEN_DRAFT_KEY); } catch (e) {}
+    ssClearDraft();
+    genFinish(resultWin, true);
+    if (resultWin && !resultWin.closed) {
+        resultWin.location.href = blobUrl;
+    } else {
+        window.location.href = blobUrl;
+    }
+}
+function retryGenerateWithFreshToken() {
+    (async () => {
+        const w = window.open('', '_blank');
+        if (await refreshCsrfToken()) {
+            ajaxGenerate(true, w);
+        } else {
+            if (w && !w.closed) w.close();
+            showGenPop('নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।', retryGenerateWithFreshToken);
+        }
+    })();
+}
+
 /* ── Submit ── */
 document.getElementById('birthForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!formVerified || genBusy) return; // the gate handler above shows the lock note
     const fields = document.querySelectorAll('input[required], select[required]');
     let ok = true;
     fields.forEach(f => {
         if (!f.value) { f.classList.add('invalid'); f.classList.remove('valid'); ok = false; }
     });
     if (!ok) {
-        e.preventDefault();
         alert('অনুগ্রহ করে সমস্ত প্রয়োজনীয় ক্ষেত্র পূরণ করুন।');
         return;
     }
-    localStorage.removeItem('birthCertDraftV2');
-    document.getElementById('loadingOverlay').style.display = 'flex';
+    ssSaveDraft();
+    // Open the result tab inside the click gesture so popup blockers
+    // don't eat it; the certificate is navigated into it on success.
+    const resultWin = window.open('', '_blank');
+    ajaxGenerate(false, resultWin);
 });
 
 /* ── Bulk fill ── */
@@ -598,6 +819,7 @@ function clearDirectFetch() {
     document.getElementById('givendate').value = today;
     document.querySelectorAll('#birthForm input, #birthForm select').forEach(i => { i.classList.remove('invalid'); i.classList.remove('valid'); });
     localStorage.removeItem('birthCertDraftV2');
+    ssClearDraft();
     refreshAll();
     updateStepper();
     setFormLocked(true);
@@ -635,8 +857,7 @@ async function doDirectFetch() {
 
     try {
         const resp = await fetch('api/fetch-birth-v2.php', { method: 'POST', body: formData });
-        const nt = resp.headers.get('X-CSRF-Token');
-        if (nt) { const m = document.querySelector('meta[name="csrf-token"]'); if (m) m.content = nt; }
+        adoptCsrfFromResponse(resp);
         const data = await resp.json();
 
         if (!data.ok) {

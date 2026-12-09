@@ -369,7 +369,28 @@ $birthAdRect = repdoc_render_ad_slot('sidebar_right', 'birth', $birthAdDevice);
         <div class="loading-text">সনদ তৈরি হচ্ছে…</div>
     </div>
 
-    <script src="js/form.js?v=1" defer></script>
+    <!-- In-page error popup (same pattern as the BDRIS forms): failures
+         float over the form — the page never navigates away and no
+         entered data is lost. Driven from js/form.js. -->
+    <div class="err-pop-overlay" id="genErrPop" hidden>
+        <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="genErrPopMsg">
+            <span class="err-pop-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+            <p class="err-pop-msg" id="genErrPopMsg"></p>
+            <button type="button" class="btn-submit err-pop-btn" id="genErrPopBtn">ঠিক আছে</button>
+        </div>
+    </div>
+    <style>
+    .err-pop-overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .err-pop-overlay[hidden]{display:none}
+    .err-pop{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:340px;width:100%;padding:22px 20px 18px;text-align:center;animation:errPopIn .2s ease}
+    @keyframes errPopIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+    .err-pop-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fdecec;color:#dc2626;margin:0 auto 12px}
+    .err-pop-icon .icon{width:26px;height:26px}
+    .err-pop-msg{margin:0 0 16px;font-size:14.5px;font-weight:600;line-height:1.55;color:#141a26}
+    .err-pop-btn{width:100%}
+    </style>
+
+    <script src="js/form.js?v=2" defer></script>
 
 <?php if (!is_admin()): ?>
 <div id="adblockWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;">

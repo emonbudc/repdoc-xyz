@@ -225,6 +225,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'init') 
     exit;
 }
 
+// Fresh-token source for the form's self-healing generate submit: returns
+// the session's CURRENT token. csrf_token() never rotates, and this GET
+// deliberately does NOT csrf_verify — it exists so a page whose hidden
+// field went stale (tokens rotate on every verified call) can adopt the
+// current token and retry without a reload.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'csrf') {
+    echo json_encode(['ok' => true, 'csrf_token' => csrf_token()]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify_request()) {
         csrf_fail_json();

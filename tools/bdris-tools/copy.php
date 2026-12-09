@@ -72,11 +72,19 @@ function bc_notice(string $msg, int $code = 404, bool $withAd = false): void
         bt_house_ad('copy-death-notice');
         $adHtml = '<div style="max-width:720px;margin:16px auto 0;">' . (string) ob_get_clean() . '</div>';
     }
-    echo '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>আবেদন কপি</title></head>'
-        . '<body style="font-family:system-ui,-apple-system,\'Segoe UI\',sans-serif;background:#f4f7f5;margin:0;padding:40px 16px;">'
-        . '<div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #dfe7e1;border-radius:12px;padding:28px;text-align:center;">'
-        . '<p style="font-size:16px;color:#243528;margin:0 0 18px;">' . bc_h($msg) . '</p>'
-        . '<a href="saved.php" style="color:#0e6b2e;font-weight:600;">সংরক্ষিত আবেদনে ফিরে যান</a>'
+    // Preview notice cards: amber icon disc (search_off for a missing
+    // record, info for the not-yet-available notice), bold message,
+    // plain back button. Chrome only — no form content lives here.
+    $icon = str_contains($msg, 'এখনো চালু হয়নি') ? 'info' : 'search_off';
+    echo '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>আবেদন কপি</title>'
+        . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+        . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">'
+        . '<style>body{font-family:\'Anek Bangla\',system-ui,-apple-system,\'Segoe UI\',sans-serif;background:#eef1f6;margin:0;padding:40px 16px}.mi{font-family:\'Material Icons Round\';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased}.bc-notice{max-width:520px;margin:0 auto;background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 18px 40px -30px rgba(10,37,64,.35);padding:30px 28px;text-align:center}.bc-notice-ic{width:56px;height:56px;border-radius:50%;background:#fef3c7;color:#d97706;display:grid;place-items:center;margin:0 auto 14px}.bc-notice-ic .mi{font-size:28px}.bc-notice p{font-size:16px;font-weight:600;color:#141a26;margin:0 0 18px}.bc-notice a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 16px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#141a26;font-weight:600;font-size:14px;text-decoration:none}</style></head>'
+        . '<body><div class="bc-notice">'
+        . '<span class="bc-notice-ic"><span class="mi" aria-hidden="true">' . $icon . '</span></span>'
+        . '<p>' . bc_h($msg) . '</p>'
+        . '<a href="saved.php"><span class="mi" aria-hidden="true">arrow_back</span>সংরক্ষিত আবেদনে ফিরে যান</a>'
         . '</div>' . $adHtml . '</body></html>';
     exit;
 }
@@ -419,8 +427,9 @@ $html = (string) preg_replace('/\{\{[a-z_]+\}\}/', '', $html);
 // Inject the toolbar + auto-print into the standalone form page.
 $backUrl = 'saved.php?id=' . rawurlencode($key)
     . ((is_admin() && (string) ($_GET['admin_view'] ?? '') === '1') ? '&admin_view=1' : '');
-$toolbar = '<style>.bc-toolbar{position:sticky;top:0;z-index:99;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#eef4ef;border-bottom:1px solid #d5e2d7;font-family:system-ui,-apple-system,\'Segoe UI\',sans-serif}.bc-toolbar button,.bc-toolbar a{font-size:14px;font-weight:600;padding:8px 18px;border-radius:8px;border:1px solid #0e6b2e;cursor:pointer;text-decoration:none}.bc-toolbar button{background:#0e6b2e;color:#fff}.bc-toolbar a{background:#fff;color:#0e6b2e}@media print{.bc-toolbar{display:none!important}}</style>'
-    . '<div class="bc-toolbar"><button type="button" onclick="window.print()">প্রিন্ট / PDF</button><a href="' . bc_h($backUrl) . '">ফিরে যান</a></div>'
+$toolbar = '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">'
+    . '<style>.bc-toolbar{position:sticky;top:0;z-index:99;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid #e4e8f0;font-family:\'Anek Bangla\',system-ui,-apple-system,\'Segoe UI\',sans-serif}.bc-toolbar .mi{font-family:\'Material Icons Round\';font-weight:normal;font-style:normal;font-size:18px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased}.bc-toolbar button,.bc-toolbar a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 15px;font-size:14px;font-weight:600;border-radius:9px;cursor:pointer;text-decoration:none;font-family:inherit}.bc-toolbar button{background:linear-gradient(135deg,#1677ff 0%,#4096ff 100%);color:#fff;border:0;box-shadow:0 6px 14px -8px rgba(22,119,255,.55)}.bc-toolbar a{background:#fff;color:#141a26;border:1px solid #e4e8f0}@media print{.bc-toolbar{display:none!important}}</style>'
+    . '<div class="bc-toolbar"><a href="' . bc_h($backUrl) . '"><span class="mi" aria-hidden="true">arrow_back</span>ফিরে যান</a><button type="button" onclick="window.print()"><span class="mi" aria-hidden="true">picture_as_pdf</span>প্রিন্ট / PDF</button></div>'
     . '<script>window.addEventListener(\'load\',function(){setTimeout(function(){window.print();},250);});</script>';
 $pos = stripos($html, '<body');
 if ($pos !== false) {

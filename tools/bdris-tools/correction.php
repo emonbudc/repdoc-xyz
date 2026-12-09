@@ -2,6 +2,7 @@
 if (is_file(__DIR__ . '/guard.php')) {
     require __DIR__ . '/guard.php';
 }
+require_once __DIR__ . '/house-ad.php';
 defined('FF_CACHE') || define('FF_CACHE', __DIR__ . '/cache/');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -2433,6 +2434,7 @@ if (isset($_GET['done'])) {
     <div class="notice">নিচের প্রিন্ট বাটনে ক্লিক করে আবেদনপত্রটি প্রিন্ট করে প্রয়োজনীয় কাগজপত্রসহ আগামী <strong><?php echo cp_h($deadline !== '' ? $deadline : '—'); ?></strong> তারিখের মধ্যে সংশ্লিষ্ট নিবন্ধকের নিকট দাখিল করুন। আবেদন পত্রের নম্বরটি সংরক্ষণ করুন।</div>
     <div class="actions no-print" style="margin-top:18px"><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a><a class="btn btn-ghost" href="<?php echo cp_h($cpSelf); ?>?restart=1" data-cp-restart>নতুন সংশোধন আবেদন</a></div>
     </div></div>
+    <?php bt_house_ad('correction-result'); ?>
     </div></main>
     <?php
     cp_page_close();
@@ -2714,6 +2716,7 @@ if ($rowParts) {
 </div></section>
 
 </form>
+<?php bt_house_ad('correction-form'); ?>
 </div></main>
 <div class="err-pop-overlay" id="cpErrPop" hidden>
     <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="cpErrPopMsg">

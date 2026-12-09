@@ -4,6 +4,7 @@ error_reporting(E_ALL);
 date_default_timezone_set('Asia/Dhaka');
 
 require __DIR__ . '/guard.php';
+require_once __DIR__ . '/house-ad.php';
 
 function ix_h($v): string
 {
@@ -110,7 +111,7 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=8">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=10">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -215,6 +216,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       </a>
     </section>
 
+    <?php bt_house_ad('dashboard-cards'); ?>
+
     <div class="sec-head">
       <h2>সাম্প্রতিক আবেদন</h2>
       <div class="sp"></div>
@@ -231,6 +234,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       <div class="empty">এখনো কোনো আবেদন সংরক্ষিত হয়নি।</div>
       <?php } ?>
     </section>
+
+    <?php bt_house_ad('dashboard-recent'); ?>
   </main>
   <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
 </div>

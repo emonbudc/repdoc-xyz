@@ -21,6 +21,7 @@ error_reporting(E_ALL);
 date_default_timezone_set('Asia/Dhaka');
 
 require __DIR__ . '/guard.php';
+require_once __DIR__ . '/house-ad.php';
 
 function bc_h($v): string
 {
@@ -59,16 +60,24 @@ function bc_date_bn($v): string
     return '';
 }
 
-function bc_notice(string $msg, int $code = 404): void
+function bc_notice(string $msg, int $code = 404, bool $withAd = false): void
 {
     http_response_code($code);
     header('Content-Type: text/html; charset=UTF-8');
+    // House ad only where the caller asks for it (the death-copy
+    // notice) — never on the official print forms or error notices.
+    $adHtml = '';
+    if ($withAd) {
+        ob_start();
+        bt_house_ad('copy-death-notice');
+        $adHtml = '<div style="max-width:720px;margin:16px auto 0;">' . (string) ob_get_clean() . '</div>';
+    }
     echo '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>আবেদন কপি</title></head>'
         . '<body style="font-family:system-ui,-apple-system,\'Segoe UI\',sans-serif;background:#f4f7f5;margin:0;padding:40px 16px;">'
         . '<div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #dfe7e1;border-radius:12px;padding:28px;text-align:center;">'
         . '<p style="font-size:16px;color:#243528;margin:0 0 18px;">' . bc_h($msg) . '</p>'
         . '<a href="saved.php" style="color:#0e6b2e;font-weight:600;">সংরক্ষিত আবেদনে ফিরে যান</a>'
-        . '</div></body></html>';
+        . '</div>' . $adHtml . '</body></html>';
     exit;
 }
 
@@ -130,7 +139,7 @@ if ((int) ($app['user_id'] ?? 0) !== bt_my_user_id()) {
 
 $kind = (string) ($app['kind'] ?? 'birth');
 if ($kind === 'death') {
-    bc_notice('মৃত্যু নিবন্ধন আবেদনের কপি এখনো চালু হয়নি।', 200);
+    bc_notice('মৃত্যু নিবন্ধন আবেদনের কপি এখনো চালু হয়নি।', 200, true);
 }
 if ($kind !== 'birth' && $kind !== 'correction') {
     bc_notice('আবেদনটি পাওয়া যায়নি।');

@@ -2,6 +2,7 @@
 if (is_file(__DIR__ . '/guard.php')) {
     require __DIR__ . '/guard.php';
 }
+require_once __DIR__ . '/house-ad.php';
 defined('FF_CACHE') || define('FF_CACHE', __DIR__ . '/cache/');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -1371,6 +1372,7 @@ if ($hasDone) {
     <div class="notice">এই আবেদনটি লাইভ বিআরআইএস-এ জমা হয়েছে। আবেদনের বর্তমান অবস্থা বিআরআইএস পোর্টালে দেখতে পারবেন।</div>
     <div class="actions no-print" style="margin-top:18px"><button type="button" class="btn btn-main" onclick="window.print()">প্রিন্ট / PDF</button><a class="btn btn-ghost" href="saved.php">সংরক্ষিত আবেদন</a><a class="btn btn-ghost" href="death.php?restart=1">নতুন মৃত্যু আবেদন</a></div>
     </div></div>
+    <?php bt_house_ad('death-result'); ?>
     </div></main>
     <?php
     dp_page_close();
@@ -1526,6 +1528,7 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 <div class="notice" id="dpOtpNotice"<?php echo $otpSent ? ' style="display:none"' : ''; ?>>OTP পাঠানোর আগে “বিআরআইএস যাচাই” চাপলে সংযুক্তি ও তথ্য আগেই যাচাই করা যাবে।</div>
 </div></section>
 </form>
+<?php bt_house_ad('death-form'); ?>
 </div></main>
 <script>
 (function () {

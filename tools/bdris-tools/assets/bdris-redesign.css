@@ -600,3 +600,28 @@ body.bt-saved .bd-cell.full{grid-column:1/-1;border-right:0}
   .sv-corr-table{min-width:0!important}
   a{color:#000!important;text-decoration:none!important}
 }
+
+/* House ads — Repdoc's own tool promos in the ad slots (house-ad.php).
+   Mirrored by the fallback block bt_house_ad_css() emits for the
+   older pages that do not load this sheet. */
+.house-ad{display:flex;align-items:center;gap:14px;box-sizing:border-box;min-height:100px;margin:16px 0;padding:16px 20px;border-radius:14px;color:#fff;text-decoration:none;font-family:'Anek Bangla',system-ui,sans-serif;box-shadow:0 1px 2px rgba(16,24,40,.08),0 4px 14px rgba(16,24,40,.08);transition:filter .15s ease}
+.house-ad:hover{filter:brightness(1.07)}
+.house-ad .mi{font-family:'Material Icons Round';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;flex:0 0 auto}
+.house-ad-ic{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.house-ad-ic .mi{font-size:28px;color:#fff}
+.house-ad-body{flex:1 1 auto;min-width:0}
+.house-ad-name{display:block;font-size:16px;font-weight:700;line-height:1.35;color:#fff}
+.house-ad-pitch{display:block;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.92)}
+.house-ad-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#141a26;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.house-ad-cta .mi{font-size:17px}
+.ha-pdf{background:linear-gradient(120deg,#b3261e,#d93025 55%,#e8710a)}
+.ha-prottoyon{background:linear-gradient(120deg,#0958d9,#1677ff 55%,#4096ff)}
+.ha-cv{background:linear-gradient(120deg,#531dab,#722ed1 55%,#9254de)}
+.ha-tempmail{background:linear-gradient(120deg,#006d75,#08979c 55%,#13c2c2)}
+.ha-fee{background:linear-gradient(120deg,#ad6800,#d48806 55%,#faad14)}
+.ha-office{background:linear-gradient(120deg,#1d4e89,#2b579a 55%,#1677ff)}
+.ha-voter{background:linear-gradient(120deg,#1d39c4,#2f54eb 55%,#597ef7)}
+.ha-nid{background:linear-gradient(120deg,#05080f,#0a2540 60%,#1677ff)}
+.ha-advertise{background:linear-gradient(120deg,#141a26,#0a2540 60%,#1d3a5f)}
+@media(max-width:720px){.house-ad{min-height:84px;padding:12px 14px;gap:10px;margin:12px 0}.house-ad-ic{width:44px;height:44px;flex-basis:44px;border-radius:12px}.house-ad-ic .mi{font-size:24px}.house-ad-name{font-size:15px}.house-ad-pitch{font-size:12.5px}.house-ad-cta{padding:8px 12px;font-size:12.5px}}
+@media print{.house-ad{display:none!important}}

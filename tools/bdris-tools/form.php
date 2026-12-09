@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/guard.php';
+require_once __DIR__ . '/house-ad.php';
 
 defined('FF_UP') || define('FF_UP', 'https://bdris.gov.bd');
 defined('FF_TTL') || define('FF_TTL', 1500);
@@ -2107,7 +2108,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=8">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=10">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2374,6 +2375,7 @@ function ff_render_result(array $result): void
     <a class="bd-btn bd-btn-ghost" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত আবেদন</a>
     </div>
     </div>
+    <?php bt_house_ad('birth-result'); ?>
     <script>
     (function () {
         var btn = document.getElementById('bdCopyBtn');
@@ -2764,6 +2766,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="alert ok hidden" id="submitOk" role="status" style="margin-bottom:12px"></div>
 <div class="actions end"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>><span class="mi" aria-hidden="true">send</span>আবেদন জমা দিন</button><span class="hint hidden" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm hidden" id="clearDraftBtn">খসড়া মুছুন</button></div>
 </form>
+<?php bt_house_ad('birth-form'); ?>
 <div class="bd-modal-overlay" id="bdConfirmPop" hidden>
     <div class="bd-modal wide" role="alertdialog" aria-modal="true" aria-labelledby="bdConfirmTitle">
         <div class="bd-confirm-head">

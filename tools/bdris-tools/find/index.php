@@ -4,6 +4,7 @@ error_reporting(E_ALL);
 date_default_timezone_set('Asia/Dhaka');
 
 require __DIR__ . '/../guard.php';
+require_once __DIR__ . '/../house-ad.php';
 
 function fx_h($v): string
 {
@@ -221,6 +222,7 @@ td.name{font-weight:600;min-width:150px}
 <div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
 </section>
 <section class="cta-band"><div><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">দরকারি লিংক</span><h2>রেকর্ড পেয়েছেন?</h2><p>জন্ম, মৃত্যু ও সংশোধন—সব আবেদন এক জায়গায় সম্পন্ন করুন।</p></div><div class="cta-actions"><a class="btn btn-white" href="../form.php">নতুন আবেদন<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a class="btn btn-clear" href="../saved.php">সংরক্ষিত আবেদন</a></div></section>
+<?php bt_house_ad('find'); ?>
 </div></main>
 <footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../assets/repdoc/logo.png" alt="Repdoc" width="114" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS আবেদন ব্যবস্থাপনা</small></div></div><nav class="footer-nav" aria-label="ফুটার মেনু"><a href="../index.php">হোম</a><a href="../saved.php">সংরক্ষিত আবেদন</a><a href="../form.php">জন্ম নিবন্ধন</a><a href="../death.php">মৃত্যু নিবন্ধন</a><a href="../correction.php">সংশোধন আবেদন</a><a href="index.php">জন্ম সার্চ</a></nav><div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
 <dialog class="detail-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">রেকর্ডের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন">×</button></div><div class="detail-body"><div class="detail-grid" id="detailGrid"></div></div></dialog>

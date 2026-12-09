@@ -5,6 +5,7 @@ error_reporting(E_ALL);
 date_default_timezone_set('Asia/Dhaka');
 
 require __DIR__ . '/guard.php';
+require_once __DIR__ . '/house-ad.php';
 
 $svAjax = (string)($_GET['ajax'] ?? '') === '1';
 
@@ -237,7 +238,7 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=9">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=10">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -1083,6 +1084,7 @@ if ($viewId !== '') {
     <?php $secClose(); ?>
     <?php } ?>
     </div>
+    <?php bt_house_ad('saved-detail'); ?>
     <div id="svTypeLinks" hidden><?php echo $typeQuickLinks; ?></div>
     <?php if ($kind === 'birth') { ?>
     <script type="application/json" id="bdrisPrintData"><?php echo $printJson; ?></script>
@@ -1135,6 +1137,7 @@ ob_start();
 <div class="sv-stat"><div class="sv-ic violet"><span class="mi" aria-hidden="true">edit_note</span></div><div style="min-width:0"><div class="sv-sl">সংশোধন আবেদন</div><div class="sv-sv"><?php echo sv_num($correctionCount); ?></div></div></div>
 <div class="sv-stat"><div class="sv-ic cyan"><span class="mi" aria-hidden="true">storage</span></div><div style="min-width:0"><div class="sv-sl">সর্বমোট সংরক্ষিত</div><div class="sv-sv"><?php echo sv_num(count($items)); ?></div></div></div>
 </div>
+<?php bt_house_ad('saved-list-stats'); ?>
 <?php if ($viewAll && $ownerSummary) { ?>
 <div class="sec-head" style="margin-top:6px"><h2>ইউজার অনুযায়ী সারাংশ</h2></div>
 <div class="panel-card sv-summary-card">
@@ -1190,6 +1193,7 @@ ob_start();
 </div>
 <?php } ?>
 </div>
+<?php bt_house_ad('saved-list-bottom'); ?>
 </div>
 <?php
 $reportMain = ob_get_clean();

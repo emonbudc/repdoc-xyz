@@ -12,6 +12,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_admin();
 repdoc_security_headers();
+require_once __DIR__ . '/house-ad.php';
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -167,6 +168,7 @@ code{background:#eef3fb;padding:1px 5px;border-radius:4px}
 </div>
 <p class="note">মার্জ করা ফাইলটি Git-এ কমিট হয় না; পার্টগুলোই ডিপ্লয় হয়।</p>
 </div>
+<?php bt_house_ad('merge'); ?>
 </div>
 </body>
 </html>

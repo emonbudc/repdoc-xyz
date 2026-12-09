@@ -621,6 +621,15 @@ function dp_extract_errors(string $html): array
 
 function dp_submit_live(string $sid, array $st, array $f, string $otp): array
 {
+    // Tier-plan monthly BDRIS quota (src/subscription.php): binds only
+    // active Pro/Heavy/Max holders; everyone else passes untouched and
+    // admins are exempt. Checked before any BDRIS network call.
+    if (!is_admin()) {
+        $dpGate = repdoc_plan_quota_gate(bt_my_user_id(), 'bdris');
+        if (!$dpGate['allowed']) {
+            return [false, 'আপনার প্ল্যানের মাসিক BDRIS লিমিট শেষ হয়ে গেছে। প্ল্যান আপগ্রেড করুন: https://repdoc.xyz/public/subscribe/', '', '', ''];
+        }
+    }
     $fields = dp_build_fields($st, $f, $otp);
     [$body, $ctype] = dp_multipart($fields);
     [$s, $h, $b, $final] = dp_http(DP_SUBMIT, [
@@ -1139,6 +1148,11 @@ if ($dpAction !== '') {
             [$ok, $msg, $appNo, $final, $html] = dp_submit_live($dpSid, $st, $form, (string)$form['otp']);
             if (!$ok) {
                 throw new RuntimeException($msg);
+            }
+            // BDRIS accepted the submission: count it against the tier
+            // plan's monthly BDRIS quota (no-op without a tier plan).
+            if (user_current_plan(bt_my_user_id()) !== null) {
+                log_usage(bt_my_user_id(), 'bdris_submit', 'ok', 'subscription');
             }
             $row = $st['search']['rows'][0] ?? [];
             $deadline = dp_extract_deadline($html);

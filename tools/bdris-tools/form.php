@@ -1569,6 +1569,15 @@ function ff_action_submit(string $sid, array $state): array
         $dup['duplicate'] = true;
         return $dup;
     }
+    // Tier-plan monthly BDRIS quota (src/subscription.php): binds only
+    // active Pro/Heavy/Max holders; everyone else passes untouched and
+    // admins are exempt. Checked before any BDRIS network call.
+    if (!is_admin()) {
+        $ffGate = repdoc_plan_quota_gate(bt_my_user_id(), 'bdris');
+        if (!$ffGate['allowed']) {
+            return ['ok' => false, 'message' => 'আপনার প্ল্যানের মাসিক BDRIS লিমিট শেষ হয়ে গেছে। প্ল্যান আপগ্রেড করুন: https://repdoc.xyz/public/subscribe/'];
+        }
+    }
     $state = ff_ensure($sid, $state);
     // Pre-submit freshness: a token older than FF_SUBMIT_FRESH may
     // belong to a BDRIS session that has since died server-side.
@@ -2027,6 +2036,11 @@ function ff_action_submit(string $sid, array $state): array
             'attachments' => $attachmentSummary,
         ];
         ff_app_save($details);
+        // Count this live submission against the tier plan's monthly
+        // BDRIS quota (no-op for anyone without a Pro/Heavy/Max plan).
+        if (user_current_plan(bt_my_user_id()) !== null) {
+            log_usage(bt_my_user_id(), 'bdris_submit', 'ok', 'subscription');
+        }
         foreach ($state['attachments'] as $a) {
             if (is_array($a)) {
                 ff_file_drop($sid, $a);

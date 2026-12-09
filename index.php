@@ -29,7 +29,7 @@ if ($__homeGuestCache && !headers_sent()) {
 // Homepage FAQ — rendered in the FAQ section AND emitted as FAQPage JSON-LD
 // in <head>; both come from this one array so they can never drift apart.
 $__homeFaq = [
-    ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'মাসিক ৳৩০০, ছয় মাস ৳৭০০, বার্ষিক ৳১,০০০। প্ল্যান বেছে bKash-এ পেমেন্ট পাঠান — যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে।'],
+    ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'তিনটি প্ল্যান আছে — Pro মাসিক ৳৫০০, Heavy মাসিক ৳৯০০, Max মাসিক ৳১,৫০০। প্ল্যান বেছে bKash-এ পেমেন্ট পাঠান — যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে।'],
     ['টেমপ্লেট ডাউনলোড কি সত্যিই ফ্রি?', 'হ্যাঁ, সম্পূর্ণ ফ্রি। ১৫ সেকেন্ডের গেটের পর ডাউনলোড শুরু হয়, আর লগইন ছাড়াই দিনে ৫টি পর্যন্ত ফাইল ডাউনলোড করা যায়। সাবস্ক্রাইবার ও অ্যাডমিনদের জন্য গেট ও দৈনিক সীমা নেই।'],
     ['Pdf Tools ও Temp Mail কি ফ্রি?', 'হ্যাঁ — দুটোই সম্পূর্ণ ফ্রি, ব্যবহার করতে লগইনও লাগে না।'],
     ['Android অ্যাপ কোথায় পাব?', 'এই সাইটের /app/ পেজ থেকে ফ্রি ডাউনলোড করা যায়। অ্যাপটি হালকা — সাইজ মাত্র ২.৮ MB।'],
@@ -464,32 +464,25 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
   </div>
 
   <!-- SUBSCRIPTION -->
-<!-- TODO: Add confirmed plan details / features for each subscription tier when supplied by owner. Do not invent billing period or features. -->
   <div class="sec-head" id="pricing">
-    <div><h2>সাবস্ক্রিপশন</h2><p>টেমপ্লেট ডাউনলোড সবসময় ফ্রি। জেনারেটরের জন্য নামমাত্র সাবস্ক্রিপশন — মেয়াদজুড়ে সব জেনারেটর আনলিমিটেড, আর টেমপ্লেট ডাউনলোডেও বিজ্ঞাপন দেখতে হয় না। পেমেন্ট bKash-এ, ম্যানুয়াল যাচাইয়ে সক্রিয় হয়।</p></div>
+    <div><h2>সাবস্ক্রিপশন</h2><p>টেমপ্লেট ডাউনলোড সবসময় ফ্রি। টুল ও জেনারেটরের জন্য মাসিক সাবস্ক্রিপশন — প্রতি মাসে প্ল্যানের কোটা অনুযায়ী সাধারণ টুল, BDRIS আবেদন ও জেনারেটর, আর টেমপ্লেট ডাউনলোডেও বিজ্ঞাপন দেখতে হয় না। পেমেন্ট bKash-এ, ম্যানুয়াল যাচাইয়ে সক্রিয় হয়।</p></div>
   </div>
   <div class="bento">
-    <article class="card price-card">
-      <h3>মাসিক</h3>
-      <div class="amount">৳৩০০ <small>/ মাস</small></div>
-      <ul><li><span class="material-icons">check_circle</span> সব জেনারেটর টুল আনলিমিটেড</li><li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li><li><span class="material-icons">check_circle</span> দৈনিক ডাউনলোড ক্যাপ নেই</li></ul>
-      <a class="btn btn-outline" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
+    <?php foreach (repdoc_subscription_plans() as $__plan): ?>
+    <?php $__featured = ($__plan['key'] ?? '') === 'heavy'; ?>
+    <article class="card price-card<?= $__featured ? ' popular' : '' ?>">
+      <?php if ($__featured): ?><span class="pop-badge best-badge"><span class="material-icons">star</span> সবচেয়ে জনপ্রিয়</span><?php endif; ?>
+      <h3><?= e((string) $__plan['label']) ?></h3>
+      <div class="amount">৳<?= repdoc_bn_digits(number_format((int) $__plan['price'])) ?> <small>/ মাস</small></div>
+      <ul>
+        <li><span class="material-icons">check_circle</span> সাধারণ টুল: <?= (int) ($__plan['tool_quota'] ?? 0) > 0 ? repdoc_bn_digits((string) (int) $__plan['tool_quota']) . ' বার/মাস' : 'আনলিমিটেড' ?></li>
+        <li><span class="material-icons">check_circle</span> BDRIS আবেদন: <?= (int) ($__plan['bdris_quota'] ?? 0) > 0 ? repdoc_bn_digits((string) (int) $__plan['bdris_quota']) . 'টা/মাস' : 'আনলিমিটেড' ?></li>
+        <li><span class="material-icons">check_circle</span> জেনারেটর: <?= (int) ($__plan['generator_quota'] ?? 0) > 0 ? repdoc_bn_digits((string) (int) $__plan['generator_quota']) . ' বার/মাস' : 'আনলিমিটেড' ?></li>
+        <li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li>
+      </ul>
+      <a class="btn <?= $__featured ? 'btn-primary' : 'btn-outline' ?>" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
     </article>
-    <article class="card price-card">
-      <h3>৬ মাস</h3>
-      <div class="amount">৳৭০০ <small>/ ৬ মাস</small></div>
-      <span class="tag tag-free save-tag"><span class="material-icons" style="font-size:14px">savings</span> মাসিকের তুলনায় ৳১,১০০ সাশ্রয়</span>
-      <ul><li><span class="material-icons">check_circle</span> সব জেনারেটর টুল আনলিমিটেড</li><li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li><li><span class="material-icons">check_circle</span> মাসপ্রতি মাত্র ≈ ১১৭৳</li></ul>
-      <a class="btn btn-primary" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
-    </article>
-    <article class="card price-card popular">
-      <span class="pop-badge best-badge"><span class="material-icons">star</span> সেরা অফার</span>
-      <h3>বার্ষিক</h3>
-      <div class="amount">৳১,০০০ <small>/ বছর</small></div>
-      <span class="tag tag-free save-tag"><span class="material-icons" style="font-size:14px">savings</span> মাসিকের তুলনায় ৳২,৬০০ সাশ্রয়</span>
-      <ul><li><span class="material-icons">check_circle</span> সব জেনারেটর টুল আনলিমিটেড</li><li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li><li><span class="material-icons">check_circle</span> মাসপ্রতি মাত্র ≈ ৮৩৳ — সবচেয়ে সাশ্রয়ী</li></ul>
-      <a class="btn btn-outline" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
-    </article>
+    <?php endforeach; ?>
     <article class="card info-navy">
       <span class="icon-box" style="background:rgba(255,255,255,.1);color:#fff"><span class="material-icons">payments</span></span>
       <h3>কীভাবে সাবস্ক্রাইব করবেন?</h3>

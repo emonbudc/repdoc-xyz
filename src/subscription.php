@@ -4,14 +4,18 @@ declare(strict_types=1);
 /**
  * Repdoc — subscriptions for the form-based document generators.
  *
- * Business model (owner decision, 2026-11-24):
+ * Business model (owner decision, 2026-11-24; tiers revised 2026-12-09):
  *  - Template files (PSD / AI / Word / Excel) download free behind a
  *    short ad gate — see the download endpoints.
- *  - Generators are paid: a time-based subscription (default plans:
- *    1 month ৳300, 6 months ৳700, 1 year ৳1000). Payment is manual
- *    bKash: the user sends money, submits the transaction ID on
+ *  - Generators are paid: a time-based subscription with three monthly
+ *    tier plans (Pro ৳500, Heavy ৳900, Max ৳1500), each carrying a
+ *    per-calendar-month quota for priced tools, BDRIS submissions and
+ *    generators (quota 0 = unlimited). Payment is manual bKash: the
+ *    user sends money, submits the transaction ID on
  *    public/subscribe/, and an admin approves it in
- *    admin/subscriptions.php, which grants the months.
+ *    admin/subscriptions.php, which grants the months. Quotas bind only
+ *    holders of these tier plans; legacy grants (no plan_key) keep the
+ *    old unlimited behaviour.
  *
  * Grants are append-only rows in subscription_grants; the current
  * expiry is MAX(expires_at). A new grant while one is still active
@@ -35,9 +39,9 @@ if (!function_exists('repdoc_subscription_default_plans')) {
     function repdoc_subscription_default_plans(): array
     {
         return [
-            ['key' => 'monthly', 'label' => 'মাসিক',   'months' => 1,  'price' => 300],
-            ['key' => 'half',    'label' => '৬ মাস',   'months' => 6,  'price' => 700],
-            ['key' => 'yearly',  'label' => '১ বছর',   'months' => 12, 'price' => 1000],
+            ['key' => 'pro',   'label' => 'Pro',   'months' => 1, 'price' => 500,  'tool_quota' => 30,  'bdris_quota' => 50,  'generator_quota' => 50],
+            ['key' => 'heavy', 'label' => 'Heavy', 'months' => 1, 'price' => 900,  'tool_quota' => 70,  'bdris_quota' => 120, 'generator_quota' => 120],
+            ['key' => 'max',   'label' => 'Max',   'months' => 1, 'price' => 1500, 'tool_quota' => 150, 'bdris_quota' => 300, 'generator_quota' => 300],
         ];
     }
 }
@@ -69,10 +73,28 @@ if (!function_exists('repdoc_subscription_settings')) {
                         $price = (int) ($p['price'] ?? 0);
                         $label = trim((string) ($p['label'] ?? ''));
                         if ($key !== '' && $months > 0 && $price >= 0) {
-                            $plans[] = ['key' => $key, 'label' => $label !== '' ? $label : $key, 'months' => $months, 'price' => $price];
+                            $plans[] = [
+                                'key' => $key, 'label' => $label !== '' ? $label : $key, 'months' => $months, 'price' => $price,
+                                'tool_quota' => max(0, (int) ($p['tool_quota'] ?? 0)),
+                                'bdris_quota' => max(0, (int) ($p['bdris_quota'] ?? 0)),
+                                'generator_quota' => max(0, (int) ($p['generator_quota'] ?? 0)),
+                            ];
                         }
                     }
-                    if ($plans !== []) $defaults['plans'] = $plans;
+                    if ($plans !== []) {
+                        $defaults['plans'] = $plans;
+                        // One-time migration (2026-12-09): a settings file
+                        // still holding exactly the legacy duration plans
+                        // (monthly/half/yearly) is upgraded in place to
+                        // the Pro/Heavy/Max tiers, keeping the bKash
+                        // number and the subscription-only switch.
+                        $keys = array_map(static fn(array $p): string => (string) $p['key'], $plans);
+                        sort($keys);
+                        if ($keys === ['half', 'monthly', 'yearly']) {
+                            $defaults['plans'] = repdoc_subscription_default_plans();
+                            repdoc_subscription_save_settings($defaults);
+                        }
+                    }
                 }
             }
         }
@@ -145,7 +167,7 @@ if (!function_exists('repdoc_subscription_grant')) {
      * Grant months to a user, stacking on the current expiry when one
      * is still active. Returns the new expiry, or null on failure.
      */
-    function repdoc_subscription_grant(int $userId, int $months, int $price, string $source, string $ref = '', int $actorId = 0): ?string
+    function repdoc_subscription_grant(int $userId, int $months, int $price, string $source, string $ref = '', int $actorId = 0, string $planKey = ''): ?string
     {
         $db = repdoc_db();
         if (!$db || $userId <= 0 || $months <= 0) return null;
@@ -156,12 +178,12 @@ if (!function_exists('repdoc_subscription_grant')) {
                 ? new DateTimeImmutable($until)
                 : $now;
             $expires = $base->modify('+' . $months . ' months');
-            $st = $db->prepare('INSERT INTO subscription_grants (user_id, months, price, source, ref, starts_at, expires_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+            $st = $db->prepare('INSERT INTO subscription_grants (user_id, months, price, source, ref, starts_at, expires_at, created_by, plan_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $st->execute([
                 $userId, $months, $price,
                 substr($source, 0, 32), substr($ref, 0, 64),
                 $base->format('Y-m-d H:i:s'), $expires->format('Y-m-d H:i:s'),
-                $actorId,
+                $actorId, substr($planKey, 0, 32),
             ]);
             return $expires->format('Y-m-d H:i:s');
         } catch (Throwable $e) {
@@ -225,7 +247,7 @@ if (!function_exists('repdoc_subscription_request_decide')) {
             $db->prepare('UPDATE subscription_requests SET status = ?, decided_at = ?, decided_by = ? WHERE id = ?')
                ->execute([$newStatus, date('Y-m-d H:i:s'), $adminId, $requestId]);
             if ($approve) {
-                $expires = repdoc_subscription_grant((int) $req['user_id'], (int) $req['months'], (int) $req['price'], 'purchase', (string) $req['trx_id'], $adminId);
+                $expires = repdoc_subscription_grant((int) $req['user_id'], (int) $req['months'], (int) $req['price'], 'purchase', (string) $req['trx_id'], $adminId, (string) ($req['plan_key'] ?? ''));
                 if ($expires === null) return ['ok' => false, 'message' => 'অনুমোদন হয়েছে কিন্তু মেয়াদ যোগ করা যায়নি — ম্যানুয়ালি গ্রান্ট করুন।'];
                 return ['ok' => true, 'message' => 'অনুমোদিত। নতুন মেয়াদ শেষ: ' . $expires];
             }
@@ -247,6 +269,99 @@ if (!function_exists('repdoc_active_subscribers')) {
             return $st->fetchAll();
         } catch (Throwable $e) {
             return [];
+        }
+    }
+}
+
+if (!function_exists('user_current_plan')) {
+    /**
+     * The tier plan governing a user right now, or null. The governing
+     * grant is the one with the latest expiry (MAX(expires_at), the
+     * same grant user_subscription_until() reports); only when that
+     * expiry is still in the future AND its plan_key resolves to a
+     * configured plan do the plan's monthly quotas bind the user.
+     * Legacy grants (empty plan_key) and expired users return null —
+     * quotas never apply to them.
+     */
+    function user_current_plan(int $userId): ?array
+    {
+        $db = repdoc_db();
+        if (!$db || $userId <= 0) return null;
+        try {
+            $st = $db->prepare('SELECT plan_key, expires_at FROM subscription_grants WHERE user_id = ? ORDER BY expires_at DESC, id DESC LIMIT 1');
+            $st->execute([$userId]);
+            $row = $st->fetch();
+            if (!$row) return null;
+            if ((string) ($row['expires_at'] ?? '') <= date('Y-m-d H:i:s')) return null;
+            $key = trim((string) ($row['plan_key'] ?? ''));
+            if ($key === '') return null;
+            return repdoc_subscription_plan($key);
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+}
+
+if (!function_exists('repdoc_plan_usage')) {
+    /**
+     * This calendar month's subscription-covered usage in one quota
+     * category, counted from usage_log rows written with
+     * status='ok' AND detail='subscription' (charge_tool's subscription
+     * branch and the BDRIS Tools submit hooks):
+     *  - 'generator': the generator tool keys (incl. every prottoyon_*)
+     *  - 'bdris':     the synthetic 'bdris_submit' key
+     *  - 'tool':      every other tool key
+     */
+    function repdoc_plan_usage(int $userId, string $category): int
+    {
+        $db = repdoc_db();
+        if (!$db || $userId <= 0) return 0;
+        try {
+            $from = date('Y-m-01 00:00:00');
+            $to = date('Y-m-01 00:00:00', strtotime('first day of next month'));
+            $gen = "tool_key IN ('birth_generator', 'death_generator', 'smartnid', 'cvmaker', 'nid') OR tool_key LIKE 'prottoyon%'";
+            if ($category === 'bdris') {
+                $cond = "tool_key = 'bdris_submit'";
+            } elseif ($category === 'generator') {
+                $cond = '(' . $gen . ')';
+            } else {
+                $cond = "NOT (" . $gen . ") AND tool_key <> 'bdris_submit'";
+            }
+            $st = $db->prepare("SELECT COUNT(*) FROM usage_log WHERE user_id = ? AND status = 'ok' AND detail = 'subscription' AND created_at >= ? AND created_at < ? AND " . $cond);
+            $st->execute([$userId, $from, $to]);
+            return (int) $st->fetchColumn();
+        } catch (Throwable $e) {
+            return 0;
+        }
+    }
+}
+
+if (!function_exists('repdoc_plan_quota_gate')) {
+    /**
+     * Monthly-quota check for one category ('tool' | 'bdris' |
+     * 'generator'). Fail-open by design: no tier plan, a quota of 0
+     * (unlimited) or any storage error all allow the action — quotas
+     * only ever bind an active Pro/Heavy/Max holder who has used up
+     * that category's monthly quota.
+     *
+     * @return array{allowed:bool, used:int, quota:int, plan:?array}
+     */
+    function repdoc_plan_quota_gate(int $userId, string $category): array
+    {
+        try {
+            $plan = user_current_plan($userId);
+            if ($plan === null) {
+                return ['allowed' => true, 'used' => 0, 'quota' => 0, 'plan' => null];
+            }
+            $field = $category === 'generator' ? 'generator_quota' : ($category === 'bdris' ? 'bdris_quota' : 'tool_quota');
+            $quota = (int) ($plan[$field] ?? 0);
+            if ($quota <= 0) {
+                return ['allowed' => true, 'used' => 0, 'quota' => 0, 'plan' => $plan];
+            }
+            $used = repdoc_plan_usage($userId, $category);
+            return ['allowed' => $used < $quota, 'used' => $used, 'quota' => $quota, 'plan' => $plan];
+        } catch (Throwable $e) {
+            return ['allowed' => true, 'used' => 0, 'quota' => 0, 'plan' => null];
         }
     }
 }

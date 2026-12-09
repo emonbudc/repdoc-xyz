@@ -24,6 +24,7 @@ $user = current_user();
 $until = $user ? user_subscription_until((int) $user['id']) : null;
 $active = $user ? user_has_active_subscription((int) $user['id']) : false;
 $pendingReq = $user ? repdoc_subscription_user_pending_request((int) $user['id']) : null;
+$tierPlan = $user ? user_current_plan((int) $user['id']) : null;
 
 $error = '';
 $success = '';
@@ -72,8 +73,8 @@ foreach ($plans as $i => $p) {
 }
 $daysLeft = $active && $until ? max(0, (int) ceil(((int) strtotime((string) $until) - time()) / 86400)) : 0;
 
-$SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — সব জেনারেটর মাসিক ৩০০ টাকা থেকে';
-$SEO_DESC  = 'Repdoc-এর ফরম-ভিত্তিক ডকুমেন্ট জেনারেটরের সাবস্ক্রিপশন প্ল্যান: মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা। মেয়াদে সব জেনারেটর আনলিমিটেড।';
+$SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — Pro, Heavy, Max প্ল্যান মাসিক ৫০০ টাকা থেকে';
+$SEO_DESC  = 'Repdoc-এর সাবস্ক্রিপশন প্ল্যান: Pro মাসিক ৫০০ টাকা, Heavy ৯০০ টাকা, Max ১,৫০০ টাকা। প্রতিটি প্ল্যানে টুল, BDRIS আবেদন ও জেনারেটরের মাসিক কোটা থাকে।';
 $CANON     = repdoc_url('public/subscribe/');
 
 /* The page's visible FAQ section and its FAQPage JSON-LD share this one
@@ -159,7 +160,7 @@ $SUB_FAQS = [
 </head>
 <body class="apply-body bdris-auth sub-ant">
     <?php repdoc_render_tool_header('subscribe', 'সাবস্ক্রিপশন', $user ? user_balance((int) $user['id']) : 0, $user ? is_admin() : false); ?>
-    <?php repdoc_render_bdris_hero('জেনারেটর সাবস্ক্রিপশন', 'একবার কিনলেই মেয়াদজুড়ে সব ফরম-ভিত্তিক জেনারেটর আনলিমিটেড। টেমপ্লেট ডাউনলোড সবসময় ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
+    <?php repdoc_render_bdris_hero('জেনারেটর সাবস্ক্রিপশন', 'তিনটি প্ল্যান — Pro, Heavy, Max। প্ল্যান অনুযায়ী টুল, BDRIS আবেদন ও জেনারেটরের মাসিক কোটা। টেমপ্লেট ডাউনলোড সবসময় ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
 
     <main class="sub-wrap">
         <?php if ($error !== ''): ?>
@@ -187,10 +188,30 @@ $SUB_FAQS = [
             </div>
         <?php endif; ?>
 
+        <?php if ($tierPlan): ?>
+            <?php
+            $quotaCats = [
+                ['tool', 'tool_quota', 'সাধারণ টুল'],
+                ['bdris', 'bdris_quota', 'BDRIS আবেদন'],
+                ['generator', 'generator_quota', 'জেনারেটর'],
+            ];
+            ?>
+            <div class="sub-status is-active">
+                <span class="ic" aria-hidden="true"><span class="material-icons">workspace_premium</span></span>
+                <div>
+                    আপনার বর্তমান প্ল্যান: <strong><?= e((string) $tierPlan['label']) ?></strong> — মেয়াদ শেষ: <strong><?= e($fmtDay($until)) ?></strong>। এই মাসের ব্যবহার:
+                    <?php foreach ($quotaCats as [$catKey, $quotaField, $catLabel]): ?>
+                        <?php $catQuota = (int) ($tierPlan[$quotaField] ?? 0); ?>
+                        <br><?= e($catLabel) ?>: <?php if ($catQuota > 0): ?>ব্যবহার: <strong><?= $bn(repdoc_plan_usage((int) $user['id'], $catKey)) ?>/<?= $bn($catQuota) ?></strong><?php else: ?><strong>আনলিমিটেড</strong><?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <div class="benefits">
             <div class="benefit" data-reveal="benefits">
                 <span class="bic" aria-hidden="true"><span class="material-icons">all_inclusive</span></span>
-                <div><strong>সব জেনারেটর আনলিমিটেড</strong><span>মেয়াদজুড়ে প্রতিটি ফরম-ভিত্তিক জেনারেটর যতবার খুশি ব্যবহার করুন।</span></div>
+                <div><strong>প্ল্যান অনুযায়ী মাসিক কোটা</strong><span>প্রতিটি প্ল্যানে টুল, BDRIS আবেদন ও জেনারেটরের নির্দিষ্ট মাসিক কোটা থাকে — নিজের ব্যবহারের হিসাব এই পেজেই দেখতে পাবেন।</span></div>
             </div>
             <div class="benefit" data-reveal="benefits">
                 <span class="bic" aria-hidden="true"><span class="material-icons">download_done</span></span>
@@ -207,7 +228,7 @@ $SUB_FAQS = [
         </div>
 
         <h2 class="sub-h">প্ল্যান বেছে নিন</h2>
-        <p class="sub-lede">সব প্ল্যানেই একই সুবিধা — শুধু মেয়াদে পার্থক্য। মেয়াদ যত লম্বা, মাসপ্রতি খরচ তত কম।</p>
+        <p class="sub-lede">তিনটি প্ল্যানই মাসিক — প্ল্যান অনুযায়ী প্রতি মাসে সাধারণ টুল, BDRIS আবেদন ও জেনারেটরের কোটা আলাদা।</p>
 
         <div class="plans" role="radiogroup" aria-label="সাবস্ক্রিপশন প্ল্যান">
             <?php foreach ($plans as $i => $p): ?>
@@ -226,6 +247,13 @@ $SUB_FAQS = [
                     <div class="months">মোট <?= $bn((int) $p['months']) ?> মাসের জন্য</div>
                     <div class="price"><small>৳</small><?= $bn((int) $p['price']) ?></div>
                     <div class="per">মাসপ্রতি ≈ ৳<?= $bn($perMonth) ?></div>
+                    <?php if ((int) ($p['tool_quota'] ?? 0) > 0 || (int) ($p['bdris_quota'] ?? 0) > 0 || (int) ($p['generator_quota'] ?? 0) > 0): ?>
+                        <ul class="quotas" style="list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:.92rem">
+                            <?php if ((int) ($p['tool_quota'] ?? 0) > 0): ?><li>সাধারণ টুল: <?= $bn((int) $p['tool_quota']) ?> বার/মাস</li><?php endif; ?>
+                            <?php if ((int) ($p['bdris_quota'] ?? 0) > 0): ?><li>BDRIS আবেদন: <?= $bn((int) $p['bdris_quota']) ?>টা/মাস</li><?php endif; ?>
+                            <?php if ((int) ($p['generator_quota'] ?? 0) > 0): ?><li>জেনারেটর: <?= $bn((int) $p['generator_quota']) ?> বার/মাস</li><?php endif; ?>
+                        </ul>
+                    <?php endif; ?>
                     <?php if ($save > 0): ?>
                         <div><span class="save">মাসিক প্ল্যানের তুলনায় ৳<?= $bn($save) ?> সাশ্রয়</span></div>
                     <?php else: ?>

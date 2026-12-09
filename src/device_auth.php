@@ -142,16 +142,21 @@ if (!function_exists('repdoc_device_cookie_matches')) {
 
 if (!function_exists('repdoc_device_bind')) {
     /**
-     * Bind THIS device to the account: mint a fresh device token, hand it
-     * to the browser as a long-lived cookie and store only its hash.
-     * Any previous binding (and therefore the old device's sessions) is
-     * replaced. Call right after login_user().
+     * Bind THIS device to the account: reuse the browser's presented
+     * device token when it carries a well-formed one (one browser = one
+     * device identity, shared by every account that binds on it, so
+     * several accounts can use the same browser without invalidating
+     * each other's binding); mint a fresh token only when none is
+     * presented. The token goes to the browser as a long-lived cookie
+     * and only its hash is stored. Any previous binding (and therefore
+     * the old device's sessions) is replaced. Call right after
+     * login_user().
      */
     function repdoc_device_bind(int $userId): void
     {
         $db = repdoc_db();
         if (!$db || $userId <= 0) return;
-        $token = bin2hex(random_bytes(32));
+        $token = repdoc_device_cookie_token() ?? bin2hex(random_bytes(32));
         repdoc_device_set_cookie(REPDOC_DEVICE_COOKIE, $token, time() + 400 * 86400);
         $now = date('Y-m-d H:i:s');
         $sid = (string) session_id();

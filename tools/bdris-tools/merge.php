@@ -15,6 +15,7 @@ repdoc_security_headers();
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
+date_default_timezone_set('Asia/Dhaka');
 
 $dataDir  = __DIR__ . '/find/data';
 $partsDir = $dataDir . '/parts';

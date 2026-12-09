@@ -41,6 +41,7 @@ require_once REPDOC_ROOT . '/src/photo_relay.php';
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
+date_default_timezone_set('Asia/Dhaka');
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 header('X-Content-Type-Options: nosniff');

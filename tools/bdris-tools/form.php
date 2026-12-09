@@ -7,6 +7,7 @@ defined('FF_SUBMIT_FRESH') || define('FF_SUBMIT_FRESH', 600);
 defined('FF_CACHE') || define('FF_CACHE', __DIR__ . '/cache/');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
+date_default_timezone_set('Asia/Dhaka');
 
 $ffHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 if (session_status() !== PHP_SESSION_ACTIVE) {

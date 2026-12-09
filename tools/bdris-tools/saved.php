@@ -2,6 +2,7 @@
 defined('FF_CACHE') || define('FF_CACHE', __DIR__ . '/cache/');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
+date_default_timezone_set('Asia/Dhaka');
 
 require __DIR__ . '/guard.php';
 

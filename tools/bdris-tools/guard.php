@@ -8,6 +8,8 @@ declare(strict_types=1);
  * (entrepreneur_apps.birth_search_access), same rule as the old tool.
  */
 
+date_default_timezone_set('Asia/Dhaka');
+
 if (!defined('REPDOC_ROOT')) {
     define('REPDOC_ROOT', dirname(__DIR__, 2));
 }

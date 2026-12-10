@@ -467,7 +467,7 @@ admin_notice();
             <div class="ub-kv"><span>সেটআপের তারিখ</span><b><?= $totpEnrolledAt ? ua_bn_date((string) $totpEnrolledAt, true) : '—' ?></b></div>
 
             <div class="ub-kv"><span>রিসেট আবেদন</span><b><?= $pendingReset ? 'পেন্ডিং আছে' : 'নেই' ?></b></div>
-            <p class="ub-hint" style="margin:10px 0 12px">2FA বাধ্যতামূলক — প্রতি লগইনে কোড লাগে। প্যানেল থেকে সরাসরি 2FA রিসেট হয় না; রিসেট শুধু ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে।</p>
+            <p class="ub-hint" style="margin:10px 0 12px">2FA ঐচ্ছিক — ইউজার চাইলে নিজে চালু করেন; চালু থাকলে শুধু নতুন ডিভাইসে লগইনের সময় কোড ব্যবহার করা যায়। প্যানেল থেকে সরাসরি 2FA রিসেট হয় না; রিসেট শুধু ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে।</p>
             <a class="btn btn-secondary" href="users.php#tfa-queue"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">inbox</span> রিসেট আবেদন দেখুন</a>
         </div>
     </div>

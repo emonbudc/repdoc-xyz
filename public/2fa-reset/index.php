@@ -8,8 +8,9 @@ declare(strict_types=1);
  * Logged-out flow: account email → a 6-digit code is emailed → the
  * code + an NID photo + a selfie are submitted together → a pending
  * row lands in the admin queue (admin/users.php), where the admin
- * approves (TOTP enrollment deleted → forced re-setup), rejects, or
- * locks the account. Documents live under love/uploads/2fa-reset/
+ * approves (TOTP enrollment deleted; the user may enroll again from
+ * the self-service page if they wish), rejects, or locks the
+ * account. Documents live under love/uploads/2fa-reset/
  * (web-blocked) and are deleted after any decision.
  */
 
@@ -266,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div class="panel-body">
                     <p style="margin:0 0 14px;font-size:15px;line-height:1.65">
-                        আপনার NID, সেলফি ও ইমেইল কোড অ্যাডমিনের কাছে পৌঁছেছে। অনুমোদন পেলে পরের লগইনে নতুন করে Authenticator সেটআপ করতে হবে।
+                        আপনার NID, সেলফি ও ইমেইল কোড অ্যাডমিনের কাছে পৌঁছেছে। অনুমোদন পেলে পুরনো Authenticator সেটআপ মুছে যাবে — চাইলে পরে আবার চালু করতে পারবেন।
                     </p>
                     <a class="btn btn-primary login-submit" href="<?= e(repdoc_url('public/login/')) ?>" style="text-align:center;text-decoration:none">
                         লগইনে ফিরুন

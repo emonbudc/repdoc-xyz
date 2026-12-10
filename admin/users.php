@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     try {
         if ($action === 'totp_reset_decide') {
             // 2FA reset queue (src/totp.php): approve deletes the TOTP
-            // enrollment (forced re-setup), reject just closes the
+            // enrollment (the user may re-enroll if they wish), reject just closes the
             // request, lock also closes the account. Documents are
             // deleted on any decision. There is deliberately NO direct
             // per-user 2FA reset here — this queue is the only route.
@@ -761,7 +761,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <?php endforeach; ?>
     </div>
     <div class="panel-body" style="padding-top:0">
-        <p class="admin-sub" style="margin:0">নিয়ম: প্যানেল থেকে সরাসরি 2FA রিসেট হয় না — ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন যাচাই করেই সিদ্ধান্ত হয়। অনুমোদন করলে পুরনো 2FA মুছে যাবে; ইউজার পরের লগইনে নতুন করে সেটআপ করবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>
+        <p class="admin-sub" style="margin:0">নিয়ম: প্যানেল থেকে সরাসরি 2FA রিসেট হয় না — ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন যাচাই করেই সিদ্ধান্ত হয়। অনুমোদন করলে পুরনো 2FA মুছে যাবে; ইউজার চাইলে পরে আবার চালু করতে পারবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>
     </div>
 </div>
 <?php endif; ?>
@@ -1155,7 +1155,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
             openModal({
                 icon: 'verified_user', title: '2FA ও ডিভাইস', noForm: true,
                 body: sumRows(userRows(u)) +
-                    '<div class="ub-hint" style="margin-top:12px">2FA বাধ্যতামূলক — প্রতি লগইনে Google Authenticator (TOTP) কোড লাগে। সরাসরি 2FA রিসেট হয় না; রিসেট শুধু NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে। ডিভাইস বদলাতে হলে "ডিভাইস রিসেট" ব্যবহার করুন।</div>',
+                    '<div class="ub-hint" style="margin-top:12px">2FA ঐচ্ছিক — ইউজার চাইলে নিজে চালু করেন; চালু থাকলে শুধু নতুন ডিভাইসে লগইনের সময় Google Authenticator (TOTP) কোড ব্যবহার করা যায়। সরাসরি 2FA রিসেট হয় না; রিসেট শুধু NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে। ডিভাইস বদলাতে হলে "ডিভাইস রিসেট" ব্যবহার করুন।</div>',
                 foot: btn('বন্ধ করুন', 'btn-secondary', false) +
                     '<button type="button" class="btn ub-btn-danger-o" id="ubSecReset"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">phonelink_erase</span> ডিভাইস রিসেট</button>'
             });
@@ -1235,7 +1235,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
         var cfgs = {
             approve: {
                 icon: 'verified_user', title: '2FA রিসেট অনুমোদন', decision: 'approve',
-                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর 2FA রিসেট অনুমোদন করতে যাচ্ছেন। অনুমোদন করলে পুরনো 2FA (Authenticator সেটআপ) মুছে যাবে; ইউজার পরের লগইনে নতুন করে সেটআপ করবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
+                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর 2FA রিসেট অনুমোদন করতে যাচ্ছেন। অনুমোদন করলে পুরনো 2FA (Authenticator সেটআপ) মুছে যাবে; ইউজার চাইলে পরে আবার চালু করতে পারবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('অনুমোদন — 2FA রিসেট করুন', 'btn-primary', true)
             },
             reject: {

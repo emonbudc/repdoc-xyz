@@ -632,11 +632,12 @@ require_once __DIR__ . '/device_auth.php';
 repdoc_device_enforce_request();
 
 // ── Two-factor authentication (Google Authenticator / TOTP) ──────
-// Mandatory for every account at every login; an account without an
-// enrollment is held on the setup screen. See src/totp.php and
-// repdoc-2fa-entrepreneur-plan-2026-12-10.md.
+// OPTIONAL per account (owner decision 2026-12-10, superseding the
+// mandatory design): 2FA is never asked on the bound device; it only
+// serves as an alternative verification on a NEW device, for accounts
+// that chose to enroll from the self-service page (public/2fa/).
+// There is deliberately no per-request enrollment guard here.
 require_once __DIR__ . '/totp.php';
-repdoc_totp_enforce_request();
 
 // Count public page views for the homepage counter. No-op for CLI, admin
 // panels, bots and non-GET requests (see repdoc_track_view()).

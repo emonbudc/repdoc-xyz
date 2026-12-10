@@ -4,26 +4,31 @@ declare(strict_types=1);
 /**
  * Repdoc — two-factor authentication (Google Authenticator / TOTP).
  *
- * Implements the owner-approved 2FA plan
- * (repdoc-2fa-entrepreneur-plan-2026-12-10.md):
+ * Policy (owner decision 2026-12-10, superseding the mandatory design
+ * that shipped the same morning in commit 360e7a07):
  *
- *  - TOTP for EVERY account at EVERY login (RFC 6238, 30-second step,
- *    6 digits, ±1 step verification window). The secret lives only on
- *    the server (user_totp); at enrollment it is shown once as a QR and
- *    as text the user is told to write down privately (suggestion 3).
- *  - Forced enrollment: an account without TOTP is bounced to the setup
- *    screen by repdoc_totp_enforce_request() and cannot proceed.
- *  - Replay protection: a code from a step <= last_used_step is dead
- *    (suggestion 4); 10 consecutive failures lock the 2FA step for 30
- *    minutes (suggestion 4).
- *  - Login order: password → TOTP → device. On a NEW device the TOTP
- *    code doubles as device verification (success binds the device);
- *    the old-device approval path also satisfies the 2FA step.
- *  - Reset is admin-mediated only: NID + selfie + an emailed code go to
- *    a queue in admin/users.php; approval deletes the TOTP row (forced
- *    re-enrollment), and the submitted documents are deleted after any
- *    decision. Email exists in this system ONLY for that reset code —
- *    the old email-OTP login gate is retired.
+ *  - 2FA is OPTIONAL. A user may enroll from the self-service page
+ *    (public/2fa/) for extra security, and may turn it off there with
+ *    a current code. Nothing is forced; there is no enrollment guard.
+ *  - Login follows the device system alone: on the BOUND device the
+ *    password is enough and no code is ever asked. On a NEW device an
+ *    enrolled account may complete the login with an authenticator
+ *    code instead of waiting for the old device's approval (a valid
+ *    code binds the new device); an unenrolled account uses the
+ *    approval flow only.
+ *  - TOTP core: RFC 6238, 30-second step, 6 digits, ±1 step window.
+ *    The secret lives only on the server (user_totp); at enrollment
+ *    it is shown once as a QR and as text the user is told to write
+ *    down privately.
+ *  - Replay protection: a code from a step <= last_used_step is dead;
+ *    10 consecutive failures lock code verification for 30 minutes.
+ *    Both are enforced wherever a code is verified (new-device login,
+ *    self-service turn-off).
+ *  - Reset is admin-mediated only: NID + selfie + an emailed code go
+ *    to a queue in admin/users.php; approval deletes the TOTP row
+ *    (the user may enroll again if they wish), and the submitted
+ *    documents are deleted after any decision. Email exists in this
+ *    system ONLY for that reset code.
  *
  * Loaded by src/bootstrap.php right after src/device_auth.php.
  */
@@ -363,42 +368,23 @@ if (!function_exists('repdoc_totp_pending_user')) {
     }
 }
 
-// ── Forced-enrollment guard ──────────────────────────────────────
+// ── Self-service removal ─────────────────────────────────────────
 
-if (!function_exists('repdoc_totp_enforce_request')) {
+if (!function_exists('repdoc_totp_remove')) {
     /**
-     * Runs from bootstrap on every request, right after the device
-     * guard. A logged-in account without TOTP is sent to the setup
-     * screen and can do nothing else until enrollment completes. Auth
-     * surfaces and the device/2FA endpoints are exempt.
+     * Delete an enrollment (self-service turn-off from public/2fa/,
+     * after the caller has verified a current code). Returns success.
      */
-    function repdoc_totp_enforce_request(): void
+    function repdoc_totp_remove(int $userId): bool
     {
-        if (PHP_SAPI === 'cli') return;
-        if (session_status() !== PHP_SESSION_ACTIVE) return;
-        $user = current_user();
-        if ($user === null) return;
-
-        $path = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '');
-        foreach (['/public/2fa', '/public/login', '/public/verify', '/public/logout', '/public/forgot', '/public/reset', '/public/register', '/public/device', '/public/captcha', '/Entrepreneur/apply', '/src/setup'] as $exempt) {
-            if (str_contains($path, $exempt)) return;
+        $db = repdoc_db();
+        if (!$db || $userId <= 0) return false;
+        try {
+            $db->prepare('DELETE FROM user_totp WHERE user_id = ?')->execute([$userId]);
+            return true;
+        } catch (Throwable $e) {
+            return false;
         }
-
-        if (repdoc_totp_enrolled((int) $user['id'])) return;
-
-        $isAjax = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest')
-            || isset($_SERVER['HTTP_X_REPDOC_AJAX'])
-            || (($_POST['ajax'] ?? '') === '1')
-            || str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
-        if ($isAjax) {
-            if (!headers_sent()) {
-                http_response_code(401);
-                header('Content-Type: application/json; charset=utf-8');
-            }
-            echo json_encode(['ok' => false, 'error' => 'totp_enrollment_required']);
-            exit;
-        }
-        redirect(repdoc_url('public/2fa/'));
     }
 }
 
@@ -465,8 +451,8 @@ if (!function_exists('repdoc_totp_reset_pending_all')) {
 if (!function_exists('repdoc_totp_reset_decide')) {
     /**
      * The admin's three decisions on a reset request:
-     *  - approve: the TOTP enrollment is deleted → forced re-enrollment
-     *    at the next login.
+     *  - approve: the TOTP enrollment is deleted; the user may enroll
+     *    again from the self-service page if they wish.
      *  - reject:  the request is closed; 2FA stays as it was.
      *  - lock:    the account is closed via the existing users status
      *    mechanism (status = 'rejected') until the admin re-approves it.
@@ -490,7 +476,7 @@ if (!function_exists('repdoc_totp_reset_decide')) {
             if ($decision === 'approve') {
                 $db->prepare('DELETE FROM user_totp WHERE user_id = ?')->execute([$userId]);
                 $db->prepare("UPDATE twofa_reset_requests SET status = 'approved', decided_at = ? WHERE id = ?")->execute([$now, $requestId]);
-                $message = '2FA রিসেট অনুমোদিত হয়েছে — পরের লগইনে নতুন করে সেটআপ করতে হবে।';
+                $message = '2FA রিসেট অনুমোদিত হয়েছে — Authenticator সেটআপ মুছে গেছে; ইউজার চাইলে আবার চালু করতে পারবেন।';
             } elseif ($decision === 'lock') {
                 $db->prepare("UPDATE users SET status = 'rejected' WHERE id = ?")->execute([$userId]);
                 $db->prepare("UPDATE twofa_reset_requests SET status = 'locked', decided_at = ? WHERE id = ?")->execute([$now, $requestId]);

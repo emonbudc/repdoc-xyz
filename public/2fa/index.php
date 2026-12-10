@@ -4,16 +4,17 @@ declare(strict_types=1);
 /**
  * Repdoc — two-factor authentication (Google Authenticator / TOTP).
  *
- * Two modes on one page:
- *  - SETUP  (logged in, no enrollment): forced enrollment — QR + the
+ * 2FA is OPTIONAL (owner decision 2026-12-10). Three modes on one page:
+ *  - SETUP  (logged in, no enrollment): self-service opt-in — QR + the
  *    secret as text to write down privately, confirmed with one code.
- *    The request guard (src/totp.php) holds the account here until
- *    enrollment completes.
- *  - VERIFY (guest session with a password-verified pending login):
- *    the authenticator code completes the login. On a NEW device the
- *    code also binds this device; alternatively the user can ask the
- *    OLD device for approval instead — an approval completes the login
- *    without a code.
+ *  - STATUS (logged in, enrolled): shows the enrollment state and a
+ *    "2FA বন্ধ করুন" form — turning it off requires a valid current
+ *    code and deletes the enrollment.
+ *  - VERIFY (guest session with a password-verified pending login on
+ *    a NEW device): the authenticator code completes the login and
+ *    binds this device; alternatively the user can ask the OLD device
+ *    for approval instead — an approval completes the login without
+ *    a code. On the bound device no code is ever asked.
  */
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
@@ -31,16 +32,31 @@ $setupSecret = '';
 $boundDevice = null;
 $boundHere = true;
 $lockedMinutes = 0;
+$enrolledAt = '';
+
+$lockMinutesFor = static function (?array $totpRow): int {
+    if ($totpRow && (string) ($totpRow['locked_until'] ?? '') !== '') {
+        $untilTs = strtotime((string) $totpRow['locked_until']);
+        if ($untilTs !== false && $untilTs > time()) {
+            return max(1, (int) ceil(($untilTs - time()) / 60));
+        }
+    }
+    return 0;
+};
 
 if ($me !== null) {
-    if (repdoc_totp_enrolled((int) $me['id'])) {
-        redirect(repdoc_panel_home());
-    }
-    $mode = 'setup';
-    $setupSecret = (string) ($_SESSION['repdoc_totp_setup_secret'] ?? '');
-    if ($setupSecret === '') {
-        $setupSecret = repdoc_totp_new_secret();
-        $_SESSION['repdoc_totp_setup_secret'] = $setupSecret;
+    $totpRow = repdoc_totp_row((int) $me['id']);
+    if ($totpRow !== null && trim((string) ($totpRow['secret'] ?? '')) !== '') {
+        $mode = 'status';
+        $enrolledAt = (string) ($totpRow['enrolled_at'] ?? '');
+        $lockedMinutes = $lockMinutesFor($totpRow);
+    } else {
+        $mode = 'setup';
+        $setupSecret = (string) ($_SESSION['repdoc_totp_setup_secret'] ?? '');
+        if ($setupSecret === '') {
+            $setupSecret = repdoc_totp_new_secret();
+            $_SESSION['repdoc_totp_setup_secret'] = $setupSecret;
+        }
     }
 } else {
     $pending = repdoc_totp_pending_user();
@@ -50,13 +66,7 @@ if ($me !== null) {
     $mode = 'verify';
     $boundDevice = repdoc_device_row((int) $pending['id']);
     $boundHere = $boundDevice === null || repdoc_device_cookie_matches((int) $pending['id']);
-    $totpRow = repdoc_totp_row((int) $pending['id']);
-    if ($totpRow && (string) ($totpRow['locked_until'] ?? '') !== '') {
-        $untilTs = strtotime((string) $totpRow['locked_until']);
-        if ($untilTs !== false && $untilTs > time()) {
-            $lockedMinutes = max(1, (int) ceil(($untilTs - time()) / 60));
-        }
-    }
+    $lockedMinutes = $lockMinutesFor(repdoc_totp_row((int) $pending['id']));
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -71,12 +81,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'কোডটি সঠিক নয় — Authenticator অ্যাপে দেখানো বর্তমান কোডটি দিন।';
         } elseif (repdoc_totp_enroll((int) $me['id'], $setupSecret, $matched)) {
             unset($_SESSION['repdoc_totp_setup_secret']);
-            $next = (string) ($_SESSION['repdoc_totp_enroll_next'] ?? '');
-            unset($_SESSION['repdoc_totp_enroll_next']);
-            flash_set('success', '2FA সেটআপ সম্পন্ন হয়েছে। এখন থেকে প্রতিবার লগিনে Authenticator কোড লাগবে।');
-            redirect($next !== '' ? $next : repdoc_panel_home());
+            flash_set('success', '2FA চালু হয়েছে। এখন থেকে নতুন ডিভাইস থেকে লগইনের সময় এই অ্যাপের কোড দিয়ে যাচাই করা যাবে।');
+            redirect(repdoc_url('public/2fa/'));
         } else {
             $error = 'সেটআপ সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।';
+        }
+    } elseif ($mode === 'status' && $action === 'disable') {
+        // Turning 2FA off requires a current valid code; the shared
+        // verifier applies replay protection and the failure lock.
+        $code = (string) ($_POST['code'] ?? '');
+        $result = repdoc_totp_verify((int) $me['id'], $code);
+        if ($result['status'] === 'ok') {
+            if (repdoc_totp_remove((int) $me['id'])) {
+                flash_set('success', '2FA বন্ধ করা হয়েছে। চাইলে এই পেজ থেকেই আবার চালু করতে পারবেন।');
+                redirect(repdoc_url('public/2fa/'));
+            }
+            $error = '2FA বন্ধ করা যায়নি — আবার চেষ্টা করুন।';
+        } elseif ($result['status'] === 'replay') {
+            $error = 'এই কোডটি ইতিমধ্যে ব্যবহার হয়ে গেছে — অ্যাপে নতুন কোড আসা পর্যন্ত অপেক্ষা করুন।';
+        } elseif ($result['status'] === 'locked') {
+            $lockedMinutes = (int) ($result['minutes'] ?? 30);
+            $error = 'অনেকবার ভুল কোড দেওয়া হয়েছে। কোড যাচাই আরও প্রায় ' . $lockedMinutes . ' মিনিট লক আছে।';
+        } elseif ($result['status'] === 'invalid') {
+            $error = 'কোডটি সঠিক নয়। আরও ' . (int) ($result['remaining'] ?? 0) . ' বার ভুল হলে কোড যাচাই সাময়িকভাবে লক হয়ে যাবে।';
+        } else {
+            $error = (string) ($result['error'] ?? 'কোড যাচাই করা যাচ্ছে না।');
         }
     } elseif ($mode === 'verify' && $action === 'approval' && !$boundHere) {
         // Alternative to the code: ask the OLD device to approve. An
@@ -131,11 +160,14 @@ if ($flash && $error === '') {
 }
 
 $isSetup = $mode === 'setup';
+$isStatus = $mode === 'status';
 $pageTitle = $isSetup ? '2FA সেটআপ — Repdoc' : 'দুই ধাপ যাচাই — Repdoc';
-$heroTitle = $isSetup ? '2FA সেটআপ করুন' : 'দুই ধাপ যাচাই';
+$heroTitle = $isSetup ? '2FA সেটআপ করুন' : ($isStatus ? 'দুই ধাপ যাচাই (2FA)' : 'দুই ধাপ যাচাই');
 $heroSub = $isSetup
-    ? 'Google Authenticator অ্যাপে অ্যাকাউন্টটি যোগ করে সেটআপ সম্পন্ন করুন।'
-    : 'Authenticator অ্যাপে দেখানো ৬ ডিজিটের কোড দিয়ে লগইন সম্পন্ন করুন।';
+    ? 'চাইলে Google Authenticator দিয়ে অ্যাকাউন্টে বাড়তি সুরক্ষা যোগ করুন — সম্পূর্ণ ঐচ্ছিক।'
+    : ($isStatus
+        ? 'আপনার অ্যাকাউন্টে 2FA চালু আছে।'
+        : 'Authenticator অ্যাপে দেখানো ৬ ডিজিটের কোড দিয়ে লগইন সম্পন্ন করুন।');
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -190,7 +222,7 @@ $heroSub = $isSetup
                     <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-mobile"/></svg></span>
                     <div>
                         <h2 id="twofaPanelTitle">Authenticator সেটআপ</h2>
-                        <p>একবারের সেটআপ — এরপর প্রতিবার লগিনে কোড লাগবে।</p>
+                        <p>ঐচ্ছিক বাড়তি সুরক্ষা — চালু থাকলে নতুন ডিভাইস থেকে লগইনের সময় কোড দিয়ে যাচাই করা যাবে।</p>
                     </div>
                 </div>
                 <div class="panel-body">
@@ -223,14 +255,56 @@ $heroSub = $isSetup
                                    autocomplete="one-time-code" placeholder="000000" required autofocus>
                         </div>
                         <button type="submit" class="btn btn-primary login-submit">
-                            সেটআপ সম্পন্ন করুন
+                            2FA চালু করুন
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
                         </button>
                     </form>
                     <div class="otp-actions">
-                        <a class="otp-back" href="<?= e(repdoc_url('public/logout.php')) ?>">
+                        <a class="otp-back" href="<?= e(repdoc_panel_home()) ?>">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg>
-                            লগআউট করুন
+                            প্যানেলে ফিরুন
+                        </a>
+                    </div>
+                </div>
+            </section>
+            <?php elseif ($isStatus): ?>
+            <section class="panel login-card" aria-labelledby="twofaPanelTitle">
+                <div class="panel-head">
+                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+                    <div>
+                        <h2 id="twofaPanelTitle">2FA চালু আছে</h2>
+                        <?php $enrolledTs = $enrolledAt !== '' ? strtotime($enrolledAt) : false; ?>
+                        <p>Authenticator অ্যাপ দিয়ে সেটআপ করা হয়েছে<?= $enrolledTs ? ' — ' . e(date('d M Y', $enrolledTs)) : '' ?>।</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <p style="margin:0 0 14px;font-size:15px;line-height:1.65">
+                        নতুন ডিভাইস থেকে লগইনের সময় Authenticator কোড দিয়ে যাচাই করা যাবে। আপনার বাঁধা ডিভাইসে লগইনে কোড লাগে না।
+                    </p>
+                    <?php if ($lockedMinutes > 0): ?>
+                        <div class="alert alert-error" role="alert" style="margin-bottom:14px">
+                            বারবার ভুল কোড দেওয়ায় কোড যাচাই আরও প্রায় <?= (int) $lockedMinutes ?> মিনিট লক আছে। লক খুললে আবার চেষ্টা করুন।
+                        </div>
+                    <?php endif; ?>
+                    <div style="border-top:1px solid #E3EAF4;padding-top:16px">
+                        <form method="post" novalidate>
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="disable">
+                            <div class="field">
+                                <label for="code">2FA বন্ধ করতে বর্তমান ৬ ডিজিটের কোডটি দিন</label>
+                                <input type="text" id="code" name="code" class="otp-input"
+                                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                                       autocomplete="one-time-code" placeholder="000000" required>
+                            </div>
+                            <button type="submit" class="btn btn-secondary login-submit">
+                                2FA বন্ধ করুন
+                            </button>
+                        </form>
+                    </div>
+                    <div class="otp-actions">
+                        <a class="otp-back" href="<?= e(repdoc_panel_home()) ?>">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg>
+                            প্যানেলে ফিরুন
                         </a>
                     </div>
                 </div>
@@ -304,7 +378,7 @@ $heroSub = $isSetup
             <div class="login-pitch">
                 <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg> Account security</span>
                 <h1>পাসওয়ার্ডের পর আরও এক ধাপ সুরক্ষা</h1>
-                <p>Google Authenticator-এর এককালীন কোড ছাড়া এখন আর কোনো লগইন সম্পূর্ণ হবে না — পাসওয়ার্ড ফাঁস হলেও অ্যাকাউন্ট সুরক্ষিত।</p>
+                <p>ঐচ্ছিক এই সুরক্ষা চালু থাকলে নতুন ডিভাইস থেকে লগইন Authenticator কোড ছাড়া সম্পূর্ণ হবে না — পাসওয়ার্ড ফাঁস হলেও অ্যাকাউন্ট সুরক্ষিত থাকে।</p>
             </div>
 
             <p class="login-panel-foot">

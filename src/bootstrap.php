@@ -631,6 +631,13 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/device_auth.php';
 repdoc_device_enforce_request();
 
+// ── Two-factor authentication (Google Authenticator / TOTP) ──────
+// Mandatory for every account at every login; an account without an
+// enrollment is held on the setup screen. See src/totp.php and
+// repdoc-2fa-entrepreneur-plan-2026-12-10.md.
+require_once __DIR__ . '/totp.php';
+repdoc_totp_enforce_request();
+
 // Count public page views for the homepage counter. No-op for CLI, admin
 // panels, bots and non-GET requests (see repdoc_track_view()).
 repdoc_track_view();
@@ -962,6 +969,30 @@ function repdoc_ensure_schema(PDO $db): void
         attempts INT NOT NULL DEFAULT 0,
         expires_at DATETIME NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )$suffix");
+
+    // Two-factor authentication (src/totp.php): one TOTP enrollment per
+    // account; reset requests carry the emailed code's hash and the
+    // (deleted-after-decision) identity document paths.
+    $db->exec("CREATE TABLE IF NOT EXISTS user_totp (
+        user_id INT NOT NULL PRIMARY KEY,
+        secret VARCHAR(64) NOT NULL DEFAULT '',
+        enrolled_at DATETIME NULL,
+        last_used_step BIGINT NOT NULL DEFAULT 0,
+        fail_count INT NOT NULL DEFAULT 0,
+        locked_until DATETIME NULL
+    )$suffix");
+
+    $db->exec("CREATE TABLE IF NOT EXISTS twofa_reset_requests (
+        id $id,
+        user_id INT NOT NULL,
+        code_hash CHAR(64) NOT NULL DEFAULT '',
+        nid_path VARCHAR(255) NOT NULL DEFAULT '',
+        selfie_path VARCHAR(255) NOT NULL DEFAULT '',
+        status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        ip VARCHAR(64) DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        decided_at DATETIME NULL
     )$suffix");
 
     $db->exec("CREATE TABLE IF NOT EXISTS entrepreneur_email_tokens (

@@ -42,6 +42,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
 
     // ── Queue + settings actions (no user_id target) ──
     try {
+        if ($action === 'totp_reset_decide') {
+            // 2FA reset queue (src/totp.php): approve deletes the TOTP
+            // enrollment (forced re-setup), reject just closes the
+            // request, lock also closes the account. Documents are
+            // deleted on any decision. There is deliberately NO direct
+            // per-user 2FA reset here — this queue is the only route.
+            $reqId = (int) ($_POST['request_id'] ?? 0);
+            $decision = (string) ($_POST['decision'] ?? '');
+            $res = repdoc_totp_reset_decide($reqId, $decision);
+            flash_set($res['ok'] ? 'ok' : 'error', $res['message']);
+            redirect($back);
+        }
+
         if ($action === 'sub_decide') {
             $reqId = (int) ($_POST['request_id'] ?? 0);
             $approve = (string) ($_POST['decision'] ?? '') === 'approve';
@@ -282,6 +295,23 @@ function admin_user_find(?PDO $db, int $userId): ?array
 }
 
 /** One table row — used by the initial render and by live action replies. */
+/** user_id => enrolled_at for accounts with a 2FA enrollment (src/totp.php). */
+function admin_totp_map(): array
+{
+    static $map = null;
+    if ($map !== null) return $map;
+    $map = [];
+    $db = $GLOBALS['db'] ?? null;
+    if ($db) {
+        try {
+            foreach ($db->query('SELECT user_id, enrolled_at FROM user_totp')->fetchAll() as $r) {
+                $map[(int) $r['user_id']] = (string) ($r['enrolled_at'] ?? '');
+            }
+        } catch (Throwable $e) { $map = []; }
+    }
+    return $map;
+}
+
 function admin_user_row(array $u, int $selfId, string $q, string $status, string $role): string
 {
     $uid = (int) $u['id'];
@@ -337,6 +367,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
             <?php $statusLabels = ['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed']; ?>
             <?php $chipCls = $u['status'] === 'approved' ? 'adm-chip-ok' : ($u['status'] === 'pending' ? 'adm-chip-amber' : 'adm-chip-bad'); ?>
             <span class="adm-chip <?= $chipCls ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
+            <span class="cell-sub" style="display:block">2FA: <?= isset(admin_totp_map()[$uid]) ? 'চালু আছে' : 'সেটআপ হয়নি' ?></span>
         </td>
 
         <td class="adm-cell-actions">
@@ -569,6 +600,7 @@ if ($db) {
         $pendingApps = [];
     }
 }
+$pendingTotpReqs = $db ? repdoc_totp_reset_pending_all() : [];
 $entCount = count(admin_ent_map($db));
 $subCount = count(admin_sub_map($db));
 $subSettings = repdoc_subscription_settings();
@@ -715,6 +747,40 @@ admin_notice();
         </table>
     </div>
     <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">ইমেইল যাচাই না হলে অনুমোদনে প্রথমে যাচাইকরণ ইমেইল যাবে; যাচাই হলে আবার অনুমোদন চাপলেই অ্যাকাউন্ট সক্রিয় হবে। আইডি ডকুমেন্ট দেখতে "বিস্তারিত" ব্যবহার করুন।</p></div>
+</div>
+<?php endif; ?>
+
+<?php if ($pendingTotpReqs): ?>
+<div class="panel" style="margin-bottom:16px">
+    <div class="panel-head">2FA রিসেট আবেদন — যাচাইয়ের অপেক্ষায় <span class="count"><?= count($pendingTotpReqs) ?></span></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>ব্যবহারকারী</th><th>তারিখ</th><th>ডকুমেন্ট</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($pendingTotpReqs as $r): ?>
+                <tr>
+                    <td><span class="cell-name"><?= e((string) ($r['fullname'] ?? '')) ?></span><span class="cell-sub"><?= e((string) ($r['email'] ?? '')) ?></span></td>
+                    <td><?= e((string) $r['created_at']) ?></td>
+                    <td style="white-space:nowrap">
+                        <a class="btn btn-secondary btn-sm" href="2fa-doc.php?request_id=<?= (int) $r['id'] ?>&kind=nid" target="_blank" rel="noopener">NID</a>
+                        <a class="btn btn-secondary btn-sm" href="2fa-doc.php?request_id=<?= (int) $r['id'] ?>&kind=selfie" target="_blank" rel="noopener">সেলফি</a>
+                    </td>
+                    <td style="white-space:nowrap">
+                        <form method="post" action="users.php" style="display:inline">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="totp_reset_decide">
+                            <input type="hidden" name="request_id" value="<?= (int) $r['id'] ?>">
+                            <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">অনুমোদন</button>
+                            <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm">বাতিল</button>
+                            <button type="submit" name="decision" value="lock" class="btn btn-danger btn-sm" onclick="return confirm('অ্যাকাউন্টটি লক (বন্ধ) হয়ে যাবে — নিশ্চিত?')">অ্যাকাউন্ট লক</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">NID ও সেলফি মিলিয়ে যাচাই করুন। অনুমোদন = পুরনো Authenticator মুছে যাবে, পরের লগইনে নতুন সেটআপ বাধ্যতামূলক। সিদ্ধান্তের পর জমা দেওয়া ছবি মুছে ফেলা হয়।</p></div>
 </div>
 <?php endif; ?>
 

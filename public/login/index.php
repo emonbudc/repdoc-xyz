@@ -107,37 +107,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = $user['status'] === 'pending'
                             ? 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে।'
                             : 'আপনার অ্যাকাউন্টটি বন্ধ করা হয়েছে (rejected)।';
-                    } elseif (($deviceRow = repdoc_device_row((int) $user['id'])) !== null
-                        && !repdoc_device_cookie_matches((int) $user['id'])) {
-                        // The account is bound to ANOTHER device: no session
-                        // here — the old device must approve this login.
-                        $req = repdoc_device_request_create($user, $next);
-                        if (!$req['ok']) {
-                            $error = (string) $req['error'];
-                        } else {
-                            $dest = repdoc_url('public/login/') . '?pending=1';
+                    } else {
+                        $uid = (int) $user['id'];
+                        $deviceRow = repdoc_device_row($uid);
+                        $boundHere = $deviceRow !== null && repdoc_device_cookie_matches($uid);
+                        if (repdoc_totp_enrolled($uid)) {
+                            // 2FA gate (src/totp.php): every enrolled
+                            // account proves the authenticator code before
+                            // any session exists. On a new device the 2FA
+                            // page also offers the old-device approval
+                            // alternative; the email-OTP login gate is
+                            // retired — email is reset-only now.
+                            repdoc_totp_pending_start($user, $next);
+                            $dest = repdoc_url('public/2fa/');
                             if ($isAjax) {
                                 $ajaxJson(['ok' => true, 'redirect' => $dest]);
                             }
                             redirect($dest);
-                        }
-                    } elseif ($deviceRow !== null || repdoc_login_verified_recently($user)) {
-                        // Bound device (password-only, the email-OTP step is
-                        // skipped) — or no binding yet and today's rules
-                        // already let this login through; bind this device.
-                        login_user($user);
-                        repdoc_device_bind((int) $user['id']);
-                        $dest = $next !== '' ? repdoc_safe_next($next) : repdoc_panel_home();
-                        if ($isAjax) {
-                            $ajaxJson(['ok' => true, 'redirect' => $dest]);
-                        }
-                        redirect($dest);
-                    } else {
-                        $otp = repdoc_otp_start($user, $next);
-                        if (!$otp['ok']) {
-                            $error = (string) $otp['error'];
+                        } elseif ($deviceRow !== null && !$boundHere) {
+                            // Not enrolled yet, but the account is bound to
+                            // ANOTHER device: no session here — the old
+                            // device must approve this login first, and
+                            // enrollment is forced right after it.
+                            $req = repdoc_device_request_create($user, $next);
+                            if (!$req['ok']) {
+                                $error = (string) $req['error'];
+                            } else {
+                                $dest = repdoc_url('public/login/') . '?pending=1';
+                                if ($isAjax) {
+                                    $ajaxJson(['ok' => true, 'redirect' => $dest]);
+                                }
+                                redirect($dest);
+                            }
                         } else {
-                            $dest = repdoc_url('public/verify/');
+                            // Not enrolled, on the bound device (or no
+                            // binding yet): log in and bind this device —
+                            // the request guard then holds the account on
+                            // the 2FA setup screen until enrollment ends.
+                            login_user($user);
+                            repdoc_device_bind($uid);
+                            $_SESSION['repdoc_totp_enroll_next'] = $next !== '' ? repdoc_safe_next($next) : '';
+                            $dest = repdoc_url('public/2fa/');
                             if ($isAjax) {
                                 $ajaxJson(['ok' => true, 'redirect' => $dest]);
                             }

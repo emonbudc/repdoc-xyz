@@ -87,11 +87,19 @@ function vwb_json(array $data, int $code = 200): void
 
 function vwb_prepare(): void
 {
-    if (!is_dir(VWB_DATA_DIR)) {
-        @mkdir(VWB_DATA_DIR, 0700, true);
-    }
-    if (!is_dir(VWB_APPS_DIR)) {
-        @mkdir(VWB_APPS_DIR, 0700, true);
+    // .htaccess গিটে রাখা যায় না — FlyPanel FTP 553 দিয়ে আটকায়,
+    // তাই ডিরেক্টরি বানানোর সময় সুরক্ষা ফাইলটা রানটাইমে লেখা হয়।
+    $deny = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n"
+        . "<IfModule !mod_authz_core.c>\n<IfModule mod_access_compat.c>\n"
+        . "Order allow,deny\nDeny from all\n</IfModule>\n</IfModule>\n";
+    foreach ([VWB_DATA_DIR, VWB_APPS_DIR] as $dir) {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+        $ht = $dir . '/.htaccess';
+        if (is_dir($dir) && !is_file($ht)) {
+            @file_put_contents($ht, $deny);
+        }
     }
 }
 

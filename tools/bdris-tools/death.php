@@ -868,7 +868,7 @@ function dp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=14">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=16">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -1049,12 +1049,20 @@ if ($dpAction === 'applicant_search') {
         $st['form']['applicantName'] = $nameEn;
         dp_state_save($dpSid, $st);
         dp_state_reset($dpApSid);
+        if ($dpAjax) {
+            dp_json(['ok' => true, 'message' => 'আবেদনকারীর নাম পাওয়া গেছে: ' . $nameEn, 'redirect' => 'death.php']);
+        }
         dp_flash('success', 'আবেদনকারীর নাম পাওয়া গেছে: ' . $nameEn);
         dp_redirect('death.php');
     } catch (Throwable $e) {
+        $apCaptcha = '';
         try {
-            dp_bootstrap($dpApSid, true);
+            $apStAfter = dp_bootstrap($dpApSid, true);
+            $apCaptcha = (string)($apStAfter['captcha'] ?? '');
         } catch (Throwable $e2) {
+        }
+        if ($dpAjax) {
+            dp_json(['ok' => false, 'message' => $e->getMessage(), 'captcha' => $apCaptcha, 'clear_captcha' => true]);
         }
         dp_flash('error', $e->getMessage());
         dp_redirect('death.php?ap=1');
@@ -1069,6 +1077,7 @@ if ($dpAction !== '') {
 
         if ($dpAction === 'autosave') {
             $st['form'] = dp_form_state($form);
+            $st['form_saved_at'] = time();
             dp_state_save($dpSid, $st);
             if ($dpAjax) {
                 dp_json(['ok' => true, 'autosave' => true, 'saved_at' => date('h:i:s A')]);
@@ -1211,7 +1220,9 @@ if ($dpAction !== '') {
             }
             $row = $st['search']['rows'][0] ?? [];
             $deadline = dp_extract_deadline($html);
+            $ref = 'DR-' . date('Ymd-His') . '-' . random_int(100, 999);
             $result = [
+                'application' => $ref,
                 'ok' => true,
                 'message' => $msg,
                 'application_no' => $appNo,
@@ -1226,7 +1237,6 @@ if ($dpAction !== '') {
             $st['result'] = $result;
             $st['completed'] = true;
             dp_state_save($dpSid, $st);
-            $ref = 'DR-' . date('Ymd-His') . '-' . random_int(100, 999);
             $details = [
                 'kind' => 'death',
                 'application' => $ref,
@@ -1288,7 +1298,6 @@ if ($dpAction !== '') {
         }
         if ($dpAjax) {
             $stAfter = dp_state_load($dpSid);
-            dp_flash('error', $e->getMessage());
             $extra = [
                 'attachments_html' => dp_attachments_html($stAfter['attachments'] ?? []),
                 'count' => count($stAfter['attachments'] ?? []),
@@ -1341,12 +1350,14 @@ if ($hasDone) {
     $dpShow = static function (string $v): string {
         return $v !== '' ? $v : '—';
     };
-    $dpCopyText = "মৃত্যু\n\n" . $dpIdShown . "\n\n" . $dpPick('personNameBn') . ' | ' . $dpPick('fatherNameBn') . ' | ' . $dpPick('motherNameBn');
+    $dpCopyText = "মৃত্যু নিবন্ধন\n\n" . $dpIdShown . "\n\n" . $dpPick('personNameBn') . ' | ' . $dpPick('fatherNameBn') . ' | ' . $dpPick('motherNameBn');
+    $dpDeadline = trim((string)($r['deadline'] ?? ''));
     ?>
     <main class="bt-main" id="dpApp">
     <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
     <div class="bd-result">
     <div class="bd-id-card">
+    <div><span class="bd-result-success"><span class="mi" aria-hidden="true">check_circle</span>সফলভাবে জমা হয়েছে</span></div>
     <span class="bd-id-label">আবেদন আইডি</span>
     <div class="bd-id-row">
     <strong class="bd-id-value"><?php echo dp_h($dpShow($dpIdShown)); ?></strong>
@@ -1354,10 +1365,11 @@ if ($hasDone) {
     </div>
     <div class="bd-id-summary">
     <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>নাম</span><strong><?php echo dp_h($dpShow($dpPick('personNameBn'))); ?></strong></div>
-    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">calendar_month</span>জন্ম তারিখ</span><strong><?php echo dp_h($dpShow((string)($f['dob'] ?? ''))); ?></strong></div>
+    <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">event</span>মৃত্যুর তারিখ</span><strong><?php echo dp_h($dpShow(dp_digits((string)($f['dod'] ?? '')))); ?></strong></div>
     <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>পিতার নাম</span><strong><?php echo dp_h($dpShow($dpPick('fatherNameBn'))); ?></strong></div>
     <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>মাতার নাম</span><strong><?php echo dp_h($dpShow($dpPick('motherNameBn'))); ?></strong></div>
     </div>
+    <?php if ($dpDeadline !== '') { ?><div class="bd-result-deadline"><span class="mi" aria-hidden="true">schedule</span><span>সনদ সংগ্রহের শেষ তারিখ: <b><?php echo dp_h(dp_num($dpDeadline)); ?></b> — এই তারিখের মধ্যে আবেদন কপি নিয়ে কার্যালয়ে যোগাযোগ করুন।</span></div><?php } ?>
     </div>
     <div class="bd-result-actions">
     <?php if ($dpCopyUrl !== '') { ?><a class="bd-btn bd-btn-main" href="<?php echo dp_h($dpCopyUrl); ?>" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">description</span>আবেদন কপি প্রিন্ট</a><?php } ?>
@@ -1377,11 +1389,11 @@ if ($hasDone) {
           var text = <?php echo json_encode($dpCopyText, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
           function done() {
             copyText.textContent = 'কপি হয়েছে';
-            copyBtn.classList.add('is-done');
+            copyBtn.classList.add('is-copied');
             window.clearTimeout(copyTimer);
             copyTimer = window.setTimeout(function () {
               copyText.textContent = 'কপি করুন';
-              copyBtn.classList.remove('is-done');
+              copyBtn.classList.remove('is-copied');
             }, 2000);
           }
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1394,7 +1406,7 @@ if ($hasDone) {
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) {}
+            try { if (document.execCommand('copy')) done(); } catch (e) {}
             document.body.removeChild(ta);
           }
         });
@@ -1421,17 +1433,26 @@ $row = $hasSearch ? ($st['search']['rows'][0] ?? []) : [];
 $hasAttachments = !empty($st['attachments']);
 $otpSent = !empty($st['otp_sent']);
 $currentStep = $hasSearch ? ($otpSent ? 3 : 2) : 1;
+// Deceased gender comes from the searched birth record — the death
+// application has no gender field of its own, so the text pills
+// only display the record value (read-only).
+$dpGenderRaw = trim((string)($row['gender'] ?? ''));
+$dpGenderCode = in_array($dpGenderRaw, ['পুরুষ', 'MALE', 'Male'], true) ? 'MALE'
+    : (in_array($dpGenderRaw, ['মহিলা', 'FEMALE', 'Female'], true) ? 'FEMALE'
+    : ($dpGenderRaw !== '' ? 'THIRD_GENDER' : ''));
+$dpGenderLabel = ['MALE' => 'পুরুষ', 'FEMALE' => 'মহিলা', 'THIRD_GENDER' => 'তৃতীয় লিঙ্গ'][$dpGenderCode] ?? '';
+$dpGenderIcon = ['MALE' => 'face', 'FEMALE' => 'face_3', 'THIRD_GENDER' => 'face_2'][$dpGenderCode] ?? '';
+$dpHasDraft = !empty($st['form']) && is_array($st['form']);
+$dpDraftTime = !empty($st['form_saved_at']) ? date('d/m/Y, h:i A', (int)$st['form_saved_at']) : '';
+$dpFlashMsg = (is_array($dpFlash) && !empty($dpFlash['message'])) ? (string)$dpFlash['message'] : '';
+$dpFlashType = is_array($dpFlash) ? (string)($dpFlash['type'] ?? '') : '';
 
 dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 ?>
 <main class="bt-main" id="dpApp">
 <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
-<?php if ($dpBootError !== '') { ?>
-<div class="alert err"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo dp_h($dpBootError); ?><br><a class="btn btn-ghost btn-sm" style="margin-top:8px" href="death.php?restart=1">আবার চেষ্টা করুন</a></div>
-<?php } ?>
-<?php if (is_array($dpFlash) && !empty($dpFlash['message'])) { ?>
-<div class="alert <?php echo ($dpFlash['type'] ?? '') === 'success' ? 'ok' : (($dpFlash['type'] ?? '') === 'info' ? 'info' : 'err'); ?>"><?php echo dp_h($dpFlash['message']); ?></div>
-<?php } ?>
+<?php /* Errors never render as a top banner: flash/boot errors open
+         in the error popup on load (see the script below). */ ?>
 
 <?php if ($dpShowApplicant) { ?>
 <section class="card dp-narrow"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">search</span></span><h2>আবেদনকারীর জন্ম তথ্য সার্চ</h2></div><div class="card-body">
@@ -1440,15 +1461,15 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 <?php } elseif (empty($apSt['captcha'])) { ?>
 <div class="alert err">ক্যাপচা লোড হয়নি। <a href="death.php?ap=1">আবার চেষ্টা করুন</a></div>
 <?php } else { ?>
-<form method="post" action="death.php?ap=1">
+<form method="post" action="death.php?ap=1" novalidate id="dpApForm">
 <input type="hidden" name="dp_action" value="applicant_search">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর *</span><input name="applicantBrnLookup" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['applicantBrn']); ?>" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর *" required></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="applicantDobLookup" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['applicantDob']); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *" required></label>
+<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর *</span><input name="applicantBrnLookup" id="applicantBrnLookup" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['applicantBrn']); ?>" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর *" required></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="applicantDobLookup" id="applicantDobLookup" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['applicantDob']); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *" required></label>
 </div>
 <div class="dp-captcha-row">
-<img src="data:image/png;base64,<?php echo dp_h($apSt['captcha']); ?>" alt="BDRIS captcha">
-<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="applicantCaptchaAns" autocomplete="off" placeholder="ক্যাপচা কোড *" required></label>
+<img id="dpApCaptchaImg" src="data:image/png;base64,<?php echo dp_h($apSt['captcha']); ?>" alt="BDRIS captcha">
+<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="applicantCaptchaAns" id="applicantCaptchaAns" autocomplete="off" placeholder="ক্যাপচা কোড *" required></label>
 <button type="submit" class="btn btn-main"><span class="mi" aria-hidden="true">search</span>নাম খুঁজুন</button>
 </div>
 <div class="actions"><a class="btn btn-ghost" href="death.php"><span class="mi" aria-hidden="true">arrow_back</span>ফিরে যান</a></div>
@@ -1457,18 +1478,20 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 </div></section>
 <?php } ?>
 
+<?php if ($dpHasDraft) { ?>
+<div class="alert ok bd-draft-bar" id="dpDraftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<?php if ($dpDraftTime !== '') { ?><span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <?php echo dp_h($dpDraftTime); ?></span><?php } ?></span><button type="button" class="btn btn-ghost btn-sm" id="dpDraftClear"><span class="mi" aria-hidden="true">delete</span>খসড়া মুছুন</button></div>
+<?php } ?>
 <form method="post" action="death.php" enctype="multipart/form-data" novalidate id="dpForm">
-<div id="dpAlert"></div>
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">search</span></span><h2>মৃত ব্যক্তির জন্ম তথ্য</h2><span class="bd-save-chip" id="dpSaveState"><span class="bd-save-ic"><span class="mi" id="dpSaveIcon">cloud_done</span></span><span id="dpSaveText">অটো-সেভ চালু</span></span></div><div class="card-body">
 <?php if (!$hasSearch) { ?>
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)</span><input name="brn" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['brn']); ?>" placeholder="জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)" required></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['dob']); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *" required></label>
+<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)</span><input name="brn" id="brn" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['brn']); ?>" placeholder="জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)" required></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['dob']); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *" required></label>
 </div>
 <?php if (!empty($st['captcha'])) { ?>
 <div class="dp-captcha-row">
 <img id="dpCaptchaImg" src="data:image/png;base64,<?php echo dp_h($st['captcha']); ?>" alt="BDRIS captcha">
-<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" autocomplete="off" placeholder="ক্যাপচা কোড *" required></label>
+<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" id="captchaAns" autocomplete="off" placeholder="ক্যাপচা কোড *" required></label>
 <button type="submit" name="dp_action" value="search" class="btn btn-main"><span class="mi" aria-hidden="true">search</span>সার্চ করুন</button>
 </div>
 <?php } else { ?>
@@ -1476,10 +1499,10 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 <?php } ?>
 <div class="actions"><a class="btn btn-ghost" href="death.php?restart=1"><span class="mi" aria-hidden="true">restart_alt</span>নতুন আবেদন</a></div>
 <?php } else { ?>
-<input type="hidden" name="brn" value="<?php echo dp_h($form['brn']); ?>">
-<input type="hidden" name="dob" value="<?php echo dp_h($form['dob']); ?>">
+<input type="hidden" name="brn" id="brn" value="<?php echo dp_h($form['brn']); ?>">
+<input type="hidden" name="dob" id="dob" value="<?php echo dp_h($form['dob']); ?>">
 <input type="hidden" name="captchaAns" value="<?php echo dp_h($st['captcha_ans']); ?>">
-<div class="dp-record">
+<div class="dp-record" id="dpRecord">
 <h3><?php echo dp_h(($row['personNameBn'] ?? '') . (($row['personNameEn'] ?? '') !== '' ? ' — ' . $row['personNameEn'] : '')); ?></h3>
 <p>জন্ম নিবন্ধন: <?php echo dp_h($form['brn']); ?> · জন্ম তারিখ: <?php echo dp_h($form['dob']); ?></p>
 <?php if (!empty($row['fatherNameBn'])) { ?><p>পিতা: <?php echo dp_h($row['fatherNameBn']); ?></p><?php } ?>
@@ -1494,11 +1517,12 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">event</span></span><h2>মৃত্যুর তথ্য</h2></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">মৃত্যুর তারিখ *</span><input name="dod" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['dod']); ?>" placeholder="মৃত্যুর তারিখ — DD/MM/YYYY *" required></label>
-<label class="field"><span class="bd-sr-only">মৃত্যুর কারণ *</span><select name="cause" required><option value="">মৃত্যুর কারণ নির্বাচন করুন</option><?php foreach ($dpCauses as $id => $name) { echo '<option value="' . dp_h($id) . '"' . ((string)$form['cause'] === (string)$id ? ' selected' : '') . '>' . dp_h($name) . '</option>'; } ?></select></label>
-<label class="field"><span class="bd-sr-only">স্বামী / স্ত্রীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)</span><input name="spouseBrn" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['spouseBrn']); ?>" placeholder="স্বামী / স্ত্রীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)"></label>
-<label class="field"><span class="bd-sr-only">স্বামী / স্ত্রীর নাম (বাংলায়)</span><input name="spouseNameBn" value="<?php echo dp_h($form['spouseNameBn']); ?>" placeholder="স্বামী / স্ত্রীর নাম (বাংলায়)"></label>
-<label class="field"><span class="bd-sr-only">Spouse name (English)</span><input name="spouseNameEn" value="<?php echo dp_h($form['spouseNameEn']); ?>" placeholder="Spouse name (English)"></label>
+<label class="field"><span class="bd-sr-only">মৃত্যুর তারিখ *</span><input name="dod" id="dod" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['dod']); ?>" placeholder="মৃত্যুর তারিখ — DD/MM/YYYY *" required></label>
+<label class="field"><span class="bd-sr-only">মৃত্যুর কারণ *</span><select name="cause" id="cause" required><option value="">মৃত্যুর কারণ নির্বাচন করুন</option><?php foreach ($dpCauses as $id => $name) { echo '<option value="' . dp_h($id) . '"' . ((string)$form['cause'] === (string)$id ? ' selected' : '') . '>' . dp_h($name) . '</option>'; } ?></select></label>
+<div class="field"><span class="bd-sr-only" id="dpGenderLabel">মৃত ব্যক্তির লিঙ্গ</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="dpGenderLabel"><?php foreach (['MALE' => 'পুরুষ', 'FEMALE' => 'মহিলা', 'THIRD_GENDER' => 'তৃতীয় লিঙ্গ'] as $dpGCode => $dpGLabel) { $dpGOn = $dpGenderCode === $dpGCode; ?><button type="button" class="bd-gender-opt dp-gender-opt<?php echo $dpGOn ? ' is-on' : ''; ?>" data-gender="<?php echo dp_h($dpGCode); ?>" role="radio" aria-checked="<?php echo $dpGOn ? 'true' : 'false'; ?>" disabled title="জন্ম রেকর্ড থেকে নেওয়া"><?php echo dp_h($dpGLabel); ?></button><?php } ?></div></div>
+<label class="field"><span class="bd-sr-only">স্বামী / স্ত্রীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)</span><input name="spouseBrn" id="spouseBrn" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['spouseBrn']); ?>" placeholder="স্বামী / স্ত্রীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)"></label>
+<label class="field"><span class="bd-sr-only">স্বামী / স্ত্রীর নাম (বাংলায়)</span><input name="spouseNameBn" id="spouseNameBn" value="<?php echo dp_h($form['spouseNameBn']); ?>" placeholder="স্বামী / স্ত্রীর নাম (বাংলায়)"></label>
+<label class="field"><span class="bd-sr-only">Spouse name (English)</span><input name="spouseNameEn" id="spouseNameEn" value="<?php echo dp_h($form['spouseNameEn']); ?>" placeholder="Spouse name (English)"></label>
 </div>
 </div></section>
 
@@ -1509,8 +1533,8 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 <label class="field"><span class="bd-sr-only">ওয়ার্ড *</span><select name="deathWard" id="deathWard" required><?php foreach ($dpWards as $id => $name) { echo '<option value="' . dp_h($id) . '" data-no="' . (int)($dpWardNos[$id] ?? 0) . '"' . ((string)$form['deathWard'] === (string)$id ? ' selected' : '') . '>' . dp_h($name) . '</option>'; } ?></select></label>
 <label class="field"><span class="bd-sr-only">ডাকঘর / পোস্ট কোড</span><input value="বালুয়াহাট / ৫৮২৬" disabled></label>
 <label class="field"><span class="bd-sr-only">গ্রাম/পাড়া/এলাকা *</span><select name="deathVillage" id="deathVillage" required><option value="">এলাকা নির্বাচন করুন</option><?php $dpDeathWardNo = (int)($dpWardNos[$form['deathWard']] ?? 0); foreach ($dpVoterAreas as $areaId => $area) { if ($dpDeathWardNo > 0 && (int)$area['ward'] !== $dpDeathWardNo) { continue; } echo '<option value="' . dp_h($areaId) . '"' . ((string)$form['deathVillage'] === (string)$areaId ? ' selected' : '') . '>' . dp_h($area['bn']) . '</option>'; } ?></select></label>
-<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (বাংলায়)</span><input name="deathHouse" value="<?php echo dp_h($form['deathHouse']); ?>" placeholder="বাসা ও সড়ক (বাংলায়)"></label>
-<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (English)</span><input name="deathHouseEn" value="<?php echo dp_h($form['deathHouseEn']); ?>" placeholder="House &amp; road (English)"></label>
+<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (বাংলায়)</span><input name="deathHouse" id="deathHouse" value="<?php echo dp_h($form['deathHouse']); ?>" placeholder="বাসা ও সড়ক (বাংলায়)"></label>
+<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (English)</span><input name="deathHouseEn" id="deathHouseEn" value="<?php echo dp_h($form['deathHouseEn']); ?>" placeholder="House &amp; road (English)"></label>
 </div>
 <label class="dp-check"><input type="checkbox" name="sameResidence" id="sameResidence"<?php echo $form['sameResidence'] ? ' checked' : ''; ?>> মৃত্যুর সময় বসবাসের ঠিকানা মৃত্যুস্থানের সমান</label>
 </div></section>
@@ -1518,19 +1542,17 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 <section class="card" id="residenceCard"<?php echo $form['sameResidence'] ? ' style="display:none"' : ''; ?>><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">home</span></span><h2>বসবাসের ঠিকানা</h2></div><div class="card-body">
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">গ্রাম/এলাকা *</span><select name="resVillage" id="resVillage"><option value="">এলাকা নির্বাচন করুন</option><?php $dpResWardNo = (int)($dpWardNos[$form['deathWard']] ?? 0); foreach ($dpVoterAreas as $areaId => $area) { if ($dpResWardNo > 0 && (int)$area['ward'] !== $dpResWardNo) { continue; } echo '<option value="' . dp_h($areaId) . '"' . ((string)$form['resVillage'] === (string)$areaId ? ' selected' : '') . '>' . dp_h($area['bn']) . '</option>'; } ?></select></label>
-<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (বাংলায়)</span><input name="resHouse" value="<?php echo dp_h($form['resHouse']); ?>" placeholder="বাসা ও সড়ক (বাংলায়)"></label>
-<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (English)</span><input name="resHouseEn" value="<?php echo dp_h($form['resHouseEn']); ?>" placeholder="House &amp; road (English)"></label>
+<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (বাংলায়)</span><input name="resHouse" id="resHouse" value="<?php echo dp_h($form['resHouse']); ?>" placeholder="বাসা ও সড়ক (বাংলায়)"></label>
+<label class="field"><span class="bd-sr-only">বাসা ও সড়ক (English)</span><input name="resHouseEn" id="resHouseEn" value="<?php echo dp_h($form['resHouseEn']); ?>" placeholder="House &amp; road (English)"></label>
 </div>
 </div></section>
 
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">মৃত ব্যক্তির সাথে সম্পর্ক *</span><select name="relation" id="relation" required><?php foreach ($dpRelations as $id => $name) { echo '<option value="' . dp_h($id) . '"' . ($form['relation'] === $id ? ' selected' : '') . '>' . dp_h($name) . '</option>'; } ?></select></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর *</span><input name="applicantBrn" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['applicantBrn']); ?>" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর *"></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম তারিখ *</span><input name="applicantDob" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['applicantDob']); ?>" placeholder="আবেদনকারীর জন্ম তারিখ — DD/MM/YYYY *"></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর নাম (English) *</span><input name="applicantName" value="<?php echo dp_h($form['applicantName']); ?>" placeholder="আবেদনকারীর নাম (English) *"></label>
-<label class="field full"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" inputmode="tel" maxlength="14" value="<?php echo dp_h($form['phone']); ?>" placeholder="মোবাইল নম্বর * — 01XXXXXXXXX" required></label>
-<label class="field"><span class="bd-sr-only">ইমেইল</span><input name="email" type="email" value="<?php echo dp_h($form['email']); ?>" placeholder="ইমেইল"></label>
+<div class="field"><label class="dp-flabel" for="relation">আবেদনকারীর সম্পর্ক</label><select name="relation" id="relation" required><?php foreach ($dpRelations as $id => $name) { echo '<option value="' . dp_h($id) . '"' . ($form['relation'] === $id ? ' selected' : '') . '>' . dp_h($name) . '</option>'; } ?></select></div>
+<div class="field"><label class="dp-flabel" for="applicantName">আবেদনকারীর নাম (English)</label><input name="applicantName" id="applicantName" value="<?php echo dp_h($form['applicantName']); ?>" placeholder="আবেদনকারীর নাম (English) *"></div>
+<div class="field"><label class="dp-flabel" for="applicantBrn">আবেদনকারীর জন্ম নিবন্ধন নম্বর</label><input name="applicantBrn" id="applicantBrn" inputmode="numeric" maxlength="17" value="<?php echo dp_h($form['applicantBrn']); ?>" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর *"></div>
+<div class="field"><label class="dp-flabel" for="applicantDob">আবেদনকারীর জন্ম তারিখ</label><input name="applicantDob" id="applicantDob" class="date" inputmode="numeric" maxlength="10" value="<?php echo dp_h($form['applicantDob']); ?>" placeholder="আবেদনকারীর জন্ম তারিখ — DD/MM/YYYY *"></div>
 </div>
 <div class="actions"><a class="btn btn-ghost btn-sm" href="death.php?ap=1"><span class="mi" aria-hidden="true">search</span>আবেদনকারীর নাম সার্চ করুন</a></div>
 <?php if ($form['relation'] === 'SELF') { ?>
@@ -1539,26 +1561,90 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 </div></section>
 
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">upload_file</span></span><h2>সংযুক্তি</h2></div><div class="card-body">
-<div id="dpFileList"><?php echo dp_attachments_html(is_array($st['attachments'] ?? null) ? $st['attachments'] : []); ?></div>
-<div class="grid2" style="margin-top:6px">
-<label class="field"><span class="bd-sr-only">ফাইল নির্বাচন *</span><input type="file" name="attachment" accept="image/jpeg,image/png,image/gif"></label>
-<label class="field"><span class="bd-sr-only">সংযুক্তির ধরন</span><select name="attachmentType"><?php foreach ($dpAttachmentTypes as $id => $name) { echo '<option value="' . dp_h($id) . '"' . ((string)$id === '44' ? ' selected' : '') . '>' . dp_h($name) . '</option>'; } ?></select></label>
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">সংযুক্তির ধরন</span><select name="attachmentType" id="attachmentType"><option value="">সংযুক্তির ধরন নির্বাচন করুন</option><?php foreach (['40', '16', '46', '41', '44'] as $dpTypeId) { echo '<option value="' . dp_h($dpTypeId) . '">' . dp_h($dpAttachmentTypes[$dpTypeId]) . '</option>'; } ?></select></label>
+<div class="field"><div class="dp-attach-btns"><label class="btn btn-ghost" id="dpUploadLabel"><span class="mi" aria-hidden="true">upload_file</span>আপলোড<input type="file" name="attachment" id="attachment" class="dp-filehide" accept="image/jpeg,image/png,image/gif" aria-label="সংযুক্তি ফাইল আপলোড করুন"></label></div></div>
 </div>
-<div class="actions"><button type="submit" name="dp_action" value="upload" class="btn btn-ghost"><span class="mi" aria-hidden="true">upload</span>সংযুক্তি আপলোড করুন</button></div>
+<div class="dp-attach-name" id="dpAttachName"><span class="mi" aria-hidden="true">check_circle</span><span id="dpAttachNameText"></span></div>
+<div class="dp-upload-prog" id="dpUploadProg" role="status"><span>আপলোড হচ্ছে…</span><span class="bar"><i></i></span></div>
+<div id="dpFileList" style="margin-top:10px"><?php echo dp_attachments_html(is_array($st['attachments'] ?? null) ? $st['attachments'] : []); ?></div>
 </div></section>
+
+<section class="card dp-review-card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">fact_check</span></span><h2>পর্যালোচনা</h2><p class="card-sub">জমা দেওয়ার আগে তথ্যগুলো মিলিয়ে নিন</p></div>
+<div class="bd-review-grid" id="dpReviewGrid">
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">person</span>নাম (বাংলায়)</span><strong class="bd-cell-value" id="rvNameBn"><?php echo dp_h(trim((string)($row['personNameBn'] ?? '')) !== '' ? (string)$row['personNameBn'] : '—'); ?></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">language</span>নাম (ইংরেজিতে)</span><strong class="bd-cell-value" id="rvNameEn"><?php echo dp_h(trim((string)($row['personNameEn'] ?? '')) !== '' ? (string)$row['personNameEn'] : '—'); ?></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">badge</span>জন্ম নিবন্ধন নম্বর</span><strong class="bd-cell-value" id="rvBrn"><?php echo dp_h($form['brn'] !== '' ? dp_num($form['brn']) : '—'); ?></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">calendar_month</span>জন্ম তারিখ</span><strong class="bd-cell-value" id="rvDob"><?php echo dp_h($form['dob'] !== '' ? dp_digits($form['dob']) : '—'); ?></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">event</span>মৃত্যুর তারিখ</span><strong class="bd-cell-value" id="rvDod"><?php echo dp_h($form['dod'] !== '' ? dp_num($form['dod']) : '—'); ?></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">healing</span>মৃত্যুর কারণ</span><strong class="bd-cell-value" id="rvCause"><?php echo dp_h($dpCauses[$form['cause']] ?? '—'); ?></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">wc</span>লিঙ্গ</span><strong class="bd-cell-value bd-gender-val"><span class="bd-gic" aria-hidden="true"><span class="mi" id="rvGenderIcon"><?php echo dp_h($dpGenderIcon); ?></span></span><span id="rvGenderText"><?php echo dp_h($dpGenderLabel !== '' ? $dpGenderLabel : '—'); ?></span></strong></div>
+<div class="bd-cell"><span class="bd-cell-label"><span class="mi" aria-hidden="true">place</span>মৃত্যুস্থান</span><strong class="bd-cell-value" id="rvPlace"><?php echo dp_h(trim('বালুয়া, ' . str_replace('ওয়ার্ড ', 'ওয়ার্ড-', (string)($dpWards[$form['deathWard']] ?? '')))); ?></strong></div>
+</div>
+</section>
 
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">smartphone</span></span><h2>মোবাইল যাচাই</h2></div><div class="card-body">
 <input type="hidden" name="declaration" value="on">
-<div class="actions" style="margin-top:0"><button type="submit" name="dp_action" value="validate" class="btn btn-ghost"><span class="mi" aria-hidden="true">fact_check</span>বিআরআইএস যাচাই</button><button type="submit" name="dp_action" value="send_otp" class="btn btn-main"><span class="mi" aria-hidden="true">send</span>OTP পাঠান</button></div>
+<div class="grid2">
+<label class="field"><span class="bd-sr-only">মোবাইল নম্বর *</span><input name="phone" id="phone" inputmode="tel" maxlength="14" value="<?php echo dp_h($form['phone']); ?>" placeholder="মোবাইল নম্বর * — 01XXXXXXXXX" required></label>
+<div style="display:flex;align-items:flex-end"><button type="submit" name="dp_action" value="send_otp" class="btn btn-ghost" id="dpSendOtpBtn" style="height:44px"><span class="mi" aria-hidden="true">send</span><?php echo $otpSent ? 'আবার ওটিপি পাঠান' : 'ওটিপি পাঠান'; ?></button></div>
+</div>
 <div class="dp-otp-box" id="dpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
 <p>OTP পাঠানো হয়েছে <strong id="dpOtpPhone"><?php echo dp_h(dp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></strong> নম্বরে। কোডটি নিচে দিন।</p>
 <p class="muted" id="dpOtpTime" style="margin:0 0 8px<?php echo !empty($st['otp_sent_at']) ? '' : ';display:none'; ?>"><?php echo dp_h(!empty($st['otp_sent_at']) ? date('d/m/Y, h:i A', (int)$st['otp_sent_at']) : ''); ?></p>
-<label class="field"><span class="bd-sr-only">OTP কোড *</span><input name="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="OTP কোড *"></label>
-<div class="actions"><button type="submit" name="dp_action" value="submit" class="btn btn-main"><span class="mi" aria-hidden="true">send</span>OTP যাচাই ও আবেদন জমা দিন</button></div>
+<label class="field"><span class="bd-sr-only">OTP কোড *</span><input name="otp" id="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="OTP কোড *"></label>
 </div>
-<div class="notice" id="dpOtpNotice"<?php echo $otpSent ? ' style="display:none"' : ''; ?>>OTP পাঠানোর আগে “বিআরআইএস যাচাই” চাপলে সংযুক্তি ও তথ্য আগেই যাচাই করা যাবে।</div>
+<div class="status" id="dpVerifyStatus"><span>মোবাইল যাচাই —</span><b><?php echo $otpSent ? 'OTP পাঠানো হয়েছে' : 'হয়নি'; ?></b></div>
 </div></section>
+
+<div class="dp-actions">
+<button type="submit" name="dp_action" value="validate" class="btn btn-ghost" id="dpValidateBtn"><span class="mi" aria-hidden="true">fact_check</span>বিআরআইএস যাচাই</button>
+<button type="submit" name="dp_action" value="submit" class="btn btn-main" id="dpSubmitBtn" disabled><span class="mi" aria-hidden="true">send</span>আবেদন জমা দিন</button>
+</div>
+<p class="dp-submit-hint" id="dpSubmitHint" role="note"><span class="mi" aria-hidden="true">info</span><span id="dpSubmitHintText">আগে মোবাইল যাচাই সম্পন্ন করুন — যাচাই হলেই জমা দেওয়া যাবে</span></p>
 </form>
+<div class="bd-modal-overlay" id="dpConfirmPop" hidden>
+    <div class="bd-modal wide" role="alertdialog" aria-modal="true" aria-labelledby="dpConfirmTitle">
+        <div class="bd-confirm-head">
+            <span class="bd-confirm-ic" aria-hidden="true"><span class="mi">fact_check</span></span>
+            <h3 class="bd-modal-title" id="dpConfirmTitle">জমা দেওয়ার আগে আবার মিলিয়ে নিন</h3>
+        </div>
+        <div class="bd-confirm-review" id="dpConfirmReview"></div>
+        <div class="bd-modal-actions">
+            <button type="button" class="bd-btn bd-btn-ghost" id="dpConfirmBack"><span class="mi" aria-hidden="true">arrow_back</span>আবার দেখুন</button>
+            <button type="button" class="bd-btn bd-btn-main" id="dpConfirmGo"><span class="mi" aria-hidden="true">check_circle</span>নিশ্চিত করে জমা দিন</button>
+        </div>
+    </div>
+</div>
+<div class="bd-modal-overlay" id="dpFailPop" hidden>
+    <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="dpFailMsg">
+        <span class="bd-modal-icon" aria-hidden="true"><span class="mi">error</span></span>
+        <p class="bd-modal-msg" id="dpFailMsg"></p>
+        <div class="bd-modal-actions single">
+            <button type="button" class="bd-btn bd-btn-main" id="dpFailBack"><span class="mi" aria-hidden="true">arrow_back</span>ফিরে যান</button>
+        </div>
+    </div>
+</div>
+<div class="bd-modal-overlay" id="dpErrPop" hidden>
+    <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="dpErrMsg">
+        <span class="bd-modal-icon" aria-hidden="true"><span class="mi">error</span></span>
+        <p class="bd-modal-msg" id="dpErrMsg"></p>
+        <div class="bd-modal-actions single">
+            <button type="button" class="bd-btn bd-btn-main" id="dpErrBtn">ঠিক আছে</button>
+        </div>
+    </div>
+</div>
+<div class="bd-modal-overlay" id="dpDraftPop" hidden>
+    <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="dpDraftTitle">
+        <span class="bd-modal-icon" style="background:#fdf3e3;color:#d97706" aria-hidden="true"><span class="mi">delete</span></span>
+        <p class="bd-modal-msg" id="dpDraftTitle">খসড়া মুছে ফেলবেন?<br><span style="font-size:13.5px;font-weight:500;color:#5b6579">খসড়ায় থাকা সব তথ্য, সার্চ করা রেকর্ড ও সংযুক্তি মুছে যাবে।</span></p>
+        <div class="bd-modal-actions" style="justify-content:center">
+            <button type="button" class="bd-btn bd-btn-ghost" id="dpDraftCancel">না, থাকুক</button>
+            <button type="button" class="bd-btn bd-btn-main" id="dpDraftGo"><span class="mi" aria-hidden="true">delete</span>হ্যাঁ, মুছুন</button>
+        </div>
+    </div>
+</div>
+<div class="toast" id="dpToast" role="status" aria-live="polite"></div>
 <?php bt_house_ad('death-form'); ?>
 </main>
 <script>
@@ -1567,9 +1653,10 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
     if (!form) return;
     var same = document.getElementById('sameResidence');
     var card = document.getElementById('residenceCard');
-    var alertBox = document.getElementById('dpAlert');
     var saveState = document.getElementById('dpSaveState');
     var hasSearch = <?php echo $hasSearch ? 'true' : 'false'; ?>;
+    var otpSent = <?php echo $otpSent ? 'true' : 'false'; ?>;
+    var attachCount = <?php echo (int)count(is_array($st['attachments'] ?? null) ? $st['attachments'] : []); ?>;
     var endpoint = form.getAttribute('action') + '?ajax=1';
     var busy = false;
     var saveTimer = null;
@@ -1579,6 +1666,175 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
     var deathVillageEl = document.getElementById('deathVillage');
     var resVillageEl = document.getElementById('resVillage');
 
+    function $(id) { return document.getElementById(id); }
+    function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
+    function enDigits(v) { return String(v || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }); }
+    function bnDigits(v) { return String(v || '').replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(Number(d)); }); }
+    function normDate(v) {
+        var d = enDigits(v).replace(/\D/g, '');
+        return d.length === 8 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : '';
+    }
+
+    /* ── Toast (success/info) + popups (every error) ── */
+    var toastTimer = 0;
+    function toast(msg, bad) {
+        var t = $('dpToast');
+        if (!t || !msg) return;
+        t.textContent = msg;
+        t.className = 'toast show' + (bad ? ' bad' : '');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { t.className = 'toast'; }, 4200);
+    }
+    var errPop = $('dpErrPop'), errMsg = $('dpErrMsg'), errBtn = $('dpErrBtn');
+    var failPop = $('dpFailPop'), failMsg = $('dpFailMsg'), failBtn = $('dpFailBack');
+    var pendingFocus = null;
+    function openPop(pop, msgEl, msg, btn) {
+        if (!pop) { window.alert(msg); return; }
+        if (msgEl) msgEl.textContent = msg;
+        pop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (btn) btn.focus();
+    }
+    function closePop(pop) {
+        if (pop) pop.hidden = true;
+        document.body.style.overflow = '';
+        if (pendingFocus) {
+            var el = pendingFocus;
+            pendingFocus = null;
+            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+            window.setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, 350);
+        }
+    }
+    function showError(msg) { openPop(errPop, errMsg, msg, errBtn); }
+    function showFail(msg) { openPop(failPop, failMsg, msg, failBtn); }
+    if (errBtn) errBtn.addEventListener('click', function () { closePop(errPop); });
+    if (errPop) errPop.addEventListener('click', function (ev) { if (ev.target === errPop) closePop(errPop); });
+    if (failBtn) failBtn.addEventListener('click', function () { closePop(failPop); });
+    /* Confirm + failure popups close ONLY by their buttons —
+       no Esc/backdrop handler is registered for them on purpose. */
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && errPop && !errPop.hidden) closePop(errPop);
+    });
+
+    /* ── Field errors: red border + message under the field,
+       first bad field scrolled to / focused after the popup ── */
+    function clearFieldErrors(scope) {
+        (scope || document).querySelectorAll('.field-err').forEach(function (n) { n.remove(); });
+        (scope || document).querySelectorAll('.is-invalid').forEach(function (n) {
+            n.classList.remove('is-invalid'); n.removeAttribute('aria-invalid');
+        });
+    }
+    function showFieldErrors(list) {
+        clearFieldErrors(form);
+        var first = null, seen = {};
+        (list || []).forEach(function (item) {
+            if (!item || !item.field || seen[item.field]) return;
+            var el = $(item.field);
+            if (!el) return;
+            seen[item.field] = true;
+            if (el.type !== 'hidden') {
+                el.classList.add('is-invalid');
+                el.setAttribute('aria-invalid', 'true');
+                var n = document.createElement('small');
+                n.className = 'field-err';
+                n.dataset.for = item.field;
+                n.textContent = item.msg;
+                var host = el.closest('.field') || el;
+                host.appendChild(n);
+            }
+            if (!first) first = el.type === 'hidden' ? ($('dpRecord') || el) : el;
+        });
+        pendingFocus = first;
+        return first;
+    }
+    function clearOneFieldError(el) {
+        if (!el || !el.id) return;
+        var n = form.querySelector('.field-err[data-for="' + el.id + '"]');
+        if (n) n.remove();
+        el.classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+    }
+    /* Server messages (dp_form_errors + action guards) → fields. */
+    var MSG_FIELD = [
+        [/সার্চ করুন|সার্চ করা জন্ম তথ্য/, 'brn'],
+        [/জন্ম নিবন্ধন নম্বর ১৭ ডিজিট/, 'brn'],
+        [/মৃত ব্যক্তির জন্ম তারিখ/, 'dob'],
+        [/মৃত্যুর তারিখ/, 'dod'],
+        [/মৃত্যুর কারণ/, 'cause'],
+        [/স্বামী\/স্ত্রীর জন্ম নিবন্ধন/, 'spouseBrn'],
+        [/ওয়ার্ড নির্বাচন/, 'deathWard'],
+        [/মৃত্যুস্থানের গ্রাম|মৃত্যুস্থানের ওয়ার্ড/, 'deathVillage'],
+        [/বসবাসের ঠিকানার/, 'resVillage'],
+        [/সম্পর্ক নির্বাচন/, 'relation'],
+        [/আবেদনকারীর জন্ম নিবন্ধন/, 'applicantBrn'],
+        [/আবেদনকারীর জন্ম তারিখ/, 'applicantDob'],
+        [/আবেদনকারীর নাম/, 'applicantName'],
+        [/মোবাইল নম্বর/, 'phone'],
+        [/সংযুক্তি/, 'attachmentType'],
+        [/OTP কোড/, 'otp'],
+        [/ক্যাপচা/, 'captchaAns']
+    ];
+    function mapServerErrors(msg) {
+        var out = [];
+        String(msg || '').split(' | ').forEach(function (part) {
+            part = part.trim();
+            if (!part) return;
+            for (var i = 0; i < MSG_FIELD.length; i++) {
+                if (MSG_FIELD[i][0].test(part)) { out.push({ field: MSG_FIELD[i][1], msg: part }); break; }
+            }
+        });
+        return out;
+    }
+
+    /* ── Client validation mirroring the server messages ── */
+    function clientErrors(action) {
+        var e = [];
+        if (action === 'search') {
+            if (!/^\d{17}$/.test(enDigits(val('brn')).replace(/\D/g, ''))) e.push({ field: 'brn', msg: 'জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে' });
+            if (!normDate(val('dob'))) e.push({ field: 'dob', msg: 'জন্ম তারিখ সঠিকভাবে দিন' });
+            if (!val('captchaAns')) e.push({ field: 'captchaAns', msg: 'ক্যাপচা কোড দিন' });
+            return e;
+        }
+        if (!hasSearch) e.push({ field: 'brn', msg: 'প্রথমে মৃত ব্যক্তির জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ দিয়ে সার্চ করুন' });
+        if (!normDate(val('dod'))) e.push({ field: 'dod', msg: 'মৃত্যুর তারিখ সঠিকভাবে দিন' });
+        if (!val('cause')) e.push({ field: 'cause', msg: 'মৃত্যুর কারণ নির্বাচন করুন' });
+        var spouse = enDigits(val('spouseBrn')).replace(/\D/g, '');
+        if (spouse && !/^\d{17}$/.test(spouse)) e.push({ field: 'spouseBrn', msg: 'স্বামী/স্ত্রীর জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে' });
+        if (!val('deathWard')) e.push({ field: 'deathWard', msg: 'ওয়ার্ড নির্বাচন করুন' });
+        if (!val('deathVillage')) e.push({ field: 'deathVillage', msg: 'মৃত্যুস্থানের গ্রাম/এলাকা নির্বাচন করুন' });
+        if (same && !same.checked && !val('resVillage')) e.push({ field: 'resVillage', msg: 'বসবাসের ঠিকানার গ্রাম/এলাকা নির্বাচন করুন' });
+        if (!val('relation')) e.push({ field: 'relation', msg: 'আবেদনকারীর সম্পর্ক নির্বাচন করুন' });
+        if (val('relation') !== 'SELF') {
+            if (!/^\d{17}$/.test(enDigits(val('applicantBrn')).replace(/\D/g, ''))) e.push({ field: 'applicantBrn', msg: 'আবেদনকারীর জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে' });
+            if (!normDate(val('applicantDob'))) e.push({ field: 'applicantDob', msg: 'আবেদনকারীর জন্ম তারিখ সঠিকভাবে দিন' });
+        }
+        if (!val('applicantName')) e.push({ field: 'applicantName', msg: 'আবেদনকারীর নাম (English) দিন' });
+        if (!/^01[3-9]\d{8}$/.test(enDigits(val('phone')).replace(/\D/g, '').replace(/^880/, '0'))) e.push({ field: 'phone', msg: 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন' });
+        if (!attachCount) e.push({ field: 'attachmentType', msg: 'অন্তত একটি সংযুক্তি (ছবি) আপলোড করুন' });
+        if (action === 'submit' && !/^\d{4,8}$/.test(enDigits(val('otp')).replace(/\D/g, ''))) e.push({ field: 'otp', msg: 'OTP কোড দিন' });
+        return e;
+    }
+    function reportErrors(list, fail) {
+        showFieldErrors(list);
+        var msg = list.map(function (x) { return x.msg; }).join('\n');
+        if (fail) showFail(msg); else showError(msg);
+    }
+
+    /* ── Review grid live update ── */
+    function setText(id, v) { var e = $(id); if (e) e.textContent = String(v || '').trim() || '—'; }
+    function updateReview() {
+        if (!hasSearch) {
+            setText('rvBrn', val('brn') ? bnDigits(enDigits(val('brn'))) : '');
+            setText('rvDob', normDate(val('dob')) || val('dob'));
+        }
+        setText('rvDod', normDate(val('dod')) ? bnDigits(normDate(val('dod'))) : '');
+        var cause = $('cause');
+        setText('rvCause', cause && cause.value ? cause.options[cause.selectedIndex].textContent : '');
+        var ward = deathWardEl && deathWardEl.value ? deathWardEl.options[deathWardEl.selectedIndex].textContent.replace('ওয়ার্ড ', 'ওয়ার্ড-') : '';
+        setText('rvPlace', ward ? 'বালুয়া, ' + ward : 'বালুয়া');
+    }
+
+    /* ── Village lists follow the ward ── */
     function dpFillVillage(el, wardNo, keep) {
         if (!el) return;
         var current = keep ? el.value : '';
@@ -1605,62 +1861,75 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
         dpFillVillage(deathVillageEl, wardNo, keep);
         dpFillVillage(resVillageEl, wardNo, keep);
     }
-    if (deathWardEl) deathWardEl.addEventListener('change', function () { dpFillVillages(false); scheduleSave(); });
+    if (deathWardEl) deathWardEl.addEventListener('change', function () { dpFillVillages(false); updateReview(); scheduleSave(); });
     if (deathVillageEl) deathVillageEl.addEventListener('change', scheduleSave);
     if (resVillageEl) resVillageEl.addEventListener('change', scheduleSave);
     dpFillVillages(true);
 
-    function setAlert(type, msg) {
-        if (!alertBox) return;
-        alertBox.textContent = '';
-        if (!msg) return;
-        var d = document.createElement('div');
-        d.className = 'alert' + (type === 'success' ? ' ok' : (type === 'info' ? ' info' : ''));
-        d.textContent = msg;
-        alertBox.appendChild(d);
-        try { alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { alertBox.scrollIntoView(); }
-    }
-
     function setSave(cls, msg) {
         if (!saveState) return;
         saveState.className = 'bd-save-chip' + (cls === 'saving' ? ' is-saving' : (cls === 'saved' ? ' is-saved' : (cls === 'error' ? ' is-error' : '')));
-        var t = document.getElementById('dpSaveText');
+        var t = $('dpSaveText');
         if (t) t.textContent = msg;
-        var i = document.getElementById('dpSaveIcon');
+        var i = $('dpSaveIcon');
         if (i) i.textContent = cls === 'saving' ? 'sync' : (cls === 'error' ? 'error' : 'cloud_done');
     }
 
-    function applyAttachments(html) {
-        var box = document.getElementById('dpFileList');
+    function applyAttachments(html, count) {
+        var box = $('dpFileList');
         if (box && typeof html === 'string') box.innerHTML = html;
+        if (typeof count === 'number') attachCount = count;
     }
-
     function applyCaptcha(j) {
         if (j && j.captcha) {
-            var img = document.getElementById('dpCaptchaImg');
+            var img = $('dpCaptchaImg');
             if (img) img.src = 'data:image/png;base64,' + j.captcha;
         }
         if (j && j.clear_captcha) {
             var input = form.querySelector('input[name="captchaAns"]');
-            if (input) { input.value = ''; input.focus(); }
+            if (input) input.value = '';
         }
     }
-
     function applyOtp(j) {
         if (!j || !j.otp_sent) return;
-        var box = document.getElementById('dpOtpBox');
-        var notice = document.getElementById('dpOtpNotice');
-        var phone = document.getElementById('dpOtpPhone');
-        var time = document.getElementById('dpOtpTime');
+        otpSent = true;
+        var box = $('dpOtpBox');
+        var phone = $('dpOtpPhone');
+        var time = $('dpOtpTime');
+        var status = $('dpVerifyStatus');
+        var sendBtn = $('dpSendOtpBtn');
         if (box) box.style.display = '';
-        if (notice) notice.style.display = 'none';
         if (phone) phone.textContent = j.otp_phone || '';
         if (time) {
             if (j.otp_time) { time.textContent = j.otp_time; time.style.display = ''; }
             else { time.style.display = 'none'; }
         }
-        var otp = form.querySelector('input[name="otp"]');
-        if (otp) setTimeout(function () { otp.focus(); }, 250);
+        if (status) status.querySelector('b').textContent = 'OTP পাঠানো হয়েছে';
+        if (sendBtn) sendBtn.innerHTML = '<span class="mi" aria-hidden="true">send</span>আবার ওটিপি পাঠান';
+        syncSubmitGate();
+        var otp = $('otp');
+        if (otp) window.setTimeout(function () { otp.focus(); }, 250);
+    }
+
+    /* Submit stays visible always; it unlocks once an OTP has been
+       sent and a code is typed (verification itself runs with the
+       submit, exactly as the backend has always done). The hint
+       line always says why it is locked / ready. */
+    function syncSubmitGate() {
+        var btn = $('dpSubmitBtn');
+        var hint = $('dpSubmitHint');
+        var hintText = $('dpSubmitHintText');
+        var codeOk = /^\d{4,8}$/.test(enDigits(val('otp')).replace(/\D/g, ''));
+        var ready = otpSent && codeOk;
+        if (btn && !busy) btn.disabled = !ready;
+        if (hint) hint.classList.toggle('done', ready);
+        if (hintText) {
+            hintText.textContent = ready
+                ? 'OTP কোড দেওয়া হয়েছে — এখন আবেদন জমা দিন'
+                : (otpSent
+                    ? 'মোবাইলে পাঠানো OTP কোডটি দিন — কোড দিলেই জমা দেওয়া যাবে'
+                    : 'আগে মোবাইল যাচাই সম্পন্ন করুন — যাচাই হলেই জমা দেওয়া যাবে');
+        }
     }
 
     async function post(action, fd) {
@@ -1674,17 +1943,24 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
         var j = null;
         try { j = await r.json(); } catch (e) { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); }
         if (!r.ok || !j || !j.ok) {
-            throw new Error((j && j.message) || 'অনুরোধ ব্যর্থ হয়েছে');
+            var err = new Error((j && j.message) || 'অনুরোধ ব্যর্থ হয়েছে');
+            err.payload = j || {};
+            throw err;
         }
         return j;
     }
 
-    function lock(on) {
+    /* Loading: spinner on the pressed button + everything locked
+       against double-submit until the answer lands. */
+    function lock(on, btn) {
         busy = on;
         form.querySelectorAll('button[type="submit"]').forEach(function (b) {
             b.disabled = on;
-            b.style.opacity = on ? '0.65' : '';
+            b.classList.toggle('btn-busy', on && b === btn);
         });
+        var label = $('dpUploadLabel');
+        if (label) label.classList.toggle('is-busy', on && btn === label);
+        if (!on) syncSubmitGate();
     }
 
     function sync() {
@@ -1692,36 +1968,121 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
         if (card) card.style.display = on ? 'none' : '';
     }
 
-    form.addEventListener('submit', async function (ev) {
-        ev.preventDefault();
+    async function runAction(action, btn) {
         if (busy) return;
-        var action = ev.submitter && ev.submitter.name === 'dp_action' ? ev.submitter.value : (hasSearch ? 'submit' : 'search');
         var fd = new FormData(form);
-        setAlert('', '');
+        clearFieldErrors(form);
         setSave('saving', 'সংরক্ষণ হচ্ছে…');
-        lock(true);
+        lock(true, btn);
         try {
             var j = await post(action, fd);
-            setAlert('success', j.message || '');
             setSave('saved', 'সংরক্ষিত');
-            applyAttachments(j.attachments_html);
+            applyAttachments(j.attachments_html, typeof j.count === 'number' ? j.count : undefined);
             applyCaptcha(j);
             applyOtp(j);
             if (action === 'upload') {
-                var file = form.querySelector('input[name="attachment"]');
+                var file = $('attachment');
                 if (file) file.value = '';
+                var nameRow = $('dpAttachName');
+                if (nameRow) nameRow.classList.remove('show');
             }
+            if (j.message) toast(j.message);
             if (j.redirect) {
-                setTimeout(function () { location.href = j.redirect; }, action === 'search' ? 450 : 600);
+                window.setTimeout(function () { location.href = j.redirect; }, action === 'search' ? 450 : 600);
                 return;
             }
-            lock(false);
+            lock(false, btn);
         } catch (e) {
-            setAlert('error', e.message || 'সংযোগে সমস্যা হয়েছে');
             setSave('error', 'সংরক্ষণ ব্যর্থ');
-            if (action === 'search') applyCaptcha({ clear_captcha: true });
-            lock(false);
+            var payload = e.payload || {};
+            applyAttachments(payload.attachments_html, typeof payload.count === 'number' ? payload.count : undefined);
+            if (action === 'search') applyCaptcha(payload.captcha ? payload : { clear_captcha: true });
+            lock(false, btn);
+            var mapped = mapServerErrors(e.message);
+            if (mapped.length) showFieldErrors(mapped);
+            if (action === 'submit') showFail(e.message || 'আবেদন জমা হয়নি');
+            else showError(e.message || 'সংযোগে সমস্যা হয়েছে');
         }
+    }
+
+    /* Confirm popup: review-grid clone, button-only dismissal. */
+    var confirmPop = $('dpConfirmPop');
+    var confirmCb = null;
+    function openConfirm(cb) {
+        if (!confirmPop) { cb(); return; }
+        confirmCb = cb;
+        var grid = $('dpReviewGrid');
+        var host = $('dpConfirmReview');
+        if (grid && host) {
+            host.innerHTML = '';
+            var clone = grid.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+            host.appendChild(clone);
+        }
+        confirmPop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        var go = $('dpConfirmGo');
+        if (go) go.focus();
+    }
+    function closeConfirm() {
+        if (confirmPop) confirmPop.hidden = true;
+        document.body.style.overflow = '';
+    }
+    var confirmBack = $('dpConfirmBack'), confirmGo = $('dpConfirmGo');
+    if (confirmBack) confirmBack.addEventListener('click', function () { confirmCb = null; closeConfirm(); });
+    if (confirmGo) confirmGo.addEventListener('click', function () {
+        var cb = confirmCb; confirmCb = null; closeConfirm();
+        if (cb) cb();
+    });
+
+    form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (busy) return;
+        var btn = ev.submitter || null;
+        var action = btn && btn.name === 'dp_action' ? btn.value : (hasSearch ? 'submit' : 'search');
+        if (action === 'upload') return; /* uploads run from the file picker */
+        if (['search', 'validate', 'send_otp', 'submit'].indexOf(action) !== -1) {
+            var errs = clientErrors(action);
+            if (errs.length) { reportErrors(errs, action === 'submit'); return; }
+        }
+        if (action === 'submit') {
+            updateReview();
+            openConfirm(function () { runAction('submit', $('dpSubmitBtn')); });
+            return;
+        }
+        runAction(action, btn);
+    });
+
+    /* Attachment upload: pick a type, choose the file, it uploads
+       straight away with a progress bar (birth-form pattern). */
+    var fileInput = $('attachment');
+    if (fileInput) fileInput.addEventListener('change', function () {
+        var f = fileInput.files && fileInput.files[0];
+        if (!f || busy) return;
+        var type = val('attachmentType');
+        if (!type) {
+            fileInput.value = '';
+            reportErrors([{ field: 'attachmentType', msg: 'আগে সংযুক্তির ধরন নির্বাচন করুন' }], false);
+            return;
+        }
+        if (!/^image\/(jpeg|png|gif)$/.test(f.type)) {
+            fileInput.value = '';
+            reportErrors([{ field: 'attachmentType', msg: 'শুধুমাত্র JPG, PNG বা GIF ছবি আপলোড করা যাবে' }], false);
+            return;
+        }
+        if (f.size > 2 * 1024 * 1024) {
+            fileInput.value = '';
+            reportErrors([{ field: 'attachmentType', msg: 'প্রতিটি ফাইলের সর্বোচ্চ সাইজ ২ মেগাবাইট' }], false);
+            return;
+        }
+        var nameRow = $('dpAttachName'), nameText = $('dpAttachNameText'), prog = $('dpUploadProg');
+        if (nameText) nameText.textContent = f.name;
+        if (nameRow) nameRow.classList.add('show');
+        if (prog) prog.classList.add('show');
+        runAction('upload', $('dpUploadLabel')).then(function () {
+            if (prog) prog.classList.remove('show');
+        });
     });
 
     function saveDraft() {
@@ -1740,36 +2101,120 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
             setSave('error', 'সংরক্ষণ ব্যর্থ');
         });
     }
-
     function scheduleSave() {
         if (saveTimer) clearTimeout(saveTimer);
         saveTimer = setTimeout(saveDraft, 900);
     }
-
-    form.addEventListener('input', scheduleSave);
-    form.addEventListener('change', scheduleSave);
+    form.addEventListener('input', function (ev) {
+        clearOneFieldError(ev.target);
+        updateReview();
+        syncSubmitGate();
+        scheduleSave();
+    });
+    form.addEventListener('change', function (ev) {
+        clearOneFieldError(ev.target);
+        updateReview();
+        syncSubmitGate();
+        scheduleSave();
+    });
 
     if (same) same.addEventListener('change', sync);
     document.querySelectorAll('input.date').forEach(function (el) {
         el.addEventListener('blur', function () {
-            var d = String(el.value || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\D/g, '');
+            var d = enDigits(el.value).replace(/\D/g, '');
             if (d.length === 8) {
                 el.value = d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+                updateReview();
                 scheduleSave();
             }
         });
     });
-    var relation = document.getElementById('relation');
+    var relation = $('relation');
     if (relation) relation.addEventListener('change', function () {
         if (relation.value === 'SELF') {
             var brn = document.querySelector('input[name="brn"]');
             var dob = document.querySelector('input[name="dob"]');
-            var ab = document.querySelector('input[name="applicantBrn"]');
-            var ad = document.querySelector('input[name="applicantDob"]');
-            var an = document.querySelector('input[name="applicantName"]');
+            var ab = $('applicantBrn');
+            var ad = $('applicantDob');
+            var an = $('applicantName');
             if (ab && brn) ab.value = brn.value;
             if (ad && dob) ad.value = dob.value;
             <?php if (!empty($row['personNameEn'])) { ?>if (an) an.value = <?php echo json_encode((string)$row['personNameEn'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;<?php } ?>
+        }
+    });
+
+    /* Draft clear: confirm first, then the existing restart route. */
+    var draftPop = $('dpDraftPop');
+    var draftClear = $('dpDraftClear');
+    if (draftClear && draftPop) draftClear.addEventListener('click', function () {
+        draftPop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        var go = $('dpDraftGo');
+        if (go) go.focus();
+    });
+    var draftCancel = $('dpDraftCancel'), draftGo = $('dpDraftGo');
+    if (draftCancel) draftCancel.addEventListener('click', function () {
+        if (draftPop) draftPop.hidden = true;
+        document.body.style.overflow = '';
+    });
+    if (draftGo) draftGo.addEventListener('click', function () { location.href = 'death.php?restart=1'; });
+
+    /* Applicant-name search (?ap=1): Ajax like everything else. */
+    var apForm = $('dpApForm');
+    if (apForm) apForm.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (busy) return;
+        var errs = [];
+        if (!/^\d{17}$/.test(enDigits(val('applicantBrnLookup')).replace(/\D/g, ''))) errs.push({ field: 'applicantBrnLookup', msg: 'আবেদনকারীর ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন' });
+        if (!normDate(val('applicantDobLookup'))) errs.push({ field: 'applicantDobLookup', msg: 'আবেদনকারীর জন্ম তারিখ সঠিকভাবে দিন' });
+        if (!val('applicantCaptchaAns')) errs.push({ field: 'applicantCaptchaAns', msg: 'ক্যাপচা কোড দিন' });
+        if (errs.length) {
+            clearFieldErrors(apForm);
+            errs.forEach(function (item) {
+                var el = $(item.field);
+                if (!el) return;
+                el.classList.add('is-invalid');
+                el.setAttribute('aria-invalid', 'true');
+                var n = document.createElement('small');
+                n.className = 'field-err';
+                n.dataset.for = item.field;
+                n.textContent = item.msg;
+                (el.closest('.field') || el).appendChild(n);
+            });
+            pendingFocus = $(errs[0].field);
+            showError(errs.map(function (x) { return x.msg; }).join('\n'));
+            return;
+        }
+        var btn = ev.submitter || apForm.querySelector('button[type="submit"]');
+        busy = true;
+        if (btn) { btn.disabled = true; btn.classList.add('btn-busy'); }
+        try {
+            var fd = new FormData(apForm);
+            fd.set('dp_action', 'applicant_search');
+            var r = await fetch('death.php?ap=1&ajax=1', {
+                method: 'POST', body: fd, credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            var j = null;
+            try { j = await r.json(); } catch (e) { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); }
+            if (!r.ok || !j || !j.ok) {
+                var err = new Error((j && j.message) || 'অনুরোধ ব্যর্থ হয়েছে');
+                err.payload = j || {};
+                throw err;
+            }
+            if (j.message) toast(j.message);
+            window.setTimeout(function () { location.href = j.redirect || 'death.php'; }, 450);
+        } catch (e) {
+            busy = false;
+            if (btn) { btn.disabled = false; btn.classList.remove('btn-busy'); }
+            var payload = e.payload || {};
+            if (payload.captcha) {
+                var img = $('dpApCaptchaImg');
+                if (img) img.src = 'data:image/png;base64,' + payload.captcha;
+            }
+            var cap = $('applicantCaptchaAns');
+            if (cap) { cap.value = ''; pendingFocus = cap; }
+            showError(e.message || 'সংযোগে সমস্যা হয়েছে');
         }
     });
 
@@ -1783,6 +2228,18 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
     });
 
     sync();
+    updateReview();
+    syncSubmitGate();
+
+    /* Flash / boot errors from a full-page round trip open in the
+       popup; flash success becomes a toast. Never a top banner. */
+    <?php if ($dpBootError !== '') { ?>
+    showError(<?php echo json_encode('বিআরআইএস সংযোগে সমস্যা: ' . $dpBootError, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
+    <?php } elseif ($dpFlashMsg !== '' && $dpFlashType !== 'success') { ?>
+    showError(<?php echo json_encode($dpFlashMsg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
+    <?php } elseif ($dpFlashMsg !== '') { ?>
+    toast(<?php echo json_encode($dpFlashMsg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
+    <?php } ?>
 })();
 </script>
 <?php

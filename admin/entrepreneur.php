@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 }
                 $grant = ((int) $current === 1) ? 0 : 1;
                 $db->prepare('UPDATE entrepreneur_apps SET archive_access = ? WHERE id = ?')->execute([$grant, $appId]);
-                flash_set('ok', $grant === 1 ? 'Document Archive অ্যাক্সেস দেওয়া হয়েছে।' : 'Document Archive অ্যাক্সেস তুলে নেওয়া হয়েছে।');
+                flash_set('ok', $grant === 1 ? 'ডকুমেন্ট আর্কাইভ অ্যাক্সেস দেওয়া হয়েছে।' : 'ডকুমেন্ট আর্কাইভ অ্যাক্সেস তুলে নেওয়া হয়েছে।');
                 break;
 
             case 'toggle_birth_search':
@@ -191,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 }
                 $grant = ((int) $current === 1) ? 0 : 1;
                 $db->prepare('UPDATE entrepreneur_apps SET birth_search_access = ? WHERE id = ?')->execute([$grant, $appId]);
-                flash_set('ok', $grant === 1 ? 'Birth Search অ্যাক্সেস দেওয়া হয়েছে।' : 'Birth Search অ্যাক্সেস তুলে নেওয়া হয়েছে।');
+                flash_set('ok', $grant === 1 ? 'জন্ম সার্চ অ্যাক্সেস দেওয়া হয়েছে।' : 'জন্ম সার্চ অ্যাক্সেস তুলে নেওয়া হয়েছে।');
                 break;
 
             case 'set_history_limit':
@@ -494,7 +494,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
     $createdRaw = (string) ($a['created_at'] ?? '');
     $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
     $createdDate = $createdTs ? ua_bn_date($createdRaw) : '—';
-    $createdTime = $createdTs ? ua_bn_num(date('g:i A', $createdTs)) : '';
+    $createdTime = $createdTs ? ua_bn_num(date('g:i', $createdTs)) . ' ' . ((int) date('H', $createdTs) < 12 ? 'পূর্বাহ্ণ' : 'অপরাহ্ণ') : '';
     $docUrl = !empty($a['id_doc_path']) ? 'entrepreneur-doc.php?id=' . $aid : '';
     $docLabel = $identityType === 'shop_owner' ? 'ট্রেড লাইসেন্স' : ($identityType === 'office_staff' ? 'অফিস আইডি কার্ড' : 'আইডি ডকুমেন্ট');
     $menuId = 'app-menu-' . $aid;
@@ -572,8 +572,8 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
             <span class="ent-badges">
                 <span class="adm-chip <?= $hasAccount ? 'adm-chip-info' : 'adm-chip-sub-off' ?>"><?= $hasAccount ? 'লগইন আছে' : 'লগইন নেই' ?></span>
                 <?php if ($isApproved): ?>
-                    <span class="adm-chip <?= $archiveAccess ? 'adm-chip-sub-on' : 'adm-chip-sub-off' ?>">Archive: <?= $archiveAccess ? 'চালু' : 'বন্ধ' ?></span>
-                    <span class="adm-chip <?= $birthSearchAccess ? 'adm-chip-sub-on' : 'adm-chip-sub-off' ?>">Birth Search: <?= $birthSearchAccess ? 'চালু' : 'বন্ধ' ?></span>
+                    <span class="adm-chip <?= $archiveAccess ? 'adm-chip-sub-on' : 'adm-chip-sub-off' ?>">আর্কাইভ: <?= $archiveAccess ? 'চালু' : 'বন্ধ' ?></span>
+                    <span class="adm-chip <?= $birthSearchAccess ? 'adm-chip-sub-on' : 'adm-chip-sub-off' ?>">জন্ম সার্চ: <?= $birthSearchAccess ? 'চালু' : 'বন্ধ' ?></span>
                     <span class="adm-chip adm-chip-sub-off">হিস্ট্রি <?= ua_bn_num($historyLimit) ?></span>
                 <?php endif; ?>
             </span>
@@ -623,7 +623,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                                 <input type="hidden" name="return_status" value="<?= e($status) ?>">
                                 <button type="submit" class="ub-menu-item">
                                     <span class="material-icons" aria-hidden="true">folder</span>
-                                    <span>Archive: <?= $archiveAccess ? 'বন্ধ করুন' : 'চালু করুন' ?></span>
+                                    <span>আর্কাইভ: <?= $archiveAccess ? 'বন্ধ করুন' : 'চালু করুন' ?></span>
                                 </button>
                             </form>
                             <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
@@ -634,7 +634,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                                 <input type="hidden" name="return_status" value="<?= e($status) ?>">
                                 <button type="submit" class="ub-menu-item">
                                     <span class="material-icons" aria-hidden="true">person_search</span>
-                                    <span>Birth Search: <?= $birthSearchAccess ? 'বন্ধ করুন' : 'চালু করুন' ?></span>
+                                    <span>জন্ম সার্চ: <?= $birthSearchAccess ? 'বন্ধ করুন' : 'চালু করুন' ?></span>
                                 </button>
                             </form>
                             <form method="post" action="entrepreneur.php" class="ent-menu-form"<?= $liveAttr ?>>
@@ -765,7 +765,7 @@ admin_notice();
     <div class="ent-head-copy">
         <p class="kicker">আবেদনসমূহ</p>
         <h1 class="admin-title">উদ্যোক্তা আবেদন</h1>
-        <p class="admin-sub">UDC উদ্যোক্তা আবেদন রিভিউ, লগইন অ্যাক্সেস আর Document Archive ও Birth Search অনুমতি — সব এক পেজে। পূর্ণ তালিকায় অ্যাকশনগুলো সঙ্গে সঙ্গে কার্যকর হয়; ফিল্টার করা ভিউতে পরিবর্তনের পর পেজ রিফ্রেশ হয়।</p>
+        <p class="admin-sub">UDC উদ্যোক্তা আবেদন রিভিউ, লগইন অ্যাক্সেস আর ডকুমেন্ট আর্কাইভ ও জন্ম সার্চ অনুমতি — সব এক পেজে। পূর্ণ তালিকায় অ্যাকশনগুলো সঙ্গে সঙ্গে কার্যকর হয়; ফিল্টার করা ভিউতে পরিবর্তনের পর পেজ রিফ্রেশ হয়।</p>
     </div>
     <div class="ent-head-actions">
         <?php if ($live['badges']['entrepreneur'] > 0): ?>
@@ -812,15 +812,15 @@ admin_notice();
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><span class="material-icons">folder</span></span>
         <span class="stat-text">
-            <span class="k">Archive access</span>
+            <span class="k">আর্কাইভ অ্যাক্সেস</span>
             <span class="v" data-live-stat="apps_archive"><?= $live['stats']['apps_archive'] ?></span>
-            <span class="s">Document Archive ব্যবহারের অনুমতি</span>
+            <span class="s">ডকুমেন্ট আর্কাইভ ব্যবহারের অনুমতি</span>
         </span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><span class="material-icons">person_search</span></span>
         <span class="stat-text">
-            <span class="k">Birth search access</span>
+            <span class="k">জন্ম সার্চ অ্যাক্সেস</span>
             <span class="v" data-live-stat="apps_birth_search"><?= $live['stats']['apps_birth_search'] ?></span>
             <span class="s">জন্ম নিবন্ধন খোঁজার অনুমতি</span>
         </span>
@@ -981,7 +981,7 @@ admin_notice();
                     <div class="field"><label for="ea_address">ঠিকানা</label><input id="ea_address" name="id_address" maxlength="255"></div>
                     <div class="field full">
                         <label for="ea_doc">ডকুমেন্ট বদলান</label>
-                        <input id="ea_doc" type="file" name="id_doc" accept="image/jpeg,image/png">
+                        <span class="adm-filepick"><input id="ea_doc" type="file" name="id_doc" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বেছে নেওয়া হয়নি';}"><label class="btn btn-secondary btn-sm" for="ea_doc">ডকুমেন্ট বেছে নিন</label><span class="adm-file-name">কোনো ফাইল বেছে নেওয়া হয়নি</span></span>
                         <span class="cell-sub">JPG বা PNG, সর্বোচ্চ ২ MB। খালি রাখলে বর্তমান ফাইলই থাকবে।</span>
                     </div>
                 </div>
@@ -1053,7 +1053,8 @@ admin_notice();
                     <div class="field"><label for="nu_address">ঠিকানা *</label><input id="nu_address" name="id_address" maxlength="255" required></div>
                     <div class="field full">
                         <label for="nu_doc" id="nu_docLabel">পরিচয় ডকুমেন্ট *</label>
-                        <input id="nu_doc" type="file" name="id_doc" accept="image/jpeg,image/png" required>
+                        <span class="adm-filepick"><input id="nu_doc" type="file" name="id_doc" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বেছে নেওয়া হয়নি';}"><label class="btn btn-secondary btn-sm" for="nu_doc">ডকুমেন্ট বেছে নিন</label><span class="adm-file-name">কোনো ফাইল বেছে নেওয়া হয়নি</span></span>
+                        <?php /* No `required` here on purpose: a required input hidden with display:none makes Chrome block the submit with no visible feedback ("invalid form control … not focusable"). The create_udc handler already enforces the document server-side with a clear flash message. */ ?>
                         <span class="cell-sub">JPG বা PNG, সর্বোচ্চ ২ MB।</span>
                     </div>
                 </div>

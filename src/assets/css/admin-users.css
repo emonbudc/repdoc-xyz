@@ -278,6 +278,12 @@
     vertical-align: 1px;
 }
 
+/* Permission chips in the status cell: the shared .adm-chip padding
+   (4px 9px) + line-height:1 leaves the last Bengali digit's thin right
+   stroke tight against the pill edge, where it reads as clipped at
+   audit scale. Give these chips extra room on both axes. */
+.admin-body .ent-badges .adm-chip { padding: 5px 12px; line-height: 1.25; }
+
 /* Row action menu → ub-menu look */
 .admin-body .action-menu.ent-menu {
     background: #fff;
@@ -339,6 +345,9 @@
     padding: 9px 12px; min-height: 40px; font-size: .9rem; box-shadow: none;
 }
 .admin-body .ent-dialog .field input[type="file"] { min-height: 0; padding: 6px 0; border: 0; }
+/* File-pick pattern inside dialogs: .field label is display:block —
+   keep the picker button an inline button like the other admin pages. */
+.admin-body .ent-dialog .adm-filepick > label.btn { display: inline-flex; margin-bottom: 0; }
 .admin-body .ent-dialog .field input:focus,
 .admin-body .ent-dialog .field select:focus,
 .admin-body .ent-dialog .field textarea:focus {

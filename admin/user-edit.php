@@ -347,6 +347,10 @@ admin_notice();
                         </div>
                     <?php endforeach; ?>
                 </div>
+            <?php else: ?>
+                <div class="ub-ledger">
+                    <p class="ub-ledger-empty">এখনো কোনো লেনদেন নেই</p>
+                </div>
             <?php endif; ?>
         </div>
     </div>

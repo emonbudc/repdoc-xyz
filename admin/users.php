@@ -572,7 +572,17 @@ $entCount = count(admin_ent_map($db));
 $subCount = 0;
 if ($db) {
     try {
-        $subCount = (int) $db->query("SELECT COUNT(DISTINCT user_id) FROM subscription_grants WHERE expires_at > '" . date('Y-m-d H:i:s') . "'")->fetchColumn();
+        // Count only users that still exist AND whose latest grant is
+        // unexpired — the same definition repdoc_active_subscribers()
+        // uses. Counting grant rows directly also picks up grants left
+        // behind by deleted users (user rows are deleted, grants are
+        // kept), which inflated this number (8 shown vs 5 real).
+        $st = $db->prepare('SELECT COUNT(*) FROM users u WHERE EXISTS (
+            SELECT 1 FROM subscription_grants g
+            WHERE g.user_id = u.id AND g.expires_at > ?
+        )');
+        $st->execute([date('Y-m-d H:i:s')]);
+        $subCount = (int) $st->fetchColumn();
     } catch (Throwable $e) {
         $subCount = count(admin_sub_map($db));
     }
@@ -882,7 +892,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
     <?php endif; ?>
 </div>
 
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px">
+<div class="ub-side-panels">
     <div class="panel">
         <div class="panel-head">Needs attention</div>
         <div class="panel-body attention-list">

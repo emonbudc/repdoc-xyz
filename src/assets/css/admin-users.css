@@ -233,3 +233,37 @@
     background: #F4F7FC; border: 1px dashed var(--border, #D9E2F0); border-radius: 11px;
     padding: 12px; font-size: .87rem; color: var(--text-muted, #5B6B82); line-height: 1.55;
 }
+
+/* ── Side panels row (Needs attention / Top balances / Quick links) ──
+   table.data carries a 560–640px min-width for full-width tables; in a
+   ~380px side card that forces a horizontal scrollbar, so side-panel
+   tables opt out of the min-width and let long emails wrap instead. */
+.ub-side-panels {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px; margin-top: 16px;
+}
+.ub-side-panels > .panel { min-width: 0; }
+.admin-body .ub-side-panels table.data { min-width: 0; }
+.ub-side-panels .cell-name,
+.ub-side-panels .cell-sub { overflow-wrap: anywhere; }
+
+/* ── Settings checkbox row ──────────────────────────────────────────
+   The subscription settings label is itself the .field, so the generic
+   .field input rules (width:100%, min-height, boxed border) land on the
+   checkbox and blow it up full-width, pushing the label text below it.
+   Pin it back to a normal left-aligned checkbox + label row. */
+.admin-body .checkbox-inline {
+    display: block; text-align: left; cursor: pointer;
+    font-weight: 500; line-height: 1.55;
+}
+.admin-body .checkbox-inline input[type="checkbox"] {
+    width: 17px; height: 17px; min-height: 0; padding: 0;
+    margin: 0 8px 0 0; vertical-align: -3px;
+    background: none; border: 0; box-shadow: none;
+}
+
+/* ── User Edit: empty ledger state ── */
+.ub-ledger-empty {
+    margin: 0; padding: 10px 0 2px;
+    font-size: .85rem; color: var(--text-muted, #5B6B82);
+}

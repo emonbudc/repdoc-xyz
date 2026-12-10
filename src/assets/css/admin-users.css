@@ -352,6 +352,55 @@
 /* File-pick pattern inside dialogs: .field label is display:block —
    keep the picker button an inline button like the other admin pages. */
 .admin-body .ent-dialog .adm-filepick > label.btn { display: inline-flex; margin-bottom: 0; }
+
+/* ── Entrepreneur: mobile fixes ───────────────────────────────────
+   Head gap: at ≤700px admin-content.css switches .admin-page-head to
+   flex-direction:column, where the legacy desktop rule
+   .ent-head-copy { flex: 1 1 520px } (admin.css — 520px was a WIDTH
+   basis) turns into a 520px-tall empty block under the title. Let the
+   copy size to its content again; the actions lose their auto left
+   margin in the stacked layout. */
+@media (max-width: 700px) {
+    .admin-body .ent-head-copy { flex: 0 1 auto; }
+    .admin-body .ent-head-actions { margin-inline-start: 0; }
+}
+
+/* Application table → cards (mirrors the theme's adm-users-table
+   pattern on users.php): the desktop table is min-width:900px with a
+   sticky actions column, so on a phone the location / message /
+   status / date columns hide behind sideways scrolling inside the
+   card and the sticky cell covers the applicant text. Stack each row
+   into a card with every cell visible; nothing scrolls sideways. */
+@media (max-width: 900px) {
+    .admin-body .ent-panel .table-wrap { overflow-x: visible; }
+    .admin-body table.data.ent-table { min-width: 0; }
+    .admin-body table.data.ent-table thead { display: none; }
+    .admin-body table.data.ent-table,
+    .admin-body table.data.ent-table tbody,
+    .admin-body table.data.ent-table tr,
+    .admin-body table.data.ent-table td { display: block; width: auto; }
+    .admin-body table.data.ent-table tr {
+        border: 1px solid var(--border, #D9E2F0); border-radius: 14px;
+        margin: 10px; padding: 8px 6px; background: #fff;
+        box-shadow: var(--shadow-sm);
+    }
+    .admin-body table.data.ent-table td { border: 0; padding: 5px 10px; }
+    .admin-body table.data.ent-table td + td { border-top: 1px solid #EDF1F8; }
+    .admin-body .ent-table th:last-child,
+    .admin-body .ent-table td:last-child {
+        position: static; background: transparent; box-shadow: none;
+    }
+    .admin-body .ent-table .user-cell { min-width: 0; }
+    .admin-body .ent-table .ent-message { max-width: none; }
+    .admin-body .ent-table .ub-row-actions { justify-content: flex-end; }
+
+    /* Touch targets on small screens (shared ub- components — the
+       same bump applies to the users.php rows): 34px icon buttons and
+       30px small buttons are under the ~40px touch guideline. */
+    .admin-body .ub-icon-btn { width: 40px; height: 40px; }
+    .admin-body .ub-search .btn { min-height: 40px; }
+    .admin-body .ent-head-actions .btn { min-height: 40px; }
+}
 .admin-body .ent-dialog .field input:focus,
 .admin-body .ent-dialog .field select:focus,
 .admin-body .ent-dialog .field textarea:focus {

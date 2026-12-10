@@ -602,7 +602,7 @@ function admin_page_start(string $title, string $active): void
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=13">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=5">
+        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=6">
     <?php endif; ?>
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">

@@ -11,15 +11,48 @@ declare(strict_types=1);
  * before: generators without price keys (রিপোর্ট ও চিঠি, অফলাইন
  * প্রত্যয়ন) simply link to their editor. BDRIS Tools is not a
  * generator and stays free regardless.
+ *
+ * Group 14 fresh redo, 2026-12-11: markup rebuilt on the shared
+ * components (.admin-page-head, .adm-segments, .panel,
+ * .adm-mgr-row/.adm-mgr-icon/.adm-mgr-side, .adm-price-form,
+ * .adm-switch, .adm-chip, .stat-grid/.stat-card); price forms are
+ * data-live (shell handler) with a JSON branch returning the fresh
+ * form for in-place replace, POST → flash → redirect kept as the
+ * no-JS fallback; the switch submits via requestSubmit() so the
+ * live handler sees the submit event; metrics added as mini stat
+ * cards from the rows already built. Backend logic, queries and
+ * permissions unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
+
+/** One inline price form (shared .adm-price-form + .adm-switch). */
+function gm_price_form(string $key, array $row, string $name): string
+{
+    $id = 'gm-price-' . preg_replace('/[^a-z0-9_-]/i', '-', $key);
+    ob_start();
+    ?>
+    <form class="adm-price-form" id="<?= e($id) ?>" method="post" action="generator-manager.php" data-live>
+        <?= csrf_field() ?>
+        <input type="hidden" name="tool_key" value="<?= e($key) ?>">
+        <input type="number" name="price" min="0" step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($name) ?> — ক্রেডিট মূল্য">
+        <span class="unit">ক্রেডিট</span>
+        <label class="adm-switch" title="চালু / বন্ধ">
+            <input type="checkbox" name="active" value="1"<?= !empty($row['active']) ? ' checked' : '' ?> onchange="this.form.requestSubmit()">
+            <span class="track"></span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
+    </form>
+    <?php
+    return (string) ob_get_clean();
+}
 
 $db     = repdoc_db();
 $prices = tool_prices();
 
 // ── Inline price save (same store + validation as pricing.php) ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
+    $key = '';
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch — please try again.');
     } else {
@@ -33,6 +66,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         } else {
             flash_set('error', 'সেভ করা যায়নি — ডেটাবেস unavailable।');
         }
+    }
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $ok    = ($flash['type'] ?? 'ok') !== 'error';
+        $payload = [
+            'ok'      => $ok,
+            'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'সেভ হয়নি।')),
+        ];
+        if ($ok && $key !== '') {
+            $fresh = tool_prices();
+            if (isset($fresh[$key])) {
+                $payload['replace'] = [
+                    'selector' => '#gm-price-' . preg_replace('/[^a-z0-9_-]/i', '-', $key),
+                    'html'     => gm_price_form($key, $fresh[$key], (string) ($fresh[$key]['name'] ?? $key)),
+                ];
+            }
+        }
+        admin_live_json($payload + admin_live_counters($db));
     }
     redirect('generator-manager.php');
 }
@@ -78,6 +129,21 @@ $editorGens = [
 
 $subSettings = repdoc_subscription_settings();
 
+// ── Mini stat cards (shared .stat-grid): totals from the rows above ──
+$gmTotal = count($generators) + count($editorGens);
+$gmLive = 0;
+$gmKeys = 0;
+$gmActiveKeys = 0;
+$gmFree = count($editorGens);
+foreach ($generators as $g) {
+    if ($g['live']) $gmLive++;
+    $gmKeys += count($g['rows']);
+    foreach ($g['rows'] as $r) {
+        if ($r['active']) $gmActiveKeys++;
+    }
+    if (!$g['rows']) $gmFree++;
+}
+
 admin_page_start('জেনারেটর ম্যানেজার', 'generator-manager.php');
 admin_notice();
 ?>
@@ -89,6 +155,33 @@ admin_notice();
         <p class="admin-sub">সব জেনারেটরের ক্রেডিট মূল্য ও চালু/বন্ধ অবস্থা এখান থেকেই — দাম বসে বিদ্যমান প্রাইস ব্যবস্থাতেই।</p>
     </div>
     <span class="adm-head-chip">Subscription-only মোড <strong><?= $subSettings['subscription_only'] ? 'চালু' : 'বন্ধ' ?></strong></span>
+</div>
+
+<div class="stat-grid stat-grid-3">
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">grid_view</span></span>
+        <span class="stat-text">
+            <span class="k">সব জেনারেটর</span>
+            <span class="v"><?= number_format($gmTotal) ?></span>
+            <span class="s"><?= number_format($gmLive) ?> লাইভ</span>
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">sell</span></span>
+        <span class="stat-text">
+            <span class="k">প্রাইস কী</span>
+            <span class="v"><?= number_format($gmKeys) ?></span>
+            <span class="s"><?= number_format($gmActiveKeys) ?> চালু</span>
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">money_off</span></span>
+        <span class="stat-text">
+            <span class="k">ফ্রি জেনারেটর</span>
+            <span class="v"><?= number_format($gmFree) ?></span>
+            <span class="s">প্রাইস কী নেই</span>
+        </span>
+    </div>
 </div>
 
 <?php if (!$db): ?>
@@ -123,17 +216,7 @@ admin_notice();
                     <div class="adm-mgr-side">
                         <span class="adm-chip adm-chip-cat"><?= e($subcats[$g['sub']]['label'] ?? $g['cat']) ?></span>
                         <?php if ($rowCount === 1 && $first): ?>
-                            <form class="adm-price-form" method="post" action="generator-manager.php">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="tool_key" value="<?= e($firstKey) ?>">
-                                <input type="number" name="price" min="0" step="1" value="<?= (int) $first['price'] ?>" aria-label="<?= e($g['name']) ?> — ক্রেডিট মূল্য">
-                                <span class="unit">ক্রেডিট</span>
-                                <label class="adm-switch" title="চালু / বন্ধ">
-                                    <input type="checkbox" name="active" value="1"<?= $first['active'] ? ' checked' : '' ?> onchange="this.form.submit()">
-                                    <span class="track"></span>
-                                </label>
-                                <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
-                            </form>
+                            <?= gm_price_form($firstKey, $first, $g['name']) ?>
                         <?php elseif ($rowCount > 1): ?>
                             <button type="button" class="btn btn-secondary btn-sm" data-gm-toggle aria-expanded="false">দামসমূহ</button>
                         <?php else: ?>
@@ -153,17 +236,7 @@ admin_notice();
                                     <span class="cell-name"><?= e($row['name']) ?></span>
                                     <span class="cell-sub"><?= e($key) ?></span>
                                 </div>
-                                <form class="adm-price-form" method="post" action="generator-manager.php">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="tool_key" value="<?= e($key) ?>">
-                                    <input type="number" name="price" min="0" step="1" value="<?= (int) $row['price'] ?>" aria-label="<?= e($row['name']) ?> — ক্রেডিট মূল্য">
-                                    <span class="unit">ক্রেডিট</span>
-                                    <label class="adm-switch" title="চালু / বন্ধ">
-                                        <input type="checkbox" name="active" value="1"<?= $row['active'] ? ' checked' : '' ?> onchange="this.form.submit()">
-                                        <span class="track"></span>
-                                    </label>
-                                    <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
-                                </form>
+                                <?= gm_price_form($key, $row, $row['name']) ?>
                             </div>
                         <?php endforeach; ?>
                     </div>

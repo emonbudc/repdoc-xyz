@@ -7,6 +7,13 @@ declare(strict_types=1);
  * generator sub-categories — including রিপোর্ট ও চিঠি, অফলাইন
  * প্রত্যয়ন and মাতৃত্বকালীন ভাতা (owner corrections, 2026-12-08).
  * Cards only — prices live in the Generator Manager.
+ *
+ * Group 14 fresh redo, 2026-12-11: verified already on the shared
+ * catalogue-grid component (.adm-tools-grid.adm-tools-grid-auto +
+ * adm_catalogue_head() / adm_catalogue_card() from
+ * admin/includes/catalogue.php) with the shared .admin-page-head;
+ * zero inline styles, zero <style>. Same groups, same items, same
+ * data — no markup change needed. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';

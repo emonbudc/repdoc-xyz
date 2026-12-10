@@ -897,12 +897,16 @@ body.bt-find .dialog-foot .btn{flex:1;min-height:44px}
   body.bt-find .fx-search-btn{flex:1}
   body.bt-find .fx-search-row input{font-size:16px}
   body.bt-find .detail-cell:nth-child(odd){border-right:0}
-  /* Mobile line-rows: one continuous surface, divider lines only */
+  /* Mobile line-rows: each row its own separate surface
+     (owner final decision 2026-12-11) — light panel, light gap,
+     no shadow, not boxy */
   body.bt-find #results .table-wrap{overflow:hidden}
   body.bt-find #results table,body.bt-find #results tbody{display:block;min-width:0}
   body.bt-find #results thead{display:none}
-  body.bt-find #results tr{display:flex;flex-direction:column;gap:2px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 44px 12px 16px;margin:0;min-height:48px;position:relative}
-  body.bt-find #results tr:last-child{border-bottom:0}
+  body.bt-find #results tr{display:flex;flex-direction:column;gap:2px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:12px 44px 12px 16px;margin:0 12px 8px;min-height:48px;position:relative}
+  body.bt-find #results tr:first-child{margin-top:12px}
+  body.bt-find #results tr:last-child{margin-bottom:12px}
+  body.bt-find #results tr[data-detail]:hover{background:#eef2f8}
   body.bt-find #results tr::after{content:"chevron_right";font-family:"Material Icons Round";font-size:22px;line-height:1;color:var(--faint);position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
   body.bt-find #results td{display:block;border-bottom:0;padding:1px 0;font-size:13px;color:var(--muted);min-width:0;overflow-wrap:anywhere;white-space:normal}
   body.bt-find #results td[data-l]::before{content:attr(data-l) " — ";font-weight:600;color:var(--faint)}
@@ -964,14 +968,17 @@ a.sv-pg:hover{border-color:#4096ff;color:#1677ff}
   body.bt-saved .sv-dates{width:100%}
   body.bt-saved .sv-date-field{flex:1;min-width:0}
   body.bt-saved .sv-date-field input{width:100%}
-  /* Mobile line-rows: one continuous surface, divider lines only
-     (dashboard recent, saved list, admin summary) */
+  /* Mobile line-rows: each row its own separate surface
+     (dashboard recent, saved list, admin summary; owner final
+     decision 2026-12-11) — light panel, light gap, no shadow */
   #dashRecentWrap,#svSavedTableWrap,#svAdminWrap{overflow:hidden}
   #dashRecentWrap table,#dashRecentWrap tbody,#svSavedTableWrap table,#svSavedTableWrap tbody,#svAdminWrap table,#svAdminWrap tbody{display:block;min-width:0}
   #dashRecentWrap thead,#svSavedTableWrap thead,#svAdminWrap thead{display:none}
-  #dashRecentWrap tr,#svSavedTableWrap tr,#svAdminWrap tr{display:flex;flex-direction:column;gap:2px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 44px 12px 16px;margin:0;min-height:48px;cursor:pointer;position:relative}
-  #dashRecentWrap tr:last-child,#svSavedTableWrap tr:last-child,#svAdminWrap tr:last-child{border-bottom:0}
-  #dashRecentWrap tr:hover,#svSavedTableWrap tr:hover,#svAdminWrap tr:hover{background:var(--surface2)}
+  #dashRecentWrap tr,#svSavedTableWrap tr,#svAdminWrap tr{display:flex;flex-direction:column;gap:2px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:12px 44px 12px 16px;margin:0 12px 8px;min-height:48px;cursor:pointer;position:relative}
+  #dashRecentWrap tr:first-child,#svSavedTableWrap tr:first-child,#svAdminWrap tr:first-child{margin-top:12px}
+  #dashRecentWrap tr:last-child,#svSavedTableWrap tr:last-child,#svAdminWrap tr:last-child{margin-bottom:12px}
+  #dashRecentWrap tr:hover,#svSavedTableWrap tr:hover,#svAdminWrap tr:hover{background:#eef2f8}
+  #svAdminWrap tr.sv-row-active{background:var(--blue-soft);border-color:#c7dcff}
   #dashRecentWrap tr::after,#svSavedTableWrap tr::after,#svAdminWrap tr::after{content:"chevron_right";font-family:"Material Icons Round";font-size:22px;line-height:1;color:var(--faint);position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
   #dashRecentWrap td,#svSavedTableWrap td,#svAdminWrap td{display:block;border-bottom:0;padding:1px 0;font-size:13px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
   #dashRecentWrap td[data-l]::before,#svSavedTableWrap td[data-l]::before,#svAdminWrap td[data-l]::before{content:attr(data-l) " — ";font-weight:600;color:var(--faint)}
@@ -1151,8 +1158,9 @@ body.bt-form .file-row .cp-remove-btn .mi{font-size:16px}
   .sv-corr-wrap{overflow:visible}
   .sv-corr-table,.sv-corr-table tbody{display:block;min-width:0}
   .sv-corr-table thead{display:none}
-  .sv-corr-table tr{display:block;padding:12px 16px;border-bottom:1px solid var(--line)}
-  .sv-corr-table tr:last-child{border-bottom:0}
+  .sv-corr-table tr{display:block;padding:12px 16px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:0 12px 8px}
+  .sv-corr-table tr:first-child{margin-top:12px}
+  .sv-corr-table tr:last-child{margin-bottom:12px}
   .sv-corr-table tbody th{display:block;background:transparent;border-bottom:0;padding:0 0 4px;font-size:14.5px}
   .sv-corr-table td{display:block;border-bottom:0;padding:2px 0;font-size:13.5px;overflow-wrap:anywhere}
   .sv-corr-table td[data-l]::before{content:attr(data-l) " — ";font-weight:600;color:var(--faint)}

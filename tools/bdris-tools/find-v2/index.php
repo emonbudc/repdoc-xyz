@@ -41,7 +41,10 @@ error_reporting(E_ALL);
 date_default_timezone_set('Asia/Dhaka');
 
 if (!defined('FV2_DATA_DIR')) {
-    define('FV2_DATA_DIR', __DIR__ . '/data');
+    // Runtime DB lives under love/ (its .htaccess deny is proven on this
+    // host); a PHP-created find-v2/data/.htaccess was NOT honoured by
+    // LiteSpeed here and the DB was web-readable — do not move it back.
+    define('FV2_DATA_DIR', dirname(__DIR__, 3) . '/love/brn-search-v2');
 }
 
 function fv2_h($v): string
@@ -101,10 +104,18 @@ function fv2_ensure_data_dir(?string $dir = null): void
         // effect on this LiteSpeed host for a PHP-created data dir.
         @file_put_contents($htaccess, "Options -Indexes\n<FilesMatch \".*\">\n  Require all denied\n</FilesMatch>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
     }
-    // Parent tools/bdris-tools/.htaccess blocks *.db but not *.sqlite;
-    // keep the DB under the blocked extension as a second layer.
     if (is_file($dir . '/brn.sqlite') && !is_file($dir . '/brn.db')) {
         @rename($dir . '/brn.sqlite', $dir . '/brn.db');
+    }
+    // One-time migration from the old find-v2/data location.
+    $legacy = __DIR__ . '/data';
+    if ($dir !== $legacy && is_dir($legacy)) {
+        foreach (['brn.db', 'brn.sqlite', 'audit.log', 'rate.json'] as $name) {
+            $target = $dir . '/' . ($name === 'brn.sqlite' ? 'brn.db' : $name);
+            if (is_file($legacy . '/' . $name) && !is_file($target)) {
+                @rename($legacy . '/' . $name, $target);
+            }
+        }
     }
     $index = $dir . '/index.html';
     if (!is_file($index)) {

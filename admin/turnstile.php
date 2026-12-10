@@ -9,6 +9,12 @@ declare(strict_types=1);
  * hosting-config.php) take precedence when set; this page is the fallback
  * so the captcha can be switched on without touching the repo. The secret
  * is never printed back — the form only reports whether one is stored.
+ *
+ * Group 8 admin-theme conversion, 2026-12-11: shared .panel / .field /
+ * .adm-switch / .admin-chip-status / .adm-note / .admin-mono / .form-actions;
+ * the form submits via data-live with the repdoc:live-applied reload
+ * listener for the stale status panel. No inline styles. Backend logic
+ * unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -24,15 +30,35 @@ if (is_file($file)) {
     }
 }
 
+/**
+ * Live (Ajax) finish for the data-live form: JSON + page refresh,
+ * following the admin/seo.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$turnstileFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
-        redirect('turnstile.php');
+        $turnstileFinish('turnstile.php');
     }
 
     if ($keys['source'] === 'env') {
         flash_set('error', 'কীগুলো এখন GitHub Secrets (environment) থেকে আসছে — সেখানে বদলাতে হবে।');
-        redirect('turnstile.php');
+        $turnstileFinish('turnstile.php');
     }
 
     $site = trim((string) ($_POST['site_key'] ?? ''));
@@ -54,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         flash_set('ok', 'Turnstile সেটিংস সেভ হয়েছে।');
     }
-    redirect('turnstile.php');
+    $turnstileFinish('turnstile.php');
 }
 
 admin_page_start('Turnstile Captcha', 'turnstile.php');
@@ -69,26 +95,26 @@ admin_notice();
     </div>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
+<div class="panel">
     <div class="panel-head">বর্তমান অবস্থা</div>
     <div class="panel-body">
         <?php if ($keys['source'] === 'none'): ?>
-            <p style="margin:0"><span class="adm-chip adm-chip-amber">নিষ্ক্রিয়</span> — কোনো কী সেট করা নেই। নিচে কী দুটো বসিয়ে সেভ করলেই লগইন ও আবেদন পেইজে ক্যাপচা চালু হবে।</p>
+            <p><span class="admin-chip-status is-pending">নিষ্ক্রিয়</span> — কোনো কী সেট করা নেই। নিচে কী দুটো বসিয়ে সেভ করলেই লগইন ও আবেদন পেইজে ক্যাপচা চালু হবে।</p>
         <?php elseif ($keys['source'] === 'env'): ?>
-            <p style="margin:0"><span class="adm-chip adm-chip-ok">সক্রিয়</span> — কী আসছে GitHub Secrets (environment) থেকে। এই পেইজ থেকে বদলানো যাবে না।</p>
+            <p><span class="admin-chip-status is-approved">সক্রিয়</span> — কী আসছে GitHub Secrets (environment) থেকে। এই পেইজ থেকে বদলানো যাবে না।</p>
         <?php else: ?>
-            <p style="margin:0"><span class="adm-chip adm-chip-ok">সক্রিয়</span> — কী আসছে এই পেইজের সেভ করা সেটিংস থেকে।</p>
+            <p><span class="admin-chip-status is-approved">সক্রিয়</span> — কী আসছে এই পেইজের সেভ করা সেটিংস থেকে।</p>
         <?php endif; ?>
     </div>
 </div>
 
-<form class="panel" method="post" action="turnstile.php">
+<form class="panel" method="post" data-live action="turnstile.php">
     <div class="panel-head">Widget কী</div>
     <div class="panel-body">
         <?= csrf_field() ?>
         <div class="field">
             <label for="site_key">Site Key (পাবলিক)</label>
-            <input type="text" id="site_key" name="site_key" autocomplete="off" spellcheck="false" style="font-family:var(--font-mono)"
+            <input type="text" id="site_key" name="site_key" autocomplete="off" spellcheck="false" class="admin-mono"
                    value="<?= e($keys['source'] === 'env' ? $keys['site'] : $stored['site_key']) ?>"
                    placeholder="0x4AAAAAAA...">
         </div>
@@ -96,21 +122,35 @@ admin_notice();
             <label for="secret_key">Secret Key (গোপন)</label>
             <input type="password" id="secret_key" name="secret_key" autocomplete="new-password" spellcheck="false"
                    placeholder="<?= $stored['secret_key'] !== '' ? 'সংরক্ষিত আছে — বদলাতে চাইলে নতুনটা লিখুন' : 'Cloudflare ড্যাশবোর্ড থেকে Secret Key-টা বসান' ?>">
-            <p style="margin:6px 0 0;color:#5d6470;font-size:.85rem">নিরাপত্তার জন্য সংরক্ষিত Secret Key কখনো দেখানো হয় না। খালি রাখলে আগেরটাই থাকবে।</p>
+            <p class="admin-sub">নিরাপত্তার জন্য সংরক্ষিত Secret Key কখনো দেখানো হয় না। খালি রাখলে আগেরটাই থাকবে।</p>
         </div>
-        <label class="field adm-switch-row" style="margin-top:10px">
+        <label class="field adm-switch-row">
             <span class="adm-switch"><input type="checkbox" name="clear" value="1"><span class="track"></span></span>
             <span class="adm-switch-text">দুটো কী-ই মুছে ক্যাপচা বন্ধ করুন</span>
         </label>
-        <div class="field" style="margin-top:16px">
+        <div class="form-actions">
             <button type="submit" class="btn btn-primary" <?= $keys['source'] === 'env' ? 'disabled' : '' ?>>সেভ করুন</button>
         </div>
-        <p style="margin:14px 0 0;color:#5d6470;font-size:.85rem;line-height:1.6">
+        <p class="adm-note">
             কী পাবেন: Cloudflare ড্যাশবোর্ড → Turnstile → <strong>Repdoc Login + Apply</strong> widget —
             সেখানে Site Key ও Secret Key দুটোই দেওয়া আছে।
         </p>
         <div class="adm-code-row"><span>জানা Site Key</span><code>0x4AAAAAAGPvukJe0paK7s_Z</code></div>
     </div>
 </form>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/seo.php — the shell handler itself does not
+       act on res.refresh, so the page listens for repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        if ((ev.detail || {}).refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

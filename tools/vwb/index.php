@@ -2,8 +2,12 @@
 /**
  * VWB আবেদন — এক পাতার আবেদন ফরম (Repdoc টুল)
  *
- * Admin-only (TCB টুলের মতো guard)। ডেমো মোডে চলে — আসল OTP/জমা এখনো
- * লাইভ নয়; লাইভ করতে lib/vwb_api.php প্রক্সি + OTP verify এন্ডপয়েন্ট লাগবে।
+ * Admin-only (TCB টুলের মতো guard)। লাইভ মোড: generateOtp + জমা
+ * lib/vwb_api.php প্রক্সি দিয়ে সরকারি সার্ভারে যায় (BDRIS-পদ্ধতিতে:
+ * প্রতি ব্যবহারকারীর কুকি-জার + স্টেট ফাইল, Origin/Referer হেডার)।
+ * OTP যাচাইয়ের এন্ডপয়েন্ট এখনো জানা যায়নি — verifyOtp স্টাব
+ * (lib/vwb_api.php দেখুন); প্রথম লাইভ generateOtp-র ফেরত OTP পাতা
+ * সংরক্ষণ করে এন্ডপয়েন্ট শিখে যাচাই চালু করতে হবে।
  * বিস্তারিত: README.md
  */
 declare(strict_types=1);
@@ -18,6 +22,7 @@ require_once __DIR__ . '/lib/guard.php';
 <title>ভিডব্লিউবি আবেদনপত্র — এক পাতায়</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://capcha.paystation.com.bd/captcha/loader.js?app=vwb" async defer></script>
 <style>
 :root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
@@ -29,7 +34,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
 .hero .wrap{position:relative}
 .hero h1{margin:0 0 6px;font-size:26px;line-height:1.35}
 .hero p{margin:0;opacity:.92;font-size:15px;max-width:640px}
-.demo-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
 .progress{position:sticky;top:0;z-index:20;background:rgba(244,247,252,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);padding:10px 0}
 .progress ol{list-style:none;margin:0;padding:0;display:flex;gap:8px}
 .progress li{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted)}
@@ -92,7 +97,7 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<span class="demo-badge"><span class="material-symbols-outlined" style="font-size:17px">science</span> ডেমো মোড — আসল আবেদন জমা হবে না</span>
+<span class="live-badge"><span class="material-symbols-outlined" style="font-size:17px">cloud_done</span> লাইভ — আসল আবেদন জমা হবে</span>
 <h1>ভিডব্লিউবি আবেদনপত্র — এক পাতায়</h1>
 <p>২০২৭–২০২৯ চক্রে অন্তর্ভুক্তির আবেদন। আগে দুই পাতায় (OTP পাতা + আবেদন ফরম) যা করতে হতো, এখন সব এক পাতাতেই — পরিচয়, OTP যাচাই, পূর্ণ তথ্য, পেমেন্ট ও জমা।</p>
 </div></header>
@@ -117,7 +122,7 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <div class="field"><label>আপনার ব্যক্তিগত মোবাইল নম্বর <span class="req">*</span></label>
 <div class="choice" id="appTypeChoice">
 <label><input type="radio" name="applicationType" value="1" checked> আছে</label>
-<label><input type="radio" name="applicationType" value="2"> না</label>
+<label><input type="radio" name="applicationType" value="2" id="applicationTypeShop"> না</label>
 </div></div>
 
 <div class="grid">
@@ -151,6 +156,7 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <label class="declare" style="margin-top:14px"><input type="checkbox" id="declarationAccepted" name="declarationAccepted" value="1" checked> আমি ঘোষণা করছি যে আবেদনে প্রদানকৃত আমার সকল তথ্য সঠিক ও নির্ভুল।</label>
 <p class="hint" id="submitHint" style="display:none">ঘোষণায় টিক দিলে OTP পাঠানোর অপশন পাবেন।</p>
 <button type="button" class="btn btn-primary" id="btnSendOtp"><span class="material-symbols-outlined">sms</span> OTP পাঠান</button>
+<div class="err" id="sendOtpError"></div>
 
 <div class="otp-panel" id="otpPanel" hidden style="margin-top:16px">
 <h3>OTP যাচাই করুন</h3>
@@ -164,7 +170,13 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <div class="err" id="otpError"></div>
 <button type="button" class="btn btn-primary" id="btnVerifyOtp"><span class="material-symbols-outlined">verified</span> OTP যাচাই করুন</button>
 <p style="margin:12px 0 0"><button type="button" class="btn btn-ghost" id="btnResendOtp" disabled>কোড আবার পাঠান (<span id="resendTimer">৬০</span> সেকেন্ড)</button></p>
-<p class="hint" style="margin-top:10px">ডেমো মোড: যেকোনো ৪ সংখ্যার কোড দিলেই যাচাই হবে। আসল সার্ভারে OTP আবেদনকারীর মোবাইলে SMS-এ আসবে।</p>
+<p class="hint" style="margin-top:10px">OTP আবেদনকারীর মোবাইলে SMS-এ আসবে। কোডটি এখানে বসান।</p>
+<div id="otpCaptureWrap" hidden style="margin-top:12px;text-align:left;background:#fff;border:1px solid #d5e2f6;border-radius:10px;padding:11px 13px;font-size:13.5px">
+<span class="material-symbols-outlined" style="color:var(--blue);vertical-align:-5px">description</span>
+OTP পাতার কপি সংরক্ষণ করা হয়েছে — যাচাইয়ের এন্ডপয়েন্ট এখনো শেখা হয়নি।
+<button type="button" class="btn btn-ghost" id="btnDownloadOtpPage" style="margin-top:8px">OTP পাতার কপি ডাউনলোড করুন</button>
+<p class="hint" style="margin:8px 0 0">এই কপিটা Muse-কে পাঠালে যাচাইয়ের এন্ডপয়েন্ট বের করে যাচাই চালু করা হবে। কপিতে NID/মোবাইল লুকানো আছে।</p>
+</div>
 </div>
 </section>
 
@@ -343,11 +355,11 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <input type="hidden" name="paymentTypeId" value="2">
 <div class="hint">পেমেন্ট সবসময় মোবাইল ব্যাংকিংয়ে হবে।</div></div>
 <div class="field" id="mbpWrap"><label for="ddApplicantMbp">মোবাইল ব্যাংকিং প্রদানকারী <span class="req">*</span></label>
-<select id="ddApplicantMbp" name="mobileBankingProviderId"><option value="">--বেছে নিন--</option></select>
-<div class="hint">লাইভ সংযোগে প্রদানকারীর তালিকা এখানে আসবে। ডেমো মোডে তালিকা নেই।</div></div>
+<select id="ddApplicantMbp" name="mobileBankingProviderId"><option value="">--বেছে নিন--</option><option value="1">বিকাশ</option><option value="2">রকেট</option><option value="30">নগদ</option></select>
+<div class="hint">সরকারি তালিকা থেকে যাচাই করা (২০২৬-১২-০৩): বিকাশ ও নগদ — ১১ সংখ্যা; রকেট — ১১ অথবা ১২ সংখ্যা।</div></div>
 <div class="field" id="bankWrap" hidden><label for="ddApplicantBank">ব্যাংক <span class="req">*</span></label>
 <select id="ddApplicantBank" name="bankId"><option value="">--বেছে নিন--</option></select>
-<div class="hint">লাইভ সংযোগে ব্যাংকের তালিকা এখানে আসবে। ডেমো মোডে তালিকা নেই।</div></div>
+<div class="hint">ব্যাংক পেমেন্ট এই টুলে বন্ধ আছে — শুধু মোবাইল ব্যাংকিং।</div></div>
 <div class="field" id="branchWrap" hidden><label for="ddApplicantBranch">শাখা <span class="req">*</span></label>
 <select id="ddApplicantBranch" name="branchId"><option value="">--বেছে নিন--</option></select></div>
 <div class="field"><label for="applicantAccountName">হিসাবের নাম</label>
@@ -355,12 +367,13 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <div class="hint">আবেদনকারীর ইংরেজি নাম থেকে নেওয়া হয়।</div></div>
 <div class="field"><label for="accountNo">হিসাব নং <span class="req">*</span></label>
 <input type="text" id="accountNo" name="accountNo" placeholder="০১ দিয়ে ১১ সংখ্যা" inputmode="numeric">
-<div class="hint">মোবাইল ব্যাংকিং হলে ০১ দিয়ে ১১ সংখ্যার নম্বর।</div><div class="err" id="accountNoError"></div></div>
+<div class="hint">০১ দিয়ে শুরু হতে হবে — বিকাশ/নগদ ১১ সংখ্যা, রকেট ১১ অথবা ১২ সংখ্যা। লাইভে সার্ভার ওয়ালেটটি NID-র সঙ্গে মিলিয়ে যাচাই করে; না মিললে জমা হবে না।</div><div class="err" id="accountNoError"></div></div>
 </div>
 
 <label class="declare" style="margin-top:14px"><input type="checkbox" id="guarantee" name="guarantee" value="1" checked> আমি এই মর্মে অঙ্গীকার করছি যে, উপরের বর্ণিত তথ্যাবলী সম্পূর্ণ সত্য <span class="req">*</span></label>
 <label class="declare" style="margin-top:10px"><input type="checkbox" id="agreement" name="agreement" value="1" checked> আমি ভিডব্লিউবি আবেদন প্রক্রিয়ার উদ্দেশ্যে সংগৃহীত আমার ব্যক্তিগত তথ্য প্রক্রিয়াকরণে সম্মতি দিচ্ছি, এই তথ্য ভিডব্লিউবি কার্যক্রমে ব্যবহারের জন্য প্রযোজ্য। <span class="req">*</span></label>
 <div class="err" id="consentError"></div>
+<div class="err" id="submitError"></div>
 <button type="submit" class="btn btn-primary" id="btnSave" style="margin-top:16px"><span class="material-symbols-outlined">send</span> আবেদন জমা দিন</button>
 </fieldset>
 </section>
@@ -369,13 +382,24 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <section class="card success" id="successPanel" hidden>
 <span class="material-symbols-outlined" style="font-size:44px;color:#15803d">check_circle</span>
 <h2>আবেদনপত্র সফলভাবে সংরক্ষিত হয়েছে</h2>
-<p style="color:var(--muted);margin:6px 0 0">ডেমো মোড: এটি একটি পরীক্ষামূলক জমা — আসল সার্ভারে কিছু পাঠানো হয়নি। নিচের সারসংক্ষেপটি প্রিন্ট করে রাখুন।</p>
+<p style="color:var(--muted);margin:6px 0 0">আবেদনপত্র সরকারি সার্ভারে সংরক্ষিত হয়েছে। নিচের সারসংক্ষেপটি প্রিন্ট করে রাখুন।</p>
 <div class="kv" id="successSummary"></div>
-<button type="button" class="btn btn-primary" style="margin-top:18px;width:auto;padding:12px 30px" onclick="window.print()"><span class="material-symbols-outlined">print</span> আবেদনপত্র প্রিন্ট করুন</button>
+<p class="hint" id="saveAppNote" style="margin-top:10px"></p>
+<button type="button" class="btn btn-primary" id="btnOfficialPrint" style="margin-top:18px;width:auto;padding:12px 30px"><span class="material-symbols-outlined">print</span> সরকারি আবেদনপত্র দেখুন / প্রিন্ট করুন</button>
+<button type="button" class="btn btn-ghost" style="margin-top:18px;width:auto;padding:12px 20px" onclick="window.print()">এই পাতা প্রিন্ট করুন</button>
+</section>
+
+<div id="printModal" hidden style="position:fixed;inset:0;z-index:50;background:rgba(6,20,40,.55);padding:20px;overflow:auto">
+<div style="background:#fff;border-radius:16px;max-width:860px;margin:20px auto;padding:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">সরকারি আবেদনপত্র</h3><button type="button" class="btn btn-ghost" id="btnClosePrint">বন্ধ করুন</button></div>
+<div class="err" id="printError"></div>
+<div id="printBody" style="margin-top:12px"></div>
+<div style="margin-top:14px"><button type="button" class="btn btn-primary" id="btnPrintView" style="width:auto;padding:10px 22px">প্রিন্ট করুন</button></div>
+</div></div>
 </section>
 
 </form>
-<p class="footer">ভিডব্লিউবি — মহিলা বিষয়ক অধিদপ্তর, নারী ও শিশু বিষয়ক মন্ত্রণালয়। এই এক পাতার ফরমটি <a href="https://dwavwb.gov.bd/vwb/external-user-otp">OTP পাতা</a> ও <a href="https://dwavwb.gov.bd/vwb/applicant/vgd/form">আবেদন ফরম</a> — দুটি সরকারি পাতার তথ্য একত্র করে বানানো। আসল আবেদন জমা দিতে লাইভ সংযোগ (PHP প্রক্সি) লাগবে — বিস্তারিত README-তে।</p>
+<p class="footer">ভিডব্লিউবি — মহিলা বিষয়ক অধিদপ্তর, নারী ও শিশু বিষয়ক মন্ত্রণালয়। এই এক পাতার ফরমটি <a href="https://dwavwb.gov.bd/vwb/external-user-otp">OTP পাতা</a> ও <a href="https://dwavwb.gov.bd/vwb/applicant/vgd/form">আবেদন ফরম</a> — দুটি সরকারি পাতার তথ্য একত্র করে বানানো। আবেদন সরাসরি সরকারি সার্ভারে জমা হয় (PHP প্রক্সি দিয়ে) — OTP যাচাইয়ের ধাপটি এখনো তৈরি হচ্ছে, বিস্তারিত README-তে।</p>
 </div>
 
 <script>
@@ -386,6 +410,47 @@ const toEn = s => String(s==null?'':s).replace(/[০-৯]/g, d=>BN_D[d]);
 const toBn = s => String(s==null?'':s).replace(/[0-9]/g, d=>EN_D[d]);
 const $ = id => document.getElementById(id);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+// ---- PayStation ক্যাপচা (BDRIS-পদ্ধতি: টোকেন ব্রাউজারে মিন্ট হয়,
+// প্রক্সি শুধু ফরওয়ার্ড করে; টোকেন ছাড়া কোনো জমা হবে না) ----
+const VWB_PROXY = 'lib/vwb_api.php';
+let captchaHomepageToken = '', captchaHomepageAt = 0;
+function captchaLoaded(){ return typeof window.grecaptcha !== 'undefined' && window.grecaptcha && typeof window.grecaptcha.execute === 'function'; }
+async function mintCaptcha(action, timeoutMs){
+  timeoutMs = timeoutMs || 12000;
+  const start = Date.now();
+  while(!captchaLoaded() && Date.now() - start < 5000){ await new Promise(r=>setTimeout(r,200)); }
+  if(!captchaLoaded()) throw new Error('ক্যাপচা লোড হয়নি — পাতাটি রিফ্রেশ করে আবার চেষ্টা করুন। (PayStation ক্যাপচা এই ডোমেইনে চলছে কি না, এখনো যাচাই হয়নি।)');
+  const token = await Promise.race([
+    window.grecaptcha.execute(action),
+    new Promise((_, rej)=>setTimeout(()=>rej(new Error('ক্যাপচা টোকেন নেওয়া যায়নি (সময় শেষ)। আবার চেষ্টা করুন।')), timeoutMs))
+  ]);
+  if(!token) throw new Error('ক্যাপচা টোকেন পাওয়া যায়নি। আবার চেষ্টা করুন।');
+  return token;
+}
+async function homepageCaptchaToken(){
+  if(captchaHomepageToken && Date.now() - captchaHomepageAt < 60000) return captchaHomepageToken;
+  captchaHomepageToken = await mintCaptcha('homepage');
+  captchaHomepageAt = Date.now();
+  return captchaHomepageToken;
+}
+// নেটিভ পাতার ধাঁচে প্রতি ৯০ সেকেন্ডে homepage টোকেন নবায়ন
+setInterval(()=>{ mintCaptcha('homepage').then(t=>{ captchaHomepageToken = t; captchaHomepageAt = Date.now(); }).catch(()=>{}); }, 90000);
+window.addEventListener('load', ()=>{ mintCaptcha('homepage').then(t=>{ captchaHomepageToken = t; captchaHomepageAt = Date.now(); }).catch(()=>{}); });
+
+// ---- প্রক্সি কল (BDRIS-পদ্ধতি: একই পাতা থেকে AJAX, বাংলায় ভুল বার্তা) ----
+async function vwbProxy(action, data){
+  let res;
+  try{
+    res = await fetch(VWB_PROXY, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action, data: data || {}})});
+  }catch(e){
+    throw new Error('সার্ভারে সংযোগ ব্যর্থ — ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+  }
+  let j = null;
+  try{ j = await res.json(); }catch(e){ /* raw response */ }
+  if(j === null) throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি (HTTP '+res.status+')।');
+  return j;
+}
 
 function fillSelect(sel, rows, placeholder){
   sel.innerHTML = '';
@@ -571,7 +636,7 @@ $('declarationAccepted').addEventListener('change', ()=>{
 });
 $('applicantNameEn').addEventListener('input', e=>{ $('applicantAccountName').value = e.target.value; });
 
-// ---- OTP (ডেমো) ----
+// ---- OTP ----
 let resendLeft = 0, resendTimer = null;
 function startResend(){
   resendLeft = 60; const btn=$('btnResendOtp'); btn.disabled=true;
@@ -593,16 +658,51 @@ function validateStep1(){
   if(!$('declarationAccepted').checked){ $('btnSendOtp').disabled=true; ok=false; }
   return ok;
 }
-$('btnSendOtp').addEventListener('click', ()=>{
-  if(!validateStep1()){ document.querySelector('.err:not(:empty)')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
-  $('otpPanel').hidden = false;
-  $('otpSentTo').textContent = 'মোবাইল '+$('applicationNumber').value+' নম্বরে ৪ সংখ্যার কোড পাঠানো হয়েছে। কোডটি এখানে বসান।';
-  $('btnSendOtp').disabled = true;
-  $('btnSendOtp').innerHTML = '<span class="material-symbols-outlined">sms</span> OTP পাঠানো হয়েছে';
-  $$('#otpBoxes input')[0].focus();
-  startResend();
-  $('otpPanel').scrollIntoView({behavior:'smooth', block:'center'});
-});
+let otpCaptureHtml = '';
+async function sendOtp(){
+  if(!validateStep1()){ document.querySelector('.err:not(:empty)')?.scrollIntoView({behavior:'smooth', block:'center'}); return false; }
+  const btn = $('btnSendOtp');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined">sms</span> OTP পাঠানো হচ্ছে…';
+  setErr('sendOtpError', '');
+  try{
+    const token = await homepageCaptchaToken();
+    const data = {
+      applicationType: document.querySelector('input[name="applicationType"]:checked')?.value || '1',
+      shopNumber: $('shopNumber').value,
+      applicationNumber: $('applicationNumber').value,
+      applicantNameEn: $('applicantNameEn').value,
+      applicationNid: $('applicationNid').value,
+      applicationDob: $('applicationDob').value,
+      applicantGender: 'female',
+      divisionIdPresent: $('ddDivisionPresent').value,
+      districtIdPresent: $('ddDistrictPresent').value,
+      upazilaIdPresent: $('ddUpazilaPresent').value,
+      unionIdPresent: $('ddUnionPresent').value,
+      declarationAccepted: $('declarationAccepted').checked ? '1' : '0',
+      recaptchaResponse: token
+    };
+    const res = await vwbProxy('generateOtp', data);
+    if(!res.ok){
+      throw new Error(res.errorMsg || ('OTP পাঠানো যায়নি (HTTP '+(res.http||'?')+')।'));
+    }
+    otpCaptureHtml = res.body || '';
+    $('otpPanel').hidden = false;
+    $('otpCaptureWrap').hidden = false;
+    $('otpSentTo').textContent = 'মোবাইল '+$('applicationNumber').value+' নম্বরে ৪ সংখ্যার কোড পাঠানো হয়েছে। কোডটি এখানে বসান।';
+    btn.innerHTML = '<span class="material-symbols-outlined">sms</span> OTP পাঠানো হয়েছে';
+    $$('#otpBoxes input')[0].focus();
+    startResend();
+    $('otpPanel').scrollIntoView({behavior:'smooth', block:'center'});
+    return true;
+  }catch(err){
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined">sms</span> OTP পাঠান';
+    setErr('sendOtpError', err && err.message ? err.message : 'OTP পাঠানো যায়নি। আবার চেষ্টা করুন।');
+    return false;
+  }
+}
+$('btnSendOtp').addEventListener('click', sendOtp);
 const otpInputs = $$('#otpBoxes input');
 otpInputs.forEach((inp, i)=>{
   inp.addEventListener('input', ()=>{
@@ -613,13 +713,40 @@ otpInputs.forEach((inp, i)=>{
     if(e.key==='Backspace' && !inp.value && i>0) otpInputs[i-1].focus();
   });
 });
-$('btnResendOtp').addEventListener('click', ()=>{ otpInputs.forEach(o=>o.value=''); otpInputs[0].focus(); startResend(); });
-$('btnVerifyOtp').addEventListener('click', ()=>{
+$('btnResendOtp').addEventListener('click', async ()=>{
+  otpInputs.forEach(o=>o.value=''); otpInputs[0].focus();
+  // আবার generateOtp (নতুন ক্যাপচা টোকেনসহ)। আসল resend নিয়ম OTP
+  // পাতার কপি থেকে জানা যাবে; আপাতত ৬০ সেকেন্ডের গার্ড।
+  await sendOtp();
+});
+$('btnVerifyOtp').addEventListener('click', async ()=>{
   const code = otpInputs.map(o=>o.value).join('');
   if(code.length<4){ setErr('otpError','৪ সংখ্যার কোডটি পুরো বসান।'); return; }
   setErr('otpError','');
-  // ডেমো মোড: যেকোনো ৪ সংখ্যার কোড গ্রহণযোগ্য। লাইভে এখানে সার্ভার যাচাই হবে।
-  unlockStep2();
+  const btn = $('btnVerifyOtp');
+  btn.disabled = true;
+  try{
+    const res = await vwbProxy('verifyOtp', {otp: code});
+    if(res.ok){
+      // এন্ডপয়েন্ট শেখার পর: সফল হলে ধাপ ২ খুলবে + applicantInformation দিয়ে প্রি-ফিল।
+      unlockStep2();
+    }else{
+      setErr('otpError', res.errorMsg || 'OTP যাচাই হয়নি। আবার চেষ্টা করুন।');
+    }
+  }catch(err){
+    setErr('otpError', err && err.message ? err.message : 'OTP যাচাই হয়নি। আবার চেষ্টা করুন।');
+  }finally{
+    btn.disabled = false;
+  }
+});
+$('btnDownloadOtpPage').addEventListener('click', ()=>{
+  if(!otpCaptureHtml){ setErr('otpError','OTP পাতার কপি পাওয়া যায়নি — আগে OTP পাঠান।'); return; }
+  const blob = new Blob([otpCaptureHtml], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vwb-otp-page-capture.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
 });
 function unlockStep2(){
   $('sec2').classList.remove('locked');
@@ -722,18 +849,28 @@ function checkStep2Done(){
 }
 
 // ---- জমা ----
-$('vwbOnePage').addEventListener('submit', e=>{
+$('vwbOnePage').addEventListener('submit', async e=>{
   e.preventDefault();
   if($('sec2Fields').disabled){ alert('আগে OTP যাচাই করুন।'); return; }
+  // বয়স গেট (২০–৪৯) — নেটিভ applicationSubmit()-এর প্রথম চেক
+  const ageNow = calcAge($('applicationDob').value);
+  if(isNaN(ageNow) || ageNow < 20 || ageNow >= 50){
+    setErr('applicationDobError', 'বয়সসীমা ২০ হতে ৪৯ বছর।');
+    document.querySelector('.err:not(:empty)')?.scrollIntoView({behavior:'smooth', block:'center'}); return;
+  }
   let ok = step2Valid();
-  const acc = $('accountNo').value.trim();
-  if(!acc){ setErr('accountNoError','হিসাব নম্বর দিন।'); markInvalid($('accountNo'), true); ok=false; }
-  else { setErr('accountNoError',''); markInvalid($('accountNo'), false); }
+  const acc = $('accountNo').value.trim().replace(/[০-৯]/g, d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');
+  const prov = $('ddApplicantMbp').value;
+  const accLenOk = prov==='2' ? (acc.length===11||acc.length===12) : acc.length===11;
+  if(!prov){ setErr('accountNoError','মোবাইল ব্যাংকিং প্রদানকারী বাছুন।'); markInvalid($('ddApplicantMbp'), true); ok=false; }
+  else if(!acc){ setErr('accountNoError','হিসাব নম্বর দিন।'); markInvalid($('accountNo'), true); ok=false; }
+  else if(acc.indexOf('01')!==0 || !accLenOk){ setErr('accountNoError', prov==='2' ? 'রকেট হিসাব নং ০১ দিয়ে ১১ অথবা ১২ সংখ্যার হতে হবে।' : 'বিকাশ/নগদ হিসাব নং ০১ দিয়ে ১১ সংখ্যার হতে হবে।'); markInvalid($('accountNo'), true); ok=false; }
+  else { setErr('accountNoError',''); markInvalid($('accountNo'), false); markInvalid($('ddApplicantMbp'), false); }
   if(!$('guarantee').checked || !$('agreement').checked){
     setErr('consentError','অঙ্গীকার ও সম্মতি — দুটোতেই টিক দিতে হবে।'); ok=false;
   } else setErr('consentError','');
   if(!ok){ document.querySelector('.err:not(:empty)')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
-  // ডেমো মোড: সার্ভারে কিছু পাঠানো হয় না — সারসংক্ষেপ দেখানো হয়।
+  // লাইভ জমা (BDRIS-পদ্ধতি: বয়স → ভ্যালিডেশন → পেমেন্ট যাচাই → জমা)
   const getSel = id => { const s=$(id); return s.options[s.selectedIndex]?.textContent || ''; };
   const rows = [
     ['নাম (ইংরেজি)', $('applicantNameEn').value],
@@ -749,13 +886,96 @@ $('vwbOnePage').addEventListener('submit', e=>{
     ['পেশা', getSel('ddFamilyOccuption')],
     ['জমি', getSel('ddLandSize')],
     ['পেমেন্ট', getSel('ddApplicantPaymentType') || '—'],
+    ['প্রদানকারী', getSel('ddApplicantMbp') || '—'],
     ['হিসাব নং', acc],
   ];
-  $('successSummary').innerHTML = rows.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
-  $('successPanel').hidden = false;
-  $('stepPill3').classList.remove('active'); $('stepPill3').classList.add('done');
-  $('stepPill3').querySelector('.no').textContent='✓';
-  $('successPanel').scrollIntoView({behavior:'smooth'});
+  const btnSave = $('btnSave');
+  btnSave.disabled = true;
+  btnSave.innerHTML = '<span class="material-symbols-outlined">send</span> জমা দেওয়া হচ্ছে…';
+  setErr('submitError', '');
+  try{
+    const token = await mintCaptcha('otp_verification');
+    const payload = collectSubmitPayload(token, acc);
+    const res = await vwbProxy('submitForm', payload);
+    if(res.isError){
+      setErr('submitError', res.errorMsg || 'জমা হয়নি — আবার চেষ্টা করুন।');
+      return;
+    }
+    $('successSummary').innerHTML = rows.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+    $('successPanel').hidden = false;
+    $('stepPill3').classList.remove('active'); $('stepPill3').classList.add('done');
+    $('stepPill3').querySelector('.no').textContent='✓';
+    // সংরক্ষণ (BDRIS-এর cache/apps পদ্ধতি) — ব্যর্থ হলেও জমা আটকাবে না
+    try{
+      const saved = await vwbProxy('saveApp', {
+        name_en: $('applicantNameEn').value,
+        name_bn: $('applicantNameBan').value,
+        nid: $('applicationNid').value,
+        dob: $('applicationDob').value,
+        age: $('age').value,
+        mobile: $('applicationNumber').value,
+        provider: getSel('ddApplicantMbp'),
+        account_no: acc,
+        address_present: getSel('ddDivisionPresent')+', '+getSel('ddDistrictPresent')+', '+getSel('ddUpazilaPresent')+', '+getSel('ddUnionPresent')+', ওয়ার্ড-'+$('ddWardPresent').value+', গ্রাম: '+villageValue('Present'),
+        address_permanent: getSel('ddDivision')+', '+getSel('ddDistrict')+', '+getSel('ddUpazila')+', '+getSel('ddUnion')+', ওয়ার্ড-'+$('ddWard').value+', গ্রাম: '+villageValue(''),
+        application_no: '',
+        deadline: '',
+        submitted_at: new Date().toISOString()
+      });
+      if(saved.ok) $('saveAppNote').textContent = 'সংরক্ষিত রেফারেন্স: ' + saved.ref;
+    }catch(e){ /* নীরবে এড়িয়ে যান */ }
+    $('successPanel').scrollIntoView({behavior:'smooth'});
+  }catch(err){
+    setErr('submitError', err && err.message ? err.message : 'এখন অনেক আবেদন আসছে। একটু পর আবার চেষ্টা করুন।');
+  }finally{
+    btnSave.disabled = false;
+    btnSave.innerHTML = '<span class="material-symbols-outlined">send</span> আবেদন জমা দিন';
+  }
+});
+function collectSubmitPayload(recaptchaToken, acc){
+  const data = {};
+  new FormData($('vwbOnePage')).forEach((v, k)=>{ if(typeof v === 'string') data[k] = v; });
+  // নেটিভ পেলোডের অতিরিক্ত ফিল্ড (ম্যাপিং রিপোর্ট §৩)
+  const nid = toEn($('applicationNid').value).replace(/\D/g,'');
+  data.datOfBirth_str = $('applicationDob').value;
+  data.identificationNumber = nid;
+  data.identificationNumber10 = nid.length === 10 ? nid : '';
+  data.identificationNumber17 = nid.length === 17 ? nid : '';
+  data.mobileNumber = $('applicationNumber').value;
+  data.shopMobileNo = $('shopNumber').value || '';
+  data.familyMember = $('ddFamilymember').value;
+  data.age = String(calcAge($('applicationDob').value));
+  data.permanentAddress = $('tbPermanentAddress').value;
+  data.guardianType = document.querySelector('input[name="guardianType"]:checked')?.value || '1';
+  data.accountNo = acc;
+  data.nidPhotoData = window.__vwbNidPhoto || '';
+  data.isAdmin = '1';
+  data.recaptchaResponse = recaptchaToken;
+  return data;
+}
+// ---- সরকারি প্রিন্ট ভিউ ----
+$('btnOfficialPrint').addEventListener('click', async ()=>{
+  const btn = $('btnOfficialPrint');
+  btn.disabled = true;
+  setErr('printError', '');
+  try{
+    const token = await mintCaptcha('otp_verification');
+    const res = await vwbProxy('print', {nid: $('applicationNid').value, captchaToken: token});
+    if(!res.ok || !res.body){ throw new Error('প্রিন্ট ভিউ পাওয়া যায়নি। আবার চেষ্টা করুন।'); }
+    window.__vwbPrintHtml = res.body;
+    $('printBody').innerHTML = res.body;
+    $('printModal').hidden = false;
+  }catch(err){
+    setErr('printError', err && err.message ? err.message : 'প্রিন্ট ভিউ পাওয়া যায়নি।');
+  }finally{ btn.disabled = false; }
+});
+$('btnClosePrint').addEventListener('click', ()=>{ $('printModal').hidden = true; });
+$('btnPrintView').addEventListener('click', ()=>{
+  const html = window.__vwbPrintHtml || '';
+  if(!html) return;
+  const w = window.open('', '_blank');
+  if(!w){ setErr('printError','পপ-আপ বন্ধ আছে — ব্রাউজার সেটিংসে অনুমতি দিন।'); return; }
+  w.document.write(html); w.document.close(); w.focus(); w.print();
 });
 </script>
 </body>

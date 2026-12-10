@@ -68,7 +68,7 @@ $fxSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="../assets/bdris-redesign.css?v=15">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=17">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -155,8 +155,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 <section class="card fx-search-card"><div class="card-body">
 <div class="fx-search-row">
 <span class="mi fx-search-ic" aria-hidden="true">search</span>
-<input type="text" id="q" name="q" placeholder="নাম, নিবন্ধন নম্বর, পিতা-মাতার নাম বা ঠিকানা লিখুন" aria-label="মূল অনুসন্ধান">
-<button type="submit" class="btn btn-main fx-search-btn">খুঁজুন</button>
+<input type="search" enterkeyhint="search" id="q" name="q" placeholder="নাম, নিবন্ধন নম্বর, পিতা-মাতার নাম বা ঠিকানা লিখুন" aria-label="নাম, নিবন্ধন নম্বর, পিতা-মাতার নাম বা ঠিকানা লিখুন">
+<button type="submit" class="btn btn-main fx-search-btn find-submit" id="findSubmit"><span class="mi" aria-hidden="true">search</span><span>খুঁজুন</span></button>
 </div>
 </div></section>
 
@@ -166,19 +166,30 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 <label class="field"><span class="bd-sr-only">নিবন্ধন নম্বর</span><input type="text" id="reg_no" name="reg_no" inputmode="numeric" placeholder="নিবন্ধন নম্বর"></label>
 <label class="field"><span class="bd-sr-only">পিতার নাম</span><input type="text" id="father" name="father" placeholder="পিতার নাম"></label>
 <label class="field"><span class="bd-sr-only">মাতার নাম</span><input type="text" id="mother" name="mother" placeholder="মাতার নাম"></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ</span><input type="text" id="dob" name="dob" inputmode="numeric" placeholder="জন্ম তারিখ — DD/MM/YYYY"></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ</span><input type="text" id="dob" name="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY — বাংলা (০-৯) বা ইংরেজি (0-9) সংখ্যা"></label>
 <label class="field"><span class="bd-sr-only">লিঙ্গ</span><select id="gender" name="gender"><option value="">লিঙ্গ — সবাই</option><option value="MALE">পুরুষ</option><option value="FEMALE">মহিলা</option></select></label>
-<label class="field"><span class="bd-sr-only">ওয়ার্ড</span><input type="text" id="ward" name="ward" inputmode="numeric" placeholder="ওয়ার্ড"></label>
+<label class="field"><span class="bd-sr-only">ওয়ার্ড নির্বাচন করুন</span><select id="ward" name="ward" aria-label="ওয়ার্ড নির্বাচন করুন"><option value="">ওয়ার্ড নির্বাচন করুন</option><option value="1">ওয়ার্ড-১</option><option value="2">ওয়ার্ড-২</option><option value="3">ওয়ার্ড-৩</option><option value="4">ওয়ার্ড-৪</option><option value="5">ওয়ার্ড-৫</option><option value="6">ওয়ার্ড-৬</option><option value="7">ওয়ার্ড-৭</option><option value="8">ওয়ার্ড-৮</option><option value="9">ওয়ার্ড-৯</option></select></label>
 <label class="field"><span class="bd-sr-only">বইয়ের পৃষ্ঠা</span><input type="text" id="record_page" name="record_page" inputmode="numeric" placeholder="বইয়ের পৃষ্ঠা"></label>
 </div>
-<div class="fx-filter-actions"><button type="reset" class="btn btn-ghost">সব মুছুন</button><button type="submit" class="btn btn-main fx-grow"><span class="mi" aria-hidden="true">search</span>খুঁজুন</button></div>
+<div class="fx-filter-actions"><button type="reset" class="btn btn-ghost"><span class="mi" aria-hidden="true">filter_alt_off</span>সব মুছুন</button><span class="fx-hint">ফিল্ডে লিখে Enter চাপলেও খোঁজা যাবে</span></div>
 </div></section>
 </form>
 
-<div class="sec-head"><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><span class="sp"></span><span class="fx-meta" id="resultMeta">রেকর্ড লোড হচ্ছে…</span><label class="fx-perpage"><span>প্রতি পৃষ্ঠায়</span><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select></label><button type="button" class="btn btn-ghost btn-sm" id="printBtn"><span class="mi" aria-hidden="true">print</span>প্রিন্ট</button></div>
+<div class="sec-head"><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><span class="sp"></span><span class="fx-meta" id="resultMeta" role="status" aria-live="polite">রেকর্ড লোড হচ্ছে…</span><label class="fx-perpage"><span>প্রতি পৃষ্ঠায়</span><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select></label><button type="button" class="btn btn-ghost btn-sm" id="printBtn"><span class="mi" aria-hidden="true">print</span>প্রিন্ট</button></div>
 <section class="panel-card" id="results">
 <div class="table-wrap"><table><thead><tr><th>নিবন্ধন নম্বর</th><th>নাম</th><th>জন্ম তারিখ</th><th>লিঙ্গ</th><th>পিতা</th><th>মাতা</th><th>ওয়ার্ড</th><th>পৃষ্ঠা</th><th></th></tr></thead><tbody id="resultBody"></tbody></table></div>
-<div class="empty" id="resultEmpty" hidden><strong>কোনো রেকর্ড পাওয়া যায়নি</strong>অন্য নাম, নিবন্ধন নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।</div>
+<div class="fx-empty-state" id="resultEmpty" hidden>
+<span class="fx-es-ic"><span class="mi" aria-hidden="true">search_off</span></span>
+<span class="fx-es-title">কোনো রেকর্ড পাওয়া যায়নি</span>
+<span class="fx-es-sub">নাম/নম্বরের বানান ও জন্ম তারিখ মিলিয়ে আবার চেষ্টা করুন — জন্ম তারিখে বাংলা বা ইংরেজি, দুই ধরনের সংখ্যাই চলবে।</span>
+<span class="fx-es-actions"><button type="button" class="btn btn-ghost" id="findClear"><span class="mi" aria-hidden="true">filter_alt_off</span>ফিল্টার পরিষ্কার করুন</button></span>
+</div>
+<div class="fx-empty-state err" id="resultError" hidden role="alert">
+<span class="fx-es-ic"><span class="mi" aria-hidden="true">error</span></span>
+<span class="fx-es-title">খুঁজতে সমস্যা হয়েছে</span>
+<span class="fx-es-sub" id="resultErrorTxt">সার্ভার থেকে উত্তর পাওয়া যায়নি, অথবা ইনপুটে ভুল আছে। তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।</span>
+<span class="fx-es-actions"><button type="button" class="btn btn-main" id="findRetry"><span class="mi" aria-hidden="true">refresh</span>আবার চেষ্টা করুন</button></span>
+</div>
 <div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
 </section>
 
@@ -197,7 +208,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   <a href="../saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
-<dialog class="fx-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">রেকর্ডের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div><div class="detail-body"><div class="detail-grid" id="detailGrid"></div></div></dialog>
+<dialog class="fx-dialog" id="detailDialog"><div class="dialog-head"><h3 id="detailTitle">রেকর্ডের বিস্তারিত</h3><button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div><div class="detail-body"><div class="detail-grid" id="detailGrid"></div></div><div class="dialog-foot"><button type="button" class="btn btn-ghost" id="detailClose2">বন্ধ করুন</button><a class="btn btn-main" href="../correction.php"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন শুরু করুন</a></div></dialog>
 
 <script>
 (function () {
@@ -251,6 +262,9 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     var results = document.getElementById('results');
     var body = document.getElementById('resultBody');
     var emptyBox = document.getElementById('resultEmpty');
+    var errorBox = document.getElementById('resultError');
+    var errorTxt = document.getElementById('resultErrorTxt');
+    var submitBtn = document.getElementById('findSubmit');
     var pager = document.getElementById('pager');
     var pagerInfo = document.getElementById('pagerInfo');
     var pagerBtns = document.getElementById('pagerBtns');
@@ -381,6 +395,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     }
 
     function renderRows(rows) {
+        errorBox.hidden = true;
         if (!rows.length) {
             body.innerHTML = '';
             emptyBox.hidden = false;
@@ -389,15 +404,16 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         emptyBox.hidden = true;
         var html = '';
         rows.forEach(function (r, index) {
-            html += '<tr>';
-            html += '<td class="app">' + esc(show(r.reg_no)) + '</td>';
-            html += '<td class="name">' + esc(show(r.name)) + '</td>';
-            html += '<td class="muted">' + esc(show(r.dob)) + '</td>';
-            html += '<td>' + esc(gender(r.gender)) + '</td>';
-            html += '<td>' + esc(show(r.father)) + '</td>';
-            html += '<td>' + esc(show(r.mother)) + '</td>';
-            html += '<td class="muted">' + esc(show(r.ward)) + '</td>';
-            html += '<td class="muted">' + esc(bn(show(r.page))) + '</td>';
+            var g = gender(r.gender);
+            html += '<tr data-detail="' + index + '" tabindex="0" role="button" aria-label="' + esc(show(r.name)) + ' — বিস্তারিত দেখুন">';
+            html += '<td class="app" data-l="নিবন্ধন নম্বর">' + esc(show(r.reg_no)) + '</td>';
+            html += '<td class="name">' + esc(show(r.name)) + (g !== '—' ? '<span class="fx-gender-badge">' + esc(g) + '</span>' : '') + '</td>';
+            html += '<td class="muted" data-l="জন্ম তারিখ">' + esc(show(r.dob)) + '</td>';
+            html += '<td data-l="লিঙ্গ">' + esc(g) + '</td>';
+            html += '<td data-l="পিতা">' + esc(show(r.father)) + '</td>';
+            html += '<td data-l="মাতা">' + esc(show(r.mother)) + '</td>';
+            html += '<td class="muted" data-l="ওয়ার্ড">' + esc(show(r.ward)) + '</td>';
+            html += '<td class="muted" data-l="পৃষ্ঠা">' + esc(bn(show(r.page))) + '</td>';
             html += '<td><button type="button" class="row-link link-btn" data-detail="' + index + '">বিস্তারিত</button></td>';
             html += '</tr>';
         });
@@ -406,6 +422,14 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
     function setLoading(loading) {
         results.classList.toggle('results-loading', loading);
+        results.setAttribute('aria-busy', loading ? 'true' : 'false');
+        if (submitBtn) {
+            submitBtn.disabled = loading;
+            submitBtn.classList.toggle('is-loading', loading);
+            submitBtn.innerHTML = loading
+                ? '<span class="bd-spinner" aria-hidden="true"></span><span>খোঁজা হচ্ছে…</span>'
+                : '<span class="mi" aria-hidden="true">search</span><span>খুঁজুন</span>';
+        }
         if (loading) {
             resultMeta.textContent = 'খোঁজা হচ্ছে…';
         }
@@ -447,8 +471,9 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             if (error && error.name === 'AbortError') { return; }
             lastResults = [];
             body.innerHTML = '';
-            emptyBox.hidden = false;
-            emptyBox.innerHTML = '<strong>অনুসন্ধান সম্পন্ন হয়নি</strong>' + esc(error.message || 'আবার চেষ্টা করুন।');
+            emptyBox.hidden = true;
+            errorTxt.textContent = (error.message || 'সার্ভার থেকে উত্তর পাওয়া যায়নি।') + ' তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।';
+            errorBox.hidden = false;
             pager.hidden = true;
             resultTitle.textContent = 'অনুসন্ধানের ফলাফল';
             resultMeta.textContent = 'সমস্যা হয়েছে';
@@ -461,28 +486,29 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         var r = lastResults[index];
         if (!r) { return; }
         var fields = [
-            ['নিবন্ধন নম্বর', r.reg_no],
-            ['নাম', r.name],
-            ['জন্ম তারিখ', r.dob],
-            ['লিঙ্গ', gender(r.gender)],
-            ['পিতার নাম', r.father],
-            ['মাতার নাম', r.mother],
-            ['জন্মস্থান', r.birth_place],
-            ['ঠিকানা', r.address],
-            ['ওয়ার্ড', r.ward],
-            ['নিবন্ধনের তারিখ', r.reg_date],
-            ['সনদের তারিখ', r.certificate_date],
-            ['বই', r.source_file],
-            ['পৃষ্ঠা', r.page ? bn(r.page) : ''],
-            ['সারি', r.row ? bn(r.row) : '']
+            ['person', 'নাম', r.name],
+            ['badge', 'নিবন্ধন নম্বর', r.reg_no],
+            ['calendar_month', 'জন্ম তারিখ', r.dob],
+            ['wc', 'লিঙ্গ', gender(r.gender)],
+            ['person', 'পিতার নাম', r.father],
+            ['person', 'মাতার নাম', r.mother],
+            ['place', 'জন্মস্থান', r.birth_place],
+            ['home', 'ঠিকানা', r.address],
+            ['location_on', 'ওয়ার্ড', r.ward],
+            ['event', 'নিবন্ধনের তারিখ', r.reg_date],
+            ['description', 'সনদের তারিখ', r.certificate_date],
+            ['menu_book', 'বই', r.source_file],
+            ['description', 'পৃষ্ঠা', r.page ? bn(r.page) : ''],
+            ['format_list_numbered', 'সারি', r.row ? bn(r.row) : '']
         ];
         var html = '';
         fields.forEach(function (f) {
-            html += '<div><span class="d-label">' + esc(f[0]) + '</span><span class="d-value">' + esc(show(f[1])) + '</span></div>';
+            html += '<div class="detail-cell"><span class="d-label"><span class="mi" aria-hidden="true">' + f[0] + '</span>' + esc(f[1]) + '</span><span class="d-value">' + esc(show(f[2])) + '</span></div>';
         });
         detailGrid.innerHTML = html;
         if (typeof dialog.showModal === 'function') {
             dialog.showModal();
+            detailClose.focus();
         } else {
             dialog.setAttribute('open', 'open');
         }
@@ -520,12 +546,33 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     });
 
     body.addEventListener('click', function (event) {
-        var button = event.target.closest('button[data-detail]');
-        if (!button) { return; }
-        openDetail(Number(button.getAttribute('data-detail')));
+        var row = event.target.closest('[data-detail]');
+        if (!row) { return; }
+        openDetail(Number(row.getAttribute('data-detail')));
+    });
+
+    body.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') { return; }
+        var row = event.target.closest('tr[data-detail]');
+        if (!row) { return; }
+        event.preventDefault();
+        openDetail(Number(row.getAttribute('data-detail')));
+    });
+
+    document.getElementById('findRetry').addEventListener('click', function () {
+        search(lastPage);
+    });
+
+    document.getElementById('findClear').addEventListener('click', function () {
+        form.reset();
+        search(1);
     });
 
     detailClose.addEventListener('click', function () {
+        dialog.close();
+    });
+
+    document.getElementById('detailClose2').addEventListener('click', function () {
         dialog.close();
     });
 

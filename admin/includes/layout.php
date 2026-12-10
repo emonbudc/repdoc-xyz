@@ -83,10 +83,10 @@ function admin_nav_tools_subcats(): array
 {
     return [
         'nid'       => ['label' => 'NID',               'icon' => 'badge'],
-        'birthcert' => ['label' => 'Birth Certificate', 'icon' => 'child_care'],
+        'birthcert' => ['label' => 'জন্ম নিবন্ধন', 'search' => 'Birth Certificate', 'icon' => 'child_care'],
         'bdris'     => ['label' => 'BDRIS',             'icon' => 'travel_explore'],
-        'voter'     => ['label' => 'Voter',             'icon' => 'how_to_vote'],
-        'land'      => ['label' => 'Land',              'icon' => 'map'],
+        'voter'     => ['label' => 'ভোটার', 'search' => 'Voter',             'icon' => 'how_to_vote'],
+        'land'      => ['label' => 'ভূমি', 'search' => 'Land',              'icon' => 'map'],
         'tcb'       => ['label' => 'TCB',               'icon' => 'credit_card'],
         'vwb'       => ['label' => 'VWB',               'icon' => 'volunteer_activism'],
         'pdf-files' => ['label' => 'PDF ও ফাইল',        'icon' => 'picture_as_pdf'],
@@ -208,6 +208,7 @@ function admin_nav_service_group(string $area, array $subcats, array $extraChild
             'icon'     => $meta['icon'],
             'children' => $bySub[$sub],
         ];
+        if (!empty($meta['search'])) $children['sub-' . $area . '-' . $sub]['search'] = $meta['search'];
     }
     return $children;
 }
@@ -215,47 +216,47 @@ function admin_nav_service_group(string $area, array $subcats, array $extraChild
 function admin_nav_items(): array
 {
     $items = [
-        'index.php'        => ['label' => 'Dashboard',          'icon' => 'dashboard'],
-        'accountsecurity.php' => ['label' => 'অ্যাকাউন্ট সিকিউরিটি', 'icon' => 'shield'],
-        'profile.php'      => ['label' => 'My Profile',         'icon' => 'person'],
-        'users.php'        => ['label' => 'Users & Balance',    'icon' => 'group',       'badge' => 'users'],
+        'index.php'        => ['label' => 'ড্যাশবোর্ড', 'search' => 'Dashboard',          'icon' => 'dashboard'],
+        'accountsecurity.php' => ['label' => 'অ্যাকাউন্ট সিকিউরিটি', 'search' => 'Account Security', 'icon' => 'shield'],
+        'profile.php'      => ['label' => 'আমার প্রোফাইল', 'search' => 'My Profile',         'icon' => 'person'],
+        'users.php'        => ['label' => 'ইউজার ও ব্যালেন্স', 'search' => 'Users & Balance',    'icon' => 'group',       'badge' => 'users'],
         'entrepreneur.php' => ['label' => 'উদ্যোক্তা আবেদন',  'icon' => 'storefront',  'badge' => 'entrepreneur'],
-        'subscriptions.php' => ['label' => 'Subscriptions',     'icon' => 'card_membership'],
-        'transactions.php' => ['label' => 'Transactions',       'icon' => 'receipt_long'],
+        'subscriptions.php' => ['label' => 'সাবস্ক্রিপশন', 'search' => 'Subscriptions',     'icon' => 'card_membership'],
+        'transactions.php' => ['label' => 'লেনদেন', 'search' => 'Transactions',       'icon' => 'receipt_long'],
         'generator-manager.php' => ['label' => 'জেনারেটর ম্যানেজার', 'icon' => 'auto_fix_high'],
         'all-generators.php' => ['label' => 'সব জেনারেটর', 'icon' => 'auto_fix_high'],
-        'tool-manager.php'   => ['label' => 'Tool Manager', 'icon' => 'build'],
+        'tool-manager.php'   => ['label' => 'টুল ম্যানেজার', 'search' => 'Tool Manager', 'icon' => 'build'],
         'all-tools.php'      => ['label' => 'সব টুলস', 'icon' => 'build'],
         'prottoyon-manager.php' => ['label' => 'প্রত্যয়ন ম্যানেজার', 'icon' => 'verified'],
         'all-prottoyons.php' => ['label' => 'সব প্রত্যয়ন', 'icon' => 'verified'],
-        'changelog.php'    => ['label' => 'Changelog',          'icon' => 'update'],
+        'changelog.php'    => ['label' => 'আপডেট লগ', 'search' => 'Changelog',          'icon' => 'update'],
         'seo.php'          => ['label' => 'SEO',                'icon' => 'travel_explore'],
-        'seo-health.php'   => ['label' => 'SEO Health',         'icon' => 'monitor_heart'],
+        'seo-health.php'   => ['label' => 'SEO অবস্থা', 'search' => 'SEO Health',         'icon' => 'monitor_heart'],
         'meta-pixel.php'   => ['label' => 'Meta Pixel',         'icon' => 'ads_click'],
         'ads'              => [
-            'label'    => 'Adsterra Ads',
+            'label'    => 'Adsterra বিজ্ঞাপন', 'search' => 'Adsterra Ads',
             'icon'     => 'campaign',
             'children' => [
-                'ads.php'            => ['label' => 'Ad Manager', 'icon' => 'campaign'],
-                'ad-positions.php'   => ['label' => 'Placements', 'icon' => 'view_quilt'],
-                'ad-settings.php'    => ['label' => 'Settings',   'icon' => 'tune'],
-                'ad-logs.php'        => ['label' => 'Logs', 'icon' => 'receipt_long'],
+                'ads.php'            => ['label' => 'বিজ্ঞাপন ম্যানেজার', 'search' => 'Ad Manager', 'icon' => 'campaign'],
+                'ad-positions.php'   => ['label' => 'বিজ্ঞাপনের জায়গা', 'search' => 'Placements', 'icon' => 'view_quilt'],
+                'ad-settings.php'    => ['label' => 'সেটিংস', 'search' => 'Settings',   'icon' => 'tune'],
+                'ad-logs.php'        => ['label' => 'লগ', 'search' => 'Logs', 'icon' => 'receipt_long'],
             ],
         ],
-        'important-links.php' => ['label' => 'Important Links',  'icon' => 'link'],
+        'important-links.php' => ['label' => 'গুরুত্বপূর্ণ লিংক', 'search' => 'Important Links',  'icon' => 'link'],
         'panel-marquee.php' => ['label' => 'মার্কিউ ম্যানেজার',      'icon' => 'view_day'],
-        'software.php'     => ['label' => 'Software Downloads', 'icon' => 'download'],
-        'document-archive.php' => ['label' => 'Document Archive', 'icon' => 'archive'],
-        'documents.php'    => ['label' => 'Document Log',   'icon' => 'badge'],
-        'prottoyon.php'    => ['label' => 'Prottoyon Log',  'icon' => 'description'],
-        'emails.php'       => ['label' => 'Sent Emails',    'icon' => 'mail'],
-        'bad-requests.php' => ['label' => 'Bad Requests',   'icon' => 'gpp_bad'],
-        'turnstile.php'    => ['label' => 'Turnstile Captcha', 'icon' => 'verified_user'],
-        'backup.php'       => ['label' => 'Backup',             'icon' => 'backup'],
-        'nav-order.php'    => ['label' => 'Sidebar সাজান',      'icon' => 'reorder'],
-        'pdf-tools-setup.php' => ['label' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
+        'software.php'     => ['label' => 'সফটওয়্যার ডাউনলোড', 'search' => 'Software Downloads', 'icon' => 'download'],
+        'document-archive.php' => ['label' => 'ডকুমেন্ট আর্কাইভ', 'search' => 'Document Archive', 'icon' => 'archive'],
+        'documents.php'    => ['label' => 'ডকুমেন্ট লগ', 'search' => 'Document Log',   'icon' => 'badge'],
+        'prottoyon.php'    => ['label' => 'প্রত্যয়ন লগ', 'search' => 'Prottoyon Log',  'icon' => 'description'],
+        'emails.php'       => ['label' => 'পাঠানো ইমেইল', 'search' => 'Sent Emails',    'icon' => 'mail'],
+        'bad-requests.php' => ['label' => 'ত্রুটিপূর্ণ রিকোয়েস্ট', 'search' => 'Bad Requests',   'icon' => 'gpp_bad'],
+        'turnstile.php'    => ['label' => 'Turnstile ক্যাপচা', 'search' => 'Turnstile Captcha', 'icon' => 'verified_user'],
+        'backup.php'       => ['label' => 'ব্যাকআপ', 'search' => 'Backup',             'icon' => 'backup'],
+        'nav-order.php'    => ['label' => 'সাইডবার সাজান', 'search' => 'Sidebar',      'icon' => 'reorder'],
+        'pdf-tools-setup.php' => ['label' => 'PDF টুলস সেটআপ', 'search' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
         'blogs'            => [
-            'label'    => 'ব্লগ পোস্ট ম্যানেজ',
+            'label'    => 'ব্লগ ম্যানেজার', 'search' => 'Blog Manager',
             'icon'     => 'article',
             'href'     => 'blogs/index.php',
             'children' => [
@@ -266,20 +267,20 @@ function admin_nav_items(): array
             ],
         ],
         'portal'           => [
-            'label'    => 'Site Portal',
+            'label'    => 'সাইট পোর্টাল', 'search' => 'Site Portal',
             'icon'     => 'monitor_heart',
             'href'     => 'portal/index.php',
             'children' => [
-                'portal/index.php'      => ['label' => 'Overview',          'icon' => 'dashboard'],
+                'portal/index.php'      => ['label' => 'ওভারভিউ', 'search' => 'Overview',          'icon' => 'dashboard'],
                 'portal/cloudflare.php' => ['label' => 'Cloudflare',        'icon' => 'cloud'],
-                'portal/security.php'   => ['label' => 'Security Center',   'icon' => 'security'],
-                'portal/domain.php'     => ['label' => 'Domain & Hosting',  'icon' => 'language'],
+                'portal/security.php'   => ['label' => 'সিকিউরিটি সেন্টার', 'search' => 'Security Center',   'icon' => 'security'],
+                'portal/domain.php'     => ['label' => 'ডোমেইন ও হোস্টিং', 'search' => 'Domain & Hosting',  'icon' => 'language'],
             ],
         ],
     ];
 
     // My Union — one sidebar item opening the tabbed page (H6).
-    $items['my-union.php'] = ['label' => 'My Union', 'icon' => 'account_balance'];
+    $items['my-union.php'] = ['label' => 'আমার ইউনিয়ন', 'search' => 'My Union', 'icon' => 'account_balance'];
 
     $flat = [];
     foreach ($items as $key => $item) {
@@ -290,6 +291,8 @@ function admin_nav_items(): array
                 'label' => (string) ($child['label'] ?? $item['label']),
                 'icon'  => (string) ($child['icon'] ?? $item['icon']),
             ];
+            if (!empty($child['search'])) $flat[$childKey]['search'] = $child['search'];
+            elseif (!empty($item['search'])) $flat[$childKey]['search'] = $item['search'];
             if (!empty($child['badge'])) $flat[$childKey]['badge'] = $child['badge'];
             continue;
         }
@@ -355,7 +358,7 @@ function admin_nav_sections_resolved(array $navItems): array
 {
     $sections = [
         ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php', 'accountsecurity.php']],
-        ['key' => 'my-union',   'label' => 'My Union', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union.php']],
+        ['key' => 'my-union',   'label' => 'আমার ইউনিয়ন', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union.php']],
         ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php']],
         ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generator-manager.php', 'all-generators.php']],
         ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tool-manager.php', 'all-tools.php']],
@@ -573,14 +576,14 @@ function admin_page_start(string $title, string $active): void
     $navSections = admin_nav_sections_resolved($navItems);
     ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php if (str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/portal/') || str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/blogs/')): ?>
         <base href="../">
     <?php endif; ?>
-    <title><?= e($title) ?> — Repdoc Admin</title>
+    <title><?= e($title) ?> — Repdoc অ্যাডমিন</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
@@ -654,18 +657,18 @@ function admin_page_start(string $title, string $active): void
     <div class="admin-shell">
         <div class="admin-scrim" id="adminScrim" hidden></div>
 
-        <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin panel">
-            <a class="admin-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="অ্যাডমিন প্যানেল">
+            <a class="admin-brand" href="index.php" aria-label="Repdoc অ্যাডমিন — ড্যাশবোর্ড">
                 <img src="assets/image/logo.png" alt="Repdoc" height="36">
             </a>
 
             <div class="admin-nav-search">
                 <span class="material-icons admin-mi" aria-hidden="true">search</span>
-                <input type="search" id="adminNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="Search menu">
+                <input type="search" id="adminNavSearch" placeholder="মেনু খুঁজুন…" autocomplete="off" aria-label="মেনু খুঁজুন">
                 <kbd>/</kbd>
             </div>
 
-            <nav aria-label="Admin navigation">
+            <nav aria-label="অ্যাডমিন নেভিগেশন">
                 <?php foreach ($navSections as $navSection): ?>
                     <?php
                     $sectionItems = [];
@@ -689,7 +692,7 @@ function admin_page_start(string $title, string $active): void
                             $groupId = 'navgroup-' . preg_replace('/[^a-z0-9_-]/i', '', (string) $file);
                             $href    = (string) ($item['href'] ?? '');
                             ?>
-                            <li class="admin-navgroup<?= $childActive ? ' is-current' : '' ?><?= ($href !== '' && $href === $active) ? ' is-active' : '' ?>">
+                            <li class="admin-navgroup<?= $childActive ? ' is-current' : '' ?><?= ($href !== '' && $href === $active) ? ' is-active' : '' ?>"<?= !empty($item['search']) ? ' data-search="' . e($item['search']) . '"' : '' ?>>
                                 <?php if ($href !== ''): ?>
                                     <div class="admin-link-row">
                                         <a class="admin-link" href="<?= e($href) ?>" title="<?= e($item['label']) ?>"<?= $href === $active ? ' aria-current="page"' : '' ?>>
@@ -701,7 +704,7 @@ function admin_page_start(string $title, string $active): void
                                                 id="<?= e($groupId) ?>-btn"
                                                 aria-expanded="<?= $childActive ? 'true' : 'false' ?>"
                                                 aria-controls="<?= e($groupId) ?>"
-                                                aria-label="<?= e($item['label']) ?> — list">
+                                                aria-label="<?= e($item['label']) ?> — তালিকা">
                                             <span class="material-icons admin-chevron" aria-hidden="true">expand_more</span>
                                         </button>
                                     </div>
@@ -725,7 +728,7 @@ function admin_page_start(string $title, string $active): void
                                             $nestedActive = admin_nav_child_active($child['children'], $active, $selectedTool);
                                             $nestedId = 'navsub-' . preg_replace('/[^a-z0-9_-]/i', '', (string) $childFile);
                                             ?>
-                                            <li class="admin-subgroup<?= $nestedActive ? ' is-current' : '' ?>">
+                                            <li class="admin-subgroup<?= $nestedActive ? ' is-current' : '' ?>"<?= !empty($child['search']) ? ' data-search="' . e($child['search']) . '"' : '' ?>>
                                                 <button type="button"
                                                         class="admin-sublink admin-subtoggle<?= $nestedActive ? ' is-open' : '' ?>"
                                                         aria-expanded="<?= $nestedActive ? 'true' : 'false' ?>"
@@ -737,7 +740,7 @@ function admin_page_start(string $title, string $active): void
                                                 <ul class="admin-sublinks admin-sublinks-nested" id="<?= e($nestedId) ?>"<?= $nestedActive ? '' : ' hidden' ?>>
                                                     <?php foreach ($child['children'] as $subFile => $sub): ?>
                                                         <?php $subIsActive = $subFile === $active || ($selectedTool !== '' && $subFile === 'tool-manager.php?tool=' . $selectedTool); ?>
-                                                        <li<?= $subIsActive ? ' class="is-active"' : '' ?>>
+                                                        <li<?= $subIsActive ? ' class="is-active"' : '' ?><?= !empty($sub['search']) ? ' data-search="' . e($sub['search']) . '"' : '' ?>>
                                                             <a class="admin-sublink<?= $subIsActive ? ' is-active' : '' ?>"
                                                                href="<?= e($subFile) ?>"<?= $subIsActive ? ' aria-current="page"' : '' ?>>
                                                                 <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($sub['icon']) ?></span>
@@ -758,7 +761,7 @@ function admin_page_start(string $title, string $active): void
                                             $childIsActive = $childFile === $active || ($selectedTool !== '' && $childFile === 'tool-manager.php?tool=' . $selectedTool);
                                             if ($childFile === 'tool-manager.php' && $selectedTool !== '') $childIsActive = false;
                                             ?>
-                                            <li<?= $childIsActive ? ' class="is-active"' : '' ?>>
+                                            <li<?= $childIsActive ? ' class="is-active"' : '' ?><?= !empty($child['search']) ? ' data-search="' . e($child['search']) . '"' : '' ?>>
                                                 <a class="admin-sublink<?= $childIsActive ? ' is-active' : '' ?>"
                                                    href="<?= e($childFile) ?>"<?= $childIsActive ? ' aria-current="page"' : '' ?>>
                                                     <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($child['icon']) ?></span>
@@ -783,7 +786,7 @@ function admin_page_start(string $title, string $active): void
                             $isActive = $file === $active;
                             if ($file === 'tool-manager.php' && $selectedTool !== '') $isActive = false;
                             ?>
-                            <li<?= $isActive ? ' class="is-active"' : '' ?>>
+                            <li<?= $isActive ? ' class="is-active"' : '' ?><?= !empty($item['search']) ? ' data-search="' . e($item['search']) . '"' : '' ?>>
                                 <a class="admin-link<?= $isActive ? ' is-active' : '' ?>"
                                    href="<?= e($file) ?>" title="<?= e($item['label']) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
                                     <span class="material-icons admin-mi" aria-hidden="true"><?= e($item['icon']) ?></span>
@@ -800,18 +803,18 @@ function admin_page_start(string $title, string $active): void
             </nav>
 
             <div class="admin-side-user">
-                <a href="profile.php" aria-label="My Profile" title="My Profile">
+                <a href="profile.php" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
                     <img class="admin-avatar" src="<?= e($avatarSrc) ?>" alt="" aria-hidden="true">
                 </a>
                 <span class="who">
                     <strong><?= e($me['fullname'] !== '' ? $me['fullname'] : $me['email']) ?></strong>
-                    <span><?= e(($me['role'] ?? '') === 'admin' ? 'Administrator' : ucfirst((string) ($me['role'] ?? 'User'))) ?></span>
+                    <span><?= e(($me['role'] ?? '') === 'admin' ? 'অ্যাডমিন' : 'ইউজার') ?></span>
                 </span>
                 <span class="admin-side-actions">
-                    <a class="icon-btn" href="../index.php" aria-label="View site" title="View site">
+                    <a class="icon-btn" href="../index.php" aria-label="সাইট দেখুন" title="সাইট দেখুন">
                         <span class="material-icons admin-mi" aria-hidden="true">open_in_new</span>
                     </a>
-                    <a class="icon-btn" href="../public/logout.php" aria-label="Logout" title="Logout">
+                    <a class="icon-btn" href="../public/logout.php" aria-label="লগআউট" title="লগআউট">
                         <span class="material-icons admin-mi" aria-hidden="true">logout</span>
                     </a>
                 </span>
@@ -821,32 +824,32 @@ function admin_page_start(string $title, string $active): void
         <div class="admin-content">
             <header class="admin-topbar">
                 <button type="button" class="icon-btn" id="adminMenuBtn"
-                        aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false">
+                        aria-label="নেভিগেশন খুলুন" aria-controls="adminSidebar" aria-expanded="false">
                     <span class="material-icons admin-mi" aria-hidden="true">menu</span>
                 </button>
                 <button type="button" class="icon-btn admin-rail-toggle" id="adminRailBtn"
-                        aria-label="Hide navigation" title="Show / hide the sidebar" aria-pressed="false">
+                        aria-label="নেভিগেশন লুকান" title="সাইডবার দেখান / লুকান" aria-pressed="false">
                     <span class="material-icons admin-mi" aria-hidden="true">view_sidebar</span>
                 </button>
-                <a class="admin-topbar-brand" href="index.php" aria-label="Repdoc Admin — Dashboard">
-                    <img src="assets/image/logo.png" alt="Repdoc Admin" height="30">
+                <a class="admin-topbar-brand" href="index.php" aria-label="Repdoc অ্যাডমিন — ড্যাশবোর্ড">
+                    <img src="assets/image/logo.png" alt="Repdoc অ্যাডমিন" height="30">
                 </a>
-                <p class="admin-crumb">Admin <span aria-hidden="true">/</span> <?= e($title) ?></p>
+                <p class="admin-crumb">অ্যাডমিন <span aria-hidden="true">/</span> <?= e($title) ?></p>
                 <div class="admin-topbar-right">
                     <?php if (($badges['users'] + $badges['entrepreneur']) > 0): ?>
                         <a class="pending-pill" href="users.php?status=pending" data-live-pending-pill
-                           title="<?= (int) ($badges['users'] + $badges['entrepreneur']) ?> items awaiting review">
+                           title="<?= (int) ($badges['users'] + $badges['entrepreneur']) ?>টি রিভিউয়ের অপেক্ষায়">
                             <span class="admin-badge" data-live-badge="all"><?= (int) ($badges['users'] + $badges['entrepreneur']) ?></span>
-                            <span>pending</span>
+                            <span>পেন্ডিং</span>
                         </a>
                     <?php endif; ?>
                     <span class="admin-topbar-user" title="<?= e($me['email']) ?>">
-                        <a href="profile.php" aria-label="My Profile" title="My Profile">
+                        <a href="profile.php" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
                             <img class="admin-avatar" src="<?= e($avatarSrc) ?>" alt="" aria-hidden="true">
                         </a>
                         <span class="who"><strong><?= e($me['fullname'] !== '' ? $me['fullname'] : $me['email']) ?></strong></span>
                     </span>
-                    <a class="icon-btn" href="../public/logout.php" aria-label="Logout" title="Logout">
+                    <a class="icon-btn" href="../public/logout.php" aria-label="লগআউট" title="লগআউট">
                         <span class="material-icons admin-mi" aria-hidden="true">logout</span>
                     </a>
                 </div>
@@ -873,18 +876,18 @@ function admin_page_end(): void
     $qbScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
     $qbTool = $qbScript === 'tool-manager.php' ? trim((string) ($_GET['tool'] ?? '')) : '';
     ?>
-    <nav class="admin-quickbar" aria-label="Quick access">
+    <nav class="admin-quickbar" aria-label="দ্রুত অ্যাক্সেস">
         <a class="admin-quick-item<?= $qbScript === 'users.php' ? ' is-active' : '' ?>" href="users.php">
-            <span class="material-icons" aria-hidden="true">group</span><span>Users</span>
+            <span class="material-icons" aria-hidden="true">group</span><span>ইউজার</span>
         </a>
         <a class="admin-quick-item<?= $qbTool === 'bdris-tools' ? ' is-active' : '' ?>" href="tool-manager.php?tool=bdris-tools">
             <span class="material-icons" aria-hidden="true">travel_explore</span><span>BDRIS Tools</span>
         </a>
         <a class="admin-quick-item<?= str_starts_with($qbScript, 'my-union') ? ' is-active' : '' ?>" href="my-union.php">
-            <span class="material-icons" aria-hidden="true">account_balance</span><span>My Union</span>
+            <span class="material-icons" aria-hidden="true">account_balance</span><span>আমার ইউনিয়ন</span>
         </a>
         <a class="admin-quick-item<?= $qbScript === 'backup.php' ? ' is-active' : '' ?>" href="backup.php">
-            <span class="material-icons" aria-hidden="true">backup</span><span>Backup</span>
+            <span class="material-icons" aria-hidden="true">backup</span><span>ব্যাকআপ</span>
         </a>
     </nav>
 
@@ -899,7 +902,7 @@ function admin_page_end(): void
             sidebar.classList.toggle('is-open', open);
             if (scrim) scrim.hidden = !open;
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            btn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+            btn.setAttribute('aria-label', open ? 'নেভিগেশন বন্ধ করুন' : 'নেভিগেশন খুলুন');
         }
 
         btn.addEventListener('click', function () {
@@ -962,7 +965,7 @@ function admin_page_end(): void
         function paint() {
             var rail = root.classList.contains('admin-rail');
             btn.setAttribute('aria-pressed', rail ? 'true' : 'false');
-            btn.setAttribute('aria-label', rail ? 'Show navigation' : 'Hide navigation');
+            btn.setAttribute('aria-label', rail ? 'নেভিগেশন দেখান' : 'নেভিগেশন লুকান');
         }
 
         function setRail(rail) {
@@ -1097,15 +1100,15 @@ function admin_page_end(): void
             })
             .then(function (json) {
                 if (!json) {
-                    toast('Unexpected reply from the server — reloading the page.', true);
+                    toast('সার্ভার থেকে অপ্রত্যাশিত উত্তর — পেজ রিলোড হচ্ছে।', true);
                     setTimeout(function () { location.reload(); }, 1200);
                     return;
                 }
                 apply(json);
-                toast(json.message || 'Saved.', json.ok === false);
+                toast(json.message || 'সংরক্ষণ হয়েছে।', json.ok === false);
             })
             .catch(function () {
-                toast('Connection problem — nothing was changed.', true);
+                toast('সংযোগে সমস্যা — কিছুই বদলায়নি।', true);
             })
             .finally(function () {
                 if (btn) btn.disabled = false;
@@ -1181,12 +1184,21 @@ function admin_page_end(): void
         var input = document.getElementById('adminNavSearch');
         if (!input) return;
 
+        function haystack(el) {
+            var text = el.textContent;
+            if (el.getAttribute('data-search')) text += ' ' + el.getAttribute('data-search');
+            el.querySelectorAll('[data-search]').forEach(function (n) {
+                text += ' ' + n.getAttribute('data-search');
+            });
+            return text.toLowerCase();
+        }
+
         function filter() {
             var query = input.value.trim().toLowerCase();
             document.querySelectorAll('#adminSidebar nav [data-nav-list]').forEach(function (list) {
                 var visible = 0;
                 list.querySelectorAll(':scope > li').forEach(function (item) {
-                    var match = query === '' || item.textContent.toLowerCase().indexOf(query) !== -1;
+                    var match = query === '' || haystack(item).indexOf(query) !== -1;
                     item.hidden = !match;
                     if (match) visible++;
                     if (match && query !== '') {
@@ -1198,7 +1210,7 @@ function admin_page_end(): void
                     }
                 });
                 list.querySelectorAll('.admin-sublinks > li').forEach(function (nested) {
-                    nested.hidden = query !== '' && nested.textContent.toLowerCase().indexOf(query) === -1;
+                    nested.hidden = query !== '' && haystack(nested).indexOf(query) === -1;
                 });
                 list.hidden = query !== '' && visible === 0;
                 var label = list.previousElementSibling;

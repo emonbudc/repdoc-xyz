@@ -943,7 +943,7 @@ admin_notice();
     <div class="panel">
         <div class="panel-head">কুইক লিংক</div>
         <div class="panel-body quick-grid">
-            <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users &amp; Balance</a>
+            <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>ইউজার ও ব্যালেন্স</a>
             <a class="quick-link" href="document-archive.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>ডকুমেন্ট আর্কাইভ</a>
             <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>লেনদেন</a>
             <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>টুলের দাম</a>

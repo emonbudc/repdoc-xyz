@@ -137,12 +137,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         if ($action === 'app_approve' || $action === 'app_reject') {
             $appId = (int) ($_POST['app_id'] ?? 0);
             if ($appId <= 0) {
-                flash_set('error', 'Application not found.');
+                flash_set('error', 'আবেদন পাওয়া যায়নি।');
                 redirect($back);
             }
             if ($action === 'app_reject') {
                 $db->prepare("UPDATE entrepreneur_apps SET status = 'rejected' WHERE id = ?")->execute([$appId]);
-                flash_set('ok', 'Application rejected.');
+                flash_set('ok', 'আবেদন বাতিল করা হয়েছে।');
                 redirect($back);
             }
             // Same approval flow as entrepreneur.php: unverified email
@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $st->execute([$appId]);
             $app = $st->fetch() ?: null;
             if (!$app) {
-                flash_set('error', 'Application not found.');
+                flash_set('error', 'আবেদন পাওয়া যায়নি।');
                 redirect($back);
             }
             $appEmail = trim((string) ($app['email'] ?? ''));
@@ -160,8 +160,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $verifyToken = repdoc_ent_issue_token($appId, 'verify', 172800);
                 $verifySent = $verifyToken !== '' && repdoc_ent_send_verification($app, $verifyToken);
                 flash_set($verifySent ? 'ok' : 'error', $verifySent
-                    ? 'Verification email sent. Approve again after the applicant verifies the email address.'
-                    : 'Applicant has not verified the email address yet.');
+                    ? 'যাচাইকরণ ইমেইল পাঠানো হয়েছে। আবেদনকারী ইমেইল যাচাই করার পর আবার অনুমোদন করুন।'
+                    : 'আবেদনকারী এখনো ইমেইল যাচাই করেননি।');
                 redirect($back);
             }
             $db->prepare("UPDATE entrepreneur_apps SET status = 'approved' WHERE id = ?")->execute([$appId]);
@@ -186,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $setupToken = repdoc_ent_issue_token($appId, 'setup', 604800);
                 $setupSent = $setupToken !== '' && repdoc_ent_send_setup($app, $setupToken);
             }
-            flash_set('ok', 'Application approved.' . ($appEmail === '' ? '' : ($setupSent ? ' Setup email sent.' : ' Setup email could not be sent.')));
+            flash_set('ok', 'আবেদন অনুমোদন করা হয়েছে।' . ($appEmail === '' ? '' : ($setupSent ? ' Setup email sent.' : ' Setup email could not be sent.')));
             redirect($back);
         }
     } catch (Throwable $e) {
@@ -195,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     }
 
     if ($userId <= 0) {
-        flash_set('error', 'User not found.');
+        flash_set('error', 'ইউজার পাওয়া যায়নি।');
         redirect($back);
     }
 
@@ -276,7 +276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 break;
 
             default:
-                flash_set('error', 'Unknown action.');
+                flash_set('error', 'অজানা অ্যাকশন।');
         }
     } catch (Throwable $e) {
         flash_set('error', 'Operation failed — please try again.');
@@ -467,7 +467,7 @@ function admin_users_live_payload(?PDO $db, string $action, int $userId, int $se
 {
     $flash = flash_get();
     $ok = ($flash['type'] ?? 'ok') !== 'error';
-    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'Saved.' : 'That action could not be completed.'))];
+    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'Saved.' : 'অ্যাকশনটি সম্পন্ন করা যায়নি।'))];
 
     if ($ok && $userId > 0) {
         if ($action === 'delete') {
@@ -638,19 +638,19 @@ $ubReturn = [
     'seg' => $seg, 'page' => $page,
 ];
 
-admin_page_start('Users & Balance', 'users.php');
+admin_page_start('ইউজার ও ব্যালেন্স', 'users.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <h1 class="admin-title">Users &amp; Balance</h1>
+        <h1 class="admin-title">ইউজার ও ব্যালেন্স</h1>
         <p class="admin-sub">এক পেজেই ইউজার, উদ্যোক্তা, ব্যালেন্স ও সাবস্ক্রিপশন — সঙ্গে প্রতিটি ইউজারের 2FA অবস্থা, বাঁধা ডিভাইস ও ডিভাইস রিসেট।</p>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Could not connect to the database.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেসে সংযোগ করা যায়নি।</div>
 <?php else: ?>
 
 <div class="stat-grid">
@@ -894,19 +894,19 @@ $segUrl = static function (string $s) use ($q, $status): string {
 
 <div class="ub-side-panels">
     <div class="panel">
-        <div class="panel-head">Needs attention</div>
+        <div class="panel-head">মনোযোগ দরকার</div>
         <div class="panel-body attention-list">
             <?php if ($live['badges']['users'] > 0): ?>
                 <a class="attention-row" href="users.php?status=pending">
                     <span class="attention-n" data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span>
-                    <span class="attention-t">users awaiting approval</span>
+                    <span class="attention-t">ইউজার অনুমোদনের অপেক্ষায়</span>
                     <span class="attention-go" aria-hidden="true">→</span>
                 </a>
             <?php endif; ?>
             <?php if ($live['badges']['entrepreneur'] > 0): ?>
                 <a class="attention-row" href="entrepreneur.php?status=pending">
                     <span class="attention-n" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
-                    <span class="attention-t">entrepreneur apps awaiting review</span>
+                    <span class="attention-t">উদ্যোক্তা আবেদন রিভিউয়ের অপেক্ষায়</span>
                     <span class="attention-go" aria-hidden="true">→</span>
                 </a>
             <?php endif; ?>
@@ -918,19 +918,19 @@ $segUrl = static function (string $s) use ($q, $status): string {
                 </a>
             <?php endif; ?>
             <?php if ($live['pending'] === 0 && !$pendingTotpReqs): ?>
-                <p class="empty-state-sm" style="padding:8px 0">All clear — nothing needs review.</p>
+                <p class="empty-state-sm" style="padding:8px 0">সব ঠিক আছে — রিভিউয়ের কিছু নেই।</p>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="panel">
-        <div class="panel-head">Top balances <span class="count">Top 5</span>
-            <a class="panel-link" href="transactions.php">Ledger</a>
+        <div class="panel-head">সর্বোচ্চ ব্যালেন্স <span class="count">সেরা ৫</span>
+            <a class="panel-link" href="transactions.php">লেজার</a>
         </div>
         <?php if ($topBalances): ?>
             <div class="table-wrap">
                 <table class="data">
-                    <thead><tr><th>User</th><th>Credits</th></tr></thead>
+                    <thead><tr><th>ইউজার</th><th>ক্রেডিট</th></tr></thead>
                     <tbody>
                         <?php foreach ($topBalances as $row): ?>
                             <tr>
@@ -945,17 +945,17 @@ $segUrl = static function (string $s) use ($q, $status): string {
                 </table>
             </div>
         <?php else: ?>
-            <div class="empty-state-sm">No users yet.</div>
+            <div class="empty-state-sm">এখনো কোনো ইউজার নেই।</div>
         <?php endif; ?>
     </div>
 
     <div class="panel">
-        <div class="panel-head">Quick links</div>
+        <div class="panel-head">কুইক লিংক</div>
         <div class="panel-body adm-row-links">
-            <a class="adm-row-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>Entrepreneur apps</a>
-            <a class="adm-row-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
-            <a class="adm-row-link" href="documents.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document log</a>
-            <a class="adm-row-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool Manager</a>
+            <a class="adm-row-link" href="entrepreneur.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>উদ্যোক্তা আবেদন</a>
+            <a class="adm-row-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>লেনদেন</a>
+            <a class="adm-row-link" href="documents.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>ডকুমেন্ট লগ</a>
+            <a class="adm-row-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>টুল ম্যানেজার</a>
         </div>
     </div>
 </div>
@@ -988,7 +988,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <?php endforeach; ?>
         <label class="field checkbox-inline" style="margin-top:6px">
             <input type="checkbox" name="subscription_only" value="1" <?= $subSettings['subscription_only'] ? 'checked' : '' ?>>
-            <strong>Subscription-only মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
+            <strong>শুধু সাবস্ক্রিপশন মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
         </label>
         <div class="field" style="margin-top:14px">
             <button type="submit" class="btn btn-primary">সেভ করুন</button>

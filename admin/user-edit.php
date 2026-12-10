@@ -175,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 redirect('users.php');
 
             default:
-                flash_set('error', 'Unknown action.');
+                flash_set('error', 'অজানা অ্যাকশন।');
         }
     } catch (Throwable $e) {
         flash_set('error', 'Operation failed — please try again.');

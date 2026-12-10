@@ -2342,6 +2342,7 @@ function ff_page_close(): void
   }
 })();
 </script>
+<script src="assets/bdris-shell.js?v=1"></script>
 </body>
 </html>
 HTML;

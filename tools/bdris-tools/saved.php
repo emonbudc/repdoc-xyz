@@ -730,7 +730,7 @@ function sv_page_close(): void
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) {}
+            var ok=false; try { ok=document.execCommand('copy'); } catch (e) {} if(ok){done();}else if(txt){txt.textContent='কপি করা যায়নি';setTimeout(function(){txt.textContent='কপি করুন';},2600);}
             document.body.removeChild(ta);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -799,6 +799,7 @@ function sv_page_close(): void
   }
 })();
 </script>
+<script src="assets/bdris-shell.js?v=1"></script>
 </body>
 </html>
 HTML;

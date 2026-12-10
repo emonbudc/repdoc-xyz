@@ -587,5 +587,6 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     search(prefill());
 })();
 </script>
+<script src="../assets/bdris-shell.js?v=1"></script>
 </body>
 </html>

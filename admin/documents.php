@@ -5,6 +5,16 @@ declare(strict_types=1);
  * Repdoc — admin: document logs.
  * Every generated birth / NID / smart NID submission, newest first —
  * NID-BRN ref, DOB, photo + signature, and the full submitted info.
+ *
+ * Group 7 admin-theme conversion, 2026-12-11: shared .admin-table +
+ * card-rows / .admin-chip-status / .admin-empty / .adm-info-rows /
+ * summary.adm-details-btn; the Delete form submits via data-live with
+ * the repdoc:live-applied reload listener; no inline styles. Backend
+ * logic, thumbnail streaming and the doc_file_cell() / doc_pdf_link()
+ * behaviour from Rounds 5–6 are unchanged. The table keeps the `data`
+ * class alongside .admin-table because the .doc-thumb sizing and the
+ * .is-missing placeholder swap in admin-theme.css are scoped to
+ * table.data — dropping it would break the thumbnails.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -23,10 +33,30 @@ if ($tool !== 'all' && !isset($allowedTools[$tool])) $tool = 'all';
 $limit = (int) ($_GET['limit'] ?? 100);
 $limit = max(10, min(500, $limit));
 
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/bad-requests.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$docFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch — please try again.');
-        redirect('documents.php');
+        $docFinish('documents.php');
     }
 
     if ((string) ($_POST['action'] ?? '') === 'delete') {
@@ -41,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         } else {
             flash_set('error', 'Invalid log entry.');
         }
-        redirect('documents.php?tool=' . rawurlencode($tool) . '&limit=' . $limit);
+        $docFinish('documents.php?tool=' . rawurlencode($tool) . '&limit=' . $limit);
     }
 }
 
@@ -132,8 +162,11 @@ admin_notice();
 ?>
 
 <div class="admin-page-head">
-    <h1 class="admin-title">Document Logs</h1>
-    <p class="admin-sub">Birth, NID &amp; Smart NID submissions — <?= number_format($total) ?> entries total. Newest first.</p>
+    <div>
+        <p class="kicker">Logs</p>
+        <h1 class="admin-title">Document Logs</h1>
+        <p class="admin-sub">Birth, NID &amp; Smart NID submissions — <?= number_format($total) ?> entries total. Newest first.</p>
+    </div>
 </div>
 
 <?php if (!$db): ?>
@@ -158,19 +191,21 @@ admin_notice();
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="field" style="flex:0 0 auto">
-        <button type="submit" class="btn btn-primary btn-sm">View</button>
-    </div>
+    <button type="submit" class="btn btn-primary btn-sm">View</button>
 </form>
 
 <div class="panel">
     <div class="panel-head">Submissions <span class="count">Showing <?= count($rows) ?></span></div>
 
     <?php if (!$rows): ?>
-        <div class="empty-state-sm">No submissions yet. Entries appear here each time birth, NID or Smart NID is generated.</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">description</span></div>
+            <div class="ae-title">No submissions yet</div>
+            <div class="ae-text">Entries appear here each time birth, NID or Smart NID is generated.</div>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data adm-log-table adm-doc-table">
+            <table class="data admin-table admin-table--cards adm-doc-table">
                 <thead>
                     <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Action</th><th>Time</th></tr>
                 </thead>
@@ -184,22 +219,22 @@ admin_notice();
                     }
                     ?>
                     <tr>
-                        <td class="cell-sub"><?= (int) $row['id'] ?></td>
-                        <td class="adm-inline-cell">
+                        <td data-label="ID"><span class="cell-sub"><?= (int) $row['id'] ?></span></td>
+                        <td class="admin-cell-title">
                             <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span><span class="cell-sub"><?= e((string) $row['email']) ?></span>
                         </td>
-                        <td><span class="pill pill-approved"><?= e($allowedTools[$row['tool_key']] ?? $row['tool_key']) ?></span></td>
-                        <td class="balance"><?= e((string) $row['ref']) ?: '—' ?></td>
-                        <td class="cell-sub"><?= e((string) $row['dob']) ?: '—' ?></td>
-                        <td><?= doc_file_cell($row, 'photo') ?></td>
-                        <td><?= doc_file_cell($row, 'signature') ?></td>
-                        <td>
+                        <td data-label="Tool"><span class="admin-chip-status is-muted"><?= e($allowedTools[$row['tool_key']] ?? $row['tool_key']) ?></span></td>
+                        <td data-label="NID / BRN"><span class="cell-sub"><?= e((string) $row['ref']) ?: '—' ?></span></td>
+                        <td data-label="DOB"><span class="cell-sub"><?= e((string) $row['dob']) ?: '—' ?></span></td>
+                        <td data-label="Photo"><?= doc_file_cell($row, 'photo') ?></td>
+                        <td data-label="Signature"><?= doc_file_cell($row, 'signature') ?></td>
+                        <td class="wrap" data-label="সব তথ্য">
                             <?php if ($info): ?>
                                 <details>
-                                    <summary style="cursor:pointer;color:var(--primary);font-weight:600">দেখুন (<?= count($info) ?>)</summary>
-                                    <div class="cell-sub" style="max-width:280px">
+                                    <summary class="adm-details-btn">দেখুন (<?= count($info) ?>)</summary>
+                                    <div class="adm-info-rows">
                                         <?php foreach ($info as $k => $v): ?>
-                                            <div><strong><?= e((string) $k) ?>:</strong> <?= e(is_scalar($v) ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE)) ?></div>
+                                            <div class="adm-info-row"><span class="k"><?= e((string) $k) ?></span><span class="v"><?= e(is_scalar($v) ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE)) ?></span></div>
                                         <?php endforeach; ?>
                                     </div>
                                 </details>
@@ -207,16 +242,18 @@ admin_notice();
                                 —
                             <?php endif; ?>
                         </td>
-                        <td><?= doc_pdf_link($row) ?></td>
-                        <td>
-                            <form method="post" action="documents.php?tool=<?= e($tool) ?>&amp;limit=<?= $limit ?>" onsubmit="return confirm('Delete this log entry permanently?');" style="margin:0">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
+                        <td data-label="PDF"><?= doc_pdf_link($row) ?></td>
+                        <td class="admin-actions">
+                            <span class="admin-row-actions">
+                                <form method="post" action="documents.php?tool=<?= e($tool) ?>&amp;limit=<?= $limit ?>" data-live onsubmit="return confirm('Delete this log entry permanently?');">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </span>
                         </td>
-                        <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
+                        <td data-label="Time"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -226,4 +263,21 @@ admin_notice();
 </div>
 
 <?php endif; ?>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/bad-requests.php — the shell handler itself
+       does not act on res.refresh, so the page listens for
+       repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
+
 <?php admin_page_end(); ?>

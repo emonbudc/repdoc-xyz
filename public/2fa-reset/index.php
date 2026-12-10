@@ -207,6 +207,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+// Ajax clients get JSON; plain form posts fall through to the page.
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest')) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'ok' => $error === '',
+        'done' => $done,
+        'step' => $done ? 3 : $step,
+        'error' => $error,
+        'success' => $success,
+        'masked_email' => $email !== '' ? repdoc_otp_mask_email($email) : '',
+        'resend_wait' => max(0, 60 - (time() - (int) ($_SESSION['repdoc_2far_sent'] ?? 0))),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+$maskedEmail = $email !== '' ? repdoc_otp_mask_email($email) : '';
+$resendWait = max(0, 60 - (time() - (int) ($_SESSION['repdoc_2far_sent'] ?? 0)));
+$viewStep = $done ? 3 : $step;
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -215,173 +234,138 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2FA রিসেট আবেদন — Repdoc</title>
     <meta name="robots" content="noindex,nofollow">
-    <meta name="theme-color" content="#F4F7FC">
+    <meta name="theme-color" content="#0A2540">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=7')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/2fa-reset.css?v=1')) ?>">
 </head>
-<body class="apply-body login-body bdris-auth auth-v4">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=2')) ?>">
+<body class="reset-body">
+    <header class="reset-band">
+        <a class="reset-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোম">
+            <img src="<?= e(repdoc_url('tools/bdris-tools/assets/repdoc/logo.webp')) ?>" alt="Repdoc" height="28">
+        </a>
+        <h1>2FA রিসেট আবেদন</h1>
+        <p>Authenticator হারালে পরিচয় যাচাই করে রিসেটের আবেদন করুন।</p>
+    </header>
 
-    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11.2 14.2 15.5 9.9"/></symbol>
-            <symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
-            <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
-            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-            <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></symbol>
-            <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5 16.5a3.6 3.6 0 0 1 7 0"/><line x1="14.5" y1="9.5" x2="19" y2="9.5"/><line x1="14.5" y1="13.5" x2="19" y2="13.5"/></symbol>
-        </defs>
-    </svg>
+    <main class="reset-card" id="resetCard" data-step="<?= $viewStep ?>">
+        <ol class="reset-steps" data-steps>
+            <li data-step-item="1"><span class="reset-step-dot">১</span> ইমেইল কোড</li>
+            <li class="reset-step-line" aria-hidden="true"></li>
+            <li data-step-item="2"><span class="reset-step-dot">২</span> পরিচয় যাচাই</li>
+            <li class="reset-step-line" aria-hidden="true"></li>
+            <li data-step-item="3"><span class="reset-step-dot">৩</span> জমা</li>
+        </ol>
 
-    <?php repdoc_render_tool_header('login', 'লগইন', 0, false); ?>
-    <?php repdoc_render_bdris_hero('2FA রিসেট আবেদন', 'Authenticator হারিয়ে গেলে পরিচয় যাচাইয়ের মাধ্যমে 2FA রিসেটের আবেদন করুন।'); ?>
+        <div class="reset-alert reset-alert-error" data-alert="error" role="alert" <?= $error === '' ? 'hidden' : '' ?>><?= e($error) ?></div>
+        <div class="reset-alert reset-alert-ok" data-alert="success" role="status" <?= $success === '' ? 'hidden' : '' ?>><?= e($success) ?></div>
 
-    <main class="bdris-auth-shell">
-        <div class="bdris-auth-formcol">
-            <?php if ($error !== ''): ?>
-                <div class="alert alert-error" role="alert"><?= e($error) ?></div>
-            <?php endif; ?>
-
-            <?php if ($success !== ''): ?>
-                <div class="alert alert-success" role="status"><?= e($success) ?></div>
-            <?php endif; ?>
-
-            <?php if ($done): ?>
-            <section class="panel login-card" aria-labelledby="resetPanelTitle">
-                <div class="panel-head">
-                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
-                    <div>
-                        <h2 id="resetPanelTitle">আবেদন জমা হয়েছে</h2>
-                        <p>অ্যাডমিন যাচাই করে সিদ্ধান্ত নেবেন।</p>
-                    </div>
+        <section data-panel="1" <?= $viewStep !== 1 ? 'hidden' : '' ?>>
+            <h2 tabindex="-1">ধাপ ১ — ইমেইল কোড নিন</h2>
+            <form data-form="send" method="post" novalidate>
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="send">
+                <div class="field">
+                    <label for="reset-email">অ্যাকাউন্টের ইমেইল</label>
+                    <input type="email" id="reset-email" name="email" value="<?= e($email) ?>"
+                           placeholder="আপনার অ্যাকাউন্টের ইমেইল ঠিকানা" autocomplete="email" required>
+                    <p class="reset-error" data-error="email" hidden></p>
                 </div>
-                <div class="panel-body">
-                    <p style="margin:0 0 14px;font-size:15px;line-height:1.65">
-                        আপনার NID, সেলফি ও ইমেইল কোড অ্যাডমিনের কাছে পৌঁছেছে। অনুমোদন পেলে পুরনো Authenticator সেটআপ মুছে যাবে — চাইলে পরে আবার চালু করতে পারবেন।
-                    </p>
-                    <a class="btn btn-primary login-submit" href="<?= e(repdoc_url('public/login/')) ?>" style="text-align:center;text-decoration:none">
-                        লগইনে ফিরুন
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                    </a>
-                </div>
-            </section>
-            <?php elseif ($step === 1): ?>
-            <section class="panel login-card" aria-labelledby="resetPanelTitle">
-                <div class="panel-head">
-                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-mail"/></svg></span>
-                    <div>
-                        <h2 id="resetPanelTitle">ধাপ ১ — ইমেইল কোড নিন</h2>
-                        <p>অ্যাকাউন্টের ইমেইল ঠিকানায় একটি কোড পাঠানো হবে।</p>
-                    </div>
-                </div>
-                <div class="panel-body">
-                    <form method="post" novalidate>
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="send">
-                        <div class="field">
-                            <label for="email">অ্যাকাউন্টের ইমেইল</label>
-                            <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                                   autocomplete="email" required autofocus>
-                        </div>
-                        <button type="submit" class="btn btn-primary login-submit">
-                            কোড পাঠান
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </button>
-                    </form>
-                    <div class="otp-actions">
-                        <a class="otp-back" href="<?= e(repdoc_url('public/login/')) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg>
-                            লগইনে ফিরুন
-                        </a>
-                    </div>
-                </div>
-            </section>
-            <?php else: ?>
-            <section class="panel login-card" aria-labelledby="resetPanelTitle">
-                <div class="panel-head">
-                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-id"/></svg></span>
-                    <div>
-                        <h2 id="resetPanelTitle">ধাপ ২ — পরিচয় যাচাই</h2>
-                        <p><strong><?= e(repdoc_otp_mask_email($email)) ?></strong> ঠিকানায় পাঠানো কোড, NID ও সেলফি জমা দিন।</p>
-                    </div>
-                </div>
-                <div class="panel-body">
-                    <form method="post" enctype="multipart/form-data" novalidate>
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="submit">
-                        <div class="field">
-                            <label for="code">ইমেইলে পাঠানো ৬ ডিজিটের কোড</label>
-                            <input type="text" id="code" name="code" class="otp-input"
-                                   inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
-                                   autocomplete="one-time-code" placeholder="000000" required autofocus>
-                        </div>
-                        <div class="field">
-                            <label for="nid_photo">NID কার্ডের ছবি (JPG/PNG, সর্বোচ্চ ৫ MB)</label>
-                            <input type="file" id="nid_photo" name="nid_photo" accept="image/jpeg,image/png" required>
-                        </div>
-                        <div class="field">
-                            <label for="selfie">আপনার সেলফি (JPG/PNG, সর্বোচ্চ ৫ MB)</label>
-                            <input type="file" id="selfie" name="selfie" accept="image/jpeg,image/png" required>
-                        </div>
-                        <div class="field">
-                            <label for="reason">রিসেটের কারণ (ঐচ্ছিক)</label>
-                            <input type="text" id="reason" name="reason" maxlength="255"
-                                   placeholder="যেমন: ফোন বদল — Authenticator হারিয়েছে">
-                        </div>
-                        <button type="submit" class="btn btn-primary login-submit">
-                            আবেদন জমা দিন
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </button>
-                    </form>
-                    <div class="otp-actions">
-                        <form method="post" novalidate>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="resend">
-                            <button type="submit" class="otp-resend" formnovalidate>
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg>
-                                নতুন কোড পাঠান
-                            </button>
-                        </form>
-                        <a class="otp-back" href="<?= e(repdoc_url('public/login/')) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg>
-                            লগইনে ফিরুন
-                        </a>
-                    </div>
-                    <p class="otp-note">জমা দেওয়া ছবি শুধু অ্যাডমিন দেখতে পারবেন; সিদ্ধান্তের পর ছবিগুলো মুছে ফেলা হয়।</p>
-                </div>
-            </section>
-            <?php endif; ?>
-
-        </div>
-
-        <aside class="login-brandpanel" aria-label="Repdoc পরিচিতি">
-            <a class="apply-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
-                <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" width="96" height="28">
+                <p class="reset-note">
+                    <span class="material-icons" aria-hidden="true">info</span>
+                    কোডটি ১০ মিনিট পর্যন্ত কার্যকর থাকবে।
+                </p>
+                <button type="submit" class="btn btn-primary reset-submit" data-submit>
+                    <span class="reset-spinner" hidden></span><span data-submit-label>কোড পাঠান</span>
+                </button>
+            </form>
+            <a class="reset-back" href="<?= e(repdoc_url('public/login/')) ?>">
+                <span class="material-icons" aria-hidden="true">arrow_back</span> লগইন পেজে ফিরুন
             </a>
+        </section>
 
-            <div class="login-pitch">
-                <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg> Account recovery</span>
-                <h1>Authenticator হারালেও অ্যাকাউন্ট ফিরে পাওয়া যাবে</h1>
-                <p>NID, সেলফি ও ইমেইল কোড দিয়ে পরিচয় যাচাইয়ের পর অ্যাডমিন আপনার 2FA রিসেট করে দেবেন।</p>
+        <section data-panel="2" <?= $viewStep !== 2 ? 'hidden' : '' ?>>
+            <h2 tabindex="-1">ধাপ ২ — পরিচয় যাচাই</h2>
+            <p class="reset-masked">কোড পাঠানো হয়েছে <strong data-masked><?= e($maskedEmail) ?></strong> ঠিকানায়</p>
+            <form data-form="submit" method="post" enctype="multipart/form-data" novalidate>
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="submit">
+                <div class="field">
+                    <label for="reset-code">ইমেইলে পাঠানো ৬ ডিজিটের কোড</label>
+                    <input type="text" id="reset-code" name="code" class="reset-code"
+                           inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                           autocomplete="one-time-code" placeholder="000000" required>
+                    <p class="reset-error" data-error="code" hidden></p>
+                </div>
+                <div class="reset-uploads">
+                    <div class="field">
+                        <span class="reset-upload-label" id="reset-nid-label">NID কার্ডের ছবি</span>
+                        <label class="reset-drop" data-drop="nid_photo" aria-labelledby="reset-nid-label">
+                            <input type="file" name="nid_photo" accept="image/jpeg,image/png" required>
+                            <span class="material-icons reset-drop-icon" aria-hidden="true">badge</span>
+                            <span class="reset-drop-text">ছবি বাছুন বা এখানে ছাড়ুন</span>
+                            <span class="reset-drop-hint">JPG/PNG · সর্বোচ্চ ৫ MB</span>
+                            <img class="reset-thumb" alt="" hidden>
+                            <span class="reset-progress" hidden><span></span></span>
+                        </label>
+                        <button type="button" class="reset-remove" data-remove="nid_photo" hidden>ছবি সরান</button>
+                        <p class="reset-error" data-error="nid_photo" hidden></p>
+                    </div>
+                    <div class="field">
+                        <span class="reset-upload-label" id="reset-selfie-label">আপনার সেলফি</span>
+                        <label class="reset-drop" data-drop="selfie" aria-labelledby="reset-selfie-label">
+                            <input type="file" name="selfie" accept="image/jpeg,image/png" required>
+                            <span class="material-icons reset-drop-icon" aria-hidden="true">photo_camera</span>
+                            <span class="reset-drop-text">ছবি বাছুন বা এখানে ছাড়ুন</span>
+                            <span class="reset-drop-hint">JPG/PNG · সর্বোচ্চ ৫ MB</span>
+                            <img class="reset-thumb" alt="" hidden>
+                            <span class="reset-progress" hidden><span></span></span>
+                        </label>
+                        <button type="button" class="reset-remove" data-remove="selfie" hidden>ছবি সরান</button>
+                        <p class="reset-error" data-error="selfie" hidden></p>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="reset-reason">রিসেটের কারণ (ঐচ্ছিক)</label>
+                    <input type="text" id="reset-reason" name="reason" maxlength="255"
+                           placeholder="যেমন: ফোন বদল — Authenticator হারিয়েছে">
+                </div>
+                <button type="submit" class="btn btn-primary reset-submit" data-submit>
+                    <span class="reset-spinner" hidden></span><span data-submit-label>আবেদন জমা দিন</span>
+                </button>
+            </form>
+            <form data-form="resend" method="post" class="reset-resend-form">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="resend">
+                <button type="submit" class="reset-resend" data-resend data-wait="<?= $resendWait ?>" formnovalidate>
+                    <span class="material-icons" aria-hidden="true">mail</span>
+                    <span data-resend-label>কোড আবার পাঠান</span>
+                </button>
+            </form>
+            <a class="reset-back" href="<?= e(repdoc_url('public/login/')) ?>">
+                <span class="material-icons" aria-hidden="true">arrow_back</span> লগইন পেজে ফিরুন
+            </a>
+        </section>
+
+        <section data-panel="3" <?= $viewStep !== 3 ? 'hidden' : '' ?>>
+            <div class="reset-done">
+                <span class="material-icons reset-done-icon" aria-hidden="true">check_circle</span>
+                <h2 tabindex="-1">আবেদন জমা হয়েছে</h2>
+                <p>অ্যাডমিন যাচাই করে সিদ্ধান্ত জানাবেন। অনুমোদন হলে আবার 2FA চালু করতে পারবেন।</p>
+                <a class="btn btn-primary reset-submit" href="<?= e(repdoc_url('public/login/')) ?>">লগইন পেজে যান</a>
             </div>
-
-            <p class="login-panel-foot">
-                <a href="<?= e(repdoc_url('/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg> সাইটে ফিরুন</a>
-            </p>
-        </aside>
+        </section>
     </main>
 
-    <?php repdoc_render_bdris_footer(); ?>
-    <script src="<?= e(repdoc_url('src/assets/js/auth.js?v=1')) ?>" defer></script>
+    <footer class="reset-footer">© <?= strtr(date('Y'), ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯']) ?> Repdoc · বগুড়া, বাংলাদেশ</footer>
+    <div class="reset-toasts" data-toasts aria-live="polite"></div>
+    <script>window.__resetCsrf = <?= json_encode(csrf_token()) ?>;</script>
+    <script defer src="<?= e(repdoc_url('src/assets/js/2fa-reset.js?v=1')) ?>"></script>
 </body>
 </html>

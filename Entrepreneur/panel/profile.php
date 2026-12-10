@@ -252,7 +252,7 @@ udc_notice();
                 <div class="udc-info-row"><span class="k">সর্বশেষ লগইন</span><span class="v"><?= e($fmtDate($row['last_login_at'] ?? '')) ?></span></div>
             </div>
             <p style="margin:12px 0 0;font-size:.78rem;color:var(--text-muted)">অফিসের তথ্য বদলাতে <a href="office.php">অফিস সেটিংস</a> পেজে যান।</p>
-            <p style="margin:6px 0 0;font-size:.78rem;color:var(--text-muted)">বাড়তি সুরক্ষা চাইলে <a href="<?= e(repdoc_url('public/2fa/')) ?>">দুই ধাপ যাচাই (2FA)</a> চালু বা বন্ধ করতে পারেন — এটি ঐচ্ছিক।</p>
+            <p style="margin:6px 0 0;font-size:.78rem;color:var(--text-muted)">পাসওয়ার্ড, দুই ধাপ যাচাই (2FA) ও লগড ইন ব্রাউজারের সেটিংস <a href="<?= e(repdoc_url('Entrepreneur/panel/accountsecurity.php')) ?>">অ্যাকাউন্ট সিকিউরিটি</a> পেজে পাবেন।</p>
         </div>
     </div>
 

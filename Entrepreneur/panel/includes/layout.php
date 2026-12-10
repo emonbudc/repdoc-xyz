@@ -107,6 +107,8 @@ function udc_nav_items(): array
 
     $items['profile.php'] = ['label' => 'প্রোফাইল', 'icon' => 'a-user', 'url' => 'Entrepreneur/panel/profile.php'];
 
+    $items['accountsecurity.php'] = ['label' => 'অ্যাকাউন্ট সিকিউরিটি', 'icon' => 'a-lock', 'url' => 'Entrepreneur/panel/accountsecurity.php'];
+
     $flat = [];
     foreach ($items as $key => $item) {
         if (!empty($item['children']) && is_array($item['children']) && count($item['children']) === 1) {

@@ -181,7 +181,7 @@ admin_notice();
             <div class="adm-info-row"><span class="k">ব্যালেন্স</span><span class="v"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span></div>
             <div class="adm-info-row"><span class="k">যোগদান</span><span class="v"><?= e($fmtDate($row['created_at'] ?? '')) ?></span></div>
             <div class="adm-info-row"><span class="k">সর্বশেষ লগইন</span><span class="v"><?= e($fmtDate($row['last_login_at'] ?? '')) ?></span></div>
-            <div class="adm-info-row"><span class="k">দুই ধাপ যাচাই (2FA)</span><span class="v"><a href="<?= e(repdoc_url('public/2fa/')) ?>">সেটিংস — ঐচ্ছিক</a></span></div>
+            <div class="adm-info-row"><span class="k">অ্যাকাউন্ট সিকিউরিটি</span><span class="v"><a href="accountsecurity.php">পাসওয়ার্ড, 2FA ও ডিভাইস</a></span></div>
         </div>
     </div>
 </div>

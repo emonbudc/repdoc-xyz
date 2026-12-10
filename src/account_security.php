@@ -1,0 +1,528 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Repdoc — account security page (shared by admin + UDC panels).
+ *
+ * One place for password change, optional TOTP 2FA and the bound
+ * device / session state. Rendered inside each panel's own shell
+ * (admin/accountsecurity.php, Entrepreneur/panel/accountsecurity.php);
+ * every action is Ajax (JSON, same URL, CSRF-rotating) with loading
+ * feedback in the UI. Reuses the exact server rules of the profile
+ * password form and public/2fa/ (current password required, device
+ * unbind on password change, TOTP replay protection + failure lock).
+ */
+
+require_once __DIR__ . '/bootstrap.php';
+
+if (!function_exists('repdoc_acctsec_json')) {
+    function repdoc_acctsec_json(array $payload, int $status = 200): never
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+if (!function_exists('repdoc_acctsec_state')) {
+    /** Live security state for the banner ring / pills / cards. */
+    function repdoc_acctsec_state(int $userId): array
+    {
+        $totpRow = repdoc_totp_row($userId);
+        $enrolled = $totpRow !== null && trim((string) ($totpRow['secret'] ?? '')) !== '';
+        $device = repdoc_device_row($userId);
+        $done = 1 + ($device !== null ? 1 : 0) + ($enrolled ? 1 : 0);
+        return [
+            'totp_enrolled' => $enrolled,
+            'totp_enrolled_at' => $enrolled ? (string) ($totpRow['enrolled_at'] ?? '') : '',
+            'device_bound' => $device !== null,
+            'device_label' => $device !== null ? (string) ($device['label'] ?? '') : '',
+            'device_bound_at' => $device !== null ? (string) ($device['bound_at'] ?? '') : '',
+            'device_last_seen' => $device !== null ? (string) ($device['last_seen'] ?? '') : '',
+            'device_is_this' => $device !== null && repdoc_device_cookie_matches($userId),
+            'score_done' => $done,
+            'score_total' => 3,
+        ];
+    }
+}
+
+if (!function_exists('repdoc_acctsec_handle_ajax')) {
+    /** Handle an Ajax POST for the account security page; never returns on POST. */
+    function repdoc_acctsec_handle_ajax(array $me): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return;
+        }
+        $userId = (int) $me['id'];
+        if (!csrf_verify_request()) {
+            repdoc_acctsec_json(['ok' => false, 'error' => 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'], 403);
+        }
+        $action = (string) ($_POST['action'] ?? '');
+        $db = repdoc_db();
+
+        if ($action === 'password') {
+            $limit = repdoc_rate_limit('acctsec_password', (string) $userId, 10, 900);
+            if (!$limit['ok']) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'current_password',
+                    'error' => 'অনেকবার চেষ্টা করা হয়েছে। ' . max(1, (int) ceil(((int) $limit['retry_after']) / 60)) . ' মিনিট পর আবার চেষ্টা করুন।']);
+            }
+            $row = repdoc_user_by_id($userId);
+            $current = (string) ($_POST['current_password'] ?? '');
+            $new = (string) ($_POST['new_password'] ?? '');
+            $confirm = (string) ($_POST['confirm_password'] ?? '');
+            if ($row === null || !$db) {
+                repdoc_acctsec_json(['ok' => false, 'error' => 'পাসওয়ার্ড বদল হয়নি — আবার চেষ্টা করুন।']);
+            }
+            if (!password_verify($current, (string) ($row['password'] ?? ''))) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'current_password', 'popup' => true,
+                    'error' => 'বর্তমান পাসওয়ার্ড ভুল']);
+            }
+            if (strlen($new) < 8) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'new_password',
+                    'error' => 'কমপক্ষে ৮ অক্ষর হতে হবে']);
+            }
+            if ($new === $current) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'new_password',
+                    'error' => 'নতুন পাসওয়ার্ড আগেরটার মতো হতে পারবে না']);
+            }
+            if ($new !== $confirm) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'confirm_password',
+                    'error' => 'দুটি পাসওয়ার্ড মিলছে না']);
+            }
+            try {
+                $db->prepare('UPDATE users SET password = ? WHERE id = ?')
+                   ->execute([password_hash($new, PASSWORD_DEFAULT), $userId]);
+                repdoc_device_unbind($userId);
+            } catch (Throwable $ex) {
+                repdoc_acctsec_json(['ok' => false, 'error' => 'পাসওয়ার্ড বদল হয়নি — আবার চেষ্টা করুন।']);
+            }
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                @session_regenerate_id(true);
+            }
+            repdoc_acctsec_json(['ok' => true,
+                'message' => 'পাসওয়ার্ড বদলানো হয়েছে',
+                'note' => 'সব ডিভাইস unbind হয়ে গেছে — পরের লগইনে এই ডিভাইস আবার বাঁধা হবে।',
+                'state' => repdoc_acctsec_state($userId)]);
+        }
+
+        if ($action === 'totp_secret') {
+            if (repdoc_totp_enrolled($userId)) {
+                repdoc_acctsec_json(['ok' => false, 'error' => '2FA ইতিমধ্যে চালু আছে।',
+                    'state' => repdoc_acctsec_state($userId)]);
+            }
+            $secret = (string) ($_SESSION['repdoc_totp_setup_secret'] ?? '');
+            if ($secret === '') {
+                $secret = repdoc_totp_new_secret();
+                $_SESSION['repdoc_totp_setup_secret'] = $secret;
+            }
+            repdoc_acctsec_json(['ok' => true,
+                'secret' => trim(chunk_split($secret, 4, ' ')),
+                'qr_svg' => repdoc_totp_qr_svg(repdoc_totp_uri((string) $me['email'], $secret))]);
+        }
+
+        if ($action === 'totp_confirm') {
+            $secret = (string) ($_SESSION['repdoc_totp_setup_secret'] ?? '');
+            if ($secret === '') {
+                repdoc_acctsec_json(['ok' => false, 'error' => 'সেটআপের মেয়াদ শেষ — আবার শুরু করুন।']);
+            }
+            $matched = repdoc_totp_match_step($secret, (string) ($_POST['code'] ?? ''));
+            if ($matched === null) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'totp_code',
+                    'error' => 'কোড মিলছে না, আবার চেষ্টা করুন']);
+            }
+            if (!repdoc_totp_enroll($userId, $secret, $matched)) {
+                repdoc_acctsec_json(['ok' => false, 'error' => 'সেটআপ সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।']);
+            }
+            unset($_SESSION['repdoc_totp_setup_secret']);
+            repdoc_acctsec_json(['ok' => true, 'message' => '2FA চালু হয়েছে',
+                'state' => repdoc_acctsec_state($userId)]);
+        }
+
+        if ($action === 'totp_disable') {
+            $result = repdoc_totp_verify($userId, (string) ($_POST['code'] ?? ''));
+            if ($result['status'] === 'ok') {
+                if (!repdoc_totp_remove($userId)) {
+                    repdoc_acctsec_json(['ok' => false, 'error' => '2FA বন্ধ করা যায়নি — আবার চেষ্টা করুন।']);
+                }
+                repdoc_acctsec_json(['ok' => true, 'message' => '2FA বন্ধ করা হয়েছে',
+                    'state' => repdoc_acctsec_state($userId)]);
+            }
+            if ($result['status'] === 'replay') {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'totp_disable_code',
+                    'error' => 'এই কোডটি ইতিমধ্যে ব্যবহার হয়ে গেছে — অ্যাপে নতুন কোড আসা পর্যন্ত অপেক্ষা করুন।']);
+            }
+            if ($result['status'] === 'locked') {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'totp_disable_code', 'locked' => true,
+                    'error' => 'অনেকবার ভুল কোড — ' . (int) ($result['minutes'] ?? 30) . ' মিনিট পর আবার চেষ্টা করুন']);
+            }
+            if ($result['status'] === 'invalid') {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'totp_disable_code',
+                    'error' => 'কোডটি সঠিক নয়। আরও ' . (int) ($result['remaining'] ?? 0) . ' বার ভুল হলে কোড যাচাই সাময়িকভাবে লক হয়ে যাবে।']);
+            }
+            repdoc_acctsec_json(['ok' => false,
+                'error' => (string) ($result['error'] ?? 'কোড যাচাই করা যাচ্ছে না।')]);
+        }
+
+        repdoc_acctsec_json(['ok' => false, 'error' => 'অনুরোধটি বোঝা যায়নি — আবার চেষ্টা করুন।'], 400);
+    }
+}
+
+if (!function_exists('repdoc_acctsec_bn_date')) {
+    function repdoc_acctsec_bn_date(string $value): string
+    {
+        $ts = strtotime($value);
+        if (!$ts) return '—';
+        $months = [1 => 'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+                   'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        $bn = static fn ($n) => strtr((string) $n, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+                                                    '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+        return $bn(date('j', $ts)) . ' ' . $months[(int) date('n', $ts)] . ' ' . $bn(date('Y', $ts));
+    }
+}
+
+if (!function_exists('repdoc_acctsec_render')) {
+    /** Render the account security content inside the caller's panel shell. */
+    function repdoc_acctsec_render(array $me): void
+    {
+        $userId = (int) $me['id'];
+        $state = repdoc_acctsec_state($userId);
+        $name = trim((string) ($me['fullname'] ?? '')) !== '' ? (string) $me['fullname'] : (string) $me['email'];
+        $roleLabel = ($me['role'] ?? '') === 'admin' ? 'অ্যাডমিন' : 'উদ্যোক্তা';
+        $photoUrl = repdoc_profile_photo_url($userId);
+        $initial = mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8');
+        $enrolled = $state['totp_enrolled'];
+        $ringCirc = 188.5; // 2πr, r=30
+        $ringOff = $ringCirc * (1 - $state['score_done'] / $state['score_total']);
+        $bn = static fn ($n) => strtr((string) $n, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+                                                    '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+        ?>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=1')) ?>">
+<div class="acctsec" id="acctsec"
+     data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
+     data-reset-url="<?= e(repdoc_url('public/2fa-reset/')) ?>">
+    <div class="admin-page-head">
+        <div>
+            <p class="kicker">Account</p>
+            <h1 class="admin-title">অ্যাকাউন্ট সিকিউরিটি</h1>
+            <p class="admin-sub">পাসওয়ার্ড, 2FA আর লগড ইন ব্রাউজার — সব সুরক্ষা সেটিংস এক জায়গায়।</p>
+        </div>
+    </div>
+
+    <div class="acctsec-banner">
+        <?php if ($photoUrl !== ''): ?>
+            <img class="acctsec-avatar" src="<?= e($photoUrl) ?>" alt="">
+        <?php else: ?>
+            <span class="acctsec-avatar acctsec-avatar-initial" aria-hidden="true"><?= e($initial) ?></span>
+        <?php endif; ?>
+        <div class="acctsec-banner-main">
+            <div class="acctsec-banner-name"><?= e($name) ?></div>
+            <div class="acctsec-banner-contact"><?= e((string) $me['email']) ?></div>
+            <div class="acctsec-pills">
+                <span class="adm-pill-glass is-blue"><?= e($roleLabel) ?></span>
+                <span class="adm-pill-glass <?= $state['device_bound'] ? 'is-green' : 'is-amber' ?>" data-pill="device">
+                    <?= $state['device_bound'] ? 'ডিভাইস বাঁধা আছে' : 'ডিভাইস বাঁধা নেই' ?>
+                </span>
+                <span class="adm-pill-glass <?= $enrolled ? 'is-green' : 'is-amber' ?>" data-pill="totp">
+                    <?= $enrolled ? '2FA চালু' : '2FA বন্ধ' ?>
+                </span>
+            </div>
+        </div>
+        <div class="acctsec-ring-wrap">
+            <svg class="acctsec-ring" width="76" height="76" viewBox="0 0 76 76" role="img"
+                 aria-label="সুরক্ষা অবস্থা <?= $bn($state['score_done']) ?>/<?= $bn($state['score_total']) ?>">
+                <circle class="acctsec-ring-track" cx="38" cy="38" r="30"></circle>
+                <circle class="acctsec-ring-fill" cx="38" cy="38" r="30"
+                        stroke-dasharray="<?= $ringCirc ?>" stroke-dashoffset="<?= round($ringOff, 1) ?>"></circle>
+            </svg>
+            <div class="acctsec-ring-center"><strong data-ring-text><?= $bn($state['score_done']) ?>/<?= $bn($state['score_total']) ?></strong></div>
+            <div class="acctsec-ring-caption">সুরক্ষা অবস্থা</div>
+        </div>
+    </div>
+
+    <div data-view="list">
+        <div class="acctsec-list-card">
+            <button type="button" class="acctsec-row" data-open="password">
+                <span class="acctsec-chip acctsec-chip-blue"><span class="material-icons" aria-hidden="true">lock</span></span>
+                <span class="acctsec-row-main">
+                    <span class="acctsec-row-title">পাসওয়ার্ড পরিবর্তন</span>
+                    <span class="acctsec-row-sub" data-sub="password">পাসওয়ার্ড সেট করা আছে</span>
+                </span>
+                <span class="acctsec-status acctsec-status-blue" data-status="password">সেট করা আছে</span>
+                <span class="material-icons acctsec-chev" aria-hidden="true">chevron_right</span>
+                <span class="acctsec-more">বিস্তারিত <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+            </button>
+            <button type="button" class="acctsec-row" data-open="totp">
+                <span class="acctsec-chip acctsec-chip-green"><span class="material-icons" aria-hidden="true">phonelink_lock</span></span>
+                <span class="acctsec-row-main">
+                    <span class="acctsec-row-title">2FA · Google Authenticator</span>
+                    <span class="acctsec-row-sub" data-sub="totp">
+                        <span class="acctsec-dot <?= $enrolled ? 'is-on' : 'is-off' ?>"></span>
+                        <?= $enrolled ? 'চালু আছে' : 'বন্ধ আছে' ?>
+                    </span>
+                </span>
+                <span class="acctsec-status <?= $enrolled ? 'acctsec-status-green' : 'acctsec-status-amber' ?>" data-status="totp">
+                    <?= $enrolled ? 'চালু আছে' : 'বন্ধ আছে' ?>
+                </span>
+                <span class="material-icons acctsec-chev" aria-hidden="true">chevron_right</span>
+                <span class="acctsec-more">বিস্তারিত <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+            </button>
+            <button type="button" class="acctsec-row" data-open="device">
+                <span class="acctsec-chip acctsec-chip-teal"><span class="material-icons" aria-hidden="true">devices</span></span>
+                <span class="acctsec-row-main">
+                    <span class="acctsec-row-title">লগড ইন ব্রাউজার</span>
+                    <span class="acctsec-row-sub" data-sub="device">
+                        <?= $state['device_bound']
+                            ? e($state['device_label']) . ($state['device_is_this'] ? ' · এই ডিভাইস' : '')
+                            : 'কোনো ডিভাইস বাঁধা নেই' ?>
+                    </span>
+                </span>
+                <span class="acctsec-status <?= $state['device_bound'] ? 'acctsec-status-green' : 'acctsec-status-amber' ?>" data-status="device">
+                    <?= $state['device_bound'] ? ($state['device_is_this'] ? 'এই ডিভাইস' : 'বাঁধা আছে') : 'বাঁধা নেই' ?>
+                </span>
+                <span class="material-icons acctsec-chev" aria-hidden="true">chevron_right</span>
+                <span class="acctsec-more">বিস্তারিত <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+            </button>
+        </div>
+    </div>
+
+    <div data-view="password" hidden>
+        <button type="button" class="acctsec-back" data-back>
+            <span class="material-icons" aria-hidden="true">arrow_back</span> ফিরে যান
+        </button>
+        <section class="panel acctsec-panel">
+            <div class="panel-head">
+                <span class="acctsec-chip acctsec-chip-blue"><span class="material-icons" aria-hidden="true">lock</span></span>
+                <h2 tabindex="-1">পাসওয়ার্ড পরিবর্তন</h2>
+            </div>
+            <div class="panel-body">
+                <div class="acctsec-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                <form class="acctsec-form" data-form="password" novalidate>
+                    <div class="acctsec-banner-ok" data-success hidden role="status"></div>
+                    <div class="field">
+                        <label for="acctsec-current">বর্তমান পাসওয়ার্ড</label>
+                        <span class="acctsec-input-wrap">
+                            <input type="password" id="acctsec-current" name="current_password"
+                                   placeholder="বর্তমান পাসওয়ার্ড দিন" autocomplete="current-password">
+                            <button type="button" class="acctsec-eye" data-eye aria-label="পাসওয়ার্ড দেখান">
+                                <span class="material-icons" aria-hidden="true">visibility</span>
+                            </button>
+                        </span>
+                        <p class="acctsec-error" data-error="current_password" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label for="acctsec-new">নতুন পাসওয়ার্ড</label>
+                        <span class="acctsec-input-wrap">
+                            <input type="password" id="acctsec-new" name="new_password"
+                                   placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" autocomplete="new-password">
+                            <button type="button" class="acctsec-eye" data-eye aria-label="পাসওয়ার্ড দেখান">
+                                <span class="material-icons" aria-hidden="true">visibility</span>
+                            </button>
+                        </span>
+                        <div class="acctsec-meter" data-meter hidden>
+                            <span></span><span></span><span></span><span></span>
+                            <em data-meter-label></em>
+                        </div>
+                        <p class="acctsec-error" data-error="new_password" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label for="acctsec-confirm">নতুন পাসওয়ার্ড আবার লিখুন</label>
+                        <span class="acctsec-input-wrap">
+                            <input type="password" id="acctsec-confirm" name="confirm_password"
+                                   placeholder="নতুন পাসওয়ার্ড আবার লিখুন" autocomplete="new-password">
+                            <button type="button" class="acctsec-eye" data-eye aria-label="পাসওয়ার্ড দেখান">
+                                <span class="material-icons" aria-hidden="true">visibility</span>
+                            </button>
+                        </span>
+                        <p class="acctsec-error" data-error="confirm_password" hidden></p>
+                    </div>
+                    <p class="acctsec-caps" data-caps hidden>
+                        <span class="material-icons" aria-hidden="true">keyboard_capslock</span> Caps Lock চালু আছে
+                    </p>
+                    <p class="acctsec-note">
+                        <span class="material-icons" aria-hidden="true">info</span>
+                        পাসওয়ার্ড বদলালে সব ডিভাইস unbind হয়ে যাবে।
+                    </p>
+                    <button type="submit" class="btn btn-primary acctsec-submit" data-submit>
+                        <span class="acctsec-spinner" hidden></span><span data-submit-label>পাসওয়ার্ড বদলান</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div data-view="totp" hidden>
+        <button type="button" class="acctsec-back" data-back>
+            <span class="material-icons" aria-hidden="true">arrow_back</span> ফিরে যান
+        </button>
+        <section class="panel acctsec-panel">
+            <div class="panel-head">
+                <span class="acctsec-chip acctsec-chip-green"><span class="material-icons" aria-hidden="true">phonelink_lock</span></span>
+                <h2 tabindex="-1">2FA · Google Authenticator</h2>
+                <span class="acctsec-status <?= $enrolled ? 'acctsec-status-green' : 'acctsec-status-amber' ?>" data-status="totp-head">
+                    <?= $enrolled ? 'চালু আছে' : 'বন্ধ আছে' ?>
+                </span>
+            </div>
+            <div class="panel-body">
+                <div class="acctsec-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="acctsec-banner-ok" data-totp-success hidden role="status"></div>
+
+                <div data-totp-off <?= $enrolled ? 'hidden' : '' ?>>
+                    <p class="acctsec-lead">নতুন ডিভাইসে লগইনের সময় অতিরিক্ত যাচাই।</p>
+                    <ol class="acctsec-steps" data-totp-steps>
+                        <li class="is-active"><span>১</span> অ্যাপে QR স্ক্যান</li>
+                        <li><span>২</span> কোড দিন</li>
+                        <li><span>৩</span> চালু</li>
+                    </ol>
+                    <div data-totp-step="1">
+                        <div class="acctsec-qr" data-qr>
+                            <span class="acctsec-spinner acctsec-spinner-dark"></span>
+                        </div>
+                        <p class="acctsec-secret-label">স্ক্যান না হলে এই কী অ্যাপে লিখুন — গোপন রাখুন</p>
+                        <div class="acctsec-secret">
+                            <code data-secret>····</code>
+                            <button type="button" class="acctsec-copy" data-copy aria-label="সিক্রেট কী কপি করুন">
+                                <span class="material-icons" aria-hidden="true">content_copy</span>
+                            </button>
+                        </div>
+                        <button type="button" class="btn btn-primary acctsec-submit" data-totp-next>
+                            <span class="acctsec-spinner" hidden></span><span>স্ক্যান হয়েছে, পরের ধাপ</span>
+                        </button>
+                    </div>
+                    <form data-form="totp-confirm" data-totp-step="2" hidden novalidate>
+                        <div class="field">
+                            <label for="acctsec-totp-code">অ্যাপের ৬ ডিজিটের কোড</label>
+                            <input type="text" id="acctsec-totp-code" name="code" class="acctsec-code"
+                                   inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+                            <p class="acctsec-error" data-error="totp_code" hidden></p>
+                        </div>
+                        <button type="submit" class="btn btn-primary acctsec-submit" data-submit>
+                            <span class="acctsec-spinner" hidden></span><span data-submit-label>2FA চালু করুন</span>
+                        </button>
+                        <button type="button" class="acctsec-textbtn" data-totp-prev>আগের ধাপ</button>
+                    </form>
+                </div>
+
+                <div data-totp-on <?= $enrolled ? '' : 'hidden' ?>>
+                    <p class="acctsec-lead" data-totp-since>
+                        চালু হয়েছে: <?= $enrolled ? e(repdoc_acctsec_bn_date($state['totp_enrolled_at'])) : '' ?>
+                    </p>
+                    <form data-form="totp-disable" novalidate>
+                        <div class="field">
+                            <label for="acctsec-totp-disable-code">বন্ধ করতে বর্তমান কোড দিন</label>
+                            <input type="text" id="acctsec-totp-disable-code" name="code" class="acctsec-code"
+                                   inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+                            <p class="acctsec-error" data-error="totp_disable_code" hidden></p>
+                        </div>
+                        <button type="submit" class="btn acctsec-btn-danger-outline acctsec-submit" data-submit>
+                            <span class="acctsec-spinner" hidden></span><span data-submit-label>2FA বন্ধ করুন</span>
+                        </button>
+                    </form>
+                    <button type="button" class="acctsec-textbtn" data-reset-open>অথেনটিকেটর হারিয়েছেন? রিসেট আবেদন করুন</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div data-view="device" hidden>
+        <button type="button" class="acctsec-back" data-back>
+            <span class="material-icons" aria-hidden="true">arrow_back</span> ফিরে যান
+        </button>
+        <section class="panel acctsec-panel">
+            <div class="panel-head">
+                <span class="acctsec-chip acctsec-chip-teal"><span class="material-icons" aria-hidden="true">devices</span></span>
+                <h2 tabindex="-1">লগড ইন ব্রাউজার</h2>
+            </div>
+            <div class="panel-body">
+                <div class="acctsec-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div data-device-body>
+                    <?php if ($state['device_bound']): ?>
+                    <div class="acctsec-device-row">
+                        <span class="material-icons acctsec-device-icon" aria-hidden="true">smartphone</span>
+                        <span class="acctsec-row-main">
+                            <span class="acctsec-row-title"><?= e($state['device_label']) ?></span>
+                            <span class="acctsec-row-sub">বাঁধা হয়েছে: <?= e(repdoc_acctsec_bn_date($state['device_bound_at'])) ?></span>
+                            <span class="acctsec-row-sub">শেষ সক্রিয়: <?= $state['device_is_this'] ? 'এখনই' : e(repdoc_acctsec_bn_date($state['device_last_seen'])) ?></span>
+                        </span>
+                        <?php if ($state['device_is_this']): ?>
+                            <span class="acctsec-status acctsec-status-green">এই ডিভাইস</span>
+                        <?php endif; ?>
+                    </div>
+                    <?php else: ?>
+                    <p class="acctsec-lead">কোনো ডিভাইস বাঁধা নেই — পরের লগইনে সেই ডিভাইস বাঁধা হবে।</p>
+                    <?php endif; ?>
+                    <p class="acctsec-note">
+                        <span class="material-icons" aria-hidden="true">info</span>
+                        একটি অ্যাকাউন্টে একটি ডিভাইসই বাঁধা থাকে। নতুন ডিভাইসে লগইন করলে এই ডিভাইস থেকে অনুমোদন লাগবে।
+                    </p>
+                    <p class="acctsec-note">
+                        <span class="material-icons" aria-hidden="true">info</span>
+                        ডিভাইস হারালে অ্যাডমিনের কাছে ডিভাইস রিসেট চাইতে হবে।
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel acctsec-panel">
+            <div class="panel-head">
+                <span class="acctsec-chip acctsec-chip-blue"><span class="material-icons" aria-hidden="true">schedule</span></span>
+                <h2>সেশন</h2>
+            </div>
+            <div class="panel-body">
+                <div class="adm-info-rows">
+                    <div class="adm-info-row"><span class="k">Idle timeout</span><span class="v">১ ঘণ্টা (শেষ কার্যকলাপ থেকে)</span></div>
+                    <div class="adm-info-row"><span class="k">নতুন ডিভাইস যাচাই</span><span class="v">পুরনো ডিভাইসের অনুমোদন অথবা 2FA কোড</span></div>
+                    <div class="adm-info-row"><span class="k">এই সেশন শেষ হতে বাকি</span><span class="v" data-session-timer>৫৯:৫৯</span></div>
+                </div>
+                <p class="acctsec-note">
+                    <span class="material-icons" aria-hidden="true">info</span>
+                    পেজে যেকোনো কাজ করলেই সময় আবার শুরু থেকে গোনা হয়। সেশন শেষ হলে আবার লগইন করতে হবে।
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <div class="acctsec-footer">© <?= $bn(date('Y')) ?> Repdoc · বগুড়া, বাংলাদেশ</div>
+
+    <div class="acctsec-modal" data-modal="disable-confirm" hidden>
+        <div class="acctsec-modal-card" role="dialog" aria-modal="true" aria-labelledby="acctsec-disable-title">
+            <h3 id="acctsec-disable-title">2FA বন্ধ করবেন?</h3>
+            <p>নতুন ডিভাইসে লগইনে তখন শুধু পুরনো ডিভাইসের অনুমোদনই ভরসা থাকবে।</p>
+            <div class="acctsec-modal-actions">
+                <button type="button" class="btn btn-secondary" data-modal-close>বাতিল</button>
+                <button type="button" class="btn acctsec-btn-danger" data-disable-yes>
+                    <span class="acctsec-spinner" hidden></span><span>হ্যাঁ, বন্ধ করুন</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="acctsec-modal" data-modal="reset-info" hidden>
+        <div class="acctsec-modal-card" role="dialog" aria-modal="true" aria-labelledby="acctsec-reset-title">
+            <h3 id="acctsec-reset-title">2FA রিসেট আবেদন</h3>
+            <p>অথেনটিকেটর হারালে ইমেইল কোড, NID কার্ডের ছবি আর সেলফি দিয়ে আবেদন করতে হয়। অ্যাডমিন যাচাই করে অনুমোদন দিলে 2FA মুছে যাবে, তখন আবার চালু করতে পারবেন।</p>
+            <div class="acctsec-modal-actions">
+                <button type="button" class="btn btn-secondary" data-modal-close>বাতিল</button>
+                <a class="btn btn-primary" href="<?= e(repdoc_url('public/2fa-reset/')) ?>">রিসেট আবেদন পেজে যান</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="acctsec-modal" data-modal="alert" hidden>
+        <div class="acctsec-modal-card" role="alertdialog" aria-modal="true" aria-labelledby="acctsec-alert-title">
+            <h3 id="acctsec-alert-title">সমস্যা হয়েছে</h3>
+            <p data-alert-text></p>
+            <div class="acctsec-modal-actions">
+                <button type="button" class="btn btn-primary" data-modal-close>ঠিক আছে</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="acctsec-toasts" data-toasts aria-live="polite"></div>
+</div>
+<script>window.__acctsecCsrf = <?= json_encode(csrf_token()) ?>;</script>
+<script defer src="<?= e(repdoc_url('src/assets/js/account-security.js?v=1')) ?>"></script>
+        <?php
+    }
+}

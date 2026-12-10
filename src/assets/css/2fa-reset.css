@@ -1,0 +1,170 @@
+/* Repdoc — 2FA reset application page. Profile-page language, light only. */
+
+.reset-body {
+    margin: 0; background: #F4F7FC; color: #12233F;
+    font-family: 'Anek Bangla', system-ui, sans-serif; font-size: 15px;
+}
+.reset-body .material-icons { font-size: 20px; line-height: 1; vertical-align: middle; }
+
+.reset-band {
+    background: linear-gradient(150deg, #0A2540 0%, #05080F 100%);
+    color: #fff; text-align: center; padding: 34px 20px 74px;
+}
+.reset-brand {
+    display: inline-flex; background: #fff; border-radius: 10px;
+    padding: 5px 10px; box-shadow: 0 10px 22px -16px rgba(0,0,0,.9); margin-bottom: 16px;
+}
+.reset-brand img { height: 28px; width: auto; display: block; }
+.reset-band h1 { font-size: 26px; font-weight: 800; margin: 0 0 6px; }
+.reset-band p { margin: 0; color: rgba(255,255,255,.72); font-size: 14px; }
+
+.reset-card {
+    max-width: 520px; margin: -52px auto 0; background: #fff;
+    border: 1px solid #DFE7F2; border-radius: 18px; padding: 24px;
+    box-shadow: 0 18px 40px -18px rgba(15,23,42,.25); position: relative;
+    animation: reset-rise .45s ease both;
+}
+@keyframes reset-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.reset-card h2 { font-size: 19px; font-weight: 700; margin: 0 0 16px; }
+.reset-card h2:focus { outline: none; }
+
+.reset-steps {
+    display: flex; align-items: center; gap: 8px; list-style: none;
+    margin: 0 0 20px; padding: 0;
+}
+.reset-steps li {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 600; color: #98A6BC; white-space: nowrap;
+}
+.reset-step-dot {
+    width: 26px; height: 26px; border-radius: 50%; background: #EEF2F8; color: #66758C;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; transition: background .3s ease, color .3s ease;
+}
+.reset-step-line { flex: 1 1 auto; height: 2px; background: #DFE7F2; border-radius: 2px; min-width: 14px; }
+.reset-steps li.is-active { color: #12233F; }
+.reset-steps li.is-active .reset-step-dot { background: linear-gradient(135deg, #1677FF, #1E4FE0); color: #fff; }
+.reset-steps li.is-done { color: #0e6b2e; }
+.reset-steps li.is-done .reset-step-dot { background: #12A065; color: #fff; }
+
+.reset-alert { border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-weight: 600; }
+.reset-alert-error { background: #FEF5F4; border: 1px solid #F3C6C0; color: #B42318; }
+.reset-alert-ok { background: #EAF8F1; border: 1px solid #BDE7CF; color: #0e6b2e; }
+
+.reset-card .field { margin-bottom: 14px; }
+.reset-card label, .reset-upload-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.reset-card input[type="email"], .reset-card input[type="text"] {
+    width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px;
+    border: 1px solid #CFDCF0; border-radius: 10px; font: inherit; background: #fff;
+}
+.reset-card input:focus { outline: 2px solid #0B57D0; outline-offset: 1px; border-color: #0B57D0; }
+.reset-code { font-size: 22px !important; letter-spacing: 8px; text-align: center; font-weight: 700; }
+.reset-error { color: #B42318; font-size: 13px; margin: 6px 0 0; }
+.reset-note { display: flex; gap: 8px; color: #66758C; font-size: 13px; margin: 12px 0; }
+.reset-note .material-icons { font-size: 18px; flex: 0 0 auto; }
+.reset-masked { color: #3D4E68; margin: -6px 0 16px; }
+
+.reset-submit {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 48px; padding: 12px 22px; border: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #1677FF, #1E4FE0); color: #fff;
+    font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; box-sizing: border-box;
+}
+.reset-submit:hover { filter: brightness(1.06); }
+.reset-submit[disabled] { opacity: .75; cursor: wait; }
+.reset-spinner {
+    width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+    animation: reset-spin .7s linear infinite; display: inline-block;
+}
+@keyframes reset-spin { to { transform: rotate(360deg); } }
+
+.reset-back {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    color: #0B57D0; font-weight: 600; text-decoration: none; margin-top: 10px;
+}
+.reset-resend-form { margin-top: 12px; }
+.reset-resend {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+    background: none; border: 0; cursor: pointer; font: inherit;
+    color: #0B57D0; font-weight: 600; padding: 6px 4px;
+}
+.reset-resend[disabled] { color: #98A6BC; cursor: wait; }
+
+.reset-uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.reset-drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; min-height: 138px; padding: 16px 12px; box-sizing: border-box;
+    border: 2px dashed #CFDCF0; border-radius: 14px; background: #F8FAFD;
+    cursor: pointer; text-align: center; position: relative; overflow: hidden;
+    transition: border-color .18s ease, background .18s ease;
+}
+.reset-drop:hover, .reset-drop.is-drag { border-color: #1677FF; background: #EEF4FF; }
+.reset-drop input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.reset-drop-icon { font-size: 34px; color: #0B57D0; }
+.reset-drop-text { font-weight: 600; font-size: 14px; }
+.reset-drop-hint { font-size: 12px; color: #66758C; }
+.reset-thumb {
+    max-width: 100%; max-height: 110px; border-radius: 10px; object-fit: cover;
+}
+.reset-drop.has-file .reset-drop-icon,
+.reset-drop.has-file .reset-drop-text,
+.reset-drop.has-file .reset-drop-hint { display: none; }
+.reset-progress {
+    display: block; width: 100%; height: 5px; border-radius: 99px;
+    background: #DFE7F2; overflow: hidden; margin-top: 8px;
+}
+.reset-progress span {
+    display: block; height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, #1677FF, #12A065); transition: width .5s ease;
+}
+.reset-remove {
+    background: none; border: 0; cursor: pointer; font: inherit; color: #B42318;
+    font-weight: 600; min-height: 40px; padding: 4px 2px;
+}
+.reset-shake { animation: reset-shake .4s ease; }
+@keyframes reset-shake {
+    0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); }
+}
+
+.reset-done { text-align: center; padding: 12px 0 4px; }
+.reset-done-icon { font-size: 64px; color: #12A065; animation: reset-pop .45s ease both; }
+@keyframes reset-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.reset-done h2 { margin: 10px 0 8px; }
+.reset-done p { color: #3D4E68; margin: 0 0 20px; }
+
+.reset-footer {
+    text-align: center; color: #66758C; font-size: 12px; padding: 22px 16px 30px;
+}
+.reset-toasts {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    z-index: 500; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    width: max-content; max-width: calc(100vw - 32px);
+}
+.reset-toast {
+    background: #0A2540; color: #fff; border-radius: 999px; padding: 10px 18px;
+    font-size: 14px; font-weight: 600; box-shadow: 0 12px 24px rgba(15,23,42,.3);
+    animation: reset-rise .3s ease both; text-align: center;
+}
+.reset-card button:focus-visible, .reset-card a:focus-visible, .reset-drop:focus-within {
+    outline: 2px solid #0B57D0; outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+    .reset-band { padding: 26px 16px 66px; }
+    .reset-band h1 { font-size: 22px; }
+    .reset-card { margin: -46px 14px 0; padding: 20px 16px; }
+    .reset-uploads { grid-template-columns: 1fr; }
+    .reset-steps li { font-size: 12px; }
+    .reset-card input { font-size: 16px; }
+    .reset-code { font-size: 22px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .reset-body *, .reset-body *::before, .reset-body *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+    .reset-spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+}

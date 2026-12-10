@@ -45,10 +45,30 @@ sort($ogImageOptions);
 
 $postAction = (string) ($_POST['action'] ?? (isset($_POST['audit_refresh']) ? 'audit_refresh' : ''));
 
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the src/my_union.php precedent ('refresh' => true, 'url' => ...). The
+ * no-JS path keeps the existing flash + redirect. flash_get() consumes
+ * the flash, so it is read only on the live path.
+ */
+$seoFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — পেজ রিলোড করে আবার চেষ্টা করুন।');
-        redirect('seo.php?tab=' . $tab);
+        $seoFinish('seo.php?tab=' . $tab);
     }
 
     switch ($postAction) {
@@ -73,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', $result['error']);
             }
-            redirect('seo.php?tab=controls');
+            $seoFinish('seo.php?tab=controls');
 
         case 'gsc_connect':
             @set_time_limit(90);
@@ -108,13 +128,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
                     }
                 }
             }
-            redirect('seo.php?tab=ov');
+            $seoFinish('seo.php?tab=ov');
 
         case 'gsc_disconnect':
             repdoc_gsc_token_delete();
             repdoc_gsc_cache_clear();
             flash_set('ok', 'Search Console ডিসকানেক্ট হয়েছে।');
-            redirect('seo.php?tab=ov');
+            $seoFinish('seo.php?tab=ov');
 
         case 'gsc_sync':
             @set_time_limit(120);
@@ -138,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('ok', 'Search Console sync সম্পন্ন।');
             }
-            redirect('seo.php?tab=ov');
+            $seoFinish('seo.php?tab=ov');
 
         case 'gsc_inspect':
             @set_time_limit(180);
@@ -167,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
 
             if ($targets === []) {
                 flash_set('error', 'Inspect করার পেজ বেছে নিন।');
-                redirect('seo.php?tab=ov');
+                $seoFinish('seo.php?tab=ov');
             }
 
             $done = 0;
@@ -193,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('ok', $done . 'টি URL inspected — পরের ব্যাচের জন্য আবার চাপুন।');
             }
-            redirect('seo.php?tab=ov');
+            $seoFinish('seo.php?tab=ov');
 
         case 'gsc_sitemap_submit':
             $submit = repdoc_gsc_sitemap_submit();
@@ -206,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', 'Sitemap জমা ব্যর্থ: ' . $submit['error']);
             }
-            redirect('seo.php?tab=ov');
+            $seoFinish('seo.php?tab=ov');
 
         case 'indexnow_submit':
             @set_time_limit(120);
@@ -220,14 +240,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', 'IndexNow সাবমিশন ব্যর্থ: ' . $inResult['error'] . ($inResult['status'] > 0 ? ' (HTTP ' . $inResult['status'] . ')' : ''));
             }
-            redirect('seo.php?tab=ov');
+            $seoFinish('seo.php?tab=ov');
 
         case 'pixel_save':
             // Ported from admin/meta-pixel.php — same file, same validation.
             $pixelEnvId = trim(repdoc_env('META_PIXEL_ID', ''));
             if ($pixelEnvId !== '') {
                 flash_set('error', 'Pixel ID এখন environment (META_PIXEL_ID) থেকে আসছে — সেখানে বদলাতে হবে।');
-                redirect('seo.php?tab=settings');
+                $seoFinish('seo.php?tab=settings');
             }
             $pixelId = trim((string) ($_POST['pixel_id'] ?? ''));
             if (!empty($_POST['clear'])) {
@@ -235,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             }
             if ($pixelId !== '' && preg_match('/^\d{6,20}$/', $pixelId) !== 1) {
                 flash_set('error', 'Pixel ID সঠিক নয় — শুধু সংখ্যার আইডিটা বসান (যেমন 123456789012345)।');
-                redirect('seo.php?tab=settings');
+                $seoFinish('seo.php?tab=settings');
             }
             $pixelPayload = json_encode(['pixel_id' => $pixelId], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
             if (@file_put_contents(repdoc_meta_pixel_settings_file(), $pixelPayload . "\n", LOCK_EX) === false) {
@@ -245,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('ok', 'Meta Pixel সেটিংস সেভ হয়েছে — পিক্সেল এখন সক্রিয়।');
             }
-            redirect('seo.php?tab=settings');
+            $seoFinish('seo.php?tab=settings');
 
         case 'org_save':
             $seoSettings = repdoc_seo_settings();
@@ -258,7 +278,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             }
             if ($org['email'] !== '' && filter_var($org['email'], FILTER_VALIDATE_EMAIL) === false) {
                 flash_set('error', 'ইমেইল ঠিকানাটা সঠিক নয়।');
-                redirect('seo.php?tab=settings');
+                $seoFinish('seo.php?tab=settings');
             }
             $sameAsRaw = trim((string) ($_POST['org_same_as'] ?? ''));
             if ($sameAsRaw !== '') {
@@ -268,7 +288,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
                     if ($sameLine === '') continue;
                     if (filter_var($sameLine, FILTER_VALIDATE_URL) === false) {
                         flash_set('error', 'sameAs লিংক সঠিক নয়: ' . $sameLine);
-                        redirect('seo.php?tab=settings');
+                        $seoFinish('seo.php?tab=settings');
                     }
                     $sameAs[] = $sameLine;
                 }
@@ -280,7 +300,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             if ($orgImage !== '') {
                 if (!in_array($orgImage, $ogImageOptions, true)) {
                     flash_set('error', 'বেছে নেওয়া OG ছবিটি পাওয়া যায়নি।');
-                    redirect('seo.php?tab=settings');
+                    $seoFinish('seo.php?tab=settings');
                 }
                 $org['og_image'] = $orgImage;
             }
@@ -290,7 +310,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', 'love/seo_settings.json লেখা যায়নি — ফোল্ডারের অনুমতি দেখুন।');
             }
-            redirect('seo.php?tab=settings');
+            $seoFinish('seo.php?tab=settings');
 
         case 'snapshot_save':
             $seoSettings = repdoc_seo_settings();
@@ -303,14 +323,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', 'love/seo_settings.json লেখা যায়নি — ফোল্ডারের অনুমতি দেখুন।');
             }
-            redirect('seo.php?tab=reports');
+            $seoFinish('seo.php?tab=reports');
 
         case 'log_add':
             $logTitle = trim((string) ($_POST['log_title'] ?? ''));
             $logDate = trim((string) ($_POST['log_date'] ?? ''));
             if ($logTitle === '') {
                 flash_set('error', 'লগের শিরোনাম দিন।');
-                redirect('seo.php?tab=reports');
+                $seoFinish('seo.php?tab=reports');
             }
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $logDate) !== 1) {
                 $logDate = date('Y-m-d');
@@ -331,14 +351,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', 'love/seo-log.json লেখা যায়নি — ফোল্ডারের অনুমতি দেখুন।');
             }
-            redirect('seo.php?tab=reports');
+            $seoFinish('seo.php?tab=reports');
 
         case 'log_delete':
             $logEntries = repdoc_seo_log_load();
             $logIdx = (int) ($_POST['idx'] ?? -1);
             if (!isset($logEntries[$logIdx])) {
                 flash_set('error', 'এন্ট্রিটি পাওয়া যায়নি।');
-                redirect('seo.php?tab=reports');
+                $seoFinish('seo.php?tab=reports');
             }
             array_splice($logEntries, $logIdx, 1);
             if (repdoc_seo_log_save($logEntries)) {
@@ -346,10 +366,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
             } else {
                 flash_set('error', 'love/seo-log.json লেখা যায়নি — ফোল্ডারের অনুমতি দেখুন।');
             }
-            redirect('seo.php?tab=reports');
+            $seoFinish('seo.php?tab=reports');
     }
 
-    redirect('seo.php?tab=' . $tab);
+    $seoFinish('seo.php?tab=' . $tab);
 }
 
 /* ---------- shared helpers ---------- */
@@ -361,14 +381,15 @@ $bn = static fn($value): string => strtr((string) $value, [
 ]);
 
 $statusLabels = ['pass' => 'OK', 'warn' => 'Warn', 'fail' => 'Fail', 'info' => 'n/a'];
-$pill = static function (array $check, string $short = '') use ($statusLabels): string {
+$statusChips = ['pass' => 'is-approved', 'warn' => 'is-pending', 'fail' => 'is-revoked', 'info' => 'is-muted'];
+$pill = static function (array $check, string $short = '') use ($statusLabels, $statusChips): string {
     $status = (string) ($check['status'] ?? 'info');
     if (!isset($statusLabels[$status])) {
         $status = 'info';
     }
     $label = $short !== '' ? $short : $statusLabels[$status];
     $tip = trim(($check['label'] ?? '') . ' — ' . ($check['detail'] ?? ''), ' —');
-    return '<span class="pill pill-' . $status . '" title="' . e($tip) . '">' . e($label) . '</span>';
+    return '<span class="admin-chip-status ' . $statusChips[$status] . '" title="' . e($tip) . '">' . e($label) . '</span>';
 };
 
 /* ---------- data (GET only — every POST above redirects) ---------- */
@@ -500,11 +521,11 @@ if ($tab === 'ov') {
     }
 
     $areaDefs = [
-        'home'      => ['label' => 'হোমপেজ', 'rep' => '', 'note' => 'OG ছবি + schema হালনাগাদ · ২৭ নভে', 'match' => static fn(string $p): bool => $p === ''],
-        'guides'    => ['label' => 'সনদ গাইড · ১২টি', 'rep' => 'sonod/', 'note' => 'Article + HowTo schema · তারিখ ISO ফিক্স', 'match' => static fn(string $p): bool => str_starts_with($p, 'sonod/')],
-        'showcase'  => ['label' => 'Showcase · টেমপ্লেট পেজ', 'rep' => 'showcase/', 'note' => 'Unique title ' . $bn($tplUnique) . '/' . $bn($tplTotal), 'match' => static fn(string $p): bool => $p === 'showcase/'],
-        'subscribe' => ['label' => 'Subscribe পেজ', 'rep' => 'public/subscribe/', 'note' => 'FAQ schema', 'match' => static fn(string $p): bool => $p === 'public/subscribe/'],
-        'office'    => ['label' => 'Office Files', 'rep' => 'officefiles/', 'note' => 'ক্যাটালগ হাব পেজ', 'match' => static fn(string $p): bool => in_array($p, ['officefiles/', 'offlinefiles/'], true)],
+        'home'      => ['label' => 'হোমপেজ', 'icon' => 'home', 'rep' => '', 'note' => 'OG ছবি + schema হালনাগাদ · ২৭ নভে', 'match' => static fn(string $p): bool => $p === ''],
+        'guides'    => ['label' => 'সনদ গাইড · ১২টি', 'icon' => 'article', 'rep' => 'sonod/', 'note' => 'Article + HowTo schema · তারিখ ISO ফিক্স', 'match' => static fn(string $p): bool => str_starts_with($p, 'sonod/')],
+        'showcase'  => ['label' => 'Showcase · টেমপ্লেট পেজ', 'icon' => 'grid_view', 'rep' => 'showcase/', 'note' => 'Unique title ' . $bn($tplUnique) . '/' . $bn($tplTotal), 'match' => static fn(string $p): bool => $p === 'showcase/'],
+        'subscribe' => ['label' => 'Subscribe পেজ', 'icon' => 'mail', 'rep' => 'public/subscribe/', 'note' => 'FAQ schema', 'match' => static fn(string $p): bool => $p === 'public/subscribe/'],
+        'office'    => ['label' => 'Office Files', 'icon' => 'folder', 'rep' => 'officefiles/', 'note' => 'ক্যাটালগ হাব পেজ', 'match' => static fn(string $p): bool => in_array($p, ['officefiles/', 'offlinefiles/'], true)],
     ];
     $areaScores = [];
     foreach ($data['pages'] as $page) {
@@ -520,6 +541,7 @@ if ($tab === 'ov') {
         $repState = repdoc_seo_page_state($areaDef['rep']);
         $areaCards[] = [
             'label'      => $areaDef['label'],
+            'icon'       => $areaDef['icon'],
             'note'       => $areaDef['note'],
             'score'      => $scores !== [] ? (int) round(array_sum($scores) / count($scores)) : null,
             'indexable'  => (bool) $repState['indexable'],
@@ -556,32 +578,6 @@ admin_page_start('SEO', 'seo.php');
 admin_notice();
 ?>
 
-<style>
-.seop-tabs-note{font-size:.85rem;color:#5d6470}
-.seop-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:16px}
-.seop-area .seop-area-name{font-weight:700;font-size:1.02rem;margin-bottom:2px}
-.seop-area .seop-area-score{display:flex;align-items:baseline;gap:6px;margin:4px 0}
-.seop-area .seop-area-score b{font-size:1.45rem;line-height:1}
-.seop-area .seop-area-score span{font-size:.8rem;color:#5d6470}
-.seop-bar{height:7px;border-radius:5px;background:#e7ecf5;overflow:hidden;margin:6px 0 9px}
-.seop-bar i{display:block;height:100%;border-radius:5px;background:#1a9e54}
-.seop-bar i.mid{background:#e8a33d}
-.seop-chips{display:flex;gap:6px;flex-wrap:wrap}
-.seop-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:900px){.seop-cols{grid-template-columns:1fr}}
-.seop-log{position:relative;padding-left:22px}
-.seop-log::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#dae1ee}
-.seop-ev{position:relative;padding:9px 0;border-bottom:1px dashed #e7ecf5}
-.seop-ev:last-child{border-bottom:0}
-.seop-ev::before{content:"";position:absolute;left:-21px;top:15px;width:10px;height:10px;border-radius:50%;background:#1e4fe0;border:2px solid #fff;box-shadow:0 0 0 2px #e0e8ff}
-.seop-ev .seop-ev-date{font-size:.78rem;color:#8a94a9}
-.seop-ev p{margin:2px 0 0;font-size:.88rem;color:#566178}
-.seop-ogprev{display:flex;gap:12px;align-items:center;margin-top:10px}
-.seop-ogprev img{width:118px;height:62px;object-fit:cover;border-radius:8px;border:1px solid #dae1ee}
-details.seop-details{margin-bottom:16px}
-details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
-</style>
-
 <div class="admin-page-head dash-head">
     <div>
         <p class="kicker">SEO &amp; Monetization</p>
@@ -593,19 +589,19 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
             লাইভ sitemap.xml
         </a>
-        <form method="post" action="seo.php?tab=ov">
+        <form method="post" data-live action="seo.php?tab=ov">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="audit_refresh">
-            <button class="btn btn-primary btn-sm" type="submit">↻ এখনই যাচাই করুন</button>
+            <button class="btn btn-primary btn-sm" type="submit"><span class="material-icons" aria-hidden="true">refresh</span> এখনই যাচাই করুন</button>
         </form>
     </div>
 </div>
 
-<div class="audit-tabs" role="tablist" aria-label="SEO sections">
-    <a class="audit-tab<?= $tab === 'ov' ? ' is-active' : '' ?>" href="seo.php" role="tab" aria-selected="<?= $tab === 'ov' ? 'true' : 'false' ?>">ওভারভিউ</a>
-    <a class="audit-tab<?= $tab === 'controls' ? ' is-active' : '' ?>" href="seo.php?tab=controls" role="tab" aria-selected="<?= $tab === 'controls' ? 'true' : 'false' ?>">Index কন্ট্রোল</a>
-    <a class="audit-tab<?= $tab === 'reports' ? ' is-active' : '' ?>" href="seo.php?tab=reports" role="tab" aria-selected="<?= $tab === 'reports' ? 'true' : 'false' ?>">রিপোর্ট ও লগ</a>
-    <a class="audit-tab<?= $tab === 'settings' ? ' is-active' : '' ?>" href="seo.php?tab=settings" role="tab" aria-selected="<?= $tab === 'settings' ? 'true' : 'false' ?>">সেটিংস</a>
+<div class="admin-pill-tab" role="tablist" aria-label="SEO sections">
+    <a class="<?= $tab === 'ov' ? 'is-active' : '' ?>" href="seo.php" role="tab" aria-selected="<?= $tab === 'ov' ? 'true' : 'false' ?>">ওভারভিউ</a>
+    <a class="<?= $tab === 'controls' ? 'is-active' : '' ?>" href="seo.php?tab=controls" role="tab" aria-selected="<?= $tab === 'controls' ? 'true' : 'false' ?>">Index কন্ট্রোল</a>
+    <a class="<?= $tab === 'reports' ? 'is-active' : '' ?>" href="seo.php?tab=reports" role="tab" aria-selected="<?= $tab === 'reports' ? 'true' : 'false' ?>">রিপোর্ট ও লগ</a>
+    <a class="<?= $tab === 'settings' ? 'is-active' : '' ?>" href="seo.php?tab=settings" role="tab" aria-selected="<?= $tab === 'settings' ? 'true' : 'false' ?>">সেটিংস</a>
 </div>
 
 <?php if ($tab === 'ov'): ?>
@@ -650,20 +646,26 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
 <div class="panel">
     <div class="panel-head">মনোযোগ দরকার <span class="count"><?= $bn(count($problemPages)) ?>টি পেজে warn/fail</span></div>
     <?php if (!$problemPages): ?>
-        <div class="panel-body"><p style="margin:0">কোনো পেজে warn/fail নেই — সব পেজ ঠিক আছে।</p></div>
+        <div class="panel-body">
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">check_circle</span></div>
+                <div class="ae-title">সব পেজ ঠিক আছে</div>
+                <div class="ae-text">কোনো পেজে warn/fail নেই — নতুন অডিট চালাতে উপরের “এখনই যাচাই করুন” চাপুন।</div>
+            </div>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data audit-table">
-                <thead><tr><th>পেজ</th><th>স্কোর</th><th>অবস্থা</th></tr></thead>
+            <table class="admin-table admin-table--cards">
+                <thead><tr><th>পেজ</th><th class="num">স্কোর</th><th>অবস্থা</th></tr></thead>
                 <tbody>
                     <?php foreach ($problemPages as $page): ?>
                         <tr>
-                            <td class="audit-page-cell">
+                            <td class="admin-cell-title wrap">
                                 <span class="cell-name"><?= e((string) $page['label']) ?></span>
                                 <span class="audit-path"><a href="<?= e($data['base'] . $page['path']) ?>" target="_blank" rel="noopener">/<?= e((string) $page['path']) ?></a></span>
                             </td>
-                            <td class="audit-score is-<?= e((string) $page['status']) ?>"><?= (int) $page['score'] ?></td>
-                            <td><?= $pill(['status' => $page['status'], 'label' => 'Page status', 'detail' => 'Score ' . (int) $page['score'] . '/100']) ?></td>
+                            <td class="audit-score num" data-label="স্কোর"><?= (int) $page['score'] ?></td>
+                            <td data-label="অবস্থা"><?= $pill(['status' => $page['status'], 'label' => 'Page status', 'detail' => 'Score ' . (int) $page['score'] . '/100']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -672,17 +674,16 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <?php endif; ?>
 </div>
 
-<div class="seop-cols">
     <div class="panel">
         <div class="panel-head">Schema কভারেজ</div>
         <div class="table-wrap">
-            <table class="data audit-table">
+            <table class="admin-table admin-table--cards">
                 <thead><tr><th>পেজের ধরন</th><th>JSON-LD</th></tr></thead>
                 <tbody>
-                    <tr><td>সব পাবলিক পেজ</td><td class="cell-sub">Organization · WebSite</td></tr>
-                    <tr><td>সনদ গাইড (১২টি)</td><td class="cell-sub">Article · Breadcrumb · HowTo · FAQ</td></tr>
-                    <tr><td>Showcase টেমপ্লেট পেজ</td><td class="cell-sub">DigitalDocument · HowTo</td></tr>
-                    <tr><td>Subscribe পেজ</td><td class="cell-sub">WebPage · FAQPage</td></tr>
+                    <tr><td class="admin-cell-title wrap">সব পাবলিক পেজ</td><td class="wrap" data-label="JSON-LD"><span class="cell-sub">Organization · WebSite</span></td></tr>
+                    <tr><td class="admin-cell-title wrap">সনদ গাইড (১২টি)</td><td class="wrap" data-label="JSON-LD"><span class="cell-sub">Article · Breadcrumb · HowTo · FAQ</span></td></tr>
+                    <tr><td class="admin-cell-title wrap">Showcase টেমপ্লেট পেজ</td><td class="wrap" data-label="JSON-LD"><span class="cell-sub">DigitalDocument · HowTo</span></td></tr>
+                    <tr><td class="admin-cell-title wrap">Subscribe পেজ</td><td class="wrap" data-label="JSON-LD"><span class="cell-sub">WebPage · FAQPage</span></td></tr>
                 </tbody>
             </table>
         </div>
@@ -691,16 +692,15 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
         </div>
     </div>
 
-    <div>
         <div class="panel">
             <div class="panel-head">robots.txt অবস্থা</div>
             <div class="table-wrap">
-                <table class="data audit-table">
+                <table class="admin-table admin-table--cards">
                     <tbody>
-                        <tr><td>ফাইল আছে</td><td><?= $pill(['status' => $robotsInfo['exists'] ? 'pass' : 'fail', 'label' => 'robots.txt', 'detail' => $robotsInfo['exists'] ? 'present' : 'missing']) ?></td></tr>
-                        <tr><td>Sitemap লাইন</td><td><?= $pill(['status' => $robotsInfo['sitemap_line'] ? 'pass' : 'warn', 'label' => 'Sitemap line', 'detail' => $robotsInfo['sitemap_line'] ? 'present' : 'missing']) ?></td></tr>
-                        <tr><td>AI-search crawler Allow</td><td><?= $pill(['status' => $robotsInfo['ai_allow'] ? 'pass' : 'warn', 'label' => 'AI search allow', 'detail' => $robotsInfo['ai_allow'] ? 'present' : 'missing']) ?></td></tr>
-                        <tr><td>download.php Disallow</td><td><?= $pill(['status' => $robotsInfo['download_disallow'] ? 'pass' : 'warn', 'label' => 'Download disallow', 'detail' => $robotsInfo['download_disallow'] ? 'present' : 'missing']) ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">ফাইল আছে</td><td data-label="ফাইল আছে"><?= $pill(['status' => $robotsInfo['exists'] ? 'pass' : 'fail', 'label' => 'robots.txt', 'detail' => $robotsInfo['exists'] ? 'present' : 'missing']) ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">Sitemap লাইন</td><td data-label="Sitemap লাইন"><?= $pill(['status' => $robotsInfo['sitemap_line'] ? 'pass' : 'warn', 'label' => 'Sitemap line', 'detail' => $robotsInfo['sitemap_line'] ? 'present' : 'missing']) ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">AI-search crawler Allow</td><td data-label="AI-search crawler Allow"><?= $pill(['status' => $robotsInfo['ai_allow'] ? 'pass' : 'warn', 'label' => 'AI search allow', 'detail' => $robotsInfo['ai_allow'] ? 'present' : 'missing']) ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">download.php Disallow</td><td data-label="download.php Disallow"><?= $pill(['status' => $robotsInfo['download_disallow'] ? 'pass' : 'warn', 'label' => 'Download disallow', 'detail' => $robotsInfo['download_disallow'] ? 'present' : 'missing']) ?></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -712,12 +712,12 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
         <div class="panel">
             <div class="panel-head">সার্চ ইঞ্জিন স্ন্যাপশট <span class="count">হাতে হালনাগাদ</span></div>
             <div class="table-wrap">
-                <table class="data audit-table">
+                <table class="admin-table admin-table--cards">
                     <tbody>
-                        <tr><td>GSC sitemap</td><td class="cell-sub"><?= e((string) $seoSnapshot['gsc_sitemap_status'] !== '' ? (string) $seoSnapshot['gsc_sitemap_status'] : '—') ?></td></tr>
-                        <tr><td>Bing sitemap</td><td class="cell-sub"><?= e((string) $seoSnapshot['bing_sitemap_status'] !== '' ? (string) $seoSnapshot['bing_sitemap_status'] : '—') ?></td></tr>
-                        <tr><td>Bing হোমপেজ index</td><td class="cell-sub"><?= e((string) $seoSnapshot['bing_homepage_index'] !== '' ? (string) $seoSnapshot['bing_homepage_index'] : '—') ?></td></tr>
-                        <tr><td>শেষ হালনাগাদ</td><td class="cell-sub"><?= (int) $seoSnapshot['updated_at'] > 0 ? e(date('j M Y · H:i', (int) $seoSnapshot['updated_at'])) : 'এখনো সেভ হয়নি' ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">GSC sitemap</td><td class="wrap" data-label="GSC sitemap"><span class="cell-sub"><?= e((string) $seoSnapshot['gsc_sitemap_status'] !== '' ? (string) $seoSnapshot['gsc_sitemap_status'] : '—') ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">Bing sitemap</td><td class="wrap" data-label="Bing sitemap"><span class="cell-sub"><?= e((string) $seoSnapshot['bing_sitemap_status'] !== '' ? (string) $seoSnapshot['bing_sitemap_status'] : '—') ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">Bing হোমপেজ index</td><td class="wrap" data-label="Bing হোমপেজ index"><span class="cell-sub"><?= e((string) $seoSnapshot['bing_homepage_index'] !== '' ? (string) $seoSnapshot['bing_homepage_index'] : '—') ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">শেষ হালনাগাদ</td><td class="wrap" data-label="শেষ হালনাগাদ"><span class="cell-sub"><?= (int) $seoSnapshot['updated_at'] > 0 ? e(date('j M Y · H:i', (int) $seoSnapshot['updated_at'])) : 'এখনো সেভ হয়নি' ?></span></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -725,33 +725,27 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                 <a class="btn btn-secondary btn-sm" href="seo.php?tab=reports">স্ন্যাপশট হালনাগাদ করুন</a>
             </div>
         </div>
-    </div>
-</div>
 
-<h2 class="admin-title" style="font-size:1.15rem;margin:22px 0 12px">এরিয়াভিত্তিক অবস্থা <span class="seop-tabs-note">অডিট ডেটা থেকে গ্রুপ করা</span></h2>
-<div class="seop-areas">
+<h2 class="adm-cat-head">এরিয়াভিত্তিক অবস্থা <span class="n">অডিট ডেটা থেকে গ্রুপ করা</span></h2>
+<div class="stat-grid">
     <?php foreach ($areaCards as $area): ?>
-        <div class="panel seop-area" style="margin:0">
-            <div class="panel-body">
-                <div class="seop-area-name"><?= e($area['label']) ?></div>
-                <?php if ($area['score'] !== null): ?>
-                    <div class="seop-area-score"><b><?= $bn($area['score']) ?></b><span>/ ১০০</span></div>
-                    <div class="seop-bar"><i class="<?= $area['score'] >= 90 ? '' : 'mid' ?>" style="width:<?= (int) $area['score'] ?>%"></i></div>
-                <?php else: ?>
-                    <div class="seop-area-score"><span>অডিটে নেই</span></div>
-                <?php endif; ?>
-                <div class="seop-chips">
+        <div class="stat-card">
+            <span class="stat-icon" aria-hidden="true"><span class="material-icons" aria-hidden="true"><?= e($area['icon']) ?></span></span>
+            <span class="stat-text">
+                <span class="k"><?= e($area['label']) ?></span>
+                <span class="v"><?= $area['score'] !== null ? $bn($area['score']) . '/১০০' : 'অডিটে নেই' ?></span>
+                <span>
                     <?php if ($area['locked']): ?>
-                        <span class="pill pill-info">লক (noindex)</span>
+                        <span class="admin-chip-status is-muted">লক (noindex)</span>
                     <?php elseif ($area['indexable']): ?>
-                        <span class="pill pill-pass">Index</span>
+                        <span class="admin-chip-status is-approved">Index</span>
                     <?php else: ?>
-                        <span class="pill pill-warn">Noindex</span>
+                        <span class="admin-chip-status is-pending">Noindex</span>
                     <?php endif; ?>
-                    <span class="pill pill-<?= $area['in_sitemap'] ? 'pass' : 'info' ?>"><?= $area['in_sitemap'] ? 'Sitemap ✓' : 'Sitemap —' ?></span>
-                </div>
-                <p style="margin:9px 0 0;font-size:.82rem;color:#5d6470"><?= e($area['note']) ?></p>
-            </div>
+                    <span class="admin-chip-status <?= $area['in_sitemap'] ? 'is-approved' : 'is-muted' ?>"><?= $area['in_sitemap'] ? 'Sitemap ✓' : 'Sitemap —' ?></span>
+                </span>
+                <span class="s"><?= e($area['note']) ?></span>
+            </span>
         </div>
     <?php endforeach; ?>
 </div>
@@ -759,14 +753,14 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
 <div class="panel">
     <div class="panel-head">সাইট-জুড়ে SEO চেক <span class="count"><?= count($data['site']) ?>টি</span></div>
     <div class="table-wrap">
-        <table class="data audit-table">
+        <table class="admin-table admin-table--cards">
             <thead><tr><th>চেক</th><th>অবস্থা</th><th>বিস্তারিত</th></tr></thead>
             <tbody>
                 <?php foreach ($data['site'] as $check): ?>
                     <tr>
-                        <td><?= e((string) $check['label']) ?></td>
-                        <td><?= $pill($check) ?></td>
-                        <td class="cell-sub"><?= e((string) $check['detail']) ?></td>
+                        <td class="admin-cell-title wrap"><?= e((string) $check['label']) ?></td>
+                        <td data-label="অবস্থা"><?= $pill($check) ?></td>
+                        <td class="wrap" data-label="বিস্তারিত"><span class="cell-sub"><?= e((string) $check['detail']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -774,25 +768,25 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     </div>
 </div>
 
-<details class="panel seop-details">
-    <summary class="panel-head" style="border:0">সাইট হেলথ — বিস্তারিত চেক (স্কোর <?= $bn($healthScore) ?>/১০০)</summary>
-    <div class="panel-body" style="padding-top:0">
+<details class="panel">
+    <summary class="panel-head">সাইট হেলথ — বিস্তারিত চেক (স্কোর <?= $bn($healthScore) ?>/১০০)</summary>
+    <div class="panel-body">
         <?php foreach ($data['host'] as $check): ?>
-            <p style="margin:0 0 6px;font-size:.9rem"><?= e((string) $check['label']) ?> <?= $pill($check) ?> <span class="cell-sub"><?= e((string) $check['detail']) ?></span></p>
+            <p><?= e((string) $check['label']) ?> <?= $pill($check) ?> <span class="cell-sub"><?= e((string) $check['detail']) ?></span></p>
         <?php endforeach; ?>
     </div>
     <?php foreach ($healthGroups as $groupKey => $group): ?>
         <?php $groupChecks = $data['health'][$groupKey] ?? []; ?>
         <?php if (!$groupChecks) continue; ?>
         <div class="table-wrap">
-            <table class="data audit-table">
+            <table class="admin-table admin-table--cards">
                 <thead><tr><th><?= e($group['label']) ?></th><th>অবস্থা</th><th>বিস্তারিত</th></tr></thead>
                 <tbody>
                     <?php foreach ($groupChecks as $check): ?>
                         <tr>
-                            <td><?= e((string) $check['label']) ?></td>
-                            <td><?= $pill($check) ?></td>
-                            <td class="cell-sub"><?= e((string) $check['detail']) ?></td>
+                            <td class="admin-cell-title wrap"><?= e((string) $check['label']) ?></td>
+                            <td data-label="অবস্থা"><?= $pill($check) ?></td>
+                            <td class="wrap" data-label="বিস্তারিত"><span class="cell-sub"><?= e((string) $check['detail']) ?></span></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -801,13 +795,12 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <?php endforeach; ?>
 </details>
 
-<h2 class="admin-title" style="font-size:1.15rem;margin:22px 0 12px">সার্চ পারফরম্যান্স</h2>
-<div class="seop-cols">
+<h2 class="adm-cat-head">সার্চ পারফরম্যান্স</h2>
     <div class="panel" id="gsc">
         <div class="panel-head">Google Search Console</div>
         <div class="panel-body">
             <?php if (!$gscConnected): ?>
-                <div class="audit-note" style="margin-bottom:14px">
+                <div class="audit-note">
                     <div>
                         <strong>কানেক্ট করা নেই।</strong>
                         হোস্টে refresh token সেভ না থাকলে সার্ভার GSC ডেটা টানতে পারে না — তাই এখানে কোনো আনুমানিক সংখ্যা দেখানো হয় না।
@@ -817,27 +810,27 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                         Client ID/secret খালি রাখলে অস্থায়ী (Playground) মোডে কানেক্ট হবে।
                     </div>
                 </div>
-                <form method="post" action="seo.php?tab=ov" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                <form method="post" data-live action="seo.php?tab=ov">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="gsc_connect">
-                    <div class="field" style="flex:1 1 300px;min-width:240px;margin:0">
+                    <div class="field">
                         <label for="gscRefresh">Refresh token</label>
                         <input id="gscRefresh" type="password" name="refresh_token" autocomplete="off" spellcheck="false" required>
                     </div>
-                    <div class="field" style="flex:1 1 240px;min-width:200px;margin:0">
+                    <div class="field">
                         <label for="gscClientId">Client ID (স্থায়ী হলে)</label>
                         <input id="gscClientId" type="text" name="client_id" autocomplete="off" spellcheck="false">
                     </div>
-                    <div class="field" style="flex:1 1 240px;min-width:200px;margin:0">
+                    <div class="field">
                         <label for="gscClientSecret">Client secret (স্থায়ী হলে)</label>
                         <input id="gscClientSecret" type="password" name="client_secret" autocomplete="off" spellcheck="false">
                     </div>
                     <button class="btn btn-primary btn-sm" type="submit">যাচাই করে কানেক্ট করুন</button>
                 </form>
-                <p style="margin:12px 0 0">
+                <p>
                     <a class="btn btn-secondary btn-sm" href="https://search.google.com/search-console" target="_blank" rel="noopener">GSC ড্যাশবোর্ড খুলুন ↗</a>
                 </p>
-                <p class="cell-sub" style="margin:12px 0 0">স্ন্যাপশট অনুযায়ী GSC sitemap: <?= e((string) $seoSnapshot['gsc_sitemap_status'] !== '' ? (string) $seoSnapshot['gsc_sitemap_status'] : '—') ?><?= (int) $seoSnapshot['updated_at'] > 0 ? ' · শেষ হালনাগাদ ' . e(date('j M Y', (int) $seoSnapshot['updated_at'])) : '' ?></p>
+                <p class="cell-sub">স্ন্যাপশট অনুযায়ী GSC sitemap: <?= e((string) $seoSnapshot['gsc_sitemap_status'] !== '' ? (string) $seoSnapshot['gsc_sitemap_status'] : '—') ?><?= (int) $seoSnapshot['updated_at'] > 0 ? ' · শেষ হালনাগাদ ' . e(date('j M Y', (int) $seoSnapshot['updated_at'])) : '' ?></p>
             <?php else: ?>
                 <?php
                 $fmtInt = static fn($value): string => number_format((float) $value);
@@ -847,36 +840,36 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                 $fmtIso = static fn(string $iso): string => $iso !== '' ? date('M j, Y', (int) strtotime($iso)) : '—';
                 $trow = is_array($gscTotals['rows'][0] ?? null) ? $gscTotals['rows'][0] : [];
                 ?>
-                <div class="audit-actions" style="margin-bottom:14px">
-                    <form method="post" action="seo.php?tab=ov">
+                <div class="audit-actions">
+                    <form method="post" data-live action="seo.php?tab=ov">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="gsc_sync">
                         <button class="btn btn-primary btn-sm" type="submit">ডেটা রিফ্রেশ</button>
                     </form>
-                    <form method="post" action="seo.php?tab=ov">
+                    <form method="post" data-live action="seo.php?tab=ov">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="gsc_sitemap_submit">
                         <button class="btn btn-secondary btn-sm" type="submit">Sitemap জমা দিন</button>
                     </form>
-                    <form method="post" action="seo.php?tab=ov">
+                    <form method="post" data-live action="seo.php?tab=ov">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="gsc_inspect">
                         <button class="btn btn-secondary btn-sm" type="submit">৫টি পেজ Inspect</button>
                     </form>
-                    <form method="post" action="seo.php?tab=ov" onsubmit="return confirm('Search Console ডিসকানেক্ট করে সেভ করা টোকেন মুছে ফেলবেন?')">
+                    <form method="post" data-live action="seo.php?tab=ov" onsubmit="return confirm('Search Console ডিসকানেক্ট করে সেভ করা টোকেন মুছে ফেলবেন?')">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="gsc_disconnect">
                         <button class="btn btn-secondary btn-sm" type="submit">ডিসকানেক্ট</button>
                     </form>
                 </div>
-                <div class="audit-meta" style="margin-bottom:12px">
+                <div class="audit-meta">
                     <span>Property <code><?= e(repdoc_gsc_site()) ?></code></span>
                     <?php $gscCreds = repdoc_gsc_credentials_load(); ?>
                     <span>কানেকশন: <?= ($gscCreds && $gscCreds['client_id'] !== '') ? 'স্থায়ী (নিজস্ব OAuth client)' : 'অস্থায়ী (Playground — ~২৪ ঘণ্টা)' ?></span>
                     <span>Performance sync: <?= e($fmtWhen($gscSyncedAt)) ?></span>
                     <span>Coverage sync: <?= e($fmtWhen((int) ($gscEntries['inspect']['at'] ?? 0))) ?></span>
                 </div>
-                <div class="stat-grid" style="margin-bottom:14px">
+                <div class="stat-grid">
                     <div class="stat-card"><span class="stat-text"><span class="k">Clicks · ৩০ দিন</span><span class="v"><?= $fmtInt($trow['clicks'] ?? 0) ?></span></span></div>
                     <div class="stat-card"><span class="stat-text"><span class="k">Impressions</span><span class="v"><?= $fmtInt($trow['impressions'] ?? 0) ?></span></span></div>
                     <div class="stat-card"><span class="stat-text"><span class="k">CTR</span><span class="v"><?= $fmtPct($trow['ctr'] ?? 0) ?></span></span></div>
@@ -885,32 +878,36 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                 <?php $sitemapRows = is_array($gscSitemaps['sitemap'] ?? null) ? $gscSitemaps['sitemap'] : []; ?>
                 <?php if ($sitemapRows): ?>
                     <div class="table-wrap">
-                        <table class="data audit-table">
-                            <thead><tr><th>Sitemap</th><th>শেষ জমা</th><th>শেষ ডাউনলোড</th><th>Errors</th><th>অবস্থা</th></tr></thead>
+                        <table class="admin-table admin-table--cards">
+                            <thead><tr><th>Sitemap</th><th>শেষ জমা</th><th>শেষ ডাউনলোড</th><th class="num">Errors</th><th>অবস্থা</th></tr></thead>
                             <tbody>
                                 <?php foreach ($sitemapRows as $sm): ?>
                                     <?php
                                     $smErrors = (int) ($sm['errors'] ?? 0);
                                     $smWarnings = (int) ($sm['warnings'] ?? 0);
                                     $smPending = !empty($sm['isPending']);
-                                    $smClass = $smErrors > 0 ? 'fail' : ($smWarnings > 0 ? 'warn' : ($smPending ? 'info' : 'pass'));
+                                    $smClass = $smErrors > 0 ? 'is-revoked' : ($smWarnings > 0 ? 'is-pending' : ($smPending ? 'is-muted' : 'is-approved'));
                                     $smLabel = $smErrors > 0 ? 'Errors' : ($smWarnings > 0 ? 'Warnings' : ($smPending ? 'Pending' : 'OK'));
                                     ?>
                                     <tr>
-                                        <td class="audit-page-cell"><span class="audit-path"><a href="<?= e((string) ($sm['path'] ?? '')) ?>" target="_blank" rel="noopener"><?= e((string) ($sm['path'] ?? '')) ?></a></span></td>
-                                        <td><?= e($fmtIso((string) ($sm['lastSubmitted'] ?? ''))) ?></td>
-                                        <td><?= e($fmtIso((string) ($sm['lastDownloaded'] ?? ''))) ?></td>
-                                        <td><?= $smErrors ?></td>
-                                        <td><span class="pill pill-<?= $smClass ?>"><?= e($smLabel) ?></span></td>
+                                        <td class="admin-cell-title wrap"><span class="audit-path"><a href="<?= e((string) ($sm['path'] ?? '')) ?>" target="_blank" rel="noopener"><?= e((string) ($sm['path'] ?? '')) ?></a></span></td>
+                                        <td data-label="শেষ জমা"><?= e($fmtIso((string) ($sm['lastSubmitted'] ?? ''))) ?></td>
+                                        <td data-label="শেষ ডাউনলোড"><?= e($fmtIso((string) ($sm['lastDownloaded'] ?? ''))) ?></td>
+                                        <td class="num" data-label="Errors"><?= $smErrors ?></td>
+                                        <td data-label="অবস্থা"><span class="admin-chip-status <?= $smClass ?>"><?= e($smLabel) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                 <?php else: ?>
-                    <p class="cell-sub">Sitemap ডেটা এখনো নেই — "ডেটা রিফ্রেশ" বা "Sitemap জমা দিন" চাপুন।</p>
+                    <div class="admin-empty">
+                        <div class="ae-icon"><span class="material-icons" aria-hidden="true">account_tree</span></div>
+                        <div class="ae-title">Sitemap ডেটা এখনো নেই</div>
+                        <div class="ae-text">“ডেটা রিফ্রেশ” বা “Sitemap জমা দিন” চাপুন।</div>
+                    </div>
                 <?php endif; ?>
-                <p style="margin:12px 0 0">
+                <p>
                     <a class="btn btn-secondary btn-sm" href="seo.php?tab=reports">Top queries / pages / coverage — রিপোর্ট ট্যাবে</a>
                 </p>
             <?php endif; ?>
@@ -920,18 +917,18 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <div class="panel">
         <div class="panel-head">Bing Webmaster</div>
         <div class="panel-body">
-            <p class="cell-sub" style="margin-top:0">API ইন্টিগ্রেশন নেই — নিচের তথ্য হাতে যাচাই করা স্ন্যাপশট, তারিখসহ।</p>
+            <p class="cell-sub">API ইন্টিগ্রেশন নেই — নিচের তথ্য হাতে যাচাই করা স্ন্যাপশট, তারিখসহ।</p>
             <div class="table-wrap">
-                <table class="data audit-table">
+                <table class="admin-table admin-table--cards">
                     <tbody>
-                        <tr><td>Sitemap</td><td class="cell-sub"><?= e((string) $seoSnapshot['bing_sitemap_status'] !== '' ? (string) $seoSnapshot['bing_sitemap_status'] : '—') ?></td></tr>
-                        <tr><td>আবিষ্কৃত URL</td><td class="cell-sub"><?= e((string) $seoSnapshot['bing_discovered'] !== '' ? (string) $seoSnapshot['bing_discovered'] : '—') ?></td></tr>
-                        <tr><td>হোমপেজ index অবস্থা</td><td class="cell-sub"><?= e((string) $seoSnapshot['bing_homepage_index'] !== '' ? (string) $seoSnapshot['bing_homepage_index'] : '—') ?></td></tr>
-                        <tr><td>শেষ হালনাগাদ</td><td class="cell-sub"><?= (int) $seoSnapshot['updated_at'] > 0 ? e(date('j M Y · H:i', (int) $seoSnapshot['updated_at'])) : 'এখনো সেভ হয়নি' ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">Sitemap</td><td class="wrap" data-label="Sitemap"><span class="cell-sub"><?= e((string) $seoSnapshot['bing_sitemap_status'] !== '' ? (string) $seoSnapshot['bing_sitemap_status'] : '—') ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">আবিষ্কৃত URL</td><td class="wrap" data-label="আবিষ্কৃত URL"><span class="cell-sub"><?= e((string) $seoSnapshot['bing_discovered'] !== '' ? (string) $seoSnapshot['bing_discovered'] : '—') ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">হোমপেজ index অবস্থা</td><td class="wrap" data-label="হোমপেজ index অবস্থা"><span class="cell-sub"><?= e((string) $seoSnapshot['bing_homepage_index'] !== '' ? (string) $seoSnapshot['bing_homepage_index'] : '—') ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">শেষ হালনাগাদ</td><td class="wrap" data-label="শেষ হালনাগাদ"><span class="cell-sub"><?= (int) $seoSnapshot['updated_at'] > 0 ? e(date('j M Y · H:i', (int) $seoSnapshot['updated_at'])) : 'এখনো সেভ হয়নি' ?></span></td></tr>
                     </tbody>
                 </table>
             </div>
-            <p style="margin:12px 0 0">
+            <p>
                 <a class="btn btn-secondary btn-sm" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing WMT খুলুন ↗</a>
                 <a class="btn btn-secondary btn-sm" href="seo.php?tab=reports">স্ন্যাপশট হালনাগাদ করুন</a>
             </p>
@@ -941,27 +938,26 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <div class="panel">
         <div class="panel-head">IndexNow (Bing)</div>
         <div class="panel-body">
-            <p class="cell-sub" style="margin-top:0">সাইটম্যাপ ক্রলের অপেক্ষা না করে সব পেজের URL সরাসরি Bing ও অংশীদার ইঞ্জিনগুলোকে জানিয়ে দেয়। এটি নোটিফিকেশন — ইনডেক্সের গ্যারান্টি নয়।</p>
+            <p class="cell-sub">সাইটম্যাপ ক্রলের অপেক্ষা না করে সব পেজের URL সরাসরি Bing ও অংশীদার ইঞ্জিনগুলোকে জানিয়ে দেয়। এটি নোটিফিকেশন — ইনডেক্সের গ্যারান্টি নয়।</p>
             <div class="table-wrap">
-                <table class="data audit-table">
+                <table class="admin-table admin-table--cards">
                     <tbody>
-                        <tr><td>Key ফাইল</td><td class="cell-sub"><?php if ($indexnowKey === ''): ?>পাওয়া যায়নি — key ফাইল ডিপ্লয় হয়নি<?php elseif ($indexnowFileOk): ?>আছে — <a href="<?= e(repdoc_indexnow_key_location()) ?>" target="_blank" rel="noopener"><?= e('/' . $indexnowKey . '.txt') ?></a><?php else: ?>ফাইল আছে, কিন্তু key মিলছে না<?php endif; ?></td></tr>
-                        <tr><td>শেষ সাবমিশন</td><td class="cell-sub"><?php if ($indexnowLastRun === null): ?>এখনো পাঠানো হয়নি<?php else: ?><?= e(date('j M Y · H:i', (int) ($indexnowLastRun['at'] ?? 0))) ?> — <?= $bn(number_format((int) ($indexnowLastRun['count'] ?? 0))) ?>টি URL · <?= !empty($indexnowLastRun['ok']) ? 'সফল (HTTP ' . (int) ($indexnowLastRun['status'] ?? 0) . ')' : 'ব্যর্থ — ' . e((string) ($indexnowLastRun['error'] ?? '')) ?><?php endif; ?></td></tr>
+                        <tr><td class="admin-cell-title wrap">Key ফাইল</td><td class="wrap" data-label="Key ফাইল"><span class="cell-sub"><?php if ($indexnowKey === ''): ?>পাওয়া যায়নি — key ফাইল ডিপ্লয় হয়নি<?php elseif ($indexnowFileOk): ?>আছে — <a href="<?= e(repdoc_indexnow_key_location()) ?>" target="_blank" rel="noopener"><?= e('/' . $indexnowKey . '.txt') ?></a><?php else: ?>ফাইল আছে, কিন্তু key মিলছে না<?php endif; ?></span></td></tr>
+                        <tr><td class="admin-cell-title wrap">শেষ সাবমিশন</td><td class="wrap" data-label="শেষ সাবমিশন"><span class="cell-sub"><?php if ($indexnowLastRun === null): ?>এখনো পাঠানো হয়নি<?php else: ?><?= e(date('j M Y · H:i', (int) ($indexnowLastRun['at'] ?? 0))) ?> — <?= $bn(number_format((int) ($indexnowLastRun['count'] ?? 0))) ?>টি URL · <?= !empty($indexnowLastRun['ok']) ? 'সফল (HTTP ' . (int) ($indexnowLastRun['status'] ?? 0) . ')' : 'ব্যর্থ — ' . e((string) ($indexnowLastRun['error'] ?? '')) ?><?php endif; ?></span></td></tr>
                     </tbody>
                 </table>
             </div>
-            <form method="post" style="margin:12px 0 0">
+            <form method="post" data-live>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="indexnow_submit">
                 <button type="submit" class="btn btn-secondary btn-sm" <?= $indexnowKey === '' ? 'disabled' : '' ?>>সব পেজ IndexNow-তে পাঠান (<?= $bn(number_format($sitemapCount)) ?>টি)</button>
             </form>
         </div>
     </div>
-</div>
 
 <div class="panel">
     <div class="panel-head">কুইক লিংক</div>
-    <div class="panel-body" style="display:flex;gap:9px;flex-wrap:wrap">
+    <div class="panel-body">
         <a class="btn btn-secondary btn-sm" href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console ↗</a>
         <a class="btn btn-secondary btn-sm" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster ↗</a>
         <a class="btn btn-secondary btn-sm" href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">Rich Results Test ↗</a>
@@ -970,8 +966,8 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
         <a class="btn btn-secondary btn-sm" href="<?= e(repdoc_canonical('robots.txt')) ?>" target="_blank" rel="noopener">robots.txt ↗</a>
         <a class="btn btn-secondary btn-sm" href="<?= e(repdoc_canonical('llms.txt')) ?>" target="_blank" rel="noopener">llms.txt ↗</a>
     </div>
-    <div class="panel-body" style="padding-top:0">
-        <p class="cell-sub" style="margin:0">Keywords কভারেজ: মোট <?= $bn(number_format($kwTotal)) ?> · ম্যাপড <?= $bn(number_format($kwMapped)) ?> (<?= $bn(number_format($kwMapped / max($kwTotal, 1) * 100, 1)) ?>%) — বিস্তারিত রিপোর্ট ট্যাবে।</p>
+    <div class="panel-body">
+        <p class="cell-sub">Keywords কভারেজ: মোট <?= $bn(number_format($kwTotal)) ?> · ম্যাপড <?= $bn(number_format($kwMapped)) ?> (<?= $bn(number_format($kwMapped / max($kwTotal, 1) * 100, 1)) ?>%) — বিস্তারিত রিপোর্ট ট্যাবে।</p>
     </div>
 </div>
 
@@ -1005,10 +1001,24 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     </div>
 <?php endif; ?>
 
+<div class="admin-filterbar">
+    <div class="adm-segments" role="group" aria-label="অবস্থা অনুযায়ী ছাঁকুন">
+        <button type="button" class="adm-seg is-active" data-seo-filter="all">সব <span class="n"><?= $bn(count($controlStates)) ?></span></button>
+        <button type="button" class="adm-seg" data-seo-filter="index">Indexable <span class="n"><?= $bn($controlCounts['index']) ?></span></button>
+        <button type="button" class="adm-seg" data-seo-filter="noindex">Noindex <span class="n"><?= $bn($controlCounts['noindex']) ?></span></button>
+        <button type="button" class="adm-seg" data-seo-filter="locked">Gated <span class="n"><?= $bn($controlCounts['locked']) ?></span></button>
+        <button type="button" class="adm-seg" data-seo-filter="override">ওভাররাইড <span class="n"><?= $bn($controlCounts['overrides']) ?></span></button>
+    </div>
+    <div class="admin-search">
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input type="search" id="seoControlsSearch" placeholder="পেজ খুঁজুন…" aria-label="পেজ খুঁজুন">
+    </div>
+</div>
+
 <div class="panel">
     <div class="panel-head">Index কন্ট্রোল <span class="count"><?= $bn(count($controlStates)) ?>টি পেজ</span></div>
-    <div class="table-wrap">
-        <table class="data audit-table">
+    <div class="table-wrap" id="seoControlsWrap">
+        <table class="admin-table admin-table--cards" id="seoControlsTable">
             <thead>
                 <tr>
                     <th>পেজ</th>
@@ -1022,29 +1032,29 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
             <tbody>
                 <?php foreach ($controlStates as $state): ?>
                     <?php
-                    $stateClass = $state['locked'] ? 'info' : ($state['indexable'] ? 'pass' : 'warn');
+                    $stateClass = $state['locked'] ? 'is-muted' : ($state['indexable'] ? 'is-approved' : 'is-pending');
                     $stateLabel = $state['locked'] ? 'Gated' : ($state['indexable'] ? 'Indexable' : 'Noindex');
                     $pageUrl = repdoc_canonical($state['path']);
                     ?>
-                    <tr>
-                        <td class="audit-page-cell">
+                    <tr data-seo-status="<?= $state['locked'] ? 'locked' : ($state['indexable'] ? 'index' : 'noindex') ?>"<?= $state['override'] !== null ? ' data-seo-override="1"' : '' ?>>
+                        <td class="admin-cell-title wrap">
                             <span class="cell-name"><?= e($state['label']) ?></span>
                             <span class="audit-path"><a href="<?= e($pageUrl) ?>" target="_blank" rel="noopener">/<?= e($state['path']) ?></a></span>
                         </td>
-                        <td><?= $state['default'] ? 'Index' : 'Noindex' ?></td>
-                        <td><code><?= $state['indexable'] ? 'index,follow' : 'noindex,follow' ?></code></td>
-                        <td><?= $state['in_sitemap'] ? 'হ্যাঁ' : 'না' ?></td>
-                        <td>
-                            <span class="pill pill-<?= $stateClass ?>"><?= e($stateLabel) ?></span>
+                        <td data-label="ডিফল্ট"><?= $state['default'] ? 'Index' : 'Noindex' ?></td>
+                        <td data-label="Robots"><code><?= $state['indexable'] ? 'index,follow' : 'noindex,follow' ?></code></td>
+                        <td data-label="Sitemap"><?= $state['in_sitemap'] ? 'হ্যাঁ' : 'না' ?></td>
+                        <td data-label="অবস্থা">
+                            <span class="admin-chip-status <?= $stateClass ?>"><?= e($stateLabel) ?></span>
                             <?php if ($state['override'] !== null): ?>
                                 <span class="cell-sub">ম্যানুয়াল</span>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td class="admin-actions">
                             <?php if ($state['locked']): ?>
                                 <span class="cell-sub">Gated পেজ — সবসময় noindex</span>
                             <?php else: ?>
-                                <form method="post" action="seo.php?tab=controls" style="display:inline-flex;gap:6px;margin:0;flex-wrap:wrap">
+                                <form method="post" data-live action="seo.php?tab=controls">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="seo_toggle">
                                     <input type="hidden" name="path" value="<?= e($state['path']) ?>">
@@ -1064,17 +1074,21 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
             </tbody>
         </table>
     </div>
+    <div class="admin-empty" id="seoControlsEmpty" hidden>
+        <div class="ae-icon"><span class="material-icons" aria-hidden="true">search_off</span></div>
+        <div class="ae-title">কোনো পেজ মিলল না</div>
+        <div class="ae-text">অন্য শব্দ দিয়ে খুঁজুন, অথবা উপরের “সব” ছাঁকুনিতে ফিরে যান।</div>
+    </div>
     <p class="audit-legend">পরিবর্তন পরের request থেকেই কার্যকর। Noindex করলে পেজ <code>/sitemap.xml</code> থেকে সরে যায়; Index চালু করলে ফিরে আসে।</p>
 </div>
 
 <?php elseif ($tab === 'reports'): ?>
 
-<div class="seop-cols">
     <div class="panel">
         <div class="panel-head">যাচাই স্ন্যাপশট</div>
         <div class="panel-body">
-            <p class="cell-sub" style="margin-top:0">বাইরের টুলে (GSC/Bing) হাতে যাচাই করা অবস্থা এখানে তুলে রাখুন — সবসময় তারিখসহ দেখায়, যাতে পুরোনো তথ্য নতুন বলে না চলে।</p>
-            <form method="post" action="seo.php?tab=reports">
+            <p class="cell-sub">বাইরের টুলে (GSC/Bing) হাতে যাচাই করা অবস্থা এখানে তুলে রাখুন — সবসময় তারিখসহ দেখায়, যাতে পুরোনো তথ্য নতুন বলে না চলে।</p>
+            <form method="post" data-live action="seo.php?tab=reports">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="snapshot_save">
                 <div class="field">
@@ -1101,9 +1115,9 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                     <label for="snapBingIdx">Bing হোমপেজ index অবস্থা</label>
                     <input type="text" id="snapBingIdx" name="bing_homepage_index" value="<?= e((string) $seoSnapshot['bing_homepage_index']) ?>" placeholder="যেমন: Discovered but not crawled">
                 </div>
-                <div class="field" style="margin-top:14px">
+                <div class="field">
                     <button type="submit" class="btn btn-primary">স্ন্যাপশট সেভ করুন</button>
-                    <span class="cell-sub" style="margin-left:10px">শেষ হালনাগাদ: <?= (int) $seoSnapshot['updated_at'] > 0 ? e(date('j M Y · H:i', (int) $seoSnapshot['updated_at'])) : 'এখনো সেভ হয়নি' ?></span>
+                    <span class="cell-sub">শেষ হালনাগাদ: <?= (int) $seoSnapshot['updated_at'] > 0 ? e(date('j M Y · H:i', (int) $seoSnapshot['updated_at'])) : 'এখনো সেভ হয়নি' ?></span>
                 </div>
             </form>
         </div>
@@ -1112,27 +1126,44 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <div class="panel">
         <div class="panel-head">কাজের লগ <span class="count">love/seo-log.json</span></div>
         <div class="panel-body">
-            <div class="seop-log">
-                <?php foreach ($seoLog as $logIdx => $entry): ?>
-                    <div class="seop-ev">
-                        <b><?= e($entry['title']) ?></b>
-                        <span class="pill pill-<?= $entry['status'] === 'pending' ? 'warn' : 'pass' ?>" style="margin-left:6px"><?= $entry['status'] === 'pending' ? 'অপেক্ষমাণ' : 'সম্পন্ন' ?></span>
-                        <div class="seop-ev-date"><?= e($entry['date']) ?></div>
-                        <?php if ($entry['detail'] !== ''): ?>
-                            <p><?= e($entry['detail']) ?></p>
-                        <?php endif; ?>
-                        <form method="post" action="seo.php?tab=reports" style="margin:6px 0 0" onsubmit="return confirm('এই লগ এন্ট্রি মুছে ফেলবেন?')">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="log_delete">
-                            <input type="hidden" name="idx" value="<?= (int) $logIdx ?>">
-                            <button class="btn btn-secondary btn-sm" type="submit">মুছুন</button>
-                        </form>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            <details style="margin-top:14px">
-                <summary style="cursor:pointer;font-weight:600">+ নতুন এন্ট্রি যোগ করুন</summary>
-                <form method="post" action="seo.php?tab=reports" style="margin-top:12px">
+            <?php if (!$seoLog): ?>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">history</span></div>
+                    <div class="ae-title">এখনো কোনো লগ এন্ট্রি নেই</div>
+                    <div class="ae-text">নিচের “নতুন এন্ট্রি যোগ করুন” থেকে প্রথম এন্ট্রি যোগ করুন।</div>
+                </div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table class="admin-table admin-table--cards">
+                        <thead><tr><th>শিরোনাম</th><th>অবস্থা</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
+                        <tbody>
+                            <?php foreach ($seoLog as $logIdx => $entry): ?>
+                                <tr>
+                                    <td class="admin-cell-title wrap">
+                                        <span class="cell-name"><?= e($entry['title']) ?></span>
+                                        <?php if ($entry['detail'] !== ''): ?>
+                                            <span class="cell-sub"><?= e($entry['detail']) ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td data-label="অবস্থা"><span class="admin-chip-status <?= $entry['status'] === 'pending' ? 'is-pending' : 'is-approved' ?>"><?= $entry['status'] === 'pending' ? 'অপেক্ষমাণ' : 'সম্পন্ন' ?></span></td>
+                                    <td data-label="তারিখ"><?= e($entry['date']) ?></td>
+                                    <td class="admin-actions">
+                                        <form method="post" data-live action="seo.php?tab=reports" onsubmit="return confirm('এই লগ এন্ট্রি মুছে ফেলবেন?')">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="log_delete">
+                                            <input type="hidden" name="idx" value="<?= (int) $logIdx ?>">
+                                            <button class="btn btn-secondary btn-sm" type="submit">মুছুন</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+            <details>
+                <summary>+ নতুন এন্ট্রি যোগ করুন</summary>
+                <form method="post" data-live action="seo.php?tab=reports">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="log_add">
                     <div class="field">
@@ -1154,14 +1185,13 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                             <option value="pending">অপেক্ষমাণ</option>
                         </select>
                     </div>
-                    <div class="field" style="margin-top:12px">
+                    <div class="field">
                         <button type="submit" class="btn btn-primary">যোগ করুন</button>
                     </div>
                 </form>
             </details>
         </div>
     </div>
-</div>
 
 <?php if ($gscConnected): ?>
     <?php
@@ -1174,8 +1204,8 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     $perfTable = static function (array $rows, string $keyLabel, bool $isUrl) use ($fmtInt, $fmtPct, $fmtPos): void {
         ?>
         <div class="table-wrap">
-            <table class="data audit-table">
-                <thead><tr><th><?= e($keyLabel) ?></th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Position</th></tr></thead>
+            <table class="admin-table admin-table--cards">
+                <thead><tr><th><?= e($keyLabel) ?></th><th class="num">Clicks</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Position</th></tr></thead>
                 <tbody>
                     <?php foreach ($rows as $row): ?>
                         <?php
@@ -1188,11 +1218,11 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                         }
                         ?>
                         <tr>
-                            <td class="audit-page-cell"><?= e($key) ?></td>
-                            <td><?= $fmtInt($row['clicks'] ?? 0) ?></td>
-                            <td><?= $fmtInt($row['impressions'] ?? 0) ?></td>
-                            <td><?= $fmtPct($row['ctr'] ?? 0) ?></td>
-                            <td><?= $fmtPos($row['position'] ?? 0) ?></td>
+                            <td class="admin-cell-title wrap"><?= e($key) ?></td>
+                            <td class="num" data-label="Clicks"><?= $fmtInt($row['clicks'] ?? 0) ?></td>
+                            <td class="num" data-label="Impressions"><?= $fmtInt($row['impressions'] ?? 0) ?></td>
+                            <td class="num" data-label="CTR"><?= $fmtPct($row['ctr'] ?? 0) ?></td>
+                            <td class="num" data-label="Position"><?= $fmtPos($row['position'] ?? 0) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -1202,17 +1232,23 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     };
     $verdictPill = static function (string $verdict): array {
         return match ($verdict) {
-            'PASS' => ['pass', 'Pass'],
-            'PARTIAL' => ['warn', 'Partial'],
-            'FAIL' => ['fail', 'Fail'],
-            default => ['info', 'Unknown'],
+            'PASS' => ['is-approved', 'Pass'],
+            'PARTIAL' => ['is-pending', 'Partial'],
+            'FAIL' => ['is-revoked', 'Fail'],
+            default => ['is-muted', 'Unknown'],
         };
     };
     ?>
     <div class="panel">
         <div class="panel-head">Top queries <span class="count"><?= count($queryRows) ?> · শেষ sync <?= (int) $gscSyncedAt > 0 ? e(date('M j · H:i', $gscSyncedAt)) : '—' ?></span></div>
         <?php if (!$queryRows): ?>
-            <div class="panel-body"><p class="cell-sub" style="margin:0">গত ৩০ দিনের query ডেটা নেই।</p></div>
+            <div class="panel-body">
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">query_stats</span></div>
+                    <div class="ae-title">গত ৩০ দিনের query ডেটা নেই</div>
+                    <div class="ae-text">Search Console sync করলে এখানে দেখা যাবে।</div>
+                </div>
+            </div>
         <?php else: ?>
             <?php $perfTable($queryRows, 'Query', false); ?>
         <?php endif; ?>
@@ -1221,7 +1257,13 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <div class="panel">
         <div class="panel-head">Top pages <span class="count"><?= count($pageRows) ?></span></div>
         <?php if (!$pageRows): ?>
-            <div class="panel-body"><p class="cell-sub" style="margin:0">গত ৩০ দিনের page ডেটা নেই।</p></div>
+            <div class="panel-body">
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">link</span></div>
+                    <div class="ae-title">গত ৩০ দিনের page ডেটা নেই</div>
+                    <div class="ae-text">Search Console sync করলে এখানে দেখা যাবে।</div>
+                </div>
+            </div>
         <?php else: ?>
             <?php $perfTable($pageRows, 'Page', true); ?>
         <?php endif; ?>
@@ -1229,11 +1271,11 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
 
     <div class="panel">
         <div class="panel-head">Coverage <span class="count"><?= count($inspectItems) ?>টি inspected</span></div>
-        <div class="panel-body" style="padding-bottom:0">
+        <div class="panel-body">
             <p class="cell-sub">Search Console-এর bulk coverage API নেই — প্রতিটি inspection একটা ধীর call, তাই একটা করে বা ব্যাচে ৫টা করে (ওভারভিউ ট্যাবে) হয়। ফল ক্যাশে থাকে।</p>
         </div>
         <div class="table-wrap">
-            <table class="data audit-table">
+            <table class="admin-table admin-table--cards">
                 <thead><tr><th>পেজ</th><th>Coverage</th><th>Verdict</th><th>শেষ crawl</th><th>Canonical</th><th>অ্যাকশন</th></tr></thead>
                 <tbody>
                     <?php foreach (repdoc_page_registry() as $regPage): ?>
@@ -1247,24 +1289,24 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                             && $item['googleCanonical'] !== $item['userCanonical'];
                         ?>
                         <tr>
-                            <td class="audit-page-cell">
+                            <td class="admin-cell-title wrap">
                                 <span class="cell-name"><?= e((string) $regPage['label']) ?></span>
                                 <span class="audit-path"><a href="<?= e($inspectUrl) ?>" target="_blank" rel="noopener">/<?= e((string) $regPage['path']) ?></a></span>
                             </td>
-                            <td class="cell-sub"><?= e((string) ($item['coverage'] ?? '—')) ?></td>
-                            <td><span class="pill pill-<?= $vClass ?>"><?= e($vLabel) ?></span></td>
-                            <td><?= e($item !== null ? $fmtIso((string) ($item['crawl'] ?? '')) : '—') ?></td>
-                            <td>
+                            <td class="wrap" data-label="Coverage"><span class="cell-sub"><?= e((string) ($item['coverage'] ?? '—')) ?></span></td>
+                            <td data-label="Verdict"><span class="admin-chip-status <?= $vClass ?>"><?= e($vLabel) ?></span></td>
+                            <td data-label="শেষ crawl"><?= e($item !== null ? $fmtIso((string) ($item['crawl'] ?? '')) : '—') ?></td>
+                            <td data-label="Canonical">
                                 <?php if ($item === null): ?>
                                     —
                                 <?php elseif ($canonicalMismatch): ?>
-                                    <span class="pill pill-warn" title="Google chose <?= e((string) $item['googleCanonical']) ?>">Mismatch</span>
+                                    <span class="admin-chip-status is-pending" title="Google chose <?= e((string) $item['googleCanonical']) ?>">Mismatch</span>
                                 <?php else: ?>
                                     <span class="cell-sub">OK</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
-                                <form method="post" action="seo.php?tab=ov" style="margin:0">
+                            <td class="admin-actions">
+                                <form method="post" data-live action="seo.php?tab=ov">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="gsc_inspect">
                                     <input type="hidden" name="url" value="<?= e($inspectUrl) ?>">
@@ -1283,50 +1325,62 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
     <div class="panel-head">Keywords কভারেজ <span class="count"><?= $bn(number_format($kwTotal)) ?> সারি</span></div>
     <div class="panel-body">
         <?php if (!$kwFileOk): ?>
-            <p class="cell-sub" style="margin:0"><code>repdoc_keyword_database.csv</code> প্রজেক্ট রুটে পাওয়া যাচ্ছে না — ফাইলটা ফিরিয়ে আনলে কভারেজ দেখা যাবে।</p>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">folder_off</span></div>
+                <div class="ae-title">Keyword ডেটাবেস পাওয়া যাচ্ছে না</div>
+                <div class="ae-text"><code>repdoc_keyword_database.csv</code> প্রজেক্ট রুটে পাওয়া যাচ্ছে না — ফাইলটা ফিরিয়ে আনলে কভারেজ দেখা যাবে।</div>
+            </div>
         <?php else: ?>
-            <p style="margin:0 0 10px">মোট <strong><?= $bn(number_format($kwTotal)) ?></strong> সারি · ম্যাপড <strong><?= $bn(number_format($kwMapped)) ?></strong> (<?= $bn(number_format($kwMapped / max($kwTotal, 1) * 100, 1)) ?>%) · আনম্যাপড <strong><?= $bn(number_format($kwUnmappedTotal)) ?></strong> · টার্গেট URL <strong><?= $bn(number_format($kwTargets)) ?></strong>টি</p>
-            <details class="seop-details" style="margin:0">
+            <p>মোট <strong><?= $bn(number_format($kwTotal)) ?></strong> সারি · ম্যাপড <strong><?= $bn(number_format($kwMapped)) ?></strong> (<?= $bn(number_format($kwMapped / max($kwTotal, 1) * 100, 1)) ?>%) · আনম্যাপড <strong><?= $bn(number_format($kwUnmappedTotal)) ?></strong> · টার্গেট URL <strong><?= $bn(number_format($kwTargets)) ?></strong>টি</p>
+            <details>
                 <summary>বিস্তারিত — টার্গেট ও আনম্যাপড তালিকা</summary>
-                <div class="table-wrap" style="margin-top:10px">
-                    <table class="data audit-table">
-                        <thead><tr><th>টার্গেট</th><th>সারি</th><th>ম্যাপডের অংশ</th></tr></thead>
+                <?php if (!$kwByPath): ?>
+                    <div class="admin-empty">
+                        <div class="ae-icon"><span class="material-icons" aria-hidden="true">search_off</span></div>
+                        <div class="ae-title">কোনো ম্যাপড টার্গেট নেই</div>
+                        <div class="ae-text">সব keyword আনম্যাপড — নিচের আনম্যাপড তালিকা দেখুন।</div>
+                    </div>
+                <?php else: ?>
+                <div class="table-wrap">
+                    <table class="admin-table admin-table--cards">
+                        <thead><tr><th>টার্গেট</th><th class="num">সারি</th><th class="num">ম্যাপডের অংশ</th></tr></thead>
                         <tbody>
                             <?php foreach ($kwByPath as $kwPath => $kwCount): ?>
                                 <tr>
-                                    <td class="audit-page-cell"><span class="audit-path"><a href="<?= e(repdoc_canonical(ltrim($kwPath, '/'))) ?>" target="_blank" rel="noopener"><?= e($kwPath) ?></a></span></td>
-                                    <td><?= number_format($kwCount) ?></td>
-                                    <td><?= number_format($kwCount / max($kwMapped, 1) * 100, 1) ?>%</td>
+                                    <td class="admin-cell-title wrap"><span class="audit-path"><a href="<?= e(repdoc_canonical(ltrim($kwPath, '/'))) ?>" target="_blank" rel="noopener"><?= e($kwPath) ?></a></span></td>
+                                    <td class="num" data-label="সারি"><?= number_format($kwCount) ?></td>
+                                    <td class="num" data-label="ম্যাপডের অংশ"><?= number_format($kwCount / max($kwMapped, 1) * 100, 1) ?>%</td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
+                <?php endif; ?>
                 <?php if ($kwUnmapped): ?>
-                    <div class="table-wrap" style="margin-top:12px">
-                        <table class="data audit-table">
-                            <thead><tr><th>আনম্যাপড টপিক</th><th>সারি</th><th>নমুনা keyword</th></tr></thead>
+                    <div class="table-wrap">
+                        <table class="admin-table admin-table--cards">
+                            <thead><tr><th>আনম্যাপড টপিক</th><th class="num">সারি</th><th>নমুনা keyword</th></tr></thead>
                             <tbody>
                                 <?php foreach ($kwUnmapped as $kwTopic => $kwCount): ?>
                                     <tr>
-                                        <td><code><?= e($kwTopic) ?></code></td>
-                                        <td><?= number_format($kwCount) ?></td>
-                                        <td class="cell-sub"><?= e(implode(' · ', $kwUnmappedSamples[$kwTopic] ?? [])) ?></td>
+                                        <td class="admin-cell-title wrap"><code><?= e($kwTopic) ?></code></td>
+                                        <td class="num" data-label="সারি"><?= number_format($kwCount) ?></td>
+                                        <td class="wrap" data-label="নমুনা keyword"><span class="cell-sub"><?= e(implode(' · ', $kwUnmappedSamples[$kwTopic] ?? [])) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                 <?php endif; ?>
-                <div class="table-wrap" style="margin-top:12px">
-                    <table class="data audit-table">
-                        <thead><tr><th>মাত্রা</th><th>মান</th><th>সারি</th><th>অংশ</th></tr></thead>
+                <div class="table-wrap">
+                    <table class="admin-table admin-table--cards">
+                        <thead><tr><th>মাত্রা</th><th>মান</th><th class="num">সারি</th><th class="num">অংশ</th></tr></thead>
                         <tbody>
                             <?php foreach ($kwByLang as $mixLang => $mixCount): ?>
-                                <tr><td>Language</td><td><?= e($mixLang) ?></td><td><?= number_format($mixCount) ?></td><td><?= number_format($mixCount / max($kwTotal, 1) * 100, 1) ?>%</td></tr>
+                                <tr><td class="admin-cell-title wrap">Language</td><td data-label="মান"><?= e($mixLang) ?></td><td class="num" data-label="সারি"><?= number_format($mixCount) ?></td><td class="num" data-label="অংশ"><?= number_format($mixCount / max($kwTotal, 1) * 100, 1) ?>%</td></tr>
                             <?php endforeach; ?>
                             <?php foreach ($kwByPriority as $mixPriority => $mixCount): ?>
-                                <tr><td>Priority</td><td><?= e($mixPriority) ?></td><td><?= number_format($mixCount) ?></td><td><?= number_format($mixCount / max($kwTotal, 1) * 100, 1) ?>%</td></tr>
+                                <tr><td class="admin-cell-title wrap">Priority</td><td data-label="মান"><?= e($mixPriority) ?></td><td class="num" data-label="সারি"><?= number_format($mixCount) ?></td><td class="num" data-label="অংশ"><?= number_format($mixCount / max($kwTotal, 1) * 100, 1) ?>%</td></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
@@ -1338,22 +1392,20 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
 
 <?php else: ?>
 
-<div class="seop-cols">
-    <div>
-        <div class="panel" style="margin-bottom:16px">
+        <div class="panel">
             <div class="panel-head">বর্তমান অবস্থা — Meta Pixel</div>
             <div class="panel-body">
                 <?php if ($pixelActiveId === ''): ?>
-                    <p style="margin:0"><strong style="color:#b45309">নিষ্ক্রিয়</strong> — কোনো Pixel ID সেট করা নেই। নিচে আইডিটা বসিয়ে সেভ করলেই পিক্সেল চালু হবে।</p>
+                    <p><span class="admin-chip-status is-pending">নিষ্ক্রিয়</span> — কোনো Pixel ID সেট করা নেই। নিচে আইডিটা বসিয়ে সেভ করলেই পিক্সেল চালু হবে।</p>
                 <?php elseif ($pixelEnvId !== ''): ?>
-                    <p style="margin:0"><strong style="color:#047857">সক্রিয়</strong> — Pixel ID: <code><?= e($pixelActiveId) ?></code> (environment থেকে)। এই পেজ থেকে বদলানো যাবে না।</p>
+                    <p><span class="admin-chip-status is-approved">সক্রিয়</span> — Pixel ID: <code><?= e($pixelActiveId) ?></code> (environment থেকে)। এই পেজ থেকে বদলানো যাবে না।</p>
                 <?php else: ?>
-                    <p style="margin:0"><strong style="color:#047857">সক্রিয়</strong> — Pixel ID: <code><?= e($pixelActiveId) ?></code> (এই পেজে সেভ করা)।</p>
+                    <p><span class="admin-chip-status is-approved">সক্রিয়</span> — Pixel ID: <code><?= e($pixelActiveId) ?></code> (এই পেজে সেভ করা)।</p>
                 <?php endif; ?>
             </div>
         </div>
 
-        <form class="panel" method="post" action="seo.php?tab=settings">
+        <form class="panel" method="post" data-live action="seo.php?tab=settings">
             <div class="panel-head">Meta Pixel ID</div>
             <div class="panel-body">
                 <?= csrf_field() ?>
@@ -1364,28 +1416,27 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                            inputmode="numeric" value="<?= e($pixelStoredId) ?>" placeholder="যেমন 123456789012345"
                            <?= $pixelEnvId !== '' ? 'disabled' : '' ?>>
                 </div>
-                <label class="field checkbox-inline" style="margin-top:10px">
-                    <input type="checkbox" name="clear" value="1" <?= $pixelEnvId !== '' ? 'disabled' : '' ?>>
-                    Pixel ID মুছে পিক্সেল বন্ধ করুন
+                <label class="field adm-switch-row">
+                    <span class="adm-switch"><input type="checkbox" name="clear" value="1" <?= $pixelEnvId !== '' ? 'disabled' : '' ?>><span class="track"></span></span>
+                    <span class="adm-switch-text">Pixel ID মুছে পিক্সেল বন্ধ করুন</span>
                 </label>
-                <div class="field" style="margin-top:16px">
+                <div class="field">
                     <button type="submit" class="btn btn-primary" <?= $pixelEnvId !== '' ? 'disabled' : '' ?>>সেভ করুন</button>
                 </div>
-                <p style="margin:14px 0 0;color:#5d6470;font-size:.85rem;line-height:1.6">
+                <p>
                     আইডি পাবেন: Meta Events Manager → <strong>Data Sources</strong> → আপনার Pixel →
                     <strong>Settings</strong> ট্যাবে <strong>Pixel ID</strong>। পিক্সেল থাকলে সব পাবলিক পেজে
                     base code (PageView) বসে — <code>repdoc_meta_pixel_id()</code> আগের মতোই কাজ করে।
                 </p>
             </div>
         </form>
-    </div>
 
-    <form class="panel" method="post" action="seo.php?tab=settings" style="align-self:start">
+    <form class="panel" method="post" data-live action="seo.php?tab=settings">
         <div class="panel-head">সাইট পরিচিতি (Organization Schema)</div>
         <div class="panel-body">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="org_save">
-            <p class="cell-sub" style="margin-top:0">এই তথ্য JSON-LD Organization graph-এ যায় (<code>love/seo_settings.json</code>)। কোনো ঘর খালি রাখলে বর্তমান মানই থেকে যাবে — সেভ না করলে সাইটে কোনো পরিবর্তন হয় না।</p>
+            <p class="cell-sub">এই তথ্য JSON-LD Organization graph-এ যায় (<code>love/seo_settings.json</code>)। কোনো ঘর খালি রাখলে বর্তমান মানই থেকে যাবে — সেভ না করলে সাইটে কোনো পরিবর্তন হয় না।</p>
             <div class="field">
                 <label for="org_name">প্রতিষ্ঠানের নাম</label>
                 <input type="text" id="org_name" name="org_name" value="<?= e((string) $seoOrg['name']) ?>">
@@ -1412,7 +1463,7 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
             </div>
             <div class="field">
                 <label for="org_same_as">sameAs লিংক (প্রতি লাইনে একটি)</label>
-                <textarea id="org_same_as" name="org_same_as" rows="5" style="width:100%"><?= e(implode("\n", (array) $seoOrg['same_as'])) ?></textarea>
+                <textarea id="org_same_as" name="org_same_as" rows="5"><?= e(implode("\n", (array) $seoOrg['same_as'])) ?></textarea>
             </div>
             <div class="field">
                 <label for="org_og_image">ডিফল্ট OG ছবি</label>
@@ -1421,22 +1472,67 @@ details.seop-details>summary{cursor:pointer;font-weight:600;padding:4px 0}
                         <option value="<?= e($ogOption) ?>" <?= $ogOption === (string) $seoOrg['og_image'] ? 'selected' : '' ?>><?= e(basename($ogOption)) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <div class="seop-ogprev">
-                    <img src="<?= e(repdoc_canonical((string) $seoOrg['og_image'])) ?>" alt="বর্তমান ডিফল্ট OG ছবি">
-                    <span class="cell-sub">বর্তমান ডিফল্ট: <?= e(basename((string) $seoOrg['og_image'])) ?><br>এই ছবিই Organization schema-র <code>image</code>।</span>
-                </div>
+                <p class="cell-sub">বর্তমান ডিফল্ট: <a href="<?= e(repdoc_canonical((string) $seoOrg['og_image'])) ?>" target="_blank" rel="noopener"><?= e(basename((string) $seoOrg['og_image'])) ?></a><br>এই ছবিই Organization schema-র <code>image</code>।</p>
             </div>
-            <div class="field" style="margin-top:16px">
+            <div class="field">
                 <button type="submit" class="btn btn-primary">সেভ করুন</button>
             </div>
-            <p style="margin:14px 0 0;color:#5d6470;font-size:.85rem;line-height:1.6">
+            <p>
                 Turnstile সেটিংস System &amp; Users-এর নিজের পেজেই থাকে —
                 <a href="turnstile.php">Turnstile পেজ খুলুন</a>।
             </p>
         </div>
     </form>
-</div>
 
 <?php endif; ?>
+
+<script>
+(function () {
+    /* Index-control filter: segment + search, client-side only. Rows are
+       re-rendered from a cached copy, so no inline style and no [hidden]
+       on a <tr> is needed (the card-row CSS would override it ≤720px). */
+    var table = document.getElementById('seoControlsTable');
+    var wrap = document.getElementById('seoControlsWrap');
+    var search = document.getElementById('seoControlsSearch');
+    var empty = document.getElementById('seoControlsEmpty');
+    var segs = document.querySelectorAll('[data-seo-filter]');
+    var rows = table ? Array.prototype.slice.call(table.querySelectorAll('tbody tr')) : [];
+    var active = 'all';
+    function applySeoFilter() {
+        if (!table) return;
+        var q = search ? search.value.trim().toLowerCase() : '';
+        var shown = rows.filter(function (row) {
+            var status = row.getAttribute('data-seo-status') || '';
+            var okSeg = active === 'all'
+                || (active === 'override' ? row.hasAttribute('data-seo-override') : status === active);
+            var okText = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
+            return okSeg && okText;
+        });
+        var tbody = table.querySelector('tbody');
+        if (tbody) {
+            while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+            shown.forEach(function (row) { tbody.appendChild(row); });
+        }
+        if (wrap) wrap.hidden = shown.length === 0;
+        if (empty) empty.hidden = shown.length !== 0;
+    }
+    segs.forEach(function (seg) {
+        seg.addEventListener('click', function () {
+            segs.forEach(function (s) { s.classList.remove('is-active'); });
+            seg.classList.add('is-active');
+            active = seg.getAttribute('data-seo-filter') || 'all';
+            applySeoFilter();
+        });
+    });
+    if (search) search.addEventListener('input', applySeoFilter);
+
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback). */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) setTimeout(function () { location.reload(); }, 1200);
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

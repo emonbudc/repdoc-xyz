@@ -956,3 +956,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .loading-spinner,.mi.spin,body.bt-form .btn-busy::after,.bd-save-chip.is-saving .bd-save-ic .mi{animation:gen-spin 1.6s linear infinite!important}
 }
+
+/* ── Generator UX audit fixes (2026-12-11) ──
+   Strong field-error mark (one pattern: .invalid from form.js,
+   matching .is-invalid), gender pill-group error, verify lock. */
+body.bt-form input.invalid,body.bt-form select.invalid{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+body.bt-form input.invalid:focus,body.bt-form select.invalid:focus{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.22)}
+.gen-gender.is-invalid{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+.gen-field-err{display:flex;align-items:center;gap:4px}
+.gen-verify-btn[disabled]{opacity:.65;cursor:not-allowed}
+.bd-spinner{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:gen-spin .8s linear infinite;vertical-align:-3px}

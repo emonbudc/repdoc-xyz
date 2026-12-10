@@ -68,7 +68,7 @@ $gUpdated = strtr(
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=4')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -172,8 +172,8 @@ $gUpdated = strtr(
             <div class="field" style="margin-top:12px">
                 <label for="fetchCaptchaInput">ক্যাপচার উত্তর *</label>
                 <div class="gen-captcha-row">
-                    <img id="fetchCaptchaImg" src="" alt="ক্যাপচা ছবি">
-                    <input type="text" id="fetchCaptchaInput" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
+                    <img id="fetchCaptchaImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ক্যাপচা ছবি">
+                    <input type="text" id="fetchCaptchaInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
                     <button class="btn btn-ghost" type="button" onclick="refreshCaptcha(true)" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
                         <span class="mi" aria-hidden="true">refresh</span>
                     </button>
@@ -214,15 +214,15 @@ $gUpdated = strtr(
                 <div class="card-body">
                     <div class="grid2">
                         <div class="field">
-                            <label for="nibkar">নিবন্ধন কার্যালয়ের নাম</label>
+                            <label for="nibkar">নিবন্ধন কার্যালয়ের নাম *</label>
                             <input type="text" id="nibkar" name="nibkar" required placeholder="নিবন্ধন কার্যালয়ের নাম লিখুন">
                         </div>
                         <div class="field">
-                            <label for="thanaandzilla">থানা ও জেলা</label>
+                            <label for="thanaandzilla">থানা ও জেলা *</label>
                             <input type="text" id="thanaandzilla" name="thanaandzilla" required placeholder="থানা ও জেলা লিখুন">
                         </div>
                         <div class="field">
-                            <label for="birth_registration_number">নিবন্ধন নম্বর</label>
+                            <label for="birth_registration_number">নিবন্ধন নম্বর *</label>
                             <input type="text" id="birth_registration_number" name="birth_registration_number" required placeholder="১৭ সংখ্যার নিবন্ধন নম্বর লিখুন" maxlength="17">
                         </div>
                         <div class="field">
@@ -241,14 +241,14 @@ $gUpdated = strtr(
                 </div>
                 <div class="card-body">
                     <div class="field row">
-                        <label>জন্মস্থান</label>
+                        <label>জন্মস্থান *</label>
                         <div class="pair-row">
                             <input type="text" id="bp_bn" name="bp_bn" required placeholder="বাংলায় জন্মস্থান লিখুন" aria-label="জন্মস্থান (বাংলায়)">
                             <input type="text" id="bp_en" name="bp_en" required placeholder="ইংরেজিতে জন্মস্থান লিখুন" aria-label="জন্মস্থান (ইংরেজিতে)">
                         </div>
                     </div>
                     <div class="field row">
-                        <label>নাম</label>
+                        <label>নাম *</label>
                         <div class="pair-row">
                             <input type="text" id="name_bn" name="name_bn" required placeholder="বাংলায় নাম লিখুন" aria-label="নাম (বাংলায়)">
                             <input type="text" id="name_en" name="name_en" required placeholder="ইংরেজিতে নাম লিখুন" aria-label="নাম (ইংরেজিতে)">
@@ -256,7 +256,7 @@ $gUpdated = strtr(
                     </div>
                     <div class="grid2">
                         <div class="field">
-                            <label id="genderLabel">লিঙ্গ</label>
+                            <label id="genderLabel">লিঙ্গ *</label>
                             <div class="gen-gender" role="radiogroup" aria-labelledby="genderLabel">
                                 <button type="button" role="radio" aria-checked="false" data-value="Male">পুরুষ</button>
                                 <button type="button" role="radio" aria-checked="false" data-value="Female">মহিলা</button>
@@ -268,7 +268,7 @@ $gUpdated = strtr(
                             </select>
                         </div>
                         <div class="field">
-                            <label for="dob">জন্ম তারিখ</label>
+                            <label for="dob">জন্ম তারিখ *</label>
                             <input type="date" id="dob" name="dob" required onchange="updateDobText()">
                         </div>
                     </div>
@@ -283,21 +283,21 @@ $gUpdated = strtr(
                 </div>
                 <div class="card-body">
                     <div class="field row">
-                        <label>মাতার নাম</label>
+                        <label>মাতার নাম *</label>
                         <div class="pair-row">
                             <input type="text" id="mother_name_bn" name="mother_name_bn" required placeholder="বাংলায় মাতার নাম লিখুন" aria-label="মাতার নাম (বাংলায়)">
                             <input type="text" id="mother_name_en" name="mother_name_en" required placeholder="ইংরেজিতে মাতার নাম লিখুন" aria-label="মাতার নাম (ইংরেজিতে)">
                         </div>
                     </div>
                     <div class="field row">
-                        <label>পিতার নাম</label>
+                        <label>পিতার নাম *</label>
                         <div class="pair-row">
                             <input type="text" id="father_name_bn" name="father_name_bn" required placeholder="বাংলায় পিতার নাম লিখুন" aria-label="পিতার নাম (বাংলায়)">
                             <input type="text" id="father_name_en" name="father_name_en" required placeholder="ইংরেজিতে পিতার নাম লিখুন" aria-label="পিতার নাম (ইংরেজিতে)">
                         </div>
                     </div>
                     <div class="field row">
-                        <label>ঠিকানা</label>
+                        <label>ঠিকানা *</label>
                         <div class="pair-row">
                             <input type="text" id="addressx" name="addressx" required placeholder="বাংলায় ঠিকানা লিখুন" aria-label="ঠিকানা (বাংলায়)">
                             <input type="text" id="address" name="address" required placeholder="ইংরেজিতে ঠিকানা লিখুন" aria-label="ঠিকানা (ইংরেজিতে)">
@@ -466,6 +466,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<script src="js/form.js?v=6" defer></script>
+<script src="js/form.js?v=7" defer></script>
 </body>
 </html>

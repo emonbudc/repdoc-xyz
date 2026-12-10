@@ -111,7 +111,7 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=24">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=25">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>

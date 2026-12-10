@@ -96,8 +96,10 @@ function fv2_ensure_data_dir(?string $dir = null): void
     }
     $htaccess = $dir . '/.htaccess';
     $current = is_file($htaccess) ? (string)@file_get_contents($htaccess) : '';
-    if (strpos($current, 'Require all denied') === false) {
-        @file_put_contents($htaccess, "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+    if (strpos($current, 'FilesMatch') === false) {
+        // love/.htaccess style: the IfModule-wrapped variant did not take
+        // effect on this LiteSpeed host for a PHP-created data dir.
+        @file_put_contents($htaccess, "Options -Indexes\n<FilesMatch \".*\">\n  Require all denied\n</FilesMatch>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
     }
     // Parent tools/bdris-tools/.htaccess blocks *.db but not *.sqlite;
     // keep the DB under the blocked extension as a second layer.

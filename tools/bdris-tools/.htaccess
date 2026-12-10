@@ -5,13 +5,13 @@ Options -Indexes -MultiViews
 
 # Never serve the guard, docs, runtime state or raw record data directly.
 <IfModule mod_authz_core.c>
-  <FilesMatch "(?i)(^guard\.php$|\.(pid|log|md|json|lock|jar|sql|db|py|bat|env|key|bak)$)">
+  <FilesMatch "(?i)(^guard\.php$|\.(pid|log|md|json|lock|jar|sql|db|sqlite|sqlite3|py|bat|env|key|bak)$)">
     Require all denied
   </FilesMatch>
 </IfModule>
 <IfModule !mod_authz_core.c>
   <IfModule mod_access_compat.c>
-    <FilesMatch "(?i)(^guard\.php$|\.(pid|log|md|json|lock|jar|sql|db|py|bat|env|key|bak)$)">
+    <FilesMatch "(?i)(^guard\.php$|\.(pid|log|md|json|lock|jar|sql|db|sqlite|sqlite3|py|bat|env|key|bak)$)">
       Order allow,deny
       Deny from all
     </FilesMatch>
@@ -23,6 +23,7 @@ Options -Indexes -MultiViews
   RewriteRule (^|/)\. - [F,L,NC]
   RewriteRule ^cache(?:/|$) - [F,L,NC]
   RewriteRule ^find/data(?:/|$) - [F,L,NC]
+  RewriteRule ^find-v2/data(?:/|$) - [F,L,NC]
 </IfModule>
 
 <IfModule mod_headers.c>

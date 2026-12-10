@@ -93,6 +93,10 @@ love/passport_keys.secret
 # VoterSearch private index data (local only; DB exceeds GitHub's 100 MB file limit)
 tools/votersearch/data/*
 !tools/votersearch/data/.htaccess
+
+# জন্ম নিবন্ধন সার্চ V2 private index data (brn.sqlite/audit.log/rate.json stay on the server only)
+tools/bdris-tools/find-v2/data/*
+!tools/bdris-tools/find-v2/data/.htaccess
 # Pdf Tools runtime (installed on the host by the setup page; jobs are private uploads)
 love/pytools/pylibs/
 love/uploads/pdf-tools/

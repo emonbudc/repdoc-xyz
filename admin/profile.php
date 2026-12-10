@@ -21,6 +21,11 @@ if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest'
     require_once dirname(__DIR__) . '/src/account_security.php';
     repdoc_acctsec_handle_ajax($me);
 }
+if (($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") === "XMLHttpRequest"
+    && (string) ($_POST["action"] ?? "") === "profile") {
+    require_once dirname(__DIR__) . "/src/account_security.php";
+    repdoc_profile_edit_ajax($me);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
@@ -133,6 +138,7 @@ admin_notice();
 </div>
 
 <div class="adm-profile-banner">
+    <?php require_once dirname(__DIR__) . "/src/account_security.php"; repdoc_profile_edit_pen(); ?>
     <img class="pb-avatar" src="<?= e($avatarSrc) ?>" alt="প্রোফাইল ছবি">
     <div class="pb-main">
         <div class="pb-name"><?= e((string) ($row['fullname'] ?? '')) ?></div>
@@ -153,38 +159,6 @@ repdoc_profile_section_tabs();
 <div data-profile-section="personal" id="section-personal" role="tabpanel" aria-labelledby="tab-personal">
 
 <div class="adm-profile-grid">
-<form class="panel adm-p-form" method="post" action="profile.php" enctype="multipart/form-data">
-    <div class="panel-head">তথ্য ও ছবি</div>
-    <div class="panel-body">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="profile">
-        <div class="field">
-            <label for="photo">প্রোফাইল ছবি (JPG/PNG, সর্বোচ্চ ২ MB)</label>
-            <span class="adm-filepick"><input type="file" id="photo" name="photo" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
-        </div>
-        <?php if ($photoUrl !== ''): ?>
-            <label class="field checkbox-inline" style="margin-top:8px">
-                <input type="checkbox" name="remove_photo" value="1">
-                বর্তমান ছবিটি মুছে ফেলুন
-            </label>
-        <?php endif; ?>
-        <div class="field" style="margin-top:12px">
-            <label for="fullname">নাম</label>
-            <input type="text" id="fullname" name="fullname" required maxlength="120" value="<?= e((string) ($row['fullname'] ?? '')) ?>">
-        </div>
-        <div class="field">
-            <label for="phone">ফোন</label>
-            <input type="text" id="phone" name="phone" maxlength="32" inputmode="tel" value="<?= e((string) ($row['phone'] ?? '')) ?>">
-        </div>
-        <div class="field">
-            <label for="email_ro">ইমেইল (লগইন আইডি — বদলানো যায় না)</label>
-            <input type="text" id="email_ro" value="<?= e((string) ($row['email'] ?? '')) ?>" disabled>
-        </div>
-        <div class="field" style="margin-top:16px">
-            <button type="submit" class="btn btn-primary">সেভ করুন</button>
-        </div>
-    </div>
-</form>
 
 <div class="panel adm-p-account">
     <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
@@ -205,4 +179,5 @@ repdoc_profile_section_tabs();
 <?php repdoc_acctsec_render($me, true); ?>
 </div>
 
+<?php repdoc_profile_edit_modal($row, $avatarSrc, $photoUrl !== ""); ?>
 <?php admin_page_end(); ?>

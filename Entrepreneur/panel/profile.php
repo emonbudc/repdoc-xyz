@@ -22,6 +22,11 @@ if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest'
     require_once dirname(__DIR__, 2) . '/src/account_security.php';
     repdoc_acctsec_handle_ajax($me);
 }
+if (($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") === "XMLHttpRequest"
+    && (string) ($_POST["action"] ?? "") === "profile") {
+    require_once dirname(__DIR__, 2) . "/src/account_security.php";
+    repdoc_profile_edit_ajax($me);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
@@ -166,6 +171,7 @@ udc_notice();
 ?>
 
 <div class="udc-profile-banner">
+    <?php require_once dirname(__DIR__, 2) . "/src/account_security.php"; repdoc_profile_edit_pen(); ?>
     <img class="pb-avatar" src="<?= e($avatarSrc) ?>" alt="প্রোফাইল ছবি">
     <div class="pb-main">
         <div class="pb-name"><?= e((string) ($row['fullname'] ?? '')) ?></div>
@@ -267,41 +273,6 @@ repdoc_profile_section_tabs();
         </div>
     </div>
 
-    <form class="panel udc-p-form" method="post" action="profile.php" enctype="multipart/form-data">
-        <div class="panel-head">তথ্য ও ছবি</div>
-        <div class="panel-body">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="profile">
-            <div class="field">
-                <label for="photo">প্রোফাইল ছবি (JPG/PNG, সর্বোচ্চ ২ MB)</label>
-                <div class="udc-photo-row">
-                    <img src="<?= e($avatarSrc) ?>" alt="বর্তমান ছবি">
-                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png">
-                </div>
-            </div>
-            <?php if ($photoUrl !== ''): ?>
-                <label class="field checkbox-inline" style="margin-top:8px">
-                    <input type="checkbox" name="remove_photo" value="1">
-                    বর্তমান ছবিটি মুছে ফেলুন
-                </label>
-            <?php endif; ?>
-            <div class="field" style="margin-top:12px">
-                <label for="fullname">নাম</label>
-                <input type="text" id="fullname" name="fullname" required maxlength="120" value="<?= e((string) ($row['fullname'] ?? '')) ?>">
-            </div>
-            <div class="field">
-                <label for="phone">ফোন</label>
-                <input type="text" id="phone" name="phone" maxlength="32" inputmode="tel" value="<?= e((string) ($row['phone'] ?? '')) ?>">
-            </div>
-            <div class="field">
-                <label for="email_ro">ইমেইল (লগইন আইডি — বদলানো যায় না)</label>
-                <input type="text" id="email_ro" value="<?= e((string) ($row['email'] ?? '')) ?>" disabled>
-            </div>
-            <div class="field" style="margin-top:14px">
-                <button type="submit" class="btn btn-primary">সেভ করুন</button>
-            </div>
-        </div>
-    </form>
 
 </div>
 </div>
@@ -312,4 +283,5 @@ repdoc_profile_section_tabs();
 
 <?php if (function_exists('repdoc_pw_toggle_script')) echo repdoc_pw_toggle_script(); ?>
 
+<?php repdoc_profile_edit_modal($row, $avatarSrc, $photoUrl !== ""); ?>
 <?php udc_page_end(); ?>

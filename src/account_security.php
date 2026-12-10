@@ -198,7 +198,7 @@ if (!function_exists('repdoc_acctsec_render')) {
                                                     '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=4')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=5')) ?>">
 <div class="acctsec" id="acctsec"
      data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
      data-reset-url="<?= e(repdoc_url('public/2fa-reset/')) ?>">
@@ -541,7 +541,7 @@ if (!function_exists('repdoc_profile_section_tabs')) {
     {
         ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=4')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=5')) ?>">
 <div class="profile-sections" role="tablist" aria-label="প্রোফাইল অংশ">
     <button type="button" role="tab" id="tab-personal" aria-selected="true"
             aria-controls="section-personal" data-profile-tab="personal">
@@ -587,6 +587,217 @@ if (!function_exists('repdoc_profile_section_tabs')) {
         });
     });
     show(location.hash === '#security' ? 'security' : 'personal', false);
+})();
+</script>
+        <?php
+    }
+}
+
+if (!function_exists('repdoc_profile_edit_ajax')) {
+    /** Ajax profile edit (photo/name/phone) from the banner pen popup. */
+    function repdoc_profile_edit_ajax(array $me): void
+    {
+        $userId = (int) $me['id'];
+        if (!csrf_verify_request()) {
+            repdoc_acctsec_json(['ok' => false, 'error' => 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'], 403);
+        }
+        $db = repdoc_db();
+        $row = repdoc_user_by_id($userId);
+        if ($row === null || !$db) {
+            repdoc_acctsec_json(['ok' => false, 'error' => 'প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।']);
+        }
+        $fullname = trim((string) ($_POST['fullname'] ?? ''));
+        $fullname = function_exists('mb_substr') ? mb_substr($fullname, 0, 120, 'UTF-8') : substr($fullname, 0, 120);
+        $phone = trim((string) ($_POST['phone'] ?? ''));
+        $phone = function_exists('mb_substr') ? mb_substr($phone, 0, 32, 'UTF-8') : substr($phone, 0, 32);
+        if ($fullname === '') {
+            repdoc_acctsec_json(['ok' => false, 'field' => 'fullname', 'error' => 'নাম খালি রাখা যাবে না।']);
+        }
+        if ($phone !== '' && preg_match('/^[0-9+\-\s]+$/', $phone) !== 1) {
+            repdoc_acctsec_json(['ok' => false, 'field' => 'phone', 'error' => 'ফোন নম্বরটি সঠিক নয়।']);
+        }
+        $oldPhoto = (string) ($row['photo'] ?? '');
+        $newPhoto = $oldPhoto;
+        if (isset($_FILES['photo']) && is_array($_FILES['photo'])
+            && (int) ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $stored = repdoc_store_profile_photo($_FILES['photo'], $userId);
+            if (empty($stored['ok'])) {
+                repdoc_acctsec_json(['ok' => false, 'field' => 'photo',
+                    'error' => (string) ($stored['message'] ?? 'ছবি আপলোড হয়নি।')]);
+            }
+            $newPhoto = (string) $stored['path'];
+        } elseif (!empty($_POST['remove_photo'])) {
+            $newPhoto = '';
+        }
+        try {
+            $db->prepare('UPDATE users SET fullname = ?, phone = ?, photo = ? WHERE id = ?')
+               ->execute([$fullname, $phone, $newPhoto, $userId]);
+        } catch (Throwable $ex) {
+            if ($newPhoto !== $oldPhoto && $newPhoto !== '') {
+                repdoc_remove_profile_photo($newPhoto, $userId);
+            }
+            repdoc_acctsec_json(['ok' => false, 'error' => 'প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।']);
+        }
+        if ($newPhoto !== $oldPhoto && $oldPhoto !== '') {
+            repdoc_remove_profile_photo($oldPhoto, $userId);
+        }
+        $_SESSION['repdoc_fullname'] = $fullname;
+        repdoc_acctsec_json(['ok' => true, 'message' => 'প্রোফাইল সেভ হয়েছে',
+            'fullname' => $fullname, 'phone' => $phone,
+            'photo_url' => repdoc_profile_photo_url($userId)]);
+    }
+}
+
+if (!function_exists('repdoc_profile_edit_pen')) {
+    /** Small pen button on the profile banner card. */
+    function repdoc_profile_edit_pen(): void
+    {
+        ?>
+<button type="button" class="profile-edit-pen" data-profile-edit-open aria-label="তথ্য এডিট করুন" title="তথ্য এডিট করুন">
+    <span class="material-icons" aria-hidden="true">edit</span>
+</button>
+        <?php
+    }
+}
+
+if (!function_exists('repdoc_profile_edit_modal')) {
+    /** Edit popup (photo/name/phone) — security-center animation/UX style. */
+    function repdoc_profile_edit_modal(array $row, string $avatarSrc, bool $hasPhoto): void
+    {
+        ?>
+<div class="acctsec-modal" data-modal="profile-edit" hidden>
+    <div class="acctsec-modal-card profile-edit-card" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+        <h3 id="profile-edit-title">তথ্য এডিট করুন</h3>
+        <form data-form="profile-edit" enctype="multipart/form-data" novalidate>
+            <div class="profile-edit-photo">
+                <img src="<?= e($avatarSrc) ?>" alt="" data-edit-preview>
+                <label class="btn btn-secondary btn-sm profile-edit-pick">
+                    <span class="material-icons" aria-hidden="true">photo_camera</span> ছবি বাছুন
+                    <input type="file" name="photo" accept="image/jpeg,image/png" hidden>
+                </label>
+                <?php if ($hasPhoto): ?>
+                <label class="profile-edit-remove">
+                    <input type="checkbox" name="remove_photo" value="1"> বর্তমান ছবি মুছুন
+                </label>
+                <?php endif; ?>
+            </div>
+            <p class="acctsec-error" data-error="photo" hidden></p>
+            <div class="field">
+                <label for="profile-edit-name">নাম</label>
+                <input type="text" id="profile-edit-name" name="fullname" required maxlength="120"
+                       placeholder="আপনার নাম" value="<?= e((string) ($row['fullname'] ?? '')) ?>">
+                <p class="acctsec-error" data-error="fullname" hidden></p>
+            </div>
+            <div class="field">
+                <label for="profile-edit-phone">ফোন</label>
+                <input type="text" id="profile-edit-phone" name="phone" maxlength="32" inputmode="tel"
+                       placeholder="মোবাইল নম্বর" value="<?= e((string) ($row['phone'] ?? '')) ?>">
+                <p class="acctsec-error" data-error="phone" hidden></p>
+            </div>
+            <div class="field">
+                <label for="profile-edit-email">ইমেইল (লগইন আইডি — বদলানো যায় না)</label>
+                <input type="text" id="profile-edit-email" value="<?= e((string) ($row['email'] ?? '')) ?>" disabled>
+            </div>
+            <div class="acctsec-modal-actions">
+                <button type="button" class="btn btn-secondary" data-profile-edit-close>বাতিল</button>
+                <button type="submit" class="btn btn-primary" data-submit>
+                    <span class="acctsec-spinner" hidden></span><span data-submit-label>সেভ করুন</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="acctsec-toasts" data-profile-toasts aria-live="polite"></div>
+<script>
+(function () {
+    var modal = document.querySelector('[data-modal="profile-edit"]');
+    if (!modal) return;
+    var csrf = window.__acctsecCsrf || '';
+    var form = modal.querySelector('[data-form="profile-edit"]');
+    function toast(msg) {
+        var box = document.querySelector('[data-profile-toasts]');
+        var el = document.createElement('div');
+        el.className = 'acctsec-toast';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () { el.remove(); }, 3400);
+    }
+    function open() {
+        modal.hidden = false;
+        var name = form.querySelector('[name="fullname"]');
+        if (name) name.focus();
+    }
+    function close() {
+        if (modal.dataset.loading === '1') return;
+        modal.hidden = true;
+    }
+    document.querySelectorAll('[data-profile-edit-open]').forEach(function (b) {
+        b.addEventListener('click', open);
+    });
+    modal.querySelector('[data-profile-edit-close]').addEventListener('click', close);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) close(); });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !modal.hidden) close();
+    });
+    var file = form.querySelector('input[type="file"]');
+    var preview = form.querySelector('[data-edit-preview]');
+    file.addEventListener('change', function () {
+        if (file.files && file.files[0]) preview.src = URL.createObjectURL(file.files[0]);
+    });
+    form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        form.querySelectorAll('.acctsec-error').forEach(function (el) { el.hidden = true; });
+        var name = form.querySelector('[name="fullname"]').value.trim();
+        if (!name) {
+            var err = form.querySelector('[data-error="fullname"]');
+            err.textContent = 'নাম খালি রাখা যাবে না।';
+            err.hidden = false;
+            return;
+        }
+        var btn = form.querySelector('[data-submit]');
+        var spin = btn.querySelector('.acctsec-spinner');
+        var lab = btn.querySelector('[data-submit-label]');
+        modal.dataset.loading = '1';
+        btn.disabled = true;
+        spin.hidden = false;
+        lab.textContent = 'অপেক্ষা করুন…';
+        var body = new FormData(form);
+        body.set('action', 'profile');
+        body.set('csrf_token', csrf);
+        fetch(window.location.pathname, {
+            method: 'POST', body: body, credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (res) {
+            var fresh = res.headers.get('X-CSRF-Token');
+            if (fresh) { csrf = fresh; window.__acctsecCsrf = fresh; }
+            return res.json();
+        }).then(function (res) {
+            modal.dataset.loading = '';
+            btn.disabled = false;
+            spin.hidden = true;
+            lab.textContent = 'সেভ করুন';
+            if (res.ok) {
+                close();
+                document.querySelectorAll('.pb-name').forEach(function (el) { el.textContent = res.fullname; });
+                if (res.photo_url) {
+                    document.querySelectorAll('.pb-avatar').forEach(function (el) { el.src = res.photo_url; });
+                    preview.src = res.photo_url;
+                }
+                toast(res.message);
+            } else if (res.field) {
+                var el = form.querySelector('[data-error="' + res.field + '"]');
+                if (el) { el.textContent = res.error; el.hidden = false; }
+            } else {
+                toast(res.error || 'প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।');
+            }
+        }).catch(function () {
+            modal.dataset.loading = '';
+            btn.disabled = false;
+            spin.hidden = true;
+            lab.textContent = 'সেভ করুন';
+            toast('সংযোগে সমস্যা হয়েছে — আবার চেষ্টা করুন।');
+        });
+    });
 })();
 </script>
         <?php

@@ -380,3 +380,46 @@
     [data-profile-section] { animation: none; }
     .profile-sections button { transition: none; }
 }
+
+/* ── Profile banner pen + edit popup ────────────────────── */
+.adm-profile-banner, .udc-profile-banner { position: relative; }
+.profile-edit-pen {
+    position: absolute; top: 14px; right: 14px; width: 38px; height: 38px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.28);
+    background: rgba(255,255,255,.13); color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .18s ease, transform .18s ease;
+}
+.profile-edit-pen .material-icons { font-size: 18px; }
+.profile-edit-pen:hover { background: rgba(22,119,255,.45); transform: scale(1.07); }
+.profile-edit-pen:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.profile-edit-card { max-width: 440px; }
+.profile-edit-card .field { margin-bottom: 14px; }
+.profile-edit-card label { display: block; font-weight: 600; margin-bottom: 6px; }
+.profile-edit-card input[type="text"] {
+    width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px;
+    border: 1px solid #CFDCF0; border-radius: 10px; font: inherit;
+}
+.profile-edit-card input:focus { outline: 2px solid #0B57D0; outline-offset: 1px; border-color: #0B57D0; }
+.profile-edit-photo {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.profile-edit-photo img {
+    width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+    border: 3px solid #1677FF; background: #DCE7FD;
+}
+.profile-edit-pick {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 42px;
+    cursor: pointer; margin: 0 !important;
+}
+.profile-edit-pick .material-icons { font-size: 18px; }
+.profile-edit-remove {
+    display: inline-flex !important; align-items: center; gap: 6px;
+    font-size: 13px; color: #B42318; cursor: pointer; margin: 0 !important;
+}
+@media (max-width: 860px) {
+    .profile-edit-card input[type="text"] { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .profile-edit-pen { transition: none; }
+}

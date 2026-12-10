@@ -21,7 +21,10 @@
  *     full_perm_addr_bn, full_perm_addr_en, office_name,
  *     office_addr_bn, office_addr_en, father_nationality_bn,
  *     father_nationality_en, mother_nationality_bn,
- *     mother_nationality_en, record_json_gz BLOB)
+ *     mother_nationality_en)
+ *   record_blobs(ubrn TEXT PK, record_json_gz BLOB) — schema v2;
+ *     v1 kept the blob on records. Search never selects it; the
+ *     detail dialog lazy-loads one record via ?ajax=1&detail=<ubrn>.
  *   records_fts FTS5 trigram (ubrn UNINDEXED, name_bn, name_en,
  *     father_bn, father_en, mother_bn, mother_en, full_perm_addr_bn,
  *     full_perm_addr_en)
@@ -142,6 +145,11 @@ function fv2_open_db(?string $path = null): ?PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
         $pdo->exec('PRAGMA query_only = ON');
+        // Weak shared host, cold page cache per request: bigger cache +
+        // mmap keep FTS/index pages resident across the COUNT+SELECT pair.
+        $pdo->exec('PRAGMA cache_size = -16000');
+        $pdo->exec('PRAGMA mmap_size = 268435456');
+        $pdo->exec('PRAGMA temp_store = MEMORY');
         return $pdo;
     } catch (Throwable $e) {
         error_log('find-v2: cannot open brn.sqlite read-only: ' . $e->getMessage());
@@ -284,10 +292,31 @@ function fv2_q_mode(string $q): string
  * @return array{0:string,1:array<int,mixed>} SQL fragment ('' or
  *         ' WHERE ...') and positional params.
  */
-function fv2_build_where(array $filters, string $qMode): array
+/** Tokens of a search value, or null when any token is too short for trigram FTS. */
+function fv2_fts_tokens(string $value): ?array
+{
+    $tokens = array_values(array_filter(preg_split('/\s+/u', trim($value)) ?: [], static fn($t) => $t !== ''));
+    if (!$tokens) {
+        return null;
+    }
+    foreach ($tokens as $token) {
+        if (mb_strlen($token, 'UTF-8') < 3) {
+            return null;
+        }
+    }
+    return $tokens;
+}
+
+function fv2_build_where(array $filters, string $qMode, bool $forceLike = false): array
 {
     $where = [];
     $params = [];
+    // All FTS conditions (q + name/father/mother) merge into ONE MATCH
+    // so the trigram index is walked once. LIKE '%..%' on the name
+    // columns full-scans the records table (~90 MiB with blobs) and was
+    // the main reason search felt slow on the shared host.
+    $matchParts = [];
+    $quote = static fn(string $t): string => '"' . str_replace('"', '""', $t) . '"';
 
     if (isset($filters['q']) && $qMode !== 'none') {
         $q = $filters['q'];
@@ -297,14 +326,10 @@ function fv2_build_where(array $filters, string $qMode): array
             // LIKE on a BINARY-collation TEXT PK full-scans the big table.
             $where[] = 'r.ubrn GLOB ?';
             $params[] = $digits . '*';
-        } elseif ($qMode === 'fts') {
-            $tokens = array_values(array_filter(preg_split('/\s+/u', $q) ?: [], static fn($t) => $t !== ''));
-            $match = implode(' AND ', array_map(
-                static fn($t) => '"' . str_replace('"', '""', $t) . '"',
-                $tokens
-            ));
-            $where[] = 'r.ubrn IN (SELECT ubrn FROM records_fts WHERE records_fts MATCH ?)';
-            $params[] = $match;
+        } elseif ($qMode === 'fts' && !$forceLike) {
+            foreach (fv2_fts_tokens($q) ?? [] as $token) {
+                $matchParts[] = $quote($token);
+            }
         } else { // like
             $like = '%' . fv2_like_escape($q) . '%';
             $cols = ['name_bn', 'name_en', 'father_bn', 'father_en', 'mother_bn', 'mother_en', 'full_perm_addr_bn', 'full_perm_addr_en'];
@@ -318,12 +343,26 @@ function fv2_build_where(array $filters, string $qMode): array
     }
 
     foreach (['name' => ['name_bn', 'name_en'], 'father' => ['father_bn', 'father_en'], 'mother' => ['mother_bn', 'mother_en']] as $key => $cols) {
-        if (isset($filters[$key])) {
+        if (!isset($filters[$key])) {
+            continue;
+        }
+        $tokens = $forceLike ? null : fv2_fts_tokens($filters[$key]);
+        if ($tokens !== null) {
+            $scope = '{' . implode(' ', $cols) . '}';
+            foreach ($tokens as $token) {
+                $matchParts[] = $scope . ' : ' . $quote($token);
+            }
+        } else {
             $like = '%' . fv2_like_escape($filters[$key]) . '%';
             $where[] = "(r.{$cols[0]} LIKE ? ESCAPE '\\' OR r.{$cols[1]} LIKE ? ESCAPE '\\')";
             $params[] = $like;
             $params[] = $like;
         }
+    }
+
+    if ($matchParts) {
+        $where[] = 'r.ubrn IN (SELECT ubrn FROM records_fts WHERE records_fts MATCH ?)';
+        $params[] = implode(' AND ', $matchParts);
     }
 
     if (isset($filters['reg_no'])) {
@@ -343,7 +382,9 @@ function fv2_build_where(array $filters, string $qMode): array
 
     if (isset($filters['gender'])) {
         if (in_array($filters['gender'], ['MALE', 'FEMALE'], true)) {
-            $where[] = 'UPPER(r.gender) = ?';
+            // Stored values are already uppercase; plain equality keeps
+            // the gender index usable (UPPER() would defeat it).
+            $where[] = 'r.gender = ?';
             $params[] = $filters['gender'];
         } else {
             $where[] = '1 = 0';
@@ -351,13 +392,14 @@ function fv2_build_where(array $filters, string $qMode): array
     }
 
     if (isset($filters['ward'])) {
-        $where[] = 'CAST(r.ward_no AS INTEGER) = ?';
-        $params[] = (int)$filters['ward'];
+        // ward_no is stored as TEXT ('1'..'9'); CAST() defeated the index.
+        $where[] = 'r.ward_no = ?';
+        $params[] = (string)(int)$filters['ward'];
     }
 
     if (isset($filters['record_page'])) {
-        $where[] = 'CAST(r.page_number AS INTEGER) = ?';
-        $params[] = (int)$filters['record_page'];
+        $where[] = 'r.page_number = ?';
+        $params[] = (string)(int)$filters['record_page'];
     }
 
     return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $params];
@@ -400,10 +442,13 @@ function fv2_search(PDO $pdo, array $raw): array
         . ' r.line_number, r.reg_date, r.reg_date_iso, r.full_perm_addr_bn,'
         . ' r.full_perm_addr_en, r.office_name, r.office_addr_bn, r.office_addr_en,'
         . ' r.father_nationality_bn, r.father_nationality_en,'
-        . ' r.mother_nationality_bn, r.mother_nationality_en, r.record_json_gz';
+        . ' r.mother_nationality_bn, r.mother_nationality_en';
+    // record_json_gz is NOT selected here: 20 compressed blobs per page
+    // meant overflow-page reads + gzuncompress + ~78 KB extra JSON per
+    // search. The detail dialog lazy-loads it via ?ajax=1&detail=<ubrn>.
 
-    $run = static function (string $mode) use ($pdo, $filters, $columns, $page, $perPage): array {
-        [$whereSql, $params] = fv2_build_where($filters, $mode);
+    $run = static function (string $mode, bool $forceLike = false) use ($pdo, $filters, $columns, $page, $perPage): array {
+        [$whereSql, $params] = fv2_build_where($filters, $mode, $forceLike);
 
         $countSt = $pdo->prepare('SELECT COUNT(*) FROM records r' . $whereSql);
         $countSt->execute($params);
@@ -431,24 +476,19 @@ function fv2_search(PDO $pdo, array $raw): array
     try {
         [$total, $pages, $effectivePage, $rows] = $run($qMode);
     } catch (PDOException $e) {
-        if ($qMode !== 'fts') {
-            throw $e;
-        }
-        // FTS table missing / MATCH rejected → LIKE fallback.
+        // FTS table missing / MATCH rejected → LIKE fallback for every
+        // text condition (q and name/father/mother alike).
         error_log('find-v2: FTS search failed, falling back to LIKE: ' . $e->getMessage());
-        [$total, $pages, $effectivePage, $rows] = $run('like');
+        [$total, $pages, $effectivePage, $rows] = $run($qMode === 'brn' ? 'brn' : 'like', true);
     }
 
     $results = [];
     foreach ($rows as $row) {
-        $recordJson = fv2_decode_record_json($row['record_json_gz'] ?? null);
-        unset($row['record_json_gz']);
         foreach (['year', 'book_number', 'page_number', 'line_number'] as $intCol) {
             if (isset($row[$intCol]) && is_numeric($row[$intCol])) {
                 $row[$intCol] = (int)$row[$intCol];
             }
         }
-        $row['record_json'] = $recordJson;
         $results[] = $row;
     }
 
@@ -462,6 +502,25 @@ function fv2_search(PDO $pdo, array $raw): array
         'query' => $norm['query'],
         'results' => $results,
     ];
+}
+
+/**
+ * Full record JSON for one ubrn (detail dialog's JSON viewer).
+ * Schema v2 keeps blobs in record_blobs; v1 kept them on records.
+ * Returns the decoded record array, or null when not found.
+ */
+function fv2_detail(PDO $pdo, string $ubrn): ?array
+{
+    $hasBlobs = (bool)$pdo->query(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'record_blobs'"
+    )->fetchColumn();
+    $sql = $hasBlobs
+        ? 'SELECT record_json_gz FROM record_blobs WHERE ubrn = ?'
+        : 'SELECT record_json_gz FROM records WHERE ubrn = ?';
+    $st = $pdo->prepare($sql);
+    $st->execute([$ubrn]);
+    $blob = $st->fetchColumn();
+    return $blob === false ? null : fv2_decode_record_json($blob);
 }
 
 /**
@@ -606,8 +665,11 @@ $fv2Ip = function_exists('repdoc_request_ip')
     : (string)($_SERVER['REMOTE_ADDR'] ?? '');
 
 if ($fv2Ajax) {
+    $fv2DetailUbrn = preg_replace('/\D+/', '', fv2_en_digits((string)($_GET['detail'] ?? '')));
     $norm = fv2_normalize_params($_GET);
-    fv2_audit($fv2UserId, $fv2Ip, $norm['filters']);
+    fv2_audit($fv2UserId, $fv2Ip, $fv2DetailUbrn !== '' && $fv2DetailUbrn !== null
+        ? ['detail' => $fv2DetailUbrn]
+        : $norm['filters']);
 
     if (!fv2_rate_limit_ok($fv2UserId, $fv2Ip)) {
         fv2_json_out(429, [
@@ -629,7 +691,20 @@ if ($fv2Ajax) {
     }
 
     try {
-        fv2_json_out(200, fv2_search($pdo, $_GET));
+        if ($fv2DetailUbrn !== '' && $fv2DetailUbrn !== null) {
+            $record = fv2_detail($pdo, $fv2DetailUbrn);
+            if ($record === null) {
+                fv2_json_out(404, [
+                    'ok' => false,
+                    'error' => 'not_found',
+                    'message' => 'রেকর্ড পাওয়া যায়নি।',
+                ]);
+            } else {
+                fv2_json_out(200, ['ok' => true, 'ubrn' => $fv2DetailUbrn, 'record_json' => $record]);
+            }
+        } else {
+            fv2_json_out(200, fv2_search($pdo, $_GET));
+        }
     } catch (Throwable $e) {
         error_log('find-v2 search failed: ' . $e->getMessage());
         fv2_json_out(500, [
@@ -1226,13 +1301,36 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             + cell('পৃষ্ঠা', r.page_number !== null && r.page_number !== undefined && r.page_number !== '' ? bn(r.page_number) : '')
             + cell('সারি', r.line_number !== null && r.line_number !== undefined && r.line_number !== '' ? bn(r.line_number) : ''));
 
-        var jsonText = r.record_json ? JSON.stringify(r.record_json, null, 2) : '—';
-        html += '<details class="fv2-json"><summary>'
+        // JSON is lazy-loaded on first expand: search results no longer
+        // carry every row's full record (that bloated each search).
+        html += '<details class="fv2-json" data-ubrn="' + esc(show(r.ubrn)) + '"><summary>'
             + '<span class="mi" aria-hidden="true">data_object</span>JSON আউটপুট'
             + '<span class="mi fv2-json-chev" aria-hidden="true">expand_more</span></summary>'
-            + '<pre>' + esc(jsonText) + '</pre></details>';
+            + '<pre>লোড হচ্ছে…</pre></details>';
 
         detailBody.innerHTML = html;
+
+        var jsonDetails = detailBody.querySelector('details.fv2-json');
+        if (jsonDetails) {
+            jsonDetails.addEventListener('toggle', function () {
+                if (!jsonDetails.open || jsonDetails.dataset.loaded) { return; }
+                jsonDetails.dataset.loaded = '1';
+                var pre = jsonDetails.querySelector('pre');
+                var params = new URLSearchParams();
+                params.set('detail', jsonDetails.getAttribute('data-ubrn') || '');
+                fetch(endpoint(params), { headers: { 'Accept': 'application/json' } })
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        pre.textContent = data && data.ok && data.record_json
+                            ? JSON.stringify(data.record_json, null, 2)
+                            : '—';
+                    })
+                    .catch(function () {
+                        jsonDetails.dataset.loaded = '';
+                        pre.textContent = 'JSON লোড করা যায়নি। আবার চেষ্টা করুন।';
+                    });
+            });
+        }
 
         var copyBtn = document.getElementById('fv2CopyBrn');
         if (copyBtn) {

@@ -10,6 +10,13 @@ declare(strict_types=1);
  *   officefiles/{word,excel}/     → Word, Excel hub
  * The public pages auto-list whatever is on disk; downloads stay gated
  * behind approved login via each hub's download.php.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .field /
+ * .field-row / .adm-filepick / .admin-table + card-rows /
+ * .admin-chip-status / .admin-empty / .adm-segments /
+ * summary.adm-details-btn; upload / describe / delete forms submit
+ * via data-live with the repdoc:live-applied reload listener; no
+ * inline styles, no own style block. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -82,19 +89,40 @@ function files_dir(string $root, array $formats, string $type): string
     return $root . DIRECTORY_SEPARATOR . $formats[$type]['hub'] . DIRECTORY_SEPARATOR . $type;
 }
 
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/seo.php precedent ('refresh' => true, 'url' => ...). The
+ * no-JS path keeps the existing flash + redirect. flash_get() consumes
+ * the flash, so it is read only on the live path.
+ */
+$filesFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 // ── POST: upload / delete (PRG + flash) ─────────────────────────────
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Session expired — please try again.');
-        redirect('files.php');
+        $filesFinish('files.php');
     }
 
     if ($action === 'upload') {
         $type = strtolower((string) ($_POST['type'] ?? ''));
         if (!isset($FORMATS[$type])) {
             flash_set('error', 'Unknown format.');
-            redirect('files.php');
+            $filesFinish('files.php');
         }
         $file = $_FILES['pack'] ?? null;
         if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -103,27 +131,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $msg = 'File too large for the server (max ' . ini_get('upload_max_filesize') . ').';
             }
             flash_set('error', $msg);
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         $size = (int) ($file['size'] ?? 0);
         if ($size <= 0 || $size > FILES_MAX_BYTES) {
             flash_set('error', 'File must be 1 B – 10 MB.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         $safe = files_safe_name((string) ($file['name'] ?? ''));
         if ($safe === '') {
             flash_set('error', 'Unusable filename.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         $ext = strtolower((string) pathinfo($safe, PATHINFO_EXTENSION));
         if (!in_array($ext, $FORMATS[$type]['exts'], true)) {
             flash_set('error', $FORMATS[$type]['label'] . ' accepts: ' . implode(', ', $FORMATS[$type]['exts']) . '.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         $dir = files_dir($ROOT, $FORMATS, $type);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
             flash_set('error', 'Storage folder is not writable.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         // Never overwrite silently: file-2, file-3, …
         $target = $dir . DIRECTORY_SEPARATOR . $safe;
@@ -140,7 +168,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $tmp = (string) ($file['tmp_name'] ?? '');
         if ($tmp === '' || !is_uploaded_file($tmp) || !@move_uploaded_file($tmp, $target)) {
             flash_set('error', 'Upload failed — please retry.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         @chmod($target, 0644);
 
@@ -171,7 +199,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             : ' · no description yet';
         $flashType = ($description !== '' && !$descSaved) || str_contains($thumbNote, 'thumbnail:') ? 'error' : 'ok';
         flash_set($flashType, $FORMATS[$type]['label'] . ' uploaded: ' . $safe . ' (' . files_human_size($size) . ')' . $note . $thumbNote . '.');
-        redirect('files.php?type=' . rawurlencode($type));
+        $filesFinish('files.php?type=' . rawurlencode($type));
     }
 
     if ($action === 'describe') {
@@ -179,13 +207,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $name = basename((string) ($_POST['file'] ?? ''));
         if (!isset($FORMATS[$type]) || $name === '' || str_starts_with($name, '.')) {
             flash_set('error', 'Unknown file.');
-            redirect('files.php');
+            $filesFinish('files.php');
         }
         $ext = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
         $dir = files_dir($ROOT, $FORMATS, $type);
         if (!in_array($ext, $FORMATS[$type]['exts'], true) || !is_file($dir . DIRECTORY_SEPARATOR . $name)) {
             flash_set('error', 'File not found.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         $description = trim((string) ($_POST['description'] ?? ''));
         $description = str_replace(["\r\n", "\r"], "\n", $description);
@@ -226,7 +254,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($thumbAction !== '') $parts[] = ucfirst($thumbAction);
         if ($thumbError !== '') $parts[] = 'Thumbnail: ' . $thumbError;
         flash_set(($thumbError !== '' || !$saved) ? 'error' : 'ok', implode(' · ', $parts) . ': ' . $name . '.');
-        redirect('files.php?type=' . rawurlencode($type));
+        $filesFinish('files.php?type=' . rawurlencode($type));
     }
 
     if ($action === 'delete') {
@@ -234,34 +262,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $name = basename((string) ($_POST['file'] ?? ''));
         if (!isset($FORMATS[$type]) || $name === '' || str_starts_with($name, '.')) {
             flash_set('error', 'Unknown file.');
-            redirect('files.php');
+            $filesFinish('files.php');
         }
         $ext = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
         if (!in_array($ext, $FORMATS[$type]['exts'], true)) {
             flash_set('error', 'Unknown file.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         $dir = files_dir($ROOT, $FORMATS, $type);
         $real = realpath($dir . DIRECTORY_SEPARATOR . $name);
         $rootReal = realpath($dir);
         if ($real === false || $rootReal === false || !str_starts_with($real, $rootReal) || !is_file($real)) {
             flash_set('error', 'File not found.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         if (!@unlink($real)) {
             flash_set('error', 'Delete failed — check file permissions.');
-            redirect('files.php?type=' . rawurlencode($type));
+            $filesFinish('files.php?type=' . rawurlencode($type));
         }
         repdoc_file_description_delete($type, $name);
         repdoc_file_thumb_delete($type, $name);
         $me = current_user();
         if ($me !== null) log_usage((int) $me['id'], 'admin-files', 'ok', 'delete:' . $type . ':' . $name);
         flash_set('ok', 'Deleted: ' . $name . '.');
-        redirect('files.php?type=' . rawurlencode($type));
+        $filesFinish('files.php?type=' . rawurlencode($type));
     }
 
     flash_set('error', 'Unknown action.');
-    redirect('files.php');
+    $filesFinish('files.php');
 }
 
 // ── GET: filter + listing ───────────────────────────────────────────
@@ -308,107 +336,6 @@ admin_page_start('File Packs', 'files.php');
 admin_notice();
 ?>
 
-<style>
-    .desc-cell { max-width: 300px; }
-    .desc-preview {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        overflow-wrap: anywhere;
-        margin-bottom: 4px;
-    }
-    .desc-editor summary {
-        cursor: pointer;
-        color: var(--primary);
-        font-size: .78rem;
-        font-weight: 700;
-        list-style: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 9px;
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        background: var(--bg-surface);
-    }
-    .desc-editor summary:hover { border-color: var(--primary); background: var(--primary-light); }
-    .desc-editor summary::-webkit-details-marker { display: none; }
-    .desc-editor summary::before { content: "+"; font-weight: 800; line-height: 1; }
-    .desc-editor[open] summary::before { content: "−"; }
-    .upload-form { display: grid; grid-template-columns: minmax(170px, .8fr) minmax(220px, 1.2fr) auto; gap: 12px; align-items: end; }
-    .upload-form label { display: grid; gap: 6px; min-width: 0; }
-    .upload-form .upload-wide { grid-column: 1 / -1; }
-    .upload-form select,
-    .upload-form input[type="file"],
-    .upload-form textarea {
-        width: 100%;
-        min-height: 44px;
-        padding: 10px 12px;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        background: #fff;
-        color: var(--text-primary);
-        font: inherit;
-        font-size: .88rem;
-    }
-    .upload-form textarea { min-height: 78px; line-height: 1.55; resize: vertical; }
-    .upload-form .upload-note { font-size: .74rem; color: var(--text-muted); }
-    .upload-form .upload-submit { align-self: end; }
-    @media (max-width: 760px) {
-        .upload-form { grid-template-columns: 1fr; }
-        .upload-form .upload-submit { width: 100%; }
-    }
-    .desc-form { display: grid; gap: 8px; margin-top: 8px; min-width: 260px; }
-    .desc-form textarea {
-        width: 100%;
-        min-height: 84px;
-        padding: 9px 11px;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        font: inherit;
-        font-size: .86rem;
-        line-height: 1.5;
-        resize: vertical;
-        background: #fff;
-    }
-    .desc-form-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .desc-count { font-size: .74rem; color: var(--text-muted); }
-    .file-cell { display: flex; align-items: center; gap: 10px; }
-    .file-cell-text { min-width: 0; }
-    .file-thumb-mini {
-        flex: none;
-        width: 48px; height: 34px;
-        object-fit: cover;
-        border-radius: 6px;
-        border: 1px solid var(--border-color);
-        background: var(--bg-muted);
-        display: block;
-    }
-    .file-thumb-empty {
-        display: grid; place-items: center;
-        font-family: var(--font-mono); font-size: .7rem; font-weight: 700;
-        color: var(--text-muted);
-    }
-    .desc-thumb-row {
-        display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
-        padding: 8px;
-        border: 1px dashed var(--border-color);
-        border-radius: 8px;
-        background: var(--bg-base);
-    }
-    .desc-thumb-preview {
-        width: 84px; height: 56px;
-        object-fit: cover;
-        border-radius: 6px;
-        border: 1px solid var(--border-color);
-        background: #fff;
-    }
-    .thumb-input { display: grid; gap: 4px; flex: 1 1 180px; min-width: 0; }
-    .thumb-input input { font-size: .78rem; max-width: 100%; }
-    .thumb-remove { display: inline-flex; align-items: center; gap: 5px; font-size: .76rem; color: var(--danger); }
-</style>
-
 <div class="admin-page-head">
     <div>
         <p class="kicker">Uploads</p>
@@ -420,35 +347,46 @@ admin_notice();
 <div class="panel">
     <div class="panel-head">Upload a pack <span class="count">max 10 MB</span></div>
     <div class="panel-body">
-        <form method="post" enctype="multipart/form-data" action="files.php" class="upload-form">
+        <form method="post" enctype="multipart/form-data" action="files.php" data-live>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="upload">
             <input type="hidden" name="MAX_FILE_SIZE" value="<?= FILES_MAX_BYTES ?>">
-            <label>
-                <span class="cell-sub">Format</span>
-                <select name="type" required>
-                    <?php foreach ($FORMATS as $type => $meta): ?>
-                        <option value="<?= e($type) ?>"<?= $filter === $type ? ' selected' : '' ?>>
-                            <?= e($meta['label']) ?> — <?= e($meta['hub']) ?>/<?= e($type) ?>/ (<?= e(implode(', ', $meta['exts'])) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>
-                <span class="cell-sub">File (same name goes live)</span>
-                <input type="file" name="pack" required>
-            </label>
-            <button type="submit" class="btn btn-primary upload-submit">Upload</button>
-            <label class="upload-wide">
-                <span class="cell-sub">Description <span class="upload-note">— optional, shown on the public showcase</span></span>
-                <textarea name="description" rows="2" maxlength="<?= FILES_DESC_MAX ?>" placeholder="এই ফাইলটি কী কাজে লাগবে, কীভাবে ব্যবহার করবেন — সংক্ষেপে লিখুন…"></textarea>
-            </label>
-            <label class="upload-wide">
-                <span class="cell-sub">Thumbnail <span class="upload-note">— optional JPG, PNG, WebP or GIF · max 2 MB</span></span>
-                <input type="file" name="thumb" accept="image/jpeg,image/png,image/webp,image/gif">
-            </label>
+            <div class="field-row">
+                <div class="field">
+                    <label for="up-type">Format</label>
+                    <select id="up-type" name="type" required>
+                        <?php foreach ($FORMATS as $type => $meta): ?>
+                            <option value="<?= e($type) ?>"<?= $filter === $type ? ' selected' : '' ?>>
+                                <?= e($meta['label']) ?> — <?= e($meta['hub']) ?>/<?= e($type) ?>/ (<?= e(implode(', ', $meta['exts'])) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="up-pack">File (same name goes live)</label>
+                    <span class="adm-filepick"><input type="file" id="up-pack" name="pack" class="adm-file-input" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="up-pack">ফাইল বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="up-desc">Description <span class="hint">— optional, shown on the public showcase</span></label>
+                <textarea id="up-desc" name="description" rows="2" maxlength="<?= FILES_DESC_MAX ?>" placeholder="এই ফাইলটি কী কাজে লাগবে, কীভাবে ব্যবহার করবেন — সংক্ষেপে লিখুন…"></textarea>
+            </div>
+            <div class="field">
+                <label for="up-thumb">Thumbnail <span class="hint">— optional JPG, PNG, WebP or GIF · max 2 MB</span></label>
+                <span class="adm-filepick"><input type="file" id="up-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="up-thumb">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+            </div>
+            <div class="field"><button type="submit" class="btn btn-primary">Upload</button></div>
         </form>
-        <p class="admin-sub" style="margin:10px 0 0">The description is saved against the final filename, so duplicates stay independent. Existing names are never overwritten — a duplicate becomes <span class="cell-sub">name-2.ext</span>. Server upload limit: <?= e((string) ini_get('upload_max_filesize')) ?>.</p>
+        <p class="admin-sub">The description is saved against the final filename, so duplicates stay independent. Existing names are never overwritten — a duplicate becomes <span class="cell-sub">name-2.ext</span>. Server upload limit: <?= e((string) ini_get('upload_max_filesize')) ?>.</p>
+    </div>
+</div>
+
+<div class="admin-filterbar">
+    <div class="adm-segments" role="group" aria-label="Filter by format">
+        <a class="adm-seg<?= $filter === 'all' ? ' is-active' : '' ?>" href="files.php"<?= $filter === 'all' ? ' aria-current="page"' : '' ?>>All <span class="n"><?= (int) $totalFiles ?></span></a>
+        <?php foreach ($FORMATS as $type => $meta): ?>
+            <a class="adm-seg<?= $filter === $type ? ' is-active' : '' ?>" href="files.php?type=<?= e($type) ?>"<?= $filter === $type ? ' aria-current="page"' : '' ?>><img src="<?= e(admin_format_logo_url($type)) ?>" alt="" width="14" height="14" loading="lazy" decoding="async"> <?= e($meta['label']) ?> <span class="n"><?= (int) $totals[$type]['n'] ?></span></a>
+        <?php endforeach; ?>
     </div>
 </div>
 
@@ -456,88 +394,88 @@ admin_notice();
     <div class="panel-head">
         Published files
         <span class="count"><?= number_format(count($rows)) ?><?= $filter !== 'all' ? ' · ' . e(strtoupper($filter)) : '' ?></span>
-        <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn btn-secondary btn-sm" href="files.php"<?= $filter === 'all' ? ' aria-current="page"' : '' ?>>All (<?= (int) $totalFiles ?>)</a>
-            <?php foreach ($FORMATS as $type => $meta): ?>
-                <a class="btn btn-secondary btn-sm" href="files.php?type=<?= e($type) ?>"<?= $filter === $type ? ' aria-current="page"' : '' ?>><img src="<?= e(admin_format_logo_url($type)) ?>" alt="" width="14" height="14" loading="lazy" decoding="async" style="vertical-align:middle;margin-right:4px"> <?= e($meta['label']) ?> (<?= (int) $totals[$type]['n'] ?>)</a>
-            <?php endforeach; ?>
-        </span>
     </div>
     <?php if ($rows === []): ?>
-        <div class="empty-state-sm">No files here yet — upload the first pack above.</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">upload_file</span></div>
+            <div class="ae-title">No files here yet</div>
+            <div class="ae-text">Upload the first pack above.</div>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data">
-                <thead><tr><th>File</th><th>Format</th><th>Size</th><th>Updated</th><th>Description</th><th>Public page</th><th></th><th></th></tr></thead>
+            <table class="admin-table admin-table--cards">
+                <thead><tr><th>File</th><th>Format</th><th>Size</th><th>Updated</th><th>Description</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($rows as $r):
                     $dl = '../' . $r['hub'] . '/download.php?type=' . rawurlencode($r['type']) . '&file=' . rawurlencode($r['name']);
                     $page = '../' . $r['hub'] . '/';
                     $desc = $descriptions[repdoc_file_description_key($r['type'], $r['name'])] ?? '';
                     $thumbUrl = repdoc_file_thumb_url($r['type'], $r['name']);
+                    $rowKey = substr(md5($r['type'] . ':' . $r['name']), 0, 10);
                 ?>
-                    <tr id="file-<?= e(substr(md5($r['type'] . ':' . $r['name']), 0, 10)) ?>">
-                        <td>
-                            <div class="file-cell">
+                    <tr id="file-<?= e($rowKey) ?>">
+                        <td class="admin-cell-title wrap">
+                            <span class="admin-user-cell">
                                 <?php if ($thumbUrl !== ''): ?>
-                                    <img class="file-thumb-mini" src="<?= e($thumbUrl) ?>" alt="" width="48" height="34" loading="lazy">
+                                    <img class="admin-thumb" src="<?= e($thumbUrl) ?>" alt="" width="44" height="32" loading="lazy">
                                 <?php else: ?>
-                                    <span class="file-thumb-mini file-thumb-empty" aria-hidden="true"><img src="<?= e(admin_format_logo_url($r['type'])) ?>" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                                    <span class="admin-thumb is-none" aria-hidden="true"><img src="<?= e(admin_format_logo_url($r['type'])) ?>" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                                 <?php endif; ?>
-                                <span class="file-cell-text"><span class="cell-name"><?= e($r['name']) ?></span><span class="cell-sub"><?= e($r['hub']) ?>/<?= e($r['type']) ?>/</span></span>
-                            </div>
+                                <span><span class="cell-name"><?= e($r['name']) ?></span><span class="cell-sub"><?= e($r['hub']) ?>/<?= e($r['type']) ?>/</span></span>
+                            </span>
                         </td>
-                        <td><span class="pill pill-approved"><img src="<?= e(admin_format_logo_url($r['type'])) ?>" alt="" width="12" height="12" loading="lazy" decoding="async" style="vertical-align:middle;margin-right:4px"><?= e(strtoupper($r['type']) . ' · ' . strtoupper($r['ext'])) ?></span></td>
-                        <td class="balance"><?= e(files_human_size($r['size'])) ?></td>
-                        <td class="cell-sub"><?= $r['mtime'] > 0 ? e(date('d-m-Y H:i', $r['mtime'])) : '—' ?></td>
-                        <td class="desc-cell">
+                        <td data-label="Format"><span class="admin-chip-status is-approved"><img src="<?= e(admin_format_logo_url($r['type'])) ?>" alt="" width="12" height="12" loading="lazy" decoding="async"> <?= e(strtoupper($r['type']) . ' · ' . strtoupper($r['ext'])) ?></span></td>
+                        <td class="num" data-label="Size"><?= e(files_human_size($r['size'])) ?></td>
+                        <td data-label="Updated"><span class="cell-sub"><?= $r['mtime'] > 0 ? e(date('d-m-Y H:i', $r['mtime'])) : '—' ?></span></td>
+                        <td class="wrap" data-label="Description">
                             <?php if ($desc !== ''): ?>
-                                <span class="cell-sub desc-preview" title="<?= e($desc) ?>"><?= e($desc) ?></span>
+                                <span class="cell-sub" title="<?= e($desc) ?>"><?= e($desc) ?></span>
                             <?php else: ?>
                                 <span class="cell-sub">No description</span>
                             <?php endif; ?>
-                            <details class="desc-editor">
-                                <summary><?= ($desc === '' && $thumbUrl === '') ? 'Add description' : 'Edit description' ?></summary>
-                                <form method="post" action="files.php" class="desc-form" enctype="multipart/form-data">
+                            <details>
+                                <summary class="adm-details-btn"><?= ($desc === '' && $thumbUrl === '') ? 'Add description' : 'Edit description' ?></summary>
+                                <form method="post" action="files.php" data-live enctype="multipart/form-data">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="describe">
                                     <input type="hidden" name="type" value="<?= e($r['type']) ?>">
                                     <input type="hidden" name="file" value="<?= e($r['name']) ?>">
-                                    <textarea name="description" rows="3" maxlength="<?= FILES_DESC_MAX ?>"
-                                              placeholder="Showcase text shown under this file on the public page…"
-                                              oninput="var c=this.closest('form').querySelector('.desc-count'); if(c){c.textContent=this.value.length+'/<?= FILES_DESC_MAX ?>';}"><?= e($desc) ?></textarea>
-                                    <div class="desc-thumb-row">
+                                    <div class="field">
+                                        <label for="desc-<?= e($rowKey) ?>">Description</label>
+                                        <textarea id="desc-<?= e($rowKey) ?>" name="description" rows="3" maxlength="<?= FILES_DESC_MAX ?>"
+                                                  placeholder="Showcase text shown under this file on the public page…"
+                                                  oninput="var c=this.closest('form').querySelector('.desc-count'); if(c){c.textContent=this.value.length+'/<?= FILES_DESC_MAX ?>';}"><?= e($desc) ?></textarea>
+                                    </div>
+                                    <div class="field">
+                                        <label for="thumb-<?= e($rowKey) ?>">Thumbnail — JPG, PNG, WebP or GIF · max 2 MB</label>
                                         <?php if ($thumbUrl !== ''): ?>
-                                            <img class="desc-thumb-preview" src="<?= e($thumbUrl) ?>" alt="Current thumbnail" width="84" height="56" loading="lazy">
+                                            <img src="<?= e($thumbUrl) ?>" alt="Current thumbnail" width="84" height="56" loading="lazy">
                                         <?php endif; ?>
-                                        <label class="thumb-input">
-                                            <span class="cell-sub">Thumbnail — JPG, PNG, WebP or GIF · max 2 MB</span>
-                                            <input type="file" name="thumb" accept="image/jpeg,image/png,image/webp,image/gif">
-                                        </label>
+                                        <span class="adm-filepick"><input type="file" id="thumb-<?= e($rowKey) ?>" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="thumb-<?= e($rowKey) ?>">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
                                         <?php if ($thumbUrl !== ''): ?>
-                                            <label class="thumb-remove"><input type="checkbox" name="remove_thumb" value="1"> Remove thumbnail</label>
+                                            <label><input type="checkbox" name="remove_thumb" value="1"> Remove thumbnail</label>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="desc-form-actions">
+                                    <div class="admin-row-actions">
                                         <button type="submit" class="btn btn-primary btn-sm">Save description &amp; thumbnail</button>
-                                        <span class="desc-count"><?= mb_strlen($desc, 'UTF-8') ?>/<?= FILES_DESC_MAX ?></span>
-                                        <span class="cell-sub">Leave the description empty to remove it</span>
+                                        <span class="desc-count cell-sub"><?= mb_strlen($desc, 'UTF-8') ?>/<?= FILES_DESC_MAX ?></span>
                                     </div>
+                                    <p class="admin-sub">Leave the description empty to remove it</p>
                                 </form>
                             </details>
                         </td>
-                        <td><a class="btn btn-secondary btn-sm" href="<?= e($page) ?>" target="_blank" rel="noopener">View</a></td>
-                        <td><a class="btn btn-secondary btn-sm" href="<?= e($dl) ?>">Download</a></td>
-                        <td>
-                            <form method="post" action="files.php" onsubmit="return confirm('Delete <?= e($r['name']) ?>?');" style="margin:0">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="type" value="<?= e($r['type']) ?>">
-                                <input type="hidden" name="file" value="<?= e($r['name']) ?>">
-                                <button type="submit" class="btn btn-secondary btn-sm" aria-label="Delete <?= e($r['name']) ?>">
-                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>
-                                </button>
-                            </form>
+                        <td class="admin-actions">
+                            <span class="admin-row-actions">
+                                <a class="btn btn-secondary btn-sm" href="<?= e($page) ?>" target="_blank" rel="noopener">View</a>
+                                <a class="btn btn-secondary btn-sm" href="<?= e($dl) ?>">Download</a>
+                                <form method="post" action="files.php" data-live onsubmit="return confirm('Delete <?= e($r['name']) ?>?');">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="type" value="<?= e($r['type']) ?>">
+                                    <input type="hidden" name="file" value="<?= e($r['name']) ?>">
+                                    <button type="submit" class="admin-icon-btn is-danger" aria-label="Delete <?= e($r['name']) ?>"><span class="material-icons" aria-hidden="true">delete</span></button>
+                                </form>
+                            </span>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -545,8 +483,8 @@ admin_notice();
             </table>
         </div>
     <?php endif; ?>
-    <div class="panel-body" style="padding-top:0">
-        <p class="admin-sub" style="margin:0">
+    <div class="panel-body">
+        <p class="admin-sub">
             Storage: offlinefiles/psd+ai+plp → <a href="../offlinefiles/" target="_blank" rel="noopener">/offlinefiles/</a> ·
             officefiles/word+excel+ppt → <a href="../officefiles/" target="_blank" rel="noopener">/officefiles/</a>.
             Only the listed extensions are served; everything else in those folders is ignored.
@@ -554,5 +492,20 @@ admin_notice();
         </p>
     </div>
 </div>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/seo.php — the shell handler itself does not
+       act on res.refresh, so the page listens for repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

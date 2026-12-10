@@ -12,6 +12,12 @@ declare(strict_types=1);
  *   2. Review — every generated photo under love/passport/<user>/, with the
  *      owner, size and age, a preview (streamed through tools/passport/file.php)
  *      and a delete action.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .dash-grid /
+ * .field / .field-row / .adm-mgr-list / .admin-table / .admin-empty;
+ * the files list is now a shared card-row table; settings and delete
+ * forms submit via data-live with the repdoc:live-applied reload
+ * listener; no inline styles, no own style block. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -42,10 +48,31 @@ function admin_passport_streamable(string $name): bool
     return (bool) preg_match('/^(pass_[a-f0-9]{32}|src_[a-f0-9]{24})\.(jpg|png|webp)$/', $name);
 }
 
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/seo.php precedent ('refresh' => true, 'url' => ...). The
+ * no-JS path keeps the existing flash + redirect. flash_get() consumes
+ * the flash, so it is read only on the live path.
+ */
+$ppFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Session expired — please try again.');
-        redirect('passport.php');
+        $ppFinish('passport.php');
     }
 
     $action = (string) ($_POST['action'] ?? '');
@@ -67,7 +94,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } else {
             flash_set('ok', 'পাসপোর্ট টুলের সেটিংস সেভ হয়েছে।');
         }
-        redirect('passport.php');
+        $ppFinish('passport.php');
     }
 
     if ($action === 'delete_file') {
@@ -80,7 +107,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } else {
             flash_set('warn', 'ফাইলটি পাওয়া যায়নি বা মুছে ফেলা যায়নি।');
         }
-        redirect('passport.php' . ($userId > 0 ? '?u=' . $userId : ''));
+        $ppFinish('passport.php' . ($userId > 0 ? '?u=' . $userId : ''));
     }
 
     if ($action === 'delete_user') {
@@ -98,11 +125,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash_set($count > 0 ? 'ok' : 'warn', $count > 0
             ? 'ইউজার #' . $userId . '-এর ' . $count . 'টি ফাইল মুছে ফেলা হয়েছে।'
             : 'মুছে ফেলার মতো ফাইল পাওয়া যায়নি।');
-        redirect('passport.php');
+        $ppFinish('passport.php');
     }
 
     flash_set('warn', 'অজানা অনুরোধ — কিছুই বদলায়নি।');
-    redirect('passport.php');
+    $ppFinish('passport.php');
 }
 
 $settings  = repdoc_passport_settings();
@@ -193,52 +220,16 @@ admin_page_start('Passport Photo', 'passport.php');
 admin_notice();
 ?>
 
-<style>
-    .pp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .pp-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .pp-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .pp-form { display: grid; gap: 12px; }
-    .pp-form label { display: grid; gap: 6px; }
-    .pp-form label > span { color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
-    .pp-form textarea, .pp-form select, .pp-form input {
-        width: 100%; min-height: 44px; padding: 10px 12px;
-        border: 1px solid var(--border-color); border-radius: 8px; background: #fff;
-        color: var(--text-primary); font: inherit; font-size: .88rem;
-    }
-    .pp-form textarea { min-height: 150px; line-height: 1.6; resize: vertical; }
-    .pp-form .pp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .pp-form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pp-note { color: var(--text-muted); font-size: .8rem; line-height: 1.6; }
-    .pp-providers { display: flex; flex-direction: column; gap: 8px; }
-    .pp-provider { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; font-size: .84rem; }
-    .pp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); flex: none; }
-    .pp-dot.is-on { background: var(--success); }
-    .pp-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
-    .pp-filters .field { margin-bottom: 0; flex: 1 1 220px; }
-    .pp-table { display: flex; flex-direction: column; gap: 8px; }
-    .pp-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); }
-    .pp-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 9px; border: 1px solid var(--border-color); background: #fff; display: block; }
-    .pp-thumb-empty { display: grid; place-items: center; text-align: center; color: var(--text-muted); font-size: .6rem; line-height: 1.2; background: var(--bg-muted); }
-    .pp-item-main { min-width: 0; }
-    .pp-item-name { font-weight: 600; font-size: .88rem; overflow-wrap: anywhere; }
-    .pp-item-meta { color: var(--text-muted); font-size: .74rem; font-family: var(--font-mono); }
-    .pp-item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pp-chip { padding: 2px 8px; border-radius: 999px; font-size: .66rem; font-weight: 700; background: var(--primary-light); color: var(--primary); }
-    .pp-chip.is-upload { background: var(--bg-muted); color: var(--text-muted); }
-    @media (max-width: 1000px) { .pp-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) { .pp-item { grid-template-columns: 52px minmax(0, 1fr); } .pp-item-actions { grid-column: 1 / -1; } .pp-form .pp-row { grid-template-columns: 1fr; } }
-</style>
-
-<div class="admin-page-head pp-head">
+<div class="admin-page-head">
     <div>
+        <span class="kicker">Tools</span>
         <h1 class="admin-title">Passport Photo</h1>
         <p class="admin-sub">
             টুলের ডিফল্ট AI প্রম্পট, কে ব্যবহার করতে পারবে আর ফাইল কতক্ষণ রাখা হবে — সব এখান থেকে।
             নিচে ইউজারদের তৈরি করা ছবিগুলো দেখা, ডাউনলোড আর মুছে ফেলা যাবে।
         </p>
     </div>
-    <div class="pp-head-actions">
+    <div class="admin-row-actions">
         <a class="btn btn-secondary" href="../tools/passport/" target="_blank" rel="noopener">ভিজিট সাইট</a>
         <a class="btn btn-secondary" href="pricing.php">দাম: <?= (int) $price ?> ক্রেডিট</a>
     </div>
@@ -252,40 +243,40 @@ admin_notice();
     <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">রিটেনশন</span><span class="v"><?= (int) $settings['retention_hours'] ?> ঘণ্টা</span><span class="s">এর পর ফাইল মুছে যায়</span></span></div>
 </div>
 
-<div class="pp-grid">
-    <div class="panel">
+<div class="dash-grid">
+    <div class="dash-main panel">
         <div class="panel-head">সেটিংস</div>
         <div class="panel-body">
-            <form class="pp-form" method="post" action="passport.php">
+            <form method="post" action="passport.php" data-live>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="settings">
 
-                <label>
-                    <span>ডিফল্ট প্রম্পট (AI ছবি তৈরির নির্দেশনা)</span>
-                    <textarea name="prompt" rows="8" maxlength="3000"><?= e((string) $settings['prompt']) ?></textarea>
-                </label>
+                <div class="field">
+                    <label for="pp-prompt">ডিফল্ট প্রম্পট (AI ছবি তৈরির নির্দেশনা)</label>
+                    <textarea id="pp-prompt" name="prompt" rows="8" maxlength="3000"><?= e((string) $settings['prompt']) ?></textarea>
+                </div>
 
-                <div class="pp-row">
-                    <label>
-                        <span>কে ব্যবহার করতে পারবে</span>
-                        <select name="access">
+                <div class="field-row">
+                    <div class="field">
+                        <label for="pp-access">কে ব্যবহার করতে পারবে</label>
+                        <select id="pp-access" name="access">
                             <?php foreach (repdoc_passport_access_options() as $value => $label): ?>
                                 <option value="<?= e($value) ?>"<?= $settings['access'] === $value ? ' selected' : '' ?>><?= e($label) ?></option>
                             <?php endforeach; ?>
                         </select>
-                    </label>
-                    <label>
-                        <span>ফাইল কতক্ষণ রাখা হবে (ঘণ্টা, ১–১৬৮)</span>
-                        <input type="number" name="retention_hours" min="1" max="168" step="1" value="<?= (int) $settings['retention_hours'] ?>">
-                    </label>
+                    </div>
+                    <div class="field">
+                        <label for="pp-retention">ফাইল কতক্ষণ রাখা হবে (ঘণ্টা, ১–১৬৮)</label>
+                        <input type="number" id="pp-retention" name="retention_hours" min="1" max="168" step="1" value="<?= (int) $settings['retention_hours'] ?>">
+                    </div>
                 </div>
 
-                <div class="pp-form-actions">
+                <div class="admin-row-actions">
                     <button type="submit" class="btn btn-primary">সেটিংস সেভ করুন</button>
                     <button type="submit" class="btn btn-secondary" name="action" value="restore_prompt">ডিফল্ট প্রম্পট ফিরিয়ে আনুন</button>
                 </div>
 
-                <p class="pp-note">
+                <p class="admin-sub">
                     প্রম্পট খুব ছোট হলে (৪০ অক্ষরের কম) সেভ হবে না — তখন পুরনো ডিফল্টটাই থাকবে।
                     ব্যবহারকারী চাইলে টুল পেজে নিজের প্রম্পট লিখতে পারবে; এটা শুধু ডিফল্ট।
                 </p>
@@ -293,16 +284,39 @@ admin_notice();
         </div>
     </div>
 
-    <div class="panel">
+    <div class="dash-side panel">
         <div class="panel-head">ইমেজ প্রোভাইডার <span class="count"><?= e(strtoupper((string) $providers['mode'])) ?></span></div>
         <div class="panel-body">
-            <div class="pp-providers">
-                <div class="pp-provider"><span class="pp-dot<?= $keyUsers > 0 ? ' is-on' : '' ?>"></span> ইউজারের নিজের Gemini key — <?= $keyUsers > 0 ? $keyUsers . ' জন সেভ করেছেন' : 'এখনো কেউ সেভ করেনি' ?></div>
-                <div class="pp-provider"><span class="pp-dot<?= $providers['pollinations'] ? ' is-on' : '' ?>"></span> Pollinations / FLUX (সার্ভার fallback) — <?= $providers['pollinations'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
-                <div class="pp-provider"><span class="pp-dot<?= $providers['gemini'] ? ' is-on' : '' ?>"></span> Gemini image (সার্ভার fallback) — <?= $providers['gemini'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
-                <div class="pp-provider"><span class="pp-dot is-on"></span> কী না থাকলে সাধারণ ক্রপ (AI ছাড়া)</div>
+            <div class="adm-mgr-list">
+                <div class="adm-mgr-row">
+                    <span class="tool-dot<?= $keyUsers > 0 ? ' is-ok' : '' ?>"></span>
+                    <div class="adm-mgr-main">
+                        <div class="adm-mgr-name">ইউজারের নিজের Gemini key</div>
+                        <div class="adm-mgr-sub"><?= $keyUsers > 0 ? $keyUsers . ' জন সেভ করেছেন' : 'এখনো কেউ সেভ করেনি' ?></div>
+                    </div>
+                </div>
+                <div class="adm-mgr-row">
+                    <span class="tool-dot<?= $providers['pollinations'] ? ' is-ok' : '' ?>"></span>
+                    <div class="adm-mgr-main">
+                        <div class="adm-mgr-name">Pollinations / FLUX (সার্ভার fallback)</div>
+                        <div class="adm-mgr-sub"><?= $providers['pollinations'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
+                    </div>
+                </div>
+                <div class="adm-mgr-row">
+                    <span class="tool-dot<?= $providers['gemini'] ? ' is-ok' : '' ?>"></span>
+                    <div class="adm-mgr-main">
+                        <div class="adm-mgr-name">Gemini image (সার্ভার fallback)</div>
+                        <div class="adm-mgr-sub"><?= $providers['gemini'] ? 'কী সেট আছে' : 'কী নেই' ?></div>
+                    </div>
+                </div>
+                <div class="adm-mgr-row">
+                    <span class="tool-dot is-ok"></span>
+                    <div class="adm-mgr-main">
+                        <div class="adm-mgr-name">কী না থাকলে সাধারণ ক্রপ (AI ছাড়া)</div>
+                    </div>
+                </div>
             </div>
-            <p class="pp-note" style="margin-top:12px">
+            <p class="admin-sub">
                 ইউজাররা <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio</a>
                 থেকে নিজের Gemini key নিয়ে টুল পেজে সেভ করে। key <code>user_settings</code>-এ
                 AES-256-GCM দিয়ে এনক্রিপ্ট থাকে (secret: <code class="adm-code">love/passport_keys.secret</code>) এবং
@@ -322,7 +336,7 @@ admin_notice();
         <span class="count"><?= count($shown) ?> দেখানো হচ্ছে / <?= count($files) ?></span>
     </div>
     <div class="panel-body">
-        <form class="pp-filters" method="get" action="passport.php">
+        <form class="filter-bar" method="get" action="passport.php">
             <div class="field">
                 <label for="pp-q">খুঁজুন (নাম, ইমেইল বা ফাইল)</label>
                 <input type="search" id="pp-q" name="q" value="<?= e($query) ?>" placeholder="যেমন: rahim@ বা pass_9f2c">
@@ -331,7 +345,7 @@ admin_notice();
                 <label for="pp-u">ইউজার আইডি</label>
                 <input type="number" id="pp-u" name="u" min="0" step="1" value="<?= $filterUser > 0 ? (int) $filterUser : '' ?>" placeholder="সব">
             </div>
-            <div class="pp-item-actions">
+            <div class="admin-row-actions">
                 <button type="submit" class="btn btn-primary btn-sm">ফিল্টার</button>
                 <?php if ($query !== '' || $filterUser > 0): ?>
                     <a class="btn btn-secondary btn-sm" href="passport.php">রিসেট</a>
@@ -342,61 +356,73 @@ admin_notice();
             </div>
         </form>
 
-        <form id="ppDeleteUser" method="post" action="passport.php">
+        <form id="ppDeleteUser" method="post" action="passport.php" data-live>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete_user">
             <input type="hidden" name="u" value="<?= (int) $filterUser ?>">
         </form>
 
         <?php if ($shown === []): ?>
-            <div class="empty-state-sm">
-                <?= $files === [] ? 'এখনো কোনো ছবি তৈরি হয়নি — অথবা রিটেনশন সময় পেরিয়ে সব মুছে গেছে।' : 'এই ফিল্টারে কোনো ফাইল নেই।' ?>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">photo_camera</span></div>
+                <div class="ae-title">No photos here</div>
+                <div class="ae-text"><?= $files === [] ? 'এখনো কোনো ছবি তৈরি হয়নি — অথবা রিটেনশন সময় পেরিয়ে সব মুছে গেছে।' : 'এই ফিল্টারে কোনো ফাইল নেই।' ?></div>
             </div>
         <?php else: ?>
-            <div class="pp-table">
-                <?php foreach ($shown as $file): ?>
-                    <?php
-                    $owner = $owners[(int) $file['user']] ?? null;
-                    $url   = '../tools/passport/file.php?u=' . (int) $file['user'] . '&amp;f=' . rawurlencode((string) $file['name']);
-                    ?>
-                    <div class="pp-item">
-                        <?php if ($file['streamable']): ?>
-                            <img class="pp-thumb" src="<?= $url ?>" alt="<?= e((string) $file['name']) ?>" loading="lazy" width="60" height="60">
-                        <?php else: ?>
-                            <span class="pp-thumb pp-thumb-empty">প্রিভিউ নেই</span>
-                        <?php endif; ?>
-                        <div class="pp-item-main">
-                            <div class="pp-item-name"><?= e((string) $file['name']) ?> <span class="pp-chip<?= $file['kind'] === 'generated' ? '' : ' is-upload' ?>"><?= $file['kind'] === 'generated' ? 'তৈরি' : 'আপলোড' ?></span></div>
-                            <div class="pp-item-meta">
-                                ইউজার #<?= (int) $file['user'] ?>
+            <div class="table-wrap">
+                <table class="admin-table admin-table--cards">
+                    <thead><tr><th>File</th><th>Owner</th><th>Size</th><th>Age</th><th></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($shown as $file): ?>
+                        <?php
+                        $owner = $owners[(int) $file['user']] ?? null;
+                        $url   = '../tools/passport/file.php?u=' . (int) $file['user'] . '&amp;f=' . rawurlencode((string) $file['name']);
+                        ?>
+                        <tr>
+                            <td class="admin-cell-title wrap">
+                                <span class="admin-user-cell">
+                                    <?php if ($file['streamable']): ?>
+                                        <img class="admin-thumb" src="<?= $url ?>" alt="<?= e((string) $file['name']) ?>" loading="lazy" width="44" height="32">
+                                    <?php else: ?>
+                                        <span class="admin-thumb is-none"><span class="material-icons" aria-hidden="true">broken_image</span></span>
+                                    <?php endif; ?>
+                                    <span><span class="cell-name"><?= e((string) $file['name']) ?></span>
+                                    <span class="admin-chip-status<?= $file['kind'] === 'generated' ? ' is-approved' : ' is-muted' ?>"><?= $file['kind'] === 'generated' ? 'তৈরি' : 'আপলোড' ?></span>
+                                    <?php if (!$file['streamable']): ?>
+                                        <span class="cell-sub">নামটা টুলের নিয়মে নেই (পুরনো ফাইল) — প্রিভিউ/ডাউনলোড হয় না, তবে মুছে ফেলা যাবে।</span>
+                                    <?php endif; ?></span>
+                                </span>
+                            </td>
+                            <td data-label="Owner">
+                                <span class="cell-name">ইউজার #<?= (int) $file['user'] ?></span>
                                 <?php if ($owner): ?>
-                                    · <?= e((string) ($owner['fullname'] !== '' ? $owner['fullname'] : $owner['email'])) ?>
-                                    <?php if (!empty($owner['email'])): ?>(<?= e((string) $owner['email']) ?>)<?php endif; ?>
+                                    <span class="cell-sub"><?= e((string) ($owner['fullname'] !== '' ? $owner['fullname'] : $owner['email'])) ?><?php if (!empty($owner['email'])): ?> (<?= e((string) $owner['email']) ?>)<?php endif; ?></span>
                                 <?php else: ?>
-                                    · (ডেটাবেসে ইউজার নেই)
+                                    <span class="cell-sub">(ডেটাবেসে ইউজার নেই)</span>
                                 <?php endif; ?>
-                            </div>
-                            <div class="pp-item-meta"><?= e($sizeLabel((int) $file['size'])) ?> · <?= e($aged((int) $file['mtime'])) ?> · <?= e(date('d M Y, H:i', (int) $file['mtime'])) ?></div>
-                            <?php if (!$file['streamable']): ?>
-                                <div class="pp-item-meta">নামটা টুলের নিয়মে নেই (পুরনো ফাইল) — প্রিভিউ/ডাউনলোড হয় না, তবে মুছে ফেলা যাবে।</div>
-                            <?php endif; ?>
-                        </div>
-                        <div class="pp-item-actions">
-                            <?php if ($file['streamable']): ?>
-                                <a class="btn btn-secondary btn-sm" href="<?= $url ?>&amp;download=1">ডাউনলোড</a>
-                            <?php endif; ?>
-                            <form method="post" action="passport.php">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="delete_file">
-                                <input type="hidden" name="u" value="<?= (int) $file['user'] ?>">
-                                <input type="hidden" name="f" value="<?= e((string) $file['name']) ?>">
-                                <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
-                            </form>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+                            </td>
+                            <td class="num" data-label="Size"><span class="cell-sub"><?= e($sizeLabel((int) $file['size'])) ?></span></td>
+                            <td data-label="Age"><span class="cell-sub"><?= e($aged((int) $file['mtime'])) ?> · <?= e(date('d M Y, H:i', (int) $file['mtime'])) ?></span></td>
+                            <td class="admin-actions">
+                                <span class="admin-row-actions">
+                                    <?php if ($file['streamable']): ?>
+                                        <a class="btn btn-secondary btn-sm" href="<?= $url ?>&amp;download=1">ডাউনলোড</a>
+                                    <?php endif; ?>
+                                    <form method="post" action="passport.php" data-live>
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete_file">
+                                        <input type="hidden" name="u" value="<?= (int) $file['user'] ?>">
+                                        <input type="hidden" name="f" value="<?= e((string) $file['name']) ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
+                                    </form>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
-            <p class="pp-note" style="margin-top:14px">
+            <p class="admin-sub">
                 ফাইলগুলো থাকে <code>love/passport/&lt;ইউজার-আইডি&gt;/</code>-তে এবং সরাসরি ওয়েব-পাথ নয় —
                 শুধু <code>tools/passport/file.php</code> দিয়ে স্ট্রিম হয় (মালিক বা অ্যাডমিন)।
                 রিটেনশন পার হলে টুল খোলার সময় পুরনো ফাইল নিজে নিজেই মুছে যায়।
@@ -404,5 +430,18 @@ admin_notice();
         <?php endif; ?>
     </div>
 </div>
+
+<script>
+(function () {
+    /* Live submit refresh: the shell handler ignores res.refresh, so the
+       page reloads itself after the toast (same pattern as admin/seo.php). */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

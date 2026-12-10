@@ -4,15 +4,41 @@ declare(strict_types=1);
 /**
  * Repdoc — admin: important links directory.
  * Add, edit, reorder and remove the links shown on importantlinks/.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .panel / .field /
+ * .field-row / .admin-icon-btn / .admin-row-actions / .admin-empty;
+ * the form submits via data-live with the repdoc:live-applied reload
+ * listener; no inline styles, no own style block. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/links.php';
 
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/seo.php precedent ('refresh' => true, 'url' => ...). The
+ * no-JS path keeps the existing flash + redirect. flash_get() consumes
+ * the flash, so it is read only on the live path.
+ */
+$linksFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Session expired — please try again.');
-        redirect('important-links.php');
+        $linksFinish('important-links.php');
     }
 
     $action  = (string) ($_POST['action'] ?? 'save');
@@ -53,13 +79,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if ($action === 'delete' && $removed === 0) {
         flash_set('warn', 'Check at least one link to delete.');
-        redirect('important-links.php');
+        $linksFinish('important-links.php');
     }
 
     $result = repdoc_links_save($rows);
     if (!$result['ok']) {
         flash_set('error', 'Could not write love/important_links.json. Check that the folder is writable.');
-        redirect('important-links.php');
+        $linksFinish('important-links.php');
     }
 
     $parts = [];
@@ -71,7 +97,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $parts[] = $result['invalid'] . ' ' . ($result['invalid'] === 1 ? 'entry needs' : 'entries need') . ' attention.';
     }
     flash_set($result['invalid'] > 0 ? 'warn' : 'ok', implode(' ', $parts));
-    redirect('important-links.php');
+    $linksFinish('important-links.php');
 }
 
 $links = repdoc_links_load();
@@ -88,147 +114,13 @@ $lastUpdated = repdoc_links_last_updated();
 admin_page_start('Important Links', 'important-links.php');
 admin_notice();
 ?>
-<style>
-.link-admin-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.link-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.link-editor { counter-reset: link-row; display: flex; flex-direction: column; gap: 10px; }
-.link-row {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1.05fr) minmax(0, 1.35fr) 145px 130px;
-    grid-template-areas:
-        "no title url cat side"
-        "no desc desc desc desc";
-    gap: 8px 10px;
-    align-items: end;
-    padding: 14px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-}
-.link-row.is-invalid { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
-.link-row-no { grid-area: no; align-self: start; padding-top: 3px; color: var(--text-muted); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; }
-.link-row-no::before { counter-increment: link-row; content: counter(link-row, decimal-leading-zero); }
-.link-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.link-field > span {
-    color: var(--text-muted);
-    font-size: .67rem;
-    font-weight: 700;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-}
-.link-field input,
-.link-field select,
-.link-field textarea {
-    width: 100%;
-    min-height: 38px;
-    padding: 8px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    background: #fff;
-    color: var(--text-primary);
-    font: inherit;
-    font-size: .84rem;
-}
-.link-field textarea { min-height: 58px; resize: vertical; line-height: 1.5; }
-.link-field input:focus,
-.link-field select:focus,
-.link-field textarea:focus {
-    outline: none;
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px var(--primary-light);
-}
-.link-title { grid-area: title; }
-.link-url { grid-area: url; }
-.link-cat { grid-area: cat; }
-.link-desc { grid-area: desc; }
-.link-row-side {
-    grid-area: side;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 8px;
-    align-self: stretch;
-}
-.link-remove {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--danger);
-    font-size: .74rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-}
-.link-remove input { accent-color: var(--danger); }
-.link-move { display: flex; gap: 4px; }
-.link-move button {
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
-    background: #fff;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: .9rem;
-    line-height: 1;
-    cursor: pointer;
-}
-.link-move button:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-.link-field-error { color: var(--danger); font-size: .7rem; font-weight: 600; line-height: 1.4; }
-.link-form-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--border-color);
-}
-.link-form-save { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
-.link-form-save .link-delete { order: -1; }
-.link-editor-empty {
-    margin: 12px 0 0;
-    padding: 13px;
-    border: 1px dashed var(--border-strong);
-    border-radius: 7px;
-    color: var(--text-muted);
-    font-size: .82rem;
-}
-.link-editor-empty[hidden] { display: none; }
-.link-help-list { display: flex; flex-direction: column; gap: 7px; padding: 0; margin: 0; list-style: none; }
-.link-help-list li { position: relative; padding-inline-start: 17px; color: var(--text-muted); font-size: .82rem; line-height: 1.55; }
-.link-help-list li::before { content: ""; position: absolute; top: .52em; inset-inline-start: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
-@media (max-width: 900px) {
-    .link-row {
-        grid-template-columns: 26px minmax(0, 1fr);
-        grid-template-areas:
-            "no title"
-            "no url"
-            "no cat"
-            "no desc"
-            "no side";
-    }
-    .link-row-side { flex-direction: row; align-items: center; justify-content: space-between; }
-}
-@media (max-width: 640px) {
-    .link-form-save { width: 100%; margin-inline-start: 0; }
-    .link-form-save .btn { flex: 1 1 auto; }
-    .link-admin-actions { width: 100%; }
-    .link-admin-actions .btn { flex: 1 1 auto; justify-content: center; }
-}
-</style>
-
-<div class="admin-page-head link-admin-head">
+<div class="admin-page-head">
     <div>
         <p class="kicker">Publishing</p>
         <h1 class="admin-title">Important Links</h1>
         <p class="admin-sub">Add, edit, reorder and remove the links shown on the public directory.</p>
     </div>
-    <div class="link-admin-actions">
+    <div class="admin-row-actions">
         <a class="btn btn-secondary btn-sm" href="../importantlinks/" target="_blank" rel="noopener">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
             View public page
@@ -246,12 +138,10 @@ admin_notice();
     <div class="panel-head">
         Link directory
         <span class="count"><?= e(number_format(count($links))) ?> rows</span>
-        <span class="cell-sub" style="margin-inline-start:auto">
-            <?= $lastUpdated > 0 ? 'Updated ' . e(date('d M Y, H:i', $lastUpdated)) : 'Not published yet' ?>
-        </span>
+        <span class="count"><?= $lastUpdated > 0 ? 'Updated ' . e(date('d M Y, H:i', $lastUpdated)) : 'Not published yet' ?></span>
     </div>
     <div class="panel-body">
-        <form method="post" action="important-links.php" id="linksForm">
+        <form method="post" action="important-links.php" id="linksForm" data-live>
             <?= csrf_field() ?>
 
             <div class="link-editor" id="linkRows">
@@ -260,65 +150,61 @@ admin_notice();
                     $error = (string) ($link['error'] ?? '');
                     $category = repdoc_link_category((string) ($link['category'] ?? 'other'));
                     ?>
-                    <div class="link-row<?= $error !== '' ? ' is-invalid' : '' ?>">
-                        <span class="link-row-no" aria-hidden="true"></span>
-
-                        <label class="link-field link-title">
-                            <span>Title</span>
-                            <input type="text" name="title[<?= e((string) $i) ?>]"
-                                   value="<?= e((string) ($link['title'] ?? '')) ?>"
-                                   maxlength="120" placeholder="e.g. জাতীয় তথ্য বাতায়ন">
-                        </label>
-
-                        <label class="link-field link-url">
-                            <span>URL</span>
-                            <input type="text" name="url[<?= e((string) $i) ?>]"
-                                   value="<?= e((string) ($link['url'] ?? '')) ?>"
-                                   maxlength="1000" placeholder="https://example.gov.bd/">
-                            <?php if ($error !== ''): ?>
-                                <small class="link-field-error"><?= e($error) ?></small>
-                            <?php endif; ?>
-                        </label>
-
-                        <label class="link-field link-cat">
-                            <span>Category</span>
-                            <select name="category[<?= e((string) $i) ?>]">
-                                <?php foreach (repdoc_link_categories() as $key => $meta): ?>
-                                    <option value="<?= e($key) ?>"<?= $category === $key ? ' selected' : '' ?>>
-                                        <?= e($meta['admin']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
-
-                        <div class="link-row-side">
-                            <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" onclick="return confirm('Remove this link?')">Remove</button>
-                            <div class="link-move">
-                                <button type="button" data-move="up" aria-label="Move link up" title="Move up">↑</button>
-                                <button type="button" data-move="down" aria-label="Move link down" title="Move down">↓</button>
+                    <div class="link-row panel">
+                        <div class="panel-body">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="link-title-<?= e((string) $i) ?>">Title</label>
+                                    <input type="text" id="link-title-<?= e((string) $i) ?>" name="title[<?= e((string) $i) ?>]"
+                                           value="<?= e((string) ($link['title'] ?? '')) ?>"
+                                           maxlength="120" placeholder="e.g. জাতীয় তথ্য বাতায়ন">
+                                </div>
+                                <div class="field">
+                                    <label for="link-url-<?= e((string) $i) ?>">URL</label>
+                                    <input type="text" id="link-url-<?= e((string) $i) ?>" name="url[<?= e((string) $i) ?>]"
+                                           value="<?= e((string) ($link['url'] ?? '')) ?>"
+                                           maxlength="1000" placeholder="https://example.gov.bd/">
+                                    <?php if ($error !== ''): ?>
+                                        <span class="field-error"><?= e($error) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="field">
+                                    <label for="link-cat-<?= e((string) $i) ?>">Category</label>
+                                    <select id="link-cat-<?= e((string) $i) ?>" name="category[<?= e((string) $i) ?>]">
+                                        <?php foreach (repdoc_link_categories() as $key => $meta): ?>
+                                            <option value="<?= e($key) ?>"<?= $category === $key ? ' selected' : '' ?>>
+                                                <?= e($meta['admin']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="link-desc-<?= e((string) $i) ?>">Description</label>
+                                <textarea id="link-desc-<?= e((string) $i) ?>" name="desc[<?= e((string) $i) ?>]" rows="2" maxlength="400"
+                                          placeholder="Short note shown under the link title (optional)"><?= e((string) ($link['desc'] ?? '')) ?></textarea>
+                            </div>
+                            <div class="admin-row-actions">
+                                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" onclick="return confirm('Remove this link?')">Remove</button>
+                                <button type="button" class="admin-icon-btn" data-move="up" aria-label="Move link up" title="Move up"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
+                                <button type="button" class="admin-icon-btn" data-move="down" aria-label="Move link down" title="Move down"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
                             </div>
                         </div>
-
-                        <label class="link-field link-desc">
-                            <span>Description</span>
-                            <textarea name="desc[<?= e((string) $i) ?>]" rows="2" maxlength="400"
-                                      placeholder="Short note shown under the link title (optional)"><?= e((string) ($link['desc'] ?? '')) ?></textarea>
-                        </label>
                     </div>
                 <?php endforeach; ?>
             </div>
 
-            <p class="link-editor-empty" id="linksEmptyNote"<?= $links !== [] ? ' hidden' : '' ?>>
-                No links yet. Use “Add link” to create the first row.
-            </p>
+            <div class="admin-empty" id="linksEmptyNote"<?= $links !== [] ? ' hidden' : '' ?>>
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">link</span></div>
+                <div class="ae-title">No links yet</div>
+                <div class="ae-text">Use “Add link” to create the first row.</div>
+            </div>
 
-            <div class="link-form-foot">
-                <button type="button" class="btn btn-secondary" id="linkAdd">+ Add link</button>
-                <div class="link-form-save">
-                    <button type="submit" class="btn btn-primary" name="action" value="save">Save links</button>
-                    <button type="submit" class="btn btn-secondary link-delete" name="action" value="delete"
-                            onclick="return confirm('Delete the checked links?');">Delete checked</button>
-                </div>
+            <div class="admin-row-actions">
+                <button type="button" class="btn btn-secondary" id="linkAdd"><span class="material-icons" aria-hidden="true">add</span> Add link</button>
+                <button type="submit" class="btn btn-primary" name="action" value="save">Save links</button>
+                <button type="submit" class="btn btn-secondary" name="action" value="delete"
+                        onclick="return confirm('Delete the checked links?');">Delete checked</button>
             </div>
         </form>
     </div>
@@ -327,7 +213,7 @@ admin_notice();
 <div class="panel">
     <div class="panel-head">Link rules</div>
     <div class="panel-body">
-        <ul class="link-help-list">
+        <ul>
             <li>Use a full <code>https://</code> address for external sites; site-relative paths starting with <code>/</code> also work.</li>
             <li>Only <code>http</code> and <code>https</code> links are accepted. Unsafe schemes are rejected.</li>
             <li>Invalid rows stay visible and editable here, but they are not shown on the public page.</li>
@@ -337,44 +223,40 @@ admin_notice();
 </div>
 
 <template id="linkRowTemplate">
-    <div class="link-row">
-        <span class="link-row-no" aria-hidden="true"></span>
-
-        <label class="link-field link-title">
-            <span>Title</span>
-            <input type="text" name="title[__key__]" value="" maxlength="120" placeholder="e.g. জাতীয় তথ্য বাতায়ন">
-        </label>
-
-        <label class="link-field link-url">
-            <span>URL</span>
-            <input type="text" name="url[__key__]" value="" maxlength="1000" placeholder="https://example.gov.bd/">
-        </label>
-
-        <label class="link-field link-cat">
-            <span>Category</span>
-            <select name="category[__key__]">
-                <?php foreach (repdoc_link_categories() as $key => $meta): ?>
-                    <option value="<?= e($key) ?>"<?= $key === 'other' ? ' selected' : '' ?>><?= e($meta['admin']) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-
-        <div class="link-row-side">
-            <label class="link-remove">
-                <input type="checkbox" name="remove[__key__]" value="1">
-                Remove
-            </label>
-            <div class="link-move">
-                <button type="button" data-move="up" aria-label="Move link up" title="Move up">↑</button>
-                <button type="button" data-move="down" aria-label="Move link down" title="Move down">↓</button>
+    <div class="link-row panel">
+        <div class="panel-body">
+            <div class="field-row">
+                <div class="field">
+                    <label for="link-title-__key__">Title</label>
+                    <input type="text" id="link-title-__key__" name="title[__key__]" value="" maxlength="120" placeholder="e.g. জাতীয় তথ্য বাতায়ন">
+                </div>
+                <div class="field">
+                    <label for="link-url-__key__">URL</label>
+                    <input type="text" id="link-url-__key__" name="url[__key__]" value="" maxlength="1000" placeholder="https://example.gov.bd/">
+                </div>
+                <div class="field">
+                    <label for="link-cat-__key__">Category</label>
+                    <select id="link-cat-__key__" name="category[__key__]">
+                        <?php foreach (repdoc_link_categories() as $key => $meta): ?>
+                            <option value="<?= e($key) ?>"<?= $key === 'other' ? ' selected' : '' ?>><?= e($meta['admin']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="link-desc-__key__">Description</label>
+                <textarea id="link-desc-__key__" name="desc[__key__]" rows="2" maxlength="400"
+                          placeholder="Short note shown under the link title (optional)"></textarea>
+            </div>
+            <div class="admin-row-actions">
+                <label>
+                    <input type="checkbox" name="remove[__key__]" value="1">
+                    Remove
+                </label>
+                <button type="button" class="admin-icon-btn" data-move="up" aria-label="Move link up" title="Move up"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
+                <button type="button" class="admin-icon-btn" data-move="down" aria-label="Move link down" title="Move down"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
             </div>
         </div>
-
-        <label class="link-field link-desc">
-            <span>Description</span>
-            <textarea name="desc[__key__]" rows="2" maxlength="400"
-                      placeholder="Short note shown under the link title (optional)"></textarea>
-        </label>
     </div>
 </template>
 
@@ -426,6 +308,15 @@ admin_notice();
     });
 
     syncEmpty();
+
+    /* Live submit refresh: the shell handler ignores res.refresh, so the
+       page reloads itself after the toast (same pattern as admin/seo.php). */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
 })();
 </script>
 <?php admin_page_end(); ?>

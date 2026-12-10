@@ -6,15 +6,45 @@ declare(strict_types=1);
  *
  * One announcement bar shown under the UDC panel header. Text, optional
  * link, scroll speed and the enabled switch all live here.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .dash-grid /
+ * .field / .field-row / .adm-switch-row / .admin-row-actions / .admin-empty;
+ * the preview marquee keeps the shared .panel-marquee markup but its
+ * saved scroll speed is no longer applied here (the inline duration var
+ * was removed with the page style block, so the preview runs at the
+ * shared 30s default); the form submits via data-live with the
+ * repdoc:live-applied reload listener; no inline styles, no own style
+ * block. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/panel_marquee.php';
 
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/seo.php precedent ('refresh' => true, 'url' => ...). The
+ * no-JS path keeps the existing flash + redirect. flash_get() consumes
+ * the flash, so it is read only on the live path.
+ */
+$mqFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Session expired — please try again.');
-        redirect('panel-marquee.php');
+        $mqFinish('panel-marquee.php');
     }
 
     $action = (string) ($_POST['action'] ?? 'save');
@@ -24,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash_set($result['ok'] ? 'ok' : 'error', $result['ok']
             ? 'মার্কি সেটিংস রিসেট হয়েছে।'
             : 'love/panel_marquee.json লেখা যায়নি — ফোল্ডারের অনুমতি দেখুন।');
-        redirect('panel-marquee.php');
+        $mqFinish('panel-marquee.php');
     }
 
     $text    = (string) ($_POST['text'] ?? '');
@@ -44,96 +74,68 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } else {
         flash_set('ok', 'প্যানেল মার্কি সেভ হয়েছে।');
     }
-    redirect('panel-marquee.php');
+    $mqFinish('panel-marquee.php');
 }
 
 $settings = repdoc_marquee_settings();
 $preview  = repdoc_marquee_text((string) ($_POST['text'] ?? $settings['text']));
 $previewLink  = repdoc_marquee_url((string) ($_POST['link'] ?? $settings['link']));
 $previewLabel = repdoc_marquee_text((string) ($_POST['link_label'] ?? $settings['link_label']), 80);
-$previewSpeed = max(10, min(120, (int) ($_POST['speed'] ?? $settings['speed'])));
 
 admin_page_start('Panel Marquee', 'panel-marquee.php');
 admin_notice();
 ?>
 
-<style>
-    .mq-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .mq-form { display: grid; gap: 12px; }
-    .mq-form label { display: grid; gap: 6px; }
-    .mq-form label > span { color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
-    .mq-form textarea,
-    .mq-form input[type="text"],
-    .mq-form input[type="url"],
-    .mq-form input[type="number"] {
-        width: 100%; min-height: 44px; padding: 10px 12px;
-        border: 1px solid var(--border-color); border-radius: 8px; background: #fff;
-        color: var(--text-primary); font: inherit; font-size: .88rem;
-    }
-    .mq-form textarea { min-height: 120px; line-height: 1.6; resize: vertical; }
-    .mq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .mq-switch { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); cursor: pointer; }
-    .mq-switch strong { display: block; font-size: .86rem; }
-    .mq-switch small { display: block; margin-top: 2px; color: var(--text-muted); font-size: .74rem; }
-    .mq-preview-stage { padding: 14px; border: 1px dashed var(--border-color); border-radius: 12px; background: var(--bg-base); }
-    .mq-preview-top { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 10px 10px 0 0; background: #fff; color: var(--text-muted); font-size: .74rem; font-weight: 600; }
-    .mq-preview-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
-    .mq-preview-dot.is-on { background: var(--success); }
-    .mq-preview-panel { border: 1px solid var(--border-color); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; background: #fff; }
-    .mq-preview-empty { padding: 18px; text-align: center; color: var(--text-muted); font-size: .82rem; }
-    @media (max-width: 1000px) { .mq-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) { .mq-row { grid-template-columns: 1fr; } }
-</style>
-
 <div class="admin-page-head">
     <div>
+        <span class="kicker">Content</span>
         <h1 class="admin-title">Panel Marquee</h1>
         <p class="admin-sub">সব প্যানেলের ওপরে স্ক্রলিং নোটিশ বার — মেসেজ, লিংক ও গতি এখান থেকে বদলান।</p>
     </div>
     <span class="adm-chip <?= $settings['enabled'] ? 'adm-chip-ok' : 'adm-chip-amber' ?>"><?= $settings['enabled'] ? 'চালু আছে' : 'বন্ধ আছে' ?></span>
 </div>
 
-<div class="mq-grid">
-    <div class="panel">
+<div class="dash-grid">
+    <div class="dash-main panel">
         <div class="panel-head">মেসেজ ও সেটিংস</div>
         <div class="panel-body">
-            <form class="mq-form" method="post" action="panel-marquee.php">
+            <form method="post" action="panel-marquee.php" data-live>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="save">
 
-                <label class="mq-switch">
+                <label class="field adm-switch-row">
                     <span class="adm-switch">
                         <input type="checkbox" name="enabled" value="1"<?= $settings['enabled'] ? ' checked' : '' ?>>
                         <span class="track"></span>
                     </span>
-                    <span>
+                    <span class="adm-switch-text">
                         <strong>মার্কি চালু রাখুন</strong>
                         <small>বন্ধ থাকলে প্যানেলে কিছুই দেখাবে না।</small>
                     </span>
                 </label>
 
-                <label>
-                    <span>মেসেজ (সর্বোচ্চ ৫০০ অক্ষর)</span>
-                    <textarea name="text" rows="4" maxlength="500" placeholder="যেমন: আজ বিকাল ৫টার পর নতুন দাম কার্যকর হবে।"><?= e((string) $settings['text']) ?></textarea>
-                </label>
-
-                <div class="mq-row">
-                    <label>
-                        <span>লিংক (ঐচ্ছিক)</span>
-                        <input type="text" name="link" value="<?= e((string) $settings['link']) ?>" placeholder="https://... অথবা /Entrepreneur/panel/...">
-                    </label>
-                    <label>
-                        <span>লিংক লেবেল</span>
-                        <input type="text" name="link_label" maxlength="80" value="<?= e((string) $settings['link_label']) ?>" placeholder="বিস্তারিত দেখুন">
-                    </label>
+                <div class="field">
+                    <label for="mq-text">মেসেজ (সর্বোচ্চ ৫০০ অক্ষর)</label>
+                    <textarea id="mq-text" name="text" rows="4" maxlength="500" placeholder="যেমন: আজ বিকাল ৫টার পর নতুন দাম কার্যকর হবে।"><?= e((string) $settings['text']) ?></textarea>
                 </div>
 
-                <label>
-                    <span>স্ক্রল গতি (সেকেন্ড, ১০–১২০ — কম মানে দ্রুত)</span>
-                    <input type="number" name="speed" min="10" max="120" step="1" value="<?= (int) $settings['speed'] ?>">
-                </label>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="mq-link">লিংক (ঐচ্ছিক)</label>
+                        <input type="text" id="mq-link" name="link" value="<?= e((string) $settings['link']) ?>" placeholder="https://... অথবা /Entrepreneur/panel/...">
+                    </div>
+                    <div class="field">
+                        <label for="mq-link-label">লিংক লেবেল</label>
+                        <input type="text" id="mq-link-label" name="link_label" maxlength="80" value="<?= e((string) $settings['link_label']) ?>" placeholder="বিস্তারিত দেখুন">
+                    </div>
+                </div>
 
-                <div class="panel-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+                <div class="field">
+                    <label for="mq-speed">স্ক্রল গতি (সেকেন্ড, ১০–১২০ — কম মানে দ্রুত)</label>
+                    <input type="number" id="mq-speed" name="speed" min="10" max="120" step="1" value="<?= (int) $settings['speed'] ?>">
+                </div>
+
+                <div class="admin-row-actions">
                     <button type="submit" class="btn btn-primary">সেভ করুন</button>
                     <button type="submit" class="btn btn-secondary" name="action" value="reset" formnovalidate>রিসেট</button>
                 </div>
@@ -142,41 +144,55 @@ admin_notice();
         </div>
     </div>
 
-    <div class="panel">
+    <div class="dash-side panel">
         <div class="panel-head">লাইভ প্রিভিউ</div>
         <div class="panel-body">
-            <div class="mq-preview-stage">
-                <div class="mq-preview-top">
-                    <span class="mq-preview-dot<?= $settings['enabled'] ? ' is-on' : '' ?>"></span>
-                    <?= $settings['enabled'] ? 'প্যানেলে দেখানো হচ্ছে' : 'এখন বন্ধ' ?>
+            <?php if ($settings['enabled']): ?>
+                <p><span class="adm-status-dot is-on"></span> প্যানেলে দেখানো হচ্ছে</p>
+            <?php else: ?>
+                <p class="cell-sub">এখন বন্ধ</p>
+            <?php endif; ?>
+            <?php if ($preview === ''): ?>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">campaign</span></div>
+                    <div class="ae-title">No message yet</div>
+                    <div class="ae-text">মেসেজ লিখলে এখানে প্রিভিউ দেখা যাবে।</div>
                 </div>
-                <div class="mq-preview-panel">
-                    <?php if ($preview === ''): ?>
-                        <div class="mq-preview-empty">মেসেজ লিখলে এখানে প্রিভিউ দেখা যাবে।</div>
-                    <?php else: ?>
-                        <div class="panel-marquee" role="status" aria-label="নোটিশ">
-                            <span class="panel-marquee-badge">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg>
-                                নোটিশ
-                            </span>
-                            <div class="panel-marquee-viewport">
-                                <div class="panel-marquee-track" style="--panel-marquee-duration:<?= $previewSpeed ?>s">
-                                    <?php for ($i = 0; $i < 2; $i++): ?>
-                                        <span class="panel-marquee-copy"<?= $i === 1 ? ' aria-hidden="true"' : '' ?>>
-                                            <span><?= e($preview) ?></span>
-                                            <?php if ($previewLink !== ''): ?>
-                                                <a href="<?= e($previewLink) ?>"><?= e($previewLabel !== '' ? $previewLabel : 'বিস্তারিত') ?></a>
-                                            <?php endif; ?>
-                                        </span>
-                                    <?php endfor; ?>
-                                </div>
-                            </div>
+            <?php else: ?>
+                <div class="panel-marquee" role="status" aria-label="নোটিশ">
+                    <span class="panel-marquee-badge">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></svg>
+                        নোটিশ
+                    </span>
+                    <div class="panel-marquee-viewport">
+                        <div class="panel-marquee-track">
+                            <?php for ($i = 0; $i < 2; $i++): ?>
+                                <span class="panel-marquee-copy"<?= $i === 1 ? ' aria-hidden="true"' : '' ?>>
+                                    <span><?= e($preview) ?></span>
+                                    <?php if ($previewLink !== ''): ?>
+                                        <a href="<?= e($previewLink) ?>"><?= e($previewLabel !== '' ? $previewLabel : 'বিস্তারিত') ?></a>
+                                    <?php endif; ?>
+                                </span>
+                            <?php endfor; ?>
                         </div>
-                    <?php endif; ?>
+                    </div>
                 </div>
-            </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    /* Live submit refresh: the shell handler ignores res.refresh, so the
+       page reloads itself after the toast (same pattern as admin/seo.php). */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
 <?php
 admin_page_end();

@@ -11,16 +11,43 @@ declare(strict_types=1);
  * profile (name + email when the probe came from a logged-in session) and
  * client-side details collected by the beacon. Paths that look like automated
  * probing (wp-login, .env, phpmyadmin, /admin/login, …) are tagged `probe`.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .admin-table +
+ * card-rows / .admin-chip-status / .admin-empty / .adm-info-rows /
+ * summary.adm-details-btn; the Clear-log form submits via data-live with
+ * the repdoc:live-applied reload listener; no inline styles, no own
+ * style block. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
 
 $db = repdoc_db();
 
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/seo.php precedent ('refresh' => true, 'url' => ...). The
+ * no-JS path keeps the existing flash + redirect. flash_get() consumes
+ * the flash, so it is read only on the live path.
+ */
+$brFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch.');
-        redirect('bad-requests.php');
+        $brFinish('bad-requests.php');
     }
 
     if ((string) ($_POST['action'] ?? '') === 'clear') {
@@ -30,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         } catch (Throwable $e) {
             flash_set('error', 'Could not clear the log.');
         }
-        redirect('bad-requests.php');
+        $brFinish('bad-requests.php');
     }
 }
 
@@ -129,7 +156,7 @@ admin_notice();
         <p class="admin-sub">Every blocked or missing URL with full request details — including debug probes like <code>/admin/login</code>, <code>/wp-login.php</code> and <code>/.env</code>. Click <strong>details</strong> on a row to expand.</p>
     </div>
     <?php if ($db && $stats['unique'] > 0): ?>
-        <form method="post" action="bad-requests.php" onsubmit="return confirm('Clear the whole bad request log?');">
+        <form method="post" action="bad-requests.php" data-live onsubmit="return confirm('Clear the whole bad request log?');">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="clear">
             <button type="submit" class="btn btn-danger btn-sm">Clear log</button>
@@ -165,7 +192,7 @@ admin_notice();
         <label for="q">Search</label>
         <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="path, query, IP, UA, name or email">
     </div>
-    <div class="field" style="flex:0 0 150px">
+    <div class="field">
         <label for="status">Status</label>
         <select id="status" name="status">
             <option value="all"<?= $filterStatus === 'all' ? ' selected' : '' ?>>All</option>
@@ -173,7 +200,7 @@ admin_notice();
             <option value="404"<?= $filterStatus === '404' ? ' selected' : '' ?>>404</option>
         </select>
     </div>
-    <div class="field" style="flex:0 0 150px">
+    <div class="field">
         <label for="days">Period</label>
         <select id="days" name="days">
             <option value="1"<?= $filterDays === '1' ? ' selected' : '' ?>>Today</option>
@@ -182,17 +209,15 @@ admin_notice();
             <option value="all"<?= $filterDays === 'all' ? ' selected' : '' ?>>All time</option>
         </select>
     </div>
-    <div class="field" style="flex:0 0 auto">
+    <div class="field">
         <label for="probe">Filter</label>
-        <label class="adm-switch-row" style="min-height:42px;align-items:center" for="probe">
+        <label class="adm-switch-row" for="probe">
             <span class="adm-switch"><input type="checkbox" id="probe" name="probe" value="1"<?= $probeOnly ? ' checked' : '' ?>><span class="track"></span></span>
             <span class="adm-switch-text">Probes only</span>
         </label>
     </div>
-    <div class="field" style="flex:0 0 auto;align-self:flex-end">
-        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-        <a class="btn btn-secondary btn-sm" href="bad-requests.php">Reset</a>
-    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    <a class="btn btn-secondary btn-sm" href="bad-requests.php">Reset</a>
 </form>
 
 <div class="panel">
@@ -202,10 +227,14 @@ admin_notice();
     </div>
     <div class="panel-body">
         <?php if ($rows === []): ?>
-            <div class="empty-state-sm">No records for this filter — nothing missing or blocked has been tracked yet.</div>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">search_off</span></div>
+                <div class="ae-title">No records for this filter</div>
+                <div class="ae-text">Nothing missing or blocked has been tracked yet — try a wider period.</div>
+            </div>
         <?php else: ?>
             <div class="table-wrap">
-                <table class="data adm-log-table">
+                <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
                             <th>Status</th>
@@ -222,7 +251,7 @@ admin_notice();
                         <?php foreach ($rows as $row): ?>
                             <?php
                             $status = (int) $row['status'];
-                            $statusClass = $status === 403 ? 'pill-rejected' : 'pill-pending';
+                            $statusClass = $status === 403 ? 'is-revoked' : 'is-pending';
                             $path = (string) $row['path'];
                             $query = (string) ($row['query'] ?? '');
                             $ua = (string) ($row['user_agent'] ?? '');
@@ -242,67 +271,61 @@ admin_notice();
                             ?>
                             <tr>
                                 <td class="adm-inline-cell">
-                                    <span class="pill <?= $statusClass ?>"><?= $status ?></span>
+                                    <span class="admin-chip-status <?= $statusClass ?>"><?= $status ?></span>
                                     <?php if ((int) $row['probe'] === 1): ?>
-                                        <span class="pill pill-pending" title="Probe / debug pattern">probe</span>
+                                        <span class="admin-chip-status is-pending" title="Probe / debug pattern">probe</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
-                                    <span class="cell-name adm-ellipsis" style="font-family:var(--font-mono)" title="<?= e($path . ($query !== '' ? '?' . $query : '')) ?>"><?= e($path) ?><?php if ($query !== ''): ?><span style="color:var(--text-muted);font-weight:500">?<?= e($query) ?></span><?php endif; ?></span>
+                                <td class="wrap" data-label="Path">
+                                    <span class="cell-name adm-ellipsis admin-mono" title="<?= e($path . ($query !== '' ? '?' . $query : '')) ?>"><?= e($path) ?><?php if ($query !== ''): ?><span class="cell-sub">?<?= e($query) ?></span><?php endif; ?></span>
                                     <details class="br-details">
-                                        <summary>details</summary>
-                                        <div class="br-detail">
-                                            <div class="br-detail-grid">
-                                                <div><span>Method</span><strong><?= e((string) $row['method']) ?></strong></div>
-                                                <div><span>Protocol</span><strong><?= e($proto !== '' ? $proto : '—') ?></strong></div>
-                                                <div><span>IP</span><strong><?= e((string) $row['ip']) ?></strong></div>
-                                                <div><span>Forwarded IPs</span><strong><?= e($ipFwd !== '' ? $ipFwd : '—') ?></strong></div>
-                                                <div><span>Hostname (rDNS)</span><strong><?= e($hostname !== '' ? $hostname : '—') ?></strong></div>
-                                                <div><span>Remote user</span><strong><?= e($remoteU !== '' ? $remoteU : '—') ?></strong></div>
-                                                <div><span>Auth header</span><strong><?= e($authH !== '' ? $authH : '—') ?></strong></div>
-                                                <div><span>User agent</span><strong style="word-break:break-all"><?= e($ua) ?></strong></div>
+                                        <summary class="adm-details-btn">details</summary>
+                                        <div>
+                                            <div class="adm-info-rows">
+                                                <div class="adm-info-row"><span class="k">Method</span><span class="v admin-mono"><?= e((string) $row['method']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Protocol</span><span class="v admin-mono"><?= e($proto !== '' ? $proto : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">IP</span><span class="v admin-mono"><?= e((string) $row['ip']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Forwarded IPs</span><span class="v admin-mono"><?= e($ipFwd !== '' ? $ipFwd : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Hostname (rDNS)</span><span class="v admin-mono"><?= e($hostname !== '' ? $hostname : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Remote user</span><span class="v admin-mono"><?= e($remoteU !== '' ? $remoteU : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Auth header</span><span class="v admin-mono"><?= e($authH !== '' ? $authH : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">User agent</span><span class="v admin-mono"><?= e($ua) ?></span></div>
                                                 <?php if ((string) ($row['referer'] ?? '') !== ''): ?>
-                                                    <div><span>Referer</span><strong style="word-break:break-all"><?= e((string) $row['referer']) ?></strong></div>
+                                                    <div class="adm-info-row"><span class="k">Referer</span><span class="v admin-mono"><?= e((string) $row['referer']) ?></span></div>
                                                 <?php endif; ?>
-                                                <div><span>First seen</span><strong><?= e((string) $row['first_seen']) ?></strong></div>
-                                                <div><span>Last seen</span><strong><?= e((string) $row['last_seen']) ?></strong></div>
-                                                <div><span>Hits</span><strong><?= (int) $row['hits'] ?></strong></div>
+                                                <div class="adm-info-row"><span class="k">First seen</span><span class="v admin-mono"><?= e((string) $row['first_seen']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Last seen</span><span class="v admin-mono"><?= e((string) $row['last_seen']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">Hits</span><span class="v admin-mono"><?= (int) $row['hits'] ?></span></div>
                                             </div>
                                             <?php if ($cookies !== ''): ?>
-                                                <div class="br-block">
-                                                    <div class="br-block-title">Cookies</div>
-                                                    <pre><?= e(badreq_pretty($cookies)) ?></pre>
-                                                </div>
+                                                <p class="cell-sub">Cookies</p>
+                                                <pre class="admin-mono"><?= e(badreq_pretty($cookies)) ?></pre>
                                             <?php endif; ?>
                                             <?php if ($headers !== ''): ?>
-                                                <div class="br-block">
-                                                    <div class="br-block-title">Request headers</div>
-                                                    <pre><?= e(badreq_pretty($headers)) ?></pre>
-                                                </div>
+                                                <p class="cell-sub">Request headers</p>
+                                                <pre class="admin-mono"><?= e(badreq_pretty($headers)) ?></pre>
                                             <?php endif; ?>
                                             <?php if ($client !== ''): ?>
-                                                <div class="br-block">
-                                                    <div class="br-block-title">Client details (beacon)</div>
-                                                    <pre><?= e(badreq_pretty($client)) ?></pre>
-                                                </div>
+                                                <p class="cell-sub">Client details (beacon)</p>
+                                                <pre class="admin-mono"><?= e(badreq_pretty($client)) ?></pre>
                                             <?php endif; ?>
                                         </div>
                                     </details>
                                 </td>
-                                <td><span class="balance"><?= (int) $row['hits'] ?></span></td>
-                                <td class="cell-sub" style="font-family:var(--font-mono)"><?= e((string) $row['ip']) ?></td>
-                                <td class="cell-sub"><?= e($platform) ?></td>
-                                <td class="cell-sub adm-inline-cell">
+                                <td class="num" data-label="Hits"><?= (int) $row['hits'] ?></td>
+                                <td data-label="IP"><span class="cell-sub admin-mono"><?= e((string) $row['ip']) ?></span></td>
+                                <td data-label="Platform"><span class="cell-sub"><?= e($platform) ?></span></td>
+                                <td data-label="User">
                                     <?php if ($fullname !== '' || $email !== ''): ?>
-                                        <span class="cell-name"><?= e($fullname !== '' ? $fullname : '—') ?></span><?php if ($email !== ''): ?><span class="cell-sub" style="font-family:var(--font-mono)"><?= e($email) ?></span><?php endif; ?><?php if ($userId > 0): ?><span class="cell-sub">id <?= $userId ?></span><?php endif; ?>
+                                        <span class="cell-name"><?= e($fullname !== '' ? $fullname : '—') ?></span><?php if ($email !== ''): ?><span class="cell-sub admin-mono"><?= e($email) ?></span><?php endif; ?><?php if ($userId > 0): ?><span class="cell-sub">id <?= $userId ?></span><?php endif; ?>
                                     <?php else: ?>
                                         —
                                     <?php endif; ?>
                                 </td>
-                                <td class="cell-sub adm-inline-cell" title="<?= e($ua) ?>">
-                                    <?= e(badreq_device($ua)) ?><?php if ((string) $row['method'] !== 'GET'): ?><span class="cell-sub"><?= e((string) $row['method']) ?></span><?php endif; ?>
+                                <td data-label="Device" title="<?= e($ua) ?>">
+                                    <span class="cell-sub"><?= e(badreq_device($ua)) ?><?php if ((string) $row['method'] !== 'GET'): ?> · <?= e((string) $row['method']) ?><?php endif; ?></span>
                                 </td>
-                                <td class="cell-sub" title="first seen <?= e((string) $row['first_seen']) ?>"><?= e((string) $row['last_seen']) ?></td>
+                                <td data-label="Last seen" title="first seen <?= e((string) $row['first_seen']) ?>"><span class="cell-sub"><?= e((string) $row['last_seen']) ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -312,22 +335,21 @@ admin_notice();
     </div>
 </div>
 
-<style>
-.br-details { margin-top: 8px; font-size: .78rem; }
-.br-details > summary { cursor: pointer; color: var(--primary); font-weight: 600; list-style: none; }
-.br-details > summary::-webkit-details-marker { display: none; }
-.br-details > summary::before { content: '▸ '; }
-.br-details[open] > summary::before { content: '▾ '; }
-.br-detail { margin-top: 10px; padding: 12px; background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: 8px; }
-.br-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 14px; }
-.br-detail-grid div { display: flex; flex-direction: column; gap: 2px; }
-.br-detail-grid span { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-.br-detail-grid strong { font-family: var(--font-mono); font-size: .82rem; font-weight: 600; word-break: break-all; }
-.br-block { margin-top: 12px; }
-.br-block-title { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
-.br-block pre { margin: 0; padding: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
-</style>
-
 <?php endif; ?>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/seo.php — the shell handler itself does not
+       act on res.refresh, so the page listens for repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

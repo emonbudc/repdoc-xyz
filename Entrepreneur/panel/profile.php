@@ -241,6 +241,11 @@ udc_notice();
         <a class="udc-btn-light sc-cta" href="<?= e(repdoc_url('public/subscribe/')) ?>"><?= $hasSub ? 'সাবস্ক্রিপশন বাড়ান' : 'সাবস্ক্রিপশন কিনুন' ?></a>
     </section>
 
+    <?php
+    require_once dirname(__DIR__, 2) . '/src/account_security.php';
+    repdoc_acctsec_profile_card($userId, repdoc_url('Entrepreneur/panel/accountsecurity.php'));
+    ?>
+
     <div class="panel udc-p-account">
         <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
         <div class="panel-body">
@@ -252,7 +257,6 @@ udc_notice();
                 <div class="udc-info-row"><span class="k">সর্বশেষ লগইন</span><span class="v"><?= e($fmtDate($row['last_login_at'] ?? '')) ?></span></div>
             </div>
             <p style="margin:12px 0 0;font-size:.78rem;color:var(--text-muted)">অফিসের তথ্য বদলাতে <a href="office.php">অফিস সেটিংস</a> পেজে যান।</p>
-            <p style="margin:6px 0 0;font-size:.78rem;color:var(--text-muted)">পাসওয়ার্ড, দুই ধাপ যাচাই (2FA) ও লগড ইন ব্রাউজারের সেটিংস <a href="<?= e(repdoc_url('Entrepreneur/panel/accountsecurity.php')) ?>">অ্যাকাউন্ট সিকিউরিটি</a> পেজে পাবেন।</p>
         </div>
     </div>
 

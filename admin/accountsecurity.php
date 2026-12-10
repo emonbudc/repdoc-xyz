@@ -13,7 +13,7 @@ require_once dirname(__DIR__) . '/src/account_security.php';
 $me = current_user();
 repdoc_acctsec_handle_ajax($me);
 
-admin_page_start('অ্যাকাউন্ট সিকিউরিটি', 'accountsecurity.php');
+admin_page_start('সিকিউরিটি সেন্টার', 'accountsecurity.php');
 admin_notice();
 repdoc_acctsec_render($me);
 admin_page_end();

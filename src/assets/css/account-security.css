@@ -303,3 +303,52 @@
     .acctsec-skeleton span { animation: none; }
     .acctsec-spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
 }
+
+/* ── সিকিউরিটি সেন্টার entry card (profile pages) ───────── */
+.sec-center-card {
+    display: flex; align-items: center; gap: 16px; width: 100%;
+    box-sizing: border-box; text-decoration: none; color: #12233F;
+    background: #fff; border: 1px solid #DFE7F2; border-radius: 16px;
+    padding: 18px 20px; margin: 0 0 14px;
+    box-shadow: 0 10px 24px -18px rgba(15,23,42,.25);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    animation: acctsec-rise .45s ease both;
+}
+.sec-center-card:hover {
+    border-color: #CFDCF0; box-shadow: 0 14px 28px -14px rgba(15,23,42,.28);
+    transform: translateY(-2px);
+}
+.sec-center-card:focus-visible { outline: 2px solid #0B57D0; outline-offset: 2px; }
+.sec-center-chip {
+    width: 54px; height: 54px; flex: 0 0 auto; border-radius: 15px; color: #fff;
+    background: linear-gradient(135deg, #1677FF, #1E4FE0);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .18s ease;
+}
+.sec-center-chip .material-icons { font-size: 28px; }
+.sec-center-card:hover .sec-center-chip { transform: scale(1.06); }
+.sec-center-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sec-center-title { font-size: 17px; font-weight: 800; line-height: 1.3; }
+.sec-center-sub { font-size: 13px; color: #66758C; }
+.sec-center-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.sec-center-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.sec-center-pill.is-blue { background: #EEF4FF; color: #0B57D0; }
+.sec-center-pill.is-green { background: #EAF8F1; color: #0e6b2e; }
+.sec-center-pill.is-amber { background: #FFF7E8; color: #B45309; }
+.sec-center-open {
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+    color: #0B57D0; font-size: 14px; font-weight: 700;
+}
+.sec-center-open .material-icons { font-size: 17px; transition: transform .18s ease; }
+.sec-center-card:hover .sec-center-open .material-icons { transform: translateX(3px); }
+.sec-center-chev { display: none; color: #98A6BC; }
+@media (max-width: 860px) {
+    .sec-center-card { padding: 16px; gap: 14px; }
+    .sec-center-chip { width: 46px; height: 46px; border-radius: 13px; }
+    .sec-center-chip .material-icons { font-size: 24px; }
+    .sec-center-open { display: none; }
+    .sec-center-chev { display: block; flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sec-center-card { animation: none; transition: none; }
+}

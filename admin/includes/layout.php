@@ -217,7 +217,6 @@ function admin_nav_items(): array
 {
     $items = [
         'index.php'        => ['label' => 'ড্যাশবোর্ড', 'search' => 'Dashboard',          'icon' => 'dashboard'],
-        'accountsecurity.php' => ['label' => 'অ্যাকাউন্ট সিকিউরিটি', 'search' => 'Account Security', 'icon' => 'shield'],
         'profile.php'      => ['label' => 'আমার প্রোফাইল', 'search' => 'My Profile',         'icon' => 'person'],
         'users.php'        => ['label' => 'ইউজার ও ব্যালেন্স', 'search' => 'Users & Balance',    'icon' => 'group',       'badge' => 'users'],
         'entrepreneur.php' => ['label' => 'উদ্যোক্তা আবেদন',  'icon' => 'storefront',  'badge' => 'entrepreneur'],
@@ -357,7 +356,7 @@ function admin_nav_saved_order(): ?array
 function admin_nav_sections_resolved(array $navItems): array
 {
     $sections = [
-        ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php', 'accountsecurity.php']],
+        ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php']],
         ['key' => 'my-union',   'label' => 'আমার ইউনিয়ন', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union.php']],
         ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php']],
         ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generator-manager.php', 'all-generators.php']],

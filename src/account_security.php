@@ -198,14 +198,14 @@ if (!function_exists('repdoc_acctsec_render')) {
                                                     '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=1')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=2')) ?>">
 <div class="acctsec" id="acctsec"
      data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
      data-reset-url="<?= e(repdoc_url('public/2fa-reset/')) ?>">
     <div class="admin-page-head">
         <div>
             <p class="kicker">Account</p>
-            <h1 class="admin-title">অ্যাকাউন্ট সিকিউরিটি</h1>
+            <h1 class="admin-title">সিকিউরিটি সেন্টার</h1>
             <p class="admin-sub">পাসওয়ার্ড, 2FA আর লগড ইন ব্রাউজার — সব সুরক্ষা সেটিংস এক জায়গায়।</p>
         </div>
     </div>
@@ -523,6 +523,38 @@ if (!function_exists('repdoc_acctsec_render')) {
 </div>
 <script>window.__acctsecCsrf = <?= json_encode(csrf_token()) ?>;</script>
 <script defer src="<?= e(repdoc_url('src/assets/js/account-security.js?v=1')) ?>"></script>
+        <?php
+    }
+}
+
+if (!function_exists('repdoc_acctsec_profile_card')) {
+    /** "সিকিউরিটি সেন্টার" entry card on the profile pages (the only entry point). */
+    function repdoc_acctsec_profile_card(int $userId, string $href): void
+    {
+        $state = repdoc_acctsec_state($userId);
+        $bn = static fn ($n) => strtr((string) $n, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
+                                                    '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+        ?>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=2')) ?>">
+<a class="sec-center-card" href="<?= e($href) ?>">
+    <span class="sec-center-chip"><span class="material-icons" aria-hidden="true">shield</span></span>
+    <span class="sec-center-main">
+        <span class="sec-center-title">সিকিউরিটি সেন্টার</span>
+        <span class="sec-center-sub">পাসওয়ার্ড · 2FA · লগড ইন ব্রাউজার</span>
+        <span class="sec-center-pills">
+            <span class="sec-center-pill <?= $state['totp_enrolled'] ? 'is-green' : 'is-amber' ?>">
+                2FA <?= $state['totp_enrolled'] ? 'চালু' : 'বন্ধ' ?>
+            </span>
+            <span class="sec-center-pill <?= $state['device_bound'] ? 'is-green' : 'is-amber' ?>">
+                <?= $state['device_bound'] ? 'ডিভাইস বাঁধা আছে' : 'ডিভাইস বাঁধা নেই' ?>
+            </span>
+            <span class="sec-center-pill is-blue">সুরক্ষা <?= $bn($state['score_done']) ?>/<?= $bn($state['score_total']) ?></span>
+        </span>
+    </span>
+    <span class="sec-center-open">খুলুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+    <span class="material-icons sec-center-chev" aria-hidden="true">chevron_right</span>
+</a>
         <?php
     }
 }

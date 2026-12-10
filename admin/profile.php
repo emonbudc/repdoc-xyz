@@ -139,6 +139,11 @@ admin_notice();
     </div>
 </div>
 
+<?php
+require_once dirname(__DIR__) . '/src/account_security.php';
+repdoc_acctsec_profile_card($userId, 'accountsecurity.php');
+?>
+
 <div class="adm-profile-grid">
 <form class="panel adm-p-form" method="post" action="profile.php" enctype="multipart/form-data">
     <div class="panel-head">তথ্য ও ছবি</div>
@@ -181,7 +186,6 @@ admin_notice();
             <div class="adm-info-row"><span class="k">ব্যালেন্স</span><span class="v"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span></div>
             <div class="adm-info-row"><span class="k">যোগদান</span><span class="v"><?= e($fmtDate($row['created_at'] ?? '')) ?></span></div>
             <div class="adm-info-row"><span class="k">সর্বশেষ লগইন</span><span class="v"><?= e($fmtDate($row['last_login_at'] ?? '')) ?></span></div>
-            <div class="adm-info-row"><span class="k">অ্যাকাউন্ট সিকিউরিটি</span><span class="v"><a href="accountsecurity.php">পাসওয়ার্ড, 2FA ও ডিভাইস</a></span></div>
         </div>
     </div>
 </div>

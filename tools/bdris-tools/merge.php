@@ -22,6 +22,32 @@ $dataDir  = __DIR__ . '/find/data';
 $partsDir = $dataDir . '/parts';
 $outFile  = $dataDir . '/all_records.json';
 $error    = '';
+$mgAjax   = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest')
+    || str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+
+function mg_json(bool $ok, string $message, string $partsDir, string $outFile, int $records = 0): void
+{
+    $parts = glob($partsDir . '/all_records_part_*.json') ?: [];
+    sort($parts, SORT_STRING);
+    $partsBytes = 0;
+    foreach ($parts as $file) {
+        $partsBytes += (int) @filesize($file);
+    }
+    $outSize = is_file($outFile) ? (int) @filesize($outFile) : 0;
+    $outTime = is_file($outFile) ? (int) @filemtime($outFile) : 0;
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'ok' => $ok,
+        'message' => $message,
+        'records' => $records,
+        'parts' => count($parts),
+        'parts_mb' => number_format($partsBytes / 1048576, 1),
+        'out_mb' => $outSize > 0 ? number_format($outSize / 1048576, 1) . ' MB' : 'এখনো তৈরি হয়নি',
+        'out_time' => $outTime > 0 ? date('Y-m-d H:i:s', $outTime) : '—',
+        'has_merged' => $outSize > 0,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify_request()) {
@@ -35,19 +61,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         sort($files, SORT_STRING);
 
         if (!$files) {
-            $error = 'কোনো রেকর্ড পার্ট পাওয়া যায়নি।';
+            $error = 'কোনো রেকর্ড পার্ট পাওয়া যায়নি — পার্ট ফাইলগুলো find/data/parts/ ফোল্ডারে আছে কিনা দেখে আবার চেষ্টা করুন।';
         } else {
             $records = [];
             foreach ($files as $file) {
                 $raw = @file_get_contents($file);
                 if ($raw === false) {
-                    $error = 'পড়া যায়নি: ' . basename($file);
+                    $error = 'পড়া যায়নি: ' . basename($file) . ' — ফাইলটির অনুমতি ঠিক করে আবার মার্জ করুন।';
                     break;
                 }
                 $chunk = json_decode($raw, true);
                 unset($raw);
                 if (!is_array($chunk)) {
-                    $error = 'অবৈধ JSON: ' . basename($file);
+                    $error = 'অবৈধ JSON: ' . basename($file) . ' — ফাইলটি ঠিক করে আবার মার্জ করুন।';
                     break;
                 }
                 foreach ($chunk as $row) {
@@ -67,7 +93,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     } elseif (!@rename($tmp, $outFile)) {
                         $error = 'ফাইল প্রতিস্থাপন করা যায়নি।';
                     } else {
-                        flash_set('ok', count($records) . 'টি রেকর্ড মার্জ হয়েছে — সার্চ এখন প্রস্তুত।');
+                        $okMsg = count($records) . 'টি রেকর্ড মার্জ হয়েছে — সার্চ এখন প্রস্তুত।';
+                        if ($mgAjax) {
+                            mg_json(true, $okMsg, $partsDir, $outFile, count($records));
+                        }
+                        flash_set('ok', $okMsg);
                         redirect('merge.php');
                     }
                     if (is_file($tmp)) {
@@ -77,6 +107,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
     }
+}
+
+if ($mgAjax && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (http_response_code() === 200) {
+        http_response_code(422);
+    }
+    mg_json(false, $error !== '' ? $error : 'মার্জ সম্পন্ন হয়নি — আবার চেষ্টা করুন।', $partsDir, $outFile);
 }
 
 $flash = flash_get();
@@ -116,7 +153,7 @@ $mgSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=15">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=17">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -193,10 +230,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
 
 <div class="sv-stats">
-<div class="sv-stat"><div class="sv-ic blue"><span class="mi" aria-hidden="true">description</span></div><div style="min-width:0"><div class="sv-sl">পার্ট সংখ্যা</div><div class="sv-sv"><?= count($parts) ?></div></div></div>
-<div class="sv-stat"><div class="sv-ic cyan"><span class="mi" aria-hidden="true">storage</span></div><div style="min-width:0"><div class="sv-sl">পার্টের মোট আকার</div><div class="sv-sv"><?= number_format($partsBytes / 1048576, 1) ?> MB</div></div></div>
-<div class="sv-stat"><div class="sv-ic green"><span class="mi" aria-hidden="true">folder_zip</span></div><div style="min-width:0"><div class="sv-sl">মার্জ করা ফাইল</div><div class="sv-sv"><?= $outSize > 0 ? number_format($outSize / 1048576, 1) . ' MB' : 'এখনো তৈরি হয়নি' ?></div></div></div>
-<div class="sv-stat"><div class="sv-ic amber"><span class="mi" aria-hidden="true">schedule</span></div><div style="min-width:0"><div class="sv-sl">সর্বশেষ মার্জ</div><div class="sv-sv"><?= $outTime > 0 ? e(date('Y-m-d H:i:s', $outTime)) : '—' ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic blue"><span class="mi" aria-hidden="true">description</span></div><div style="min-width:0"><div class="sv-sl">পার্ট সংখ্যা</div><div class="sv-sv" id="mgStatParts"><?= count($parts) ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic cyan"><span class="mi" aria-hidden="true">storage</span></div><div style="min-width:0"><div class="sv-sl">পার্টের মোট আকার</div><div class="sv-sv" id="mgStatPartsMb"><?= number_format($partsBytes / 1048576, 1) ?> MB</div></div></div>
+<div class="sv-stat"><div class="sv-ic green"><span class="mi" aria-hidden="true">folder_zip</span></div><div style="min-width:0"><div class="sv-sl">মার্জ করা ফাইল</div><div class="sv-sv" id="mgStatOut"><?= $outSize > 0 ? number_format($outSize / 1048576, 1) . ' MB' : 'এখনো তৈরি হয়নি' ?></div></div></div>
+<div class="sv-stat"><div class="sv-ic amber"><span class="mi" aria-hidden="true">schedule</span></div><div style="min-width:0"><div class="sv-sl">সর্বশেষ মার্জ</div><div class="sv-sv" id="mgStatTime"><?= $outTime > 0 ? e(date('Y-m-d H:i:s', $outTime)) : '—' ?></div></div></div>
 </div>
 
 <div class="panel-card">
@@ -219,18 +256,21 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 </div>
 
 <div class="mg-actions">
-<form method="post">
+<form method="post" id="mgForm">
 <?= csrf_field() ?>
-<button type="submit" class="bd-btn bd-btn-main"><span class="mi" aria-hidden="true">merge_type</span>মার্জ করুন</button>
+<button type="submit" class="bd-btn bd-btn-main" id="mgBtn" data-has-merged="<?= $outSize > 0 ? '1' : '0' ?>"<?= $parts ? '' : ' disabled' ?>><span class="mi" aria-hidden="true">merge_type</span><span>মার্জ করুন</span></button>
 </form>
 <a class="bd-btn bd-btn-ghost" href="find/index.php"><span class="mi" aria-hidden="true">search</span>সার্চে যান</a>
 </div>
 
 <?php if ($flash && ($flash['type'] ?? '') === 'ok'): ?>
-<div class="mg-msg ok" role="status"><span class="mi" aria-hidden="true">check_circle</span><?= e((string) $flash['message']) ?></div>
-<?php endif; ?>
-<?php if ($error !== ''): ?>
-<div class="mg-msg err" role="alert"><span class="mi" aria-hidden="true">error</span><?= e($error) ?></div>
+<div class="mg-msg ok" id="mgMsg" role="status" aria-live="polite"><span class="mi" aria-hidden="true">check_circle</span><span id="mgMsgTxt"><?= e((string) $flash['message']) ?></span></div>
+<?php elseif ($error !== ''): ?>
+<div class="mg-msg err" id="mgMsg" role="alert"><span class="mi" aria-hidden="true">error</span><span id="mgMsgTxt"><?= e($error) ?></span></div>
+<?php elseif (!$parts): ?>
+<div class="mg-msg info" id="mgMsg" role="status" aria-live="polite"><span class="mi" aria-hidden="true">info</span><span id="mgMsgTxt">কোনো পার্ট পাওয়া যায়নি — মার্জ করার মতো পার্ট না থাকায় মার্জ বাটন নিষ্ক্রিয় আছে। পার্ট এলে বাটন সক্রিয় হবে।</span></div>
+<?php else: ?>
+<div class="mg-msg info" id="mgMsg" role="status" aria-live="polite" hidden><span class="mi" aria-hidden="true">info</span><span id="mgMsgTxt"></span></div>
 <?php endif; ?>
 
 <?php bt_house_ad('merge'); ?>
@@ -238,6 +278,19 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
   <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
 </div>
+</div>
+
+
+<!-- মার্জ ওভাররাইট কনফার্ম — আগের মার্জ ফাইল থাকলে নতুন মার্জের আগে আসে; শুধু বাটনে বন্ধ হয় -->
+<div class="bd-modal-overlay" id="mgOverlay" hidden>
+  <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="mgDlgTitle">
+    <div class="bd-modal-icon mg-warn-ic"><span class="mi" aria-hidden="true">warning</span></div>
+    <p class="bd-modal-msg" id="mgDlgTitle">আগের মার্জ করা ফাইলটি ওভাররাইট হবে। নতুন মার্জ চালালে পুরনো মার্জ ফাইলটি প্রতিস্থাপিত হবে — এগিয়ে যাবেন?</p>
+    <div class="bd-modal-actions" style="justify-content:center">
+      <button type="button" class="bd-btn bd-btn-ghost" id="mgCancel">বাতিল</button>
+      <button type="button" class="bd-btn bd-btn-main" id="mgOverwrite"><span class="mi" aria-hidden="true">merge_type</span>ওভাররাইট করে মার্জ করুন</button>
+    </div>
+  </div>
 </div>
 
 <nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
@@ -291,6 +344,81 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       navSearch.focus();
     }
   });
+})();
+</script>
+
+<script>
+(function () {
+  var form = document.getElementById('mgForm');
+  var btn = document.getElementById('mgBtn');
+  var msg = document.getElementById('mgMsg');
+  var msgTxt = document.getElementById('mgMsgTxt');
+  var overlay = document.getElementById('mgOverlay');
+  var merging = false;
+  if (!form || !btn) return;
+  function showMsg(kind, text) {
+    if (!msg) return;
+    msg.className = 'mg-msg ' + kind;
+    msg.hidden = false;
+    msg.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+    var ic = msg.querySelector('.mi');
+    if (ic) ic.textContent = kind === 'ok' ? 'check_circle' : (kind === 'err' ? 'error' : 'info');
+    if (msgTxt) msgTxt.textContent = text;
+  }
+  function setBusy(on) {
+    merging = on;
+    btn.disabled = on;
+    btn.classList.toggle('is-loading', on);
+    btn.innerHTML = on
+      ? '<span class="bd-spinner" aria-hidden="true"></span><span>মার্জ হচ্ছে…</span>'
+      : '<span class="mi" aria-hidden="true">merge_type</span><span>মার্জ করুন</span>';
+  }
+  function startMerge() {
+    if (merging || btn.disabled) return;
+    setBusy(true);
+    fetch(window.location.href, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = JSON.parse(t); } catch (e) { throw new Error('সার্ভার সঠিক উত্তর দেয়নি (HTTP ' + r.status + ') — আবার চেষ্টা করুন।'); }
+        if (!r.ok || !d.ok) throw new Error(d.message || 'মার্জ সম্পন্ন হয়নি — আবার চেষ্টা করুন।');
+        return d;
+      });
+    }).then(function (d) {
+      btn.dataset.hasMerged = d.has_merged ? '1' : '0';
+      var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+      set('mgStatParts', d.parts);
+      set('mgStatPartsMb', d.parts_mb + ' MB');
+      set('mgStatOut', d.out_mb);
+      set('mgStatTime', d.out_time);
+      showMsg('ok', d.message);
+    }).catch(function (err) {
+      showMsg('err', err.message || 'মার্জ সম্পন্ন হয়নি — আবার চেষ্টা করুন।');
+    }).finally(function () { setBusy(false); });
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (merging) return;
+    if (btn.dataset.hasMerged === '1' && overlay) {
+      overlay.hidden = false;
+      document.getElementById('mgCancel').focus();
+      return;
+    }
+    startMerge();
+  });
+  if (overlay) {
+    document.getElementById('mgCancel').addEventListener('click', function () {
+      overlay.hidden = true;
+      btn.focus();
+    });
+    document.getElementById('mgOverwrite').addEventListener('click', function () {
+      overlay.hidden = true;
+      startMerge();
+    });
+  }
 })();
 </script>
 </body>

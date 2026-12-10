@@ -852,3 +852,14 @@ body.bt-form .dp-review-card .bd-review-grid{border-top:0}
 @media(max-width:720px){body.bt-form .dp-actions .btn{flex:1}}
 @media print{body.bt-form .dp-actions,body.bt-form .dp-submit-hint{display:none!important}}
 @keyframes uploadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+
+/* ── Merge Ajax/confirm (preview merge view) ── */
+body.bt-merge .mg-actions .bd-btn{height:44px;min-height:44px}
+body.bt-merge .mg-msg.info{background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
+body.bt-merge .mg-msg[hidden]{display:none}
+body.bt-merge .mg-warn-ic{background:#fef3c7;color:#b45309}
+.bd-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:bdSpin .7s linear infinite}
+@keyframes bdSpin{to{transform:rotate(360deg)}}
+.bd-btn.is-loading{pointer-events:none;opacity:.85}
+.bd-btn:disabled{opacity:.55;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.bd-spinner{animation-duration:1.6s}}

@@ -135,6 +135,7 @@ $mgName = $mgMe
 $mgPhoto = ($mgMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($mgMe['id'] ?? 0)) : '';
 $mgAvatar = $mgPhoto !== '' ? $mgPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
 $mgPanelHome = repdoc_url('admin/index.php');
+$mgProfile = repdoc_url('admin/profile.php');
 $mgLogout = repdoc_url('public/logout.php');
 $mgSite = repdoc_url('');
 ?>
@@ -153,7 +154,7 @@ $mgSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=25">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=26">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -196,8 +197,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="<?= e($mgProfile) ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="<?= e($mgAvatar) ?>" alt="" aria-hidden="true">
     <span class="bt-who"><strong><?= e($mgName) ?></strong><span>Admin</span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="<?= e($mgSite) ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="<?= e($mgLogout) ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -219,10 +222,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <p class="bt-topbar-title"><span class="bt-crumb-cur">রেকর্ড মার্জ</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"<?= $mgMe ? ' title="' . e((string)($mgMe['email'] ?? '')) . '"' : '' ?>>
+      <a class="bt-topbar-user" href="<?= e($mgProfile) ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="<?= e($mgAvatar) ?>" alt="" aria-hidden="true">
         <span class="bt-who"><strong><?= e($mgName) ?></strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="<?= e($mgLogout) ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>

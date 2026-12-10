@@ -2371,6 +2371,7 @@ function cp_page_open(string $title): void
     $cpPhoto = ($cpMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($cpMe['id'] ?? 0)) : '';
     $cpAvatar = $cpPhoto !== '' ? $cpPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
     $cpPanelHome = $cpIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $cpProfile = $cpIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $cpRoleTag = $cpIsAdmin ? 'Admin' : 'UDC Panel';
     $cpLogout = repdoc_url('public/logout.php');
     $cpSite = repdoc_url('');
@@ -2389,7 +2390,7 @@ function cp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=25">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=26">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2437,8 +2438,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="' . cp_h($cpProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="' . cp_h($cpAvatar) . '" alt="" aria-hidden="true">
     <span class="bt-who"><strong>' . cp_h($cpName) . '</strong><span>' . cp_h($cpRoleTag) . '</span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="' . cp_h($cpSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="' . cp_h($cpLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -2460,10 +2463,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <p class="bt-topbar-title">' . ($cpIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur">' . cp_h($cpTopTitle) . '</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"' . ($cpMe ? ' title="' . cp_h((string)($cpMe['email'] ?? '')) . '"' : '') . '>
+      <a class="bt-topbar-user" href="' . cp_h($cpProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="' . cp_h($cpAvatar) . '" alt="" aria-hidden="true">
         <span class="bt-who"><strong>' . cp_h($cpName) . '</strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="' . cp_h($cpLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>

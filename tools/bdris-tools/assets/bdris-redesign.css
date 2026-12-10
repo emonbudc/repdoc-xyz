@@ -101,7 +101,10 @@ a{color:var(--blue)}
 .bt-topbar-title .bt-crumb-cur{color:var(--ink);font-weight:600}
 .bt-topbar-title .bt-crumb-sep{margin:0 6px;color:#1E4FE0}
 .bt-topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
-.bt-topbar-user{display:flex;align-items:center;gap:9px;min-width:0}
+.bt-topbar-user{display:flex;align-items:center;gap:9px;min-width:0;min-height:44px;padding:5px 8px;border-radius:12px;text-decoration:none}
+.bt-topbar-user:hover{background:var(--surface2,#f7f8fb)}
+.bt-side-profile{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-decoration:none;color:inherit;border-radius:10px}
+html.bt-rail .bt-side-profile{justify-content:center;flex:0 0 auto}
 .bt-topbar-user .bt-avatar{width:34px;height:34px}
 .bt-topbar-user .bt-who strong{color:var(--ink);font-size:13.5px;font-weight:700}
 .bt-main{width:100%;max-width:1180px;margin:0 auto;padding:18px 20px 28px;flex:1}

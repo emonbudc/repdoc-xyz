@@ -174,10 +174,10 @@ $gUpdated = strtr(
                 <label for="fetchCaptchaInput">ক্যাপচার উত্তর *</label>
                 <div class="gen-captcha-row">
                     <img id="fetchCaptchaImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ক্যাপচা ছবি">
-                    <input type="text" id="fetchCaptchaInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
-                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha(true)" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
+                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha(true, false, true)" aria-label="নতুন ক্যাপচা নিন" title="নতুন ক্যাপচা নিন">
                         <span class="mi" aria-hidden="true">refresh</span>
                     </button>
+                    <input type="text" id="fetchCaptchaInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
                 </div>
                 <input type="hidden" id="fetchCaptchaToken">
             </div>
@@ -465,6 +465,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<script src="js/form.js?v=8" defer></script>
+<script src="js/form.js?v=9" defer></script>
 </body>
 </html>

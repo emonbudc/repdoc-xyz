@@ -200,10 +200,10 @@ $repdocDemoRecord = [
                 <label for="fetchCaptchaInput">ক্যাপচার উত্তর *</label>
                 <div class="gen-captcha-row">
                     <img id="fetchCaptchaImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ক্যাপচা ছবি">
-                    <input type="text" id="fetchCaptchaInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
-                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha()" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
+                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha(false, true)" aria-label="নতুন ক্যাপচা নিন" title="নতুন ক্যাপচা নিন">
                         <span class="mi" aria-hidden="true">refresh</span>
                     </button>
+                    <input type="text" id="fetchCaptchaInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
                 </div>
                 <input type="hidden" id="fetchCaptchaToken">
             </div>
@@ -532,6 +532,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
-<script src="js/form.js?v=11" defer></script>
+<script src="js/form.js?v=12" defer></script>
 </body>
 </html>

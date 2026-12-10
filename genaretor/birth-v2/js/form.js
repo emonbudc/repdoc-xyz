@@ -673,7 +673,7 @@ async function initDirectFetch(force = false, keepStatus = false) {
     }
 }
 
-async function refreshCaptcha(force = false, keepStatus = false) {
+async function refreshCaptcha(force = false, keepStatus = false, focusMode = false) {
     fetchSessionActive = false;
     captchaAutoRetried = false;
     genSetCaptchaReady(false);
@@ -687,6 +687,17 @@ async function refreshCaptcha(force = false, keepStatus = false) {
     cap.value = '';
     genClearFieldError(cap);
     await initDirectFetch(force, keepStatus);
+    /* Keyboard flow: a manual refresh always lands in the captcha
+       input; auto-refresh after a failed verify does too, but only
+       while the user is still in the verify card (or focus fell to
+       body when the verify button disabled) — never steal focus
+       from the certificate form or another field. */
+    if (genCaptchaReady && focusMode) {
+        const ae = document.activeElement;
+        const inVerify = !ae || ae === document.body ||
+            !!(ae.closest && ae.closest('section[aria-label="তথ্য যাচাই"]'));
+        if (focusMode === true || inVerify) cap.focus();
+    }
 }
 
 /* Clear the form before filling a freshly verified record, so no
@@ -770,7 +781,7 @@ async function doDirectFetch() {
             }
             genSetCaptchaReady(false);
             genSetVerifyBusy(false);
-            setTimeout(() => refreshCaptcha(false, true), 1200);
+            setTimeout(() => refreshCaptcha(false, true, 'auto'), 1200);
             return;
         }
 
@@ -880,7 +891,7 @@ async function doDirectFetch() {
         statusEl.style.color = 'var(--danger)';
         genSetCaptchaReady(false);
         genSetVerifyBusy(false);
-        setTimeout(() => refreshCaptcha(false, true), 1200);
+        setTimeout(() => refreshCaptcha(false, true, 'auto'), 1200);
     }
 }
 

@@ -1070,3 +1070,29 @@ a.is-nav-loading .mi{animation:bdSpin .7s linear infinite}
   .bd-spinner,body.bt-form .btn-busy::after,.bd-save-chip.is-saving .bd-save-ic .mi{animation:bdSpin 1.6s linear infinite!important}
   .bd-skeleton::after,#svListCard.sv-loading::after{animation:none!important}
 }
+
+/* Birth-form audit fixes (form.php): visible labels, saved chip,
+   gender-picker error state, select loading spinner, 44px thumbs */
+body.bt-form .bd-field-label{display:block;font-size:12.5px;font-weight:700;line-height:1.4;color:#3c465c;margin-bottom:6px}
+.bd-saved-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;line-height:1;padding:5px 10px;border-radius:99px;background:#fdf3e3;color:#b45309;white-space:nowrap}
+.bd-saved-chip .mi{font-size:14px}
+.bd-saved-chip.is-saved{background:#e8f7ee;color:#15803d}
+.bd-saved-chip.is-saving{background:#e6f0ff;color:#1677ff}
+.bd-saved-chip.is-saving .mi{animation:bdSpin 1s linear infinite}
+.bd-saved-chip.is-error{background:#fdecec;color:#dc2626}
+body.bt-form .card-head .bd-saved-chip{margin-left:auto}
+body.bt-form .card-head .bd-saved-chip + .card-sub{margin-left:0}
+.bd-gender-picker.is-invalid .bd-gender-opt{border-color:#dc2626!important}
+.bd-gender-picker.is-invalid .bd-gender-opt.is-on{border-color:transparent!important}
+body.bt-form .field.is-loading::after{content:'';position:absolute;right:38px;top:22px;width:15px;height:15px;margin-top:-8px;border:2px solid rgba(22,119,255,.25);border-top-color:#1677ff;border-radius:50%;animation:ffspin .7s linear infinite;pointer-events:none;z-index:1}
+body.bt-form .file .thumb{width:44px;height:44px;flex:0 0 44px}
+body.bt-form .adel{position:relative}
+body.bt-form .adel.btn-busy .mi{opacity:0}
+body.bt-form .adel.btn-busy::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-9px 0 0 -9px;border:2px solid rgba(220,38,38,.25);border-top-color:#dc2626;border-radius:50%;animation:ffspin .7s linear infinite}
+.bd-btn.btn-busy::after{content:'';flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:bdSpin .7s linear infinite}
+.bd-btn.btn-busy[disabled],.bd-copy-btn[disabled]{opacity:.65;cursor:not-allowed}
+.bd-copy-btn.btn-busy::after{content:'';flex:0 0 auto;width:13px;height:13px;border:2px solid rgba(20,26,38,.25);border-top-color:#141a26;border-radius:50%;animation:bdSpin .7s linear infinite}
+@media(prefers-reduced-motion:reduce){
+  .bd-saved-chip.is-saving .mi,body.bt-form .field.is-loading::after,body.bt-form .adel.btn-busy::after,.bd-btn.btn-busy::after,.bd-copy-btn.btn-busy::after{animation-duration:1.6s}
+}
+@media(max-width:720px){body.bt-form .card-head .bd-saved-chip + .card-sub{margin-left:28px}}

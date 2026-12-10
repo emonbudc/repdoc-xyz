@@ -95,8 +95,14 @@ function fv2_ensure_data_dir(?string $dir = null): void
         return;
     }
     $htaccess = $dir . '/.htaccess';
-    if (!is_file($htaccess)) {
+    $current = is_file($htaccess) ? (string)@file_get_contents($htaccess) : '';
+    if (strpos($current, 'Require all denied') === false) {
         @file_put_contents($htaccess, "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+    }
+    // Parent tools/bdris-tools/.htaccess blocks *.db but not *.sqlite;
+    // keep the DB under the blocked extension as a second layer.
+    if (is_file($dir . '/brn.sqlite') && !is_file($dir . '/brn.db')) {
+        @rename($dir . '/brn.sqlite', $dir . '/brn.db');
     }
     $index = $dir . '/index.html';
     if (!is_file($index)) {
@@ -106,7 +112,8 @@ function fv2_ensure_data_dir(?string $dir = null): void
 
 function fv2_db_path(?string $dir = null): string
 {
-    return ($dir ?? FV2_DATA_DIR) . '/brn.sqlite';
+    $dir = $dir ?? FV2_DATA_DIR;
+    return is_file($dir . '/brn.db') ? $dir . '/brn.db' : $dir . '/brn.sqlite';
 }
 
 /** Open the record DB read-only; null when missing/unreadable. */
@@ -553,6 +560,10 @@ require_once REPDOC_ROOT . '/src/bootstrap.php';
 require_once __DIR__ . '/../house-ad.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+// Protect the data dir on every request, even before the admin guard,
+// so the DB is never web-readable while waiting for an admin visit.
+fv2_ensure_data_dir();
 
 $fv2Ajax = fv2_is_ajax();
 

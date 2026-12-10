@@ -1096,3 +1096,45 @@ body.bt-form .adel.btn-busy::after{content:'';position:absolute;left:50%;top:50%
   .bd-saved-chip.is-saving .mi,body.bt-form .field.is-loading::after,body.bt-form .adel.btn-busy::after,.bd-btn.btn-busy::after,.bd-copy-btn.btn-busy::after{animation-duration:1.6s}
 }
 @media(max-width:720px){body.bt-form .card-head .bd-saved-chip + .card-sub{margin-left:28px}}
+
+/* ── Correction audit fixes (correction.php) ───────────────────
+   Scoped to the correction page pieces only: captcha refresh +
+   320px one-line row, record-strip wrap, diff input padding,
+   field-error icon, locked controls, confirm body, file picker
+   keyboard/loading states, 44px attachment remove. */
+body.bt-form .cp-captcha-row{flex-wrap:nowrap}
+body.bt-form .cp-captcha-refresh{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0}
+body.bt-form .cp-captcha-refresh .mi{font-size:19px}
+body.bt-form .cp-captcha-refresh.btn-busy .mi{animation:bdSpin .7s linear infinite}
+body.bt-form .cp-captcha-refresh.btn-busy::after{display:none}
+@media(max-width:400px){
+  body.bt-form .cp-captcha-row{gap:6px}
+  body.bt-form .cp-captcha-row img{max-width:30%;height:44px}
+  body.bt-form .cp-captcha-row input{padding:0 8px}
+  body.bt-form .cp-captcha-row .btn{padding:0 8px;font-size:12.5px}
+  body.bt-form .cp-captcha-refresh{flex-basis:40px;width:40px;padding:0}
+}
+@media(max-width:340px){
+  body.bt-form .cp-captcha-row img{max-width:27%}
+  body.bt-form .cp-search-btn-txt{font-size:12px}
+  body.bt-form .cp-captcha-row .btn .mi{display:none}
+}
+body.bt-form .cp-record-strip{flex-wrap:wrap}
+body.bt-form .cp-record-strip .cp-rs-txt{overflow-wrap:anywhere}
+body.bt-form .cp-record-strip .btn{margin-left:auto;min-height:44px}
+body.bt-form .cp-drow>input{height:44px;min-height:44px;padding:0 12px;width:100%}
+@media(max-width:860px){body.bt-form .cp-drow>input{padding:0 10px}}
+body.bt-form .field-err{display:flex;align-items:flex-start;gap:5px}
+body.bt-form .field-err .mi{font-size:15px;flex:0 0 15px;margin-top:1px}
+body.bt-form .cp-locked{opacity:.55;pointer-events:none}
+body.bt-form .cp-confirm-body{margin:0;font-size:14px;line-height:1.6;color:#3c465c}
+body.bt-form .file-pick-btn{position:relative;min-height:44px}
+body.bt-form .file-pick-btn:focus-visible{outline:3px solid rgba(15,102,208,.55);outline-offset:2px}
+body.bt-form .file-pick-btn.is-invalid{border-color:#dc2626!important}
+body.bt-form .file-pick-btn.is-loading{opacity:.75;pointer-events:none}
+body.bt-form .file-pick-btn.is-loading::after{content:'';flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(22,119,255,.3);border-top-color:#1677ff;border-radius:50%;animation:ffspin .7s linear infinite}
+body.bt-form .file-row .cp-remove-btn{min-height:44px;padding:0 12px;font-size:12.5px;flex:0 0 auto}
+body.bt-form .file-row .cp-remove-btn .mi{font-size:16px}
+@media(prefers-reduced-motion:reduce){
+  body.bt-form .cp-captcha-refresh.btn-busy .mi,body.bt-form .file-pick-btn.is-loading::after{animation-duration:1.6s}
+}

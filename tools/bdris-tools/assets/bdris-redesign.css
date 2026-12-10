@@ -8,9 +8,9 @@
 :root{
   --shell:linear-gradient(150deg,#0A2540 0%,#05080F 100%);
   --shell-admin:linear-gradient(180deg,#0B1F3A 0%,#0E2A4F 100%);
-  --btn-grad:linear-gradient(135deg,#1677FF 0%,#1E4FE0 100%);
+  --btn-grad:linear-gradient(135deg,#0F66D0 0%,#1E4FE0 100%);
   --blue:#1E4FE0;--blue-bright:#1677FF;--blue-soft:#e6f0ff;
-  --ink:#141a26;--muted:#5b6579;--faint:#8a94a8;--line:#e4e8f0;--surface:#fff;--surface2:#f7f8fb;--page:#f2f4f8;
+  --ink:#141a26;--muted:#5b6579;--faint:#667085;--line:#e4e8f0;--surface:#fff;--surface2:#f7f8fb;--page:#f2f4f8;
   --green:#16a34a;--green-bg:#e8f7ee;--amber:#d97706;--amber-bg:#fdf3e3;--violet:#7c3aed;--violet-bg:#f1eafd;
   --radius:14px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
   --font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -212,9 +212,9 @@ td.name{font-weight:600}
    same inside form.php, whose own legacy :root/body rules load
    after this file and would otherwise recolor them. */
 .bd-review-grid,.bd-modal,.bd-id-card,.bd-save-chip,.bd-draft-bar{
-  --bd-ink:#141a26;--bd-muted:#5b6579;--bd-faint:#8a94a8;--bd-line:#e4e8f0;
+  --bd-ink:#141a26;--bd-muted:#5b6579;--bd-faint:#667085;--bd-line:#e4e8f0;
   --bd-surface2:#f7f9fc;--bd-blue:#1677ff;--bd-blue-deep:#1e4fe0;
-  --bd-btn-grad:linear-gradient(135deg,#1677ff 0%,#4096ff 100%);
+  --bd-btn-grad:linear-gradient(135deg,#0f66d0 0%,#1e4fe0 100%);
   --bd-green:#16a34a;--bd-red:#dc2626;--bd-red-bg:#fef5f4;
   font-family:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -367,7 +367,7 @@ body.bt-form .row:last-child{margin-bottom:0}
    is visually hidden (bd-sr-only) for assistive technology. */
 body.bt-form .field{display:block;min-width:0;position:relative}
 body.bt-form input,body.bt-form select,body.bt-form textarea{width:100%;border:1px solid #e4e8f0;background:#fff;border-radius:9px;padding:0 12px;height:40px;font:inherit;font-size:14px;color:#141a26;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
-body.bt-form input::placeholder,body.bt-form textarea::placeholder{color:#8a94a8;font-size:13.5px}
+body.bt-form input::placeholder,body.bt-form textarea::placeholder{color:#667085;font-size:13.5px}
 body.bt-form input:hover,body.bt-form select:hover,body.bt-form textarea:hover{border-color:#bccdea}
 body.bt-form input:focus,body.bt-form select:focus,body.bt-form textarea:focus{border-color:#1677ff;background:#fff;box-shadow:0 0 0 3px rgba(22,119,255,.15)}
 body.bt-form input[readonly]{background:#f7f9fc;color:#5b6579;border-color:#e4e8f0;box-shadow:none}
@@ -392,7 +392,7 @@ body.bt-form .btn .mi{font-size:18px}
 body.bt-form .btn:focus-visible{outline:3px solid rgba(22,119,255,.3);outline-offset:2px}
 body.bt-form .btn:active{transform:translateY(1px)}
 body.bt-form .btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
-body.bt-form .btn-main{background:linear-gradient(135deg,#1677ff,#4096ff);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(22,119,255,.28)}
+body.bt-form .btn-main{background:linear-gradient(135deg,#0f66d0,#1e4fe0);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(22,119,255,.28)}
 body.bt-form .btn-main:hover{filter:brightness(1.06);color:#fff}
 body.bt-form .btn-busy::after{content:'';flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:ffspin .7s linear infinite}
 @keyframes ffspin{to{transform:rotate(360deg)}}
@@ -427,7 +427,7 @@ body.bt-form .status.ok b{color:#16a34a}
 .bd-gender-opt{appearance:none;flex:1;display:grid;place-items:center;height:48px;border:1px solid #e4e8f0;border-radius:10px;background:#fff;color:#5b6579;cursor:pointer;padding:0 10px;font:inherit;font-size:14px;font-weight:600;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
 .bd-gender-opt:hover{border-color:#4096ff;color:#1677ff}
 .bd-gender-opt:focus-visible{outline:3px solid rgba(22,119,255,.3);outline-offset:2px}
-.bd-gender-opt.is-on{background:linear-gradient(135deg,#1677ff,#4096ff);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(22,119,255,.3)}
+.bd-gender-opt.is-on{background:linear-gradient(135deg,#0f66d0,#1e4fe0);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(22,119,255,.3)}
 .bd-sr-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 
 /* Attachments — preview: type select + two buttons in one row */
@@ -508,9 +508,9 @@ body.bt-form .debug pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid
    and birth form pages link this file at ?v=8 and must not be
    affected, so every rule is scoped to body.bt-saved. */
 body.bt-saved{
-  --bd-ink:#141a26;--bd-muted:#5b6579;--bd-faint:#8a94a8;--bd-line:#e4e8f0;
+  --bd-ink:#141a26;--bd-muted:#5b6579;--bd-faint:#667085;--bd-line:#e4e8f0;
   --bd-surface2:#f7f9fc;--bd-blue:#1677ff;--bd-blue-deep:#1e4fe0;
-  --bd-btn-grad:linear-gradient(135deg,#1677ff 0%,#4096ff 100%);
+  --bd-btn-grad:linear-gradient(135deg,#0f66d0 0%,#1e4fe0 100%);
   --bd-green:#16a34a;--bd-red:#dc2626;--bd-red-bg:#fef5f4;
 }
 
@@ -610,14 +610,14 @@ body.bt-saved .bd-cell.full{grid-column:1/-1;border-right:0}
 .house-ad-pitch{display:block;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.92)}
 .house-ad-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#141a26;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;white-space:nowrap}
 .house-ad-cta .mi{font-size:17px}
-.ha-pdf{background:linear-gradient(120deg,#b3261e,#d93025 55%,#e8710a)}
-.ha-prottoyon{background:linear-gradient(120deg,#0958d9,#1677ff 55%,#4096ff)}
-.ha-cv{background:linear-gradient(120deg,#531dab,#722ed1 55%,#9254de)}
-.ha-tempmail{background:linear-gradient(120deg,#006d75,#08979c 55%,#13c2c2)}
-.ha-fee{background:linear-gradient(120deg,#ad6800,#d48806 55%,#faad14)}
-.ha-office{background:linear-gradient(120deg,#1d4e89,#2b579a 55%,#1677ff)}
-.ha-voter{background:linear-gradient(120deg,#1d39c4,#2f54eb 55%,#597ef7)}
-.ha-nid{background:linear-gradient(120deg,#05080f,#0a2540 60%,#1677ff)}
+.ha-pdf{background:linear-gradient(120deg,#b3261e,#c62828 55%,#c2410c)}
+.ha-prottoyon{background:linear-gradient(120deg,#0958d9,#0f66d0 55%,#1e4fe0)}
+.ha-cv{background:linear-gradient(120deg,#531dab,#6d28d9 55%,#7e22ce)}
+.ha-tempmail{background:linear-gradient(120deg,#006d75,#0f766e 55%,#115e59)}
+.ha-fee{background:linear-gradient(120deg,#78350f,#92400e 55%,#b45309}
+.ha-office{background:linear-gradient(120deg,#1d4e89,#2b579a 55%,#0f66d0)}
+.ha-voter{background:linear-gradient(120deg,#1d39c4,#1d39c4 55%,#2f54eb)}
+.ha-nid{background:linear-gradient(120deg,#05080f,#0a2540 60%,#0f66d0)}
 .ha-advertise{background:linear-gradient(120deg,#141a26,#0a2540 60%,#1d3a5f)}
 @media(max-width:720px){.house-ad{min-height:84px;padding:12px 14px;gap:10px;margin:12px 0}.house-ad-ic{width:44px;height:44px;flex-basis:44px;border-radius:12px}.house-ad-ic .mi{font-size:24px}.house-ad-name{font-size:15px}.house-ad-pitch{font-size:12.5px}.house-ad-cta{padding:8px 12px;font-size:12.5px}}
 @media print{.house-ad{display:none!important}}
@@ -661,11 +661,11 @@ body.bt-form .cp-office-box{display:none!important}
    কারণ inputs are type=hidden (in the payload, never shown). */
 body.bt-form .cp-diff{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr)}
 body.bt-form .cp-dhead,body.bt-form .cp-drow{display:contents}
-body.bt-form .cp-dhead>span{padding:10px 16px;background:#f7f8fb;border-top:1px solid #e4e8f0;font-size:12px;font-weight:700;color:#8a94a8}
+body.bt-form .cp-dhead>span{padding:10px 16px;background:#f7f8fb;border-top:1px solid #e4e8f0;font-size:12px;font-weight:700;color:#667085}
 body.bt-form .cp-dhead>span:first-child{border-left:0}
 body.bt-form .cp-drow>*{padding:12px 16px;border-top:1px solid #e4e8f0;min-width:0;align-self:start}
 body.bt-form .cp-dl{font-size:13.5px;font-weight:600;color:#141a26;line-height:1.4}
-body.bt-form .cp-dl small{display:block;font-weight:500;color:#8a94a8;font-size:11px;margin-top:2px}
+body.bt-form .cp-dl small{display:block;font-weight:500;color:#667085;font-size:11px;margin-top:2px}
 body.bt-form .cp-old{display:block;background:#f7f9fc;border:1px solid #e4e8f0;border-radius:9px;padding:9px 12px;min-height:40px;font-size:14px;color:#5b6579;line-height:1.5;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 body.bt-form .cp-gender-cell{position:relative;min-width:0}
 @media(max-width:860px){
@@ -683,8 +683,8 @@ body.bt-form .cp-gender-cell{position:relative;min-width:0}
 body.bt-form .cp-review-grid{display:grid;grid-template-columns:1.05fr minmax(0,1fr) minmax(0,1.15fr);background:#fff}
 body.bt-form .cp-review-grid>*{padding:11px 14px;min-width:0;border-top:1px solid #e4e8f0;overflow-wrap:anywhere}
 body.bt-form .cp-review-grid>*:nth-child(-n+3){border-top:0}
-body.bt-form .cp-rv-head{display:flex;align-items:center;gap:6px;background:#f7f8fb;font-size:12px;font-weight:700;color:#8a94a8}
-body.bt-form .cp-rv-head .mi{font-size:16px;color:#8a94a8}
+body.bt-form .cp-rv-head{display:flex;align-items:center;gap:6px;background:#f7f8fb;font-size:12px;font-weight:700;color:#667085}
+body.bt-form .cp-rv-head .mi{font-size:16px;color:#667085}
 body.bt-form .cp-rv-field{font-size:13.5px;font-weight:600;color:#141a26}
 body.bt-form .cp-rv-cur{color:#5b6579;font-size:14px}
 body.bt-form .cp-rv-want{font-weight:700;color:#141a26;font-size:14px}
@@ -771,7 +771,7 @@ body.bt-find .fx-search-row{display:flex;align-items:center;gap:10px}
 body.bt-find .fx-search-ic{font-size:22px;color:var(--faint);flex:0 0 auto}
 body.bt-find .fx-search-row input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid #e3e8f0;border-radius:10px;padding:0 13px;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;outline:none;transition:border-color .18s,box-shadow .18s}
 body.bt-find .fx-search-row input:focus{border-color:#1677ff;box-shadow:0 0 0 3px rgba(22,119,255,.15)}
-body.bt-find .fx-search-row input::placeholder{color:#9aa7ba}
+body.bt-find .fx-search-row input::placeholder{color:#667085}
 body.bt-find .fx-search-btn{height:44px;padding:0 22px;font-size:14.5px;flex:0 0 auto}
 body.bt-find .fx-filter-actions{display:flex;gap:10px;margin-top:14px}
 body.bt-find .fx-grow{flex:1}
@@ -790,7 +790,7 @@ body.bt-find .pager-info{font-size:12.5px;color:var(--muted)}
 body.bt-find .pager-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 body.bt-find .pg{min-width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#1677ff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 body.bt-find .pg:hover{border-color:#4096ff}
-body.bt-find .pg.active{background:linear-gradient(135deg,#1677ff 0%,#4096ff 100%);border-color:transparent;color:#fff}
+body.bt-find .pg.active{background:linear-gradient(135deg,#0f66d0 0%,#1e4fe0 100%);border-color:transparent;color:#fff}
 body.bt-find .pg:disabled{opacity:.45;cursor:not-allowed}
 body.bt-find .fx-dialog{border:0;border-radius:16px;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 40px);box-shadow:0 30px 80px -30px rgba(6,28,84,.6);color:var(--ink);font-family:var(--font-bn)}
 body.bt-find .fx-dialog::backdrop{background:rgba(6,20,54,.5)}
@@ -845,7 +845,7 @@ body.bt-form .dp-review-card .bd-review-grid{border-top:0}
 .bd-result-success{display:inline-flex;align-items:center;gap:6px;background:#e8f7ee;color:#15803d;font-size:13.5px;font-weight:800;line-height:1.4;padding:6px 13px;border-radius:99px;margin-bottom:14px}
 .bd-result-success .mi{font-size:17px}
 .bd-result-deadline{display:flex;align-items:flex-start;gap:7px;margin-top:16px;padding-top:14px;border-top:1px solid #e4e8f0;text-align:left;font-size:13px;font-weight:600;line-height:1.55;color:#3c465c}
-.bd-result-deadline .mi{font-size:17px;color:#8a94a8;flex:0 0 17px;margin-top:1px}
+.bd-result-deadline .mi{font-size:17px;color:#667085;flex:0 0 17px;margin-top:1px}
 .bd-result-deadline b{color:#141a26}
 .bd-modal-msg{white-space:pre-line}
 @media(max-width:860px){body.bt-form .dp-submit-hint{justify-content:flex-start;text-align:left}}
@@ -991,4 +991,82 @@ a.sv-pg:hover{border-color:#4096ff;color:#1677ff}
 }
 @media print{
   .sv-search-form,.sv-pager,.sv-inline-err{display:none!important}
+}
+
+/* ── Final sweep: shared CSS pass (plan shared 1/2/3/7/8/11) ──
+   44px hit areas, global focus ring, contrast tokens, 16px mobile
+   inputs (iOS zoom), toast above bottom nav, reduced motion.
+   Overrides only — layout structure unchanged. */
+.bt-icon-btn,.bt-topbar .bt-icon-btn,.bt-side-actions .bt-icon-btn,.bt-collapse{width:44px;height:44px;min-width:44px;min-height:44px}
+.bt-link{min-height:44px}
+.bt-nav-search{height:44px;flex-basis:44px}
+.bt-side-label{color:rgba(255,255,255,.72);font-size:11.5px}
+.bt-side-caption{color:rgba(255,255,255,.68)}
+.bt-who span{color:rgba(255,255,255,.72)}
+.bt-nav-search input::placeholder{color:#a8b6cc}
+.bt-nav-search kbd{color:#b9cdec}
+.bd-btn{height:44px;min-height:44px}
+.bd-copy-btn{height:44px;min-height:44px;padding:0 16px}
+.bd-save-chip{font-size:12px}
+.row-link{min-height:44px;height:44px}
+.sec-head .link,.sv-link{min-height:44px}
+.badge{font-size:12px}
+.badge.birth{color:#0b4fd6}
+.badge.death{color:#92400e}
+.badge.correction{color:#6d28d9}
+.svc-kicker{color:#667085}
+.svc-foot{color:#0b4fd6}
+.svc-card.feature{background:linear-gradient(120deg,#0d2a63,#0f66d0 70%,#1677ff)}
+.svc-card.feature .svc-kicker{color:#dbeafe}
+.svc-card.feature .svc-foot{color:#e0edff}
+.svc-icon{color:#0b4fd6}
+.svc-card.correction .svc-icon{color:#0b4fd6}
+.svc-card.death .svc-icon{color:#b45309}
+.svc-card.saved .svc-icon{color:#15803d}
+.bt-bottomnav a{font-size:11.5px}
+body.bt-form input,body.bt-form select{height:44px;min-height:44px}
+body.bt-form input::placeholder,body.bt-form textarea::placeholder{color:#667085}
+body.bt-form .btn{height:44px;min-height:44px}
+body.bt-form .btn-sm{height:44px;min-height:44px}
+body.bt-form .input-group .btn{height:auto}
+body.bt-form .adel{width:44px;height:44px;flex-basis:44px}
+body.bt-form .file-pick-btn{min-height:44px}
+body.bt-form .cp-captcha-row img{height:44px}
+body.bt-form .cp-captcha-row .btn{height:44px}
+body.bt-form .cp-old{min-height:44px}
+body.bt-form .field-err{font-size:12.5px}
+body.bt-form .is-invalid,body.bt-form .is-invalid:hover{border-color:#dc2626!important}
+.sv-search-clear{width:44px;height:44px;flex-basis:44px}
+body.bt-find .fx-search-row input::placeholder{color:#667085}
+body.bt-find .fx-search-btn{min-height:44px}
+/* Global keyboard focus ring (sidebar: light variant) */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(15,102,208,.55);outline-offset:2px}
+.bt-sidebar a:focus-visible,.bt-sidebar button:focus-visible,.bt-sidebar input:focus-visible{outline-color:rgba(255,255,255,.85)}
+/* Toast: above the mobile bottom nav incl. safe-area */
+@media(max-width:860px){
+  body.bt-form .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* Closed drawer must not take keyboard focus */
+  .bt-sidebar{visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+  .bt-sidebar.is-open{visibility:visible;transition:transform .25s ease}
+}
+/* Mobile inputs 16px — no iOS focus zoom */
+@media(max-width:720px){
+  .bt-nav-search input,body.bt-saved .sv-date-field input,.sv-search input,
+  body.bt-find .mini-select,body.bt-find .fx-search-row input,
+  body.bt-form input,body.bt-form select,body.bt-form textarea{font-size:16px}
+  body.bt-form input[type=checkbox]{font-size:inherit}
+}
+/* Skeleton shimmer for loading content */
+.bd-skeleton{position:relative;overflow:hidden;background:var(--surface2);border-radius:10px;min-height:44px}
+.bd-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:200% 100%;animation:svShimmer 1.1s linear infinite}
+/* Nav-click loading feedback (shell JS adds .is-nav-loading) */
+.is-nav-loading{opacity:.6;pointer-events:none}
+a.is-nav-loading .mi{animation:bdSpin .7s linear infinite}
+/* Logout confirm (shell JS builds it from bd-modal pieces) */
+.bt-logout-overlay{z-index:320}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .bd-spinner,body.bt-form .btn-busy::after,.bd-save-chip.is-saving .bd-save-ic .mi{animation:bdSpin 1.6s linear infinite!important}
+  .bd-skeleton::after,#svListCard.sv-loading::after{animation:none!important}
 }

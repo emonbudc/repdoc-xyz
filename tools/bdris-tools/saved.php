@@ -161,7 +161,7 @@ function sv_icon(string $name): string
     return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
 }
 
-function sv_ajax_out(string $title, string $main, string $typeLinks, bool $print = false, string $layout = 'report'): void
+function sv_ajax_out(string $title, string $main, string $typeLinks, bool $print = false, string $layout = 'report', ?int $count = null): void
 {
     header('Content-Type: application/json; charset=UTF-8');
     header('Cache-Control: no-store');
@@ -171,6 +171,7 @@ function sv_ajax_out(string $title, string $main, string $typeLinks, bool $print
         'typeLinks' => $typeLinks,
         'print' => $print,
         'layout' => $layout === 'detail' ? 'detail' : 'report',
+        'count' => $count,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -238,7 +239,7 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=10">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=18">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -333,6 +334,7 @@ function sv_page_close(): void
 </div>
 </div>
 
+<div id="svLive" class="sv-sr-only" role="status" aria-live="polite"></div>
 <nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
   <a href="index.php"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
   <a href="form.php"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
@@ -357,6 +359,14 @@ function sv_page_close(): void
     function setBusy(on) {
         var main = document.getElementById('svMain');
         var links = document.getElementById('svTypeLinks');
+        var card = document.getElementById('svListCard');
+        if (card) {
+            card.classList.toggle('sv-loading', on);
+        }
+        var wrap = document.getElementById('svSearchWrap');
+        if (wrap) {
+            wrap.classList.toggle('is-loading', on);
+        }
         if (main) {
             main.classList.toggle('sv-pending', on);
             main.setAttribute('aria-busy', on ? 'true' : 'false');
@@ -412,7 +422,7 @@ function sv_page_close(): void
         });
     }
 
-    function apply(data, url, push, scroll) {
+    function apply(data, url, push, scroll, focusState) {
         var oldMain = document.getElementById('svMain');
         var oldLinks = document.getElementById('svTypeLinks');
         if (!oldMain || !oldLinks || typeof data.main !== 'string') {
@@ -431,8 +441,25 @@ function sv_page_close(): void
         }
         document.body.classList.remove('report', 'detail');
         document.body.classList.add(data.layout === 'detail' ? 'detail' : 'report');
-        if (push) {
+        if (push === 'replace') {
+            history.replaceState({ sv: 1 }, '', plainUrl(url).href);
+        } else if (push) {
             history.pushState({ sv: 1 }, '', plainUrl(url).href);
+        }
+        if (typeof data.count === 'number') {
+            var live = document.getElementById('svLive');
+            if (live) {
+                live.textContent = String(data.count).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) + 'টি আবেদন পাওয়া গেছে';
+            }
+        }
+        if (focusState && focusState.id) {
+            var target = document.getElementById(focusState.id === 'svQClear' ? 'svQ' : focusState.id);
+            if (target) {
+                target.focus();
+                if (typeof focusState.start === 'number' && target.setSelectionRange) {
+                    try { target.setSelectionRange(focusState.start, focusState.start); } catch (err) {}
+                }
+            }
         }
         var main = document.getElementById('svMain');
         if (main) {
@@ -466,6 +493,8 @@ function sv_page_close(): void
     function load(url, push, scroll) {
         var target = plainUrl(url);
         var token = ++seq;
+        var active = document.activeElement;
+        var focusState = active && active.id ? { id: active.id, start: typeof active.selectionStart === 'number' ? active.selectionStart : null } : null;
         setBusy(true);
         var request = new URL(target.href);
         request.searchParams.set('ajax', '1');
@@ -481,7 +510,7 @@ function sv_page_close(): void
             if (token !== seq) {
                 return;
             }
-            apply(data, target, push, scroll);
+            apply(data, target, push, scroll, focusState);
         }).catch(function () {
             if (token === seq) {
                 location.href = target.href;
@@ -516,16 +545,82 @@ function sv_page_close(): void
         if (!url) {
             return;
         }
+        if (link.getAttribute('data-range') === 'date') {
+            var form = document.getElementById('svDates');
+            if (form && form.hidden) {
+                event.preventDefault();
+                form.hidden = false;
+                var chips = link.closest('.sv-seg') ? link.closest('.sv-seg').querySelectorAll('.sv-seg-link') : [];
+                for (var ci = 0; ci < chips.length; ci++) {
+                    var on = chips[ci] === link;
+                    chips[ci].classList.toggle('on', on);
+                    chips[ci].setAttribute('aria-pressed', on ? 'true' : 'false');
+                }
+                var from = document.getElementById('svFrom');
+                if (from) {
+                    from.focus();
+                }
+                return;
+            }
+        }
         event.preventDefault();
         load(url, true, !!link.closest('.row-link'));
     });
 
+    function rangeError(form) {
+        var from = form.querySelector('[name="from"]');
+        var to = form.querySelector('[name="to"]');
+        var err = document.getElementById('svRangeErr');
+        var bad = !!(from && to && from.value && to.value && from.value > to.value);
+        if (from) {
+            from.classList.toggle('err', bad);
+            from.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        }
+        if (to) {
+            to.classList.toggle('err', bad);
+            to.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        }
+        if (err) {
+            err.hidden = !bad;
+        }
+        return bad ? from : null;
+    }
+
     document.addEventListener('submit', function (event) {
         var form = event.target;
-        if (!form || !form.classList || !form.classList.contains('dates')) {
+        if (!form || !form.classList) {
+            return;
+        }
+        if (form.classList.contains('sv-search-form')) {
+            event.preventDefault();
+            var surl = savedUrl(form.getAttribute('action') || location.href);
+            if (!surl) {
+                return;
+            }
+            surl.search = '';
+            new FormData(form).forEach(function (value, key) {
+                if (value !== '') {
+                    surl.searchParams.set(key, value);
+                }
+            });
+            load(surl, true, false);
+            return;
+        }
+        if (!form.classList.contains('dates')) {
             return;
         }
         event.preventDefault();
+        var badFrom = rangeError(form);
+        if (badFrom) {
+            badFrom.focus();
+            return;
+        }
+        var btn = form.querySelector('.sv-report-btn');
+        if (btn && !btn.disabled) {
+            btn.disabled = true;
+            btn.classList.add('is-loading');
+            btn.innerHTML = '<span class="bd-spinner" aria-hidden="true"></span>রিপোর্ট তৈরি হচ্ছে…';
+        }
         var url = savedUrl(form.getAttribute('action') || location.href);
         if (!url) {
             return;
@@ -538,6 +633,62 @@ function sv_page_close(): void
             }
         });
         load(url, true, false);
+    });
+
+    var searchTimer = null;
+    document.addEventListener('input', function (event) {
+        var el = event.target;
+        if (!el || el.id !== 'svQ') {
+            return;
+        }
+        var wrap = document.getElementById('svSearchWrap');
+        if (wrap) {
+            wrap.classList.toggle('has-q', el.value.trim() !== '');
+        }
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            var url = savedUrl(location.href);
+            if (!url) {
+                return;
+            }
+            url.searchParams.delete('id');
+            url.searchParams.delete('page');
+            var q = el.value.trim();
+            if (q === '') {
+                url.searchParams.delete('q');
+            } else {
+                url.searchParams.set('q', q);
+            }
+            load(url, 'replace', false);
+        }, 400);
+    });
+
+    document.addEventListener('change', function (event) {
+        var el = event.target;
+        if (el && (el.id === 'svFrom' || el.id === 'svTo')) {
+            var form = document.getElementById('svDates');
+            if (form) {
+                rangeError(form);
+            }
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) {
+            return;
+        }
+        var row = event.target && event.target.closest ? event.target.closest('tr[data-href]') : null;
+        if (!row || (event.target.closest && event.target.closest('a, button'))) {
+            return;
+        }
+        var url = savedUrl(row.getAttribute('data-href') || '');
+        if (url) {
+            event.preventDefault();
+            load(url, true, true);
+        }
     });
 
     window.addEventListener('popstate', function () {
@@ -663,6 +814,9 @@ if (!in_array($mode, ['today', '7', '30', 'date'], true)) {
 }
 $fromInput = trim((string)($_GET['from'] ?? ''));
 $toInput = trim((string)($_GET['to'] ?? ''));
+$searchQ = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
+$pageReq = max(1, (int)($_GET['page'] ?? 1));
+$rangeError = false;
 $today = new DateTimeImmutable('today');
 if ($mode === 'today') {
     $start = $today;
@@ -683,6 +837,9 @@ if ($mode === 'today') {
         $end = $today;
     }
     if ($start > $end) {
+        // Direct-URL fallback only: the page script blocks from>to
+        // inline before anything reaches the server.
+        $rangeError = true;
         [$start, $end] = [$end, $start];
     }
 }
@@ -751,7 +908,38 @@ if ($typeFilter !== 'all') {
         return $kind === $typeFilter;
     }));
 }
-$typeUrl = function (string $type) use ($mode, $fromInput, $toInput, $viewAll, $userFilter): string {
+// Search (preview saved-search row): application no / name / mobile,
+// within the current period + type + user scope. Bengali digits in
+// the query match English digits in the record and vice versa.
+if ($searchQ !== '') {
+    $svNorm = static function (string $v): string {
+        return mb_strtolower(sv_en_num($v));
+    };
+    $needle = $svNorm($searchQ);
+    $needleCompact = preg_replace('/[^a-z0-9\x{0980}-\x{09FF}]/u', '', $needle);
+    $report = array_values(array_filter($report, static function ($it) use ($svNorm, $needle, $needleCompact) {
+        foreach (['application', 'name_bn', 'name_en', 'phone', 'key'] as $field) {
+            $hay = $svNorm((string)($it[$field] ?? ''));
+            if ($hay !== '' && mb_strpos($hay, $needle) !== false) {
+                return true;
+            }
+            if (in_array($field, ['application', 'phone', 'key'], true) && $needleCompact !== '' && $needleCompact !== null) {
+                $hayCompact = preg_replace('/[^a-z0-9\x{0980}-\x{09FF}]/u', '', $hay);
+                if ($hayCompact !== '' && $hayCompact !== null && mb_strpos($hayCompact, $needleCompact) !== false) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }));
+}
+$perPage = 20;
+$totalFiltered = count($report);
+$totalPages = max(1, (int)ceil($totalFiltered / $perPage));
+$page = min($pageReq, $totalPages);
+$pageRows = array_slice($report, ($page - 1) * $perPage, $perPage);
+$qSuffix = $searchQ !== '' ? '&q=' . rawurlencode($searchQ) : '';
+$typeUrl = function (string $type) use ($mode, $fromInput, $toInput, $viewAll, $userFilter, $qSuffix): string {
     $url = 'saved.php?range=' . rawurlencode($mode) . '&type=' . rawurlencode($type);
     if ($viewAll) {
         $url .= '&view=all';
@@ -762,9 +950,9 @@ $typeUrl = function (string $type) use ($mode, $fromInput, $toInput, $viewAll, $
     if ($mode === 'date') {
         $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
     }
-    return $url;
+    return $url . $qSuffix;
 };
-$detailUrl = function (string $key) use ($mode, $typeFilter, $fromInput, $toInput, $viewAll, $userFilter): string {
+$detailUrl = function (string $key) use ($mode, $typeFilter, $fromInput, $toInput, $viewAll, $userFilter, $qSuffix, $page): string {
     $url = 'saved.php?id=' . rawurlencode($key) . '&range=' . rawurlencode($mode) . '&type=' . rawurlencode($typeFilter);
     if ($viewAll) {
         // admin_view=1 is what sv_app_load() requires for an admin to
@@ -777,22 +965,38 @@ $detailUrl = function (string $key) use ($mode, $typeFilter, $fromInput, $toInpu
     if ($mode === 'date') {
         $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
     }
-    return $url;
+    return $url . $qSuffix . ($page > 1 ? '&page=' . $page : '');
 };
-$ownerUrl = function (int $uid) use ($mode, $typeFilter, $fromInput, $toInput): string {
+$ownerUrl = function (int $uid) use ($mode, $typeFilter, $fromInput, $toInput, $qSuffix): string {
     $url = 'saved.php?view=all&user=' . $uid . '&range=' . rawurlencode($mode) . '&type=' . rawurlencode($typeFilter);
     if ($mode === 'date') {
         $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
     }
-    return $url;
+    return $url . $qSuffix;
 };
-$viewSuffix = $viewAll ? '&amp;view=all' . ($userFilter !== null ? '&amp;user=' . $userFilter : '') : '';
+$pagerUrl = function (int $pg) use ($mode, $typeFilter, $fromInput, $toInput, $viewAll, $userFilter, $qSuffix): string {
+    $url = 'saved.php?range=' . rawurlencode($mode) . '&type=' . rawurlencode($typeFilter);
+    if ($viewAll) {
+        $url .= '&view=all';
+        if ($userFilter !== null) {
+            $url .= '&user=' . $userFilter;
+        }
+    }
+    if ($mode === 'date') {
+        $url .= '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput);
+    }
+    return $url . $qSuffix . ($pg > 1 ? '&page=' . $pg : '');
+};
+$clearUrl = 'saved.php?range=' . rawurlencode($mode) . '&type=all' . ($viewAll ? '&view=all' : '')
+    . ($mode === 'date' ? '&from=' . rawurlencode($fromInput) . '&to=' . rawurlencode($toInput) : '');
+$viewSuffix = ($viewAll ? '&amp;view=all' . ($userFilter !== null ? '&amp;user=' . $userFilter : '') : '')
+    . ($searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : '');
 $typeCounts = ['all' => count($reportAll), 'birth' => $birthCount, 'death' => $deathCount, 'correction' => $correctionCount];
 $typeShortLabels = ['all' => 'সব', 'birth' => 'জন্ম', 'death' => 'মৃত্যু', 'correction' => 'সংশোধন'];
 $typeQuickLinks = '';
 foreach ($typeShortLabels as $typeKey => $typeShortLabel) {
     $active = $typeFilter === $typeKey;
-    $typeQuickLinks .= '<a class="sv-seg-link' . ($active ? ' on' : '') . '" href="' . sv_h($typeUrl($typeKey)) . '">' . $typeShortLabel . '</a>';
+    $typeQuickLinks .= '<a class="sv-seg-link' . ($active ? ' on' : '') . '" aria-pressed="' . ($active ? 'true' : 'false') . '" href="' . sv_h($typeUrl($typeKey)) . '"><span class="mi chk" aria-hidden="true">check</span>' . $typeShortLabel . '</a>';
 }
 
 $viewId = isset($_GET['id']) ? trim((string)$_GET['id']) : '';
@@ -1115,26 +1319,28 @@ ob_start();
 <div id="svMain">
 <?php if ($svIsAdmin) { ?>
 <div class="sv-seg sv-seg-big" role="group" aria-label="আবেদনের তালিকা নির্বাচন করুন">
-<a class="sv-seg-link<?php echo !$viewAll ? ' on' : ''; ?>" href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">আমার আবেদন</a>
-<a class="sv-seg-link<?php echo $viewAll ? ' on' : ''; ?>" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?>">সকল আবেদন (অ্যাডমিন)</a>
+<a class="sv-seg-link<?php echo !$viewAll ? ' on' : ''; ?>" aria-pressed="<?php echo !$viewAll ? 'true' : 'false'; ?>" href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>"><span class="mi chk" aria-hidden="true">check</span>আমার আবেদন</a>
+<a class="sv-seg-link<?php echo $viewAll ? ' on' : ''; ?>" aria-pressed="<?php echo $viewAll ? 'true' : 'false'; ?>" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>"><span class="mi chk" aria-hidden="true">check</span>সকল আবেদন (অ্যাডমিন)</a>
 </div>
 <?php } ?>
 <div class="sv-period-row">
 <div class="sv-seg" role="group" aria-label="সময়কাল নির্বাচন করুন">
-<a class="sv-seg-link<?php echo $mode === 'today' ? ' on' : ''; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">আজ</a>
-<a class="sv-seg-link<?php echo $mode === '7' ? ' on' : ''; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৭ দিন</a>
-<a class="sv-seg-link<?php echo $mode === '30' ? ' on' : ''; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>">শেষ ৩০ দিন</a>
-<a class="sv-seg-link<?php echo $mode === 'date' ? ' on' : ''; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>">তারিখ অনুযায়ী</a>
+<a class="sv-seg-link<?php echo $mode === 'today' ? ' on' : ''; ?>" data-range="today" aria-pressed="<?php echo $mode === 'today' ? 'true' : 'false'; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>আজ</a>
+<a class="sv-seg-link<?php echo $mode === '7' ? ' on' : ''; ?>" data-range="7" aria-pressed="<?php echo $mode === '7' ? 'true' : 'false'; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>শেষ ৭ দিন</a>
+<a class="sv-seg-link<?php echo $mode === '30' ? ' on' : ''; ?>" data-range="30" aria-pressed="<?php echo $mode === '30' ? 'true' : 'false'; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>শেষ ৩০ দিন</a>
+<a class="sv-seg-link<?php echo $mode === 'date' ? ' on' : ''; ?>" data-range="date" aria-pressed="<?php echo $mode === 'date' ? 'true' : 'false'; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>তারিখ অনুযায়ী</a>
 </div>
-<form method="get" class="dates sv-dates">
+<form method="get" class="dates sv-dates" id="svDates"<?php echo $mode === 'date' ? '' : ' hidden'; ?>>
 <input type="hidden" name="range" value="date">
 <input type="hidden" name="type" value="<?php echo sv_h($typeFilter); ?>">
+<?php if ($searchQ !== '') { ?><input type="hidden" name="q" value="<?php echo sv_h($searchQ); ?>"><?php } ?>
 <?php if ($viewAll) { ?><input type="hidden" name="view" value="all"><?php if ($userFilter !== null) { ?><input type="hidden" name="user" value="<?php echo $userFilter; ?>"><?php } } ?>
-<label class="sv-date-field"><span>শুরুর তারিখ</span><input type="date" name="from" value="<?php echo sv_h($fromInput); ?>" required></label>
-<label class="sv-date-field"><span>শেষ তারিখ</span><input type="date" name="to" value="<?php echo sv_h($toInput); ?>" required></label>
+<label class="sv-date-field" for="svFrom"><span>শুরুর তারিখ</span><input type="date" id="svFrom" name="from" value="<?php echo sv_h($fromInput); ?>" required></label>
+<label class="sv-date-field" for="svTo"><span>শেষ তারিখ</span><input type="date" id="svTo" name="to" value="<?php echo sv_h($toInput); ?>" required></label>
 <button type="submit" class="bd-btn bd-btn-main sv-report-btn"><span class="mi" aria-hidden="true">assessment</span>রিপোর্ট তৈরি করুন</button>
 </form>
 </div>
+<div class="sv-inline-err" id="svRangeErr" role="alert"<?php echo $rangeError ? '' : ' hidden'; ?>><span class="mi" aria-hidden="true">error</span><span>শুরুর তারিখ শেষ তারিখের পরে হতে পারবে না — তারিখ দুটি ঠিক করে আবার চেষ্টা করুন।</span></div>
 <div class="sv-stats">
 <div class="sv-stat"><div class="sv-ic blue"><span class="mi" aria-hidden="true">folder_open</span></div><div style="min-width:0"><div class="sv-sl">মোট আবেদন</div><div class="sv-sv"><?php echo sv_num(count($reportAll)); ?></div></div></div>
 <div class="sv-stat"><div class="sv-ic green"><span class="mi" aria-hidden="true">child_care</span></div><div style="min-width:0"><div class="sv-sl">জন্ম নিবন্ধন</div><div class="sv-sv"><?php echo sv_num($birthCount); ?></div></div></div>
@@ -1146,17 +1352,17 @@ ob_start();
 <?php if ($viewAll && $ownerSummary) { ?>
 <div class="sec-head" style="margin-top:6px"><h2>ইউজার অনুযায়ী সারাংশ</h2></div>
 <div class="panel-card sv-summary-card">
-<div class="table-wrap">
+<div class="table-wrap" id="svAdminWrap">
 <table>
 <thead><tr><th>ইউজার</th><th>মোট</th><th>জন্ম</th><th>মৃত্যু</th><th>সংশোধন</th><th></th></tr></thead>
 <tbody>
 <?php foreach ($ownerSummary as $ow) { $owName = $ow['name'] !== '' ? $ow['name'] : ('User #' . $ow['user_id']); $owActive = $userFilter !== null && $userFilter === $ow['user_id']; ?>
-<tr<?php echo $owActive ? ' class="sv-row-active"' : ''; ?>>
+<tr data-href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>"<?php echo $owActive ? ' class="sv-row-active"' : ''; ?>>
 <td class="name"><?php echo sv_h($owName); ?></td>
-<td><strong><?php echo sv_num($ow['total']); ?></strong></td>
-<td><?php echo sv_num($ow['birth']); ?></td>
-<td><?php echo sv_num($ow['death']); ?></td>
-<td><?php echo sv_num($ow['correction']); ?></td>
+<td data-l="মোট"><strong><?php echo sv_num($ow['total']); ?></strong></td>
+<td data-l="জন্ম"><?php echo sv_num($ow['birth']); ?></td>
+<td data-l="মৃত্যু"><?php echo sv_num($ow['death']); ?></td>
+<td data-l="সংশোধন"><?php echo sv_num($ow['correction']); ?></td>
 <td><a class="sv-link" href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>">আবেদন দেখুন <span class="mi" aria-hidden="true">arrow_forward</span></a></td>
 </tr>
 <?php } ?>
@@ -1166,30 +1372,42 @@ ob_start();
 </div>
 <?php } ?>
 <?php if ($viewAll && $userFilter !== null) { $filterName = isset($ownerSummary[$userFilter]) && $ownerSummary[$userFilter]['name'] !== '' ? $ownerSummary[$userFilter]['name'] : ('User #' . $userFilter); ?>
-<div class="sv-userbar"><span class="mi" aria-hidden="true">person</span><span>নির্বাচিত ইউজার: <?php echo sv_h($filterName); ?></span><div class="sp"></div><a class="sv-link" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?>">সবাইকে দেখুন</a></div>
+<div class="sv-userbar"><span class="mi" aria-hidden="true">person</span><span>নির্বাচিত ইউজার: <?php echo sv_h($filterName); ?></span><div class="sp"></div><a class="sv-link" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>">সবাইকে দেখুন</a></div>
 <?php } ?>
 <div class="sv-filters">
-<div class="sv-seg" id="svTypeLinks"><?php echo $typeQuickLinks; ?></div>
+<div class="sv-seg" id="svTypeLinks" role="group" aria-label="আবেদনের ধরন নির্বাচন করুন"><?php echo $typeQuickLinks; ?></div>
 <div class="sp"></div>
 <button type="button" class="bd-btn bd-btn-ghost sv-print-btn" onclick="window.print()"><span class="mi" aria-hidden="true">print</span>প্রিন্ট / PDF</button>
 </div>
-<div class="panel-card">
-<?php if (!$report) { ?>
-<div class="empty"><?php echo $typeFilter === 'all' ? 'এই সময়কালে কোনো সংরক্ষিত আবেদন নেই।' : 'এই সময়কালে নির্বাচিত ধরনের কোনো সংরক্ষিত আবেদন নেই।'; ?></div>
+<form method="get" class="sv-search-form" action="saved.php" role="search">
+<input type="hidden" name="range" value="<?php echo sv_h($mode); ?>">
+<input type="hidden" name="type" value="<?php echo sv_h($typeFilter); ?>">
+<?php if ($mode === 'date') { ?><input type="hidden" name="from" value="<?php echo sv_h($fromInput); ?>"><input type="hidden" name="to" value="<?php echo sv_h($toInput); ?>"><?php } ?>
+<?php if ($viewAll) { ?><input type="hidden" name="view" value="all"><?php if ($userFilter !== null) { ?><input type="hidden" name="user" value="<?php echo $userFilter; ?>"><?php } } ?>
+<label class="sv-search<?php echo $searchQ !== '' ? ' has-q' : ''; ?>" id="svSearchWrap"><span class="mi" aria-hidden="true">search</span><input type="search" id="svQ" name="q" value="<?php echo sv_h($searchQ); ?>" enterkeyhint="search" autocomplete="off" placeholder="আবেদন নম্বর, নাম বা মোবাইল দিয়ে খুঁজুন" aria-label="আবেদন নম্বর, নাম বা মোবাইল দিয়ে খুঁজুন"><span class="sv-search-spin" aria-hidden="true"></span><a class="sv-search-clear" id="svQClear" href="<?php echo sv_h(str_replace($qSuffix, '', $pagerUrl(1))); ?>" aria-label="খোঁজা পরিষ্কার করুন" title="খোঁজা পরিষ্কার করুন"><span class="mi" aria-hidden="true">close</span></a></label>
+</form>
+<div class="panel-card" id="svListCard">
+<?php if (!$pageRows) { ?>
+<div class="sv-empty-state">
+<span class="sv-es-ic"><span class="mi" aria-hidden="true">search_off</span></span>
+<span class="sv-es-title">কোনো আবেদন পাওয়া যায়নি</span>
+<span class="sv-es-sub">বর্তমান ফিল্টার ও খোঁজায় কোনো আবেদন মিলছে না। ফিল্টার পরিষ্কার করে আবার দেখুন, অথবা নতুন আবেদন করুন।</span>
+<span class="sv-es-actions"><a class="bd-btn bd-btn-ghost" href="<?php echo sv_h($clearUrl); ?>"><span class="mi" aria-hidden="true">filter_alt_off</span>ফিল্টার পরিষ্কার করুন</a><a class="bd-btn bd-btn-main" href="form.php"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a></span>
+</div>
 <?php } else { ?>
-<div class="table-wrap">
+<div class="table-wrap" id="svSavedTableWrap">
 <table>
 <thead><tr><th>আবেদন নম্বর</th><th>জমার সময়</th><th>নাম (বাংলা)</th><th>জন্ম / মৃত্যু</th><th>মোবাইল</th><th>কার্যালয়</th><?php if ($viewAll) { ?><th>ইউজার</th><?php } ?><th></th></tr></thead>
 <tbody>
-<?php foreach ($report as $it) { $key = (string)($it['key'] ?? ''); if ($key === '') { continue; } $kindRaw = (string)($it['kind'] ?? 'birth'); $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth'; $badge = $kind === 'death' ? 'মৃত্যু' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম'); $dateVal = $kind === 'death' ? ($it['dod'] ?? '—') : ($it['dob'] ?? '—'); ?>
-<tr>
-<td><span class="sv-app-no"><?php echo sv_h((string)($it['application'] ?? '—')); ?></span><br><span class="badge <?php echo $kind; ?>"><?php echo $badge; ?></span></td>
-<td><?php echo sv_h(sv_time_bn((string)($it['submitted_at'] ?? '')) ?: '—'); ?></td>
-<td class="name"><?php echo sv_h((string)($it['name_bn'] ?? '')); ?><?php $en = trim((string)($it['name_en'] ?? '')); echo $en !== '' ? '<br><small class="muted">' . sv_h($en) . '</small>' : ''; ?></td>
-<td><?php echo sv_h((string)$dateVal); ?></td>
-<td><?php echo sv_h((string)($it['phone'] ?? '—')); ?></td>
-<td><?php echo sv_h((string)($it['office'] ?? '—')); ?><?php $unionBn = trim((string)($it['office_union_bn'] ?? '')); echo $unionBn !== '' ? '<br><small class="muted">' . sv_h($unionBn) . '</small>' : ''; ?></td>
-<?php if ($viewAll) { ?><td><?php $owCell = trim((string)($it['user_name'] ?? '')); echo sv_h($owCell !== '' ? $owCell : ('User #' . (int)($it['user_id'] ?? 0))); ?></td><?php } ?>
+<?php foreach ($pageRows as $it) { $key = (string)($it['key'] ?? ''); if ($key === '') { continue; } $kindRaw = (string)($it['kind'] ?? 'birth'); $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth'; $badge = $kind === 'death' ? 'মৃত্যু' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম'); $dateVal = $kind === 'death' ? ($it['dod'] ?? '—') : ($it['dob'] ?? '—'); ?>
+<tr data-type="<?php echo $kind === 'correction' ? 'corr' : $kind; ?>" data-href="<?php echo sv_h($detailUrl($key)); ?>">
+<td data-l="আবেদন নম্বর"><span class="sv-app-no"><?php echo sv_h((string)($it['application'] ?? '—')); ?></span><br><span class="badge <?php echo $kind; ?>"><?php echo $badge; ?></span></td>
+<td data-l="জমার সময়"><?php echo sv_h(sv_time_bn((string)($it['submitted_at'] ?? '')) ?: '—'); ?></td>
+<td class="name"><span class="nm"><?php echo sv_h((string)($it['name_bn'] ?? '')); ?></span><?php $en = trim((string)($it['name_en'] ?? '')); echo $en !== '' ? '<br><small class="muted">' . sv_h($en) . '</small>' : ''; ?></td>
+<td data-l="জন্ম / মৃত্যু"><?php echo sv_h((string)$dateVal); ?></td>
+<td data-l="মোবাইল"><?php echo sv_h((string)($it['phone'] ?? '—')); ?></td>
+<td data-l="কার্যালয়"><?php echo sv_h((string)($it['office'] ?? '—')); ?><?php $unionBn = trim((string)($it['office_union_bn'] ?? '')); echo $unionBn !== '' ? '<br><small class="muted">' . sv_h($unionBn) . '</small>' : ''; ?></td>
+<?php if ($viewAll) { ?><td class="admin-col" data-l="ইউজার"><?php $owCell = trim((string)($it['user_name'] ?? '')); echo sv_h($owCell !== '' ? $owCell : ('User #' . (int)($it['user_id'] ?? 0))); ?></td><?php } ?>
 <td><a class="row-link" href="<?php echo sv_h($detailUrl($key)); ?>">বিস্তারিত</a></td>
 </tr>
 <?php } ?>
@@ -1198,12 +1416,39 @@ ob_start();
 </div>
 <?php } ?>
 </div>
+<?php if ($totalFiltered > 0) { ?>
+<nav class="sv-pager" aria-label="সংরক্ষিত আবেদনের পেজ">
+<span class="sv-pager-info">মোট <?php echo sv_num($totalFiltered); ?>টি · প্রতি পেজে <?php echo sv_num($perPage); ?>টি</span>
+<?php if ($page > 1) { ?><a class="sv-pg" href="<?php echo sv_h($pagerUrl($page - 1)); ?>" aria-label="আগের পেজ"><span class="mi" aria-hidden="true">chevron_left</span>আগের</a><?php } else { ?><span class="sv-pg is-disabled" aria-disabled="true"><span class="mi" aria-hidden="true">chevron_left</span>আগের</span><?php } ?>
+<?php
+$pgWindow = [];
+for ($i = 1; $i <= $totalPages; $i++) {
+    if ($i === 1 || $i === $totalPages || abs($i - $page) <= 1) {
+        $pgWindow[] = $i;
+    }
+}
+$pgPrev = 0;
+foreach ($pgWindow as $i) {
+    if ($pgPrev && $i - $pgPrev > 1) {
+        echo '<span class="sv-pg-gap" aria-hidden="true">…</span>';
+    }
+    if ($i === $page) {
+        echo '<span class="sv-pg on" aria-current="page">' . sv_num($i) . '</span>';
+    } else {
+        echo '<a class="sv-pg" href="' . sv_h($pagerUrl($i)) . '" aria-label="পেজ ' . sv_num($i) . '">' . sv_num($i) . '</a>';
+    }
+    $pgPrev = $i;
+}
+?>
+<?php if ($page < $totalPages) { ?><a class="sv-pg" href="<?php echo sv_h($pagerUrl($page + 1)); ?>" aria-label="পরের পেজ">পরের<span class="mi" aria-hidden="true">chevron_right</span></a><?php } else { ?><span class="sv-pg is-disabled" aria-disabled="true">পরের<span class="mi" aria-hidden="true">chevron_right</span></span><?php } ?>
+</nav>
+<?php } ?>
 <?php bt_house_ad('saved-list-bottom'); ?>
 </div>
 <?php
 $reportMain = ob_get_clean();
 if ($svAjax) {
-    sv_ajax_out($reportTitle, $reportMain, $typeQuickLinks);
+    sv_ajax_out($reportTitle, $reportMain, $typeQuickLinks, false, 'report', $totalFiltered);
 }
 sv_page_open($reportTitle, 'report', $typeQuickLinks);
 echo $reportMain;

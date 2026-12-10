@@ -111,7 +111,7 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=10">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=18">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -231,13 +231,18 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     </div>
     <section class="panel-card">
       <?php if ($recent) { ?>
-      <div class="table-wrap"><table><thead><tr><th>আবেদন নম্বর</th><th>নাম</th><th>ধরন</th><th>জমার সময়</th><th>কার্যালয়</th><th></th></tr></thead><tbody>
+      <div class="table-wrap" id="dashRecentWrap"><table><thead><tr><th>আবেদন নম্বর</th><th>নাম</th><th>ধরন</th><th>জমার সময়</th><th>কার্যালয়</th><th></th></tr></thead><tbody>
       <?php foreach ($recent as $row) { $kind = (string)($row['kind'] ?? 'birth'); $name = trim((string)($row['name_bn'] ?? $row['name_en'] ?? '')); ?>
-      <tr><td><?php echo ix_h((string)($row['application'] ?? '—')); ?></td><td class="name"><?php echo ix_h($name !== '' ? $name : '—'); ?></td><td><span class="badge <?php echo ix_h($kindClass($kind)); ?>"><?php echo ix_h($kindLabel($kind)); ?></span></td><td><?php echo ix_h(ix_time_bn((string)($row['submitted_at'] ?? '')) ?: '—'); ?></td><td><?php echo ix_h((string)($row['office'] ?? '—')); ?></td><td><a class="row-link" href="<?php echo ix_h($appLink($row)); ?>">বিস্তারিত</a></td></tr>
+      <tr data-href="<?php echo ix_h($appLink($row)); ?>"><td data-l="আবেদন নম্বর"><?php echo ix_h((string)($row['application'] ?? '—')); ?></td><td class="name"><span class="nm"><?php echo ix_h($name !== '' ? $name : '—'); ?></span></td><td><span class="badge <?php echo ix_h($kindClass($kind)); ?>"><?php echo ix_h($kindLabel($kind)); ?></span></td><td data-l="জমার সময়"><?php echo ix_h(ix_time_bn((string)($row['submitted_at'] ?? '')) ?: '—'); ?></td><td data-l="কার্যালয়"><?php echo ix_h((string)($row['office'] ?? '—')); ?></td><td><a class="row-link" href="<?php echo ix_h($appLink($row)); ?>">বিস্তারিত</a></td></tr>
       <?php } ?>
       </tbody></table></div>
       <?php } else { ?>
-      <div class="empty">এখনো কোনো আবেদন সংরক্ষিত হয়নি।</div>
+      <div class="sv-empty-state">
+        <span class="sv-es-ic"><span class="mi" aria-hidden="true">folder_open</span></span>
+        <span class="sv-es-title">কোনো সাম্প্রতিক আবেদন নেই</span>
+        <span class="sv-es-sub">এখনো কোনো আবেদন জমা পড়েনি। নতুন আবেদন শুরু করুন।</span>
+        <span class="sv-es-actions"><a class="bd-btn bd-btn-main" href="form.php"><span class="mi" aria-hidden="true">add</span>নতুন জন্ম আবেদন</a></span>
+      </div>
       <?php } ?>
     </section>
 
@@ -293,6 +298,15 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   if (document.documentElement.classList.contains('bt-rail')) setRail(true);
 
   /* Sidebar menu filter (same behaviour as the panel layouts). */
+  /* Mobile line-rows: whole recent row taps through to detail. */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!window.matchMedia || !window.matchMedia('(max-width: 720px)').matches) return;
+    var row = e.target && e.target.closest ? e.target.closest('#dashRecentWrap tr[data-href]') : null;
+    if (!row || (e.target.closest && e.target.closest('a, button'))) return;
+    location.href = row.getAttribute('data-href');
+  });
+
   var search = document.getElementById('btNavSearch');
   if (search) {
     var links = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-link'));

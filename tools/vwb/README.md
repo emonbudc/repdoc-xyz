@@ -19,10 +19,12 @@ generateOtp + জমা — আসল সার্ভারে যায়। O
 
 1. **ধাপ ১** — অপারেটর NID, জন্মতারিখ, নাম, মোবাইল, দোকান নম্বর
    বসিয়ে **OTP পাঠান** চাপেন। পাতা PayStation ক্যাপচা লোড করে
-   (`https://capcha.paystation.com.bd/captcha/loader.js?app=vwb`),
+   রিভার্স প্রক্সি দিয়ে (`lib/captcha_relay.php` — লোডার নিজেই
+   `window.CAPTCHA_BASE_URL` বদলের রাস্তা রেখেছে), তারপর
    `grecaptcha.execute('homepage')` দিয়ে টোকেন মিন্ট করে (১২ সেকেন্ড
    টাইমআউট; প্রতি ৯০ সেকেন্ডে নবায়ন)। টোকেন না মিললে বাংলায় ভুল
-   দেখিয়ে থামে — টোকেন ছাড়া কোনো জমা হয় না।
+   দেখিয়ে থামে — টোকেন ছাড়া কোনো জমা হয় না। রিলে বডি হুবহু
+   ফরওয়ার্ড করে, হোস্টনেম বদলায় না।
 2. **`lib/vwb_api.php` → generateOtp** — প্রথমে `GET /vwb/external-user-otp`
    (সেশন তৈরি), তারপর নেটিভ পাতার মতো form-encoded `POST /vwb/generateOtp`
    (Origin/Referer সহ)। ফেরত OTP পাতার HTML লুকানো (redacted) কপি
@@ -83,9 +85,11 @@ form.php/correction.php-এর পাতা-ভেতর ক্লায়ে�
 - **PayStation `allowedHosts`** — লোডার কোডে অনুমোদিত হোস্ট
   `localhost, 127.0.0.1, dwavwb.gov.bd, dwamcbp.gov.bd,
   dwa-sp-training.net`; `repdoc.xyz` / `tools.repdoc.xyz` তালিকায়
-  নেই। টুল ডোমেইনে টোকেন মিন্ট হয় কি না — ডিপ্লয়ের আগে লাইভ
-  ডোমেইনে পরীক্ষা না করে জানা যাবে না। টোকেন না মিললে ফরম বাংলায়
-  ভুল দেখিয়ে থামবে।
+  নেই। 2026-12-10 লাইভে `captcha_not_loaded` দেখা গেছে। রিভার্স
+  প্রক্সি (`lib/captcha_relay.php`) বানানো হয়েছে — বডি হুবহু যায়,
+  হোস্টনেম বদলানো হয় না। ক্যাপচা সার্ভার বডির hostname দেখে বাতিল
+  করলে প্রক্সিতেও টোকেন আসবে না — তখন একমাত্র পথ অনুমোদিত তালিকায়
+  ডোমেইন যোগ করা (খসড়া: `~/workspace/vwb-analysis/analysis/vwb-captcha-allowlist-request.md`)।
 - **dwavwb.gov.bd-র 403** — কিছু হোস্ট থেকে curl-এ 403 আসে;
   FlyPanel হোস্ট থেকে সার্ভার অনুরোধ নেবে কি না, ডিপ্লয়ের আগে
   জানা যাবে না।

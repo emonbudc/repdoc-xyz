@@ -848,7 +848,7 @@ function dp_page_open(string $title): void
         ? (trim((string)($dpMe['fullname'] ?? '')) !== '' ? (string)$dpMe['fullname'] : (string)($dpMe['email'] ?? ''))
         : '';
     $dpPhoto = ($dpMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($dpMe['id'] ?? 0)) : '';
-    $dpAvatar = $dpPhoto !== '' ? $dpPhoto : repdoc_url($dpIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
+    $dpAvatar = 'https://repdoc.xyz' . ($dpPhoto !== '' ? $dpPhoto : repdoc_url($dpIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
     $dpPanelHome = $dpIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
     $dpProfile = $dpIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $dpRoleTag = $dpIsAdmin ? 'Admin' : 'UDC Panel';
@@ -869,7 +869,7 @@ function dp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=26">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>

@@ -91,7 +91,7 @@ $ixName = $ixMe
     ? (trim((string)($ixMe['fullname'] ?? '')) !== '' ? (string)$ixMe['fullname'] : (string)($ixMe['email'] ?? ''))
     : '';
 $ixPhoto = $ixMe ? repdoc_profile_photo_url((int)($ixMe['id'] ?? 0)) : '';
-$ixAvatar = $ixPhoto !== '' ? $ixPhoto : repdoc_url($ixIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
+$ixAvatar = 'https://repdoc.xyz' . ($ixPhoto !== '' ? $ixPhoto : repdoc_url($ixIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
 $ixPanelHome = $ixIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
 $ixProfile = $ixIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $ixRoleTag = $ixIsAdmin ? 'Admin' : 'UDC Panel';
@@ -112,7 +112,7 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=26">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>

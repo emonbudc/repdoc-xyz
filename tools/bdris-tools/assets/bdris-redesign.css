@@ -91,22 +91,25 @@ a{color:var(--blue)}
 
 /* Content column + floating pill topbar */
 .bt-content{flex:1;min-width:0;margin-left:260px;transition:margin .2s ease;display:flex;flex-direction:column}
-.bt-topbar{position:sticky;top:12px;z-index:50;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:0 16px 40px -26px rgba(16,24,40,.35);padding:8px 10px 8px 12px;margin:12px 20px 0;min-height:60px}
-.bt-topbar .bt-icon-btn{width:38px;height:38px;border-radius:10px;color:var(--muted)}
-.bt-topbar .bt-icon-btn:hover{background:var(--surface2);color:var(--ink)}
+/* Topbar = admin panel header design (owner 2026-12-11): floating navy
+   gradient pill, white text, sidebar white PNG logo (same logo.png asset,
+   whitened with the sidebar's filter). */
+.bt-topbar{position:sticky;top:10px;z-index:50;display:flex;align-items:center;gap:12px;background:linear-gradient(150deg,#0A2540 0%,#05080F 100%);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0;border-radius:999px;box-shadow:0 4px 10px rgba(10,37,64,.05),0 18px 40px -22px rgba(10,37,64,.45);padding:8px 10px 8px 20px;margin:10px 20px 0;min-height:56px}
+.bt-topbar .bt-icon-btn{width:38px;height:38px;border-radius:8px;border:1px solid transparent;color:rgba(255,255,255,.85)}
+.bt-topbar .bt-icon-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}
 .bt-menu-btn{display:none}
 .bt-topbar-brand{display:flex;align-items:center;flex:0 0 auto}
-.bt-topbar-brand img{height:30px;width:auto;max-width:120px;object-fit:contain;display:block}
-.bt-topbar-title{margin:0;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.bt-topbar-title .bt-crumb-cur{color:var(--ink);font-weight:600}
-.bt-topbar-title .bt-crumb-sep{margin:0 6px;color:#1E4FE0}
+.bt-topbar-brand img{height:30px;width:auto;max-width:132px;object-fit:contain;display:block;filter:brightness(0) invert(1)}
+.bt-topbar-title{margin:0;font-size:14px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt-topbar-title .bt-crumb-cur{color:#fff;font-weight:600}
+.bt-topbar-title .bt-crumb-sep{margin:0 8px;color:rgba(255,255,255,.55)}
 .bt-topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .bt-topbar-user{display:flex;align-items:center;gap:9px;min-width:0;min-height:44px;padding:5px 8px;border-radius:12px;text-decoration:none}
-.bt-topbar-user:hover{background:var(--surface2,#f7f8fb)}
+.bt-topbar-user:hover{background:rgba(255,255,255,.12)}
 .bt-side-profile{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-decoration:none;color:inherit;border-radius:10px}
 html.bt-rail .bt-side-profile{justify-content:center;flex:0 0 auto}
 .bt-topbar-user .bt-avatar{width:34px;height:34px}
-.bt-topbar-user .bt-who strong{color:var(--ink);font-size:13.5px;font-weight:700}
+.bt-topbar-user .bt-who strong{color:#fff;font-size:13px;font-weight:500}
 .bt-main{width:100%;max-width:1180px;margin:0 auto;padding:18px 20px 28px;flex:1}
 .bd-footer{background:linear-gradient(150deg,#0A2540,#05080F);color:#eaf2ff;padding:28px 0;margin-top:36px;font-size:12px}
 .bd-footer-inner{width:100%;max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
@@ -176,7 +179,7 @@ td.name{font-weight:600}
   .bt-content{margin-left:0}
   .bt-menu-btn{display:inline-flex}
   .bt-rail-btn{display:none}
-  .bt-topbar{top:10px;margin:10px 12px 0;padding:6px 8px 6px 10px;gap:6px;min-height:0}
+  .bt-topbar{top:10px;margin:10px 12px 0;padding:8px 10px;gap:6px;min-height:0}
   .bt-topbar-brand img{height:26px}
   .bt-topbar-user .bt-who{display:none}
   .bt-main{padding:12px 12px 116px}
@@ -1050,7 +1053,7 @@ body.bt-find .fx-search-row input::placeholder{color:#667085}
 body.bt-find .fx-search-btn{min-height:44px}
 /* Global keyboard focus ring (sidebar: light variant) */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(15,102,208,.55);outline-offset:2px}
-.bt-sidebar a:focus-visible,.bt-sidebar button:focus-visible,.bt-sidebar input:focus-visible{outline-color:rgba(255,255,255,.85)}
+.bt-sidebar a:focus-visible,.bt-sidebar button:focus-visible,.bt-sidebar input:focus-visible,.bt-topbar a:focus-visible,.bt-topbar button:focus-visible{outline-color:rgba(255,255,255,.85)}
 /* Toast: above the mobile bottom nav incl. safe-area */
 @media(max-width:860px){
   body.bt-form .toast{bottom:calc(84px + env(safe-area-inset-bottom))}

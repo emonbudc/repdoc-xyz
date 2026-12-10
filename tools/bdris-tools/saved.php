@@ -220,7 +220,7 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
         ? (trim((string)($svMe['fullname'] ?? '')) !== '' ? (string)$svMe['fullname'] : (string)($svMe['email'] ?? ''))
         : '';
     $svPhoto = ($svMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($svMe['id'] ?? 0)) : '';
-    $svAvatar = $svPhoto !== '' ? $svPhoto : repdoc_url($svIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
+    $svAvatar = 'https://repdoc.xyz' . ($svPhoto !== '' ? $svPhoto : repdoc_url($svIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
     $svPanelHome = $svIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
     $svProfile = $svIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $svRoleTag = $svIsAdmin ? 'Admin' : 'UDC Panel';
@@ -240,7 +240,7 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=26">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>

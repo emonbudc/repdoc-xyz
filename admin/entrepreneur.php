@@ -584,6 +584,21 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
         </td>
         <td>
             <div class="ub-row-actions">
+                <?php if ($appStatus === 'pending'): ?>
+                    <form method="post" action="entrepreneur.php" class="ent-inline-act"<?= $liveAttr ?>>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="approve">
+                        <input type="hidden" name="app_id" value="<?= $aid ?>">
+                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                        <button type="submit" class="ub-icon-btn" title="অনুমোদন" aria-label="<?= e($name !== '' ? $name : ($email !== '' ? $email : 'আবেদন #' . $aid)) ?> — অনুমোদন">
+                            <span class="material-icons" aria-hidden="true">check_circle</span>
+                        </button>
+                    </form>
+                <?php endif; ?>
+                <button type="button" class="ub-icon-btn" data-edit-app="<?= e(json_encode($editData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>" title="সম্পাদনা" aria-label="<?= e($name !== '' ? $name : ($email !== '' ? $email : 'আবেদন #' . $aid)) ?> — সম্পাদনা">
+                    <span class="material-icons" aria-hidden="true">edit</span>
+                </button>
                 <span class="ub-menu-wrap">
                     <button type="button" class="ub-icon-btn" data-action-menu
                             aria-expanded="false" aria-controls="<?= e($menuId) ?>"

@@ -284,6 +284,10 @@
    audit scale. Give these chips extra room on both axes. */
 .admin-body .ent-badges .adm-chip { padding: 5px 12px; line-height: 1.25; }
 
+/* Direct row actions (approve form beside the pencil + menu, users.php
+   pattern): the form must sit inline in the .ub-row-actions flex row. */
+.admin-body .ent-inline-act { display: inline-flex; margin: 0; }
+
 /* Row action menu → ub-menu look */
 .admin-body .action-menu.ent-menu {
     background: #fff;

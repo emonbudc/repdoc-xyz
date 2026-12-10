@@ -768,7 +768,7 @@ function fillDeathRecord(r, fallbackDod) {
     if (r.sex) {
         const el = document.getElementById('gender');
         const v = String(r.sex).toUpperCase();
-        el.value = (v.indexOf('MALE') !== -1 && v.indexOf('FE') === -1) ? 'Male' : 'Female';
+        el.value = (v.indexOf('THIRD') !== -1 || v.indexOf('তৃতীয়') !== -1) ? 'Third Gender' : (v.indexOf('MALE') !== -1 && v.indexOf('FE') === -1) ? 'Male' : 'Female';
         el.dispatchEvent(new Event('change'));
         filled++;
     }

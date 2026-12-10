@@ -819,7 +819,7 @@ async function doDirectFetch() {
         if (r.sex) {
             const el = document.getElementById('gender');
             const v = r.sex.toUpperCase();
-            el.value = (v === 'MALE' || v === 'পুরুষ') ? 'Male' : (v === 'FEMALE' || v === 'মহিলা') ? 'Female' : '';
+            el.value = (v === 'MALE' || v === 'পুরুষ') ? 'Male' : (v === 'FEMALE' || v === 'মহিলা') ? 'Female' : (v.indexOf('THIRD') !== -1 || v.indexOf('তৃতীয়') !== -1) ? 'Third Gender' : '';
             el.dispatchEvent(new Event('change'));
             filled++;
         }

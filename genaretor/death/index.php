@@ -94,7 +94,7 @@ $repdocDemoRecord = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=4')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=5')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -288,11 +288,13 @@ $repdocDemoRecord = [
                             <div class="gen-gender" role="radiogroup" aria-labelledby="genderLabel">
                                 <button type="button" role="radio" aria-checked="false" data-value="Male">পুরুষ</button>
                                 <button type="button" role="radio" aria-checked="false" data-value="Female">মহিলা</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="Third Gender">তৃতীয় লিঙ্গ</button>
                             </div>
                             <select id="gender" name="gender" class="bd-sr-select" required aria-label="লিঙ্গ">
                                 <option value="">-- নির্বাচন করুন --</option>
                                 <option value="Male">পুরুষ</option>
                                 <option value="Female">মহিলা</option>
+                                <option value="Third Gender">তৃতীয় লিঙ্গ</option>
                             </select>
                         </div>
                         <div class="field">
@@ -396,9 +398,9 @@ $repdocDemoRecord = [
 <nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
   <a href="<?php echo gen_h($gTools . 'index.php'); ?>"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
   <a href="<?php echo gen_h($gTools . 'form.php'); ?>"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
-  <a class="is-active" href="<?php echo gen_h(repdoc_url('genaretor/death/')); ?>" aria-current="page"><span class="mi" aria-hidden="true">church</span>মৃত্যু প্রতিলিপি</a>
   <a href="<?php echo gen_h($gTools . 'correction.php'); ?>"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
-  <button type="button" id="btMenuBtn2"><span class="mi" aria-hidden="true">menu</span>মেনু</button>
+  <a href="<?php echo gen_h($gTools . 'death.php'); ?>"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a href="<?php echo gen_h($gTools . 'saved.php'); ?>"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
 <!-- Loading overlay -->
@@ -431,10 +433,6 @@ $repdocDemoRecord = [
     if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   if (menuBtn) menuBtn.addEventListener('click', function () {
-    setDrawer(!sidebar.classList.contains('is-open'));
-  });
-  var menuBtn2 = document.getElementById('btMenuBtn2');
-  if (menuBtn2) menuBtn2.addEventListener('click', function () {
     setDrawer(!sidebar.classList.contains('is-open'));
   });
   if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
@@ -534,6 +532,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
-<script src="js/form.js?v=10" defer></script>
+<script src="js/form.js?v=11" defer></script>
 </body>
 </html>

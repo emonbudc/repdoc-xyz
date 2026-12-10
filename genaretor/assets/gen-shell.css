@@ -834,7 +834,7 @@ body.bt-form .field>label{display:block;font-size:13px;font-weight:600;color:#14
 
 /* Gender: inline text pills driving the real (visually hidden)
    <select id="gender"> — same pattern as the BDRIS forms. */
-.gen-gender{display:inline-flex;gap:3px;background:#eef1f6;border:1px solid #e4e8f0;border-radius:999px;padding:3px;vertical-align:top}
+.gen-gender{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:3px;background:#eef1f6;border:1px solid #e4e8f0;border-radius:999px;padding:3px;vertical-align:top}
 .gen-gender button{appearance:none;border:0;background:transparent;border-radius:999px;padding:5px 20px;min-height:44px;font:inherit;font-size:13.5px;font-weight:600;color:#5b6579;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 .gen-gender button:hover{color:#1677ff}
 .gen-gender button:focus-visible{outline:3px solid rgba(22,119,255,.3);outline-offset:2px}

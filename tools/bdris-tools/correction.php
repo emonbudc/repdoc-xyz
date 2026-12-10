@@ -2462,7 +2462,7 @@ if (isset($_GET['done'])) {
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) {}
+            var ok=false; try { ok=document.execCommand('copy'); } catch (e) {} if(ok){done();}else if(txt){txt.textContent='কপি করা যায়নি';setTimeout(function(){txt.textContent='কপি করুন';},2600);}
             document.body.removeChild(ta);
         }
         btn.addEventListener('click', function () {
@@ -2573,7 +2573,7 @@ if ($cpDraftData) { ?>
 <?php if (!empty($st['captcha'])) { ?>
 <div class="cp-captcha-row">
 <img id="cpCaptchaImg" src="data:image/png;base64,<?php echo cp_h($st['captcha']); ?>" alt="BDRIS captcha">
-<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" autocomplete="off" placeholder="ক্যাপচা কোড *" value="<?php echo $hasSearch ? cp_h((string)($st['captcha_ans'] ?? '')) : ''; ?>"></label>
+<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" inputmode="numeric" autocomplete="off" placeholder="ক্যাপচা কোড *" value="<?php echo $hasSearch ? cp_h((string)($st['captcha_ans'] ?? '')) : ''; ?>"></label>
 <button type="submit" name="cp_action" value="search" class="btn btn-main"><span class="mi" aria-hidden="true">search</span>সার্চ করুন</button>
 </div>
 <?php } else { ?>
@@ -2587,7 +2587,7 @@ if ($cpDraftData) { ?>
 <div class="cp-record-strip"><span class="cp-rs-ic"><span class="mi" aria-hidden="true">person</span></span><span class="cp-rs-txt"><strong><?php echo cp_h(trim((string)($row['personNameBn'] ?? '')) !== '' ? (string)$row['personNameBn'] : (string)($row['personNameEn'] ?? '')); ?></strong><span> · জন্ম তারিখ: <?php echo cp_h((string)$form['dob']); ?></span></span><button type="button" class="btn btn-ghost btn-sm" id="cpReSearchBtn"><span class="mi" aria-hidden="true">search</span>অন্য রেকর্ড সার্চ করুন</button></div>
 
 <section class="card">
-<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">edit_note</span></span><h2>সংশোধনের তথ্য</h2></div>
+<div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">edit_note</span></span><h2>সংশোধনের তথ্য</h2><span class="bd-save-chip" id="cpSaveState2"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon2" aria-hidden="true">cloud_done</span></span><span id="cpSaveText2">অটো-সেভ চালু</span></span></div>
 <div class="office cp-office-box"><span class="ic"><span class="mi" aria-hidden="true">apartment</span></span><div style="flex:1;min-width:200px"><strong id="cpRecordOffice"><?php echo cp_h(trim((string)($row['registrationOfficeNameBn'] ?? '')) !== '' ? (string)$row['registrationOfficeNameBn'] : 'বালুয়া ইউনিয়ন পরিষদ'); ?></strong><small>নিবন্ধন কার্যালয়</small></div></div>
 <div class="cp-diff" id="cpDiff">
 <div class="cp-dhead"><span>সংশোধনের ধরন</span><span>বর্তমান তথ্য</span><span>সংশোধিত তথ্য</span></div>
@@ -2763,7 +2763,7 @@ if ($cpDraftData) { ?>
 <div class="cp-otp-box" id="cpOtpBox"<?php echo $otpSent ? '' : ' style="display:none"'; ?>>
 <p><strong>OTP পাঠানো হয়েছে:</strong> <span id="cpOtpPhone"><?php echo cp_h(cp_mask_phone((string)($st['otp_phone'] ?? ''))); ?></span></p>
 <p class="muted" style="margin:0 0 10px<?php echo !empty($st['otp_sent_at']) ? '' : ';display:none'; ?>" id="cpOtpTime">পাঠানোর সময়: <?php echo cp_h(!empty($st['otp_sent_at']) ? date('d/m/Y, h:i A', (int)$st['otp_sent_at']) : ''); ?></p>
-<label class="field"><span class="bd-sr-only">OTP কোড *</span><input name="otp" inputmode="numeric" maxlength="8" value="<?php echo $v('otp'); ?>" placeholder="OTP কোড *"></label>
+<label class="field"><span class="bd-sr-only">OTP কোড *</span><input name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" value="<?php echo $v('otp'); ?>" placeholder="OTP কোড *"></label>
 <div class="actions"><button type="submit" name="cp_action" value="submit" class="btn btn-main"><span class="mi" aria-hidden="true">send</span>OTP যাচাই ও আবেদন জমা দিন</button></div>
 <p class="muted" style="margin:10px 0 0">একটি মোবাইল নম্বরে সর্বোচ্চ ৫ বার OTP পাঠানো যায়; বারবার চেষ্টা করবেন না।</p>
 </div>
@@ -2775,6 +2775,7 @@ if ($cpDraftData) { ?>
 </form>
 <?php bt_house_ad('correction-form'); ?>
 </main>
+<div class="toast" id="cpToast" role="status" aria-live="polite"></div>
 <div class="err-pop-overlay" id="cpErrPop" hidden>
     <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="cpErrPopMsg">
         <span class="err-pop-icon" aria-hidden="true"><span class="mi">error</span></span>
@@ -2850,6 +2851,7 @@ if ($cpDraftData) { ?>
         if (!errPop) return;
         errPop.hidden = true;
         document.body.style.overflow = '';
+        cpScrollToPendingField();
     }
     if (errPopBtn) errPopBtn.addEventListener('click', closeErrPop);
     if (errPop) errPop.addEventListener('click', function (ev) { if (ev.target === errPop) closeErrPop(); });
@@ -2858,11 +2860,13 @@ if ($cpDraftData) { ?>
     function setAlert(type, msg, scroll) {
         if (!alertBox) return;
         if (type === 'error') {
-            // Form-level errors go to the popup, never the top banner.
+            // Form-level errors go to the popup, never the top banner;
+            // the offending field is marked and scrolled to on close.
             alertBox.textContent = '';
-            if (msg) showErrPop(msg);
+            if (msg) { var gf = cpGuessField(msg); if (gf) cpShowFieldError(gf, msg); showErrPop(msg); }
             return;
         }
+        if (type === 'success' && msg) { alertBox.textContent = ''; cpToast(msg); return; }
         alertBox.textContent = '';
         if (!msg) return;
         var d = document.createElement('div');
@@ -2872,12 +2876,69 @@ if ($cpDraftData) { ?>
     }
 
     function setSave(cls, msg) {
-        if (!saveState) return;
-        saveState.className = 'bd-save-chip' + (cls === 'saved' ? ' is-saved' : (cls === 'saving' ? ' is-saving' : (cls === 'error' ? ' is-error' : '')));
-        var t = document.getElementById('cpSaveText');
-        if (t) t.textContent = msg;
-        var ic = document.getElementById('cpSaveIcon');
-        if (ic) ic.textContent = cls === 'saving' ? 'sync' : (cls === 'error' ? 'error' : 'cloud_done');
+        ['', '2'].forEach(function (sfx) {
+            var chip = document.getElementById('cpSaveState' + sfx);
+            if (!chip) return;
+            chip.className = 'bd-save-chip' + (cls === 'saved' ? ' is-saved' : (cls === 'saving' ? ' is-saving' : (cls === 'error' ? ' is-error' : '')));
+            var t = document.getElementById('cpSaveText' + sfx);
+            if (t) t.textContent = msg;
+            var ic = document.getElementById('cpSaveIcon' + sfx);
+            if (ic) ic.textContent = cls === 'saving' ? 'sync' : (cls === 'error' ? 'error' : 'cloud_done');
+        });
+    }
+    var cpToastTimer = 0;
+    function cpToast(msg, bad) {
+        var t = document.getElementById('cpToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.className = 'toast show' + (bad ? ' bad' : '');
+        clearTimeout(cpToastTimer);
+        cpToastTimer = setTimeout(function () { t.className = 'toast'; }, bad ? 5200 : 3500);
+    }
+    // Field-level errors (birth-form pattern): red border + message
+    // under the field; scroll/focus to the first one. When the error
+    // popup is up, the scroll waits until it closes.
+    var cpPendingField = null;
+    function cpFieldEl(name) { return form ? form.querySelector('[name="' + name + '"]') : null; }
+    function cpClearFieldErrors() {
+        document.querySelectorAll('#cpForm .field-err').forEach(function (n) { n.remove(); });
+        document.querySelectorAll('#cpForm .is-invalid').forEach(function (n) { n.classList.remove('is-invalid'); n.removeAttribute('aria-invalid'); });
+    }
+    function cpShowFieldError(name, msg) {
+        var el = cpFieldEl(name);
+        if (!el) return false;
+        el.classList.add('is-invalid');
+        el.setAttribute('aria-invalid', 'true');
+        var old = el.parentNode ? el.parentNode.querySelector('.field-err[data-for="' + name + '"]') : null;
+        if (old) old.remove();
+        var n = document.createElement('small');
+        n.className = 'field-err';
+        n.setAttribute('data-for', name);
+        n.textContent = msg;
+        el.insertAdjacentElement('afterend', n);
+        cpPendingField = el;
+        return true;
+    }
+    function cpScrollToPendingField() {
+        var el = cpPendingField;
+        cpPendingField = null;
+        if (!el || !document.contains(el)) return;
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, 300);
+    }
+    function cpGuessField(msg) {
+        var m = String(msg || '');
+        var map = [
+            [/ক্যাপচা|captcha/i, 'captchaAns'], [/জন্ম নিবন্ধন নম্বর|BRN/i, 'brn'],
+            [/মোবাইল|phone/i, 'phone'], [/OTP|ওটিপি/i, 'otp'],
+            [/আবেদনকারীর নাম/i, 'applicantName'], [/আবেদনকারীর জন্ম নিবন্ধন/i, 'applicantBrn'],
+            [/আবেদনকারীর জন্ম তারিখ/i, 'applicantDob'], [/সংযুক্তি/i, 'attachmentType'],
+            [/গ্রাম.*বাংলা/i, 'addrVillageBn'], [/গ্রাম.*English|Village/i, 'addrVillageEn'],
+            [/ডাকঘর.*বাংলা/i, 'addrPostBn'], [/ডাকঘর.*English|Post office/i, 'addrPostEn'],
+            [/পোস্ট কোড/i, 'addrPostCode'], [/ওয়ার্ড/i, 'birthPlaceWard'], [/এলাকা/i, 'birthPlaceVillage']
+        ];
+        for (var i = 0; i < map.length; i++) if (map[i][0].test(m)) return map[i][1];
+        return '';
     }
 
     // ── Gender pills (inline text options; the clipped select holds
@@ -3170,13 +3231,25 @@ if ($cpDraftData) { ?>
         });
     }
 
-    function lock(on) {
+    var cpBusyBtn = null;
+    function lock(on, btn) {
         busy = on;
         if (!form) return;
-        form.querySelectorAll('button[type="submit"]').forEach(function (b) {
-            b.disabled = on;
-            b.style.opacity = on ? '0.65' : '';
-        });
+        if (on && btn) {
+            cpBusyBtn = btn;
+            if (!btn.dataset.old) btn.dataset.old = btn.innerHTML;
+            btn.textContent = 'অপেক্ষা করুন…';
+            btn.classList.add('btn-busy');
+            btn.setAttribute('aria-busy', 'true');
+        }
+        if (!on && cpBusyBtn) {
+            if (cpBusyBtn.dataset.old) { cpBusyBtn.innerHTML = cpBusyBtn.dataset.old; delete cpBusyBtn.dataset.old; }
+            cpBusyBtn.classList.remove('btn-busy');
+            cpBusyBtn.removeAttribute('aria-busy');
+            cpBusyBtn = null;
+        }
+        form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = on; });
+        form.setAttribute('aria-busy', on ? 'true' : 'false');
     }
 
     async function refreshApp(url) {
@@ -3220,6 +3293,11 @@ if ($cpDraftData) { ?>
         document.querySelectorAll('[data-cp-restart]').forEach(function (a) {
             a.addEventListener('click', function (ev) {
                 ev.preventDefault();
+                if (a.dataset.busy) return;
+                if (!window.confirm('খসড়া/সার্চ করা রেকর্ডসহ সব তথ্য মুছে নতুন ফর্ম খুলবে। এগিয়ে যাবেন?')) return;
+                a.dataset.busy = '1';
+                a.classList.add('is-nav-loading');
+                a.setAttribute('aria-busy', 'true');
                 restartApp();
             });
         });
@@ -3280,10 +3358,18 @@ if ($cpDraftData) { ?>
             applyAddressMode();
             var fd = new FormData();
             fd.set('office', sel.value);
+            sel.disabled = true;
+            sel.setAttribute('aria-busy', 'true');
+            setSave('saving', 'সংরক্ষণ হচ্ছে…');
             post('set_default_office', fd).then(function () {
                 setSave('saved', 'ডিফল্ট কার্যালয় সংরক্ষিত');
+                cpToast('ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে');
             }).catch(function (e) {
+                setSave('error', 'সংরক্ষণ ব্যর্থ');
                 setAlert('error', e.message || 'কার্যালয় সংরক্ষণ ব্যর্থ');
+            }).finally(function () {
+                sel.disabled = false;
+                sel.removeAttribute('aria-busy');
             });
             scheduleSave();
         });
@@ -3368,6 +3454,7 @@ if ($cpDraftData) { ?>
         setAlert('', '');
         setSave('saving', 'সংরক্ষণ হচ্ছে…');
         lock(true);
+        if (uploadBox) uploadBox.setAttribute('aria-live', 'polite');
         setUploadProgress(0, 'আপলোড হচ্ছে…');
         try {
             var fd = new FormData(form);
@@ -3402,17 +3489,40 @@ if ($cpDraftData) { ?>
             }
         }
         if (action === 'submit') {
-            openCpConfirm(function () { runAction('submit'); });
+            var sb = ev.submitter; openCpConfirm(function () { runAction('submit', sb); });
             return;
         }
-        runAction(action);
+        runAction(action, ev.submitter);
     }
 
-    async function runAction(action) {
+    function cpVal(name) { var e = cpFieldEl(name); return e ? String(e.value || '').trim() : ''; }
+    function cpDigits(v) { return String(v || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\D/g, ''); }
+    function cpPreValidate(action) {
+        var bad = function (name, msg) { cpShowFieldError(name, msg); cpToast(msg, true); cpScrollToPendingField(); return false; };
+        if (action === 'search') {
+            if (cpDigits(cpVal('brn')).length !== 17) return bad('brn', '১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');
+            if (cpDigits(cpVal('dob')).length !== 8) return bad('dob', 'জন্ম তারিখ DD/MM/YYYY আকারে দিন');
+            if (!cpVal('captchaAns')) return bad('captchaAns', 'ক্যাপচা কোড দিন');
+        }
+        if (action === 'validate' || action === 'send_otp' || action === 'submit') {
+            if (!cpVal('applicantName')) return bad('applicantName', 'আবেদনকারীর নাম (English) দিন');
+            if (cpDigits(cpVal('phone')).length !== 11) return bad('phone', 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন');
+            var manual = ['addrVillageBn', 'addrVillageEn', 'addrPostBn', 'addrPostEn'];
+            for (var i = 0; i < manual.length; i++) {
+                var e = cpFieldEl(manual[i]);
+                if (e && !e.disabled && !cpVal(manual[i])) return bad(manual[i], 'ঠিকানার এই তথ্যটি দিন');
+            }
+        }
+        if (action === 'submit' && cpDigits(cpVal('otp')).length < 4) return bad('otp', 'OTP কোড দিন');
+        return true;
+    }
+    async function runAction(action, btn) {
         if (busy || !form) return;
         setAlert('', '');
+        cpClearFieldErrors();
+        if (!cpPreValidate(action)) return;
         setSave('saving', 'সংরক্ষণ হচ্ছে…');
-        lock(true);
+        lock(true, btn);
         try {
             if (action === 'validate' || action === 'send_otp' || action === 'submit') {
                 await saveApplicantDefault();
@@ -3519,6 +3629,7 @@ if ($cpDraftData) { ?>
             });
         }
         form.addEventListener('submit', onSubmit);
+        form.addEventListener('input', function (ev) { var t = ev.target; if (t && t.name) { var n = form.querySelector('.field-err[data-for="' + t.name + '"]'); if (n) n.remove(); t.classList.remove('is-invalid'); t.removeAttribute('aria-invalid'); } });
         form.addEventListener('input', scheduleSave);
         form.addEventListener('change', scheduleSave);
         document.querySelectorAll('input.date').forEach(function (el) {
@@ -3579,7 +3690,7 @@ var timer=null,countTimer=null,token=null,deadline=0,busy=false,url='';
 function bn(s){return String(s).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(Number(d))})}
 function fmtLeft(ms){if(ms<0)ms=0;var s=Math.ceil(ms/1000);var m=Math.floor(s/60);var r=s%60;return bn(m)+':'+bn((r<10?'0':'')+r)}
 function stopTimers(){if(timer){clearInterval(timer);timer=null}if(countTimer){clearInterval(countTimer);countTimer=null}}
-function closeModal(){stopTimers();modal.classList.add('hidden');token=null;url=''}
+var lastFocus=null;function closeModal(){stopTimers();modal.classList.add('hidden');document.body.style.overflow='';token=null;url='';relayBtn.disabled=false;relayBtn.classList.remove('btn-busy');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 function tickCount(){countEl.textContent=fmtLeft(deadline-Date.now());if(Date.now()>deadline){stopTimers();statusEl.textContent='মেয়াদ শেষ';retryBtn.classList.remove('hidden')}}
 if(copyBtn){copyBtn.addEventListener('click',async function(){
   if(!url)return;
@@ -3587,7 +3698,7 @@ if(copyBtn){copyBtn.addEventListener('click',async function(){
   try{await navigator.clipboard.writeText(url);ok=true}catch(e){
     try{var ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
   }
-  if(ok){var orig=copyBtn.innerHTML;copyBtn.innerHTML=ICO_CHECK_SM+'<span>কপি হয়েছে</span>';copyBtn.classList.add('copied');setTimeout(function(){copyBtn.innerHTML=orig;copyBtn.classList.remove('copied')},2500)}
+  if(ok){var orig=copyBtn.innerHTML;copyBtn.innerHTML=ICO_CHECK_SM+'<span>কপি হয়েছে</span>';copyBtn.classList.add('copied');setTimeout(function(){copyBtn.innerHTML=orig;copyBtn.classList.remove('copied')},2500)}else{var o2=copyBtn.innerHTML;copyBtn.innerHTML='<span>কপি করা যায়নি</span>';setTimeout(function(){copyBtn.innerHTML=o2},2600)}
 })}
 function slotStateHtml(st){
   if(st==='consumed')return {cls:'is-done',html:ICO_CHECK_SM+'<span>যুক্ত হয়েছে</span>'};
@@ -3628,15 +3739,16 @@ async function poll(){
     if(j.relay==='expired'){
       stopTimers();statusEl.textContent='মেয়াদ শেষ';retryBtn.classList.remove('hidden');
     }else{
-      statusEl.textContent='এসেছে: '+bn(j.done||0)+'টি';
+      statusEl.textContent='এসেছে: '+bn(j.done||0)+'/'+bn(j.total||j.done||0)+'টি';
+      if(j.relay==='complete'||((j.total||0)>0&&(j.done||0)>=(j.total||0))){stopTimers();statusEl.textContent='সব ছবি এসেছে — '+bn(j.done||0)+'টি';statusEl.classList.add('relay-ok');setTimeout(closeModal,1600);}
       if((j.done||0)>0)statusEl.classList.add('relay-ok');
     }
   }catch(e){/* transient poll errors are ignored; the next tick retries */}
   busy=false;
 }
 async function startRelay(){
-  stopTimers();token=null;url='';
-  modal.classList.remove('hidden');
+  if(relayBtn.disabled)return;relayBtn.disabled=true;relayBtn.classList.add('btn-busy');lastFocus=document.activeElement;stopTimers();token=null;url='';
+  modal.classList.remove('hidden');document.body.style.overflow='hidden';if(closeBtn)closeBtn.focus();
   qrBox.innerHTML='';slotsBox.innerHTML='';statusEl.classList.remove('relay-ok');statusEl.textContent='তৈরি হচ্ছে…';
   retryBtn.classList.add('hidden');countEl.textContent='১০:০০';
   if(linkRow)linkRow.classList.add('hidden');
@@ -3660,7 +3772,7 @@ relayBtn.addEventListener('click',startRelay);
 retryBtn.addEventListener('click',function(){retryBtn.classList.add('hidden');startRelay()});
 closeBtn.addEventListener('click',closeModal);
 var xBtn=document.getElementById('cpRelayX');if(xBtn)xBtn.addEventListener('click',closeModal);
-modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.classList.contains('hidden'))closeModal()});
 })();
 </script>
 <?php } ?>

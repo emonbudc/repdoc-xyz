@@ -759,7 +759,7 @@ $fxSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="../assets/bdris-redesign.css?v=22">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=23">
 <style>
 /* জন্ম নিবন্ধন সার্চ V2 — page-local styles on top of bt-find.
    Kept here so assets/bdris-redesign.css stays untouched. */

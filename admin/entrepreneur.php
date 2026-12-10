@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/includes/user-admin.php';
 require_once dirname(__DIR__) . '/src/entrepreneur_account.php';
 
 $db = repdoc_db();
@@ -17,7 +18,7 @@ $db = repdoc_db();
 // ── Handle actions (POST → flash → redirect, so a refresh never re-posts) ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।');
         redirect('entrepreneur.php');
     }
 
@@ -31,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     ], static fn($v) => $v !== ''));
 
     if ($appId <= 0 && $action !== 'create_udc') {
-        flash_set('error', 'Application not found.');
+        flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
         redirect($back);
     }
 
@@ -87,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                     $newUid = (int) $db->lastInsertId();
                     $db->prepare("INSERT INTO entrepreneur_apps (fullname, mobile, email, union_parishad, upazila, district, message, status, chairman_name_bn, chairman_name_en, leader_title, identity_type, org_name, applicant_role, id_address, created_at)
                                   VALUES (?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?, ?, ?, ?, ?)")
-                       ->execute([$fullname, $mobile, $email, $union, $upazila, $district, 'Created by admin',
+                       ->execute([$fullname, $mobile, $email, $union, $upazila, $district, 'অ্যাডমিনের তৈরি',
                            trim((string) ($_POST['chairman_name_bn'] ?? '')), trim((string) ($_POST['chairman_name_en'] ?? '')),
                            trim((string) ($_POST['leader_title'] ?? 'chairman')),
                            $identity['identity_type'], $identity['org_name'], $identity['applicant_role'], $identity['id_address'],
@@ -129,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $st->execute([$appId]);
                 $app = $st->fetch() ?: null;
                 if (!$app) {
-                    flash_set('error', 'Application not found.');
+                    flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
                     break;
                 }
                 $appEmail = trim((string) ($app['email'] ?? ''));
@@ -137,8 +138,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                     $verifyToken = repdoc_ent_issue_token($appId, 'verify', 172800);
                     $verifySent = $verifyToken !== '' && repdoc_ent_send_verification($app, $verifyToken);
                     flash_set($verifySent ? 'ok' : 'error', $verifySent
-                        ? 'Verification email sent. Approve again after the applicant verifies the email address.'
-                        : 'Applicant has not verified the email address yet.');
+                        ? 'যাচাইকরণ ইমেইল পাঠানো হয়েছে। আবেদনকারী ইমেইল যাচাই করার পর আবার অনুমোদন করুন।'
+                        : 'আবেদনকারী এখনো ইমেইল ঠিকানা যাচাই করেননি।');
                     break;
                 }
                 $db->prepare("UPDATE entrepreneur_apps SET status = 'approved' WHERE id = ?")->execute([$appId]);
@@ -164,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                     $setupToken = repdoc_ent_issue_token($appId, 'setup', 604800);
                     $setupSent = $setupToken !== '' && repdoc_ent_send_setup($app, $setupToken);
                 }
-                flash_set('ok', 'Application approved.' . ($appEmail === '' ? '' : ($setupSent ? ' Setup email sent.' : ' Setup email could not be sent.')));
+                flash_set('ok', 'আবেদন অনুমোদিত হয়েছে।' . ($appEmail === '' ? '' : ($setupSent ? ' সেটআপ ইমেইল পাঠানো হয়েছে।' : ' সেটআপ ইমেইল পাঠানো যায়নি।')));
                 break;
 
             case 'toggle_archive':
@@ -172,12 +173,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $st->execute([$appId]);
                 $current = $st->fetchColumn();
                 if ($current === false) {
-                    flash_set('error', 'Application not found.');
+                    flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
                     break;
                 }
                 $grant = ((int) $current === 1) ? 0 : 1;
                 $db->prepare('UPDATE entrepreneur_apps SET archive_access = ? WHERE id = ?')->execute([$grant, $appId]);
-                flash_set('ok', $grant === 1 ? 'Document Archive access granted.' : 'Document Archive access revoked.');
+                flash_set('ok', $grant === 1 ? 'Document Archive অ্যাক্সেস দেওয়া হয়েছে।' : 'Document Archive অ্যাক্সেস তুলে নেওয়া হয়েছে।');
                 break;
 
             case 'toggle_birth_search':
@@ -185,38 +186,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $st->execute([$appId]);
                 $current = $st->fetchColumn();
                 if ($current === false) {
-                    flash_set('error', 'Application not found.');
+                    flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
                     break;
                 }
                 $grant = ((int) $current === 1) ? 0 : 1;
                 $db->prepare('UPDATE entrepreneur_apps SET birth_search_access = ? WHERE id = ?')->execute([$grant, $appId]);
-                flash_set('ok', $grant === 1 ? 'Birth Search access granted.' : 'Birth Search access revoked.');
+                flash_set('ok', $grant === 1 ? 'Birth Search অ্যাক্সেস দেওয়া হয়েছে।' : 'Birth Search অ্যাক্সেস তুলে নেওয়া হয়েছে।');
                 break;
 
             case 'set_history_limit':
                 $historyLimit = (int) ($_POST['history_limit'] ?? 0);
                 if ($historyLimit < 1 || $historyLimit > 500) {
-                    flash_set('error', 'History limit must be between 1 and 500.');
+                    flash_set('error', 'হিস্ট্রি লিমিট ১ থেকে ৫০০-এর মধ্যে হতে হবে।');
                     break;
                 }
                 $st = $db->prepare('SELECT id FROM entrepreneur_apps WHERE id = ?');
                 $st->execute([$appId]);
                 if ($st->fetchColumn() === false) {
-                    flash_set('error', 'Application not found.');
+                    flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
                     break;
                 }
                 $db->prepare('UPDATE entrepreneur_apps SET history_limit = ? WHERE id = ?')->execute([$historyLimit, $appId]);
-                flash_set('ok', 'History log limit set to ' . $historyLimit . '.');
+                flash_set('ok', 'হিস্ট্রি লগ লিমিট ' . ua_bn_num($historyLimit) . ' করা হয়েছে।');
                 break;
 
             case 'reject':
                 $db->prepare("UPDATE entrepreneur_apps SET status = 'rejected' WHERE id = ?")->execute([$appId]);
-                flash_set('ok', 'Application rejected.');
+                flash_set('ok', 'আবেদন বাতিল করা হয়েছে।');
                 break;
 
             case 'delete':
                 $db->prepare('DELETE FROM entrepreneur_apps WHERE id = ?')->execute([$appId]);
-                flash_set('ok', 'Application deleted.');
+                flash_set('ok', 'আবেদন মুছে ফেলা হয়েছে।');
                 break;
 
             case 'edit_app':
@@ -242,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $st->execute([$appId]);
                 $app = $st->fetch() ?: null;
                 if (!$app) {
-                    flash_set('error', 'Application not found.');
+                    flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
                     break;
                 }
                 $oldEmail = (string) ($app['email'] ?? '');
@@ -338,7 +339,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $st->execute([$appId]);
                 $app = $st->fetch() ?: null;
                 if (!$app || empty($app['email'])) {
-                    flash_set('error', 'Application not found.');
+                    flash_set('error', 'আবেদনটি পাওয়া যায়নি।');
                     break;
                 }
                 $st = $db->prepare('SELECT id FROM users WHERE email = ?');
@@ -355,10 +356,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 break;
 
             default:
-                flash_set('error', 'Unknown action.');
+                flash_set('error', 'অজানা অ্যাকশন।');
         }
     } catch (Throwable $e) {
-        flash_set('error', 'Operation failed — please try again.');
+        flash_set('error', 'কাজটি সম্পন্ন হয়নি — আবার চেষ্টা করুন।');
     }
 
     if (admin_live_request()) {
@@ -472,8 +473,9 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
     $archiveAccess = (int) ($a['archive_access'] ?? 0) === 1;
     $birthSearchAccess = (int) ($a['birth_search_access'] ?? 0) === 1;
     $historyLimit = max(1, min(500, (int) ($a['history_limit'] ?? 5)));
-    $statusLabels = ['pending' => 'Pending review', 'approved' => 'Approved', 'rejected' => 'Rejected'];
-    $statusLabel = $statusLabels[$appStatus] ?? ucfirst($appStatus);
+    $statusLabels = ['pending' => 'পেন্ডিং', 'approved' => 'অনুমোদিত', 'rejected' => 'বাতিল'];
+    $statusLabel = $statusLabels[$appStatus] ?? $appStatus;
+    $statusChip = ['pending' => 'adm-chip-amber', 'approved' => 'adm-chip-ok', 'rejected' => 'adm-chip-bad'][$appStatus] ?? 'adm-chip-sub-off';
 
     $name = trim((string) ($a['fullname'] ?? ''));
     $initial = $name !== '' ? mb_strtoupper(mb_substr($name, 0, 1, 'UTF-8'), 'UTF-8') : '?';
@@ -487,13 +489,14 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
     $chairEn = trim((string) ($a['chairman_name_en'] ?? ''));
     $chairman = trim($chairBn . ' ' . $chairEn);
     $leaderTitle = (string) ($a['leader_title'] ?? '');
-    $leaderLabels = ['chairman' => 'Chairman', 'panel' => 'Panel Chairman', 'mayor' => 'Mayor', 'admin' => 'Administrator'];
-    $leaderLabel = $leaderTitle !== '' ? ($leaderLabels[$leaderTitle] ?? $leaderTitle) : 'Chairman';
+    $leaderLabels = ['chairman' => 'চেয়ারম্যান', 'panel' => 'প্যানেল চেয়ারম্যান', 'mayor' => 'মেয়র', 'admin' => 'প্রশাসক'];
+    $leaderLabel = $leaderTitle !== '' ? ($leaderLabels[$leaderTitle] ?? $leaderTitle) : 'চেয়ারম্যান';
     $createdRaw = (string) ($a['created_at'] ?? '');
     $createdTs = $createdRaw !== '' ? strtotime($createdRaw) : false;
-    $createdDate = $createdTs ? date('d M Y', $createdTs) : ($createdRaw !== '' ? $createdRaw : '—');
-    $createdTime = $createdTs ? date('H:i', $createdTs) : '';
+    $createdDate = $createdTs ? ua_bn_date($createdRaw) : '—';
+    $createdTime = $createdTs ? ua_bn_num(date('g:i A', $createdTs)) : '';
     $docUrl = !empty($a['id_doc_path']) ? 'entrepreneur-doc.php?id=' . $aid : '';
+    $docLabel = $identityType === 'shop_owner' ? 'ট্রেড লাইসেন্স' : ($identityType === 'office_staff' ? 'অফিস আইডি কার্ড' : 'আইডি ডকুমেন্ট');
     $menuId = 'app-menu-' . $aid;
     $liveAttr = ($q === '' && $status === '') ? ' data-live' : '';
     $location = trim((string) ($a['union_parishad'] ?? '') . ', ' . (string) ($a['upazila'] ?? '') . ', ' . (string) ($a['district'] ?? ''), ', ');
@@ -522,20 +525,20 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
     <tr id="app-row-<?= $aid ?>" class="ent-row" data-status="<?= e($appStatus) ?>">
         <td>
             <span class="user-cell">
-                <span class="ent-avatar" aria-hidden="true"><?= e($initial) ?></span>
+                <span class="admin-avatar" aria-hidden="true"><?= e($initial) ?></span>
                 <span class="user-cell-text">
                     <span class="cell-name"><?= e($name !== '' ? $name : '—') ?></span>
                     <span class="cell-sub">#<?= $aid ?><?= !empty($a['mobile']) ? ' · ' . e((string) $a['mobile']) : '' ?></span>
                     <?php if ($email !== ''): ?><span class="cell-sub"><?= e($email) ?></span><?php endif; ?>
                     <span class="ent-tag-row">
                         <?php if ($identityLabel !== ''): ?>
-                            <span class="pill <?= $identityType === 'office_staff' ? 'pill-approved' : 'pill-pending' ?>"><?= e($identityLabel) ?></span>
+                            <span class="adm-chip <?= $identityType === 'office_staff' ? 'adm-chip-info' : 'adm-chip-amber' ?>"><?= e($identityLabel) ?></span>
                         <?php endif; ?>
                         <?php if ($orgName !== ''): ?>
                             <span class="ent-org"><?= e($orgName) ?><?= $applicantRole !== '' ? ' · ' . e($applicantRole) : '' ?></span>
                         <?php endif; ?>
                         <?php if ($identityLabel === '' && $orgName === ''): ?>
-                            <span class="ent-org">Legacy application</span>
+                            <span class="ent-org">পুরনো আবেদন</span>
                         <?php endif; ?>
                     </span>
                 </span>
@@ -547,28 +550,31 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
             <?php if ($chairman !== ''): ?>
                 <span class="cell-sub"><?= e($leaderLabel) ?>: <?= e($chairman) ?></span>
             <?php endif; ?>
+            <?php if (!empty($a['id_address'])): ?>
+                <span class="cell-sub">ঠিকানা: <?= e((string) $a['id_address']) ?></span>
+            <?php endif; ?>
         </td>
         <td>
             <?php if ($message !== ''): ?>
                 <span class="ent-message" title="<?= e($message) ?>"><?= e($message) ?></span>
             <?php else: ?>
-                <span class="cell-sub">No message</span>
+                <span class="cell-sub">কোনো বার্তা নেই</span>
             <?php endif; ?>
             <?php if ($docUrl !== ''): ?>
                 <a class="ent-doc-link" href="<?= e($docUrl) ?>" target="_blank" rel="noopener">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
-                    ID document
+                    <span class="material-icons" aria-hidden="true">open_in_new</span>
+                    <?= e($docLabel) ?>
                 </a>
             <?php endif; ?>
         </td>
         <td>
-            <span class="pill pill-<?= e($appStatus) ?>"><?= e($statusLabel) ?></span>
+            <span class="adm-chip <?= e($statusChip) ?>"><?= e($statusLabel) ?></span>
             <span class="ent-badges">
-                <span class="pill <?= $hasAccount ? 'pill-approved' : 'pill-user' ?>"><?= $hasAccount ? 'Login ready' : 'No login' ?></span>
+                <span class="adm-chip <?= $hasAccount ? 'adm-chip-info' : 'adm-chip-sub-off' ?>"><?= $hasAccount ? 'লগইন আছে' : 'লগইন নেই' ?></span>
                 <?php if ($isApproved): ?>
-                    <span class="pill <?= $archiveAccess ? 'pill-approved' : 'pill-user' ?>"><?= $archiveAccess ? 'Archive on' : 'Archive off' ?></span>
-                    <span class="pill <?= $birthSearchAccess ? 'pill-approved' : 'pill-user' ?>"><?= $birthSearchAccess ? 'Birth search on' : 'Birth search off' ?></span>
-                    <span class="pill pill-user">History <?= $historyLimit ?></span>
+                    <span class="adm-chip <?= $archiveAccess ? 'adm-chip-sub-on' : 'adm-chip-sub-off' ?>">Archive: <?= $archiveAccess ? 'চালু' : 'বন্ধ' ?></span>
+                    <span class="adm-chip <?= $birthSearchAccess ? 'adm-chip-sub-on' : 'adm-chip-sub-off' ?>">Birth Search: <?= $birthSearchAccess ? 'চালু' : 'বন্ধ' ?></span>
+                    <span class="adm-chip adm-chip-sub-off">হিস্ট্রি <?= ua_bn_num($historyLimit) ?></span>
                 <?php endif; ?>
             </span>
         </td>
@@ -577,139 +583,119 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
             <?php if ($createdTime !== ''): ?><span class="cell-sub"><?= e($createdTime) ?></span><?php endif; ?>
         </td>
         <td>
-            <div class="row-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-action-menu
-                        aria-expanded="false" aria-controls="<?= e($menuId) ?>"
-                        aria-label="Actions for <?= e($name !== '' ? $name : ($email !== '' ? $email : 'application #' . $aid)) ?>">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-dots"/></svg>
-                    <span>Actions</span>
-                </button>
-                <div class="action-menu" id="<?= e($menuId) ?>" hidden>
-                    <p class="action-menu-head"><?= e($name !== '' ? $name : ($email !== '' ? $email : 'Application #' . $aid)) ?></p>
-                    <p class="ent-menu-sub">#<?= $aid ?> · <?= e($statusLabel) ?><?= $hasAccount ? ' · login linked' : '' ?></p>
-
-                    <div class="action-menu-group">
-                        <p class="action-menu-label">Application details</p>
-                        <dl class="ent-details">
-                            <div><dt>Location</dt><dd><?= e($location !== '' ? $location : '—') ?></dd></div>
-                            <?php if ($chairman !== ''): ?>
-                                <div><dt><?= e($leaderLabel) ?></dt><dd><?= e($chairman) ?></dd></div>
-                            <?php endif; ?>
-                            <?php if ($identityLabel !== ''): ?>
-                                <div><dt>Identity</dt><dd><?= e($identityLabel) ?><?= $orgName !== '' ? ' · ' . e($orgName) : '' ?><?= $applicantRole !== '' ? ' · ' . e($applicantRole) : '' ?></dd></div>
-                            <?php endif; ?>
-                            <?php if (!empty($a['id_address'])): ?>
-                                <div><dt>Address</dt><dd><?= e((string) $a['id_address']) ?></dd></div>
-                            <?php endif; ?>
-                            <?php if ($docUrl !== ''): ?>
-                                <div><dt>Document</dt><dd><a href="<?= e($docUrl) ?>" target="_blank" rel="noopener">Open ID document</a></dd></div>
-                            <?php endif; ?>
-                            <div><dt>Applied</dt><dd><?= e($createdDate) ?><?= $createdTime !== '' ? ' · ' . e($createdTime) : '' ?></dd></div>
-                        </dl>
-                    </div>
-
-                    <button type="button" class="btn btn-secondary btn-sm" data-edit-app="<?= e(json_encode($editData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-layout"/></svg>
-                        <span>Edit all info</span>
+            <div class="ub-row-actions">
+                <span class="ub-menu-wrap">
+                    <button type="button" class="ub-icon-btn" data-action-menu
+                            aria-expanded="false" aria-controls="<?= e($menuId) ?>"
+                            aria-label="<?= e($name !== '' ? $name : ($email !== '' ? $email : 'আবেদন #' . $aid)) ?> — অ্যাকশন">
+                        <span class="material-icons" aria-hidden="true">more_vert</span>
                     </button>
+                    <div class="action-menu ent-menu" id="<?= e($menuId) ?>" hidden>
+                        <p class="action-menu-head"><?= e($name !== '' ? $name : ($email !== '' ? $email : 'আবেদন #' . $aid)) ?></p>
+                        <p class="ent-menu-sub">#<?= $aid ?> · <?= e($statusLabel) ?><?= $hasAccount ? ' · লগইন সংযুক্ত' : '' ?></p>
 
-                    <?php if (!$isApproved): ?>
-                        <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="approve">
-                            <input type="hidden" name="app_id" value="<?= $aid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <button type="submit" class="btn btn-primary btn-sm">
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-check"/></svg>
-                                <span>Approve application</span>
-                            </button>
-                        </form>
-                    <?php endif; ?>
+                        <button type="button" class="ub-menu-item" data-edit-app="<?= e(json_encode($editData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
+                            <span class="material-icons" aria-hidden="true">edit</span>
+                            <span>সম্পাদনা</span>
+                        </button>
 
-                    <?php if ($appStatus !== 'rejected'): ?>
-                        <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="reject">
-                            <input type="hidden" name="app_id" value="<?= $aid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <button type="submit" class="btn btn-secondary btn-sm">
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
-                                <span>Reject application</span>
-                            </button>
-                        </form>
-                    <?php endif; ?>
-
-                    <div class="action-menu-group">
-                        <p class="action-menu-label">Login account</p>
-                        <?php if ($hasAccount): ?>
-                            <p class="ent-menu-note"><?= e($email) ?></p>
-                            <form method="post" action="entrepreneur.php" class="action-menu-form"<?= $liveAttr ?>
-                                  onsubmit="return confirm('Reset the login password for this applicant?')">
+                        <?php if (!$isApproved): ?>
+                            <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
                                 <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="reset_pw">
+                                <input type="hidden" name="action" value="approve">
                                 <input type="hidden" name="app_id" value="<?= $aid ?>">
                                 <input type="hidden" name="return_q" value="<?= e($q) ?>">
                                 <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                                <input type="password" name="new_password" required minlength="6" placeholder="New password (min 6)" aria-label="New password for <?= e($email) ?>">
-                                <button type="submit" class="btn btn-secondary btn-sm">Reset password</button>
+                                <button type="submit" class="ub-menu-item">
+                                    <span class="material-icons" aria-hidden="true">check_circle</span>
+                                    <span>অনুমোদন</span>
+                                </button>
                             </form>
-                        <?php else: ?>
-                            <p class="ent-menu-note">No login account is linked to this application yet.</p>
                         <?php endif; ?>
-                    </div>
 
-                    <?php if ($isApproved): ?>
-                        <div class="action-menu-group">
-                            <p class="action-menu-label">Document archive</p>
+                        <?php if ($isApproved): ?>
+                            <p class="ub-menu-label">অনুমতি</p>
                             <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="toggle_archive">
                                 <input type="hidden" name="app_id" value="<?= $aid ?>">
                                 <input type="hidden" name="return_q" value="<?= e($q) ?>">
                                 <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                                <button type="submit" class="btn btn-secondary btn-sm"><?= $archiveAccess ? 'Revoke archive access' : 'Allow archive access' ?></button>
+                                <button type="submit" class="ub-menu-item">
+                                    <span class="material-icons" aria-hidden="true">folder</span>
+                                    <span>Archive: <?= $archiveAccess ? 'বন্ধ করুন' : 'চালু করুন' ?></span>
+                                </button>
                             </form>
-                            <form method="post" action="entrepreneur.php" class="action-menu-form"<?= $liveAttr ?>>
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="set_history_limit">
-                                <input type="hidden" name="app_id" value="<?= $aid ?>">
-                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                                <label class="ent-field-label" for="history-limit-<?= $aid ?>">History log limit</label>
-                                <div class="ent-inline-form">
-                                    <input id="history-limit-<?= $aid ?>" type="number" name="history_limit" min="1" max="500" value="<?= $historyLimit ?>" aria-label="History log limit">
-                                    <button type="submit" class="btn btn-secondary btn-sm">Save</button>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="action-menu-group">
-                            <p class="action-menu-label">Birth record search</p>
                             <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="toggle_birth_search">
                                 <input type="hidden" name="app_id" value="<?= $aid ?>">
                                 <input type="hidden" name="return_q" value="<?= e($q) ?>">
                                 <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                                <button type="submit" class="btn btn-secondary btn-sm"><?= $birthSearchAccess ? 'Revoke birth search access' : 'Allow birth search access' ?></button>
+                                <button type="submit" class="ub-menu-item">
+                                    <span class="material-icons" aria-hidden="true">person_search</span>
+                                    <span>Birth Search: <?= $birthSearchAccess ? 'বন্ধ করুন' : 'চালু করুন' ?></span>
+                                </button>
                             </form>
-                        </div>
-                    <?php endif; ?>
+                            <form method="post" action="entrepreneur.php" class="ent-menu-form"<?= $liveAttr ?>>
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="set_history_limit">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <label class="ent-field-label" for="history-limit-<?= $aid ?>">হিস্ট্রি লগ লিমিট</label>
+                                <div class="ent-inline-form">
+                                    <input id="history-limit-<?= $aid ?>" type="number" name="history_limit" min="1" max="500" value="<?= $historyLimit ?>" aria-label="হিস্ট্রি লগ লিমিট">
+                                    <button type="submit" class="btn btn-secondary btn-sm">সেভ করুন</button>
+                                </div>
+                            </form>
+                        <?php endif; ?>
 
-                    <form method="post" action="entrepreneur.php"<?= $liveAttr ?>
-                          onsubmit="return confirm('Delete this application permanently?')">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="app_id" value="<?= $aid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <button type="submit" class="btn btn-danger btn-sm">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>
-                            <span>Delete application</span>
-                        </button>
-                    </form>
-                </div>
+                        <p class="ub-menu-label">লগইন অ্যাকাউন্ট</p>
+                        <?php if ($hasAccount): ?>
+                            <p class="ent-menu-note"><?= e($email) ?></p>
+                            <form method="post" action="entrepreneur.php" class="action-menu-form"<?= $liveAttr ?>
+                                  onsubmit="return confirm('এই আবেদনকারীর লগইন পাসওয়ার্ড রিসেট করবেন?')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="reset_pw">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <input type="password" name="new_password" required minlength="6" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" aria-label="<?= e($email) ?>-এর নতুন পাসওয়ার্ড">
+                                <button type="submit" class="btn btn-secondary btn-sm">পাসওয়ার্ড রিসেট করুন</button>
+                            </form>
+                        <?php else: ?>
+                            <p class="ent-menu-note">এই আবেদনের সঙ্গে এখনো কোনো লগইন অ্যাকাউন্ট যুক্ত নেই।</p>
+                        <?php endif; ?>
+
+                        <?php if ($appStatus !== 'rejected'): ?>
+                            <form method="post" action="entrepreneur.php"<?= $liveAttr ?>>
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="reject">
+                                <input type="hidden" name="app_id" value="<?= $aid ?>">
+                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                                <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                                <button type="submit" class="ub-menu-item">
+                                    <span class="material-icons" aria-hidden="true">block</span>
+                                    <span>বাতিল করুন</span>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+
+                        <form method="post" action="entrepreneur.php"<?= $liveAttr ?>
+                              onsubmit="return confirm('আবেদনটি স্থায়ীভাবে মুছে ফেলবেন?')">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="app_id" value="<?= $aid ?>">
+                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
+                            <button type="submit" class="ub-menu-item is-danger">
+                                <span class="material-icons" aria-hidden="true">delete</span>
+                                <span>মুছুন</span>
+                            </button>
+                        </form>
+                    </div>
+                </span>
             </div>
         </td>
     </tr>
@@ -740,7 +726,7 @@ function admin_apps_live_payload(?PDO $db, string $action, int $appId, int $newA
 {
     $flash = flash_get();
     $ok = ($flash['type'] ?? 'ok') !== 'error';
-    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'Saved.' : 'That action could not be completed.'))];
+    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'কাজটি সম্পন্ন করা যায়নি।'))];
 
     if ($ok && $action === 'create_udc' && $newAppId > 0) {
         $fresh = admin_app_find($db, $newAppId);
@@ -771,198 +757,184 @@ function admin_apps_live_payload(?PDO $db, string $action, int $appId, int $newA
 $live = admin_live_counters($db);
 $liveAttr = ($q === '' && $status === '') ? ' data-live' : '';
 
-admin_page_start('Entrepreneur Applications', 'entrepreneur.php');
+admin_page_start('উদ্যোক্তা আবেদন', 'entrepreneur.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head dash-head">
     <div class="ent-head-copy">
-        <p class="kicker">Applications</p>
-        <h1 class="admin-title">Entrepreneur Applications</h1>
-        <p class="admin-sub">Review UDC claims, manage login access and grant Document Archive or Birth Search permissions. Actions apply instantly on the full list; filtered views refresh after a change.</p>
+        <p class="kicker">আবেদনসমূহ</p>
+        <h1 class="admin-title">উদ্যোক্তা আবেদন</h1>
+        <p class="admin-sub">UDC উদ্যোক্তা আবেদন রিভিউ, লগইন অ্যাক্সেস আর Document Archive ও Birth Search অনুমতি — সব এক পেজে। পূর্ণ তালিকায় অ্যাকশনগুলো সঙ্গে সঙ্গে কার্যকর হয়; ফিল্টার করা ভিউতে পরিবর্তনের পর পেজ রিফ্রেশ হয়।</p>
     </div>
     <div class="ent-head-actions">
         <?php if ($live['badges']['entrepreneur'] > 0): ?>
             <a class="btn btn-secondary btn-sm" href="entrepreneur.php?status=pending" data-live-pending-pill>
-                Review pending <span class="ent-count-badge" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
+                পেন্ডিং রিভিউ <span class="ent-count-badge" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
             </a>
         <?php endif; ?>
         <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>
-            New UDC account
+            <span class="material-icons" aria-hidden="true" style="font-size:18px;vertical-align:-4px">person_add</span>
+            নতুন UDC অ্যাকাউন্ট
         </button>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Could not connect to the database.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেসে সংযোগ করা যায়নি।</div>
 <?php else: ?>
 
 <div class="stat-grid">
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">description</span></span>
         <span class="stat-text">
-            <span class="k">Total applications</span>
+            <span class="k">মোট আবেদন</span>
             <span class="v" data-live-stat="apps"><?= $live['stats']['apps'] ?></span>
-            <span class="s"><span data-live-stat="apps_approved"><?= $live['stats']['apps_approved'] ?></span> approved</span>
+            <span class="s"><span data-live-stat="apps_approved"><?= $live['stats']['apps_approved'] ?></span>টি অনুমোদিত</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-lock"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">pending_actions</span></span>
         <span class="stat-text">
-            <span class="k">Pending review</span>
+            <span class="k">পেন্ডিং রিভিউ</span>
             <span class="v" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
-            <span class="s">waiting for a decision</span>
+            <span class="s">সিদ্ধান্তের অপেক্ষায়</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">check_circle</span></span>
         <span class="stat-text">
-            <span class="k">Approved</span>
+            <span class="k">অনুমোদিত</span>
             <span class="v" data-live-stat="apps_approved"><?= $live['stats']['apps_approved'] ?></span>
-            <span class="s">UDC operators</span>
+            <span class="s">UDC অপারেটর</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-file"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">folder</span></span>
         <span class="stat-text">
             <span class="k">Archive access</span>
             <span class="v" data-live-stat="apps_archive"><?= $live['stats']['apps_archive'] ?></span>
-            <span class="s">granted for the document archive</span>
+            <span class="s">Document Archive ব্যবহারের অনুমতি</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-search"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">person_search</span></span>
         <span class="stat-text">
             <span class="k">Birth search access</span>
             <span class="v" data-live-stat="apps_birth_search"><?= $live['stats']['apps_birth_search'] ?></span>
-            <span class="s">granted for birth record search</span>
+            <span class="s">জন্ম নিবন্ধন খোঁজার অনুমতি</span>
         </span>
     </div>
 </div>
 
-<div class="dash-grid ent-dash">
-    <div class="dash-main">
-        <div class="panel ent-panel">
-            <div class="panel-head">
-                Application list
-                <span class="count"><span data-ent-shown><?= count($apps) ?></span> shown</span>
-            </div>
+<div class="ub-filterbar">
+    <div class="adm-segments" role="navigation" aria-label="অবস্থা অনুযায়ী আবেদন ফিল্টার">
+        <?php foreach ([
+            ''         => ['label' => 'সব',       'count' => 'all'],
+            'pending'  => ['label' => 'পেন্ডিং',   'count' => 'pending'],
+            'approved' => ['label' => 'অনুমোদিত', 'count' => 'approved'],
+            'rejected' => ['label' => 'বাতিল',    'count' => 'rejected'],
+        ] as $tabValue => $tab): ?>
+            <a class="adm-seg<?= $status === $tabValue ? ' is-active' : '' ?>"
+               href="<?= e($tabUrl($tabValue)) ?>"<?= $status === $tabValue ? ' aria-current="page"' : '' ?>>
+                <?= e($tab['label']) ?>
+                <span data-ent-count="<?= e($tab['count']) ?>"><?= number_format($statusCounts[$tab['count']]) ?></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
 
-            <div class="ent-toolbar">
-                <nav class="ent-tabs" aria-label="Filter applications by status">
-                    <?php foreach ([
-                        ''         => ['label' => 'All',      'count' => 'all'],
-                        'pending'  => ['label' => 'Pending',  'count' => 'pending'],
-                        'approved' => ['label' => 'Approved', 'count' => 'approved'],
-                        'rejected' => ['label' => 'Rejected', 'count' => 'rejected'],
-                    ] as $tabValue => $tab): ?>
-                        <a class="ent-tab<?= $status === $tabValue ? ' is-active' : '' ?>"
-                           href="<?= e($tabUrl($tabValue)) ?>"<?= $status === $tabValue ? ' aria-current="page"' : '' ?>>
-                            <?= e($tab['label']) ?>
-                            <span class="ent-tab-n" data-ent-count="<?= e($tab['count']) ?>"><?= number_format($statusCounts[$tab['count']]) ?></span>
-                        </a>
-                    <?php endforeach; ?>
-                </nav>
+    <form class="ub-search" method="get" action="entrepreneur.php" role="search">
+        <?php if ($status !== ''): ?>
+            <input type="hidden" name="status" value="<?= e($status) ?>">
+        <?php endif; ?>
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input type="search" name="q" value="<?= e($q) ?>" placeholder="নাম, মোবাইল, ইমেইল বা ইউনিয়ন দিয়ে খুঁজুন…" aria-label="আবেদন খুঁজুন">
+        <button type="submit" class="btn btn-secondary btn-sm">খুঁজুন</button>
+    </form>
+    <?php if ($q !== ''): ?>
+        <a class="btn btn-secondary btn-sm" href="<?= e($tabUrl($status)) ?>">মুছুন</a>
+    <?php endif; ?>
+</div>
 
-                <form class="ent-search" method="get" action="entrepreneur.php" role="search">
-                    <?php if ($status !== ''): ?>
-                        <input type="hidden" name="status" value="<?= e($status) ?>">
-                    <?php endif; ?>
-                    <label class="ent-search-box" for="q">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
-                        <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Search name, mobile, union…" aria-label="Search applications">
-                    </label>
-                    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
-                    <?php if ($q !== ''): ?>
-                        <a class="btn btn-secondary btn-sm" href="<?= e($tabUrl($status)) ?>">Clear</a>
-                    <?php endif; ?>
-                </form>
-            </div>
+<div class="panel ent-panel">
+    <div class="panel-head">
+        আবেদন তালিকা
+        <span class="count"><span data-ent-shown><?= count($apps) ?></span>টি দেখানো হচ্ছে</span>
+    </div>
 
-            <?php if (!$apps): ?>
-                <div class="ent-empty">
-                    <span class="ent-empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
-                    <p class="ent-empty-title"><?= ($q !== '' || $status !== '') ? 'No applications match this view' : 'No applications yet' ?></p>
-                    <p class="ent-empty-sub">
-                        <?= ($q !== '' || $status !== '')
-                            ? 'Try a different search term or switch back to all applications.'
-                            : 'New UDC claims submitted from the application form will appear here for review.' ?>
-                    </p>
-                    <?php if ($q !== '' || $status !== ''): ?>
-                        <a class="btn btn-secondary btn-sm" href="entrepreneur.php">Clear filters</a>
-                    <?php else: ?>
-                        <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">Create the first UDC account</button>
-                    <?php endif; ?>
-                </div>
+    <?php if (!$apps): ?>
+        <div class="ent-empty">
+            <span class="ent-empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
+            <p class="ent-empty-title"><?= ($q !== '' || $status !== '') ? 'কোনো আবেদন মেলেনি' : 'এখনো কোনো আবেদন নেই' ?></p>
+            <p class="ent-empty-sub">
+                <?= ($q !== '' || $status !== '')
+                    ? 'অন্য কিছু লিখে খুঁজুন, অথবা সব আবেদনে ফিরে যান।'
+                    : 'আবেদন ফর্ম থেকে জমা দেওয়া নতুন UDC আবেদন এখানে রিভিউয়ের জন্য আসবে।' ?>
+            </p>
+            <?php if ($q !== '' || $status !== ''): ?>
+                <a class="btn btn-secondary btn-sm" href="entrepreneur.php">ফিল্টার মুছুন</a>
             <?php else: ?>
-                <div class="table-wrap">
-                    <table class="data ent-table">
-                        <thead>
-                            <tr>
-                                <th>Applicant</th>
-                                <th>Location</th>
-                                <th>Message</th>
-                                <th>Status</th>
-                                <th>Applied</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="app-rows">
-                        <?php foreach ($apps as $a) echo admin_app_row($a, $accountByEmail, $q, $status); ?>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="ent-table-foot">
-                    Showing <span data-ent-shown><?= count($apps) ?></span> of <span data-ent-total><?= number_format($statusCounts['all']) ?></span> applications<?= $q !== '' ? ' matching “' . e($q) . '”' : '' ?>. Actions apply instantly.
-                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">প্রথম UDC অ্যাকাউন্ট তৈরি করুন</button>
             <?php endif; ?>
         </div>
-    </div><!-- /dash-main -->
-
-    <div class="dash-side">
-        <div class="panel">
-            <div class="panel-head">Needs attention</div>
-            <div class="panel-body attention-list">
-                <?php if ($live['badges']['entrepreneur'] > 0): ?>
-                    <a class="attention-row" href="entrepreneur.php?status=pending">
-                        <span class="attention-n" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
-                        <span class="attention-t">applications awaiting review</span>
-                        <span class="attention-go" aria-hidden="true">→</span>
-                    </a>
-                <?php endif; ?>
-                <?php if ($live['badges']['users'] > 0): ?>
-                    <a class="attention-row" href="users.php?status=pending">
-                        <span class="attention-n" data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span>
-                        <span class="attention-t">user accounts awaiting approval</span>
-                        <span class="attention-go" aria-hidden="true">→</span>
-                    </a>
-                <?php endif; ?>
-                <?php if ($live['pending'] === 0): ?>
-                    <p class="empty-state-sm" style="padding:8px 0">All clear — nothing needs review.</p>
-                <?php endif; ?>
-            </div>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="data ent-table">
+                <thead>
+                    <tr>
+                        <th>আবেদনকারী</th>
+                        <th>অবস্থান</th>
+                        <th>বার্তা ও ডকুমেন্ট</th>
+                        <th>অবস্থা</th>
+                        <th>আবেদনের তারিখ</th>
+                        <th>অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody id="app-rows">
+                <?php foreach ($apps as $a) echo admin_app_row($a, $accountByEmail, $q, $status); ?>
+                </tbody>
+            </table>
         </div>
-
-        <div class="panel">
-            <div class="panel-head">Add an operator</div>
-            <div class="panel-body">
-                <p class="admin-sub" style="margin:0 0 14px">Create a UDC login with its office profile in one step. The account is approved instantly.</p>
-                <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">Create UDC account</button>
-            </div>
+        <div class="ent-table-foot">
+            মোট <span data-ent-total><?= number_format($statusCounts['all']) ?></span>টি আবেদনের মধ্যে <span data-ent-shown><?= count($apps) ?></span>টি দেখানো হচ্ছে<?= $q !== '' ? ' — “' . e($q) . '” মিলিয়ে' : '' ?>। অ্যাকশনগুলো সঙ্গে সঙ্গে কার্যকর হয়।
         </div>
+    <?php endif; ?>
+</div>
 
-        <div class="panel">
-            <div class="panel-head">Quick links</div>
-            <div class="panel-body quick-grid">
-                <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users &amp; Balance</a>
-                <a class="quick-link" href="document-archive.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>Document Archive</a>
-                <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>Transactions</a>
-                <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool prices</a>
-            </div>
+<div class="ub-side-panels">
+    <div class="panel">
+        <div class="panel-head">মনোযোগ দরকার</div>
+        <div class="panel-body attention-list">
+            <?php if ($live['badges']['entrepreneur'] > 0): ?>
+                <a class="attention-row" href="entrepreneur.php?status=pending">
+                    <span class="attention-n" data-live-stat="apps_pending"><?= $live['stats']['apps_pending'] ?></span>
+                    <span class="attention-t">টি আবেদন রিভিউয়ের অপেক্ষায়</span>
+                    <span class="attention-go" aria-hidden="true">→</span>
+                </a>
+            <?php endif; ?>
+            <?php if ($live['badges']['users'] > 0): ?>
+                <a class="attention-row" href="users.php?status=pending">
+                    <span class="attention-n" data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span>
+                    <span class="attention-t">টি ইউজার অ্যাকাউন্ট অনুমোদনের অপেক্ষায়</span>
+                    <span class="attention-go" aria-hidden="true">→</span>
+                </a>
+            <?php endif; ?>
+            <?php if ($live['pending'] === 0): ?>
+                <p class="empty-state-sm" style="padding:8px 0">সব ঠিক আছে — রিভিউয়ের কিছু নেই।</p>
+            <?php endif; ?>
         </div>
-    </div><!-- /dash-side -->
-</div><!-- /dash-grid -->
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">কুইক লিংক</div>
+        <div class="panel-body quick-grid">
+            <a class="quick-link" href="users.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>Users &amp; Balance</a>
+            <a class="quick-link" href="document-archive.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>ডকুমেন্ট আর্কাইভ</a>
+            <a class="quick-link" href="transactions.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-wallet"/></svg>লেনদেন</a>
+            <a class="quick-link" href="pricing.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>টুলের দাম</a>
+        </div>
+    </div>
+</div>
 
 <dialog class="ent-dialog" id="editAppDialog" aria-labelledby="editAppTitle">
     <form method="post" action="entrepreneur.php" id="editAppForm" enctype="multipart/form-data"<?= $liveAttr ?>>
@@ -973,67 +945,67 @@ admin_notice();
         <input type="hidden" name="return_status" value="<?= e($status) ?>">
         <div class="ent-dialog-head">
             <div>
-                <p class="kicker">Edit application</p>
-                <h2 class="ent-dialog-title" id="editAppTitle">Application</h2>
+                <p class="kicker">আবেদন সম্পাদনা</p>
+                <h2 class="ent-dialog-title" id="editAppTitle">আবেদন</h2>
                 <p class="ent-dialog-meta" id="editAppMeta"></p>
             </div>
-            <button type="button" class="icon-btn" data-close-dialog aria-label="Close editor">
+            <button type="button" class="icon-btn" data-close-dialog aria-label="বন্ধ করুন">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
             </button>
         </div>
         <div class="ent-dialog-body">
             <section class="ent-form-section">
-                <h3>Applicant</h3>
+                <h3>আবেদনকারী</h3>
                 <div class="ent-form-grid">
-                    <div class="field"><label for="ea_fullname">Full name *</label><input id="ea_fullname" name="fullname" required maxlength="100"></div>
-                    <div class="field"><label for="ea_mobile">Mobile *</label><input id="ea_mobile" name="mobile" required maxlength="20"></div>
-                    <div class="field"><label for="ea_email">Email (login)</label><input id="ea_email" type="email" name="email" maxlength="100"></div>
-                    <div class="field"><label for="ea_message">Message</label><input id="ea_message" name="message" maxlength="255"></div>
+                    <div class="field"><label for="ea_fullname">পূর্ণ নাম *</label><input id="ea_fullname" name="fullname" required maxlength="100"></div>
+                    <div class="field"><label for="ea_mobile">মোবাইল *</label><input id="ea_mobile" name="mobile" required maxlength="20"></div>
+                    <div class="field"><label for="ea_email">ইমেইল (লগইন)</label><input id="ea_email" type="email" name="email" maxlength="100"></div>
+                    <div class="field"><label for="ea_message">বার্তা</label><input id="ea_message" name="message" maxlength="255"></div>
                 </div>
             </section>
 
             <section class="ent-form-section">
-                <h3>Identity document</h3>
+                <h3>পরিচয় ডকুমেন্ট</h3>
                 <div class="ent-form-grid">
                     <div class="field">
-                        <label for="ea_identity">Identity type</label>
+                        <label for="ea_identity">পরিচয়ের ধরন</label>
                         <select id="ea_identity" name="identity_type">
-                            <option value="">Legacy / not set</option>
+                            <option value="">পুরনো / নির্ধারণ হয়নি</option>
                             <?php foreach (entrepreneur_identity_types() as $v => $l): ?>
                                 <option value="<?= e($v) ?>"><?= e($l) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="field"><label for="ea_org">Office / shop name</label><input id="ea_org" name="org_name" maxlength="190"></div>
-                    <div class="field" id="eaRoleWrap"><label for="ea_role">Designation (office staff)</label><input id="ea_role" name="applicant_role" maxlength="100"></div>
-                    <div class="field"><label for="ea_address">Address</label><input id="ea_address" name="id_address" maxlength="255"></div>
+                    <div class="field"><label for="ea_org">অফিস / দোকানের নাম</label><input id="ea_org" name="org_name" maxlength="190"></div>
+                    <div class="field" id="eaRoleWrap"><label for="ea_role">পদবি (অফিস স্টাফ)</label><input id="ea_role" name="applicant_role" maxlength="100"></div>
+                    <div class="field"><label for="ea_address">ঠিকানা</label><input id="ea_address" name="id_address" maxlength="255"></div>
                     <div class="field full">
-                        <label for="ea_doc">Replace document</label>
+                        <label for="ea_doc">ডকুমেন্ট বদলান</label>
                         <input id="ea_doc" type="file" name="id_doc" accept="image/jpeg,image/png">
-                        <span class="cell-sub">JPG or PNG, max 2 MB. Leave empty to keep the current file.</span>
+                        <span class="cell-sub">JPG বা PNG, সর্বোচ্চ ২ MB। খালি রাখলে বর্তমান ফাইলই থাকবে।</span>
                     </div>
                 </div>
-                <a id="editDocLink" class="ent-doc-link" href="#" target="_blank" rel="noopener" hidden>Open current document</a>
+                <a id="editDocLink" class="ent-doc-link" href="#" target="_blank" rel="noopener" hidden>বর্তমান ডকুমেন্ট খুলুন</a>
             </section>
 
             <section class="ent-form-section">
-                <h3>Location</h3>
+                <h3>অবস্থান</h3>
                 <div class="ent-form-grid">
-                    <div class="field"><label for="ea_union">Union / area *</label><input id="ea_union" name="union_parishad" required maxlength="100"></div>
-                    <div class="field"><label for="ea_upazila">Upazila *</label><input id="ea_upazila" name="upazila" required maxlength="100"></div>
-                    <div class="field"><label for="ea_district">District *</label><input id="ea_district" name="district" required maxlength="100"></div>
+                    <div class="field"><label for="ea_union">ইউনিয়ন / এলাকা *</label><input id="ea_union" name="union_parishad" required maxlength="100"></div>
+                    <div class="field"><label for="ea_upazila">উপজেলা *</label><input id="ea_upazila" name="upazila" required maxlength="100"></div>
+                    <div class="field"><label for="ea_district">জেলা *</label><input id="ea_district" name="district" required maxlength="100"></div>
                 </div>
             </section>
 
             <section class="ent-form-section">
-                <h3>Leadership</h3>
+                <h3>নেতৃত্ব</h3>
                 <div class="ent-form-grid">
-                    <div class="field"><label for="ea_chairbn">Chairman name (Bangla)</label><input id="ea_chairbn" name="chairman_name_bn" maxlength="100"></div>
-                    <div class="field"><label for="ea_chairen">Chairman name (English)</label><input id="ea_chairen" name="chairman_name_en" maxlength="100"></div>
+                    <div class="field"><label for="ea_chairbn">চেয়ারম্যানের নাম (বাংলা)</label><input id="ea_chairbn" name="chairman_name_bn" maxlength="100"></div>
+                    <div class="field"><label for="ea_chairen">চেয়ারম্যানের নাম (ইংরেজি)</label><input id="ea_chairen" name="chairman_name_en" maxlength="100"></div>
                     <div class="field">
-                        <label for="ea_leader">Post</label>
+                        <label for="ea_leader">পদ</label>
                         <select id="ea_leader" name="leader_title">
-                            <?php foreach (['chairman' => 'Chairman', 'panel' => 'Panel Chairman', 'mayor' => 'Mayor', 'admin' => 'Administrator'] as $v => $l): ?>
+                            <?php foreach (['chairman' => 'চেয়ারম্যান', 'panel' => 'প্যানেল চেয়ারম্যান', 'mayor' => 'মেয়র', 'admin' => 'প্রশাসক'] as $v => $l): ?>
                                 <option value="<?= e($v) ?>"><?= e($l) ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -1042,9 +1014,9 @@ admin_notice();
             </section>
         </div>
         <div class="ent-dialog-foot">
-            <span class="ent-dialog-hint">Changes are saved to the application and its linked login account.</span>
-            <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Save changes</button>
+            <span class="ent-dialog-hint">পরিবর্তনগুলো আবেদন ও যুক্ত লগইন অ্যাকাউন্টে সেভ হবে।</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>বাতিল</button>
+            <button type="submit" class="btn btn-primary btn-sm">পরিবর্তন সেভ করুন</button>
         </div>
     </form>
 </dialog>
@@ -1055,83 +1027,83 @@ admin_notice();
         <input type="hidden" name="action" value="create_udc">
         <div class="ent-dialog-head">
             <div>
-                <p class="kicker">Admin</p>
-                <h2 class="ent-dialog-title" id="createUdcTitle">Create UDC account</h2>
-                <p class="ent-dialog-meta">The login account and office profile are created together, approved instantly.</p>
+                <p class="kicker">অ্যাডমিন</p>
+                <h2 class="ent-dialog-title" id="createUdcTitle">নতুন UDC অ্যাকাউন্ট</h2>
+                <p class="ent-dialog-meta">লগইন অ্যাকাউন্ট ও অফিস প্রোফাইল একসঙ্গে তৈরি হবে — সঙ্গে সঙ্গে অনুমোদিত।</p>
             </div>
-            <button type="button" class="icon-btn" data-close-dialog aria-label="Close form">
+            <button type="button" class="icon-btn" data-close-dialog aria-label="বন্ধ করুন">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
             </button>
         </div>
         <div class="ent-dialog-body">
             <section class="ent-form-section">
-                <h3>Identity &amp; document</h3>
+                <h3>পরিচয় ও ডকুমেন্ট</h3>
                 <div class="ent-form-grid">
                     <div class="field">
-                        <label for="nu_identity">Identity type *</label>
+                        <label for="nu_identity">পরিচয়ের ধরন *</label>
                         <select id="nu_identity" name="identity_type" required>
-                            <option value="">Select type</option>
+                            <option value="">ধরন বাছুন</option>
                             <?php foreach (entrepreneur_identity_types() as $v => $l): ?>
                                 <option value="<?= e($v) ?>"><?= e($l) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="field"><label for="nu_org" id="nu_orgLabel">Office / shop name *</label><input id="nu_org" name="org_name" maxlength="190" required></div>
-                    <div class="field" id="nu_roleWrap"><label for="nu_role">Designation *</label><input id="nu_role" name="applicant_role" maxlength="100"></div>
-                    <div class="field"><label for="nu_address">Address *</label><input id="nu_address" name="id_address" maxlength="255" required></div>
+                    <div class="field"><label for="nu_org" id="nu_orgLabel">অফিস / দোকানের নাম *</label><input id="nu_org" name="org_name" maxlength="190" required></div>
+                    <div class="field" id="nu_roleWrap"><label for="nu_role">পদবি *</label><input id="nu_role" name="applicant_role" maxlength="100"></div>
+                    <div class="field"><label for="nu_address">ঠিকানা *</label><input id="nu_address" name="id_address" maxlength="255" required></div>
                     <div class="field full">
-                        <label for="nu_doc" id="nu_docLabel">Identity document *</label>
+                        <label for="nu_doc" id="nu_docLabel">পরিচয় ডকুমেন্ট *</label>
                         <input id="nu_doc" type="file" name="id_doc" accept="image/jpeg,image/png" required>
-                        <span class="cell-sub">JPG or PNG, max 2 MB.</span>
+                        <span class="cell-sub">JPG বা PNG, সর্বোচ্চ ২ MB।</span>
                     </div>
                 </div>
             </section>
 
             <section class="ent-form-section">
-                <h3>Login account</h3>
+                <h3>লগইন অ্যাকাউন্ট</h3>
                 <div class="ent-form-grid">
-                    <div class="field"><label for="nu_fullname" id="nu_nameLabel">Full name *</label><input id="nu_fullname" name="fullname" required maxlength="100"></div>
-                    <div class="field"><label for="nu_mobile">Mobile *</label><input id="nu_mobile" name="mobile" required maxlength="20"></div>
-                    <div class="field"><label for="nu_email">Email (login) *</label><input id="nu_email" type="email" name="email" required maxlength="100"></div>
-                    <div class="field"><label for="nu_password">Password (min 6) *</label><input id="nu_password" type="password" name="password" required minlength="6"></div>
+                    <div class="field"><label for="nu_fullname" id="nu_nameLabel">পূর্ণ নাম *</label><input id="nu_fullname" name="fullname" required maxlength="100"></div>
+                    <div class="field"><label for="nu_mobile">মোবাইল *</label><input id="nu_mobile" name="mobile" required maxlength="20"></div>
+                    <div class="field"><label for="nu_email">ইমেইল (লগইন) *</label><input id="nu_email" type="email" name="email" required maxlength="100"></div>
+                    <div class="field"><label for="nu_password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label><input id="nu_password" type="password" name="password" required minlength="6"></div>
                 </div>
             </section>
 
             <section class="ent-form-section">
-                <h3>Location</h3>
+                <h3>অবস্থান</h3>
                 <div class="ent-form-grid">
-                    <div class="field"><label for="nu_division">Division *</label><select id="nu_division" required><option value="">Select division</option></select></div>
-                    <div class="field"><label for="nu_district">District *</label><select id="nu_district" name="district" required><option value="">Select division first</option></select></div>
-                    <div class="field"><label for="nu_upazila">Upazila *</label><select id="nu_upazila" name="upazila" required><option value="">Select district first</option></select></div>
-                    <div class="field"><label for="area_type">Area type *</label><select id="area_type" required><option value="union">Union</option><option value="municipality">Pouroshava</option><option value="city">City Corporation</option></select></div>
-                    <div class="field" id="nuUnionWrap"><label for="nu_union">Union Parishad *</label><select id="nu_union" name="union_parishad" required><option value="">Select upazila first</option></select></div>
-                    <div class="field" id="nuPouroWrap" hidden><label for="nu_pouro">Pouroshava *</label><select id="nu_pouro" name="union_parishad" disabled><option value="">Select district first</option></select></div>
-                    <div class="field" id="nuCityWrap" hidden><label for="nu_city">City Corporation *</label><select id="nu_city" name="union_parishad" disabled><option value="">Select district first</option></select></div>
+                    <div class="field"><label for="nu_division">বিভাগ *</label><select id="nu_division" required><option value="">বিভাগ বাছুন</option></select></div>
+                    <div class="field"><label for="nu_district">জেলা *</label><select id="nu_district" name="district" required><option value="">আগে বিভাগ বাছুন</option></select></div>
+                    <div class="field"><label for="nu_upazila">উপজেলা *</label><select id="nu_upazila" name="upazila" required><option value="">আগে জেলা বাছুন</option></select></div>
+                    <div class="field"><label for="area_type">এলাকার ধরন *</label><select id="area_type" required><option value="union">ইউনিয়ন</option><option value="municipality">পৌরসভা</option><option value="city">সিটি কর্পোরেশন</option></select></div>
+                    <div class="field" id="nuUnionWrap"><label for="nu_union">ইউনিয়ন পরিষদ *</label><select id="nu_union" name="union_parishad" required><option value="">আগে উপজেলা বাছুন</option></select></div>
+                    <div class="field" id="nuPouroWrap" hidden><label for="nu_pouro">পৌরসভা *</label><select id="nu_pouro" name="union_parishad" disabled><option value="">আগে জেলা বাছুন</option></select></div>
+                    <div class="field" id="nuCityWrap" hidden><label for="nu_city">সিটি কর্পোরেশন *</label><select id="nu_city" name="union_parishad" disabled><option value="">আগে জেলা বাছুন</option></select></div>
                 </div>
             </section>
 
             <section class="ent-form-section">
-                <h3>Office profile</h3>
+                <h3>অফিস প্রোফাইল</h3>
                 <div class="ent-form-grid">
-                    <div class="field"><label for="nu_office">Office name</label><input id="nu_office" name="office_name" maxlength="150" placeholder="Default: union name"></div>
-                    <div class="field"><label for="nu_chairbn">Chairman name (Bangla) *</label><input id="nu_chairbn" name="chairman_name_bn" maxlength="100" required></div>
-                    <div class="field"><label for="nu_chairen">Chairman name (English)</label><input id="nu_chairen" name="chairman_name_en" maxlength="100"></div>
+                    <div class="field"><label for="nu_office">অফিসের নাম</label><input id="nu_office" name="office_name" maxlength="150" placeholder="খালি রাখলে ইউনিয়নের নাম"></div>
+                    <div class="field"><label for="nu_chairbn">চেয়ারম্যানের নাম (বাংলা) *</label><input id="nu_chairbn" name="chairman_name_bn" maxlength="100" required></div>
+                    <div class="field"><label for="nu_chairen">চেয়ারম্যানের নাম (ইংরেজি)</label><input id="nu_chairen" name="chairman_name_en" maxlength="100"></div>
                     <div class="field">
-                        <label for="nu_leader">Post</label>
+                        <label for="nu_leader">পদ</label>
                         <select id="nu_leader" name="leader_title">
-                            <option value="chairman">Chairman</option>
-                            <option value="panel">Panel Chairman</option>
-                            <option value="mayor">Mayor</option>
-                            <option value="admin">Administrator</option>
+                            <option value="chairman">চেয়ারম্যান</option>
+                            <option value="panel">প্যানেল চেয়ারম্যান</option>
+                            <option value="mayor">মেয়র</option>
+                            <option value="admin">প্রশাসক</option>
                         </select>
                     </div>
                 </div>
             </section>
         </div>
         <div class="ent-dialog-foot">
-            <span class="ent-dialog-hint">All fields marked * are required. The account is approved instantly.</span>
-            <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Create UDC account</button>
+            <span class="ent-dialog-hint">* চিহ্নিত ঘরগুলো আবশ্যক। অ্যাকাউন্টটি সঙ্গে সঙ্গে অনুমোদিত হবে।</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>বাতিল</button>
+            <button type="submit" class="btn btn-primary btn-sm">UDC অ্যাকাউন্ট তৈরি করুন</button>
         </div>
     </form>
 </dialog>
@@ -1188,7 +1160,7 @@ admin_notice();
         if (idField) idField.value = data.id || '';
         var title = document.getElementById('editAppTitle');
         var meta = document.getElementById('editAppMeta');
-        if (title) title.textContent = data.fullname || 'Application';
+        if (title) title.textContent = data.fullname || 'আবেদন';
         if (meta) meta.textContent = '#' + (data.id || '') + (data.email ? ' · ' + data.email : '');
         var doc = document.getElementById('editDocLink');
         if (doc) {
@@ -1284,9 +1256,9 @@ admin_notice();
     function update() {
         var office = type.value === 'office_staff';
         var shop = type.value === 'shop_owner';
-        if (orgLabel) orgLabel.textContent = shop ? 'Shop name *' : 'Office / shop name *';
-        if (docLabel) docLabel.textContent = shop ? 'Trade licence *' : 'Office ID card *';
-        if (nameLabel) nameLabel.textContent = shop ? 'Owner name *' : (office ? 'User name *' : 'Full name *');
+        if (orgLabel) orgLabel.textContent = shop ? 'দোকানের নাম *' : 'অফিস / দোকানের নাম *';
+        if (docLabel) docLabel.textContent = shop ? 'ট্রেড লাইসেন্স *' : 'অফিস আইডি কার্ড *';
+        if (nameLabel) nameLabel.textContent = shop ? 'মালিকের নাম *' : (office ? 'ব্যবহারকারীর নাম *' : 'পূর্ণ নাম *');
         if (roleWrap) roleWrap.hidden = !office;
         if (roleInput) roleInput.required = office;
     }
@@ -1328,31 +1300,31 @@ admin_notice();
     }
     divSel.addEventListener('change', function () {
         var id = selId(divSel);
-        fill(disSel, [], 'Loading…');
-        fill(upaSel, [], 'Select district first');
-        fill(uniSel, [], 'Select upazila first');
-        if (!id) { fill(disSel, [], 'Select division first'); return; }
-        get('districts', { division_id: id }).then(function (rows) { fill(disSel, rows, 'Select district'); });
+        fill(disSel, [], 'লোড হচ্ছে…');
+        fill(upaSel, [], 'আগে জেলা বাছুন');
+        fill(uniSel, [], 'আগে উপজেলা বাছুন');
+        if (!id) { fill(disSel, [], 'আগে বিভাগ বাছুন'); return; }
+        get('districts', { division_id: id }).then(function (rows) { fill(disSel, rows, 'জেলা বাছুন'); });
     });
     disSel.addEventListener('change', function () {
         var id = selId(disSel);
-        fill(upaSel, [], 'Loading…');
-        fill(uniSel, [], 'Select upazila first');
+        fill(upaSel, [], 'লোড হচ্ছে…');
+        fill(uniSel, [], 'আগে উপজেলা বাছুন');
         var p = document.getElementById('nu_pouro');
-        if (p) fill(p, [], 'Loading…');
-        if (!id) { fill(upaSel, [], 'Select district first'); if (p) fill(p, [], 'Select district first'); var c0 = document.getElementById('nu_city'); if (c0) fill(c0, [], 'Select district first'); return; }
-        get('upazilas', { district_id: id }).then(function (rows) { fill(upaSel, rows, 'Select upazila'); });
-        if (p) get('municipalities', { district_id: id }).then(function (rows) { fill(p, rows, 'Select pouroshava'); });
+        if (p) fill(p, [], 'লোড হচ্ছে…');
+        if (!id) { fill(upaSel, [], 'আগে জেলা বাছুন'); if (p) fill(p, [], 'আগে জেলা বাছুন'); var c0 = document.getElementById('nu_city'); if (c0) fill(c0, [], 'আগে জেলা বাছুন'); return; }
+        get('upazilas', { district_id: id }).then(function (rows) { fill(upaSel, rows, 'উপজেলা বাছুন'); });
+        if (p) get('municipalities', { district_id: id }).then(function (rows) { fill(p, rows, 'পৌরসভা বাছুন'); });
         var c1 = document.getElementById('nu_city');
-        if (c1) { fill(c1, [], 'Loading…'); get('city-corporations', { district_id: id }).then(function (rows) { fill(c1, rows.length ? rows : [], rows.length ? 'Select city corporation' : 'No city corporation here'); }); }
+        if (c1) { fill(c1, [], 'লোড হচ্ছে…'); get('city-corporations', { district_id: id }).then(function (rows) { fill(c1, rows.length ? rows : [], rows.length ? 'সিটি কর্পোরেশন বাছুন' : 'এখানে সিটি কর্পোরেশন নেই'); }); }
     });
     upaSel.addEventListener('change', function () {
         var id = selId(upaSel);
-        fill(uniSel, [], 'Loading…');
-        if (!id) { fill(uniSel, [], 'Select upazila first'); return; }
-        get('unions', { upazila_id: id }).then(function (rows) { fill(uniSel, rows, 'Select union'); });
+        fill(uniSel, [], 'লোড হচ্ছে…');
+        if (!id) { fill(uniSel, [], 'আগে উপজেলা বাছুন'); return; }
+        get('unions', { upazila_id: id }).then(function (rows) { fill(uniSel, rows, 'ইউনিয়ন বাছুন'); });
     });
-    get('divisions', {}).then(function (rows) { fill(divSel, rows, 'Select division'); });
+    get('divisions', {}).then(function (rows) { fill(divSel, rows, 'বিভাগ বাছুন'); });
     /* Union / Pouroshava / City toggle */
     var unionWrap = document.getElementById('nuUnionWrap');
     var pouroWrap = document.getElementById('nuPouroWrap');

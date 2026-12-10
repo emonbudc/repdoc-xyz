@@ -218,7 +218,7 @@ function admin_nav_items(): array
         'index.php'        => ['label' => 'Dashboard',          'icon' => 'dashboard'],
         'profile.php'      => ['label' => 'My Profile',         'icon' => 'person'],
         'users.php'        => ['label' => 'Users & Balance',    'icon' => 'group',       'badge' => 'users'],
-        'entrepreneur.php' => ['label' => 'Entrepreneur Apps',  'icon' => 'storefront',  'badge' => 'entrepreneur'],
+        'entrepreneur.php' => ['label' => 'উদ্যোক্তা আবেদন',  'icon' => 'storefront',  'badge' => 'entrepreneur'],
         'subscriptions.php' => ['label' => 'Subscriptions',     'icon' => 'card_membership'],
         'transactions.php' => ['label' => 'Transactions',       'icon' => 'receipt_long'],
         'generator-manager.php' => ['label' => 'জেনারেটর ম্যানেজার', 'icon' => 'auto_fix_high'],
@@ -601,8 +601,8 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=3">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=13">
-    <?php if ($active === 'users.php'): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=2">
+    <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
+        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=3">
     <?php endif; ?>
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">

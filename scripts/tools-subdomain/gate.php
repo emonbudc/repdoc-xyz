@@ -1,6 +1,33 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — tools subdomain gate (deployed copy).
+ *
+ * This file deploys to public_html/tools.repdoc.xyz/gate.php — the
+ * subdomain's own document root — where the subdomain .htaccess
+ * loads it via php_value auto_prepend_file before every PHP page.
+ * The canonical source copy is kept at scripts/tools-subdomain/
+ * gate.php; keep the two in sync. (scripts/** and *.htaccess are
+ * excluded from the FTP deploy, which is why this deployable copy
+ * exists: gate fixes must reach the host through a normal push.)
+ *
+ * Rules:
+ *  - install.php endpoints never run on the subdomain.
+ *  - The BDRIS photo-relay phone page (relay.php) is exempt from
+ *    the login gate: the phone scanning the QR is NOT logged in;
+ *    its only credential is the single-use relay token, checked
+ *    inside relay.php itself (create actions there still require a
+ *    logged-in BDRIS session).
+ *  - Login/register/logout live only on the apex; bootstrap bounces
+ *    those paths, so the gate lets them through.
+ *  - Everything else needs a logged-in session; guests go to the
+ *    apex login and return to the exact tools URL afterwards
+ *    (repdoc_safe_next allows own-domain absolute URLs). The
+ *    session cookie domain is .repdoc.xyz, so the apex login is
+ *    valid here immediately.
+ */
+
 if (!defined('REPDOC_ROOT')) {
     define('REPDOC_ROOT', dirname(__DIR__));
 }
@@ -10,9 +37,13 @@ $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $path = is_string($path) && $path !== '' ? $path : '/';
 $path = '/' . ltrim($path, '/');
 
-if (preg_match('#^/(?:tools/(?:.*/)?(?:install|merge)\.php|genaretor/birth/install\.php)$#', $path)) {
+if (preg_match('#^/(?:tools/(?:.*/)?install\.php|genaretor/birth/install\.php)$#', $path)) {
     http_response_code(404);
     exit;
+}
+
+if ($path === '/tools/bdris-tools/relay.php') {
+    return;
 }
 
 if (preg_match('#^/public/(?:login(?:/|$)|logout\.php$|register(?:/|$))#', $path)) {

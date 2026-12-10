@@ -597,6 +597,33 @@ if (!defined('REPDOC_NO_AUTO_SESSION') || !REPDOC_NO_AUTO_SESSION) {
     repdoc_session();
 }
 
+// ── BDRIS Tools canonical host ────────────────────────────────────
+// Owner rule (2026-12-11): BDRIS Tools runs ONLY on
+// tools.repdoc.xyz/tools/bdris-tools/. The root .htaccess already
+// bounces /tools/* and /genaretor/* to the subdomain, but the
+// tools/bdris-tools/.htaccess RewriteEngine stops parent rules from
+// applying under that directory, and .htaccess uploads are rejected
+// by the host FTP — so the apex bounce lives here in PHP, where
+// every BDRIS page/endpoint (guard, relay, copy, merge) loads it.
+// GET/HEAD get a permanent 301; POST/Ajax get 308 so the method and
+// body survive (an in-flight submit or relay upload never turns
+// into a GET). Static assets do not load PHP and stay reachable on
+// the apex, but no page links to them from there any more.
+if (PHP_SAPI !== 'cli') {
+    $btHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $btHost = (string) preg_replace('/:\d+$/', '', $btHost);
+    $btUri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    $btPath = (string) (parse_url($btUri, PHP_URL_PATH) ?: '');
+    if (($btHost === 'repdoc.xyz' || $btHost === 'www.repdoc.xyz')
+        && ($btPath === '/tools/bdris-tools' || str_starts_with($btPath, '/tools/bdris-tools/'))) {
+        $btMethod = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if (!headers_sent()) {
+            header('Location: https://tools.repdoc.xyz' . $btUri, true, ($btMethod === 'GET' || $btMethod === 'HEAD') ? 301 : 308);
+        }
+        exit;
+    }
+}
+
 // ── Single login page ─────────────────────────────────────────────
 // There is exactly ONE login/register/logout surface: the apex
 // (repdoc.xyz/public/...). The tools subdomain serves the same tree, so

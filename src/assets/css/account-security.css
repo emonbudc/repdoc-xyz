@@ -238,6 +238,7 @@
     border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
     animation: acctsec-spin .7s linear infinite; display: inline-block;
 }
+.acctsec-spinner[hidden] { display: none; }
 .acctsec-spinner-dark { border-color: #CFDCF0; border-top-color: #0B57D0; width: 26px; height: 26px; }
 @keyframes acctsec-spin { to { transform: rotate(360deg); } }
 .acctsec-skeleton { display: none; }

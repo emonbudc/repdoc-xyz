@@ -5,6 +5,16 @@ declare(strict_types=1);
  * Repdoc — admin: my profile.
  * Profile photo, name/phone editing, and password change
  * (the current password is always required).
+ *
+ * Group 12 fresh redo, 2026-12-11: banner with glass pills kept as the
+ * reference device (status pill tinted blue/amber per the shared chip
+ * scale), account info as a shared .panel with .adm-info-rows. The
+ * edit form lives in the banner pen modal and the password/2FA forms in
+ * the account-security renderer (src/account_security.php, untouched);
+ * both already submit via Ajax with in-place updates, so no
+ * repdoc:live-applied reload listener is needed here. The POST →
+ * flash → redirect path below stays as the no-JS fallback. No inline
+ * styles, no own style block. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -124,6 +134,11 @@ $fmtDate = static function ($value): string {
     $ts = strtotime((string) ($value ?? ''));
     return $ts ? date('d M Y', $ts) : '—';
 };
+$status = (string) ($row['status'] ?? '');
+/* Glass-pill tint per the shared chip scale: approved is blue by design
+   (not green); pending amber. No red glass variant exists in
+   admin-theme.css, so rejected/other statuses stay untinted. */
+$statusPill = ['approved' => ' is-blue', 'pending' => ' is-amber'][$status] ?? '';
 
 admin_page_start('My Profile', 'profile.php');
 admin_notice();
@@ -145,7 +160,7 @@ admin_notice();
         <div class="pb-contact"><?= e((string) ($row['email'] ?? '')) ?></div>
         <div class="pb-pills">
             <span class="adm-pill-glass is-blue">অ্যাডমিন</span>
-            <span class="adm-pill-glass<?= ($row['status'] ?? '') === 'approved' ? ' is-green' : '' ?>"><?= e((string) ($row['status'] ?? '')) ?></span>
+            <span class="adm-pill-glass<?= $statusPill ?>"><?= e($status) ?></span>
             <span class="adm-pill-glass is-amber"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span>
         </div>
     </div>

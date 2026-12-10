@@ -22,7 +22,7 @@ require_once __DIR__ . '/lib/guard.php';
 <title>ভিডব্লিউবি আবেদনপত্র — এক পাতায়</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<script>window.CAPTCHA_BASE_URL='lib/captcha_relay.php?route=';</script>
+<script>window.CAPTCHA_SITE_KEY="pk_01a2a2132623084172fbfc4a2d7ab266484e7fdcedb5b12bd17d981783bd2227";window.RECAPTCHA_SITE_KEY=window.CAPTCHA_SITE_KEY;window.CAPTCHA_BASE_URL='lib/captcha_relay.php?route=';</script>
 <script src="lib/captcha_relay.php?route=/captcha/loader.js&app=vwb" async defer></script>
 <style>
 :root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}

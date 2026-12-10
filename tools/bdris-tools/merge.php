@@ -133,7 +133,7 @@ $mgName = $mgMe
     ? (trim((string)($mgMe['fullname'] ?? '')) !== '' ? (string)$mgMe['fullname'] : (string)($mgMe['email'] ?? ''))
     : '';
 $mgPhoto = ($mgMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($mgMe['id'] ?? 0)) : '';
-$mgAvatar = $mgPhoto !== '' ? $mgPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$mgAvatar = $mgPhoto !== '' ? $mgPhoto : repdoc_url('admin/assets/image/avatar.svg?v=1');
 $mgPanelHome = repdoc_url('admin/index.php');
 $mgProfile = repdoc_url('admin/profile.php');
 $mgLogout = repdoc_url('public/logout.php');

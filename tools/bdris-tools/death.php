@@ -848,7 +848,7 @@ function dp_page_open(string $title): void
         ? (trim((string)($dpMe['fullname'] ?? '')) !== '' ? (string)$dpMe['fullname'] : (string)($dpMe['email'] ?? ''))
         : '';
     $dpPhoto = ($dpMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($dpMe['id'] ?? 0)) : '';
-    $dpAvatar = $dpPhoto !== '' ? $dpPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $dpAvatar = $dpPhoto !== '' ? $dpPhoto : repdoc_url($dpIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
     $dpPanelHome = $dpIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
     $dpProfile = $dpIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $dpRoleTag = $dpIsAdmin ? 'Admin' : 'UDC Panel';

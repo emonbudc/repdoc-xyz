@@ -91,7 +91,7 @@ $ixName = $ixMe
     ? (trim((string)($ixMe['fullname'] ?? '')) !== '' ? (string)$ixMe['fullname'] : (string)($ixMe['email'] ?? ''))
     : '';
 $ixPhoto = $ixMe ? repdoc_profile_photo_url((int)($ixMe['id'] ?? 0)) : '';
-$ixAvatar = $ixPhoto !== '' ? $ixPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$ixAvatar = $ixPhoto !== '' ? $ixPhoto : repdoc_url($ixIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
 $ixPanelHome = $ixIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
 $ixProfile = $ixIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $ixRoleTag = $ixIsAdmin ? 'Admin' : 'UDC Panel';

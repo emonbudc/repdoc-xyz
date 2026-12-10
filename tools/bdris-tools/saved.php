@@ -220,7 +220,7 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
         ? (trim((string)($svMe['fullname'] ?? '')) !== '' ? (string)$svMe['fullname'] : (string)($svMe['email'] ?? ''))
         : '';
     $svPhoto = ($svMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($svMe['id'] ?? 0)) : '';
-    $svAvatar = $svPhoto !== '' ? $svPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $svAvatar = $svPhoto !== '' ? $svPhoto : repdoc_url($svIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
     $svPanelHome = $svIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
     $svProfile = $svIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $svRoleTag = $svIsAdmin ? 'Admin' : 'UDC Panel';

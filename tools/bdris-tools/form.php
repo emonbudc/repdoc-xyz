@@ -2117,7 +2117,7 @@ function ff_page_open(string $title): void
         ? (trim((string)($ffMe['fullname'] ?? '')) !== '' ? (string)$ffMe['fullname'] : (string)($ffMe['email'] ?? ''))
         : '';
     $ffPhoto = ($ffMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($ffMe['id'] ?? 0)) : '';
-    $ffAvatar = $ffPhoto !== '' ? $ffPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $ffAvatar = $ffPhoto !== '' ? $ffPhoto : repdoc_url($ffIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
     $ffPanelHome = $ffIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
     $ffProfile = $ffIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $ffRoleTag = $ffIsAdmin ? 'Admin' : 'UDC Panel';

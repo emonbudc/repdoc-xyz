@@ -738,7 +738,7 @@ $fxName = $fxMe
     ? (trim((string)($fxMe['fullname'] ?? '')) !== '' ? (string)$fxMe['fullname'] : (string)($fxMe['email'] ?? ''))
     : '';
 $fxPhoto = ($fxMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($fxMe['id'] ?? 0)) : '';
-$fxAvatar = $fxPhoto !== '' ? $fxPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$fxAvatar = $fxPhoto !== '' ? $fxPhoto : repdoc_url($fxIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
 $fxPanelHome = repdoc_url('admin/index.php');
 $fxProfile = repdoc_url('admin/profile.php');
 $fxRoleTag = 'Admin';

@@ -2369,7 +2369,7 @@ function cp_page_open(string $title): void
         ? (trim((string)($cpMe['fullname'] ?? '')) !== '' ? (string)$cpMe['fullname'] : (string)($cpMe['email'] ?? ''))
         : '';
     $cpPhoto = ($cpMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($cpMe['id'] ?? 0)) : '';
-    $cpAvatar = $cpPhoto !== '' ? $cpPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $cpAvatar = $cpPhoto !== '' ? $cpPhoto : repdoc_url($cpIsAdmin ? 'admin/assets/image/avatar.svg?v=1' : 'src/assets/image/avatar-udc.svg?v=1');
     $cpPanelHome = $cpIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
     $cpProfile = $cpIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $cpRoleTag = $cpIsAdmin ? 'Admin' : 'UDC Panel';

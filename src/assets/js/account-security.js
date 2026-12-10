@@ -47,7 +47,7 @@
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         }).then(function (res) {
             var fresh = res.headers.get('X-CSRF-Token');
-            if (fresh) csrf = fresh;
+            if (fresh) { csrf = fresh; window.__acctsecCsrf = fresh; }
             return res.json();
         });
     }

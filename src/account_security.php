@@ -524,7 +524,7 @@ if (!function_exists('repdoc_acctsec_render')) {
     <div class="acctsec-toasts" data-toasts aria-live="polite"></div>
 </div>
 <script>window.__acctsecCsrf = <?= json_encode(csrf_token()) ?>;</script>
-<script defer src="<?= e(repdoc_url('src/assets/js/account-security.js?v=1')) ?>"></script>
+<script defer src="<?= e(repdoc_url('src/assets/js/account-security.js?v=2')) ?>"></script>
         <?php
     }
 }
@@ -763,15 +763,19 @@ if (!function_exists('repdoc_profile_edit_modal')) {
         lab.textContent = 'অপেক্ষা করুন…';
         var body = new FormData(form);
         body.set('action', 'profile');
-        body.set('csrf_token', csrf);
+        body.set('csrf_token', window.__acctsecCsrf || csrf);
+        var ctrl = ('AbortController' in window) ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
         fetch(window.location.pathname, {
             method: 'POST', body: body, credentials: 'same-origin',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: ctrl ? ctrl.signal : undefined
         }).then(function (res) {
             var fresh = res.headers.get('X-CSRF-Token');
             if (fresh) { csrf = fresh; window.__acctsecCsrf = fresh; }
             return res.json();
         }).then(function (res) {
+            if (timer) clearTimeout(timer);
             modal.dataset.loading = '';
             btn.disabled = false;
             spin.hidden = true;
@@ -790,12 +794,15 @@ if (!function_exists('repdoc_profile_edit_modal')) {
             } else {
                 toast(res.error || 'প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।');
             }
-        }).catch(function () {
+        }).catch(function (err) {
+            if (timer) clearTimeout(timer);
             modal.dataset.loading = '';
             btn.disabled = false;
             spin.hidden = true;
             lab.textContent = 'সেভ করুন';
-            toast('সংযোগে সমস্যা হয়েছে — আবার চেষ্টা করুন।');
+            toast(err && err.name === 'AbortError'
+                ? 'সময় বেশি লাগছে — নেটওয়ার্ক চেক করে আবার চেষ্টা করুন।'
+                : 'সংযোগে সমস্যা হয়েছে — আবার চেষ্টা করুন।');
         });
     });
 })();

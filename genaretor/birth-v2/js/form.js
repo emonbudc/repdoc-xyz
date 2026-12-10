@@ -489,7 +489,7 @@ document.getElementById('birthForm').addEventListener('submit', function(e) {
         if (!f.value) { f.classList.add('invalid'); f.classList.remove('valid'); ok = false; }
     });
     if (!ok) {
-        alert('অনুগ্রহ করে সমস্ত প্রয়োজনীয় ক্ষেত্র পূরণ করুন।');
+        showGenPop('অনুগ্রহ করে সমস্ত প্রয়োজনীয় ক্ষেত্র পূরণ করুন।', null);
         return;
     }
     ssSaveDraft();

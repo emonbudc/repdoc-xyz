@@ -30,6 +30,24 @@ $gSite      = repdoc_url('');
 $gLogo      = repdoc_url('tools/bdris-tools/assets/repdoc/logo.png');
 $gTools     = repdoc_url('tools/bdris-tools/');
 
+// Footer last-updated date (owner rule): latest mtime of this page,
+// the shared shell CSS and this tool's form.js, in Bangla (Dhaka).
+$gUpdatedTs = max(
+    (int)@filemtime(__FILE__),
+    (int)@filemtime(dirname(__DIR__) . '/assets/gen-shell.css'),
+    (int)@filemtime(__DIR__ . '/js/form.js')
+);
+if ($gUpdatedTs <= 0) {
+    $gUpdatedTs = time();
+}
+$gUpdatedDt = (new DateTimeImmutable('@' . $gUpdatedTs))->setTimezone(new DateTimeZone('Asia/Dhaka'));
+$gBnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+$gUpdated = strtr(
+    $gUpdatedDt->format('j') . ' ' . $gBnMonths[(int)$gUpdatedDt->format('n') - 1] . ' ' . $gUpdatedDt->format('Y'),
+    ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']
+);
+
+
 // Admin-only preview record. Open /genaretor/death/?demo=1 to load it.
 $repdocDemoMode = $gIsAdmin && (($_GET['demo'] ?? '') === '1');
 $repdocDemoRecord = [
@@ -76,7 +94,7 @@ $repdocDemoRecord = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=3')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -370,7 +388,7 @@ $repdocDemoRecord = [
         <?php bt_house_ad(); ?>
     </div>
   </main>
-  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>মৃত্যু নিবন্ধন প্রতিলিপি</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="<?php echo gen_h($gSite); ?>">হোম</a><a href="<?php echo gen_h($gTools . 'index.php'); ?>">BDRIS টুলস</a><a href="<?php echo gen_h($gTools . 'saved.php'); ?>">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>মৃত্যু নিবন্ধন প্রতিলিপি</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="<?php echo gen_h($gSite); ?>">হোম</a><a href="<?php echo gen_h($gTools . 'index.php'); ?>">BDRIS টুলস</a><a href="<?php echo gen_h($gTools . 'saved.php'); ?>">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে<span class="bd-footer-updated">সর্বশেষ আপডেট: <?php echo gen_h($gUpdated); ?></span></div></div></footer>
 </div>
 </div>
 
@@ -515,6 +533,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
-<script src="js/form.js?v=8" defer></script>
+<script src="js/form.js?v=9" defer></script>
 </body>
 </html>

@@ -601,6 +601,9 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=3">
     <?php endif; ?>
     <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=13">
+    <?php if ($active === 'users.php'): ?>
+        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=1">
+    <?php endif; ?>
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">
     <?php endif; ?>

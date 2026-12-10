@@ -182,9 +182,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         @chmod(REPDOC_ROOT . '/' . $selfieRel, 0600);
                         $db = repdoc_db();
                         try {
-                            $db->prepare('INSERT INTO twofa_reset_requests (user_id, code_hash, nid_path, selfie_path, status, ip, created_at)
-                                          VALUES (?, ?, ?, ?, \'pending\', ?, ?)')
-                               ->execute([$userId, $hash, $nidRel, $selfieRel, repdoc_request_ip(), date('Y-m-d H:i:s')]);
+                            $reason = substr(trim((string) ($_POST['reason'] ?? '')), 0, 255);
+                            $db->prepare('INSERT INTO twofa_reset_requests (user_id, code_hash, nid_path, selfie_path, reason, status, ip, created_at)
+                                          VALUES (?, ?, ?, ?, ?, \'pending\', ?, ?)')
+                               ->execute([$userId, $hash, $nidRel, $selfieRel, $reason, repdoc_request_ip(), date('Y-m-d H:i:s')]);
                             $done = true;
                             $clearState();
                         } catch (Throwable $e) {
@@ -330,6 +331,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="field">
                             <label for="selfie">আপনার সেলফি (JPG/PNG, সর্বোচ্চ ৫ MB)</label>
                             <input type="file" id="selfie" name="selfie" accept="image/jpeg,image/png" required>
+                        </div>
+                        <div class="field">
+                            <label for="reason">রিসেটের কারণ (ঐচ্ছিক)</label>
+                            <input type="text" id="reason" name="reason" maxlength="255"
+                                   placeholder="যেমন: ফোন বদল — Authenticator হারিয়েছে">
                         </div>
                         <button type="submit" class="btn btn-primary login-submit">
                             আবেদন জমা দিন

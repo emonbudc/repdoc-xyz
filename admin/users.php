@@ -2,20 +2,20 @@
 declare(strict_types=1);
 
 /**
- * Repdoc — admin: the unified user page (owner decision, 2026-12-08).
+ * Repdoc — admin: Users & Balance (unified user page).
  *
- * Everything about a user lives here: accounts, roles, entrepreneur
- * applications + profiles, credit balances (every change is written to
- * the ledger) and subscriptions (payment-request queue, manual grants,
- * plan/bKash settings, credit→subscription migration). One database —
- * the users table carries role + balance; entrepreneur_apps (matched
- * by email) carries the UDC profile; subscription_requests/grants
- * carry subscriptions. The dedicated entrepreneur.php (create-UDC form,
- * ID-document review) and subscriptions.php pages remain as deep
- * links, but day-to-day work happens on this page.
+ * UI + actions follow the approved preview Space exactly: stat grid,
+ * segment/search filter bar, the 2FA reset queue as its OWN card,
+ * the subscription-payment and entrepreneur-application queues, a
+ * 7-column user table (with the নিরাপত্তা (2FA · ডিভাইস) column),
+ * a per-row action menu and ONE reusable modal shell whose forms
+ * POST to the handlers below. Per-user deep editing lives in
+ * admin/user-edit.php. Backend logic stays in src/ (subscription,
+ * entrepreneur_account, totp, device_auth, bootstrap).
  */
 
 require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/includes/user-admin.php';
 require_once dirname(__DIR__) . '/src/entrepreneur_account.php';
 
 $db    = repdoc_db();
@@ -34,10 +34,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     $returnQ      = (string) ($_POST['return_q'] ?? '');
     $returnStatus = (string) ($_POST['return_status'] ?? '');
     $returnRole   = (string) ($_POST['return_role'] ?? '');
+    $returnSeg    = (string) ($_POST['return_seg'] ?? '');
+    $returnPage   = (int) ($_POST['return_page'] ?? 0);
     $back   = 'users.php?' . http_build_query(array_filter([
         'q'      => $returnQ,
         'status' => $returnStatus,
         'role'   => $returnRole,
+        'seg'    => $returnSeg,
+        'page'   => $returnPage > 1 ? $returnPage : '',
     ], static fn($v) => $v !== ''));
 
     // ── Queue + settings actions (no user_id target) ──
@@ -52,6 +56,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $decision = (string) ($_POST['decision'] ?? '');
             $res = repdoc_totp_reset_decide($reqId, $decision);
             flash_set($res['ok'] ? 'ok' : 'error', $res['message']);
+            redirect($back);
+        }
+
+        if ($action === 'create_user') {
+            $name  = trim((string) ($_POST['fullname'] ?? ''));
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $phone = trim((string) ($_POST['phone'] ?? ''));
+            $target = (string) ($_POST['role_target'] ?? 'user');
+            if (!in_array($target, ['user', 'entrepreneur', 'admin'], true)) $target = 'user';
+            if ($name === '') {
+                flash_set('error', 'ইউজারের নাম লিখুন।');
+                redirect($back);
+            }
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                flash_set('error', 'সঠিক ইমেইল ঠিকানা দিন।');
+                redirect($back);
+            }
+            $st = $db->prepare('SELECT id FROM users WHERE email = ?');
+            $st->execute([$email]);
+            if ($st->fetchColumn()) {
+                flash_set('error', 'এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে।');
+                redirect($back);
+            }
+            $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+            $tempPw = 'Rd';
+            for ($i = 0; $i < 8; $i++) $tempPw .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            $db->prepare("INSERT INTO users (fullname, email, phone, password, role, status, balance, created_at)
+                          VALUES (?, ?, ?, ?, 'user', 'approved', 0, ?)")
+               ->execute([$name, $email, $phone, password_hash($tempPw, PASSWORD_DEFAULT), date('Y-m-d H:i:s')]);
+            $newId = (int) $db->lastInsertId();
+            if ($target !== 'user' && $newId > 0) {
+                ua_apply_role($db, $newId, $target, $selfId);
+            }
+            flash_set('ok', 'নতুন ইউজার তৈরি হয়েছে। অস্থায়ী পাসওয়ার্ড: ' . $tempPw . ' — ইউজারকে এখনই জানিয়ে দিন; পরে এটি আর দেখা যাবে না।');
             redirect($back);
         }
 
@@ -165,47 +203,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         switch ($action) {
             case 'approve':
                 $db->prepare("UPDATE users SET status = 'approved' WHERE id = ?")->execute([$userId]);
-                flash_set('ok', 'User approved.');
+                flash_set('ok', 'ইউজার অনুমোদন করা হয়েছে।');
                 break;
 
             case 'reject':
                 if ($userId === $selfId) {
-                    flash_set('error', 'You cannot deactivate your own account.');
+                    flash_set('error', 'নিজের অ্যাকাউন্ট বন্ধ করা যাবে না।');
                     break;
                 }
                 $db->prepare("UPDATE users SET status = 'rejected' WHERE id = ?")->execute([$userId]);
-                flash_set('ok', 'User deactivated (rejected).');
+                flash_set('ok', 'অ্যাকাউন্ট বন্ধ করা হয়েছে।');
                 break;
 
             case 'delete':
                 if ($userId === $selfId) {
-                    flash_set('error', 'You cannot delete your own account.');
+                    flash_set('error', 'নিজের অ্যাকাউন্ট মুছা যাবে না।');
                     break;
                 }
                 $db->prepare('DELETE FROM users WHERE id = ?')->execute([$userId]);
-                flash_set('ok', 'User deleted. (Transaction records are kept.)');
+                flash_set('ok', 'ইউজার মুছে ফেলা হয়েছে। (লেনদেনের রেকর্ড থেকে যাবে।)');
                 break;
 
             case 'role':
-                if ($userId === $selfId) {
-                    flash_set('error', 'You cannot change your own role.');
-                    break;
+                $target = (string) ($_POST['role_target'] ?? '');
+                if ($target === '') {
+                    // Legacy two-way posts: role=admin|user.
+                    $target = ((string) ($_POST['role'] ?? 'user')) === 'admin' ? 'admin' : 'user';
                 }
-                $role = ((string) ($_POST['role'] ?? 'user')) === 'admin' ? 'admin' : 'user';
-                $db->prepare('UPDATE users SET role = ? WHERE id = ?')->execute([$role, $userId]);
-                flash_set('ok', $role === 'admin' ? 'Made admin.' : 'Made regular user.');
+                $res = ua_apply_role($db, $userId, $target, $selfId);
+                flash_set($res['ok'] ? 'ok' : 'error', $res['message']);
                 break;
 
             case 'password':
                 $new = (string) ($_POST['new_password'] ?? '');
-                if (strlen($new) < 6) {
-                    flash_set('error', 'Password must be at least 6 characters.');
+                if (strlen($new) < 8) {
+                    flash_set('error', 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
                     break;
                 }
                 $db->prepare('UPDATE users SET password = ? WHERE id = ?')
                    ->execute([password_hash($new, PASSWORD_DEFAULT), $userId]);
                 repdoc_device_unbind($userId);
-                flash_set('ok', 'Password changed.');
+                flash_set('ok', 'পাসওয়ার্ড সেট করা হয়েছে। ইউজারের সব সেশন শেষ হয়ে গেছে।');
                 break;
 
             case 'device_reset':
@@ -228,11 +266,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $amount = (int) ($_POST['amount'] ?? 0);
                 $note   = trim((string) ($_POST['note'] ?? ''));
                 if ($amount === 0) {
-                    flash_set('error', 'Enter an amount (positive to add, negative to deduct).');
+                    flash_set('error', 'সঠিক পরিমাণ লিখুন (যেমন 500 বা -200)।');
                     break;
                 }
                 $result = adjust_balance($userId, $amount, $note !== '' ? $note : 'admin-adjust', $selfId);
-                flash_set($result['ok'] ? 'ok' : 'error', $result['message']);
+                flash_set($result['ok'] ? 'ok' : 'error', $result['ok']
+                    ? 'ব্যালেন্স আপডেট হয়েছে। নতুন ব্যালেন্স: ' . ua_bn_money((int) ($result['balance'] ?? 0))
+                    : $result['message']);
                 break;
 
             default:
@@ -294,7 +334,6 @@ function admin_user_find(?PDO $db, int $userId): ?array
     }
 }
 
-/** One table row — used by the initial render and by live action replies. */
 /** user_id => enrolled_at for accounts with a 2FA enrollment (src/totp.php). */
 function admin_totp_map(): array
 {
@@ -312,202 +351,110 @@ function admin_totp_map(): array
     return $map;
 }
 
+/** Subscription chip HTML for one user (preview wording). */
+function admin_sub_chip(?PDO $db, int $uid): string
+{
+    $info = ua_sub_info($db, $uid);
+    if ($info['until'] === '') {
+        return '<span class="adm-chip adm-chip-sub-off">নেই (ফ্রি)</span>';
+    }
+    if ($info['active']) {
+        $days = (int) ($info['days_left'] ?? 0);
+        if ($days <= 30) {
+            $txt = $days <= 0 ? 'আজ শেষ হচ্ছে' : 'শেষ হতে ' . ua_bn_num($days) . ' দিন বাকি';
+            return '<span class="adm-chip adm-chip-sub-exp">' . $txt . '</span>';
+        }
+        return '<span class="adm-chip adm-chip-sub-on">সক্রিয় · ' . e($info['plan_label']) . '</span>';
+    }
+    $ago = (int) floor((time() - (strtotime($info['until']) ?: time())) / 86400);
+    return '<span class="adm-chip adm-chip-sub-exp">মেয়াদ শেষ · ' . ua_bn_num(max(0, $ago)) . ' দিন আগে</span>';
+}
+
+/** Plain-text subscription summary for the details modal. */
+function admin_sub_text(?PDO $db, int $uid): string
+{
+    $info = ua_sub_info($db, $uid);
+    if ($info['until'] === '') return 'নেই (ফ্রি)';
+    if ($info['active']) {
+        return 'সক্রিয় · ' . $info['plan_label'] . ' · মেয়াদ ' . ua_bn_date($info['until']) . ' পর্যন্ত';
+    }
+    return 'মেয়াদ শেষ (' . ua_bn_date($info['until']) . ')';
+}
+
+/** One table row — used by the initial render and by live action replies. */
 function admin_user_row(array $u, int $selfId, string $q, string $status, string $role): string
 {
+    $db = $GLOBALS['db'] ?? null;
     $uid = (int) $u['id'];
-    $isSelf = $uid === $selfId;
-    $entMap = admin_ent_map($GLOBALS['db'] ?? null);
-    $subMap = admin_sub_map($GLOBALS['db'] ?? null);
+    $entMap = admin_ent_map($db);
     $entUnion = $entMap[strtolower(trim((string) ($u['email'] ?? '')))] ?? null;
-    $subUntil = $subMap[$uid] ?? '';
-    $uInitial = strtoupper((string) mb_substr($u['fullname'] !== '' ? $u['fullname'] : $u['email'], 0, 1, 'UTF-8'));
-    $menuId = 'menu-' . $uid;
+    $roleKey = (string) ($u['role'] ?? '') === 'admin' ? 'admin' : ($entUnion !== null ? 'entrepreneur' : 'user');
+    $totpOn = isset(admin_totp_map()[$uid]);
+    $devRow = ua_device_map($db)[$uid] ?? null;
+    $devLabel = $devRow ? trim((string) ($devRow['label'] ?? '')) : '';
+    $statusChip = match ((string) ($u['status'] ?? '')) {
+        'approved' => '<span class="adm-chip adm-chip-ok">সক্রিয়</span>',
+        'pending'  => '<span class="adm-chip adm-chip-amber">পেন্ডিং</span>',
+        default    => '<span class="adm-chip adm-chip-bad">বন্ধ</span>',
+    };
+    $roleChip = match ($roleKey) {
+        'admin'       => '<span class="adm-chip adm-chip-role-admin">অ্যাডমিন</span>',
+        'entrepreneur'=> '<span class="adm-chip adm-chip-role-ent">উদ্যোক্তা</span>',
+        default       => '<span class="adm-chip adm-chip-role-user">সাধারণ ইউজার</span>',
+    };
     ob_start();
     ?>
     <tr id="user-row-<?= $uid ?>">
         <td class="adm-cell-user">
             <span class="user-cell">
-                <span class="admin-avatar" aria-hidden="true"><?= e($uInitial !== '' ? $uInitial : 'U') ?></span>
+                <span class="admin-avatar" aria-hidden="true"><?= e(ua_initials((string) ($u['fullname'] ?? ''), (string) ($u['email'] ?? ''))) ?></span>
                 <span class="user-cell-text">
-                    <span class="cell-name">
-                        <?= e($u['fullname'] ?: '—') ?>
-                        <?php if ($isSelf): ?><span class="pill pill-admin">You</span><?php endif; ?>
-                    </span>
-                    <span class="cell-sub">#<?= $uid ?> · <?= e($u['email']) ?></span>
-                    <span class="cell-sub">Joined: <?= e((string) $u['created_at']) ?></span>
+                    <span class="cell-name"><?= e($u['fullname'] ?: '—') ?></span>
+                    <span class="cell-sub"><?= e($u['email']) ?></span>
+                    <span class="ub-status-under"><?= $statusChip ?></span>
                 </span>
             </span>
         </td>
-
-        <td data-label="মোবাইল"><?= !empty($u['phone']) ? e($u['phone']) : '—' ?></td>
-
-        <td data-label="ভূমিকা">
-            <?php if (((string) $u['role']) === 'admin'): ?>
-                <span class="adm-chip adm-chip-role-admin">অ্যাডমিন</span>
-            <?php elseif ($entUnion !== null): ?>
-                <span class="adm-chip adm-chip-role-ent">উদ্যোক্তা</span>
-            <?php else: ?>
-                <span class="adm-chip adm-chip-role-user">ব্যবহারকারী</span>
-            <?php endif; ?>
+        <td data-label="রোল"><?= $roleChip ?></td>
+        <td data-label="ব্যালেন্স"><span class="balance <?= ((int) $u['balance']) === 0 ? 'balance-zero' : '' ?>"><?= ua_bn_money((int) $u['balance']) ?></span></td>
+        <td data-label="সাবস্ক্রিপশন"><?= admin_sub_chip($db, $uid) ?></td>
+        <td data-label="নিরাপত্তা (2FA · ডিভাইস)">
+            <span class="ub-sec-cell">
+                <?php if ($totpOn): ?>
+                    <span class="adm-chip adm-chip-info">2FA: চালু আছে</span>
+                <?php else: ?>
+                    <span class="adm-chip adm-chip-sub-off">2FA: সেটআপ হয়নি</span>
+                <?php endif; ?>
+                <span class="ub-dev-line"><span class="material-icons" aria-hidden="true">devices</span>ডিভাইস: <b><?= $devLabel !== '' ? e($devLabel) : 'বাঁধা নেই' ?></b></span>
+            </span>
         </td>
-
-        <td data-label="ইউনিয়ন"><?= ($entUnion !== null && $entUnion !== '') ? e($entUnion) : '—' ?></td>
-
-        <td data-label="ব্যালেন্স"><span class="balance <?= ((int) $u['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $u['balance'] ?></span></td>
-
-        <td data-label="সাবস্ক্রিপশন">
-            <?php if ($subUntil !== ''): ?>
-                <span class="adm-chip adm-chip-sub-on">সক্রিয় · <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?></span>
-            <?php else: ?>
-                <span class="adm-chip adm-chip-sub-off">নেই</span>
-            <?php endif; ?>
-        </td>
-
-        <td data-label="স্ট্যাটাস">
-            <?php $statusLabels = ['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed']; ?>
-            <?php $chipCls = $u['status'] === 'approved' ? 'adm-chip-ok' : ($u['status'] === 'pending' ? 'adm-chip-amber' : 'adm-chip-bad'); ?>
-            <span class="adm-chip <?= $chipCls ?>"><?= e($statusLabels[$u['status']] ?? $u['status']) ?></span>
-            <span class="cell-sub" style="display:block">2FA: <?= isset(admin_totp_map()[$uid]) ? 'চালু আছে' : 'সেটআপ হয়নি' ?></span>
-        </td>
-
+        <td data-label="যোগদান"><?= ua_bn_date((string) ($u['created_at'] ?? '')) ?></td>
         <td class="adm-cell-actions">
-            <div class="row-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-action-menu
-                        aria-expanded="false" aria-controls="<?= $menuId ?>"
-                        aria-label="Actions for <?= e($u['email']) ?>">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-dots"/></svg>
-                    <span>Actions</span>
+            <div class="ub-row-actions">
+                <button type="button" class="ub-icon-btn" data-ub-act="details" data-uid="<?= $uid ?>" aria-label="বিবরণ">
+                    <span class="material-icons" aria-hidden="true">visibility</span>
                 </button>
-                <div class="action-menu" id="<?= $menuId ?>" hidden>
-                    <p class="action-menu-head"><?= e($u['fullname'] !== '' ? $u['fullname'] : $u['email']) ?></p>
-                    <p class="action-menu-label">ভূমিকা ও স্ট্যাটাস</p>
-                <?php if ($u['status'] !== 'approved'): ?>
-                    <form method="post" action="users.php" data-live>
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="approve">
-                        <input type="hidden" name="user_id" value="<?= $uid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                        <button type="submit" class="btn btn-primary btn-sm" aria-label="Approve <?= e($u['email']) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-check"/></svg>
-                            <span>Approve</span>
-                        </button>
-                    </form>
-                <?php endif; ?>
-
-                    <div class="action-menu-group">
-                        <p class="action-menu-label">ব্যালেন্স সমন্বয় · <span class="balance"><?= (int) $u['balance'] ?></span></p>
-                        <form method="post" action="users.php" class="action-menu-form" data-live>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="balance">
-                            <input type="hidden" name="user_id" value="<?= $uid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                            <input type="number" name="amount" value="" step="1"
-                                   aria-label="Adjustment amount for <?= e($u['email']) ?>" placeholder="+ / -">
-                            <input type="text" name="note" value=""
-                                   aria-label="Reason" placeholder="Reason (optional)">
-                            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-                        </form>
-                    </div>
-
-                    <div class="action-menu-group">
-                        <p class="action-menu-label">সাবস্ক্রিপশন — মাস দিন<?php if ($subUntil !== ''): ?> · বর্তমান মেয়াদ <?= e(date('d M Y', strtotime($subUntil) ?: time())) ?> পর্যন্ত<?php endif; ?></p>
-                        <form method="post" action="users.php" class="action-menu-form">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="grant_sub">
-                            <input type="hidden" name="user_id" value="<?= $uid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                            <input type="number" name="months" value="1" min="1" max="120" step="1"
-                                   aria-label="Subscription months for <?= e($u['email']) ?>">
-                            <button type="submit" class="btn btn-primary btn-sm">Grant</button>
-                        </form>
-                    </div>
-
-                    <div class="action-menu-group">
-                        <p class="action-menu-label">ডিভাইস</p>
-                        <form method="post" action="users.php" data-live
-                              onsubmit="return confirm('এই ইউজারের বাঁধা ডিভাইস মুছে যাবে। পরের লগইনে নতুন ডিভাইস বাঁধা হবে। Continue?')">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="device_reset">
-                            <input type="hidden" name="user_id" value="<?= $uid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                            <button type="submit" class="btn btn-secondary btn-sm">
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-shield"/></svg>
-                                <span>ডিভাইস রিসেট</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="action-menu-group">
-                        <p class="action-menu-label">পাসওয়ার্ড সেট করুন</p>
-                        <form method="post" action="users.php" class="action-menu-form" data-live>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="password">
-                            <input type="hidden" name="user_id" value="<?= $uid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                            <input type="text" name="new_password" value=""
-                                   aria-label="New password for <?= e($u['email']) ?>" placeholder="New password">
-                            <button type="submit" class="btn btn-secondary btn-sm">Change</button>
-                        </form>
-                    </div>
-
-                <?php if (!$isSelf): ?>
-                    <?php if ($u['status'] !== 'rejected'): ?>
-                        <form method="post" action="users.php" data-live>
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="reject">
-                            <input type="hidden" name="user_id" value="<?= $uid ?>">
-                            <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                            <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                            <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                            <button type="submit" class="btn btn-secondary btn-sm" aria-label="Deactivate <?= e($u['email']) ?>">
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-x"/></svg>
-                                <span>Deactivate</span>
-                            </button>
-                        </form>
-                    <?php endif; ?>
-
-                    <form method="post" action="users.php" data-live>
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="role">
-                        <input type="hidden" name="user_id" value="<?= $uid ?>">
-                        <input type="hidden" name="role" value="<?= ((string) $u['role']) === 'admin' ? 'user' : 'admin' ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-users"/></svg>
-                            <span><?= ((string) $u['role']) === 'admin' ? 'Make user' : 'Make admin' ?></span>
-                        </button>
-                    </form>
-
-                    <div class="action-menu-group is-danger">
-                        <p class="action-menu-label">বিপদ অঞ্চল</p>
-                    <form method="post" action="users.php" data-live
-                          onsubmit="return confirm('This user will be deleted. Continue?')">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="user_id" value="<?= $uid ?>">
-                        <input type="hidden" name="return_q" value="<?= e($q) ?>">
-                        <input type="hidden" name="return_status" value="<?= e($status) ?>">
-                        <input type="hidden" name="return_role" value="<?= e($role) ?>">
-                        <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete <?= e($u['email']) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>
-                            <span>Delete</span>
-                        </button>
-                    </form>
-                    </div>
-                <?php endif; ?>
-                </div><!-- /action-menu -->
+                <a class="ub-icon-btn" href="user-edit.php?id=<?= $uid ?>" aria-label="সম্পাদনা">
+                    <span class="material-icons" aria-hidden="true">edit</span>
+                </a>
+                <span class="ub-menu-wrap">
+                    <button type="button" class="ub-icon-btn" data-ub-menu="<?= $uid ?>" aria-expanded="false" aria-label="আরও অ্যাকশন">
+                        <span class="material-icons" aria-hidden="true">more_vert</span>
+                    </button>
+                    <span class="ub-menu" id="ub-menu-<?= $uid ?>" hidden>
+                        <button type="button" class="ub-menu-item" data-ub-act="edit" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">edit</span>সম্পাদনা</button>
+                        <button type="button" class="ub-menu-item" data-ub-act="approve" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">check_circle</span>অনুমোদন</button>
+                        <button type="button" class="ub-menu-item" data-ub-act="balance" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">account_balance_wallet</span>ব্যালেন্স</button>
+                        <button type="button" class="ub-menu-item" data-ub-act="password" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">lock_reset</span>পাসওয়ার্ড</button>
+                        <span class="ub-menu-sep" aria-hidden="true"></span>
+                        <p class="ub-menu-label">নিরাপত্তা</p>
+                        <button type="button" class="ub-menu-item" data-ub-act="security" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">verified_user</span>2FA ও ডিভাইস</button>
+                        <button type="button" class="ub-menu-item" data-ub-act="device_reset" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">phonelink_erase</span>ডিভাইস রিসেট</button>
+                        <button type="button" class="ub-menu-item" data-ub-act="role" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">admin_panel_settings</span>রোল বদল</button>
+                        <button type="button" class="ub-menu-item is-danger" data-ub-act="close" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">block</span>বন্ধ করুন</button>
+                        <button type="button" class="ub-menu-item is-danger" data-ub-act="delete" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">delete</span>মুছুন</button>
+                    </span>
+                </span>
             </div>
         </td>
     </tr>
@@ -536,13 +483,21 @@ function admin_users_live_payload(?PDO $db, string $action, int $userId, int $se
     return $payload + admin_live_counters($db);
 }
 
-// ── Filters ──────────────────────────────────────────────────────
+// ── Filters: segment (all|udc|sub) + search + pagination ──
 $q      = trim((string) ($_GET['q'] ?? ''));
 $status = trim((string) ($_GET['status'] ?? ''));
 $role   = trim((string) ($_GET['role'] ?? ''));
+$seg    = trim((string) ($_GET['seg'] ?? ''));
+if (!in_array($seg, ['all', 'udc', 'sub'], true)) {
+    $seg = $role === 'entrepreneur' ? 'udc' : 'all';
+}
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 20;
 
 $users = [];
+$totalFiltered = 0;
 $totalUsers = 0;
+$sumBalance = 0;
 
 if ($db) {
     $where  = [];
@@ -553,6 +508,13 @@ if ($db) {
         $like = '%' . $q . '%';
         array_push($params, $like, $like, $like);
     }
+    if ($seg === 'udc') {
+        $where[] = "email IN (SELECT email FROM entrepreneur_apps WHERE status = 'approved')";
+    }
+    if ($seg === 'sub') {
+        $where[] = 'id IN (SELECT user_id FROM subscription_grants WHERE expires_at > ?)';
+        $params[] = date('Y-m-d H:i:s');
+    }
     if (in_array($status, ['pending', 'approved', 'rejected'], true)) {
         $where[] = 'status = ?';
         $params[] = $status;
@@ -561,23 +523,28 @@ if ($db) {
         $where[] = 'role = ?';
         $params[] = $role;
     }
-    if ($role === 'entrepreneur') {
-        $where[] = "email IN (SELECT email FROM entrepreneur_apps WHERE status = 'approved')";
-    }
 
-    $sql = 'SELECT * FROM users';
-    if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
-    $sql .= ' ORDER BY (status = \'pending\') DESC, id DESC LIMIT 200';
-
+    $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
     try {
-        $st = $db->prepare($sql);
+        $st = $db->prepare('SELECT COUNT(*) FROM users' . $whereSql);
+        $st->execute($params);
+        $totalFiltered = (int) $st->fetchColumn();
+
+        $totalPages = max(1, (int) ceil($totalFiltered / $perPage));
+        if ($page > $totalPages) $page = $totalPages;
+        $offset = ($page - 1) * $perPage;
+
+        $st = $db->prepare('SELECT * FROM users' . $whereSql . " ORDER BY (status = 'pending') DESC, id DESC LIMIT $perPage OFFSET $offset");
         $st->execute($params);
         $users = $st->fetchAll();
+
         $totalUsers = (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn();
+        $sumBalance = (int) $db->query('SELECT COALESCE(SUM(balance), 0) FROM users')->fetchColumn();
     } catch (Throwable $e) {
         $db = null;
     }
 }
+$totalPages = max(1, (int) ceil($totalFiltered / $perPage));
 
 $live = admin_live_counters($db);
 
@@ -602,7 +569,14 @@ if ($db) {
 }
 $pendingTotpReqs = $db ? repdoc_totp_reset_pending_all() : [];
 $entCount = count(admin_ent_map($db));
-$subCount = count(admin_sub_map($db));
+$subCount = 0;
+if ($db) {
+    try {
+        $subCount = (int) $db->query("SELECT COUNT(DISTINCT user_id) FROM subscription_grants WHERE expires_at > '" . date('Y-m-d H:i:s') . "'")->fetchColumn();
+    } catch (Throwable $e) {
+        $subCount = count(admin_sub_map($db));
+    }
+}
 $subSettings = repdoc_subscription_settings();
 $subPlanRows = [];
 foreach (repdoc_subscription_default_plans() as $def) {
@@ -617,20 +591,52 @@ if ($db) {
     }
 }
 
+// ── Data for the modal shell JS (per-user + per-request summaries) ──
+$ubUsersJs = [];
+foreach ($users as $u) {
+    $uid = (int) $u['id'];
+    $devRow = ua_device_map($db)[$uid] ?? null;
+    $ubUsersJs[$uid] = [
+        'name'       => (string) ($u['fullname'] ?: $u['email']),
+        'email'      => (string) $u['email'],
+        'roleKey'    => ua_role_key($db, $u),
+        'status'     => (string) $u['status'],
+        'balance'    => (int) $u['balance'],
+        'balanceTxt' => ua_bn_money((int) $u['balance']),
+        'subTxt'     => admin_sub_text($db, $uid),
+        'totp'       => isset(admin_totp_map()[$uid]),
+        'totpTxt'    => isset(admin_totp_map()[$uid]) ? 'চালু আছে' : 'সেটআপ হয়নি',
+        'device'     => $devRow ? trim((string) ($devRow['label'] ?? '')) : '',
+        'joined'     => ua_bn_date((string) ($u['created_at'] ?? '')),
+        'editUrl'    => 'user-edit.php?id=' . $uid,
+    ];
+}
+$ubTfaJs = [];
+foreach ($pendingTotpReqs as $r) {
+    $rid = (int) $r['id'];
+    $ubTfaJs[$rid] = [
+        'name'    => (string) ($r['fullname'] ?? ''),
+        'email'   => (string) ($r['email'] ?? ''),
+        'time'    => ua_bn_date((string) ($r['created_at'] ?? ''), true),
+        'reason'  => (string) ($r['reason'] ?? ''),
+        'nidUrl'  => '2fa-doc.php?request_id=' . $rid . '&kind=nid',
+        'selfUrl' => '2fa-doc.php?request_id=' . $rid . '&kind=selfie',
+    ];
+}
+$ubReturn = [
+    'q' => $q, 'status' => $status, 'role' => $role,
+    'seg' => $seg, 'page' => $page,
+];
+
 admin_page_start('Users & Balance', 'users.php');
 admin_notice();
 ?>
 
-<div class="admin-page-head dash-head">
+<div class="admin-page-head">
     <div>
-        <p class="kicker">Accounts</p>
-        <h1 class="admin-title">Users, Entrepreneurs, Balance &amp; Subscriptions</h1>
-        <p class="admin-sub">সব এক পেজে: অ্যাকাউন্ট অনুমোদন, রোল, উদ্যোক্তা আবেদন, ব্যালেন্স ও সাবস্ক্রিপশন। Actions apply on the spot — the page only reloads when you switch sections.</p>
+        <h1 class="admin-title">Users &amp; Balance</h1>
+        <p class="admin-sub">এক পেজেই ইউজার, উদ্যোক্তা, ব্যালেন্স ও সাবস্ক্রিপশন — সঙ্গে প্রতিটি ইউজারের 2FA অবস্থা, বাঁধা ডিভাইস ও ডিভাইস রিসেট।</p>
     </div>
-    <span class="adm-head-chip">মোট ব্যবহারকারী <strong data-live-stat="users"><?= $live['stats']['users'] ?></strong></span>
-    <?php if ($live['pending'] > 0): ?>
-        <a class="btn btn-primary btn-sm" href="users.php?status=pending" data-live-pending-pill>Review pending (<?= number_format($live['pending']) ?>)</a>
-    <?php endif; ?>
 </div>
 
 <?php if (!$db): ?>
@@ -639,41 +645,116 @@ admin_notice();
 
 <div class="stat-grid">
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">group</span></span>
         <span class="stat-text">
-            <span class="k">মোট ব্যবহারকারী</span>
-            <span class="v" data-live-stat="users"><?= $live['stats']['users'] ?></span>
-            <span class="s"><?= $live['stats']['users_active'] ?> active accounts</span>
+            <span class="k">মোট ইউজার</span>
+            <span class="v"><?= ua_bn_num(number_format($totalUsers)) ?></span>
+            <span class="s">নিবন্ধিত অ্যাকাউন্ট</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">storefront</span></span>
         <span class="stat-text">
-            <span class="k">উদ্যোক্তা</span>
-            <span class="v"><?= number_format($entCount) ?></span>
-            <span class="s">অনুমোদিত UDC প্রোফাইল · <span data-live-stat="users_pending"><?= $live['stats']['users_pending'] ?></span> pending users</span>
+            <span class="k">উদ্যোক্তা (UDC)</span>
+            <span class="v"><?= ua_bn_num(number_format($entCount)) ?></span>
+            <span class="s">সক্রিয় উদ্যোক্তা প্যানেল</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">workspace_premium</span></span>
         <span class="stat-text">
-            <span class="k">সক্রিয়</span>
-            <span class="v" data-live-stat="users_active"><?= $live['stats']['users_active'] ?></span>
-            <span class="s">approved accounts</span>
+            <span class="k">সাবস্ক্রাইবার</span>
+            <span class="v"><?= ua_bn_num(number_format($subCount)) ?></span>
+            <span class="s">মেয়াদ চলমান</span>
         </span>
     </div>
     <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-wallet"/></svg></span>
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">account_balance_wallet</span></span>
         <span class="stat-text">
-            <span class="k">সাবস্ক্রিপশন সক্রিয়</span>
-            <span class="v"><?= number_format($subCount) ?></span>
-            <span class="s">মোট ব্যালেন্স <span data-live-stat="users_balance"><?= $live['stats']['users_balance'] ?></span> credits</span>
+            <span class="k">মোট ব্যালেন্স (ইউজারদের)</span>
+            <span class="v"><?= ua_bn_money($sumBalance) ?></span>
+            <span class="s"><?= ua_bn_num(count($pendingSubReqs)) ?>টি টপ-আপ অনুরোধ পেন্ডিং</span>
         </span>
     </div>
 </div>
 
-<div class="dash-grid">
-<div class="dash-main">
+<?php
+$segUrl = static function (string $s) use ($q, $status): string {
+    $params = array_filter([
+        'q' => $q,
+        'seg' => $s === 'all' ? '' : $s,
+        'status' => $status,
+    ], static fn($v) => $v !== '');
+    return 'users.php' . ($params ? '?' . http_build_query($params) : '');
+};
+?>
+<div class="ub-filterbar">
+    <div class="adm-segments" role="navigation" aria-label="ইউজার ফিল্টার">
+        <a class="adm-seg<?= $seg === 'all' ? ' is-active' : '' ?>" href="<?= e($segUrl('all')) ?>">সব ইউজার <?= ua_bn_num(number_format($totalUsers)) ?></a>
+        <a class="adm-seg<?= $seg === 'udc' ? ' is-active' : '' ?>" href="<?= e($segUrl('udc')) ?>">উদ্যোক্তা <?= ua_bn_num(number_format($entCount)) ?></a>
+        <a class="adm-seg<?= $seg === 'sub' ? ' is-active' : '' ?>" href="<?= e($segUrl('sub')) ?>">সাবস্ক্রাইবার <?= ua_bn_num(number_format($subCount)) ?></a>
+    </div>
+    <form class="ub-search" method="get" action="users.php" role="search">
+        <?php if ($seg !== 'all'): ?><input type="hidden" name="seg" value="<?= e($seg) ?>"><?php endif; ?>
+        <?php if ($status !== ''): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
+        <span class="material-icons" aria-hidden="true">search</span>
+        <input type="search" name="q" value="<?= e($q) ?>" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন…" aria-label="ইউজার খুঁজুন">
+        <button type="submit" class="btn btn-secondary btn-sm">খুঁজুন</button>
+    </form>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-primary" data-ub-create>
+        <span class="material-icons" aria-hidden="true" style="font-size:18px;vertical-align:-4px">person_add</span> নতুন ইউজার
+    </button>
+</div>
+
+<?php if ($pendingTotpReqs): ?>
+<div class="panel" id="tfa-queue" style="margin-bottom:16px">
+    <div class="panel-head">
+        <span style="display:inline-flex;align-items:center;gap:8px"><span class="material-icons" aria-hidden="true" style="font-size:20px;color:#1E4FE0">verified_user</span>2FA রিসেট আবেদন</span>
+        <span class="ub-count-amber"><?= ua_bn_num(count($pendingTotpReqs)) ?>টি পেন্ডিং</span>
+    </div>
+    <div class="panel-body">
+        <?php foreach ($pendingTotpReqs as $r): ?>
+            <?php $rid = (int) $r['id']; $rName = (string) ($r['fullname'] ?? ''); ?>
+            <div class="ub-queue-item">
+                <span class="admin-avatar" aria-hidden="true"><?= e(ua_initials($rName, (string) ($r['email'] ?? ''))) ?></span>
+                <div class="ub-qi-main">
+                    <div class="ub-qi-name"><?= e($rName !== '' ? $rName : '—') ?> <span class="adm-chip adm-chip-amber">পেন্ডিং</span></div>
+                    <div class="ub-qi-meta">
+                        <span><span class="material-icons" aria-hidden="true">mail</span><?= e((string) ($r['email'] ?? '')) ?></span>
+                        <span><span class="material-icons" aria-hidden="true">schedule</span><?= ua_bn_date((string) ($r['created_at'] ?? ''), true) ?></span>
+                        <?php if (!empty($r['reason'])): ?>
+                            <span><span class="material-icons" aria-hidden="true">smartphone</span>কারণ: <?= e((string) $r['reason']) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="ub-qi-chips">
+                        <span class="ub-vchip<?= !empty($r['nid_path']) ? '' : ' is-off' ?>"><span class="material-icons" aria-hidden="true">badge</span>NID সংযুক্ত</span>
+                        <span class="ub-vchip<?= !empty($r['selfie_path']) ? '' : ' is-off' ?>"><span class="material-icons" aria-hidden="true">photo_camera</span>সেলফি সংযুক্ত</span>
+                        <span class="ub-vchip"><span class="material-icons" aria-hidden="true">mark_email_read</span>ইমেইল কোড মিলেছে</span>
+                    </div>
+                    <div class="ub-qi-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" data-tfa="detail" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true" style="font-size:16px;vertical-align:-3px">visibility</span> বিস্তারিত যাচাই</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-tfa="approve" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true" style="font-size:16px;vertical-align:-3px">check</span> অনুমোদন — 2FA রিসেট</button>
+                        <button type="button" class="btn ub-btn-danger-o btn-sm" data-tfa="reject" data-rid="<?= $rid ?>">বাতিল</button>
+                        <button type="button" class="btn ub-btn-danger-o btn-sm" data-tfa="lock" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true" style="font-size:16px;vertical-align:-3px">lock</span> অ্যাকাউন্ট লক</button>
+                    </div>
+                </div>
+                <div class="ub-qi-thumbs">
+                    <a class="ub-thumb" href="2fa-doc.php?request_id=<?= $rid ?>&kind=nid" target="_blank" rel="noopener">
+                        <img src="2fa-doc.php?request_id=<?= $rid ?>&kind=nid" alt="NID কার্ড" loading="lazy">NID কার্ড
+                    </a>
+                    <a class="ub-thumb" href="2fa-doc.php?request_id=<?= $rid ?>&kind=selfie" target="_blank" rel="noopener">
+                        <img src="2fa-doc.php?request_id=<?= $rid ?>&kind=selfie" alt="সেলফি" loading="lazy">সেলফি
+                    </a>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="panel-body" style="padding-top:0">
+        <p class="admin-sub" style="margin:0">নিয়ম: প্যানেল থেকে সরাসরি 2FA রিসেট হয় না — ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন যাচাই করেই সিদ্ধান্ত হয়। অনুমোদন করলে পুরনো 2FA মুছে যাবে; ইউজার পরের লগইনে নতুন করে সেটআপ করবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>
+    </div>
+</div>
+<?php endif; ?>
 
 <?php if ($pendingSubReqs): ?>
 <div class="panel" style="margin-bottom:16px">
@@ -750,103 +831,23 @@ admin_notice();
 </div>
 <?php endif; ?>
 
-<?php if ($pendingTotpReqs): ?>
-<div class="panel" style="margin-bottom:16px">
-    <div class="panel-head">2FA রিসেট আবেদন — যাচাইয়ের অপেক্ষায় <span class="count"><?= count($pendingTotpReqs) ?></span></div>
-    <div class="table-wrap">
-        <table class="data">
-            <thead><tr><th>ব্যবহারকারী</th><th>তারিখ</th><th>ডকুমেন্ট</th><th></th></tr></thead>
-            <tbody>
-            <?php foreach ($pendingTotpReqs as $r): ?>
-                <tr>
-                    <td><span class="cell-name"><?= e((string) ($r['fullname'] ?? '')) ?></span><span class="cell-sub"><?= e((string) ($r['email'] ?? '')) ?></span></td>
-                    <td><?= e((string) $r['created_at']) ?></td>
-                    <td style="white-space:nowrap">
-                        <a class="btn btn-secondary btn-sm" href="2fa-doc.php?request_id=<?= (int) $r['id'] ?>&kind=nid" target="_blank" rel="noopener">NID</a>
-                        <a class="btn btn-secondary btn-sm" href="2fa-doc.php?request_id=<?= (int) $r['id'] ?>&kind=selfie" target="_blank" rel="noopener">সেলফি</a>
-                    </td>
-                    <td style="white-space:nowrap">
-                        <form method="post" action="users.php" style="display:inline">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="totp_reset_decide">
-                            <input type="hidden" name="request_id" value="<?= (int) $r['id'] ?>">
-                            <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">অনুমোদন</button>
-                            <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm">বাতিল</button>
-                            <button type="submit" name="decision" value="lock" class="btn btn-danger btn-sm" onclick="return confirm('অ্যাকাউন্টটি লক (বন্ধ) হয়ে যাবে — নিশ্চিত?')">অ্যাকাউন্ট লক</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-    <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">NID ও সেলফি মিলিয়ে যাচাই করুন। অনুমোদন = পুরনো Authenticator মুছে যাবে, পরের লগইনে নতুন সেটআপ বাধ্যতামূলক। সিদ্ধান্তের পর জমা দেওয়া ছবি মুছে ফেলা হয়।</p></div>
-</div>
-<?php endif; ?>
-
-<form class="filter-bar" method="get" action="users.php">
-    <div class="field">
-        <label for="q">Search</label>
-        <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Name, email or phone">
-    </div>
-    <div class="field">
-        <label for="status">Status</label>
-        <select id="status" name="status">
-            <option value="">All</option>
-            <?php foreach (['pending' => 'Pending', 'approved' => 'Active', 'rejected' => 'Closed'] as $val => $label): ?>
-                <option value="<?= e($val) ?>"<?= $status === $val ? ' selected' : '' ?>><?= e($label) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="field">
-        <label for="role">Role</label>
-        <select id="role" name="role">
-            <option value="">All</option>
-            <option value="user"<?= $role === 'user' ? ' selected' : '' ?>>User</option>
-            <option value="admin"<?= $role === 'admin' ? ' selected' : '' ?>>Admin</option>
-            <option value="entrepreneur"<?= $role === 'entrepreneur' ? ' selected' : '' ?>>উদ্যোক্তা (Entrepreneur)</option>
-        </select>
-    </div>
-    <div class="field" style="flex:0 0 auto">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-    </div>
-    <div class="field" style="flex:0 0 auto">
-        <a class="btn btn-secondary btn-sm" href="users.php">Reset</a>
-    </div>
-</form>
-
-<?php
-$segBase = 'users.php' . ($q !== '' ? '?q=' . urlencode($q) : '');
-$segSep  = $q !== '' ? '&' : '?';
-?>
-<div class="adm-segments" role="navigation" aria-label="User segments">
-    <a class="adm-seg<?= ($role === '' && $status === '') ? ' is-active' : '' ?>" href="<?= e($segBase) ?>">সকল</a>
-    <a class="adm-seg<?= $role === 'admin' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'role=admin') ?>">অ্যাডমিন</a>
-    <a class="adm-seg<?= $role === 'entrepreneur' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'role=entrepreneur') ?>">উদ্যোক্তা</a>
-    <a class="adm-seg<?= $role === 'user' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'role=user') ?>">সাধারণ</a>
-    <a class="adm-seg<?= $status === 'pending' ? ' is-active' : '' ?>" href="<?= e($segBase . $segSep . 'status=pending') ?>">পেন্ডিং</a>
-</div>
-
 <div class="panel">
-    <div class="panel-head">User list <span class="count">Showing <?= count($users) ?></span>
-        <a class="panel-link" href="users.php?status=pending">Pending only</a>
-    </div>
+    <div class="panel-head">ইউজার তালিকা <span class="count">মোট <?= ua_bn_num(number_format($totalFiltered)) ?> জন</span></div>
 
     <?php if (!$users): ?>
-        <div class="empty-state-sm">No users match this filter.</div>
+        <div class="empty-state-sm">কোনো ইউজার এই ফিল্টারে মেলেনি।</div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="data adm-users-table">
                 <thead>
                     <tr>
-                        <th>ব্যবহারকারী</th>
-                        <th>মোবাইল</th>
-                        <th>ভূমিকা</th>
-                        <th>ইউনিয়ন</th>
+                        <th>ইউজার</th>
+                        <th>রোল</th>
                         <th>ব্যালেন্স</th>
                         <th>সাবস্ক্রিপশন</th>
-                        <th>স্ট্যাটাস</th>
-                        <th>অ্যাকশন</th>
+                        <th>নিরাপত্তা (2FA · ডিভাইস)</th>
+                        <th>যোগদান</th>
+                        <th style="text-align:right">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -854,17 +855,34 @@ $segSep  = $q !== '' ? '&' : '?';
                 </tbody>
             </table>
         </div>
-        <div class="panel-body" style="padding-top:0">
-            <p class="admin-sub" style="margin:0">
-                A positive number adds credit, a negative number deducts it. Every change is stored in the transaction log.
-            </p>
+        <?php
+        $pageUrl = static function (int $p) use ($q, $seg, $status, $role): string {
+            $params = array_filter([
+                'q' => $q,
+                'seg' => $seg === 'all' ? '' : $seg,
+                'status' => $status,
+                'role' => $role,
+                'page' => $p > 1 ? $p : '',
+            ], static fn($v) => $v !== '');
+            return 'users.php' . ($params ? '?' . http_build_query($params) : '');
+        };
+        $winStart = max(1, min($page - 2, $totalPages - 4));
+        $winEnd = min($totalPages, $winStart + 4);
+        ?>
+        <div class="panel-body ub-pager">
+            <span class="admin-sub" style="margin:0">মোট <?= ua_bn_num(number_format($totalFiltered)) ?> জন · এই পেজে <?= ua_bn_num(count($users)) ?>টি সারি দেখানো হচ্ছে</span>
+            <span class="ub-pager-pages">
+                <a class="ub-page-btn<?= $page <= 1 ? ' is-disabled' : '' ?>" href="<?= e($pageUrl($page - 1)) ?>">আগের</a>
+                <?php for ($p = $winStart; $p <= $winEnd; $p++): ?>
+                    <a class="ub-page-btn<?= $p === $page ? ' is-active' : '' ?>" href="<?= e($pageUrl($p)) ?>"><?= ua_bn_num($p) ?></a>
+                <?php endfor; ?>
+                <a class="ub-page-btn<?= $page >= $totalPages ? ' is-disabled' : '' ?>" href="<?= e($pageUrl($page + 1)) ?>">পরের</a>
+            </span>
         </div>
     <?php endif; ?>
 </div>
 
-</div><!-- /dash-main -->
-
-<div class="dash-side">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px">
     <div class="panel">
         <div class="panel-head">Needs attention</div>
         <div class="panel-body attention-list">
@@ -882,7 +900,14 @@ $segSep  = $q !== '' ? '&' : '?';
                     <span class="attention-go" aria-hidden="true">→</span>
                 </a>
             <?php endif; ?>
-            <?php if ($live['pending'] === 0): ?>
+            <?php if ($pendingTotpReqs): ?>
+                <a class="attention-row" href="users.php#tfa-queue">
+                    <span class="attention-n"><?= count($pendingTotpReqs) ?></span>
+                    <span class="attention-t">2FA রিসেট আবেদন যাচাইয়ের অপেক্ষায়</span>
+                    <span class="attention-go" aria-hidden="true">→</span>
+                </a>
+            <?php endif; ?>
+            <?php if ($live['pending'] === 0 && !$pendingTotpReqs): ?>
                 <p class="empty-state-sm" style="padding:8px 0">All clear — nothing needs review.</p>
             <?php endif; ?>
         </div>
@@ -923,10 +948,9 @@ $segSep  = $q !== '' ? '&' : '?';
             <a class="adm-row-link" href="tool-manager.php"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-tag"/></svg>Tool Manager</a>
         </div>
     </div>
-</div><!-- /dash-side -->
-</div><!-- /dash-grid -->
+</div>
 
-<form class="panel" method="post" action="users.php" style="margin-bottom:16px">
+<form class="panel" method="post" action="users.php" style="margin-top:16px">
     <div class="panel-head">সাবস্ক্রিপশন — প্ল্যান ও পেমেন্ট সেটিংস</div>
     <div class="panel-body">
         <?= csrf_field() ?>
@@ -962,7 +986,7 @@ $segSep  = $q !== '' ? '&' : '?';
     </div>
 </form>
 
-<div class="panel">
+<div class="panel" style="margin-top:16px">
     <div class="panel-head">ক্রেডিট → সাবস্ক্রিপশন মাইগ্রেশন (একবারই)</div>
     <div class="panel-body">
         <p style="margin:0 0 10px">বর্তমানে <strong><?= $migratable ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট ৳<?= $migratableCredit ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
@@ -975,5 +999,311 @@ $segSep  = $q !== '' ? '&' : '?';
 </div>
 
 <?php endif; ?>
+
+<!-- ── One reusable modal shell (forms POST to users.php handlers) ── -->
+<div class="ub-backdrop" id="ubBackdrop" hidden>
+    <div class="ub-modal" id="ubModal" role="dialog" aria-modal="true" aria-labelledby="ubModalTitle">
+        <div class="ub-modal-head">
+            <span class="ub-modal-ico" id="ubModalIco"><span class="material-icons" aria-hidden="true">person</span></span>
+            <h2 class="ub-modal-title" id="ubModalTitle"></h2>
+            <button type="button" class="ub-modal-close" data-ub-close aria-label="বন্ধ করুন">
+                <span class="material-icons" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <form method="post" action="users.php" id="ubForm">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" id="ubFAction" value="">
+            <input type="hidden" name="user_id" id="ubFUser" value="">
+            <input type="hidden" name="request_id" id="ubFReq" value="">
+            <input type="hidden" name="decision" id="ubFDecision" value="">
+            <input type="hidden" name="return_q" value="<?= e($ubReturn['q']) ?>">
+            <input type="hidden" name="return_status" value="<?= e($ubReturn['status']) ?>">
+            <input type="hidden" name="return_role" value="<?= e($ubReturn['role']) ?>">
+            <input type="hidden" name="return_seg" value="<?= e($ubReturn['seg']) ?>">
+            <input type="hidden" name="return_page" value="<?= (int) $ubReturn['page'] ?>">
+            <div class="ub-modal-body" id="ubModalBody"></div>
+            <div class="ub-modal-foot" id="ubModalFoot"></div>
+        </form>
+    </div>
+</div>
+<div id="ubToast" hidden style="position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:400;background:#0A2540;color:#fff;padding:11px 18px;border-radius:12px;font-size:.88rem;box-shadow:0 14px 34px rgba(5,8,15,.35);max-width:92vw"></div>
+
+<script>
+(function () {
+    var USERS = <?= json_encode($ubUsersJs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var TFA = <?= json_encode($ubTfaJs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var backdrop = document.getElementById('ubBackdrop');
+    var modal = document.getElementById('ubModal');
+    var ico = document.getElementById('ubModalIco');
+    var title = document.getElementById('ubModalTitle');
+    var body = document.getElementById('ubModalBody');
+    var foot = document.getElementById('ubModalFoot');
+    var form = document.getElementById('ubForm');
+    var fAction = document.getElementById('ubFAction');
+    var fUser = document.getElementById('ubFUser');
+    var fReq = document.getElementById('ubFReq');
+    var fDecision = document.getElementById('ubFDecision');
+    var toastBox = document.getElementById('ubToast');
+    var toastTimer = null;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function toast(msg) {
+        toastBox.textContent = msg;
+        toastBox.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastBox.hidden = true; }, 4200);
+    }
+    function sumRows(rows) {
+        var h = '<table class="ub-sumrows"><tbody>';
+        rows.forEach(function (r) { h += '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; });
+        return h + '</tbody></table>';
+    }
+    function openModal(cfg) {
+        ico.className = 'ub-modal-ico' + (cfg.danger ? ' is-danger' : '');
+        ico.innerHTML = '<span class="material-icons" aria-hidden="true">' + cfg.icon + '</span>';
+        title.textContent = cfg.title;
+        body.innerHTML = cfg.body || '';
+        foot.innerHTML = cfg.foot || '';
+        modal.classList.toggle('wide', !!cfg.wide);
+        fAction.value = cfg.action || '';
+        fUser.value = cfg.uid || '';
+        fReq.value = cfg.rid || '';
+        fDecision.value = cfg.decision || '';
+        backdrop.hidden = false;
+        var first = body.querySelector('input, select, textarea');
+        if (first) { setTimeout(function () { first.focus(); }, 30); }
+    }
+    function closeModal() { backdrop.hidden = true; }
+    function btn(label, cls, submit, icon) {
+        return '<button type="' + (submit ? 'submit' : 'button') + '" class="btn ' + cls + '"' +
+            (submit ? '' : ' data-ub-close') + '>' +
+            (icon ? '<span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">' + icon + '</span> ' : '') +
+            esc(label) + '</button>';
+    }
+    function userRows(u) {
+        return [
+            ['নাম', u.name], ['ইমেইল', u.email],
+            ['রোল', u.roleKey === 'admin' ? 'অ্যাডমিন' : (u.roleKey === 'entrepreneur' ? 'উদ্যোক্তা' : 'সাধারণ ইউজার')],
+            ['ব্যালেন্স', u.balanceTxt], ['সাবস্ক্রিপশন', u.subTxt],
+            ['2FA', u.totpTxt], ['বাঁধা ডিভাইস', u.device || 'বাঁধা নেই'], ['যোগদান', u.joined]
+        ];
+    }
+
+    var MODALS = {
+        details: function (u, uid) {
+            openModal({
+                icon: 'person', title: 'ইউজার বিবরণ', noForm: true,
+                body: sumRows(userRows(u)),
+                foot: btn('বন্ধ করুন', 'btn-secondary', false) +
+                      '<a class="btn btn-primary" href="' + esc(u.editUrl) + '"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">edit</span> সম্পাদনা করুন</a>'
+            });
+        },
+        approve: function (u, uid) {
+            openModal({
+                icon: 'check_circle', title: 'ইউজার অনুমোদন', action: 'approve', uid: uid,
+                body: sumRows(userRows(u)) +
+                    '<div class="ub-hint" style="margin-top:12px">অনুমোদন করলে অ্যাকাউন্টটি "সক্রিয়" হিসেবে চিহ্নিত হবে এবং ইউজার লগইন করতে পারবেন।</div>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('অনুমোদন করুন', 'btn-primary', true, 'check')
+            });
+        },
+        balance: function (u, uid) {
+            openModal({
+                icon: 'account_balance_wallet', title: 'ব্যালেন্স সমন্বয়', action: 'balance', uid: uid,
+                body: '<p style="margin:0 0 12px">বর্তমান ব্যালেন্স: <b>' + esc(u.balanceTxt) + '</b> · ' + esc(u.name) + '</p>' +
+                    '<div class="ub-field"><label for="ubBalAmt">পরিমাণ (+ যোগ / − বিয়োগ)</label>' +
+                    '<input type="number" id="ubBalAmt" name="amount" step="1" placeholder="যেমন: 500 বা -200"></div>' +
+                    '<div class="ub-field"><label for="ubBalNote">নোট (লেজারের জন্য)</label>' +
+                    '<input type="text" id="ubBalNote" name="note" placeholder="যেমন: bKash টপ-আপ যাচাই"></div>',
+                foot: btn('বাতিল', 'btn-secondary', false) + btn('ব্যালেন্স আপডেট', 'btn-primary', true, 'payments')
+            });
+        },
+        password: function (u, uid) {
+            openModal({
+                icon: 'lock_reset', title: 'পাসওয়ার্ড সেট করুন', action: 'password', uid: uid,
+                body: '<p style="margin:0 0 12px">' + esc(u.name) + '-এর জন্য নতুন পাসওয়ার্ড দিন। সেট করলে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে।</p>' +
+                    '<div class="ub-field"><label for="ubPw">নতুন পাসওয়ার্ড</label>' +
+                    '<input type="password" id="ubPw" name="new_password" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password"></div>',
+                foot: btn('বাতিল', 'btn-secondary', false) + btn('পাসওয়ার্ড সেট করুন', 'btn-primary', true, 'lock')
+            });
+        },
+        role: function (u, uid) {
+            var cur = u.roleKey === 'admin' ? 'অ্যাডমিন' : (u.roleKey === 'entrepreneur' ? 'উদ্যোক্তা' : 'সাধারণ ইউজার');
+            var sel = function (v, l) { return '<option value="' + v + '"' + (u.roleKey === v ? ' selected' : '') + '>' + l + '</option>'; };
+            openModal({
+                icon: 'admin_panel_settings', title: 'রোল বদল', action: 'role', uid: uid,
+                body: '<p style="margin:0 0 12px">বর্তমান রোল: <b>' + esc(cur) + '</b></p>' +
+                    '<div class="ub-field"><label for="ubRole">নতুন রোল</label>' +
+                    '<select id="ubRole" name="role_target">' + sel('user', 'সাধারণ ইউজার') + sel('entrepreneur', 'উদ্যোক্তা') + sel('admin', 'অ্যাডমিন') + '</select></div>',
+                foot: btn('বাতিল', 'btn-secondary', false) + btn('রোল বদল করুন', 'btn-primary', true, 'save')
+            });
+        },
+        security: function (u, uid) {
+            openModal({
+                icon: 'verified_user', title: '2FA ও ডিভাইস', noForm: true,
+                body: sumRows(userRows(u)) +
+                    '<div class="ub-hint" style="margin-top:12px">2FA বাধ্যতামূলক — প্রতি লগইনে Google Authenticator (TOTP) কোড লাগে। সরাসরি 2FA রিসেট হয় না; রিসেট শুধু NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে। ডিভাইস বদলাতে হলে "ডিভাইস রিসেট" ব্যবহার করুন।</div>',
+                foot: btn('বন্ধ করুন', 'btn-secondary', false) +
+                    '<button type="button" class="btn ub-btn-danger-o" id="ubSecReset"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">phonelink_erase</span> ডিভাইস রিসেট</button>'
+            });
+            document.getElementById('ubSecReset').addEventListener('click', function () { MODALS.device_reset(u, uid); });
+        },
+        device_reset: function (u, uid) {
+            if (!u.device) { closeModal(); toast('"' + u.name + '"-এর কোনো ডিভাইস বাঁধা নেই — রিসেটের কিছু নেই।'); return; }
+            openModal({
+                icon: 'phonelink_erase', title: 'ডিভাইস রিসেট', action: 'device_reset', uid: uid, danger: true,
+                body: '<p style="margin:0 0 10px">আপনি ' + esc(u.name) + '-এর বাঁধা ডিভাইস (' + esc(u.device) + ') রিসেট করতে যাচ্ছেন।</p>' +
+                    '<p style="margin:0">রিসেট হলে ওই ডিভাইসের সেশন সঙ্গে সঙ্গে শেষ হয়ে যাবে। ইউজার পরের লগইনে পাসওয়ার্ড + 2FA কোড দিয়ে নতুন ডিভাইস বাঁধতে পারবেন — এটাই পুরনো ডিভাইস হারালে একমাত্র পুনরুদ্ধারের পথ।</p>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('হ্যাঁ, ডিভাইস রিসেট করুন', 'btn-danger', true)
+            });
+        },
+        close: function (u, uid) {
+            openModal({
+                icon: 'warning', title: 'অ্যাকাউন্ট বন্ধ করুন', action: 'reject', uid: uid, danger: true,
+                body: '<p style="margin:0">আপনি ' + esc(u.name) + '-এর অ্যাকাউন্ট বন্ধ করতে যাচ্ছেন। ইউজার লগইন করতে পারবেন না, তবে ডেটা থেকে যাবে এবং পরে আবার চালু করা যাবে।</p>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('হ্যাঁ, বন্ধ করুন', 'btn-danger', true)
+            });
+        },
+        delete: function (u, uid) {
+            openModal({
+                icon: 'warning', title: 'অ্যাকাউন্ট মুছুন', action: 'delete', uid: uid, danger: true,
+                body: '<p style="margin:0">আপনি ' + esc(u.name) + '-এর অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলতে যাচ্ছেন। সংশ্লিষ্ট রেকর্ডও মুছে যাবে — এটি ফেরানো যাবে না।</p>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('হ্যাঁ, মুছুন', 'btn-danger', true)
+            });
+        }
+    };
+
+    function openCreate() {
+        openModal({
+            icon: 'person_add', title: 'নতুন ইউজার', action: 'create_user',
+            body: '<div class="ub-field"><label for="ubNuName">নাম</label><input type="text" id="ubNuName" name="fullname" placeholder="ইউজারের নাম"></div>' +
+                '<div class="ub-field"><label for="ubNuEmail">ইমেইল</label><input type="email" id="ubNuEmail" name="email" placeholder="name@example.com"></div>' +
+                '<div class="ub-field"><label for="ubNuPhone">মোবাইল</label><input type="text" id="ubNuPhone" name="phone" placeholder="01XXX-XXXXXX"></div>' +
+                '<div class="ub-field"><label for="ubNuRole">রোল</label><select id="ubNuRole" name="role_target">' +
+                '<option value="user">সাধারণ ইউজার</option><option value="entrepreneur">উদ্যোক্তা</option><option value="admin">অ্যাডমিন</option></select></div>' +
+                '<div class="ub-hint">তৈরি হলেই একটি অস্থায়ী পাসওয়ার্ড দেখানো হবে — ইউজারকে জানিয়ে দিলে তিনি লগইন করে নিজের পাসওয়ার্ড ও 2FA সেটআপ করতে পারবেন।</div>',
+            foot: btn('বাতিল', 'btn-secondary', false) + btn('ইউজার তৈরি করুন', 'btn-primary', true, 'person_add')
+        });
+    }
+
+    // One shared submit validation, keyed by the modal's action.
+    form.addEventListener('submit', function (e) {
+        var a = fAction.value;
+        if (a === 'balance') {
+            var amt = document.getElementById('ubBalAmt');
+            if (!amt || !parseInt(amt.value, 10)) { e.preventDefault(); toast('সঠিক পরিমাণ লিখুন (যেমন 500 বা -200)।'); }
+        } else if (a === 'password') {
+            var pw = document.getElementById('ubPw');
+            if (!pw || pw.value.length < 8) { e.preventDefault(); toast('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।'); }
+        } else if (a === 'create_user') {
+            var nm = document.getElementById('ubNuName');
+            if (!nm || !nm.value.trim()) { e.preventDefault(); toast('ইউজারের নাম লিখুন।'); }
+        }
+    });
+
+    function openTfa(kind, rid) {
+        var r = TFA[rid];
+        if (!r) return;
+        if (kind === 'detail') {
+            openModal({
+                icon: 'badge', title: 'আবেদন যাচাই — ' + r.name, wide: true, noForm: true,
+                body: '<div class="ub-doc-imgs">' +
+                        '<figure><img src="' + esc(r.nidUrl) + '" alt="NID কার্ড"><figcaption>NID কার্ড</figcaption></figure>' +
+                        '<figure><img src="' + esc(r.selfUrl) + '" alt="সেলফি"><figcaption>সেলফি</figcaption></figure>' +
+                      '</div>' +
+                      sumRows([['আবেদনকারী', r.name], ['যোগাযোগ ও সময়', r.email + ' · ' + r.time],
+                               ['কারণ', r.reason || '—'], ['NID কার্ড', 'সংযুক্ত — ছবি মিলিয়ে দেখুন'],
+                               ['সেলফি', 'সংযুক্ত — NID-র ছবির সঙ্গে মিলান'], ['ইমেইল কোড', 'মিলেছে']]) +
+                      '<div class="ub-hint" style="margin-top:12px">জমা দেওয়া ছবি দুটি পাশাপাশি বড় করে দেখুন। মুখ ও NID-র ছবি মিললেই কেবল অনুমোদন করুন।</div>',
+                foot: btn('বন্ধ করুন', 'btn-primary', false)
+            });
+            return;
+        }
+        var cfgs = {
+            approve: {
+                icon: 'verified_user', title: '2FA রিসেট অনুমোদন', decision: 'approve',
+                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর 2FA রিসেট অনুমোদন করতে যাচ্ছেন। অনুমোদন করলে পুরনো 2FA (Authenticator সেটআপ) মুছে যাবে; ইউজার পরের লগইনে নতুন করে সেটআপ করবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('অনুমোদন — 2FA রিসেট করুন', 'btn-primary', true)
+            },
+            reject: {
+                icon: 'warning', title: '2FA রিসেট আবেদন বাতিল', decision: 'reject', danger: true,
+                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর 2FA রিসেট আবেদন বাতিল করতে যাচ্ছেন। ইউজারের বর্তমান 2FA অপরিবর্তিত থাকবে। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('বাতিল নিশ্চিত করুন', 'btn-danger', true)
+            },
+            lock: {
+                icon: 'lock', title: 'অ্যাকাউন্ট লক', decision: 'lock', danger: true,
+                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর অ্যাকাউন্ট লক করতে যাচ্ছেন। লক হলে ইউজার লগইন করতে পারবেন না এবং এই আবেদনটি নিষ্পত্তি হয়েছে বলে ধরা হবে। পরে Users তালিকা থেকে আবার চালু করা যাবে।</p>',
+                foot: btn('ফিরে যান', 'btn-secondary', false) + btn('লক নিশ্চিত করুন', 'btn-danger', true)
+            }
+        };
+        var c = cfgs[kind];
+        if (!c) return;
+        c.action = 'totp_reset_decide';
+        c.rid = rid;
+        openModal(c);
+    }
+
+    // ── Row menu ──
+    var openMenu = null;
+    function closeMenus() {
+        document.querySelectorAll('.ub-menu').forEach(function (m) { m.hidden = true; });
+        document.querySelectorAll('[data-ub-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+        openMenu = null;
+    }
+    document.querySelectorAll('[data-ub-menu]').forEach(function (button) {
+        button.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var menu = document.getElementById('ub-menu-' + button.getAttribute('data-ub-menu'));
+            var wasOpen = menu && !menu.hidden;
+            closeMenus();
+            if (menu && !wasOpen) {
+                var rect = button.getBoundingClientRect();
+                menu.classList.toggle('open-up', rect.bottom + 380 > window.innerHeight);
+                menu.hidden = false;
+                button.setAttribute('aria-expanded', 'true');
+                openMenu = menu;
+            }
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (openMenu && !openMenu.contains(e.target)) closeMenus();
+    });
+    window.addEventListener('scroll', closeMenus, { passive: true });
+    window.addEventListener('resize', closeMenus);
+
+    document.querySelectorAll('[data-ub-act]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            var act = el.getAttribute('data-ub-act');
+            var uid = el.getAttribute('data-uid');
+            var u = USERS[uid];
+            closeMenus();
+            if (act === 'edit') { if (u) window.location.href = u.editUrl; return; }
+            if (!u) return;
+            if (MODALS[act]) MODALS[act](u, uid);
+        });
+    });
+    document.querySelectorAll('[data-tfa]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            openTfa(el.getAttribute('data-tfa'), el.getAttribute('data-rid'));
+        });
+    });
+    var createBtn = document.querySelector('[data-ub-create]');
+    if (createBtn) createBtn.addEventListener('click', openCreate);
+
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(); });
+    document.querySelectorAll('[data-ub-close]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+    });
+    foot.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ub-close]')) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeModal(); closeMenus(); }
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

@@ -17,6 +17,12 @@ if ($row === null) {
 }
 $selfUrl = repdoc_url('Entrepreneur/panel/profile.php');
 
+if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest'
+    && in_array((string) ($_POST['action'] ?? ''), ['password', 'totp_secret', 'totp_confirm', 'totp_disable'], true)) {
+    require_once dirname(__DIR__, 2) . '/src/account_security.php';
+    repdoc_acctsec_handle_ajax($me);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
@@ -187,6 +193,12 @@ udc_notice();
     </div>
 </div>
 
+<?php
+require_once dirname(__DIR__, 2) . '/src/account_security.php';
+repdoc_profile_section_tabs();
+?>
+
+<div data-profile-section="personal" id="section-personal" role="tabpanel" aria-labelledby="tab-personal">
 <div class="udc-profile-grid">
 
     <section class="udc-sub-card udc-p-sub" aria-label="সাবস্ক্রিপশন">
@@ -241,11 +253,6 @@ udc_notice();
         <a class="udc-btn-light sc-cta" href="<?= e(repdoc_url('public/subscribe/')) ?>"><?= $hasSub ? 'সাবস্ক্রিপশন বাড়ান' : 'সাবস্ক্রিপশন কিনুন' ?></a>
     </section>
 
-    <?php
-    require_once dirname(__DIR__, 2) . '/src/account_security.php';
-    repdoc_acctsec_profile_card($userId, repdoc_url('Entrepreneur/panel/accountsecurity.php'));
-    ?>
-
     <div class="panel udc-p-account">
         <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
         <div class="panel-body">
@@ -296,29 +303,11 @@ udc_notice();
         </div>
     </form>
 
-    <form class="panel udc-p-pass" method="post" action="profile.php">
-        <div class="panel-head">পাসওয়ার্ড পরিবর্তন</div>
-        <div class="panel-body">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="password">
-            <div class="field">
-                <label for="current_password">বর্তমান পাসওয়ার্ড</label>
-                <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
-            </div>
-            <div class="field">
-                <label for="new_password">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-                <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="6" required>
-            </div>
-            <div class="field">
-                <label for="confirm_password">নতুন পাসওয়ার্ড আবার লিখুন</label>
-                <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="6" required>
-            </div>
-            <div class="field" style="margin-top:14px">
-                <button type="submit" class="btn btn-primary">পাসওয়ার্ড বদলান</button>
-            </div>
-        </div>
-    </form>
+</div>
+</div>
 
+<div data-profile-section="security" id="section-security" role="tabpanel" aria-labelledby="tab-security" hidden>
+<?php repdoc_acctsec_render($me, true); ?>
 </div>
 
 <?php if (function_exists('repdoc_pw_toggle_script')) echo repdoc_pw_toggle_script(); ?>

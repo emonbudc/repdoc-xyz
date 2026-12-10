@@ -352,3 +352,31 @@
 @media (prefers-reduced-motion: reduce) {
     .sec-center-card { animation: none; transition: none; }
 }
+
+/* ── Profile page sections: ব্যক্তিগত তথ্য | সিকিউরিটি সেন্টার ── */
+.profile-sections {
+    display: flex; gap: 4px; background: #E8EEF7; border: 1px solid #DFE7F2;
+    border-radius: 999px; padding: 4px; margin: 0 0 16px; max-width: 520px;
+}
+.profile-sections button {
+    flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 44px; padding: 9px 14px; border: 0; border-radius: 999px; cursor: pointer;
+    background: transparent; color: #3D4E68; font: inherit; font-weight: 700; font-size: 14px;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.profile-sections button .material-icons { font-size: 19px; }
+.profile-sections button[aria-selected="true"] {
+    background: linear-gradient(135deg, #1677FF, #1E4FE0); color: #fff;
+    box-shadow: 0 8px 16px -8px rgba(22,119,255,.7);
+}
+.profile-sections button:focus-visible { outline: 2px solid #0B57D0; outline-offset: 2px; }
+[data-profile-section] { animation: acctsec-rise .35s ease both; }
+[data-profile-section="security"].profile-section-loading .acctsec-list-card { opacity: .35; }
+@media (max-width: 860px) {
+    .profile-sections { max-width: none; }
+    .profile-sections button { font-size: 13px; padding: 9px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-profile-section] { animation: none; }
+    .profile-sections button { transition: none; }
+}

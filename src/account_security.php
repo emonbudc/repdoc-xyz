@@ -183,7 +183,7 @@ if (!function_exists('repdoc_acctsec_bn_date')) {
 
 if (!function_exists('repdoc_acctsec_render')) {
     /** Render the account security content inside the caller's panel shell. */
-    function repdoc_acctsec_render(array $me): void
+    function repdoc_acctsec_render(array $me, bool $embedded = false): void
     {
         $userId = (int) $me['id'];
         $state = repdoc_acctsec_state($userId);
@@ -198,10 +198,11 @@ if (!function_exists('repdoc_acctsec_render')) {
                                                     '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=2')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=3')) ?>">
 <div class="acctsec" id="acctsec"
      data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
      data-reset-url="<?= e(repdoc_url('public/2fa-reset/')) ?>">
+    <?php if (!$embedded): ?>
     <div class="admin-page-head">
         <div>
             <p class="kicker">Account</p>
@@ -241,6 +242,7 @@ if (!function_exists('repdoc_acctsec_render')) {
         </div>
     </div>
 
+    <?php endif; ?>
     <div data-view="list">
         <div class="acctsec-list-card">
             <button type="button" class="acctsec-row" data-open="password">
@@ -483,7 +485,7 @@ if (!function_exists('repdoc_acctsec_render')) {
         </section>
     </div>
 
-    <div class="acctsec-footer">© <?= $bn(date('Y')) ?> Repdoc · বগুড়া, বাংলাদেশ</div>
+    <?php if (!$embedded): ?><div class="acctsec-footer">© <?= $bn(date('Y')) ?> Repdoc · বগুড়া, বাংলাদেশ</div><?php endif; ?>
 
     <div class="acctsec-modal" data-modal="disable-confirm" hidden>
         <div class="acctsec-modal-card" role="dialog" aria-modal="true" aria-labelledby="acctsec-disable-title">
@@ -527,34 +529,66 @@ if (!function_exists('repdoc_acctsec_render')) {
     }
 }
 
-if (!function_exists('repdoc_acctsec_profile_card')) {
-    /** "সিকিউরিটি সেন্টার" entry card on the profile pages (the only entry point). */
-    function repdoc_acctsec_profile_card(int $userId, string $href): void
+
+if (!function_exists('repdoc_profile_section_tabs')) {
+    /**
+     * Profile page two sections: ব্যক্তিগত তথ্য | সিকিউরিটি সেন্টার.
+     * Emits the segmented tab bar + switcher script; the caller wraps
+     * its personal-info markup in [data-profile-section="personal"]
+     * and the embedded security render in [data-profile-section="security"].
+     */
+    function repdoc_profile_section_tabs(): void
     {
-        $state = repdoc_acctsec_state($userId);
-        $bn = static fn ($n) => strtr((string) $n, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
-                                                    '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=2')) ?>">
-<a class="sec-center-card" href="<?= e($href) ?>">
-    <span class="sec-center-chip"><span class="material-icons" aria-hidden="true">shield</span></span>
-    <span class="sec-center-main">
-        <span class="sec-center-title">সিকিউরিটি সেন্টার</span>
-        <span class="sec-center-sub">পাসওয়ার্ড · 2FA · লগড ইন ব্রাউজার</span>
-        <span class="sec-center-pills">
-            <span class="sec-center-pill <?= $state['totp_enrolled'] ? 'is-green' : 'is-amber' ?>">
-                2FA <?= $state['totp_enrolled'] ? 'চালু' : 'বন্ধ' ?>
-            </span>
-            <span class="sec-center-pill <?= $state['device_bound'] ? 'is-green' : 'is-amber' ?>">
-                <?= $state['device_bound'] ? 'ডিভাইস বাঁধা আছে' : 'ডিভাইস বাঁধা নেই' ?>
-            </span>
-            <span class="sec-center-pill is-blue">সুরক্ষা <?= $bn($state['score_done']) ?>/<?= $bn($state['score_total']) ?></span>
-        </span>
-    </span>
-    <span class="sec-center-open">খুলুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
-    <span class="material-icons sec-center-chev" aria-hidden="true">chevron_right</span>
-</a>
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=3')) ?>">
+<div class="profile-sections" role="tablist" aria-label="প্রোফাইল অংশ">
+    <button type="button" role="tab" id="tab-personal" aria-selected="true"
+            aria-controls="section-personal" data-profile-tab="personal">
+        <span class="material-icons" aria-hidden="true">person</span> ব্যক্তিগত তথ্য
+    </button>
+    <button type="button" role="tab" id="tab-security" aria-selected="false" tabindex="-1"
+            aria-controls="section-security" data-profile-tab="security">
+        <span class="material-icons" aria-hidden="true">shield</span> সিকিউরিটি সেন্টার
+    </button>
+</div>
+<script>
+(function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-profile-tab]'));
+    if (!tabs.length) return;
+    var loaded = {};
+    function show(name, focus) {
+        tabs.forEach(function (t) {
+            var on = t.getAttribute('data-profile-tab') === name;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            if (on && focus) t.focus();
+        });
+        document.querySelectorAll('[data-profile-section]').forEach(function (s) {
+            s.hidden = s.getAttribute('data-profile-section') !== name;
+        });
+        if (history.replaceState) history.replaceState(null, '', '#' + name);
+        if (name === 'security' && !loaded.security) {
+            loaded.security = true;
+            var sec = document.querySelector('[data-profile-section="security"]');
+            if (sec) {
+                sec.classList.add('profile-section-loading');
+                setTimeout(function () { sec.classList.remove('profile-section-loading'); }, 400);
+            }
+        }
+    }
+    tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { show(t.getAttribute('data-profile-tab'), false); });
+        t.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+            ev.preventDefault();
+            var next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+            show(next.getAttribute('data-profile-tab'), true);
+        });
+    });
+    show(location.hash === '#security' ? 'security' : 'personal', false);
+})();
+</script>
         <?php
     }
 }

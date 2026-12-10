@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: Ad Health.
+ *
+ * Group 9 admin-theme conversion, 2026-12-11: shared .admin-page-head /
+ * .panel / .admin-table + card-rows / .admin-chip-status; no inline
+ * styles. Read-only page — no forms, no data-live. Backend logic,
+ * eligibility checks and queries unchanged.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
 
 $db = repdoc_db();
@@ -98,9 +107,9 @@ admin_notice();
     <div class="panel">
         <div class="panel-head">Homepage eligibility</div>
         <div class="panel-body">
-            <p>Global ads: <strong><?= $globalEnabled ? 'Enabled' : 'Disabled' ?></strong> · Detected device: <strong><?= e($detectedDevice) ?></strong></p>
+            <p>Global ads: <span class="admin-chip-status <?= $globalEnabled ? 'is-approved' : 'is-muted' ?>"><?= $globalEnabled ? 'Enabled' : 'Disabled' ?></span> · Detected device: <span class="admin-chip-status is-muted"><?= e($detectedDevice) ?></span></p>
             <div class="table-wrap">
-                <table class="data">
+                <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
                             <th>Placement</th>
@@ -114,12 +123,12 @@ admin_notice();
                     <tbody>
                         <?php foreach ($reports as $report): ?>
                             <tr>
-                                <td><strong><?= e($report['label']) ?></strong><br><small><?= e($report['slug']) ?></small></td>
-                                <td><?= e($report['device']) ?></td>
-                                <td><?= (int) $report['candidate_count'] ?></td>
-                                <td><?= count($report['eligible']) ?></td>
-                                <td><?= (int) $report['renderer_bytes'] ?></td>
-                                <td>
+                                <td class="admin-cell-title"><span class="cell-name"><?= e($report['label']) ?></span><span class="cell-sub"><?= e($report['slug']) ?></span></td>
+                                <td data-label="Test device"><span class="admin-chip-status is-muted"><?= e($report['device']) ?></span></td>
+                                <td class="num" data-label="Assignments"><?= (int) $report['candidate_count'] ?></td>
+                                <td data-label="Eligible ads"><?php if (count($report['eligible']) > 0): ?><span class="admin-chip-status is-approved"><?= count($report['eligible']) ?> live</span><?php else: ?><span class="admin-chip-status is-muted">None</span><?php endif; ?></td>
+                                <td class="num" data-label="Renderer bytes"><?= (int) $report['renderer_bytes'] ?></td>
+                                <td class="wrap" data-label="Filter details">
                                     <?php if ($report['eligible']): ?>
                                         <?= e(implode(', ', $report['eligible'])) ?>
                                     <?php elseif ($report['candidates']): ?>

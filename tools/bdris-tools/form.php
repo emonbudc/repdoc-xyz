@@ -2660,6 +2660,8 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <span id="draftTime">—</span></span></span><button type="button" class="btn btn-ghost btn-sm" id="discardDraftBtn"><span class="mi" aria-hidden="true">delete</span>খসড়া মুছুন</button></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
+<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="autofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><span class="bd-autofill-hint">NID / জন্ম সনদের তথ্য পেস্ট করে দ্রুত ফর্ম ভরুন</span></div>
+
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">apartment</span></span><h2>নিবন্ধন কার্যালয়</h2><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><span class="mi" aria-hidden="true">cloud_done</span></span><span id="autosaveChipText">অটো-সেভ চালু</span></span><span class="card-sub">জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</span></div><div class="card-body">
 <div class="office"><span class="ic"><span class="mi" aria-hidden="true">apartment</span></span><div style="flex:1;min-width:220px"><strong id="officeTitle"><?php echo ff_h(ff_office_label($ffDefaultOffice)); ?></strong><small><span id="officeSub"><?php echo ff_h($ffDefaultOffice['bn']); ?>, সোনাতলা, বগুড়া, রাজশাহী</span> · ডিফল্ট কার্যালয়</small></div></div>
 <label class="field" style="margin-top:12px"><span class="bd-sr-only">কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%" aria-label="কার্যালয় নির্বাচন করুন"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select></label>
@@ -2903,6 +2905,52 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
         <div class="bd-modal-actions">
             <button type="button" class="bd-btn bd-btn-ghost" id="bdActionBack">বাতিল</button>
             <button type="button" class="bd-btn bd-btn-main" id="bdActionGo">নিশ্চিত করুন</button>
+        </div>
+    </div>
+</div>
+<style>
+/* Autofill popup (birth form only). Overlay sits below the shared
+   error popup (z 200) and toast (z 300) so errors float over it. */
+.bd-autofill-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bd-autofill-bar .btn{min-height:44px;padding:0 22px;font-size:15px}
+.bd-autofill-hint{font-size:13px;font-weight:600;color:var(--bd-muted,#5b6579)}
+#bdAutofillPop{z-index:190}
+.bd-af-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bd-af-ic{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#e6f0ff;color:var(--bd-blue,#1677ff)}
+.bd-af-ic .mi{font-size:22px}
+.bd-af-sub{margin:0 0 14px;font-size:13.5px;font-weight:600;line-height:1.55;color:var(--bd-muted,#5b6579)}
+.bd-af-box{margin-bottom:14px}
+.bd-af-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.bd-af-label{font-size:14px;font-weight:800;color:var(--bd-ink,#141a26)}
+.bd-af-paste{appearance:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd-line,#e4e8f0);border-radius:8px;padding:0 12px;height:32px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:var(--bd-blue-deep,#1e4fe0)}
+.bd-af-paste:hover{background:var(--bd-surface2,#f7f9fc)}
+.bd-af-paste .mi{font-size:16px}
+.bd-af-box textarea{min-height:76px}
+input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ecfdf5!important;box-shadow:0 0 0 3px rgba(22,163,74,.18)!important}
+@media(max-width:560px){.bd-autofill-bar .btn{flex:1}.bd-autofill-hint{flex-basis:100%}}
+</style>
+<div class="bd-modal-overlay" id="bdAutofillPop" hidden>
+    <div class="bd-modal wide" role="dialog" aria-modal="true" aria-labelledby="bdAutofillTitle">
+        <div class="bd-af-head">
+            <span class="bd-af-ic" aria-hidden="true"><span class="mi">bolt</span></span>
+            <h3 class="bd-modal-title" id="bdAutofillTitle">অটোফিল</h3>
+        </div>
+        <p class="bd-af-sub">কপি করা তথ্য নিচের ঘরগুলোতে পেস্ট করুন। যেকোনো ঘর খালি রাখা যাবে — “অটো ফিল করুন” চাপলেই ফর্মের ঘরগুলো ভরে যাবে।</p>
+        <div class="bd-af-box">
+            <div class="bd-af-box-head"><label class="bd-af-label" for="afPerson">ব্যক্তির NID</label><button type="button" class="bd-af-paste" data-af-paste="afPerson"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
+            <textarea id="afPerson" rows="4" placeholder="ব্যক্তির NID তথ্য এখানে পেস্ট করুন"></textarea>
+        </div>
+        <div class="bd-af-box">
+            <div class="bd-af-box-head"><label class="bd-af-label" for="afFather">পিতার NID / জন্ম সনদ</label><button type="button" class="bd-af-paste" data-af-paste="afFather"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
+            <textarea id="afFather" rows="4" placeholder="পিতার NID / জন্ম সনদের তথ্য এখানে পেস্ট করুন"></textarea>
+        </div>
+        <div class="bd-af-box">
+            <div class="bd-af-box-head"><label class="bd-af-label" for="afMother">মাতার NID / জন্ম সনদ</label><button type="button" class="bd-af-paste" data-af-paste="afMother"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
+            <textarea id="afMother" rows="4" placeholder="মাতার NID / জন্ম সনদের তথ্য এখানে পেস্ট করুন"></textarea>
+        </div>
+        <div class="bd-modal-actions">
+            <button type="button" class="bd-btn bd-btn-ghost" id="bdAutofillBack">বাতিল</button>
+            <button type="button" class="bd-btn bd-btn-main" id="bdAutofillGo"><span class="mi" aria-hidden="true">bolt</span>অটো ফিল করুন</button>
         </div>
     </div>
 </div>
@@ -3925,6 +3973,181 @@ document.addEventListener('keydown',function(e){
         window.updateReview = function () { origReview(); sync(); };
     }
     sync();
+})();
+</script>
+<script>
+/* bd-autofill:start — pure parser/mapping (no DOM), unit-tested in node */
+function afEnDigits(v){return String(v||'').replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d))})}
+function afNormLabel(s){return String(s||'').replace(/[\u0332*_#]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+var AF_HEADINGS=['name','date of birth','dob',"father's name",'fathers name',"mother's name",'mothers name','nid','nid number','id no','brn','birth registration number','নাম','পিতার নাম','মাতার নাম','পিতা','মাতা','জন্ম তারিখ','জাতীয় পরিচয়পত্র নম্বর','জন্ম নিবন্ধন নম্বর','নম্বর'];
+function afCleanLines(text){
+ var out=[];
+ String(text||'').split(/\r?\n/).forEach(function(raw){
+  var line=String(raw||'').replace(/\u0332/g,'').trim();
+  while(line.charAt(0)==='>')line=line.slice(1).trim();
+  line=line.replace(/^\*+|\*+$/g,'').trim();
+  if(!line)return;
+  if(/^[-─—_=]{3,}$/.test(line))return;
+  if(AF_HEADINGS.indexOf(afNormLabel(line))>=0)return;
+  var colon=line.search(/[:：]/);
+  if(colon>0&&colon<=34){
+   var prefix=afNormLabel(line.slice(0,colon));
+   if(AF_HEADINGS.indexOf(prefix)>=0)line=line.slice(colon+1).trim();
+  }
+  if(line)out.push(line);
+ });
+ return out;
+}
+function afParseDate(line){
+ var m=afEnDigits(line).match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+ if(!m)return null;
+ var d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]);
+ var dt=new Date(Date.UTC(y,mo-1,d));
+ if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return 'invalid';
+ function pad(n){return (n<10?'0':'')+n}
+ return pad(d)+'/'+pad(mo)+'/'+y;
+}
+function afParse(text,label){
+ var lines=afCleanLines(text);
+ if(!lines.length)return null;
+ var dob='',number='',dobIdx=-1,numIdx=-1,i,line,digits;
+ for(i=0;i<lines.length;i++){
+  line=lines[i];
+  var pd=afParseDate(line);
+  if(pd==='invalid')throw new Error(label+' ঘরে জন্ম তারিখ ঠিক নেই — DD/MM/YYYY আকারে দিন');
+  if(pd&&dobIdx<0){dob=pd;dobIdx=i;continue}
+  digits=afEnDigits(line).replace(/[\s\-]/g,'');
+  if(/^\d+$/.test(digits)&&digits.length>=5){
+   if([10,13,17].indexOf(digits.length)<0)throw new Error(label+' ঘরে নম্বর ঠিক নেই — ১০, ১৩ বা ১৭ ডিজিটের নম্বর দিন');
+   if(numIdx<0){number=digits;numIdx=i}
+  }
+ }
+ if(dobIdx<0&&numIdx<0)throw new Error(label+' ঘরের তথ্য বোঝা যায়নি — নাম, নম্বর ও জন্ম তারিখসহ পুরো তথ্য পেস্ট করুন');
+ var anchor=Math.min(dobIdx<0?lines.length:dobIdx,numIdx<0?lines.length:numIdx);
+ var lastAnchor=Math.max(dobIdx,numIdx);
+ var nameLines=lines.slice(0,anchor);
+ var rest=[];
+ for(i=anchor;i<lines.length;i++){if(i!==dobIdx&&i!==numIdx)rest.push(lines[i])}
+ if(nameLines.length<1||nameLines.length>2||rest.length>4)throw new Error(label+' ঘরের তথ্য বোঝা যায়নি — নাম, নম্বর ও জন্ম তারিখসহ পুরো তথ্য পেস্ট করুন');
+ function splitPair(pair){
+  var bn='',en='';
+  pair.forEach(function(l){
+   if(/[\u0980-\u09FF]/.test(l)){if(!bn)bn=l;else if(!en)en=l}
+   else if(!en)en=l;else if(!bn)bn=l;
+  });
+  return{bn:bn,en:en};
+ }
+ var name=splitPair(nameLines);
+ if(!name.bn&&!name.en)throw new Error(label+' ঘরে নাম পাওয়া যায়নি');
+ var father=splitPair(rest.slice(0,2));
+ var mother=splitPair(rest.slice(2,4));
+ return{nameBn:name.bn,nameEn:name.en,number:number,dob:dob,
+  fatherBn:father.bn,fatherEn:father.en,motherBn:mother.bn,motherEn:mother.en};
+}
+function afBuildFields(person,father,mother){
+ var fields={},notes=[];
+ function put(id,v){if(v)fields[id]=v}
+ if(person){
+  put('personLastBn',person.nameBn);put('personLastEn',person.nameEn);
+  put('nid',person.number);put('dob',person.dob);
+  put('fatherNameBn',person.fatherBn);put('fatherNameEn',person.fatherEn);
+  put('motherNameBn',person.motherBn);put('motherNameEn',person.motherEn);
+ }
+ if(father){
+  put('fatherNameBn',father.nameBn);put('fatherNameEn',father.nameEn);
+  if(father.number&&father.number.length===17)put('fatherUbrn',father.number);
+  else if(father.number)notes.push('পিতার NID নম্বর বসানো হয়নি');
+  put('fatherDob',father.dob);
+ }
+ if(mother){
+  put('motherNameBn',mother.nameBn);put('motherNameEn',mother.nameEn);
+  if(mother.number&&mother.number.length===17)put('motherUbrn',mother.number);
+  else if(mother.number)notes.push('মাতার NID নম্বর বসানো হয়নি');
+  put('motherDob',mother.dob);
+ }
+ return{fields:fields,notes:notes};
+}
+/* bd-autofill:end */
+(function(){
+ var pop=document.getElementById('bdAutofillPop');
+ var openBtn=document.getElementById('autofillBtn');
+ if(!pop||!openBtn)return;
+ var lastFocus=null;
+ function openPop(){
+  lastFocus=openBtn;
+  pop.hidden=false;
+  document.body.style.overflow='hidden';
+  var first=document.getElementById('afPerson');
+  if(first)setTimeout(function(){try{first.focus()}catch(e){}},60);
+ }
+ function closePop(){
+  pop.hidden=true;
+  document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+ }
+ openBtn.addEventListener('click',openPop);
+ document.getElementById('bdAutofillBack').addEventListener('click',closePop);
+ pop.addEventListener('click',function(e){if(e.target===pop)closePop()});
+ document.addEventListener('keydown',function(e){
+  if(pop.hidden)return;
+  var err=document.getElementById('ffErrPop');
+  if(err&&!err.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closePop()}
+  else if(e.key==='Tab'&&typeof trapTab==='function')trapTab(pop,e);
+ });
+ Array.prototype.forEach.call(pop.querySelectorAll('[data-af-paste]'),function(btn){
+  btn.addEventListener('click',async function(){
+   var ta=document.getElementById(btn.getAttribute('data-af-paste'));
+   if(!ta)return;
+   try{
+    var text=await navigator.clipboard.readText();
+    if(text){ta.value=text;ta.focus()}
+    else toast('ক্লিপবোর্ডে কিছু পাওয়া যায়নি — ঘরে চেপে ধরে পেস্ট করুন',true);
+   }catch(e){
+    ta.focus();
+    toast('পেস্ট করা যায়নি — ঘরে চেপে ধরে পেস্ট করুন',true);
+   }
+  });
+ });
+ document.getElementById('bdAutofillGo').addEventListener('click',function(){
+  var boxes=[
+   {id:'afPerson',label:'ব্যক্তির NID'},
+   {id:'afFather',label:'পিতার NID / জন্ম সনদ'},
+   {id:'afMother',label:'মাতার NID / জন্ম সনদ'}
+  ];
+  var parsed=[];
+  try{
+   boxes.forEach(function(b){
+    var ta=document.getElementById(b.id);
+    parsed.push(ta&&ta.value.trim()?afParse(ta.value,b.label):null);
+   });
+  }catch(e){showFormError(e.message);return}
+  if(!parsed[0]&&!parsed[1]&&!parsed[2]){
+   showFormError('আগে যেকোনো একটি ঘরে তথ্য পেস্ট করুন');
+   return;
+  }
+  var built=afBuildFields(parsed[0],parsed[1],parsed[2]);
+  var ids=Object.keys(built.fields);
+  ids.forEach(function(id){
+   var el=document.getElementById(id);
+   if(!el)return;
+   el.value=built.fields[id];
+   el.classList.add('bd-af-filled');
+   el.dispatchEvent(new Event('input',{bubbles:true}));
+   el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  if(typeof toggleVerifyButtons==='function')toggleVerifyButtons();
+  if(typeof updateNames==='function')updateNames();
+  if(typeof updateReview==='function')updateReview();
+  if(typeof scheduleDraft==='function')scheduleDraft();
+  boxes.forEach(function(b){var ta=document.getElementById(b.id);if(ta)ta.value=''});
+  closePop();
+  setTimeout(function(){
+   ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('bd-af-filled')});
+  },2600);
+  var bnCount=String(ids.length).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]});
+  toast(bnCount+'টি ঘর অটো ফিল হয়েছে'+(built.notes.length?' — '+built.notes.join(', '):''));
+ });
 })();
 </script>
 <?php ff_page_close(); ?>

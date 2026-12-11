@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Repdoc — admin: My Union, one page with tabs (H6 redesign, 2026-12-08).
+ * Repdoc — admin: My Union, one page with tabs (H6 redesign, 2026-12-08;
+ * Group 2 admin-theme conversion, 2026-12-11).
  *
  * ওভারভিউ / স্টাফ / ফাইলসমূহ — a single sidebar item. The staff tab
  * carries the chairman / members / grampolice details with their real
@@ -13,6 +14,11 @@ declare(strict_types=1);
  * shows this same tab bar. The document editor pages
  * (my-union-reports.php, my-union-offline-prottoyon.php) are not
  * touched by this redesign.
+ *
+ * Tabs use the shared .admin-pill-tab standard; tables use the shared
+ * .admin-table + card-rows; all forms submit via data-live (the shell
+ * handler) with the POST → flash → redirect path as the no-JS
+ * fallback. No inline styles, no own style block.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -49,11 +55,11 @@ admin_notice();
     </div>
 </div>
 
-<nav class="adm-tabs" aria-label="My Union">
-    <a class="adm-tab<?= $tab === 'overview' ? ' is-active' : '' ?>" href="my-union.php"><span class="material-icons">account_balance</span>ওভারভিউ</a>
-    <a class="adm-tab<?= $tab === 'staff' ? ' is-active' : '' ?>" href="my-union.php?tab=staff"><span class="material-icons">groups</span>স্টাফ</a>
-    <a class="adm-tab<?= $tab === 'files' ? ' is-active' : '' ?>" href="my-union.php?tab=files"><span class="material-icons">folder</span>ফাইলসমূহ</a>
-</nav>
+<div class="admin-pill-tab" role="tablist" aria-label="My Union">
+    <a class="<?= $tab === 'overview' ? 'is-active' : '' ?>" href="my-union.php" role="tab" aria-selected="<?= $tab === 'overview' ? 'true' : 'false' ?>">ওভারভিউ</a>
+    <a class="<?= $tab === 'staff' ? 'is-active' : '' ?>" href="my-union.php?tab=staff" role="tab" aria-selected="<?= $tab === 'staff' ? 'true' : 'false' ?>">স্টাফ</a>
+    <a class="<?= $tab === 'files' ? 'is-active' : '' ?>" href="my-union.php?tab=files" role="tab" aria-selected="<?= $tab === 'files' ? 'true' : 'false' ?>">ফাইলসমূহ</a>
+</div>
 
 <?php if ($tab === 'overview'): ?>
 
@@ -61,7 +67,7 @@ admin_notice();
     <?php if ($photo !== ''): ?>
         <img class="pb-avatar" src="my-union-file.php?kind=photo&amp;v=<?= e($photoVer) ?>" alt="<?= e($profile['name']) ?>">
     <?php else: ?>
-        <span class="pb-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string) $profile['name'], 0, 1))) ?></span>
+        <img class="pb-avatar" src="assets/image/avatar.svg?v=1" alt="<?= e($profile['name']) ?>">
     <?php endif; ?>
     <div class="pb-main">
         <div class="pb-name"><?= e($profile['name']) ?></div>
@@ -121,32 +127,32 @@ admin_notice();
 <div class="panel">
     <div class="panel-head">চেয়ারম্যান</div>
     <div class="panel-body">
-        <div class="adm-info-rows" style="margin-bottom:12px">
+        <div class="adm-info-rows">
             <div class="adm-info-row"><span class="k">নাম</span><span class="v"><?= e($profile['name']) ?></span></div>
             <div class="adm-info-row"><span class="k">পদবী</span><span class="v"><?= e($profile['title']) ?></span></div>
             <div class="adm-info-row"><span class="k">ফোন</span><span class="v"><?= e($profile['phone'] ?: '—') ?></span></div>
             <div class="adm-info-row"><span class="k">NID</span><span class="v"><?= e($profile['nid'] ?: '—') ?></span></div>
         </div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+        <div class="field-row">
             <div>
                 <?php if ($photo !== ''): ?>
-                    <img src="my-union-file.php?kind=photo&amp;v=<?= e($photoVer) ?>" alt="<?= e($profile['name']) ?>" style="width:110px;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--border-color)">
+                    <img class="adm-blog-thumb" src="my-union-file.php?kind=photo&amp;v=<?= e($photoVer) ?>" alt="<?= e($profile['name']) ?>">
                 <?php endif; ?>
-                <form method="post" enctype="multipart/form-data" action="my-union-chairman.php" style="margin-top:8px">
+                <form method="post" data-live enctype="multipart/form-data" action="my-union-chairman.php">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-photo">
-                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span></div>
+                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span></div>
                     <button type="submit" class="btn btn-primary btn-sm">ছবি আপলোড</button>
                 </form>
                 <?php if ($photo !== ''): ?>
-                    <form method="post" action="my-union-chairman.php" style="margin-top:6px">
+                    <form method="post" data-live action="my-union-chairman.php">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="remove-photo">
                         <button type="submit" class="btn btn-secondary btn-sm">ছবি সরান</button>
                     </form>
                 <?php endif; ?>
             </div>
-            <form method="post" action="my-union-chairman.php" style="flex:1 1 300px;min-width:260px">
+            <form method="post" data-live action="my-union-chairman.php">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="save-info">
                 <div class="field"><label>নাম</label><input type="text" name="name" value="<?= e($profile['name']) ?>" maxlength="160" required></div>
@@ -162,11 +168,11 @@ admin_notice();
 <div class="panel">
     <div class="panel-head">সদস্য (Members) <span class="count"><?= count($members) ?> জন</span></div>
     <div class="panel-body">
-        <form method="post" action="my-union-members.php" style="margin-bottom:14px">
+        <form method="post" data-live action="my-union-members.php">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="mp-save">
             <input type="hidden" name="id" value="">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+            <div class="field-row">
                 <div class="field"><label>নাম</label><input type="text" name="name" maxlength="160" required></div>
                 <div class="field"><label>পদবী</label><input type="text" name="designation" maxlength="120" value="ইউনিয়ন পরিষদের মেম্বার"></div>
                 <div class="field"><label>ওয়ার্ড</label><input type="text" name="ward" maxlength="40"></div>
@@ -179,20 +185,20 @@ admin_notice();
     </div>
     <?php if ($members): ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="admin-table admin-table--cards">
                 <thead><tr><th>নাম</th><th>পদবী</th><th>ওয়ার্ড</th><th>মোবাইল</th><th>ঠিকানা</th><th>অ্যাকশন</th></tr></thead>
                 <tbody>
                 <?php foreach ($members as $m): ?>
                     <tr>
-                        <td><span class="cell-name"><?= e((string) $m['name']) ?></span><?php if (($m['remark'] ?? '') !== ''): ?><span class="cell-sub"><?= e((string) $m['remark']) ?></span><?php endif; ?></td>
-                        <td><?= e((string) $m['designation']) ?></td>
-                        <td><?= e((string) $m['ward']) ?></td>
-                        <td><?= e((string) $m['phone']) ?></td>
-                        <td class="cell-sub"><?= e((string) $m['address']) ?></td>
-                        <td style="white-space:nowrap">
+                        <td class="admin-cell-title wrap"><span class="cell-name"><?= e((string) $m['name']) ?></span><?php if (($m['remark'] ?? '') !== ''): ?><span class="cell-sub"><?= e((string) $m['remark']) ?></span><?php endif; ?></td>
+                        <td data-label="পদবী"><?= e((string) $m['designation']) ?></td>
+                        <td data-label="ওয়ার্ড"><?= e((string) $m['ward']) ?></td>
+                        <td data-label="মোবাইল"><?= e((string) $m['phone']) ?></td>
+                        <td class="wrap" data-label="ঠিকানা"><?= e((string) $m['address']) ?></td>
+                        <td class="admin-actions">
                             <details>
                                 <summary class="adm-details-btn">এডিট</summary>
-                                <form method="post" action="my-union-members.php" style="margin-top:8px;min-width:230px">
+                                <form method="post" data-live action="my-union-members.php">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="mp-save">
                                     <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -205,7 +211,7 @@ admin_notice();
                                     <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </details>
-                            <form method="post" action="my-union-members.php" style="display:inline" onsubmit="return confirm('সদস্যকে মুছে ফেলবেন?')">
+                            <form method="post" data-live action="my-union-members.php" onsubmit="return confirm('সদস্যকে মুছে ফেলবেন?')">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="mp-delete">
                                 <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -218,18 +224,22 @@ admin_notice();
             </table>
         </div>
     <?php else: ?>
-        <div class="empty-state-sm">এখনো কোনো সদস্য নেই।</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">groups</span></div>
+            <div class="ae-title">এখনো কোনো সদস্য নেই</div>
+            <div class="ae-text">উপরের ফরম থেকে প্রথম সদস্য যোগ করুন।</div>
+        </div>
     <?php endif; ?>
 </div>
 
 <div class="panel">
     <div class="panel-head">গ্রাম পুলিশ <span class="count"><?= count($grampolice) ?> জন</span></div>
     <div class="panel-body">
-        <form method="post" action="my-union-grampolice.php" style="margin-bottom:14px">
+        <form method="post" data-live action="my-union-grampolice.php">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="gp-save">
             <input type="hidden" name="id" value="">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+            <div class="field-row">
                 <div class="field"><label>নাম</label><input type="text" name="name" maxlength="160" required></div>
                 <div class="field"><label>পদবী</label><input type="text" name="designation" maxlength="120"></div>
                 <div class="field"><label>ইউনিয়ন</label><input type="text" name="union" maxlength="120"></div>
@@ -242,20 +252,20 @@ admin_notice();
     </div>
     <?php if ($grampolice): ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="admin-table admin-table--cards">
                 <thead><tr><th>নাম</th><th>পদবী</th><th>ইউনিয়ন</th><th>NID</th><th>মোবাইল</th><th>অ্যাকশন</th></tr></thead>
                 <tbody>
                 <?php foreach ($grampolice as $m): ?>
                     <tr>
-                        <td><span class="cell-name"><?= e((string) $m['name']) ?></span><?php if (($m['remark'] ?? '') !== ''): ?><span class="cell-sub"><?= e((string) $m['remark']) ?></span><?php endif; ?></td>
-                        <td><?= e((string) ($m['designation'] ?? '')) ?></td>
-                        <td><?= e((string) ($m['union'] ?? '')) ?></td>
-                        <td><?= e((string) ($m['nid'] ?? '')) ?></td>
-                        <td><?= e((string) ($m['phone'] ?? '')) ?></td>
-                        <td style="white-space:nowrap">
+                        <td class="admin-cell-title wrap"><span class="cell-name"><?= e((string) $m['name']) ?></span><?php if (($m['remark'] ?? '') !== ''): ?><span class="cell-sub"><?= e((string) $m['remark']) ?></span><?php endif; ?></td>
+                        <td data-label="পদবী"><?= e((string) ($m['designation'] ?? '')) ?></td>
+                        <td data-label="ইউনিয়ন"><?= e((string) ($m['union'] ?? '')) ?></td>
+                        <td data-label="NID"><?= e((string) ($m['nid'] ?? '')) ?></td>
+                        <td data-label="মোবাইল"><?= e((string) ($m['phone'] ?? '')) ?></td>
+                        <td class="admin-actions">
                             <details>
                                 <summary class="adm-details-btn">এডিট</summary>
-                                <form method="post" action="my-union-grampolice.php" style="margin-top:8px;min-width:230px">
+                                <form method="post" data-live action="my-union-grampolice.php">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="gp-save">
                                     <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -268,7 +278,7 @@ admin_notice();
                                     <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </details>
-                            <form method="post" action="my-union-grampolice.php" style="display:inline" onsubmit="return confirm('মুছে ফেলবেন?')">
+                            <form method="post" data-live action="my-union-grampolice.php" onsubmit="return confirm('মুছে ফেলবেন?')">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="gp-delete">
                                 <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -281,7 +291,11 @@ admin_notice();
             </table>
         </div>
     <?php else: ?>
-        <div class="empty-state-sm">এখনো কোনো গ্রাম পুলিশ নেই।</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">local_police</span></div>
+            <div class="ae-title">এখনো কোনো গ্রাম পুলিশ নেই</div>
+            <div class="ae-text">উপরের ফরম থেকে প্রথম গ্রাম পুলিশ যোগ করুন।</div>
+        </div>
     <?php endif; ?>
 </div>
 
@@ -303,7 +317,12 @@ admin_notice();
         <a class="panel-link" href="my-union-files.php">ফাইল ব্রাউজার</a>
     </div>
     <?php if (!$programs): ?>
-        <div class="empty-state-sm">এখনো কোনো প্রোগ্রাম নেই — ফাইল ব্রাউজার থেকে যোগ করুন।</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">folder</span></div>
+            <div class="ae-title">এখনো কোনো প্রোগ্রাম নেই</div>
+            <div class="ae-text">ফাইল ব্রাউজার থেকে প্রথম প্রোগ্রাম যোগ করুন।</div>
+            <a class="btn btn-primary btn-sm" href="my-union-files.php">ফাইল ব্রাউজার খুলুন</a>
+        </div>
     <?php else: ?>
         <div class="adm-mgr-list">
             <?php foreach ($programs as $prog): ?>
@@ -322,18 +341,31 @@ admin_notice();
     <?php endif; ?>
 </div>
 
-<div class="panel" style="margin-top:14px">
+<div class="panel">
     <div class="panel-head">সব ফাইল</div>
     <div class="panel-body">
         <div class="adm-info-rows">
             <div class="adm-info-row"><span class="k">রুট ফোল্ডারে ফাইল</span><span class="v"><?= number_format($rootFileCount) ?>টি</span></div>
             <div class="adm-info-row"><span class="k">প্রোগ্রামে ফাইল</span><span class="v"><?= number_format($programFileCount) ?>টি</span></div>
         </div>
-        <p class="admin-sub" style="margin:12px 0 0">আপলোড, ফোল্ডার তৈরি, নাম বদল ও মুছে ফেলাসহ সম্পূর্ণ ফাইল ব্যবস্থাপনা ফাইল ব্রাউজারে — উপরের প্রোগ্রাম তালিকা থেকেও সরাসরি যাওয়া যায়।</p>
-        <p style="margin:12px 0 0"><a class="btn btn-primary btn-sm" href="my-union-files.php">ফাইল ব্রাউজার খুলুন</a></p>
+        <p class="admin-sub">আপলোড, ফোল্ডার তৈরি, নাম বদল ও মুছে ফেলাসহ সম্পূর্ণ ফাইল ব্যবস্থাপনা ফাইল ব্রাউজারে — উপরের প্রোগ্রাম তালিকা থেকেও সরাসরি যাওয়া যায়।</p>
+        <a class="btn btn-primary btn-sm" href="my-union-files.php">ফাইল ব্রাউজার খুলুন</a>
     </div>
 </div>
 
 <?php endif; ?>
+
+<script>
+/* Live submits refresh the page: the toast shows first, then the
+   reload (same 1200ms timing as the shell's non-JSON fallback).
+   Same pattern as admin/seo.php — the shell handler itself does not
+   act on res.refresh, so the page listens for repdoc:live-applied. */
+(function () {
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) setTimeout(function () { location.reload(); }, 1200);
+    });
+})();
+</script>
 
 <?php admin_page_end(); ?>

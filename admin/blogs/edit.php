@@ -65,12 +65,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
         $savedId = blog_admin_save_post($data, $id);
         if ($savedId > 0) {
+            /* Live (Ajax) finish for data-live forms: JSON + page refresh,
+               following the admin/subscriptions.php precedent. The no-JS
+               path keeps the existing redirect to the saved post. */
+            if (admin_live_request()) {
+                admin_live_json([
+                    'ok'      => true,
+                    'message' => 'পোস্ট সংরক্ষিত হয়েছে।',
+                    'refresh' => true,
+                    'url'     => 'edit.php?id=' . $savedId . '&saved=1',
+                ]);
+            }
             header('Location: edit.php?id=' . $savedId . '&saved=1');
             exit;
         }
         if ($notice === '') { $notice = 'সংরক্ষণ করা যায়নি।'; $noticeOk = false; }
         $post = array_merge((array) $post, $data);
         $id = $savedId;
+    }
+    if (admin_live_request()) {
+        admin_live_json(['ok' => false, 'message' => $notice !== '' ? $notice : 'সংরক্ষণ করা যায়নি।']);
     }
 }
 if (isset($_GET['saved'])) { $notice = 'পোস্ট সংরক্ষিত হয়েছে।'; $noticeOk = true; }
@@ -97,28 +111,28 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
         <h1 class="admin-title"><?= $post ? 'পোস্ট এডিট' : 'নতুন পোস্ট' ?></h1>
         <p class="admin-sub">শিরোনাম, লেখা, কভার, ট্যাগ ও SEO — সব এক ফর্মে। কভার ছাড়া লেখার ভিতরে ছবি নয় (প্রচ্ছদই একমাত্র ছবি)।</p>
     </div>
-    <a class="btn btn-secondary btn-sm" href="blogs/index.php">← পোস্ট তালিকা</a>
+    <a class="btn btn-secondary btn-sm" href="blogs/index.php"><span class="material-icons" aria-hidden="true">arrow_back</span> পোস্ট তালিকা</a>
 </div>
 
 <div class="panel">
     <div class="panel-head"><?= $post ? 'পোস্ট এডিট করুন' : 'নতুন পোস্ট লিখুন' ?></div>
     <div class="panel-body">
         <?php if ($notice !== ''): ?>
-            <p style="margin:0 0 12px;font-weight:600;color:<?= $noticeOk ? '#0E7A3D' : '#B3261E' ?>"><?= e($notice) ?></p>
+            <div class="alert <?= $noticeOk ? 'alert-success' : 'alert-error' ?>" role="status"><?= e($notice) ?></div>
         <?php endif; ?>
-        <form method="post" enctype="multipart/form-data" id="blog-edit-form">
+        <form method="post" enctype="multipart/form-data" id="blog-edit-form" data-live>
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) ($post['id'] ?? 0) ?>">
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start">
-                <div>
-                    <p style="margin:0 0 12px">
-                        <label><strong>শিরোনাম</strong></label><br>
+            <div class="dash-grid">
+                <div class="dash-main">
+                    <div class="field">
+                        <label for="f-title">শিরোনাম</label>
                         <input type="text" name="title" id="f-title" value="<?= $v('title') ?>" required>
-                    </p>
-                    <p style="margin:0 0 12px">
-                        <label><strong>মূল লেখা</strong></label><br>
-                        <textarea name="content_html" id="f-content" rows="22" style="width:100%"><?= $v('content_html') ?></textarea>
-                    </p>
+                    </div>
+                    <div class="field">
+                        <label for="f-content">মূল লেখা</label>
+                        <textarea name="content_html" id="f-content" rows="22"><?= $v('content_html') ?></textarea>
+                    </div>
                     <p class="adm-note">
                         <strong>গাইড পোস্টের মার্কআপ নিয়ম</strong> (HTML মোডে বসান): এক নজরে বক্স —
                         <code>&lt;div class="blog-atglance"&gt;&lt;div class="blog-atglance-head"&gt;এক নজরে …&lt;/div&gt;&lt;dl&gt;&lt;div&gt;&lt;dt&gt;নাম&lt;/dt&gt;&lt;dd&gt;মান&lt;/dd&gt;&lt;/div&gt;&lt;/dl&gt;&lt;/div&gt;</code>;
@@ -128,83 +142,83 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                         প্রশ্নোত্তর (FAQ স্কিমা আসে) — <code>&lt;div class="blog-faq"&gt;&lt;details open&gt;&lt;summary&gt;প্রশ্ন&lt;/summary&gt;&lt;p&gt;উত্তর&lt;/p&gt;&lt;/details&gt;&lt;/div&gt;</code>;
                         তালিকা (ItemList স্কিমা আসে) — <code>&lt;ul class="blog-itemlist"&gt;</code> (প্রতিটি আইটেমে <code>&lt;strong&gt;</code> দিয়ে নাম)।
                     </p>
-                    <p style="margin:0 0 12px">
-                        <label><strong>সারাংশ (excerpt)</strong> — তালিকা ও মেটা ডেসক্রিপশনে যায়</label><br>
+                    <div class="field">
+                        <label for="f-excerpt">সারাংশ (excerpt) — তালিকা ও মেটা ডেসক্রিপশনে যায়</label>
                         <textarea name="excerpt" id="f-excerpt" rows="3"><?= $v('excerpt') ?></textarea>
-                    </p>
+                    </div>
                     <fieldset class="adm-fieldset">
-                        <legend><strong>SEO</strong></legend>
-                        <p style="margin:0 0 10px"><label>Meta title (খালি রাখলে পোস্টের শিরোনাম)</label><br>
-                        <input type="text" name="meta_title" id="f-mtitle" value="<?= $v('meta_title') ?>"></p>
-                        <p style="margin:0"><label>Meta description (খালি রাখলে সারাংশ)</label><br>
-                        <textarea name="meta_desc" id="f-mdesc" rows="2"><?= $v('meta_desc') ?></textarea></p>
-                        <div class="adm-note" style="margin-top:12px">
-                            <small style="color:#64748B">Google প্রিভিউ</small>
-                            <div id="seo-prev-title" style="color:#1A0DAB;font-size:17px;line-height:1.3"></div>
-                            <div style="color:#006621;font-size:13px">repdoc.xyz › blogs › <span id="seo-prev-slug"></span></div>
-                            <div id="seo-prev-desc" style="color:#545454;font-size:14px"></div>
+                        <legend>SEO</legend>
+                        <div class="field"><label for="f-mtitle">Meta title (খালি রাখলে পোস্টের শিরোনাম)</label>
+                        <input type="text" name="meta_title" id="f-mtitle" value="<?= $v('meta_title') ?>"></div>
+                        <div class="field"><label for="f-mdesc">Meta description (খালি রাখলে সারাংশ)</label>
+                        <textarea name="meta_desc" id="f-mdesc" rows="2"><?= $v('meta_desc') ?></textarea></div>
+                        <div class="adm-note">
+                            <small>Google প্রিভিউ</small>
+                            <div id="seo-prev-title"></div>
+                            <div><small>repdoc.xyz › blogs › <span id="seo-prev-slug"></span></small></div>
+                            <div id="seo-prev-desc"></div>
                         </div>
                     </fieldset>
                     <fieldset class="adm-fieldset">
-                        <legend><strong>সংশ্লিষ্ট টুল কার্ড</strong></legend>
-                        <p style="margin:0 0 10px"><label>বাটনের লেখা (খালি রাখলে কার্ড দেখাবে না)</label><br>
-                        <input type="text" name="related_tool_label" value="<?= $v('related_tool_label') ?>" placeholder="যেমন: CV Maker খুলুন"></p>
-                        <p style="margin:0"><label>টুলের লিংক (সাইট-আপেক্ষিক পথ)</label><br>
-                        <input type="text" name="related_tool_url" value="<?= $v('related_tool_url') ?>" placeholder="যেমন: /genaretor/cvmaker/"></p>
+                        <legend>সংশ্লিষ্ট টুল কার্ড</legend>
+                        <div class="field"><label for="f-tool-label">বাটনের লেখা (খালি রাখলে কার্ড দেখাবে না)</label>
+                        <input type="text" name="related_tool_label" id="f-tool-label" value="<?= $v('related_tool_label') ?>" placeholder="যেমন: CV Maker খুলুন"></div>
+                        <div class="field"><label for="f-tool-url">টুলের লিংক (সাইট-আপেক্ষিক পথ)</label>
+                        <input type="text" name="related_tool_url" id="f-tool-url" value="<?= $v('related_tool_url') ?>" placeholder="যেমন: /genaretor/cvmaker/"></div>
                     </fieldset>
                     <fieldset class="adm-fieldset">
-                        <legend><strong>সরকারি সেবা ও তথ্যসূত্র সেকশন</strong></legend>
-                        <p style="margin:0"><label>বিষয় (বেছে দিলে পোস্টের শেষে ওই বিষয়ের যাচাই করা সরকারি লিংকের সেকশন দেখাবে)</label><br>
-                        <select name="official_topic">
+                        <legend>সরকারি সেবা ও তথ্যসূত্র সেকশন</legend>
+                        <div class="field"><label for="f-topic">বিষয় (বেছে দিলে পোস্টের শেষে ওই বিষয়ের যাচাই করা সরকারি লিংকের সেকশন দেখাবে)</label>
+                        <select name="official_topic" id="f-topic">
                             <option value="">কোনোটি নয়</option>
                             <?php foreach (repdoc_official_topics() as $tslug => $tlabel): ?>
                             <option value="<?= e($tslug) ?>"<?= ((string) ($post['official_topic'] ?? '') === $tslug) ? ' selected' : '' ?>><?= e($tlabel) ?> (<?= e($tslug) ?>)</option>
                             <?php endforeach; ?>
-                        </select></p>
+                        </select></div>
                     </fieldset>
                 </div>
-                <div>
-                    <p style="margin:0 0 12px"><label><strong>স্ট্যাটাস</strong></label><br>
+                <div class="dash-side">
+                    <div class="field"><label for="f-status">স্ট্যাটাস</label>
                         <select name="status" id="f-status">
                             <?php foreach (['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled', 'archived' => 'Archived'] as $sv => $sl): ?>
                             <option value="<?= $sv ?>"<?= (($post['status'] ?? 'draft') === $sv) ? ' selected' : '' ?>><?= $sl ?></option>
                             <?php endforeach; ?>
                         </select>
-                    </p>
-                    <p style="margin:0 0 12px" id="sched-wrap" hidden><label><strong>প্রকাশের সময় (Scheduled)</strong></label><br>
+                    </div>
+                    <div class="field" id="sched-wrap" hidden><label>প্রকাশের সময় (Scheduled)</label>
                         <input type="datetime-local" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>">
-                    </p>
-                    <p style="margin:0 0 12px"><label><strong>Slug</strong> (ইংরেজি, ছোট)</label><br>
+                    </div>
+                    <div class="field"><label for="f-slug">Slug (ইংরেজি, ছোট)</label>
                         <input type="text" name="slug" id="f-slug" value="<?= $v('slug') ?>" placeholder="খালি রাখলে শিরোনাম থেকে তৈরি হবে">
-                    </p>
-                    <p style="margin:0 0 12px"><label><strong>ক্যাটাগরি</strong></label><br>
-                        <select name="category_id">
+                    </div>
+                    <div class="field"><label for="f-category">ক্যাটাগরি</label>
+                        <select name="category_id" id="f-category">
                             <option value="0">— বেছে নিন —</option>
                             <?php foreach ($categories as $c): ?>
                             <option value="<?= (int) $c['id'] ?>"<?= ((int) ($post['category_id'] ?? 0) === (int) $c['id']) ? ' selected' : '' ?>><?= e((string) $c['name_bn']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                    </p>
-                    <p style="margin:0 0 12px"><label><strong>ট্যাগ</strong> (কমা দিয়ে)</label><br>
-                        <input type="text" name="tags" value="<?= e($postTags) ?>">
-                    </p>
-                    <p style="margin:0 0 12px"><label class="adm-switch-row"><span class="adm-switch"><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>><span class="track"></span></span><span class="adm-switch-text"><strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</span></label></p>
+                    </div>
+                    <div class="field"><label for="f-tags">ট্যাগ (কমা দিয়ে)</label>
+                        <input type="text" name="tags" id="f-tags" value="<?= e($postTags) ?>">
+                    </div>
+                    <div class="field"><label class="adm-switch-row"><span class="adm-switch"><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>><span class="track"></span></span><span class="adm-switch-text"><strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</span></label></div>
                     <fieldset class="adm-fieldset">
-                        <legend><strong>কভার ছবি</strong></legend>
+                        <legend>কভার ছবি</legend>
                         <?php if (!empty($post['cover_image'])): ?>
                             <img class="adm-cover-preview" src="../../<?= e((string) $post['cover_image']) ?>" alt="">
                         <?php endif; ?>
                         <input type="hidden" name="cover_image" value="<?= $v('cover_image') ?>">
-                        <p style="margin:0 0 8px"><span class="adm-filepick"><input type="file" id="cover_file" name="cover_file" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="cover_file">কভার ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></p>
-                        <p style="margin:0"><label>Alt text (SEO — বাধ্যতামূলকভাবে অর্থবহ)</label><br>
-                        <input type="text" name="cover_alt" value="<?= $v('cover_alt') ?>"></p>
+                        <div class="field"><span class="adm-filepick"><input type="file" id="cover_file" name="cover_file" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="cover_file">কভার ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></div>
+                        <div class="field"><label for="f-cover-alt">Alt text (SEO — বাধ্যতামূলকভাবে অর্থবহ)</label>
+                        <input type="text" name="cover_alt" id="f-cover-alt" value="<?= $v('cover_alt') ?>"></div>
                     </fieldset>
-                    <p style="margin:0 0 10px"><button class="btn btn-primary" type="submit" style="width:100%">সংরক্ষণ করুন</button></p>
+                    <div class="field"><button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div>
                     <?php if ($post && $post['status'] === 'published'): ?>
-                    <p style="margin:0"><a class="btn btn-secondary" href="../../blogs/<?= e((string) $post['slug']) ?>/" target="_blank" rel="noopener" style="width:100%;text-align:center">লাইভ পোস্ট দেখুন</a></p>
+                    <div class="field"><a class="btn btn-secondary" href="../../blogs/<?= e((string) $post['slug']) ?>/" target="_blank" rel="noopener">লাইভ পোস্ট দেখুন</a></div>
                     <?php endif; ?>
-                    <p style="margin:10px 0 0"><a href="blogs/index.php">← পোস্ট তালিকায় ফিরুন</a></p>
-                    <p id="autosave-note" style="margin:10px 0 0;color:#64748B;font-size:13px"></p>
+                    <p><a href="blogs/index.php">← পোস্ট তালিকায় ফিরুন</a></p>
+                    <p id="autosave-note" class="hint"></p>
                 </div>
             </div>
         </form>
@@ -325,6 +339,17 @@ if (!postId) {
   }, 30000);
   document.getElementById('blog-edit-form').addEventListener('submit', function(){ try { localStorage.removeItem(key); } catch(e){} });
 }
+</script>
+
+<script>
+/* Live save: the shell handler toasts, then the page reloads to the
+   saved URL (same 1200ms timing as the shell's non-JSON fallback) so
+   a new-post form gains its id and a second save cannot duplicate
+   the post. Same pattern as admin/subscriptions.php. */
+document.addEventListener('repdoc:live-applied', function (ev) {
+    var res = ev.detail || {};
+    if (res.refresh) setTimeout(function () { location.reload(); }, 1200);
+});
 </script>
 
 <?php admin_page_end(); ?>

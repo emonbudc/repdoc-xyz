@@ -603,7 +603,7 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=3">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=14">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=15">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=6">
     <?php endif; ?>

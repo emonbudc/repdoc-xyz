@@ -1,6 +1,25 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: Tool Manager (Tools & Generator).
+ *
+ * Every tool on the site in one place: usage, credit price and the
+ * maintenance switch, plus the BDRIS Tools detail extras (Fake
+ * Server Down toggle, saved-applications review). Price saves are
+ * data-live with in-place row + badge replace; POST → flash →
+ * redirect is kept as the no-JS fallback.
+ *
+ * Group 14 fresh redo, 2026-12-11: markup rebuilt on the shared
+ * components (.admin-page-head, .stat-grid/.stat-card, .tm-* list /
+ * detail layout, .admin-table + card-rows, .admin-filterbar,
+ * .admin-empty, .admin-chip-status, .adm-switch-row); the one
+ * inline style (Fake Server Down label) is gone — the checkbox is
+ * now a shared .adm-switch; status pills are the shared
+ * .admin-chip-status (approved blue, pending amber, revoked red).
+ * Backend logic, queries and permissions unchanged.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/src/bdris_tools.php';
 require_once dirname(__DIR__) . '/src/bdris_apps.php';
@@ -28,7 +47,7 @@ function tm_price_row(string $key, string $name, int $price, bool $active): stri
                 <input type="checkbox" name="active" value="1"<?= $active ? ' checked' : '' ?>>
                 <span class="track"></span>
             </label>
-            <span class="pill <?= $active ? 'pill-approved' : 'pill-rejected' ?>"><?= $active ? 'Active' : 'Off' ?></span>
+            <span class="admin-chip-status <?= $active ? 'is-approved' : 'is-revoked' ?>"><?= $active ? 'Active' : 'Off' ?></span>
             <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
         </form>
     </div>
@@ -111,6 +130,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
         } else {
             flash_set('error', 'সেটিং সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।');
         }
+    }
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $ok    = ($flash['type'] ?? 'ok') !== 'error';
+        admin_live_json([
+            'ok'      => $ok,
+            'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'সেভ হয়নি।')),
+        ] + admin_live_counters($db));
     }
     redirect('tool-manager.php?tool=bdris-tools');
 }
@@ -459,7 +486,7 @@ admin_notice();
                 <h2><?= e((string) $selected['name']) ?></h2>
                 <p class="admin-sub"><code><?= e((string) $selected['check']) ?></code></p>
             </div>
-            <span class="pill <?= $selected['live'] ? 'pill-approved' : 'pill-rejected' ?>"><?= $selected['live'] ? 'live' : 'missing' ?></span>
+            <span class="admin-chip-status <?= $selected['live'] ? 'is-approved' : 'is-revoked' ?>"><?= $selected['live'] ? 'live' : 'missing' ?></span>
             <?php $selStatus = admin_tool_status($selected); ?>
             <span class="tool-dot is-<?= e($selStatus['state']) ?>" title="<?= e($selStatus['title']) ?>" aria-label="<?= e($selStatus['title']) ?>"></span>
             <div class="tm-detail-actions">
@@ -511,14 +538,14 @@ admin_notice();
                 <span class="count"><?= $tmApps['fakeDown'] ? 'চালু আছে (ON)' : 'বন্ধ আছে (OFF)' ?></span>
             </div>
             <p class="tm-hint">চালু থাকলে OTP পাঠানোর সময় Entrepreneur ইউজাররা "BDRIS সার্ভার সাময়িকভাবে ডাউন আছে" বার্তা দেখবে — আসল OTP BDRIS-এ যাবে না। Admin-এর ক্ষেত্রে সবসময় স্বাভাবিক।</p>
-            <form method="post" action="tool-manager.php?tool=bdris-tools">
+            <form method="post" action="tool-manager.php?tool=bdris-tools" data-live>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="fake_down">
-                <label style="display:flex;gap:8px;align-items:center">
-                    <input type="checkbox" name="fake_down" value="1"<?= $tmApps['fakeDown'] ? ' checked' : '' ?>>
-                    Fake Server Down চালু রাখুন
+                <label class="field adm-switch-row">
+                    <span class="adm-switch"><input type="checkbox" name="fake_down" value="1"<?= $tmApps['fakeDown'] ? ' checked' : '' ?>><span class="track" aria-hidden="true"></span></span>
+                    <span class="adm-switch-text">Fake Server Down চালু রাখুন</span>
                 </label>
-                <p><button type="submit" class="btn btn-secondary btn-sm">সংরক্ষণ করুন</button></p>
+                <p><button type="submit" class="btn btn-primary btn-sm">সংরক্ষণ করুন</button></p>
             </form>
         </div>
 
@@ -527,43 +554,47 @@ admin_notice();
                 <h3>সেভ করা আবেদনসমূহ</h3>
                 <span class="count">মোট <?= number_format(count($tmApps['all'])) ?>টি</span>
             </div>
-            <form method="get" action="tool-manager.php">
+            <form method="get" action="tool-manager.php" class="admin-filterbar">
                 <input type="hidden" name="tool" value="bdris-tools">
-                <div class="filters">
-                    <label>ইউজার
-                        <select name="user">
-                            <option value="">সব ইউজার</option>
-                            <?php foreach ($tmApps['owners'] as $uid => $o): ?>
-                                <option value="<?= (int) $uid ?>"<?= $tmApps['fUser'] === (int) $uid ? ' selected' : '' ?>><?= e($o['name']) ?> (<?= number_format($o['count']) ?>)</option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label>ধরন
-                        <select name="kind">
-                            <option value="">সব</option>
-                            <option value="birth"<?= $tmApps['fKind'] === 'birth' ? ' selected' : '' ?>>জন্ম</option>
-                            <option value="death"<?= $tmApps['fKind'] === 'death' ? ' selected' : '' ?>>মৃত্যু</option>
-                            <option value="correction"<?= $tmApps['fKind'] === 'correction' ? ' selected' : '' ?>>সংশোধন</option>
-                        </select>
-                    </label>
-                    <button type="submit" class="btn btn-secondary btn-sm">ফিল্টার</button>
+                <div class="field">
+                    <label for="tmFUser">ইউজার</label>
+                    <select id="tmFUser" name="user">
+                        <option value="">সব ইউজার</option>
+                        <?php foreach ($tmApps['owners'] as $uid => $o): ?>
+                            <option value="<?= (int) $uid ?>"<?= $tmApps['fUser'] === (int) $uid ? ' selected' : '' ?>><?= e($o['name']) ?> (<?= number_format($o['count']) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
+                <div class="field">
+                    <label for="tmFKind">ধরন</label>
+                    <select id="tmFKind" name="kind">
+                        <option value="">সব</option>
+                        <option value="birth"<?= $tmApps['fKind'] === 'birth' ? ' selected' : '' ?>>জন্ম</option>
+                        <option value="death"<?= $tmApps['fKind'] === 'death' ? ' selected' : '' ?>>মৃত্যু</option>
+                        <option value="correction"<?= $tmApps['fKind'] === 'correction' ? ' selected' : '' ?>>সংশোধন</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">ফিল্টার</button>
             </form>
             <?php if (!$tmApps['shown']): ?>
-                <div class="empty-state-sm">কোনো আবেদন পাওয়া যায়নি।</div>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">inbox</span></div>
+                    <div class="ae-title">কোনো আবেদন পাওয়া যায়নি</div>
+                    <div class="ae-text">এই ফিল্টারে কোনো সেভ করা আবেদন নেই — ফিল্টার বদলে আবার দেখুন।</div>
+                </div>
             <?php else: ?>
                 <div class="table-wrap">
-                    <table class="data">
+                    <table class="admin-table admin-table--cards">
                         <thead><tr><th>নাম</th><th>ধরন</th><th>মালিক</th><th>সময়</th><th></th></tr></thead>
                         <tbody>
                             <?php foreach ($tmApps['shown'] as $r): ?>
                                 <?php $viewUrl = 'https://tools.repdoc.xyz/tools/bdris-tools/saved.php?id=' . rawurlencode($r['key']) . '&admin_view=1'; ?>
                                 <tr>
-                                    <td><span class="cell-name"><?= e($r['person_name'] !== '' ? $r['person_name'] : '—') ?></span><span class="cell-sub"><?= e($r['key']) ?></span></td>
-                                    <td><?= $r['kind'] === 'death' ? 'মৃত্যু' : ($r['kind'] === 'correction' ? 'সংশোধন' : 'জন্ম') ?></td>
-                                    <td><span class="cell-name"><?= e($r['user_name'] !== '' ? $r['user_name'] : '—') ?></span><span class="cell-sub">#<?= (int) $r['user_id'] ?></span></td>
-                                    <td><span class="cell-sub"><?= e($r['saved_at']) ?></span></td>
-                                    <td><a href="<?= e($viewUrl) ?>" target="_blank" rel="noopener">দেখুন</a> · <a href="<?= e($viewUrl . '&print=1') ?>" target="_blank" rel="noopener">প্রিন্ট</a></td>
+                                    <td class="admin-cell-title wrap"><span class="cell-name"><?= e($r['person_name'] !== '' ? $r['person_name'] : '—') ?></span><span class="cell-sub"><?= e($r['key']) ?></span></td>
+                                    <td data-label="ধরন"><?= $r['kind'] === 'death' ? 'মৃত্যু' : ($r['kind'] === 'correction' ? 'সংশোধন' : 'জন্ম') ?></td>
+                                    <td data-label="মালিক"><span class="cell-name"><?= e($r['user_name'] !== '' ? $r['user_name'] : '—') ?></span><span class="cell-sub">#<?= (int) $r['user_id'] ?></span></td>
+                                    <td data-label="সময়"><span class="cell-sub"><?= e($r['saved_at']) ?></span></td>
+                                    <td class="admin-actions"><span class="admin-row-actions"><a href="<?= e($viewUrl) ?>" target="_blank" rel="noopener">দেখুন</a> · <a href="<?= e($viewUrl . '&print=1') ?>" target="_blank" rel="noopener">প্রিন্ট</a></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -580,26 +611,30 @@ admin_notice();
                 <a class="panel-link" href="transactions.php">লেজার</a>
             </div>
             <?php if (!$selectedRecent): ?>
-                <div class="empty-state-sm">এই টুলে কোনো ব্যবহার এখনো লগ হয়নি।</div>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">history</span></div>
+                    <div class="ae-title">কোনো ব্যবহার লগ হয়নি</div>
+                    <div class="ae-text">এই টুলটি এখনো ব্যবহার হয়নি — প্রথম ব্যবহার এখানে দেখা যাবে।</div>
+                </div>
             <?php else: ?>
                 <div class="table-wrap">
-                    <table class="data">
+                    <table class="admin-table admin-table--cards">
                         <thead><tr><th>ইউজার</th><th>কী</th><th>ফলাফল</th><th>বিস্তারিত</th><th>সময়</th></tr></thead>
                         <tbody>
                             <?php foreach ($selectedRecent as $row): ?>
                                 <?php
                                 $status = (string) $row['status'];
-                                $cls = $status === 'ok' ? 'pill-approved' : (str_starts_with($status, 'denied') ? 'pill-pending' : 'pill-rejected');
+                                $cls = $status === 'ok' ? 'is-approved' : (str_starts_with($status, 'denied') ? 'is-pending' : 'is-revoked');
                                 ?>
                                 <tr>
-                                    <td><span class="cell-sub"><?= e((string) ($row['email'] ?? '—')) ?></span></td>
-                                    <td>
+                                    <td data-label="ইউজার"><span class="cell-sub"><?= e((string) ($row['email'] ?? '—')) ?></span></td>
+                                    <td class="admin-cell-title wrap">
                                         <span class="cell-name"><?= e($keyNames[(string) $row['tool_key']] ?? (string) $row['tool_key']) ?></span>
                                         <span class="cell-sub"><?= e((string) $row['tool_key']) ?></span>
                                     </td>
-                                    <td><span class="pill <?= $cls ?>"><?= e($status) ?></span></td>
-                                    <td><span class="cell-sub"><?= e((string) ($row['detail'] ?? '')) ?></span></td>
-                                    <td><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
+                                    <td data-label="ফলাফল"><span class="admin-chip-status <?= $cls ?>"><?= e($status) ?></span></td>
+                                    <td data-label="বিস্তারিত" class="wrap"><span class="cell-sub"><?= e((string) ($row['detail'] ?? '')) ?></span></td>
+                                    <td data-label="সময়"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

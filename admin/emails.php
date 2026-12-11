@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: sent-email log.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .admin-table +
+ * card-rows / .admin-chip-status / .admin-empty / .adm-info-rows; no
+ * inline styles, no own style block. Backend logic unchanged; the
+ * filter form is GET-only, so no data-live here.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
 
 $db = repdoc_db();
@@ -55,20 +64,12 @@ admin_page_start('Sent Emails', 'emails.php');
 admin_notice();
 ?>
 
-<style>
-    .em-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--border-color); }
-    .em-meta dt { color: var(--text-muted); font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
-    .em-meta dd { margin: 4px 0 0; font-weight: 700; overflow-wrap: anywhere; }
-    .em-preview { padding: 0; overflow: hidden; }
-    .em-frame { display: block; width: 100%; height: 640px; border: 0; background: #fff; }
-    .em-subject { max-width: 360px; overflow-wrap: anywhere; }
-    .em-time { white-space: nowrap; }
-    .em-error { color: var(--danger); font-size: .78rem; }
-</style>
-
 <div class="admin-page-head">
-    <h1 class="admin-title">Sent Emails</h1>
-    <p class="admin-sub">সিস্টেমের পাঠানো সব ইমেইলের লগ — ডেলিভারি ও ব্যর্থতা একসাথে।</p>
+    <div>
+        <p class="kicker">Logs</p>
+        <h1 class="admin-title">Sent Emails</h1>
+        <p class="admin-sub">সিস্টেমের পাঠানো সব ইমেইলের লগ — ডেলিভারি ও ব্যর্থতা একসাথে।</p>
+    </div>
     <?php if ($view !== null): ?>
         <a class="btn btn-secondary" href="emails.php">Back to all emails</a>
     <?php endif; ?>
@@ -90,27 +91,34 @@ admin_notice();
 </div>
 
 <?php if ($view !== null): ?>
-    <div class="panel" style="margin-bottom:18px">
+    <div class="panel">
         <div class="panel-head">Email details <span class="count">#<?= (int) $view['id'] ?></span></div>
-        <dl class="em-meta">
-            <div><dt>To</dt><dd><?= e($view['to_email']) ?></dd></div>
-            <div><dt>Subject</dt><dd><?= e($view['subject']) ?></dd></div>
-            <div><dt>Status</dt><dd><span class="pill <?= $view['status'] === 'sent' ? 'pill-pass' : 'pill-fail' ?>"><?= e(ucfirst((string) $view['status'])) ?></span></dd></div>
-            <div><dt>Sent at</dt><dd><?= e(date('d M Y, h:i A', strtotime((string) $view['created_at']))) ?></dd></div>
-            <div><dt>IP</dt><dd><?= e((string) ($view['ip'] ?? '—')) ?></dd></div>
-            <?php if (($view['error'] ?? '') !== ''): ?>
-                <div><dt>Error</dt><dd class="em-error"><?= e((string) $view['error']) ?></dd></div>
-            <?php endif; ?>
-        </dl>
+        <div class="panel-body">
+            <div class="adm-info-rows">
+                <div class="adm-info-row"><span class="k">To</span><span class="v"><?= e($view['to_email']) ?></span></div>
+                <div class="adm-info-row"><span class="k">Subject</span><span class="v"><?= e($view['subject']) ?></span></div>
+                <div class="adm-info-row"><span class="k">Status</span><span class="v"><span class="admin-chip-status <?= $view['status'] === 'sent' ? 'is-approved' : 'is-revoked' ?>"><?= e(ucfirst((string) $view['status'])) ?></span></span></div>
+                <div class="adm-info-row"><span class="k">Sent at</span><span class="v"><?= e(date('d M Y, h:i A', strtotime((string) $view['created_at']))) ?></span></div>
+                <div class="adm-info-row"><span class="k">IP</span><span class="v"><?= e((string) ($view['ip'] ?? '—')) ?></span></div>
+                <?php if (($view['error'] ?? '') !== ''): ?>
+                    <div class="adm-info-row"><span class="k">Error</span><span class="v"><?= e((string) $view['error']) ?></span></div>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 
-    <div class="panel em-preview">
+    <div class="panel">
         <div class="panel-head">Rendered email</div>
-        <?php if (trim((string) ($view['body_html'] ?? '')) !== ''): ?>
-            <iframe class="em-frame" sandbox srcdoc="<?= e((string) $view['body_html']) ?>" title="Email preview"></iframe>
-        <?php else: ?>
-            <div class="empty-state-sm">No stored body for this email.</div>
-        <?php endif; ?>
+        <div class="panel-body">
+            <?php if (trim((string) ($view['body_html'] ?? '')) !== ''): ?>
+                <iframe width="100%" height="640" sandbox srcdoc="<?= e((string) $view['body_html']) ?>" title="Email preview"></iframe>
+            <?php else: ?>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">mail</span></div>
+                    <div class="ae-title">No stored body for this email</div>
+                </div>
+            <?php endif; ?>
+        </div>
     </div>
 <?php else: ?>
     <form class="filter-bar" method="get" action="emails.php">
@@ -126,23 +134,27 @@ admin_notice();
                 <option value="failed"<?= $status === 'failed' ? ' selected' : '' ?>>Failed</option>
             </select>
         </div>
-        <div class="field" style="flex:0 0 auto">
-            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        </div>
-        <div class="field" style="flex:0 0 auto">
-            <a class="btn btn-secondary btn-sm" href="emails.php">Reset</a>
-        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a class="btn btn-secondary btn-sm" href="emails.php">Reset</a>
     </form>
 
     <div class="panel">
         <div class="panel-head">Email log <span class="count">Showing <?= number_format(count($rows)) ?></span></div>
         <?php if (!$db): ?>
-            <div class="empty-state-sm">Database is not available right now.</div>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">cloud_off</span></div>
+                <div class="ae-title">Database is not available right now</div>
+                <div class="ae-text">The email log cannot be read until the database is back.</div>
+            </div>
         <?php elseif ($rows === []): ?>
-            <div class="empty-state-sm">No emails have been sent yet.</div>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">mail</span></div>
+                <div class="ae-title">No emails have been sent yet</div>
+                <div class="ae-text">Emails sent by the system will appear here.</div>
+            </div>
         <?php else: ?>
             <div class="table-wrap">
-                <table class="data">
+                <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
                             <th>Recipient</th>
@@ -155,16 +167,16 @@ admin_notice();
                     <tbody>
                     <?php foreach ($rows as $row): ?>
                         <tr>
-                            <td><strong><?= e($row['to_email']) ?></strong></td>
-                            <td class="em-subject"><?= e($row['subject']) ?></td>
-                            <td>
-                                <span class="pill <?= $row['status'] === 'sent' ? 'pill-pass' : 'pill-fail' ?>"><?= e(ucfirst((string) $row['status'])) ?></span>
+                            <td class="admin-cell-title"><span class="cell-name"><?= e($row['to_email']) ?></span></td>
+                            <td class="wrap" data-label="Subject"><?= e($row['subject']) ?></td>
+                            <td data-label="Status">
+                                <span class="admin-chip-status <?= $row['status'] === 'sent' ? 'is-approved' : 'is-revoked' ?>"><?= e(ucfirst((string) $row['status'])) ?></span>
                                 <?php if (($row['error'] ?? '') !== ''): ?>
-                                    <span class="em-error"><?= e((string) $row['error']) ?></span>
+                                    <span class="cell-sub"><?= e((string) $row['error']) ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="em-time"><?= e(date('d M Y, h:i A', strtotime((string) $row['created_at']))) ?></td>
-                            <td><a class="btn btn-secondary btn-sm" href="emails.php?view=<?= (int) $row['id'] ?>">View</a></td>
+                            <td data-label="Sent at"><?= e(date('d M Y, h:i A', strtotime((string) $row['created_at']))) ?></td>
+                            <td class="admin-actions"><a class="btn btn-secondary btn-sm" href="emails.php?view=<?= (int) $row['id'] ?>">View</a></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

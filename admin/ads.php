@@ -1,8 +1,41 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: Ad Manager.
+ *
+ * Group 9 admin-theme conversion, 2026-12-11: shared .admin-page-head /
+ * .panel / .field / .adm-switch / .admin-chip-status / .admin-empty;
+ * all submits via data-live with the repdoc:live-applied reload
+ * listener; no inline styles. Backend logic, queries and the Round 6
+ * first-spot preselect are unchanged. The proportional demo-shape
+ * sizes had no shared-class equivalent (admin-ads.css is out of scope
+ * for this group), so each shape is now a kind-coloured label chip
+ * carrying the size text — see the report.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/ad-catalog.php';
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/turnstile.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$adsFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
 
 $db = repdoc_db();
 $editId = isset($_GET['edit']) ? max(0, (int) $_GET['edit']) : 0;
@@ -65,7 +98,7 @@ if ($positions) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch.');
-        redirect('ads.php');
+        $adsFinish('ads.php');
     }
 
     $action = (string) ($_POST['action'] ?? '');
@@ -82,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $save->execute(['ads_enabled', $enabled]);
         }
         flash_set('ok', $enabled === '1' ? 'Site ads turned on.' : 'Site ads turned off.');
-        redirect('ads.php');
+        $adsFinish('ads.php');
     }
 
     if ($action === 'save-ad') {
@@ -103,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
 
         if ($name === '' || $code === '' || $positionSlug === '') {
             flash_set('error', 'Add a name, the ad code, and choose a placement.');
-            redirect('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''));
+            $adsFinish('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''));
         }
 
         $posCheck = $db->prepare('SELECT id FROM ad_positions WHERE slug = ? LIMIT 1');
@@ -111,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         $positionId = $posCheck->fetchColumn();
         if ($positionId === false || $positionId === null || $positionId === '') {
             flash_set('error', 'That placement no longer exists. Pick another one.');
-            redirect('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''));
+            $adsFinish('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''));
         }
 
         if ($adId > 0) {
@@ -140,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         }
 
         flash_set('ok', $adId > 0 ? 'Ad updated.' : 'Ad created and placed.');
-        redirect('ads.php');
+        $adsFinish('ads.php');
     }
 
     if ($action === 'delete-ad') {
@@ -150,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $st->execute([$adId]);
             flash_set('ok', 'Ad removed.');
         }
-        redirect('ads.php');
+        $adsFinish('ads.php');
     }
 
     if ($action === 'toggle-ad') {
@@ -166,7 +199,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('ok', $isLive ? 'Ad paused.' : 'Ad is live.');
             }
         }
-        redirect('ads.php');
+        $adsFinish('ads.php');
     }
 }
 
@@ -211,7 +244,7 @@ admin_notice();
     <div class="alert alert-error" role="alert">Could not connect to the database.</div>
 <?php else: ?>
 
-<form class="ad-global-bar" method="post" action="ads.php">
+<form class="ad-global-bar" method="post" action="ads.php" data-live>
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="save-settings">
     <label class="ad-switch" for="adsEnabled">
@@ -228,7 +261,7 @@ admin_notice();
     </div>
 </form>
 
-<form class="panel ad-builder" method="post" action="ads.php">
+<form class="panel ad-builder" id="ad-builder" method="post" action="ads.php" data-live>
     <div class="panel-head">
         <span><?= $editAd ? 'Edit ad' : 'Add an ad' ?></span>
         <span class="count">2 quick steps</span>
@@ -257,15 +290,13 @@ admin_notice();
                         <?php
                         $slug = (string) $pos['slug'];
                         $info = repdoc_ad_example($slug, (string) $pos['name'], (string) ($pos['description'] ?? ''));
-                        [$demoWidth, $demoHeight] = repdoc_ad_demo_dimensions((int) $info['width'], (int) $info['height']);
                         $checked = $slug === $selectedPosition;
                         ?>
                         <label class="ad-spot">
                             <input type="radio" name="position_slug" value="<?= e($slug) ?>" data-ad-name="<?= e((string) $info['label']) ?>" <?= $checked ? 'checked' : '' ?> required>
                             <span class="ad-spot-radio" aria-hidden="true"></span>
                             <span class="ad-spot-demo" aria-hidden="true">
-                                <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;"></span>
-                                <span class="ad-demo-text"><?= e((string) $info['size']) ?></span>
+                                <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>"><span class="ad-demo-text"><?= e((string) $info['size']) ?></span></span>
                             </span>
                             <span class="ad-spot-copy">
                                 <strong><?= e((string) $info['label']) ?></strong>
@@ -322,7 +353,7 @@ admin_notice();
             </div>
 
             <label class="ad-live-toggle">
-                <input type="checkbox" name="is_live" value="1" <?= (!$editAd || (string) ($editAd['status'] ?? 'active') === 'active') ? 'checked' : '' ?>>
+                <span class="adm-switch"><input type="checkbox" name="is_live" value="1" <?= (!$editAd || (string) ($editAd['status'] ?? 'active') === 'active') ? 'checked' : '' ?>><span class="track" aria-hidden="true"></span></span>
                 <span>
                     <strong>Start showing this ad</strong>
                     <small>Uncheck to save it as paused.</small>
@@ -378,9 +409,11 @@ admin_notice();
     </div>
     <div class="panel-body">
         <?php if (empty($ads)): ?>
-            <div class="ad-empty">
-                <strong>No ads yet.</strong>
-                <span>Use the form above to add your first Adsterra banner.</span>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">ads_click</span></div>
+                <div class="ae-title">No ads yet</div>
+                <div class="ae-text">Use the form above to add your first Adsterra banner.</div>
+                <a class="btn btn-primary btn-sm" href="#ad-builder">Add your first ad</a>
             </div>
         <?php else: ?>
             <div class="ad-live-grid">
@@ -394,20 +427,20 @@ admin_notice();
                     ?>
                     <article class="ad-live-card<?= $isLive ? '' : ' is-paused' ?>">
                         <div class="ad-live-top">
-                            <span class="pill <?= $isLive ? 'pill-approved' : 'pill-pending' ?>"><?= $isLive ? 'Live' : 'Paused' ?></span>
+                            <span class="admin-chip-status <?= $isLive ? 'is-approved' : 'is-pending' ?>"><?= $isLive ? 'Live' : 'Paused' ?></span>
                             <span class="ad-live-size"><?= e((string) $info['size']) ?></span>
                         </div>
                         <h3><?= e((string) $row['name']) ?></h3>
                         <p><?= e((string) $info['label']) ?> · <?= e($pageLabels[$page] ?? $page) ?> · <?= e($deviceLabels[$device] ?? $device) ?></p>
                         <div class="ad-live-actions">
                             <a class="btn btn-secondary btn-sm" href="ads.php?edit=<?= (int) $row['id'] ?>">Edit</a>
-                            <form method="post" action="ads.php">
+                            <form method="post" action="ads.php" data-live>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="toggle-ad">
                                 <input type="hidden" name="ad_id" value="<?= (int) $row['id'] ?>">
                                 <button type="submit" class="btn btn-sm <?= $isLive ? 'btn-secondary' : 'btn-primary' ?>"><?= $isLive ? 'Pause' : 'Go live' ?></button>
                             </form>
-                            <form method="post" action="ads.php" onsubmit="return confirm('Delete this ad?');">
+                            <form method="post" action="ads.php" data-live onsubmit="return confirm('Delete this ad?');">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete-ad">
                                 <input type="hidden" name="ad_id" value="<?= (int) $row['id'] ?>">
@@ -451,6 +484,18 @@ admin_notice();
         });
     }
     syncSpotSelection();
+
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/documents.php — the shell handler itself
+       does not act on res.refresh, so the page listens for
+       repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
 })();
 </script>
 

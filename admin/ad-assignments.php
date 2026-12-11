@@ -1,7 +1,37 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: Ad Assignments.
+ *
+ * Group 9 admin-theme conversion, 2026-12-11: shared .admin-page-head /
+ * .panel / .field / .adm-switch / .admin-table + card-rows /
+ * .admin-chip-status / .admin-empty; the create form submits via
+ * data-live with the repdoc:live-applied reload listener; no inline
+ * styles. Backend logic and queries unchanged.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/turnstile.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$assignFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
 
 $db = repdoc_db();
 $positions = [];
@@ -25,7 +55,7 @@ if ($db) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch.');
-        redirect('ad-assignments.php');
+        $assignFinish('ad-assignments.php');
     }
 
     $action = (string) ($_POST['action'] ?? '');
@@ -43,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
 
         if ($adId < 1 || $positionId < 1) {
             flash_set('error', 'Select both an ad and a position.');
-            redirect('ad-assignments.php');
+            $assignFinish('ad-assignments.php');
         }
 
         if ($id > 0) {
@@ -55,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $st->execute([$adId, $positionId, $pageSlug, $deviceType, $enabled, $priority, $weight, $start !== '' ? $start : null, $end !== '' ? $end : null, date('Y-m-d H:i:s')]);
             flash_set('ok', 'Assignment created.');
         }
-        redirect('ad-assignments.php');
+        $assignFinish('ad-assignments.php');
     }
 
     if ($action === 'delete-assignment') {
@@ -65,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $st->execute([$id]);
             flash_set('ok', 'Assignment deleted.');
         }
-        redirect('ad-assignments.php');
+        $assignFinish('ad-assignments.php');
     }
 }
 
@@ -85,7 +115,7 @@ admin_notice();
     <div class="alert alert-error" role="alert">Database connection unavailable.</div>
 <?php else: ?>
 
-<form class="panel" method="post" action="ad-assignments.php">
+<form class="panel" id="assign-form" method="post" action="ad-assignments.php" data-live>
     <div class="panel-head">Create assignment</div>
     <div class="panel-body">
         <?= csrf_field() ?>
@@ -136,11 +166,9 @@ admin_notice();
                 <label for="rotation-weight">Rotation weight</label>
                 <input id="rotation-weight" type="number" name="rotation_weight" min="1" max="100" value="10">
             </div>
-            <div class="field" style="display:flex;align-items:end;">
-                <label style="display:flex;align-items:center;gap:8px;min-height:44px;">
-                    <input type="checkbox" name="is_enabled" value="1" checked>
-                    Enabled
-                </label>
+            <div class="field">
+                <label for="is-enabled">Enabled</label>
+                <span class="adm-switch"><input id="is-enabled" type="checkbox" name="is_enabled" value="1" checked><span class="track" aria-hidden="true"></span></span>
             </div>
         </div>
 
@@ -155,7 +183,7 @@ admin_notice();
             </div>
         </div>
 
-        <div class="field" style="margin-top:16px;">
+        <div class="ad-form-actions">
             <button type="submit" class="btn btn-primary">Save assignment</button>
         </div>
     </div>
@@ -165,10 +193,15 @@ admin_notice();
     <div class="panel-head">All assignments</div>
     <div class="panel-body">
         <?php if (empty($assignments)): ?>
-            <div class="empty-state-sm">No assignment has been created yet.</div>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">link</span></div>
+                <div class="ae-title">No assignments yet</div>
+                <div class="ae-text">Link an ad to a placement with the form above.</div>
+                <a class="btn btn-primary btn-sm" href="#assign-form">Create your first assignment</a>
+            </div>
         <?php else: ?>
             <div class="table-wrap">
-                <table class="data">
+                <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
                             <th>Ad</th>
@@ -182,18 +215,20 @@ admin_notice();
                     <tbody>
                         <?php foreach ($assignments as $row): ?>
                             <tr>
-                                <td><?= e((string) ($row['ad_name'] ?? '—')) ?></td>
-                                <td><?= e((string) ($row['position_name'] ?? $row['position_slug'] ?? '—')) ?></td>
-                                <td><?= e((string) ($row['page_slug'] ?? 'all')) ?></td>
-                                <td><?= e((string) ($row['device_type'] ?? 'all')) ?></td>
-                                <td><?= ((int) $row['is_enabled']) === 1 ? 'Yes' : 'No' ?></td>
-                                <td>
-                                    <form method="post" action="ad-assignments.php" onsubmit="return confirm('Delete this assignment?');" style="display:inline;">
-                                        <?= csrf_field() ?>
-                                        <input type="hidden" name="action" value="delete-assignment">
-                                        <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                    </form>
+                                <td class="admin-cell-title"><span class="cell-name"><?= e((string) ($row['ad_name'] ?? '—')) ?></span></td>
+                                <td data-label="Position"><span class="cell-sub"><?= e((string) ($row['position_name'] ?? $row['position_slug'] ?? '—')) ?></span></td>
+                                <td data-label="Page"><span class="admin-chip-status is-muted"><?= e((string) ($row['page_slug'] ?? 'all')) ?></span></td>
+                                <td data-label="Device"><span class="admin-chip-status is-muted"><?= e((string) ($row['device_type'] ?? 'all')) ?></span></td>
+                                <td data-label="Enabled"><span class="admin-chip-status <?= ((int) $row['is_enabled']) === 1 ? 'is-approved' : 'is-muted' ?>"><?= ((int) $row['is_enabled']) === 1 ? 'Enabled' : 'Disabled' ?></span></td>
+                                <td class="admin-actions">
+                                    <span class="admin-row-actions">
+                                        <form method="post" action="ad-assignments.php" data-live onsubmit="return confirm('Delete this assignment?');">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="delete-assignment">
+                                            <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -204,4 +239,21 @@ admin_notice();
     </div>
 </div>
 <?php endif; ?>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/documents.php — the shell handler itself
+       does not act on res.refresh, so the page listens for
+       repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
+
 <?php admin_page_end(); ?>

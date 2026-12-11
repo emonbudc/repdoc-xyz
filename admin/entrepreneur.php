@@ -7,6 +7,14 @@ declare(strict_types=1);
  * Review UDC entrepreneur account claims submitted via
  * Entrepreneur/apply/. Approve / reject / delete (POST → flash → redirect,
  * same pattern as users.php).
+ *
+ * Group 13 fresh redo, 2026-12-11: markup rebuilt on the shared
+ * components (admin-table + card-rows, admin-filterbar, admin-empty);
+ * all inline styles removed. Approved layout/behaviour kept: stat
+ * grid, status segments, 6-column table, row action menu (.action-menu
+ * positioned by the shell), native <dialog> editors, data-live Ajax
+ * on the unfiltered view (the $liveAttr rule is untouched).
+ * Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -523,7 +531,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
     ob_start();
     ?>
     <tr id="app-row-<?= $aid ?>" class="ent-row" data-status="<?= e($appStatus) ?>">
-        <td>
+        <td class="admin-cell-title wrap">
             <span class="user-cell">
                 <span class="admin-avatar" aria-hidden="true"><?= e($initial) ?></span>
                 <span class="user-cell-text">
@@ -544,7 +552,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                 </span>
             </span>
         </td>
-        <td>
+        <td class="wrap" data-label="অবস্থান">
             <span class="cell-name"><?= e((string) ($a['union_parishad'] ?? '') !== '' ? (string) $a['union_parishad'] : '—') ?></span>
             <span class="cell-sub"><?= e(trim((string) ($a['upazila'] ?? '') . ', ' . (string) ($a['district'] ?? ''), ', ')) ?></span>
             <?php if ($chairman !== ''): ?>
@@ -554,7 +562,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                 <span class="cell-sub">ঠিকানা: <?= e((string) $a['id_address']) ?></span>
             <?php endif; ?>
         </td>
-        <td>
+        <td class="wrap" data-label="বার্তা ও ডকুমেন্ট">
             <?php if ($message !== ''): ?>
                 <span class="ent-message" title="<?= e($message) ?>"><?= e($message) ?></span>
             <?php else: ?>
@@ -567,7 +575,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                 </a>
             <?php endif; ?>
         </td>
-        <td>
+        <td data-label="অবস্থা">
             <span class="adm-chip <?= e($statusChip) ?>"><?= e($statusLabel) ?></span>
             <span class="ent-badges">
                 <span class="adm-chip <?= $hasAccount ? 'adm-chip-info' : 'adm-chip-sub-off' ?>"><?= $hasAccount ? 'লগইন আছে' : 'লগইন নেই' ?></span>
@@ -578,11 +586,11 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                 <?php endif; ?>
             </span>
         </td>
-        <td>
+        <td data-label="আবেদনের তারিখ">
             <span class="ent-date"><?= e($createdDate) ?></span>
             <?php if ($createdTime !== ''): ?><span class="cell-sub"><?= e($createdTime) ?></span><?php endif; ?>
         </td>
-        <td>
+        <td class="admin-actions">
             <div class="ub-row-actions">
                 <?php if ($appStatus === 'pending'): ?>
                     <form method="post" action="entrepreneur.php" class="ent-inline-act"<?= $liveAttr ?>>
@@ -789,7 +797,7 @@ admin_notice();
             </a>
         <?php endif; ?>
         <button type="button" class="btn btn-primary btn-sm" data-open-dialog="createUdcDialog">
-            <span class="material-icons" aria-hidden="true" style="font-size:18px;vertical-align:-4px">person_add</span>
+            <span class="material-icons" aria-hidden="true">person_add</span>
             নতুন UDC অ্যাকাউন্ট
         </button>
     </div>
@@ -842,7 +850,7 @@ admin_notice();
     </div>
 </div>
 
-<div class="ub-filterbar">
+<div class="admin-filterbar">
     <div class="adm-segments" role="navigation" aria-label="অবস্থা অনুযায়ী আবেদন ফিল্টার">
         <?php foreach ([
             ''         => ['label' => 'সব',       'count' => 'all'],
@@ -858,7 +866,7 @@ admin_notice();
         <?php endforeach; ?>
     </div>
 
-    <form class="ub-search" method="get" action="entrepreneur.php" role="search">
+    <form class="admin-search" method="get" action="entrepreneur.php" role="search">
         <?php if ($status !== ''): ?>
             <input type="hidden" name="status" value="<?= e($status) ?>">
         <?php endif; ?>
@@ -878,14 +886,14 @@ admin_notice();
     </div>
 
     <?php if (!$apps): ?>
-        <div class="ent-empty">
-            <span class="ent-empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
-            <p class="ent-empty-title"><?= ($q !== '' || $status !== '') ? 'কোনো আবেদন মেলেনি' : 'এখনো কোনো আবেদন নেই' ?></p>
-            <p class="ent-empty-sub">
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">badge</span></div>
+            <div class="ae-title"><?= ($q !== '' || $status !== '') ? 'কোনো আবেদন মেলেনি' : 'এখনো কোনো আবেদন নেই' ?></div>
+            <div class="ae-text">
                 <?= ($q !== '' || $status !== '')
                     ? 'অন্য কিছু লিখে খুঁজুন, অথবা সব আবেদনে ফিরে যান।'
                     : 'আবেদন ফর্ম থেকে জমা দেওয়া নতুন UDC আবেদন এখানে রিভিউয়ের জন্য আসবে।' ?>
-            </p>
+            </div>
             <?php if ($q !== '' || $status !== ''): ?>
                 <a class="btn btn-secondary btn-sm" href="entrepreneur.php">ফিল্টার মুছুন</a>
             <?php else: ?>
@@ -894,7 +902,7 @@ admin_notice();
         </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data ent-table">
+            <table class="admin-table admin-table--cards">
                 <thead>
                     <tr>
                         <th>আবেদনকারী</th>
@@ -935,7 +943,11 @@ admin_notice();
                 </a>
             <?php endif; ?>
             <?php if ($live['pending'] === 0): ?>
-                <p class="empty-state-sm" style="padding:8px 0">সব ঠিক আছে — রিভিউয়ের কিছু নেই।</p>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">check_circle</span></div>
+                    <div class="ae-title">সব ঠিক আছে</div>
+                    <div class="ae-text">রিভিউয়ের কিছু নেই।</div>
+                </div>
             <?php endif; ?>
         </div>
     </div>
@@ -996,7 +1008,7 @@ admin_notice();
                     <div class="field"><label for="ea_address">ঠিকানা</label><input id="ea_address" name="id_address" maxlength="255"></div>
                     <div class="field full">
                         <label for="ea_doc">ডকুমেন্ট বদলান</label>
-                        <span class="adm-filepick"><input id="ea_doc" type="file" name="id_doc" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বেছে নেওয়া হয়নি';}"><label class="btn btn-secondary btn-sm" for="ea_doc">ডকুমেন্ট বেছে নিন</label><span class="adm-file-name">কোনো ফাইল বেছে নেওয়া হয়নি</span></span>
+                        <span class="adm-filepick"><input id="ea_doc" type="file" name="id_doc" class="adm-file-input" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বেছে নেওয়া হয়নি';}"><label class="btn btn-secondary btn-sm" for="ea_doc">ডকুমেন্ট বেছে নিন</label><span class="adm-file-name">কোনো ফাইল বেছে নেওয়া হয়নি</span></span>
                         <span class="cell-sub">JPG বা PNG, সর্বোচ্চ ২ MB। খালি রাখলে বর্তমান ফাইলই থাকবে।</span>
                     </div>
                 </div>
@@ -1068,7 +1080,7 @@ admin_notice();
                     <div class="field"><label for="nu_address">ঠিকানা *</label><input id="nu_address" name="id_address" maxlength="255" required></div>
                     <div class="field full">
                         <label for="nu_doc" id="nu_docLabel">পরিচয় ডকুমেন্ট *</label>
-                        <span class="adm-filepick"><input id="nu_doc" type="file" name="id_doc" class="adm-file-input" style="display:none !important" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বেছে নেওয়া হয়নি';}"><label class="btn btn-secondary btn-sm" for="nu_doc">ডকুমেন্ট বেছে নিন</label><span class="adm-file-name">কোনো ফাইল বেছে নেওয়া হয়নি</span></span>
+                        <span class="adm-filepick"><input id="nu_doc" type="file" name="id_doc" class="adm-file-input" accept="image/jpeg,image/png" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বেছে নেওয়া হয়নি';}"><label class="btn btn-secondary btn-sm" for="nu_doc">ডকুমেন্ট বেছে নিন</label><span class="adm-file-name">কোনো ফাইল বেছে নেওয়া হয়নি</span></span>
                         <?php /* No `required` here on purpose: a required input hidden with display:none makes Chrome block the submit with no visible feedback ("invalid form control … not focusable"). The create_udc handler already enforces the document server-side with a clear flash message. */ ?>
                         <span class="cell-sub">JPG বা PNG, সর্বোচ্চ ২ MB।</span>
                     </div>

@@ -1,8 +1,40 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: Ad Placements.
+ *
+ * Group 9 admin-theme conversion, 2026-12-11: shared .admin-page-head /
+ * .panel / .field / .admin-chip-status / .admin-empty; all submits via
+ * data-live with the repdoc:live-applied reload listener; no inline
+ * styles. Backend logic and queries unchanged. The proportional
+ * demo-shape sizes had no shared-class equivalent (admin-ads.css is
+ * out of scope for this group), so each shape is now a kind-coloured
+ * label chip carrying the size text — see the report.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/ad-catalog.php';
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/turnstile.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$posFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
 
 $db = repdoc_db();
 $catalog = repdoc_ad_catalog();
@@ -26,7 +58,7 @@ if ($db && $editId > 0) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch.');
-        redirect('ad-positions.php');
+        $posFinish('ad-positions.php');
     }
 
     $action = (string) ($_POST['action'] ?? '');
@@ -50,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
 
         if ($slug === '' || $name === '') {
             flash_set('error', 'A placement needs both a name and a slug.');
-            redirect('ad-positions.php' . ($id > 0 ? '?edit=' . $id : ''));
+            $posFinish('ad-positions.php' . ($id > 0 ? '?edit=' . $id : ''));
         }
 
         try {
@@ -66,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         } catch (Throwable $e) {
             flash_set('error', 'That slug is already used. Choose a different one.');
         }
-        redirect('ad-positions.php');
+        $posFinish('ad-positions.php');
     }
 
     if ($action === 'delete-position') {
@@ -83,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('ok', 'Custom placement removed.');
             }
         }
-        redirect('ad-positions.php');
+        $posFinish('ad-positions.php');
     }
 }
 
@@ -129,7 +161,7 @@ admin_notice();
             <span class="count"><?= e((string) $editPosition['slug']) ?></span>
         </div>
         <div class="panel-body">
-            <form method="post" action="ad-positions.php">
+            <form method="post" action="ad-positions.php" data-live>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="save-position">
                 <input type="hidden" name="id" value="<?= (int) $editPosition['id'] ?>">
@@ -167,9 +199,11 @@ admin_notice();
     </div>
     <div class="panel-body">
         <?php if (empty($positions)): ?>
-            <div class="ad-empty">
-                <strong>No placements yet.</strong>
-                <span>Restore the page or add a custom placement below.</span>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">place</span></div>
+                <div class="ae-title">No placements yet</div>
+                <div class="ae-text">Restore the page or add a custom placement below.</div>
+                <a class="btn btn-primary btn-sm" href="#ad-custom">Add a custom placement</a>
             </div>
         <?php else: ?>
             <div class="ad-placement-grid">
@@ -177,17 +211,16 @@ admin_notice();
                     <?php
                     $slug = (string) $pos['slug'];
                     $info = repdoc_ad_example($slug, (string) $pos['name'], (string) ($pos['description'] ?? ''));
-                    [$demoWidth, $demoHeight] = repdoc_ad_demo_dimensions((int) $info['width'], (int) $info['height']);
                     $builtIn = isset($catalog[$slug]);
                     ?>
                     <article class="ad-placement-card">
                         <div class="ad-placement-demo" aria-hidden="true">
-                            <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>" style="width:<?= (int) $demoWidth ?>px;height:<?= (int) $demoHeight ?>px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;color:#0A2540;"><?= e((string) $info['size']) ?></span>
+                            <span class="ad-demo-shape is-<?= e((string) $info['kind']) ?>"><span class="ad-demo-text"><?= e((string) $info['size']) ?></span></span>
                         </div>
                         <div class="ad-placement-body">
                             <div class="ad-placement-title">
                                 <h3><?= e((string) $info['label']) ?></h3>
-                                <span class="pill <?= ((int) $pos['is_active']) === 1 ? 'pill-approved' : 'pill-pending' ?>"><?= ((int) $pos['is_active']) === 1 ? 'Active' : 'Inactive' ?></span>
+                                <span class="admin-chip-status <?= ((int) $pos['is_active']) === 1 ? 'is-approved' : 'is-muted' ?>"><?= ((int) $pos['is_active']) === 1 ? 'Active' : 'Inactive' ?></span>
                             </div>
                             <p class="ad-placement-size"><?= e((string) $info['size']) ?></p>
                             <p class="ad-placement-where"><?= e((string) $info['where']) ?></p>
@@ -200,7 +233,7 @@ admin_notice();
                                 <a class="btn btn-primary btn-sm" href="ads.php?position=<?= e(urlencode($slug)) ?>">Use this spot</a>
                                 <a class="btn btn-secondary btn-sm" href="ad-positions.php?edit=<?= (int) $pos['id'] ?>">Edit</a>
                                 <?php if (!$builtIn): ?>
-                                    <form method="post" action="ad-positions.php" onsubmit="return confirm('Delete this custom placement?');">
+                                    <form method="post" action="ad-positions.php" data-live onsubmit="return confirm('Delete this custom placement?');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete-position">
                                         <input type="hidden" name="id" value="<?= (int) $pos['id'] ?>">
@@ -216,11 +249,11 @@ admin_notice();
     </div>
 </div>
 
-<details class="panel ad-custom-panel">
+<details class="panel ad-custom-panel" id="ad-custom">
     <summary class="panel-head">Add a custom placement</summary>
     <div class="panel-body">
         <p class="ad-hint">Only use this if you already added the matching slot in the site code. Built-in examples are enough for normal Adsterra sizes.</p>
-        <form method="post" action="ad-positions.php">
+        <form method="post" action="ad-positions.php" data-live>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save-position">
             <div class="field-row">
@@ -245,4 +278,21 @@ admin_notice();
 </details>
 
 <?php endif; ?>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/documents.php — the shell handler itself
+       does not act on res.refresh, so the page listens for
+       repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
+
 <?php admin_page_end(); ?>

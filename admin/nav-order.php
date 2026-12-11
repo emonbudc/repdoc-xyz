@@ -15,6 +15,13 @@ declare(strict_types=1);
  * sub-categories inside টুলস / জেনারেটর (NID, BDRIS, …) and the tools
  * inside them keep the tool registry's own order — they are not
  * editable on this page.
+ *
+ * Group 8 admin-theme conversion, 2026-12-11: shared .panel / .admin-sub /
+ * .pill-* / .empty-state-sm / .form-actions; both forms submit via
+ * data-live with the repdoc:live-applied reload listener so the sidebar
+ * shows the new order. No inline styles. The locked Dashboard row stays
+ * white via the admin-theme.css backstop (Round 6 !important pin) —
+ * untouched. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -57,10 +64,30 @@ function navord_sanitize(array $posted, array $resolvedSections): array
     return ['sections' => $sections, 'items' => $items];
 }
 
+/**
+ * Live (Ajax) finish for the data-live forms: JSON + page refresh,
+ * following the admin/seo.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$navordFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
-        redirect('nav-order.php');
+        $navordFinish('nav-order.php');
     }
     $action = (string) ($_POST['action'] ?? '');
 
@@ -68,14 +95,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $file = admin_nav_order_file();
         if (is_file($file)) @unlink($file);
         flash_set('ok', 'সাইডবারের ক্রম ডিফল্টে ফিরিয়ে দেওয়া হয়েছে।');
-        redirect('nav-order.php');
+        $navordFinish('nav-order.php');
     }
 
     if ($action === 'save') {
         $posted = json_decode((string) ($_POST['nav_order_json'] ?? ''), true);
         if (!is_array($posted)) {
             flash_set('error', 'ক্রমের তথ্য ঠিকমতো আসেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
-            redirect('nav-order.php');
+            $navordFinish('nav-order.php');
         }
         $clean = navord_sanitize($posted, admin_nav_sections_resolved(admin_nav_items()));
         $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
@@ -86,10 +113,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             flash_set('error', 'ক্রম সংরক্ষণ করা যায়নি — love/ ফোল্ডারে লেখার অনুমতি আছে কিনা দেখুন।');
         }
-        redirect('nav-order.php');
+        $navordFinish('nav-order.php');
     }
 
-    redirect('nav-order.php');
+    $navordFinish('nav-order.php');
 }
 
 $navItems = admin_nav_items();
@@ -110,22 +137,22 @@ admin_notice();
 
 <div class="panel">
     <div class="panel-body">
-        <p style="margin:0 0 6px"><strong>কীভাবে কাজ করে</strong></p>
-        <ul style="margin:0; padding-inline-start:18px; color:var(--text-muted); font-size:.88rem; line-height:1.65">
+        <p><strong>কীভাবে কাজ করে</strong></p>
+        <ul class="admin-sub">
             <li>Dashboard সবসময় সবার উপরে থাকে — ওটা সরানো যায় না।</li>
             <li>প্রতিটা সেকশনের পাশের চেভরন চাপলে ভেতরের আইটেমগুলো দেখা যাবে; আইটেমের ক্রমও একইভাবে বদলানো যায়। গ্রুপ আইটেম (যেমন My Union, Site Portal) একসঙ্গে সরবে।</li>
             <li>টুলস ও জেনারেটর সেকশনের ভেতরের সাব-ক্যাটাগরি (NID, BDRIS ইত্যাদি) ও সেগুলোর টুলের ক্রম টুল রেজিস্ট্রি থেকে আসে — এই পেজে তা বদলানো যায় না।</li>
             <li>নতুন কোনো পেজ বা টুল যোগ হলে তা নিজের সেকশনের শেষে নিজে থেকেই এসে যাবে — হারিয়ে যাবে না।</li>
         </ul>
         <?php if ($savedExists): ?>
-            <p style="margin:10px 0 0; font-size:.85rem"><span class="pill pill-pending">কাস্টম ক্রম চালু আছে</span></p>
+            <p class="admin-sub"><span class="pill pill-pending">কাস্টম ক্রম চালু আছে</span></p>
         <?php else: ?>
-            <p style="margin:10px 0 0; font-size:.85rem"><span class="pill pill-user">এখন ডিফল্ট (যোগ্যতা অনুযায়ী) ক্রম চলছে</span></p>
+            <p class="admin-sub"><span class="pill pill-user">এখন ডিফল্ট (যোগ্যতা অনুযায়ী) ক্রম চলছে</span></p>
         <?php endif; ?>
     </div>
 </div>
 
-<form method="post" id="navordForm">
+<form method="post" data-live id="navordForm">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="save">
     <input type="hidden" name="nav_order_json" id="navordJson" value="">
@@ -191,7 +218,7 @@ admin_notice();
                             <?php endforeach; ?>
                         </ol>
                         <?php if ($secKey === 'tools' || $secKey === 'generators'): ?>
-                            <p class="empty-state-sm" style="margin:8px 0 0">সাব-ক্যাটাগরি ও টুলের ভেতরের ক্রম টুল রেজিস্ট্রি থেকে আসে — এখানে বদলানো যায় না।</p>
+                            <p class="empty-state-sm">সাব-ক্যাটাগরি ও টুলের ভেতরের ক্রম টুল রেজিস্ট্রি থেকে আসে — এখানে বদলানো যায় না।</p>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -207,7 +234,7 @@ admin_notice();
 </form>
 
 <?php if ($savedExists): ?>
-    <form method="post" onsubmit="return confirm('সাইডবারের ক্রম ডিফল্টে ফিরিয়ে দেবেন? আপনার সাজানো ক্রম মুছে যাবে।');">
+    <form method="post" data-live onsubmit="return confirm('সাইডবারের ক্রম ডিফল্টে ফিরিয়ে দেবেন? আপনার সাজানো ক্রম মুছে যাবে।');">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="reset">
         <div class="form-actions">
@@ -318,6 +345,17 @@ admin_notice();
             }
         });
         jsonField.value = JSON.stringify({ sections: sections, items: items });
+    });
+
+    /* Live submits refresh the page so the sidebar shows the new order:
+       the toast shows first, then the reload (same 1200ms timing as the
+       shell's non-JSON fallback). Same pattern as admin/seo.php — the
+       shell handler itself does not act on res.refresh, so the page
+       listens for repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        if ((ev.detail || {}).refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
     });
 
     refreshAll();

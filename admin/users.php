@@ -12,6 +12,15 @@ declare(strict_types=1);
  * POST to the handlers below. Per-user deep editing lives in
  * admin/user-edit.php. Backend logic stays in src/ (subscription,
  * entrepreneur_account, totp, device_auth, bootstrap).
+ *
+ * Group 13 fresh redo, 2026-12-11: markup rebuilt on the shared
+ * components (admin-table + card-rows, admin-filterbar, admin-empty,
+ * field-row, admin-row-actions); all inline styles removed. Approved
+ * layout/behaviour kept: stat grid, segments, 2FA queue card, 7-column
+ * table, row action menu, one modal shell, POST → flash → redirect
+ * (the modal/queue forms stay plain POST, not data-live — the shell
+ * handler only binds form[data-live] and the modal must close on
+ * submit, which a live submit would not do). Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -405,7 +414,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
     ob_start();
     ?>
     <tr id="user-row-<?= $uid ?>">
-        <td class="adm-cell-user">
+        <td class="admin-cell-title wrap">
             <span class="user-cell">
                 <span class="admin-avatar" aria-hidden="true"><?= e(ua_initials((string) ($u['fullname'] ?? ''), (string) ($u['email'] ?? ''))) ?></span>
                 <span class="user-cell-text">
@@ -429,7 +438,7 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
             </span>
         </td>
         <td data-label="যোগদান"><?= ua_bn_date((string) ($u['created_at'] ?? '')) ?></td>
-        <td class="adm-cell-actions">
+        <td class="admin-actions">
             <div class="ub-row-actions">
                 <button type="button" class="ub-icon-btn" data-ub-act="details" data-uid="<?= $uid ?>" aria-label="বিবরণ">
                     <span class="material-icons" aria-hidden="true">visibility</span>
@@ -698,13 +707,13 @@ $segUrl = static function (string $s) use ($q, $status): string {
     return 'users.php' . ($params ? '?' . http_build_query($params) : '');
 };
 ?>
-<div class="ub-filterbar">
+<div class="admin-filterbar">
     <div class="adm-segments" role="navigation" aria-label="ইউজার ফিল্টার">
         <a class="adm-seg<?= $seg === 'all' ? ' is-active' : '' ?>" href="<?= e($segUrl('all')) ?>">সব ইউজার <?= ua_bn_num(number_format($totalUsers)) ?></a>
         <a class="adm-seg<?= $seg === 'udc' ? ' is-active' : '' ?>" href="<?= e($segUrl('udc')) ?>">উদ্যোক্তা <?= ua_bn_num(number_format($entCount)) ?></a>
         <a class="adm-seg<?= $seg === 'sub' ? ' is-active' : '' ?>" href="<?= e($segUrl('sub')) ?>">সাবস্ক্রাইবার <?= ua_bn_num(number_format($subCount)) ?></a>
     </div>
-    <form class="ub-search" method="get" action="users.php" role="search">
+    <form class="admin-search" method="get" action="users.php" role="search">
         <?php if ($seg !== 'all'): ?><input type="hidden" name="seg" value="<?= e($seg) ?>"><?php endif; ?>
         <?php if ($status !== ''): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
         <span class="material-icons" aria-hidden="true">search</span>
@@ -713,14 +722,14 @@ $segUrl = static function (string $s) use ($q, $status): string {
     </form>
     <span class="spacer"></span>
     <button type="button" class="btn btn-primary" data-ub-create>
-        <span class="material-icons" aria-hidden="true" style="font-size:18px;vertical-align:-4px">person_add</span> নতুন ইউজার
+        <span class="material-icons" aria-hidden="true">person_add</span> নতুন ইউজার
     </button>
 </div>
 
 <?php if ($pendingTotpReqs): ?>
-<div class="panel" id="tfa-queue" style="margin-bottom:16px">
+<div class="panel" id="tfa-queue">
     <div class="panel-head">
-        <span style="display:inline-flex;align-items:center;gap:8px"><span class="material-icons" aria-hidden="true" style="font-size:20px;color:#1E4FE0">verified_user</span>2FA রিসেট আবেদন</span>
+        <span class="material-icons" aria-hidden="true">verified_user</span>2FA রিসেট আবেদন
         <span class="ub-count-amber"><?= ua_bn_num(count($pendingTotpReqs)) ?>টি পেন্ডিং</span>
     </div>
     <div class="panel-body">
@@ -743,10 +752,10 @@ $segUrl = static function (string $s) use ($q, $status): string {
                         <span class="ub-vchip"><span class="material-icons" aria-hidden="true">mark_email_read</span>ইমেইল কোড মিলেছে</span>
                     </div>
                     <div class="ub-qi-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" data-tfa="detail" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true" style="font-size:16px;vertical-align:-3px">visibility</span> বিস্তারিত যাচাই</button>
-                        <button type="button" class="btn btn-primary btn-sm" data-tfa="approve" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true" style="font-size:16px;vertical-align:-3px">check</span> অনুমোদন — 2FA রিসেট</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-tfa="detail" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true">visibility</span> বিস্তারিত যাচাই</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-tfa="approve" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true">check</span> অনুমোদন — 2FA রিসেট</button>
                         <button type="button" class="btn ub-btn-danger-o btn-sm" data-tfa="reject" data-rid="<?= $rid ?>">বাতিল</button>
-                        <button type="button" class="btn ub-btn-danger-o btn-sm" data-tfa="lock" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true" style="font-size:16px;vertical-align:-3px">lock</span> অ্যাকাউন্ট লক</button>
+                        <button type="button" class="btn ub-btn-danger-o btn-sm" data-tfa="lock" data-rid="<?= $rid ?>"><span class="material-icons" aria-hidden="true">lock</span> অ্যাকাউন্ট লক</button>
                     </div>
                 </div>
                 <div class="ub-qi-thumbs">
@@ -760,33 +769,35 @@ $segUrl = static function (string $s) use ($q, $status): string {
             </div>
         <?php endforeach; ?>
     </div>
-    <div class="panel-body" style="padding-top:0">
-        <p class="admin-sub" style="margin:0">নিয়ম: প্যানেল থেকে সরাসরি 2FA রিসেট হয় না — ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন যাচাই করেই সিদ্ধান্ত হয়। অনুমোদন করলে পুরনো 2FA মুছে যাবে; ইউজার চাইলে পরে আবার চালু করতে পারবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>
+    <div class="panel-body">
+        <p class="admin-sub">নিয়ম: প্যানেল থেকে সরাসরি 2FA রিসেট হয় না — ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন যাচাই করেই সিদ্ধান্ত হয়। অনুমোদন করলে পুরনো 2FA মুছে যাবে; ইউজার চাইলে পরে আবার চালু করতে পারবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>
     </div>
 </div>
 <?php endif; ?>
 
 <?php if ($pendingSubReqs): ?>
-<div class="panel" style="margin-bottom:16px">
+<div class="panel">
     <div class="panel-head">সাবস্ক্রিপশন পেমেন্ট অনুরোধ — যাচাইয়ের অপেক্ষায় <span class="count"><?= count($pendingSubReqs) ?></span></div>
     <div class="table-wrap">
-        <table class="data">
+        <table class="admin-table admin-table--cards">
             <thead><tr><th>ব্যবহারকারী</th><th>প্ল্যান</th><th>ট্রান্সাকশন আইডি</th><th>প্রেরকের নম্বর</th><th>তারিখ</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($pendingSubReqs as $r): ?>
                 <tr>
-                    <td><span class="cell-name"><?= e((string) ($r['fullname'] ?? '')) ?></span><span class="cell-sub"><?= e((string) ($r['email'] ?? '')) ?></span></td>
-                    <td><?= e((string) $r['plan_key']) ?> — ৳<?= (int) $r['price'] ?> (<?= (int) $r['months'] ?> মাস)</td>
-                    <td><code><?= e((string) $r['trx_id']) ?></code></td>
-                    <td><?= e((string) $r['sender_phone']) ?></td>
-                    <td><?= e((string) $r['created_at']) ?></td>
-                    <td style="white-space:nowrap">
-                        <form method="post" action="users.php" style="display:inline">
+                    <td class="admin-cell-title wrap"><span class="cell-name"><?= e((string) ($r['fullname'] ?? '')) ?></span><span class="cell-sub"><?= e((string) ($r['email'] ?? '')) ?></span></td>
+                    <td data-label="প্ল্যান"><?= e((string) $r['plan_key']) ?> — ৳<?= (int) $r['price'] ?> (<?= (int) $r['months'] ?> মাস)</td>
+                    <td data-label="ট্রান্সাকশন আইডি"><code><?= e((string) $r['trx_id']) ?></code></td>
+                    <td data-label="প্রেরকের নম্বর"><?= e((string) $r['sender_phone']) ?></td>
+                    <td data-label="তারিখ"><?= e((string) $r['created_at']) ?></td>
+                    <td class="admin-actions">
+                        <form method="post" action="users.php">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="sub_decide">
                             <input type="hidden" name="request_id" value="<?= (int) $r['id'] ?>">
-                            <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">অনুমোদন</button>
-                            <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm">বাতিল</button>
+                            <span class="admin-row-actions">
+                                <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">অনুমোদন</button>
+                                <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm">বাতিল</button>
+                            </span>
                         </form>
                     </td>
                 </tr>
@@ -794,50 +805,52 @@ $segUrl = static function (string $s) use ($q, $status): string {
             </tbody>
         </table>
     </div>
-    <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">অনুমোদনের আগে বিকাশে ট্রান্সাকশন আইডি মিলিয়ে নিন। অনুমোদন হলেই মেয়াদ যোগ হয়ে যাবে।</p></div>
+    <div class="panel-body"><p class="admin-sub">অনুমোদনের আগে বিকাশে ট্রান্সাকশন আইডি মিলিয়ে নিন। অনুমোদন হলেই মেয়াদ যোগ হয়ে যাবে।</p></div>
 </div>
 <?php endif; ?>
 
 <?php if ($pendingApps): ?>
-<div class="panel" style="margin-bottom:16px">
+<div class="panel">
     <div class="panel-head">উদ্যোক্তা আবেদন — পর্যালোচনার অপেক্ষায় <span class="count"><?= count($pendingApps) ?></span>
         <a class="panel-link" href="entrepreneur.php?status=pending">সব আবেদন</a>
     </div>
     <div class="table-wrap">
-        <table class="data">
+        <table class="admin-table admin-table--cards">
             <thead><tr><th>আবেদনকারী</th><th>ইউনিয়ন পরিষদ</th><th>উপজেলা / জেলা</th><th>তারিখ</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($pendingApps as $a): ?>
                 <tr>
-                    <td>
+                    <td class="admin-cell-title wrap">
                         <span class="cell-name"><?= e((string) ($a['fullname'] ?? '')) ?></span>
                         <span class="cell-sub"><?= e((string) ($a['email'] ?? '')) ?></span>
                         <span class="cell-sub"><?= e((string) ($a['mobile'] ?? '')) ?></span>
                     </td>
-                    <td><?= e((string) ($a['union_parishad'] ?? '')) ?></td>
-                    <td><?= e((string) ($a['upazila'] ?? '')) ?> / <?= e((string) ($a['district'] ?? '')) ?></td>
-                    <td><?= e((string) ($a['created_at'] ?? '')) ?></td>
-                    <td style="white-space:nowrap">
-                        <form method="post" action="users.php" style="display:inline">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="app_approve">
-                            <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
-                            <button type="submit" class="btn btn-primary btn-sm">অনুমোদন</button>
-                        </form>
-                        <form method="post" action="users.php" style="display:inline" onsubmit="return confirm('আবেদনটি বাতিল করবেন?')">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="action" value="app_reject">
-                            <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
-                            <button type="submit" class="btn btn-secondary btn-sm">বাতিল</button>
-                        </form>
-                        <a class="btn btn-secondary btn-sm" href="entrepreneur.php?status=pending">বিস্তারিত</a>
+                    <td data-label="ইউনিয়ন পরিষদ"><?= e((string) ($a['union_parishad'] ?? '')) ?></td>
+                    <td data-label="উপজেলা / জেলা"><?= e((string) ($a['upazila'] ?? '')) ?> / <?= e((string) ($a['district'] ?? '')) ?></td>
+                    <td data-label="তারিখ"><?= e((string) ($a['created_at'] ?? '')) ?></td>
+                    <td class="admin-actions">
+                        <span class="admin-row-actions">
+                            <form method="post" action="users.php">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="app_approve">
+                                <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
+                                <button type="submit" class="btn btn-primary btn-sm">অনুমোদন</button>
+                            </form>
+                            <form method="post" action="users.php" onsubmit="return confirm('আবেদনটি বাতিল করবেন?')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="app_reject">
+                                <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm">বাতিল</button>
+                            </form>
+                            <a class="btn btn-secondary btn-sm" href="entrepreneur.php?status=pending">বিস্তারিত</a>
+                        </span>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
-    <div class="panel-body" style="padding-top:0"><p class="admin-sub" style="margin:0">ইমেইল যাচাই না হলে অনুমোদনে প্রথমে যাচাইকরণ ইমেইল যাবে; যাচাই হলে আবার অনুমোদন চাপলেই অ্যাকাউন্ট সক্রিয় হবে। আইডি ডকুমেন্ট দেখতে "বিস্তারিত" ব্যবহার করুন।</p></div>
+    <div class="panel-body"><p class="admin-sub">ইমেইল যাচাই না হলে অনুমোদনে প্রথমে যাচাইকরণ ইমেইল যাবে; যাচাই হলে আবার অনুমোদন চাপলেই অ্যাকাউন্ট সক্রিয় হবে। আইডি ডকুমেন্ট দেখতে "বিস্তারিত" ব্যবহার করুন।</p></div>
 </div>
 <?php endif; ?>
 
@@ -845,10 +858,15 @@ $segUrl = static function (string $s) use ($q, $status): string {
     <div class="panel-head">ইউজার তালিকা <span class="count">মোট <?= ua_bn_num(number_format($totalFiltered)) ?> জন</span></div>
 
     <?php if (!$users): ?>
-        <div class="empty-state-sm">কোনো ইউজার এই ফিল্টারে মেলেনি।</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">group</span></div>
+            <div class="ae-title">কোনো ইউজার মেলেনি</div>
+            <div class="ae-text">এই ফিল্টারে কোনো ইউজার নেই — ফিল্টার বদলে আবার দেখুন, অথবা নতুন ইউজার তৈরি করুন।</div>
+            <button type="button" class="btn btn-primary btn-sm" data-ub-create>নতুন ইউজার</button>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data adm-users-table">
+            <table class="admin-table admin-table--cards">
                 <thead>
                     <tr>
                         <th>ইউজার</th>
@@ -857,7 +875,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
                         <th>সাবস্ক্রিপশন</th>
                         <th>নিরাপত্তা (2FA · ডিভাইস)</th>
                         <th>যোগদান</th>
-                        <th style="text-align:right">অ্যাকশন</th>
+                        <th class="num">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -880,7 +898,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
         $winEnd = min($totalPages, $winStart + 4);
         ?>
         <div class="panel-body ub-pager">
-            <span class="admin-sub" style="margin:0">মোট <?= ua_bn_num(number_format($totalFiltered)) ?> জন · এই পেজে <?= ua_bn_num(count($users)) ?>টি সারি দেখানো হচ্ছে</span>
+            <span class="admin-sub">মোট <?= ua_bn_num(number_format($totalFiltered)) ?> জন · এই পেজে <?= ua_bn_num(count($users)) ?>টি সারি দেখানো হচ্ছে</span>
             <span class="ub-pager-pages">
                 <a class="ub-page-btn<?= $page <= 1 ? ' is-disabled' : '' ?>" href="<?= e($pageUrl($page - 1)) ?>">আগের</a>
                 <?php for ($p = $winStart; $p <= $winEnd; $p++): ?>
@@ -918,7 +936,11 @@ $segUrl = static function (string $s) use ($q, $status): string {
                 </a>
             <?php endif; ?>
             <?php if ($live['pending'] === 0 && !$pendingTotpReqs): ?>
-                <p class="empty-state-sm" style="padding:8px 0">সব ঠিক আছে — রিভিউয়ের কিছু নেই।</p>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">check_circle</span></div>
+                    <div class="ae-title">সব ঠিক আছে</div>
+                    <div class="ae-text">রিভিউয়ের কিছু নেই।</div>
+                </div>
             <?php endif; ?>
         </div>
     </div>
@@ -929,23 +951,28 @@ $segUrl = static function (string $s) use ($q, $status): string {
         </div>
         <?php if ($topBalances): ?>
             <div class="table-wrap">
-                <table class="data">
+                <table class="admin-table admin-table--cards">
                     <thead><tr><th>ইউজার</th><th>ক্রেডিট</th></tr></thead>
                     <tbody>
                         <?php foreach ($topBalances as $row): ?>
                             <tr>
-                                <td>
+                                <td class="admin-cell-title wrap">
                                     <span class="cell-name"><?= e($row['fullname'] ?: '—') ?></span>
                                     <span class="cell-sub"><?= e((string) $row['email']) ?></span>
                                 </td>
-                                <td><span class="balance <?= ((int) $row['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $row['balance'] ?></span></td>
+                                <td data-label="ক্রেডিট"><span class="balance <?= ((int) $row['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $row['balance'] ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
         <?php else: ?>
-            <div class="empty-state-sm">এখনো কোনো ইউজার নেই।</div>
+            <div class="admin-empty">
+                <div class="ae-icon"><span class="material-icons" aria-hidden="true">account_balance_wallet</span></div>
+                <div class="ae-title">এখনো কোনো ইউজার নেই</div>
+                <div class="ae-text">নতুন ইউজার তৈরি হলে এখানে সর্বোচ্চ ব্যালেন্স দেখা যাবে।</div>
+                <button type="button" class="btn btn-primary btn-sm" data-ub-create>নতুন ইউজার</button>
+            </div>
         <?php endif; ?>
     </div>
 
@@ -960,7 +987,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
     </div>
 </div>
 
-<form class="panel" method="post" action="users.php" style="margin-top:16px">
+<form class="panel" method="post" action="users.php">
     <div class="panel-head">সাবস্ক্রিপশন — প্ল্যান ও পেমেন্ট সেটিংস</div>
     <div class="panel-body">
         <?= csrf_field() ?>
@@ -968,38 +995,38 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <div class="field">
             <label for="bkash_number">বিকাশ নম্বর (পেমেন্ট নেওয়ার)</label>
             <input type="text" id="bkash_number" name="bkash_number" value="<?= e($subSettings['bkash_number']) ?>" placeholder="01XXXXXXXXX" autocomplete="off">
-            <p style="margin:6px 0 0;color:#5d6470;font-size:.85rem">সাবস্ক্রাইব পেইজে এই নম্বরটাই ব্যবহারকারীকে দেখানো হবে। খালি থাকলে পেইজে "নম্বর শীঘ্রই আসছে" দেখাবে।</p>
+            <p class="admin-sub">সাবস্ক্রাইব পেইজে এই নম্বরটাই ব্যবহারকারীকে দেখানো হবে। খালি থাকলে পেইজে "নম্বর শীঘ্রই আসছে" দেখাবে।</p>
         </div>
         <?php foreach ($subPlanRows as $p): ?>
-            <div class="field" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-                <div style="flex:2;min-width:140px">
+            <div class="field-row">
+                <div class="field">
                     <label>প্ল্যানের নাম (<?= e($p['key']) ?>)</label>
                     <input type="text" name="label_<?= e($p['key']) ?>" value="<?= e($p['label']) ?>">
                 </div>
-                <div style="flex:1;min-width:90px">
+                <div class="field">
                     <label>মেয়াদ (মাস)</label>
                     <input type="number" name="months_<?= e($p['key']) ?>" value="<?= (int) $p['months'] ?>" min="1" max="120">
                 </div>
-                <div style="flex:1;min-width:90px">
+                <div class="field">
                     <label>দাম (৳)</label>
                     <input type="number" name="price_<?= e($p['key']) ?>" value="<?= (int) $p['price'] ?>" min="0" max="100000">
                 </div>
             </div>
         <?php endforeach; ?>
-        <label class="field checkbox-inline" style="margin-top:6px">
+        <label class="field checkbox-inline">
             <input type="checkbox" name="subscription_only" value="1" <?= $subSettings['subscription_only'] ? 'checked' : '' ?>>
             <strong>শুধু সাবস্ক্রিপশন মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
         </label>
-        <div class="field" style="margin-top:14px">
+        <div class="field">
             <button type="submit" class="btn btn-primary">সেভ করুন</button>
         </div>
     </div>
 </form>
 
-<div class="panel" style="margin-top:16px">
+<div class="panel">
     <div class="panel-head">ক্রেডিট → সাবস্ক্রিপশন মাইগ্রেশন (একবারই)</div>
     <div class="panel-body">
-        <p style="margin:0 0 10px">বর্তমানে <strong><?= $migratable ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট ৳<?= $migratableCredit ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
+        <p>বর্তমানে <strong><?= $migratable ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট ৳<?= $migratableCredit ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
         <form method="post" action="users.php" onsubmit="return confirm('সত্যিই সবার ব্যালেন্স রূপান্তর করবেন? এটি একবারের কাজ।');">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="sub_migrate">
@@ -1036,7 +1063,6 @@ $segUrl = static function (string $s) use ($q, $status): string {
         </form>
     </div>
 </div>
-<div id="ubToast" hidden style="position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:400;background:#0A2540;color:#fff;padding:11px 18px;border-radius:12px;font-size:.88rem;box-shadow:0 14px 34px rgba(5,8,15,.35);max-width:92vw"></div>
 
 <script>
 (function () {
@@ -1053,19 +1079,24 @@ $segUrl = static function (string $s) use ($q, $status): string {
     var fUser = document.getElementById('ubFUser');
     var fReq = document.getElementById('ubFReq');
     var fDecision = document.getElementById('ubFDecision');
-    var toastBox = document.getElementById('ubToast');
-    var toastTimer = null;
-
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
     }
+    /* Page toasts use the shell's shared .admin-toast (bottom-right,
+       same 3.4s fade as the live handler) instead of a bespoke
+       bottom-centre bubble. */
     function toast(msg) {
-        toastBox.textContent = msg;
-        toastBox.hidden = false;
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastBox.hidden = true; }, 4200);
+        var host = document.getElementById('adminToasts');
+        if (!host || !msg) return;
+        var el = document.createElement('div');
+        el.className = 'admin-toast';
+        el.setAttribute('role', 'status');
+        el.textContent = msg;
+        host.appendChild(el);
+        setTimeout(function () { el.classList.add('is-out'); }, 3400);
+        setTimeout(function () { el.remove(); }, 4000);
     }
     function sumRows(rows) {
         var h = '<table class="ub-sumrows"><tbody>';
@@ -1091,7 +1122,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
     function btn(label, cls, submit, icon) {
         return '<button type="' + (submit ? 'submit' : 'button') + '" class="btn ' + cls + '"' +
             (submit ? '' : ' data-ub-close') + '>' +
-            (icon ? '<span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">' + icon + '</span> ' : '') +
+            (icon ? '<span class="material-icons" aria-hidden="true">' + icon + '</span> ' : '') +
             esc(label) + '</button>';
     }
     function userRows(u) {
@@ -1109,21 +1140,21 @@ $segUrl = static function (string $s) use ($q, $status): string {
                 icon: 'person', title: 'ইউজার বিবরণ', noForm: true,
                 body: sumRows(userRows(u)),
                 foot: btn('বন্ধ করুন', 'btn-secondary', false) +
-                      '<a class="btn btn-primary" href="' + esc(u.editUrl) + '"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">edit</span> সম্পাদনা করুন</a>'
+                      '<a class="btn btn-primary" href="' + esc(u.editUrl) + '"><span class="material-icons" aria-hidden="true">edit</span> সম্পাদনা করুন</a>'
             });
         },
         approve: function (u, uid) {
             openModal({
                 icon: 'check_circle', title: 'ইউজার অনুমোদন', action: 'approve', uid: uid,
-                body: sumRows(userRows(u)) +
-                    '<div class="ub-hint" style="margin-top:12px">অনুমোদন করলে অ্যাকাউন্টটি "সক্রিয়" হিসেবে চিহ্নিত হবে এবং ইউজার লগইন করতে পারবেন।</div>',
+                body: '<div class="ub-field">' + sumRows(userRows(u)) + '</div>' +
+                    '<div class="ub-hint">অনুমোদন করলে অ্যাকাউন্টটি "সক্রিয়" হিসেবে চিহ্নিত হবে এবং ইউজার লগইন করতে পারবেন।</div>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('অনুমোদন করুন', 'btn-primary', true, 'check')
             });
         },
         balance: function (u, uid) {
             openModal({
                 icon: 'account_balance_wallet', title: 'ব্যালেন্স সমন্বয়', action: 'balance', uid: uid,
-                body: '<p style="margin:0 0 12px">বর্তমান ব্যালেন্স: <b>' + esc(u.balanceTxt) + '</b> · ' + esc(u.name) + '</p>' +
+                body: '<div class="ub-field"><p>বর্তমান ব্যালেন্স: <b>' + esc(u.balanceTxt) + '</b> · ' + esc(u.name) + '</p></div>' +
                     '<div class="ub-field"><label for="ubBalAmt">পরিমাণ (+ যোগ / − বিয়োগ)</label>' +
                     '<input type="number" id="ubBalAmt" name="amount" step="1" placeholder="যেমন: 500 বা -200"></div>' +
                     '<div class="ub-field"><label for="ubBalNote">নোট (লেজারের জন্য)</label>' +
@@ -1134,7 +1165,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
         password: function (u, uid) {
             openModal({
                 icon: 'lock_reset', title: 'পাসওয়ার্ড সেট করুন', action: 'password', uid: uid,
-                body: '<p style="margin:0 0 12px">' + esc(u.name) + '-এর জন্য নতুন পাসওয়ার্ড দিন। সেট করলে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে।</p>' +
+                body: '<div class="ub-field"><p>' + esc(u.name) + '-এর জন্য নতুন পাসওয়ার্ড দিন। সেট করলে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে।</p></div>' +
                     '<div class="ub-field"><label for="ubPw">নতুন পাসওয়ার্ড</label>' +
                     '<input type="password" id="ubPw" name="new_password" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password"></div>',
                 foot: btn('বাতিল', 'btn-secondary', false) + btn('পাসওয়ার্ড সেট করুন', 'btn-primary', true, 'lock')
@@ -1145,7 +1176,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
             var sel = function (v, l) { return '<option value="' + v + '"' + (u.roleKey === v ? ' selected' : '') + '>' + l + '</option>'; };
             openModal({
                 icon: 'admin_panel_settings', title: 'রোল বদল', action: 'role', uid: uid,
-                body: '<p style="margin:0 0 12px">বর্তমান রোল: <b>' + esc(cur) + '</b></p>' +
+                body: '<div class="ub-field"><p>বর্তমান রোল: <b>' + esc(cur) + '</b></p></div>' +
                     '<div class="ub-field"><label for="ubRole">নতুন রোল</label>' +
                     '<select id="ubRole" name="role_target">' + sel('user', 'সাধারণ ইউজার') + sel('entrepreneur', 'উদ্যোক্তা') + sel('admin', 'অ্যাডমিন') + '</select></div>',
                 foot: btn('বাতিল', 'btn-secondary', false) + btn('রোল বদল করুন', 'btn-primary', true, 'save')
@@ -1154,10 +1185,10 @@ $segUrl = static function (string $s) use ($q, $status): string {
         security: function (u, uid) {
             openModal({
                 icon: 'verified_user', title: '2FA ও ডিভাইস', noForm: true,
-                body: sumRows(userRows(u)) +
-                    '<div class="ub-hint" style="margin-top:12px">2FA ঐচ্ছিক — ইউজার চাইলে নিজে চালু করেন; চালু থাকলে শুধু নতুন ডিভাইসে লগইনের সময় Google Authenticator (TOTP) কোড ব্যবহার করা যায়। সরাসরি 2FA রিসেট হয় না; রিসেট শুধু NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে। ডিভাইস বদলাতে হলে "ডিভাইস রিসেট" ব্যবহার করুন।</div>',
+                body: '<div class="ub-field">' + sumRows(userRows(u)) + '</div>' +
+                    '<div class="ub-hint">2FA ঐচ্ছিক — ইউজার চাইলে নিজে চালু করেন; চালু থাকলে শুধু নতুন ডিভাইসে লগইনের সময় Google Authenticator (TOTP) কোড ব্যবহার করা যায়। সরাসরি 2FA রিসেট হয় না; রিসেট শুধু NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে। ডিভাইস বদলাতে হলে "ডিভাইস রিসেট" ব্যবহার করুন।</div>',
                 foot: btn('বন্ধ করুন', 'btn-secondary', false) +
-                    '<button type="button" class="btn ub-btn-danger-o" id="ubSecReset"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">phonelink_erase</span> ডিভাইস রিসেট</button>'
+                    '<button type="button" class="btn ub-btn-danger-o" id="ubSecReset"><span class="material-icons" aria-hidden="true">phonelink_erase</span> ডিভাইস রিসেট</button>'
             });
             document.getElementById('ubSecReset').addEventListener('click', function () { MODALS.device_reset(u, uid); });
         },
@@ -1165,22 +1196,22 @@ $segUrl = static function (string $s) use ($q, $status): string {
             if (!u.device) { closeModal(); toast('"' + u.name + '"-এর কোনো ডিভাইস বাঁধা নেই — রিসেটের কিছু নেই।'); return; }
             openModal({
                 icon: 'phonelink_erase', title: 'ডিভাইস রিসেট', action: 'device_reset', uid: uid, danger: true,
-                body: '<p style="margin:0 0 10px">আপনি ' + esc(u.name) + '-এর বাঁধা ডিভাইস (' + esc(u.device) + ') রিসেট করতে যাচ্ছেন।</p>' +
-                    '<p style="margin:0">রিসেট হলে ওই ডিভাইসের সেশন সঙ্গে সঙ্গে শেষ হয়ে যাবে। ইউজার পরের লগইনে পাসওয়ার্ড + 2FA কোড দিয়ে নতুন ডিভাইস বাঁধতে পারবেন — এটাই পুরনো ডিভাইস হারালে একমাত্র পুনরুদ্ধারের পথ।</p>',
+                body: '<div class="ub-field"><p>আপনি ' + esc(u.name) + '-এর বাঁধা ডিভাইস (' + esc(u.device) + ') রিসেট করতে যাচ্ছেন।</p></div>' +
+                    '<p>রিসেট হলে ওই ডিভাইসের সেশন সঙ্গে সঙ্গে শেষ হয়ে যাবে। ইউজার পরের লগইনে পাসওয়ার্ড + 2FA কোড দিয়ে নতুন ডিভাইস বাঁধতে পারবেন — এটাই পুরনো ডিভাইস হারালে একমাত্র পুনরুদ্ধারের পথ।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('হ্যাঁ, ডিভাইস রিসেট করুন', 'btn-danger', true)
             });
         },
         close: function (u, uid) {
             openModal({
                 icon: 'warning', title: 'অ্যাকাউন্ট বন্ধ করুন', action: 'reject', uid: uid, danger: true,
-                body: '<p style="margin:0">আপনি ' + esc(u.name) + '-এর অ্যাকাউন্ট বন্ধ করতে যাচ্ছেন। ইউজার লগইন করতে পারবেন না, তবে ডেটা থেকে যাবে এবং পরে আবার চালু করা যাবে।</p>',
+                body: '<p>আপনি ' + esc(u.name) + '-এর অ্যাকাউন্ট বন্ধ করতে যাচ্ছেন। ইউজার লগইন করতে পারবেন না, তবে ডেটা থেকে যাবে এবং পরে আবার চালু করা যাবে।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('হ্যাঁ, বন্ধ করুন', 'btn-danger', true)
             });
         },
         delete: function (u, uid) {
             openModal({
                 icon: 'warning', title: 'অ্যাকাউন্ট মুছুন', action: 'delete', uid: uid, danger: true,
-                body: '<p style="margin:0">আপনি ' + esc(u.name) + '-এর অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলতে যাচ্ছেন। সংশ্লিষ্ট রেকর্ডও মুছে যাবে — এটি ফেরানো যাবে না।</p>',
+                body: '<p>আপনি ' + esc(u.name) + '-এর অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলতে যাচ্ছেন। সংশ্লিষ্ট রেকর্ডও মুছে যাবে — এটি ফেরানো যাবে না।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('হ্যাঁ, মুছুন', 'btn-danger', true)
             });
         }
@@ -1224,10 +1255,10 @@ $segUrl = static function (string $s) use ($q, $status): string {
                         '<figure><img src="' + esc(r.nidUrl) + '" alt="NID কার্ড"><figcaption>NID কার্ড</figcaption></figure>' +
                         '<figure><img src="' + esc(r.selfUrl) + '" alt="সেলফি"><figcaption>সেলফি</figcaption></figure>' +
                       '</div>' +
-                      sumRows([['আবেদনকারী', r.name], ['যোগাযোগ ও সময়', r.email + ' · ' + r.time],
+                      '<div class="ub-field">' + sumRows([['আবেদনকারী', r.name], ['যোগাযোগ ও সময়', r.email + ' · ' + r.time],
                                ['কারণ', r.reason || '—'], ['NID কার্ড', 'সংযুক্ত — ছবি মিলিয়ে দেখুন'],
-                               ['সেলফি', 'সংযুক্ত — NID-র ছবির সঙ্গে মিলান'], ['ইমেইল কোড', 'মিলেছে']]) +
-                      '<div class="ub-hint" style="margin-top:12px">জমা দেওয়া ছবি দুটি পাশাপাশি বড় করে দেখুন। মুখ ও NID-র ছবি মিললেই কেবল অনুমোদন করুন।</div>',
+                               ['সেলফি', 'সংযুক্ত — NID-র ছবির সঙ্গে মিলান'], ['ইমেইল কোড', 'মিলেছে']]) + '</div>' +
+                      '<div class="ub-hint">জমা দেওয়া ছবি দুটি পাশাপাশি বড় করে দেখুন। মুখ ও NID-র ছবি মিললেই কেবল অনুমোদন করুন।</div>',
                 foot: btn('বন্ধ করুন', 'btn-primary', false)
             });
             return;
@@ -1235,17 +1266,17 @@ $segUrl = static function (string $s) use ($q, $status): string {
         var cfgs = {
             approve: {
                 icon: 'verified_user', title: '2FA রিসেট অনুমোদন', decision: 'approve',
-                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর 2FA রিসেট অনুমোদন করতে যাচ্ছেন। অনুমোদন করলে পুরনো 2FA (Authenticator সেটআপ) মুছে যাবে; ইউজার চাইলে পরে আবার চালু করতে পারবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
+                body: '<p>আপনি ' + esc(r.name) + '-এর 2FA রিসেট অনুমোদন করতে যাচ্ছেন। অনুমোদন করলে পুরনো 2FA (Authenticator সেটআপ) মুছে যাবে; ইউজার চাইলে পরে আবার চালু করতে পারবেন। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('অনুমোদন — 2FA রিসেট করুন', 'btn-primary', true)
             },
             reject: {
                 icon: 'warning', title: '2FA রিসেট আবেদন বাতিল', decision: 'reject', danger: true,
-                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর 2FA রিসেট আবেদন বাতিল করতে যাচ্ছেন। ইউজারের বর্তমান 2FA অপরিবর্তিত থাকবে। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
+                body: '<p>আপনি ' + esc(r.name) + '-এর 2FA রিসেট আবেদন বাতিল করতে যাচ্ছেন। ইউজারের বর্তমান 2FA অপরিবর্তিত থাকবে। সিদ্ধান্তের পর জমা দেওয়া NID ও সেলফি মুছে ফেলা হয়।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('বাতিল নিশ্চিত করুন', 'btn-danger', true)
             },
             lock: {
                 icon: 'lock', title: 'অ্যাকাউন্ট লক', decision: 'lock', danger: true,
-                body: '<p style="margin:0">আপনি ' + esc(r.name) + '-এর অ্যাকাউন্ট লক করতে যাচ্ছেন। লক হলে ইউজার লগইন করতে পারবেন না এবং এই আবেদনটি নিষ্পত্তি হয়েছে বলে ধরা হবে। পরে Users তালিকা থেকে আবার চালু করা যাবে।</p>',
+                body: '<p>আপনি ' + esc(r.name) + '-এর অ্যাকাউন্ট লক করতে যাচ্ছেন। লক হলে ইউজার লগইন করতে পারবেন না এবং এই আবেদনটি নিষ্পত্তি হয়েছে বলে ধরা হবে। পরে Users তালিকা থেকে আবার চালু করা যাবে।</p>',
                 foot: btn('ফিরে যান', 'btn-secondary', false) + btn('লক নিশ্চিত করুন', 'btn-danger', true)
             }
         };
@@ -1300,8 +1331,11 @@ $segUrl = static function (string $s) use ($q, $status): string {
             openTfa(el.getAttribute('data-tfa'), el.getAttribute('data-rid'));
         });
     });
-    var createBtn = document.querySelector('[data-ub-create]');
-    if (createBtn) createBtn.addEventListener('click', openCreate);
+    /* Every [data-ub-create] button (filter bar + empty states) opens
+       the create-user modal. */
+    document.querySelectorAll('[data-ub-create]').forEach(function (btn) {
+        btn.addEventListener('click', openCreate);
+    });
 
     backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(); });
     document.querySelectorAll('[data-ub-close]').forEach(function (el) {

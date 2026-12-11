@@ -10,6 +10,17 @@ declare(strict_types=1);
  * the preview layout. Types with no price key show "মূল্য-কি নেই"
  * instead of inventing one. Below the types: the most recent issued
  * certificates with the log's own revoke / restore action.
+ *
+ * Group 14 fresh redo, 2026-12-11: markup rebuilt on the shared
+ * components (.admin-page-head, .stat-grid/.stat-card, .panel,
+ * .adm-mgr-row/.adm-mgr-icon/.adm-mgr-side, .adm-price-form,
+ * .adm-switch, .adm-chip, .admin-table + card-rows, .admin-empty,
+ * .admin-chip-status, .btn-danger as the red-tint revoke); fee and
+ * revoke/restore forms are data-live (shell handler) with a JSON
+ * branch returning the fresh form / row for in-place replace, POST
+ * → flash → redirect kept as the no-JS fallback; the switch submits
+ * via requestSubmit() so the live handler sees the submit event.
+ * Backend logic, queries and permissions unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -21,6 +32,7 @@ $types  = prottoyon_all_types();
 
 // ── Fee save (existing store, same validation as pricing.php) ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? '') === 'fee') {
+    $key = '';
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'Security token mismatch — please try again.');
     } else {
@@ -35,11 +47,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? 
             flash_set('error', 'সেভ করা যায়নি — ডেটাবেস unavailable।');
         }
     }
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $ok    = ($flash['type'] ?? 'ok') !== 'error';
+        $payload = [
+            'ok'      => $ok,
+            'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'সেভ হয়নি।')),
+        ];
+        if ($ok && $key !== '') {
+            $fresh = tool_prices();
+            if (isset($fresh[$key])) {
+                $payload['replace'] = [
+                    'selector' => '#pm-fee-' . preg_replace('/[^a-z0-9_-]/i', '-', $key),
+                    'html'     => pm_fee_form($key, $fresh[$key], (string) ($fresh[$key]['name'] ?? $key)),
+                ];
+            }
+        }
+        admin_live_json($payload + admin_live_counters($db));
+    }
     redirect('prottoyon-manager.php');
 }
 
 // ── Revoke / restore (same action + table as admin/prottoyon.php) ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? '') === 'log') {
+    $rid = 0;
+    $logUpdated = false;
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'নিরাপত্তা টোকেন মিলেনি।');
     } else {
@@ -49,11 +81,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? 
             try {
                 $db->prepare("UPDATE document_logs SET status = ? WHERE id = ? AND tool_key LIKE 'prottoyon!_%' ESCAPE '!'")
                    ->execute([$act === 'revoke' ? 'revoked' : 'valid', $rid]);
+                $logUpdated = true;
                 flash_set('ok', $act === 'revoke' ? 'সনদ বাতিল হয়েছে।' : 'সনদ পুনর্বহাল হয়েছে।');
             } catch (Throwable $e) {
                 flash_set('error', 'আপডেট হয়নি।');
             }
         }
+    }
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $ok    = ($flash['type'] ?? 'ok') !== 'error' && ($logUpdated || $flash !== null);
+        $payload = [
+            'ok'      => $ok,
+            'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'আপডেট হয়নি।')),
+        ];
+        if ($logUpdated && $rid > 0) {
+            $st = $db->prepare('SELECT d.*, u.fullname, u.email FROM document_logs d
+                                LEFT JOIN users u ON u.id = d.user_id WHERE d.id = ?');
+            $st->execute([$rid]);
+            $fresh = $st->fetch();
+            if ($fresh) {
+                $payload['replace'] = [
+                    'selector' => '#pm-log-' . $rid,
+                    'html'     => pm_log_row($fresh, $types),
+                ];
+            }
+        }
+        admin_live_json($payload + admin_live_counters($db));
     }
     redirect('prottoyon-manager.php');
 }
@@ -67,6 +121,61 @@ function pm_price_row(array $prices, string $slug): ?array
         }
     }
     return null;
+}
+
+/** One inline fee form (shared .adm-price-form + .adm-switch). */
+function pm_fee_form(string $key, array $row, string $title): string
+{
+    $id = 'pm-fee-' . preg_replace('/[^a-z0-9_-]/i', '-', $key);
+    ob_start();
+    ?>
+    <form class="adm-price-form" id="<?= e($id) ?>" method="post" action="prottoyon-manager.php" data-live>
+        <?= csrf_field() ?>
+        <input type="hidden" name="form" value="fee">
+        <input type="hidden" name="tool_key" value="<?= e($key) ?>">
+        <input type="number" name="price" min="0" step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($title) ?> — ফি (ক্রেডিট)">
+        <span class="unit">ক্রেডিট</span>
+        <label class="adm-switch" title="চালু / বন্ধ">
+            <input type="checkbox" name="active" value="1"<?= (int) ($row['active'] ?? 0) === 1 ? ' checked' : '' ?> onchange="this.form.requestSubmit()">
+            <span class="track"></span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
+    </form>
+    <?php
+    return (string) ob_get_clean();
+}
+
+/** One recent-certificate row (shared .admin-table + card-rows). */
+function pm_log_row(array $row, array $types): string
+{
+    $tkey = preg_replace('/^prottoyon_/', '', (string) $row['tool_key']);
+    $revoked = ($row['status'] ?? 'valid') === 'revoked';
+    ob_start();
+    ?>
+    <tr id="pm-log-<?= (int) $row['id'] ?>">
+        <td class="admin-cell-title wrap">
+            <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span>
+            <span class="cell-sub"><?= e((string) $row['email']) ?></span>
+        </td>
+        <td data-label="প্রত্যয়ন"><?= e($types[$tkey]['title'] ?? (string) $row['tool_key']) ?></td>
+        <td data-label="সনদ নং"><span class="cell-sub"><?= e((string) ($row['cert_no'] ?? '')) ?: '—' ?></span></td>
+        <td data-label="স্ট্যাটাস"><span class="admin-chip-status <?= $revoked ? 'is-revoked' : 'is-approved' ?>"><?= $revoked ? 'বাতিল' : 'বৈধ' ?></span></td>
+        <td data-label="সময়"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
+        <td class="admin-actions">
+            <span class="admin-row-actions">
+                <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View</a>
+                <form method="post" action="prottoyon-manager.php" data-live>
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="form" value="log">
+                    <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                    <input type="hidden" name="act" value="<?= $revoked ? 'restore' : 'revoke' ?>">
+                    <button type="submit" class="btn <?= $revoked ? 'btn-secondary' : 'btn-danger' ?> btn-sm" onclick="return confirm('নিশ্চিত?')"><?= $revoked ? 'Restore' : 'Revoke' ?></button>
+                </form>
+            </span>
+        </td>
+    </tr>
+    <?php
+    return (string) ob_get_clean();
 }
 
 // ── Recent issued certificates ──
@@ -83,6 +192,17 @@ if ($db) {
     }
 }
 
+// ── Mini stat cards (shared .stat-grid): totals from the rows above ──
+$pmPriced = 0;
+$pmActive = 0;
+foreach ($types as $slug => $t) {
+    $pr = pm_price_row($prices, (string) $slug);
+    if ($pr) {
+        $pmPriced++;
+        if ((int) ($pr['active'] ?? 0) === 1) $pmActive++;
+    }
+}
+
 admin_page_start('প্রত্যয়ন ম্যানেজার', 'prottoyon-manager.php');
 admin_notice();
 ?>
@@ -94,6 +214,33 @@ admin_notice();
         <p class="admin-sub">সব প্রত্যয়নের ধরন, ফি ও চালু/বন্ধ অবস্থা — ফি বসে বিদ্যমান প্রাইস ব্যবস্থাতেই (prottoyon_* কী)।</p>
     </div>
     <a class="btn btn-secondary btn-sm" href="prottoyon.php">সম্পূর্ণ লগ</a>
+</div>
+
+<div class="stat-grid stat-grid-3">
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">verified</span></span>
+        <span class="stat-text">
+            <span class="k">সব ধরন</span>
+            <span class="v"><?= number_format(count($types)) ?></span>
+            <span class="s"><?= number_format($pmPriced) ?>টিতে ফি আছে</span>
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">sell</span></span>
+        <span class="stat-text">
+            <span class="k">ফি চালু</span>
+            <span class="v"><?= number_format($pmActive) ?></span>
+            <span class="s">মোট <?= number_format($pmPriced) ?>টি ফি</span>
+        </span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><span class="material-icons">history</span></span>
+        <span class="stat-text">
+            <span class="k">সাম্প্রতিক ইস্যু</span>
+            <span class="v"><?= number_format(count($recent)) ?></span>
+            <span class="s">শেষ ১০-এর মধ্যে</span>
+        </span>
+    </div>
 </div>
 
 <?php if (!$db): ?>
@@ -115,18 +262,7 @@ admin_notice();
                 </div>
                 <div class="adm-mgr-side">
                     <?php if ($row): ?>
-                        <form class="adm-price-form" method="post" action="prottoyon-manager.php">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="form" value="fee">
-                            <input type="hidden" name="tool_key" value="<?= e($row['key']) ?>">
-                            <input type="number" name="price" min="0" step="1" value="<?= (int) $row['price'] ?>" aria-label="<?= e((string) ($t['title'] ?? $slug)) ?> — ফি (ক্রেডিট)">
-                            <span class="unit">ক্রেডিট</span>
-                            <label class="adm-switch" title="চালু / বন্ধ">
-                                <input type="checkbox" name="active" value="1"<?= (int) $row['active'] === 1 ? ' checked' : '' ?> onchange="this.form.submit()">
-                                <span class="track"></span>
-                            </label>
-                            <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
-                        </form>
+                        <?= pm_fee_form($row['key'], $row, (string) ($t['title'] ?? $slug)) ?>
                     <?php else: ?>
                         <span class="adm-chip adm-chip-sub-off">মূল্য-কি নেই</span>
                     <?php endif; ?>
@@ -137,45 +273,23 @@ admin_notice();
     </div>
 </div>
 
-<div class="panel" style="margin-top:14px">
+<div class="panel">
     <div class="panel-head">সাম্প্রতিক ইস্যু করা প্রত্যয়ন <span class="count">শেষ <?= count($recent) ?></span>
         <a class="panel-link" href="prottoyon.php">Prottoyon Log</a>
     </div>
     <?php if (!$recent): ?>
-        <div class="empty-state-sm">এখনো কোনো প্রত্যয়ন ইস্যু হয়নি।</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">verified</span></div>
+            <div class="ae-title">এখনো কোনো প্রত্যয়ন ইস্যু হয়নি</div>
+            <div class="ae-text">প্রত্যয়ন ইস্যু হলে সাম্প্রতিক তালিকায় এখানে দেখা যাবে।</div>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="admin-table admin-table--cards">
                 <thead><tr><th>ব্যবহারকারী</th><th>প্রত্যয়ন</th><th>সনদ নং</th><th>স্ট্যাটাস</th><th>সময়</th><th>অ্যাকশন</th></tr></thead>
                 <tbody>
                 <?php foreach ($recent as $row): ?>
-                    <?php $tkey = preg_replace('/^prottoyon_/', '', (string) $row['tool_key']); ?>
-                    <tr>
-                        <td>
-                            <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span>
-                            <span class="cell-sub"><?= e((string) $row['email']) ?></span>
-                        </td>
-                        <td><?= e($types[$tkey]['title'] ?? (string) $row['tool_key']) ?></td>
-                        <td class="cell-sub"><?= e((string) ($row['cert_no'] ?? '')) ?: '—' ?></td>
-                        <td>
-                            <?php if (($row['status'] ?? 'valid') === 'revoked'): ?>
-                                <span class="pill pill-rejected">বাতিল</span>
-                            <?php else: ?>
-                                <span class="pill pill-approved">বৈধ</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
-                        <td style="white-space:nowrap">
-                            <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View</a>
-                            <form method="post" action="prottoyon-manager.php" style="display:inline">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="form" value="log">
-                                <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                <input type="hidden" name="act" value="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'restore' : 'revoke' ?>">
-                                <button type="submit" class="btn btn-sm" onclick="return confirm('নিশ্চিত?')"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'Restore' : 'Revoke' ?></button>
-                            </form>
-                        </td>
-                    </tr>
+                    <?= pm_log_row($row, $types) ?>
                 <?php endforeach; ?>
                 </tbody>
             </table>

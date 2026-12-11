@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Repdoc — admin: Ad Logs.
+ *
+ * Group 9 admin-theme conversion, 2026-12-11: shared .admin-page-head /
+ * .panel / .admin-table + card-rows / .admin-chip-status / .admin-empty;
+ * no inline styles. Read-only page — no forms, no data-live. Backend
+ * logic and queries unchanged.
+ */
+
 require_once __DIR__ . '/includes/layout.php';
 
 $db = repdoc_db();
@@ -37,10 +46,15 @@ admin_notice();
         <div class="panel-head">Recent impressions</div>
         <div class="panel-body">
             <?php if (empty($logs)): ?>
-                <div class="empty-state-sm">No ad impressions have been recorded yet.</div>
+                <div class="admin-empty">
+                    <div class="ae-icon"><span class="material-icons" aria-hidden="true">visibility</span></div>
+                    <div class="ae-title">No ad impressions yet</div>
+                    <div class="ae-text">Impressions appear here once a live ad is shown on the site.</div>
+                    <a class="btn btn-secondary btn-sm" href="ads.php">View your ads</a>
+                </div>
             <?php else: ?>
                 <div class="table-wrap">
-                    <table class="data">
+                    <table class="admin-table admin-table--cards">
                         <thead>
                             <tr>
                                 <th>Ad</th>
@@ -54,12 +68,12 @@ admin_notice();
                         <tbody>
                             <?php foreach ($logs as $log): ?>
                                 <tr>
-                                    <td><?= e((string) ($log['ad_name'] ?? 'Unknown')) ?></td>
-                                    <td><?= e((string) ($log['position_name'] ?? '—')) ?></td>
-                                    <td><?= e((string) ($log['page_slug'] ?? 'all')) ?></td>
-                                    <td><?= e((string) ($log['device_type'] ?? 'all')) ?></td>
-                                    <td><?= e((string) ($log['user_ip'] ?? '')) ?></td>
-                                    <td><?= e((string) ($log['viewed_at'] ?? '')) ?></td>
+                                    <td class="admin-cell-title"><span class="cell-name"><?= e((string) ($log['ad_name'] ?? 'Unknown')) ?></span></td>
+                                    <td data-label="Position"><span class="cell-sub"><?= e((string) ($log['position_name'] ?? '—')) ?></span></td>
+                                    <td data-label="Page"><span class="admin-chip-status is-muted"><?= e((string) ($log['page_slug'] ?? 'all')) ?></span></td>
+                                    <td data-label="Device"><span class="admin-chip-status is-muted"><?= e((string) ($log['device_type'] ?? 'all')) ?></span></td>
+                                    <td data-label="IP"><span class="cell-sub"><?= e((string) ($log['user_ip'] ?? '')) ?></span></td>
+                                    <td data-label="Time"><span class="cell-sub"><?= e((string) ($log['viewed_at'] ?? '')) ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

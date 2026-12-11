@@ -12,6 +12,14 @@ declare(strict_types=1);
  * handlers below, which reuse the same src/ helpers as users.php.
  * There is deliberately NO direct 2FA reset here — resets happen
  * only through the NID + selfie + email-code queue on users.php.
+ *
+ * Group 13 fresh redo, 2026-12-11: inline styles removed; the
+ * approved .ub-card / .ub-field / .ub-idcard page components (defined
+ * in admin-users.css, the page stylesheet) are kept as the approved
+ * layout, with shared .adm-switch, tinted chips and .admin-table
+ * patterns where they already applied. The subscription progress
+ * width is data-driven (data-pct + JS) instead of an inline style.
+ * Backend logic unchanged; forms stay plain POST → flash → redirect.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -246,7 +254,7 @@ admin_page_start('ইউজার সম্পাদনা', 'users.php');
 admin_notice();
 ?>
 
-<p style="margin:0 0 10px"><a class="ub-backlink" href="users.php"><span class="material-icons" aria-hidden="true">arrow_back</span>সব ইউজার</a></p>
+<p class="ub-field"><a class="ub-backlink" href="users.php"><span class="material-icons" aria-hidden="true">arrow_back</span>সব ইউজার</a></p>
 <div class="admin-page-head">
     <div>
         <h1 class="admin-title">ইউজার সম্পাদনা</h1>
@@ -289,7 +297,7 @@ admin_notice();
             <div class="ub-field"><label for="ue-phone">মোবাইল</label><input type="text" id="ue-phone" name="phone" value="<?= e((string) ($user['phone'] ?? '')) ?>"></div>
             <div class="ub-field"><label for="ue-email">ইমেইল</label><input type="email" id="ue-email" name="email" value="<?= e((string) ($user['email'] ?? '')) ?>"></div>
             <div class="ub-field"><label for="ue-addr">ঠিকানা</label><textarea id="ue-addr" name="address"><?= e($address) ?></textarea></div>
-            <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">save</span> সংরক্ষণ করুন</button>
+            <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">save</span> সংরক্ষণ করুন</button>
         </form>
     </div>
 
@@ -313,8 +321,8 @@ admin_notice();
                     <option value="rejected"<?= $user['status'] === 'rejected' ? ' selected' : '' ?>>বন্ধ</option>
                 </select>
             </div>
-            <p class="ub-hint" style="margin:0 0 12px">নিজের রোল বদলানো যাবে না। রোল "উদ্যোক্তা" করলে অনুমোদিত উদ্যোক্তা প্রোফাইল সক্রিয় হয়; "সাধারণ ইউজার" করলে তা বন্ধ হয়ে যায়।</p>
-            <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">save</span> সংরক্ষণ করুন</button>
+            <div class="ub-field"><p class="ub-hint">নিজের রোল বদলানো যাবে না। রোল "উদ্যোক্তা" করলে অনুমোদিত উদ্যোক্তা প্রোফাইল সক্রিয় হয়; "সাধারণ ইউজার" করলে তা বন্ধ হয়ে যায়।</p></div>
+            <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">save</span> সংরক্ষণ করুন</button>
             <?php if ($user['status'] !== 'approved'): ?>
                 <button type="submit" name="action" value="approve" class="btn btn-secondary" formnovalidate>অ্যাকাউন্ট অনুমোদন</button>
             <?php endif; ?>
@@ -331,8 +339,8 @@ admin_notice();
                 <input type="hidden" name="action" value="balance">
                 <div class="ub-field"><label for="ue-amt">পরিমাণ (+ যোগ / − বিয়োগ)</label><input type="number" id="ue-amt" name="amount" step="1" placeholder="যেমন: 500 বা -200"></div>
                 <div class="ub-field"><label for="ue-note">কারণ / নোট</label><input type="text" id="ue-note" name="note" placeholder="যেমন: bKash টপ-আপ যাচাই"></div>
-                <p class="ub-hint" style="margin:0 0 12px">প্রতিটি পরিবর্তন লেজারে লেখা হয় — Transactions পেজে দেখা যাবে।</p>
-                <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">payments</span> ব্যালেন্স আপডেট</button>
+                <div class="ub-field"><p class="ub-hint">প্রতিটি পরিবর্তন লেজারে লেখা হয় — Transactions পেজে দেখা যাবে।</p></div>
+                <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">payments</span> ব্যালেন্স আপডেট</button>
             </form>
             <?php if ($ledgerRows): ?>
                 <div class="ub-ledger">
@@ -368,7 +376,7 @@ admin_notice();
                 $leftDays = max(0, (int) floor(($end - time()) / 86400));
                 $pct = $subInfo['active'] ? max(0, min(100, (int) round((time() - $start) / max(1, $end - $start) * 100))) : 100;
                 ?>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <div>
                     <?php if ($subInfo['active']): ?>
                         <span class="adm-chip adm-chip-sub-on">সক্রিয় · <?= e($subInfo['plan_label']) ?></span>
                         <span class="admin-sub">শেষ হতে <?= ua_bn_num($leftDays) ?> দিন বাকি</span>
@@ -376,17 +384,17 @@ admin_notice();
                         <span class="adm-chip adm-chip-sub-exp">মেয়াদ শেষ</span>
                     <?php endif; ?>
                 </div>
-                <div class="ub-progress"><span style="width:<?= $pct ?>%"></span></div>
+                <div class="ub-progress"><span data-pct="<?= $pct ?>"></span></div>
                 <div class="ub-kv"><span>শুরু</span><b><?= ua_bn_date((string) $g['starts_at']) ?></b></div>
                 <div class="ub-kv"><span>মেয়াদ শেষ</span><b><?= ua_bn_date((string) $g['expires_at']) ?></b></div>
                 <div class="ub-kv"><span>অবশিষ্ট</span><b><?= ua_bn_num($leftDays) ?> / <?= ua_bn_num($totalDays) ?> দিন</b></div>
             <?php else: ?>
-                <p class="ub-note-muted" style="margin:0 0 12px">এই ইউজারের কোনো সাবস্ক্রিপশন নেই (ফ্রি)। নিচে থেকে প্ল্যান বেছে মেয়াদ বাড়িয়ে দিন।</p>
+                <div class="ub-field"><p class="ub-note-muted">এই ইউজারের কোনো সাবস্ক্রিপশন নেই (ফ্রি)। নিচে থেকে প্ল্যান বেছে মেয়াদ বাড়িয়ে দিন।</p></div>
             <?php endif; ?>
-            <form method="post" action="user-edit.php?id=<?= $uid ?>" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <form method="post" action="user-edit.php?id=<?= $uid ?>" class="ub-field">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="sub_extend">
-                <div class="ub-field" style="flex:1;min-width:170px;margin:0">
+                <div class="ub-field">
                     <label for="ue-plan">প্ল্যান</label>
                     <select id="ue-plan" name="plan_key">
                         <?php foreach ($plans as $p): ?>
@@ -394,10 +402,10 @@ admin_notice();
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">event_available</span> মেয়াদ বাড়ান</button>
+                <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">event_available</span> মেয়াদ বাড়ান</button>
             </form>
             <?php if ($subInfo['active']): ?>
-                <form method="post" action="user-edit.php?id=<?= $uid ?>" style="margin-top:10px">
+                <form method="post" action="user-edit.php?id=<?= $uid ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="sub_cancel">
                     <button type="submit" class="btn ub-btn-danger-o" data-ub-arm>সাবস্ক্রিপশন বাতিল</button>
@@ -429,12 +437,12 @@ admin_notice();
                     <span class="ub-toggle-label">ডকুমেন্ট জেনারেটর</span>
                     <label class="adm-switch"><input type="checkbox" name="tool_generator" value="1"<?= $toolAccess['generator'] ? ' checked' : '' ?>><span class="track"></span></label>
                 </div>
-                <p class="ub-hint" style="margin:0 0 12px">টুল অ্যাক্সেস প্রতি ইউজারের জন্য আলাদা করে সংরক্ষিত থাকে (user_settings)।</p>
-                <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">save</span> সংরক্ষণ করুন</button>
+                <div class="ub-field"><p class="ub-hint">টুল অ্যাক্সেস প্রতি ইউজারের জন্য আলাদা করে সংরক্ষিত থাকে (user_settings)।</p></div>
+                <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">save</span> সংরক্ষণ করুন</button>
             </form>
         <?php else: ?>
             <div class="ub-card-body">
-                <p class="ub-note-muted" style="margin:0">এই ইউজার উদ্যোক্তা নন। "রোল ও অবস্থা" কার্ড থেকে রোল "উদ্যোক্তা" করলে অফিস প্রোফাইল ও টুল অ্যাক্সেস এখানে সম্পাদনা করা যাবে।</p>
+                <p class="ub-note-muted">এই ইউজার উদ্যোক্তা নন। "রোল ও অবস্থা" কার্ড থেকে রোল "উদ্যোক্তা" করলে অফিস প্রোফাইল ও টুল অ্যাক্সেস এখানে সম্পাদনা করা যাবে।</p>
             </div>
         <?php endif; ?>
     </div>
@@ -447,8 +455,8 @@ admin_notice();
             <input type="hidden" name="action" value="password">
             <div class="ub-field"><label for="ue-pw1">নতুন পাসওয়ার্ড</label><input type="password" id="ue-pw1" name="new_password" minlength="8" autocomplete="new-password"></div>
             <div class="ub-field"><label for="ue-pw2">আবার লিখুন</label><input type="password" id="ue-pw2" name="new_password2" minlength="8" autocomplete="new-password"></div>
-            <p class="ub-hint" style="margin:0 0 12px">পাসওয়ার্ড বদলালে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে এবং বাঁধা ডিভাইসের আস্থা বাতিল হবে (কমপক্ষে ৮ অক্ষর)।</p>
-            <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">lock</span> পাসওয়ার্ড সেট করুন</button>
+            <div class="ub-field"><p class="ub-hint">পাসওয়ার্ড বদলালে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে এবং বাঁধা ডিভাইসের আস্থা বাতিল হবে (কমপক্ষে ৮ অক্ষর)।</p></div>
+            <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">lock</span> পাসওয়ার্ড সেট করুন</button>
         </form>
     </div>
 
@@ -456,7 +464,7 @@ admin_notice();
     <div class="ub-card">
         <div class="ub-card-head"><span class="material-icons" aria-hidden="true">verified_user</span>2FA (দুই ধাপের যাচাই)</div>
         <div class="ub-card-body">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <div class="adm-stat-chips">
                 <?php if ($totpEnrolled): ?>
                     <span class="adm-chip adm-chip-info">চালু আছে</span>
                 <?php else: ?>
@@ -467,8 +475,8 @@ admin_notice();
             <div class="ub-kv"><span>সেটআপের তারিখ</span><b><?= $totpEnrolledAt ? ua_bn_date((string) $totpEnrolledAt, true) : '—' ?></b></div>
 
             <div class="ub-kv"><span>রিসেট আবেদন</span><b><?= $pendingReset ? 'পেন্ডিং আছে' : 'নেই' ?></b></div>
-            <p class="ub-hint" style="margin:10px 0 12px">2FA ঐচ্ছিক — ইউজার চাইলে নিজে চালু করেন; চালু থাকলে শুধু নতুন ডিভাইসে লগইনের সময় কোড ব্যবহার করা যায়। প্যানেল থেকে সরাসরি 2FA রিসেট হয় না; রিসেট শুধু ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে।</p>
-            <a class="btn btn-secondary" href="users.php#tfa-queue"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">inbox</span> রিসেট আবেদন দেখুন</a>
+            <div class="ub-field"><p class="ub-hint">2FA ঐচ্ছিক — ইউজার চাইলে নিজে চালু করেন; চালু থাকলে শুধু নতুন ডিভাইসে লগইনের সময় কোড ব্যবহার করা যায়। প্যানেল থেকে সরাসরি 2FA রিসেট হয় না; রিসেট শুধু ইউজারের NID + সেলফি + ইমেইল কোডের আবেদন অনুমোদন হলে।</p></div>
+            <a class="btn btn-secondary" href="users.php#tfa-queue"><span class="material-icons" aria-hidden="true">inbox</span> রিসেট আবেদন দেখুন</a>
         </div>
     </div>
 
@@ -481,11 +489,11 @@ admin_notice();
                 <div class="ub-kv"><span>বাঁধা হয়েছে</span><b><?= ua_bn_date((string) ($devRow['bound_at'] ?? ''), true) ?></b></div>
                 <div class="ub-kv"><span>সর্বশেষ সক্রিয়</span><b><?= ua_bn_date((string) ($devRow['last_seen'] ?? ''), true) ?></b></div>
             <?php else: ?>
-                <p class="ub-note-muted" style="margin:0 0 10px">কোনো ডিভাইস বাঁধা নেই<?= !empty($_GET['reset']) ? ' (রিসেট হয়েছে)' : '' ?> — ইউজার পরের লগইনে পাসওয়ার্ড + 2FA দিয়ে নতুন ডিভাইস বাঁধবেন।</p>
+                <div class="ub-field"><p class="ub-note-muted">কোনো ডিভাইস বাঁধা নেই<?= !empty($_GET['reset']) ? ' (রিসেট হয়েছে)' : '' ?> — ইউজার পরের লগইনে পাসওয়ার্ড + 2FA দিয়ে নতুন ডিভাইস বাঁধবেন।</p></div>
             <?php endif; ?>
-            <p class="ub-hint" style="margin:10px 0 12px">নিয়ম: এক অ্যাকাউন্ট = একটি ডিভাইস। পুরনো ডিভাইস হারালে ডিভাইস রিসেটই একমাত্র পুনরুদ্ধারের পথ।</p>
+            <div class="ub-field"><p class="ub-hint">নিয়ম: এক অ্যাকাউন্ট = একটি ডিভাইস। পুরনো ডিভাইস হারালে ডিভাইস রিসেটই একমাত্র পুনরুদ্ধারের পথ।</p></div>
             <button type="button" class="btn ub-btn-danger-o" id="ueDeviceResetBtn" <?= $devRow ? '' : 'disabled' ?>>
-                <span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">phonelink_erase</span> ডিভাইস রিসেট
+                <span class="material-icons" aria-hidden="true">phonelink_erase</span> ডিভাইস রিসেট
             </button>
         </div>
     </div>
@@ -495,17 +503,17 @@ admin_notice();
 <!-- ৯) বিপজ্জনক এলাকা -->
 <div class="ub-danger-zone">
     <div class="ub-danger-head"><span class="material-icons" aria-hidden="true">warning</span>বিপজ্জনক এলাকা</div>
-    <p class="ub-hint" style="margin:0 0 14px">অ্যাকাউন্ট বন্ধ করলে ইউজার লগইন করতে পারবেন না, তবে সব তথ্য থেকে যাবে — পরে আবার সক্রিয় করা যাবে। অ্যাকাউন্ট মুছলে ইউজারের রেকর্ড স্থায়ীভাবে মুছে যাবে (লেনদেনের ইতিহাস থেকে যাবে)। দুটো কাজেই দুবার চাপ দিয়ে নিশ্চিত করতে হয়।</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <p class="ub-hint">অ্যাকাউন্ট বন্ধ করলে ইউজার লগইন করতে পারবেন না, তবে সব তথ্য থেকে যাবে — পরে আবার সক্রিয় করা যাবে। অ্যাকাউন্ট মুছলে ইউজারের রেকর্ড স্থায়ীভাবে মুছে যাবে (লেনদেনের ইতিহাস থেকে যাবে)। দুটো কাজেই দুবার চাপ দিয়ে নিশ্চিত করতে হয়।</p>
+    <div class="ub-qi-actions">
         <form method="post" action="user-edit.php?id=<?= $uid ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="close_account">
-            <button type="submit" class="btn ub-btn-danger-o" data-ub-arm><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">block</span> অ্যাকাউন্ট বন্ধ করুন</button>
+            <button type="submit" class="btn ub-btn-danger-o" data-ub-arm><span class="material-icons" aria-hidden="true">block</span> অ্যাকাউন্ট বন্ধ করুন</button>
         </form>
         <form method="post" action="user-edit.php?id=<?= $uid ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete_account">
-            <button type="submit" class="btn btn-danger" data-ub-arm><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">delete_forever</span> অ্যাকাউন্ট মুছুন</button>
+            <button type="submit" class="btn btn-danger" data-ub-arm><span class="material-icons" aria-hidden="true">delete_forever</span> অ্যাকাউন্ট মুছুন</button>
         </form>
     </div>
 </div>
@@ -522,12 +530,12 @@ admin_notice();
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="device_reset">
             <div class="ub-modal-body">
-                <p style="margin:0 0 8px">আপনি <b><?= e($user['fullname'] ?: (string) $user['email']) ?></b>-এর বাঁধা ডিভাইস (<?= $devLabel !== '' ? e($devLabel) : '—' ?>) রিসেট করতে যাচ্ছেন।</p>
+                <div class="ub-field"><p>আপনি <b><?= e($user['fullname'] ?: (string) $user['email']) ?></b>-এর বাঁধা ডিভাইস (<?= $devLabel !== '' ? e($devLabel) : '—' ?>) রিসেট করতে যাচ্ছেন।</p></div>
                 <p class="ub-hint">রিসেট হলে ওই ডিভাইসের সেশন সঙ্গে সঙ্গে শেষ হয়ে যাবে। ইউজার পরের লগইনে পাসওয়ার্ড + 2FA কোড দিয়ে নতুন ডিভাইস বাঁধতে পারবেন — এটাই পুরনো ডিভাইস হারালে একমাত্র পুনরুদ্ধারের পথ।</p>
             </div>
             <div class="ub-modal-foot">
                 <button type="button" class="btn btn-secondary" data-ue-close>ফিরে যান</button>
-                <button type="submit" class="btn btn-danger"><span class="material-icons" aria-hidden="true" style="font-size:17px;vertical-align:-3px">phonelink_erase</span> হ্যাঁ, ডিভাইস রিসেট করুন</button>
+                <button type="submit" class="btn btn-danger"><span class="material-icons" aria-hidden="true">phonelink_erase</span> হ্যাঁ, ডিভাইস রিসেট করুন</button>
             </div>
         </form>
     </div>
@@ -536,6 +544,13 @@ admin_notice();
 <script>
 (function () {
     'use strict';
+    // Subscription progress bar: the fill width is data (data-pct),
+    // applied here so the markup carries no inline style.
+    document.querySelectorAll('.ub-progress > span[data-pct]').forEach(function (el) {
+        var pct = Math.max(0, Math.min(100, parseInt(el.getAttribute('data-pct') || '0', 10) || 0));
+        el.style.width = pct + '%';
+    });
+
     // Two-step confirm buttons: first click arms, second submits.
     document.querySelectorAll('[data-ub-arm]').forEach(function (btn) {
         var original = btn.innerHTML, timer = null;

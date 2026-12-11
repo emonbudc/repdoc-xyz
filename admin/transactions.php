@@ -4,6 +4,11 @@ declare(strict_types=1);
 /**
  * Repdoc — admin: transaction ledger.
  * Every credit, debit and tool charge, newest first.
+ *
+ * Group 7 admin-theme conversion, 2026-12-11: shared .admin-table +
+ * card-rows / .admin-chip-status / .admin-empty; no inline styles.
+ * Backend logic unchanged; the filter form is GET-only, so no
+ * data-live here.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -63,16 +68,19 @@ admin_notice();
 ?>
 
 <div class="admin-page-head">
-    <h1 class="admin-title">Transaction log</h1>
-    <p class="admin-sub">
-        <?php if ($user): ?>
-            <?= e($user['fullname'] ?: $user['email']) ?> — current balance
-            <span class="balance"><?= (int) $user['balance'] ?></span> ·
-            <a href="transactions.php" style="color:var(--primary);font-weight:600">View all transactions</a>
-        <?php else: ?>
-            Every balance change on the site — <?= number_format($total) ?> entries total.
-        <?php endif; ?>
-    </p>
+    <div>
+        <p class="kicker">Logs</p>
+        <h1 class="admin-title">Transaction log</h1>
+        <p class="admin-sub">
+            <?php if ($user): ?>
+                <?= e($user['fullname'] ?: $user['email']) ?> — current balance
+                <span class="balance"><?= (int) $user['balance'] ?></span> ·
+                <a class="panel-link" href="transactions.php">View all transactions</a>
+            <?php else: ?>
+                Every balance change on the site — <?= number_format($total) ?> entries total.
+            <?php endif; ?>
+        </p>
+    </div>
 </div>
 
 <?php if (!$db): ?>
@@ -92,37 +100,42 @@ admin_notice();
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="field" style="flex:0 0 auto">
-        <button type="submit" class="btn btn-primary btn-sm">View</button>
-    </div>
+    <button type="submit" class="btn btn-primary btn-sm">View</button>
 </form>
 
 <div class="panel">
     <div class="panel-head">Transactions <span class="count">Showing <?= count($rows) ?></span></div>
 
     <?php if (!$rows): ?>
-        <div class="empty-state-sm">No transactions. A tool priced at 0 is never charged, and admins are never charged.</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">receipt_long</span></div>
+            <div class="ae-title">No transactions yet</div>
+            <div class="ae-text">A tool priced at 0 is never charged, and admins are never charged.</div>
+            <?php if ($userId > 0): ?>
+                <a class="btn btn-secondary btn-sm" href="transactions.php">View all transactions</a>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data adm-log-table">
+            <table class="admin-table admin-table--cards">
                 <thead>
                     <tr><th>#</th><th>User</th><th>Change</th><th>Balance</th><th>Tool</th><th>Reason</th><th>By</th><th>Time</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $tx): ?>
                     <tr>
-                        <td class="cell-sub"><?= (int) $tx['id'] ?></td>
-                        <td class="adm-inline-cell">
+                        <td data-label="ID"><span class="cell-sub"><?= (int) $tx['id'] ?></span></td>
+                        <td class="admin-cell-title">
                             <a class="cell-name" href="transactions.php?user_id=<?= (int) $tx['user_id'] ?>"><?= e($tx['fullname'] ?: ('#' . (int) $tx['user_id'])) ?></a><span class="cell-sub"><?= e((string) $tx['email']) ?></span>
                         </td>
-                        <td class="<?= ((int) $tx['delta']) >= 0 ? 'delta-plus' : 'delta-minus' ?>">
+                        <td data-label="Change" class="<?= ((int) $tx['delta']) >= 0 ? 'delta-plus' : 'delta-minus' ?>">
                             <?= ((int) $tx['delta']) >= 0 ? '+' : '' ?><?= (int) $tx['delta'] ?>
                         </td>
-                        <td class="balance"><?= (int) $tx['balance_after'] ?></td>
-                        <td class="cell-sub"><?= e((string) $tx['tool_key']) ?: '—' ?></td>
-                        <td><?php if ((string) $tx['reason'] !== ''): ?><span class="pill pill-user"><?= e((string) $tx['reason']) ?></span><?php else: ?>—<?php endif; ?></td>
-                        <td class="cell-sub"><?= ((int) $tx['actor_id']) > 0 ? 'admin #' . (int) $tx['actor_id'] : '—' ?></td>
-                        <td class="cell-sub"><?= e((string) $tx['created_at']) ?></td>
+                        <td data-label="Balance"><span class="balance"><?= (int) $tx['balance_after'] ?></span></td>
+                        <td data-label="Tool"><span class="cell-sub"><?= e((string) $tx['tool_key']) ?: '—' ?></span></td>
+                        <td data-label="Reason"><?php if ((string) $tx['reason'] !== ''): ?><span class="admin-chip-status is-muted"><?= e((string) $tx['reason']) ?></span><?php else: ?>—<?php endif; ?></td>
+                        <td data-label="By"><span class="cell-sub"><?= ((int) $tx['actor_id']) > 0 ? 'admin #' . (int) $tx['actor_id'] : '—' ?></span></td>
+                        <td data-label="Time"><span class="cell-sub"><?= e((string) $tx['created_at']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

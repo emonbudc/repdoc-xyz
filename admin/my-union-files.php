@@ -248,11 +248,11 @@ admin_page_start('My Union — Files', 'my-union-files.php');
 admin_notice();
 ?>
 
-<nav class="adm-tabs" aria-label="My Union">
-    <a class="adm-tab" href="my-union.php"><span class="material-icons">account_balance</span>ওভারভিউ</a>
-    <a class="adm-tab" href="my-union.php?tab=staff"><span class="material-icons">groups</span>স্টাফ</a>
-    <a class="adm-tab is-active" href="my-union-files.php"><span class="material-icons">folder</span>ফাইলসমূহ</a>
-</nav>
+<div class="admin-pill-tab" role="tablist" aria-label="My Union">
+    <a href="my-union.php" role="tab" aria-selected="false">ওভারভিউ</a>
+    <a href="my-union.php?tab=staff" role="tab" aria-selected="false">স্টাফ</a>
+    <a class="is-active" href="my-union-files.php" role="tab" aria-selected="true">ফাইলসমূহ</a>
+</div>
 
 
 <div class="muf-page" id="muFiles">
@@ -291,7 +291,7 @@ admin_notice();
                 </div>
             </div>
 
-            <div class="muf-toolbar" style="grid-template-columns:minmax(250px,1fr) auto">
+            <div class="muf-toolbar">
                 <form method="post" data-live action="my-union-files.php" enctype="multipart/form-data" class="muf-upgroup">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-program-files">
@@ -302,7 +302,7 @@ admin_notice();
                         <span class="muf-filepick-btn">Choose files</span>
                         <span class="muf-filepick-name">No file chosen</span>
                     </label>
-                    <button type="submit" class="muf-btn muf-btn-primary" style="width:100%"><?= muf_icon('cloud') ?> Upload files</button>
+                    <button type="submit" class="muf-btn muf-btn-primary"><?= muf_icon('cloud') ?> Upload files</button>
                 </form>
             </div>
 
@@ -595,7 +595,7 @@ admin_notice();
                 <input type="hidden" name="action" value="move">
                 <input type="hidden" name="path" value="<?= e($path) ?>">
                 <input type="hidden" name="target" value="" data-muf-move-target>
-                <label class="muf-field" style="gap:9px">
+                <label class="muf-field">
                     <span class="muf-tool-label">Destination folder</span>
                     <select class="muf-select" name="dest" required>
                         <?php foreach ($folderOptions as $relDir => $label): ?>

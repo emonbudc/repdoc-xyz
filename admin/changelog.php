@@ -6,6 +6,14 @@ declare(strict_types=1);
  *
  * Visual list with details and resource links (not markdown files).
  * TODO is the main content; Changelog is placed in the side column.
+ *
+ * Group 6 admin-theme conversion, 2026-12-11: shared .field /
+ * .field-row / .admin-empty / .ent-dialog (confirm modal) for the
+ * page-owned markup; the TODO/plan item markup itself comes from
+ * src/todo.php and src/plan.php and keeps its classes (see the gap
+ * note in the report). No inline styles, no own style block. The
+ * page keeps its own _ajax JSON flow (in-place updates) instead of
+ * the shell data-live handler. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -304,16 +312,22 @@ admin_notice();
                 <span class="count"><?= count($todoItems) ?> tasks</span>
             </div>
             <div class="panel-body">
-                <form method="post" action="changelog.php" class="todo-form">
+                <form method="post" action="changelog.php">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="add">
-                    <input type="text" name="task" required maxlength="200" placeholder="New task…" class="todo-input">
-                    <input type="text" name="detail" maxlength="500" placeholder="Details (optional)" class="todo-input">
-                    <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                    <div class="field-row">
+                        <div class="field"><input type="text" name="task" required maxlength="200" placeholder="New task…" aria-label="New task"></div>
+                        <div class="field"><input type="text" name="detail" maxlength="500" placeholder="Details (optional)" aria-label="Details (optional)"></div>
+                    </div>
+                    <div class="field"><button type="submit" class="btn btn-primary btn-sm">Add</button></div>
                 </form>
 
                 <?php if ($todoItems === []): ?>
-                    <div class="empty-state-sm" id="todoEmpty">No TODO items yet.</div>
+                    <div class="admin-empty" id="todoEmpty">
+                        <div class="ae-icon"><span class="material-icons" aria-hidden="true">check_circle</span></div>
+                        <div class="ae-title">No TODO items yet</div>
+                        <div class="ae-text">Add the first task above.</div>
+                    </div>
                 <?php else: ?>
                     <ul class="cl-todo-list" id="todoList">
                         <?php foreach ($todoItems as $t): ?>
@@ -333,14 +347,20 @@ admin_notice();
                 <form method="post" action="changelog.php" class="plan-add-form">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="add_plan">
-                    <input type="text" name="title" required maxlength="200" placeholder="Plan title…" class="todo-input">
-                    <input type="text" name="summary" maxlength="500" placeholder="Summary (optional)" class="todo-input">
-                    <textarea name="details" rows="3" class="todo-input" placeholder="One detail per line (optional)"></textarea>
-                    <button type="submit" class="btn btn-primary btn-sm">Add plan</button>
+                    <div class="field-row">
+                        <div class="field"><input type="text" name="title" required maxlength="200" placeholder="Plan title…" aria-label="Plan title"></div>
+                        <div class="field"><input type="text" name="summary" maxlength="500" placeholder="Summary (optional)" aria-label="Summary (optional)"></div>
+                    </div>
+                    <div class="field"><textarea name="details" rows="3" placeholder="One detail per line (optional)" aria-label="Plan details"></textarea></div>
+                    <div class="field"><button type="submit" class="btn btn-primary btn-sm">Add plan</button></div>
                 </form>
 
                 <?php if ($planItems === []): ?>
-                    <div class="empty-state-sm" id="planEmpty">No plans yet.</div>
+                    <div class="admin-empty" id="planEmpty">
+                        <div class="ae-icon"><span class="material-icons" aria-hidden="true">lightbulb</span></div>
+                        <div class="ae-title">No plans yet</div>
+                        <div class="ae-text">Add the first plan above.</div>
+                    </div>
                 <?php else: ?>
                     <div id="planList">
                         <?php foreach ($planItems as $p): ?>
@@ -359,28 +379,30 @@ admin_notice();
                 <span class="count"><?= count($changelog) ?> entries</span>
             </div>
             <div class="panel-body">
-                <ul class="cl-list">
+                <div>
                     <?php foreach ($changelog as $entry): ?>
-                        <li class="cl-item">
-                            <div class="cl-item-head">
-                                <span class="cl-date"><?= e($entry['date']) ?></span>
-                                <span class="cl-title"><?= e($entry['title']) ?></span>
+                        <div class="cl-item">
+                            <div>
+                                <span class="cell-sub"><?= e($entry['date']) ?></span>
+                                <span class="cell-name"><?= e($entry['title']) ?></span>
                             </div>
-                            <ul class="cl-details">
-                                <?php foreach ($entry['details'] as $d): ?>
-                                    <li><?= e($d) ?></li>
-                                <?php endforeach; ?>
-                            </ul>
+                            <div class="admin-sub">
+                                <ul>
+                                    <?php foreach ($entry['details'] as $d): ?>
+                                        <li><?= e($d) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
                             <?php if (!empty($entry['links'])): ?>
-                                <div class="cl-links">
+                                <div class="admin-row-actions">
                                     <?php foreach ($entry['links'] as $label => $url): ?>
-                                        <a class="cl-link" href="<?= e($url) ?>"><?= e($label) ?> ↗</a>
+                                        <a class="btn btn-secondary btn-sm" href="<?= e($url) ?>"><?= e($label) ?> ↗</a>
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
-                        </li>
+                        </div>
                     <?php endforeach; ?>
-                </ul>
+                </div>
             </div>
         </div>
 
@@ -394,143 +416,20 @@ admin_notice();
     </div>
 </div>
 
-<style>
-    .cl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
-    .cl-item {
-        padding: 12px 0;
-        border: 0;
-        border-bottom: 1px solid var(--border-color, #e2e4e9);
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-    .cl-item:last-child { border-bottom: 0; }
-    .cl-item-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-    .cl-date {
-        font-family: var(--font-mono, monospace);
-        font-size: .74rem;
-        color: var(--text-muted, #6b7280);
-        background: var(--bg-base, #f6f7f9);
-        padding: 2px 8px;
-        border-radius: 6px;
-    }
-    .cl-title { font-weight: 700; font-size: .92rem; color: var(--text-primary, #1f2937); }
-    .cl-details { margin: 4px 0 8px 18px; padding: 0; color: var(--text-muted, #6b7280); font-size: .84rem; line-height: 1.55; }
-    .cl-details li { margin-bottom: 2px; }
-    .cl-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .cl-link {
-        font-size: .78rem;
-        font-weight: 600;
-        color: var(--primary, #1E4FE0);
-        text-decoration: none;
-        padding: 3px 8px;
-        border: 1px solid var(--border-color, #e2e4e9);
-        border-radius: 6px;
-        background: var(--bg-base, #f6f7f9);
-    }
-    .cl-link:hover { border-color: var(--primary, #1E4FE0); }
-    .cl-plan { padding: 12px 0; border-bottom: 1px dashed var(--border-color, #e2e4e9); }
-    .cl-plan:last-child { border-bottom: none; }
-    .cl-plan-title { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--text-primary, #1f2937); }
-    .cl-plan-summary { margin: 0 0 6px; font-size: .86rem; color: var(--text-muted, #6b7280); }
-    .cl-todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .cl-todo-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 14px 16px; border: 1px solid var(--border-color, #e2e4e9); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05)); }
-    .cl-todo-item.is-done { opacity: .55; background: var(--bg-base, #f6f7f9); box-shadow: var(--shadow-sm, 0 1px 2px rgba(10,37,64,.05)); }
-    .cl-todo-item.is-done .cl-todo-task { text-decoration: line-through; }
-    .cl-todo-status {
-        align-self: center;
-        font-size: .68rem;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 999px;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-    .cl-status-pending { background: var(--warning-bg, #FFF4E0); color: var(--warning, #B45309); }
-    .cl-status-ongoing { background: var(--primary-light, #E3ECFD); color: var(--primary, #1E4FE0); }
-    .cl-status-done { background: #E5F6EC; color: #0E7A3D; }
-    .cl-todo-body { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
-    .cl-todo-task { font-weight: 700; font-size: 1rem; color: var(--a-ink, #0A2540); }
-    .cl-todo-detail { font-size: .78rem; color: var(--text-muted, #6b7280); }
-    .cl-todo-actions { display: flex; gap: 6px; align-self: center; }
-    .todo-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .todo-input {
-        flex: 1 1 160px;
-        min-height: 36px;
-        padding: 6px 10px;
-        border: 1px solid var(--border-color, #e2e4e9);
-        border-radius: 8px;
-        background: #fff;
-        color: var(--text-primary, #1f2937);
-        font: inherit;
-        font-size: .84rem;
-    }
-    .todo-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, .45);
-        display: grid;
-        place-items: center;
-        z-index: 9999;
-    }
-    .todo-modal-backdrop[hidden] { display: none; }
-    .todo-modal {
-        width: min(420px, 92vw);
-        background: #fff;
-        border-radius: 12px;
-        padding: 20px 22px;
-        box-shadow: 0 20px 60px rgba(0,0,0,.25);
-    }
-    .todo-modal h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--text-primary, #1f2937); }
-    .todo-modal p { margin: 0 0 16px; font-size: .88rem; color: var(--text-muted, #6b7280); }
-    .todo-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-    .cl-subtask-toggle-btn {
-        margin-top: 4px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        color: var(--primary, #1E4FE0);
-        font-size: .76rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-    .cl-subtask-toggle-btn:hover { text-decoration: underline; }
-    .cl-subtask-toggle-btn[aria-expanded="true"] { color: var(--primary, #1E4FE0); }
-    .cl-link.is-danger { background: var(--danger-bg, #FDECEC); border-color: transparent; color: var(--danger, #DC2626); }
-    .cl-link.is-danger:hover { border-color: var(--danger, #DC2626); }
-    .cl-subtask-input { flex: 1; min-height: 32px; font-size: .8rem; }
-    .cl-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-    .cl-progress-bar { flex: 1; height: 6px; background: var(--bg-base, #f6f7f9); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color, #e2e4e9); }
-    .cl-progress-fill { height: 100%; background: var(--primary, #1E4FE0); border-radius: 999px; transition: width .2s ease; }
-    .cl-progress-text { font-size: .72rem; color: var(--text-muted, #6b7280); font-family: var(--font-mono, monospace); white-space: nowrap; }
-    .cl-subtask-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    .cl-subtask-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: var(--bg-base, #f6f7f9); }
-    .cl-subtask-item.is-done .cl-subtask-text { text-decoration: line-through; opacity: .6; }
-    .cl-subtask-check {
-        width: 18px; height: 18px; border: 1px solid var(--border-color, #e2e4e9);
-        border-radius: 4px; background: #fff; cursor: pointer; font-size: .7rem;
-        display: grid; place-items: center; padding: 0; color: var(--primary, #1E4FE0);
-    }
-    .cl-subtask-check.is-checked { background: var(--primary, #1E4FE0); color: #fff; border-color: var(--primary, #1E4FE0); }
-    .cl-subtask-text { flex: 1; font-size: .82rem; color: var(--text-primary, #1f2937); }
-    .cl-subtask-del { border: none; background: transparent; color: var(--text-muted, #6b7280); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 4px; }
-    .cl-subtask-del:hover { color: var(--danger, #dc2626); }
-    .subtask-add-form { display: flex; gap: 6px; margin-top: 6px; }
-</style>
-<div class="todo-modal-backdrop" id="todoModalBackdrop" hidden>
-    <div class="todo-modal" role="dialog" aria-modal="true" aria-labelledby="todoModalTitle">
-        <h3 id="todoModalTitle">Delete TODO?</h3>
-        <p>Are you sure you want to delete this task? This cannot be undone.</p>
-        <div class="todo-modal-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="todoModalCancel">Cancel</button>
-            <button type="button" class="btn btn-danger btn-sm" id="todoModalConfirm">Delete</button>
+<dialog class="ent-dialog" id="todoModalBackdrop" aria-labelledby="todoModalTitle">
+    <div class="ent-dialog-head">
+        <div>
+            <h2 class="ent-dialog-title" id="todoModalTitle">Delete TODO?</h2>
         </div>
     </div>
-</div>
+    <div class="ent-dialog-body">
+        <p id="todoModalText">Are you sure you want to delete this task? This cannot be undone.</p>
+    </div>
+    <div class="ent-dialog-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="todoModalCancel">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="todoModalConfirm">Delete</button>
+    </div>
+</dialog>
 
 <script>
 (function () {
@@ -609,9 +508,9 @@ admin_notice();
                     if (item) item.remove();
                     if (list.children.length === 0) {
                         var ph = document.createElement('div');
-                        ph.className = 'empty-state-sm';
+                        ph.className = 'admin-empty';
                         ph.id = 'todoEmpty';
-                        ph.textContent = 'No TODO items yet.';
+                        ph.innerHTML = '<div class="ae-icon"><span class="material-icons" aria-hidden="true">check_circle</span></div><div class="ae-title">No TODO items yet</div><div class="ae-text">Add the first task above.</div>';
                         list.parentNode.replaceChild(ph, list);
                         list = null;
                         empty = ph;
@@ -623,9 +522,9 @@ admin_notice();
                     if (card) card.remove();
                     if (planList.children.length === 0) {
                         var ph2 = document.createElement('div');
-                        ph2.className = 'empty-state-sm';
+                        ph2.className = 'admin-empty';
                         ph2.id = 'planEmpty';
-                        ph2.textContent = 'No plans yet.';
+                        ph2.innerHTML = '<div class="ae-icon"><span class="material-icons" aria-hidden="true">lightbulb</span></div><div class="ae-title">No plans yet</div><div class="ae-text">Add the first plan above.</div>';
                         planList.parentNode.replaceChild(ph2, planList);
                         planList = null;
                         planEmpty = ph2;
@@ -642,7 +541,7 @@ admin_notice();
     function showModal(form) {
         pendingDeleteForm = form;
         var title = document.getElementById('todoModalTitle');
-        var msg = document.querySelector('#todoModalBackdrop .todo-modal p');
+        var msg = document.getElementById('todoModalText');
         if (form.classList.contains('subtask-delete-form')) {
             if (title) title.textContent = 'Delete sub-task?';
             if (msg) msg.textContent = 'Are you sure you want to delete this sub-task?';
@@ -653,17 +552,26 @@ admin_notice();
             if (title) title.textContent = 'Delete TODO?';
             if (msg) msg.textContent = 'Are you sure you want to delete this task? This cannot be undone.';
         }
-        if (backdrop) backdrop.hidden = false;
+        if (backdrop) {
+            if (typeof backdrop.showModal === 'function') {
+                try { backdrop.showModal(); } catch (err) { backdrop.setAttribute('open', ''); }
+            } else {
+                backdrop.setAttribute('open', '');
+            }
+        }
     }
     function hideModal() {
         pendingDeleteForm = null;
-        if (backdrop) backdrop.hidden = true;
+        if (backdrop) {
+            try { backdrop.close(); } catch (err) { backdrop.removeAttribute('open'); }
+        }
     }
 
     if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
     if (backdrop) backdrop.addEventListener('click', function (e) {
         if (e.target === backdrop) hideModal();
     });
+    if (backdrop) backdrop.addEventListener('close', function () { pendingDeleteForm = null; });
     if (confirmBtn) confirmBtn.addEventListener('click', function () {
         if (pendingDeleteForm) {
             var f = pendingDeleteForm;

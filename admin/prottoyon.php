@@ -4,6 +4,12 @@ declare(strict_types=1);
 /**
  * Repdoc — admin: prottoyon submissions.
  * All current and historical certificate types, newest first — ref, DOB and full submitted info.
+ *
+ * Group 7 admin-theme conversion, 2026-12-11: shared .admin-table +
+ * card-rows / .admin-chip-status / .admin-empty / .adm-info-rows /
+ * summary.adm-details-btn; the Revoke/Restore form submits via
+ * data-live with the repdoc:live-applied reload listener; no inline
+ * styles. Backend logic unchanged; the filter form is GET-only.
  */
 
 require_once __DIR__ . '/includes/layout.php';
@@ -13,6 +19,26 @@ $db = repdoc_db();
 $types = prottoyon_all_types();
 $q = trim((string) ($_GET['q'] ?? ''));
 $q = mb_substr($q, 0, 120);
+
+/**
+ * Live (Ajax) finish for data-live forms: JSON + page refresh, following
+ * the admin/bad-requests.php precedent ('refresh' => true, 'url' => ...).
+ * The no-JS path keeps the existing flash + redirect. flash_get()
+ * consumes the flash, so it is read only on the live path.
+ */
+$ptFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok'      => $flash !== null && $type !== 'error',
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url'     => $url,
+        ]);
+    }
+    redirect($url);
+};
 
 // Revoke / restore action.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
@@ -31,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             }
         }
     }
-    redirect(repdoc_url('admin/prottoyon.php') . '?type=' . rawurlencode((string) ($_GET['type'] ?? 'all')) . ($q !== '' ? '&q=' . rawurlencode($q) : ''));
+    $ptFinish(repdoc_url('admin/prottoyon.php') . '?type=' . rawurlencode((string) ($_GET['type'] ?? 'all')) . ($q !== '' ? '&q=' . rawurlencode($q) : ''));
 }
 
 $type  = (string) ($_GET['type'] ?? 'all');
@@ -89,6 +115,7 @@ admin_notice();
 
 <div class="admin-page-head">
     <div>
+        <p class="kicker">Prottoyon</p>
         <h1 class="admin-title">Prottoyon Logs</h1>
         <p class="admin-sub"><?= count(prottoyon_registry()) ?> current + <?= count(prottoyon_legacy_types()) ?> historical templates (<?= count(prottoyon_all_types()) ?> unique keys) — <?= number_format($total) ?> submissions total. Newest first.</p>
     </div>
@@ -109,7 +136,7 @@ admin_notice();
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="field" style="flex:1 1 240px">
+    <div class="field">
         <label for="q">Search</label>
         <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Name, cert no, app ID, email">
     </div>
@@ -121,19 +148,22 @@ admin_notice();
             <?php endforeach; ?>
         </select>
     </div>
-    <div class="field" style="flex:0 0 auto">
-        <button type="submit" class="btn btn-primary btn-sm">View</button>
-    </div>
+    <button type="submit" class="btn btn-primary btn-sm">View</button>
 </form>
 
 <div class="panel">
     <div class="panel-head">Submissions <span class="count">Showing <?= count($rows) ?></span></div>
 
     <?php if (!$rows): ?>
-        <div class="empty-state-sm">No prottoyon submissions yet.</div>
+        <div class="admin-empty">
+            <div class="ae-icon"><span class="material-icons" aria-hidden="true">verified</span></div>
+            <div class="ae-title">No prottoyon submissions yet</div>
+            <div class="ae-text">Certificate submissions will appear here once generated.</div>
+            <a class="btn btn-primary btn-sm" href="prottoyon-manager.php">ফি সেট</a>
+        </div>
     <?php else: ?>
         <div class="table-wrap">
-            <table class="data">
+            <table class="admin-table admin-table--cards">
                 <thead>
                     <tr><th>#</th><th>User</th><th>Certificate</th><th>Cert No</th><th>Status</th><th>সব তথ্য</th><th>Time</th><th>Action</th></tr>
                 </thead>
@@ -149,33 +179,33 @@ admin_notice();
                     $isLegacy = (int) ($info['v'] ?? 1) < 2;
                     ?>
                     <tr>
-                        <td class="cell-sub"><?= (int) $row['id'] ?></td>
-                        <td>
+                        <td data-label="ID"><span class="cell-sub"><?= (int) $row['id'] ?></span></td>
+                        <td class="admin-cell-title">
                             <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span>
                             <span class="cell-sub"><?= e((string) $row['email']) ?></span>
                             <?php if (in_array((string) $row['email'], $udcEmails, true)): ?>
-                                <span class="pill pill-approved">UDC</span>
+                                <span class="admin-chip-status is-approved">UDC</span>
                             <?php endif; ?>
                         </td>
-                        <td>
-                            <span class="pill pill-approved"><?= e($types[$tkey]['title'] ?? $row['tool_key']) ?></span>
-                            <?php if ($isLegacy): ?><span class="pill">পুরাতন</span><?php endif; ?>
+                        <td data-label="Certificate">
+                            <span class="admin-chip-status is-muted"><?= e($types[$tkey]['title'] ?? $row['tool_key']) ?></span>
+                            <?php if ($isLegacy): ?><span class="admin-chip-status is-muted">পুরাতন</span><?php endif; ?>
                         </td>
-                        <td class="cell-sub"><?= e((string) ($row['cert_no'] ?? '')) ?: '—' ?></td>
-                        <td>
+                        <td data-label="Cert No"><span class="cell-sub"><?= e((string) ($row['cert_no'] ?? '')) ?: '—' ?></span></td>
+                        <td data-label="Status">
                             <?php if (($row['status'] ?? 'valid') === 'revoked'): ?>
-                                <span class="pill pill-rejected">বাতিল</span>
+                                <span class="admin-chip-status is-revoked">বাতিল</span>
                             <?php else: ?>
-                                <span class="pill pill-approved">বৈধ</span>
+                                <span class="admin-chip-status is-approved">বৈধ</span>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td class="wrap" data-label="সব তথ্য">
                             <?php if ($info): ?>
                                 <details>
-                                    <summary style="cursor:pointer;color:var(--primary);font-weight:600">দেখুন (<?= count($info) ?>)</summary>
-                                    <div class="cell-sub" style="max-width:280px">
+                                    <summary class="adm-details-btn">দেখুন (<?= count($info) ?>)</summary>
+                                    <div class="adm-info-rows">
                                         <?php foreach ($info as $k => $v): ?>
-                                            <div><strong><?= e((string) $k) ?>:</strong> <?= e(is_scalar($v) ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE)) ?></div>
+                                            <div class="adm-info-row"><span class="k"><?= e((string) $k) ?></span><span class="v"><?= e(is_scalar($v) ? (string) $v : json_encode($v, JSON_UNESCAPED_UNICODE)) ?></span></div>
                                         <?php endforeach; ?>
                                     </div>
                                 </details>
@@ -183,15 +213,17 @@ admin_notice();
                                 —
                             <?php endif; ?>
                         </td>
-                        <td class="cell-sub"><?= e((string) $row['created_at']) ?></td>
-                        <td style="white-space:nowrap">
-                            <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View</a>
-                            <form method="post" action="prottoyon.php?type=<?= e($type) ?>&amp;q=<?= e($q) ?>" style="display:inline">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                <input type="hidden" name="act" value="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'restore' : 'revoke' ?>">
-                                <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" onclick="return confirm('নিশ্চিত?')"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'Restore' : 'Revoke' ?></button>
-                            </form>
+                        <td data-label="Time"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
+                        <td class="admin-actions">
+                            <span class="admin-row-actions">
+                                <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View</a>
+                                <form method="post" action="prottoyon.php?type=<?= e($type) ?>&amp;q=<?= e($q) ?>" data-live>
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+                                    <input type="hidden" name="act" value="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'restore' : 'revoke' ?>">
+                                    <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" onclick="return confirm('নিশ্চিত?')"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'Restore' : 'Revoke' ?></button>
+                                </form>
+                            </span>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -202,4 +234,21 @@ admin_notice();
 </div>
 
 <?php endif; ?>
+
+<script>
+(function () {
+    /* Live submits refresh the page: the toast shows first, then the
+       reload (same 1200ms timing as the shell's non-JSON fallback).
+       Same pattern as admin/bad-requests.php — the shell handler itself
+       does not act on res.refresh, so the page listens for
+       repdoc:live-applied. */
+    document.addEventListener('repdoc:live-applied', function (ev) {
+        var res = ev.detail || {};
+        if (res.refresh) {
+            setTimeout(function () { location.reload(); }, 1200);
+        }
+    });
+})();
+</script>
+
 <?php admin_page_end(); ?>

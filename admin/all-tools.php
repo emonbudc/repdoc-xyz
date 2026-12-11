@@ -5,6 +5,13 @@ declare(strict_types=1);
  * Repdoc — admin: সব টুলস (H4 redesign, 2026-12-08).
  * Direct-access link cards for every tool, grouped by category.
  * Cards only — management lives in the Tool Manager.
+ *
+ * Group 14 fresh redo, 2026-12-11: verified already on the shared
+ * catalogue-grid component (.adm-tools-grid.adm-tools-grid-auto +
+ * adm_catalogue_head() / adm_catalogue_card() from
+ * admin/includes/catalogue.php) with the shared .admin-page-head;
+ * zero inline styles, zero <style>. Same groups, same items, same
+ * data — no markup change needed. Backend logic unchanged.
  */
 
 require_once __DIR__ . '/includes/layout.php';

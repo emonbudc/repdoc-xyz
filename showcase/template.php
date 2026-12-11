@@ -255,6 +255,23 @@ $related = array_slice($related, 0, 4);
         'isPartOf'            => ['@id' => repdoc_canonical($meta['hub'] . '/') . '#files'],
         'provider'            => ['@id' => repdoc_canonical() . '#org'],
     ]);
+    // HowTo schema from the visible usage steps (2026-12-12).
+    repdoc_jsonld([
+        '@type'       => 'HowTo',
+        '@id'         => $canonical . '#howto',
+        'name'        => $h1Subject . ' — ব্যবহারের নিয়ম',
+        'description' => $seoDesc,
+        'inLanguage'  => 'bn',
+        'step'        => array_map(
+            static fn (int $i, string $step): array => [
+                '@type'    => 'HowToStep',
+                'position' => $i + 1,
+                'text'     => $step,
+            ],
+            array_keys($steps),
+            $steps
+        ),
+    ]);
     repdoc_jsonld([
         '@type'           => 'BreadcrumbList',
         '@id'             => $canonical . '#breadcrumb',

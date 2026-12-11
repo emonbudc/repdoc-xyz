@@ -24,6 +24,33 @@ if (!function_exists('repdoc_official_links_registry')) {
     function repdoc_official_links_registry(): array
     {
         return [
+            // চাকরি ও যোগদান — সব URL live-verified HTTP 200
+            // 2026-12-12 (curl). dpe.gov.bd সেদিন সাড়া দেয়নি, বাদ।
+            'chakri' => [
+                'label_bn' => 'সরকারি চাকরি ও যোগদান',
+                'links' => [
+                    [
+                        'label_bn' => 'জনপ্রশাসন মন্ত্রণালয়',
+                        'url'      => 'https://mopa.gov.bd',
+                        'note_bn'  => 'সরকারি চাকরির বিধি, পরিপত্র ও নিয়োগ সংক্রান্ত নির্দেশনা এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ সরকারি কর্ম কমিশন (BPSC)',
+                        'url'      => 'https://bpsc.gov.bd',
+                        'note_bn'  => 'বিসিএসসহ কমিশনের নিয়োগ বিজ্ঞপ্তি ও ফলাফলের সরকারি উৎস।',
+                    ],
+                    [
+                        'label_bn' => 'শিক্ষক বাতায়ন (teachers.gov.bd)',
+                        'url'      => 'https://teachers.gov.bd',
+                        'note_bn'  => 'শিক্ষকদের প্রশিক্ষণ, কনটেন্ট ও পেশাগত তথ্যের সরকারি পোর্টাল।',
+                    ],
+                    [
+                        'label_bn' => 'মাধ্যমিক ও উচ্চ শিক্ষা অধিদপ্তর (DSHE)',
+                        'url'      => 'https://dshe.gov.bd',
+                        'note_bn'  => 'মাধ্যমিক ও উচ্চ শিক্ষা পর্যায়ের শিক্ষক-কর্মচারী সংক্রান্ত বিজ্ঞপ্তি ও আদেশ।',
+                    ],
+                ],
+            ],
             // ভিডব্লিউবি (VWB) — আবেদন ফরম ও সাপোর্ট পাতা live-verified
             // 2026-12-12 (full page fetch); mowca internal-eservices
             // HTTP 200 same day; dwa.gov.bd search-verified.

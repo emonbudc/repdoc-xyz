@@ -613,7 +613,7 @@ function admin_page_start(string $title, string $active): void
     <?php endif; ?>
     <?php if (in_array($active, ['my-union-offline-prottoyon.php', 'my-union-reports.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union-docs.css?v=8">
-        <script defer src="../src/assets/js/my-union-docs.js?v=8"></script>
+        <script defer src="../src/assets/js/my-union-docs.js?v=9"></script>
     <?php endif; ?>
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>

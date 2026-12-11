@@ -58,7 +58,7 @@
         status(message, true);
         if (window.repdocErrorPopup) window.repdocErrorPopup(message, onRetry || null);
     }
-    function mudAskText(title, label, placeholder) {
+    function mudAskText(title, label, placeholder, defaultValue) {
         return new Promise(function (resolve) {
             var returnFocus = document.activeElement;
             var wrap = document.createElement('div');
@@ -78,6 +78,7 @@
             wrap.querySelector('label').textContent = label;
             var input = wrap.querySelector('#mudAskInput');
             input.placeholder = placeholder || '';
+            if (defaultValue) { input.value = defaultValue; input.select(); }
             var error = wrap.querySelector('.mud-ask-error');
             function finish(value) {
                 wrap.remove();
@@ -1000,8 +1001,20 @@
             body.focus();
             return;
         }
-        mudAskText('টেমপ্লেট সেভ করুন', 'টেমপ্লেটের নাম', 'যেমন: স্থায়ী বাসিন্দার প্রত্যয়ন').then(function (name) {
+        var lastName = '';
+        try { lastName = window.localStorage.getItem('mudLastTemplateName') || ''; } catch (e) {}
+        mudAskText('টেমপ্লেট সেভ করুন', 'টেমপ্লেটের নাম', 'যেমন: স্থায়ী বাসিন্দার প্রত্যয়ন', lastName).then(function (name) {
             if (!name) return;
+            try { window.localStorage.setItem('mudLastTemplateName', name); } catch (e) {}
+            if (state.templates && Object.prototype.hasOwnProperty.call(state.templates, name)) {
+                return mudConfirm('“' + name + '” নামে টেমপ্লেট আগেই আছে। বর্তমান লেখা দিয়ে বদলে দেবেন? আগেরটার ব্যাকআপ কপি সার্ভারে থাকবে।', { danger: true, okLabel: 'হ্যাঁ, বদলে দিন' })
+                    .then(function (yes) { if (yes) doSaveTemplate(name); });
+            }
+            doSaveTemplate(name);
+        });
+    }
+    function doSaveTemplate(name) {
+        {
             status('টেমপ্লেট সেভ হচ্ছে…');
             var btn = $('mudTemplateSave');
             if (btn) { btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); }
@@ -1014,6 +1027,28 @@
                 mudError('টেমপ্লেট সেভ হয়নি: ' + err.message, saveTemplate);
             }).finally(function () {
                 if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); }
+            });
+        }
+    }
+
+    /* G5-02: rename a template (same document, no copy). */
+    function renameTemplate() {
+        var names = Object.keys(state.templates || {});
+        if (!names.length) { mudError('নাম বদলানোর মতো কোনো টেমপ্লেট নেই।'); return; }
+        var lastName = '';
+        try { lastName = window.localStorage.getItem('mudLastTemplateName') || ''; } catch (e) {}
+        var oldName = names.indexOf(lastName) >= 0 ? lastName : names[0];
+        mudAskText('টেমপ্লেটের নাম বদলান', '“' + oldName + '”-এর নতুন নাম', 'নতুন নাম', oldName).then(function (newName) {
+            if (!newName || newName === oldName) return;
+            status('নাম বদলানো হচ্ছে…');
+            apiPost('template-rename', { old: oldName, new: newName }).then(function (data) {
+                state.templates = data.templates || {};
+                fillTemplateSelect();
+                try { window.localStorage.setItem('mudLastTemplateName', newName); } catch (e) {}
+                status('টেমপ্লেটের নাম বদলেছে: ' + newName);
+                if (window.repdocToast) window.repdocToast('টেমপ্লেটের নাম বদলেছে: ' + newName, 'ok');
+            }).catch(function (err) {
+                mudError('নাম বদলানো যায়নি: ' + err.message, renameTemplate);
             });
         });
     }
@@ -1299,7 +1334,11 @@
             var parsed = JSON.parse(text);
             var rows = Array.isArray(parsed) ? parsed : (parsed.records || (parsed.data && parsed.data.records) || null);
             if (!rows) throw new Error('এই ফাইলে কোনো রেকর্ড পাওয়া যায়নি।');
-            return apiPost('import', { records: rows });
+            return mudConfirm('এই ফাইলের ' + bnNum(rows.length) + 'টি রেকর্ড ইম্পোর্ট করবেন? মিলে যাওয়া রেকর্ড হালনাগাদ হবে; আগের ডেটার ব্যাকআপ কপি সার্ভারে থাকবে।', { okLabel: 'হ্যাঁ, ইম্পোর্ট করুন' })
+                .then(function (yes) {
+                    if (!yes) throw new Error('ইম্পোর্ট বাতিল করা হয়েছে।');
+                    return apiPost('import', { records: rows });
+                });
         }).then(function (data) {
             return loadRecords().then(function () {
                 renderPanel();
@@ -1558,6 +1597,10 @@
     if ($('mudSignature')) $('mudSignature').addEventListener('click', insertSignature);
     if ($('mudTemplate')) $('mudTemplate').addEventListener('change', function () { var value = this.value; this.value = ''; insertTemplate(value); });
     if ($('mudTemplateSave')) $('mudTemplateSave').addEventListener('click', saveTemplate);
+    if ($('mudTemplateRename')) $('mudTemplateRename').addEventListener('click', renameTemplate);
+    window.addEventListener('beforeunload', function (ev) {
+        if (state.dirty && hasContent()) { ev.preventDefault(); ev.returnValue = ''; }
+    });
     if ($('mudRegrepOpen')) $('mudRegrepOpen').addEventListener('click', rrOpen);
     if ($('mudRegrepClose')) $('mudRegrepClose').addEventListener('click', rrClose);
     if ($('mudRegrepModal')) $('mudRegrepModal').addEventListener('click', function (event) { if (event.target === this) rrClose(); });
@@ -1581,8 +1624,11 @@
         applyLetterhead();
     });
     if ($('mudPrint')) $('mudPrint').addEventListener('click', function () {
-        if (hasContent()) commitSave().finally(function () { window.print(); });
-        else window.print();
+        if (!hasContent()) { window.print(); return; }
+        commitSave().then(function (record) {
+            if (record) window.print();
+            else mudError('সেভ সফল হয়নি বলে প্রিন্ট আটকানো হয়েছে — আগে সেভ করুন, তারপর প্রিন্ট করুন।');
+        });
     });
     if ($('mudLhHide')) $('mudLhHide').addEventListener('change', function () {
         body.querySelectorAll('.lh-hide-mark').forEach(function (el) { el.remove(); });

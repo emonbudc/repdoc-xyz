@@ -126,6 +126,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                         <div class="mud-rgroup-body">
                             <label class="mud-sr-only" for="mudTemplate">টেমপ্লেট বসান</label><select id="mudTemplate" class="mud-rselect" title="টেমপ্লেট বসান"></select>
                             <button type="button" class="mud-rbtn" id="mudTemplateSave" title="বর্তমান লেখা টেমপ্লেট হিসেবে সেভ করুন">টেমপ্লেট সেভ</button>
+                            <button type="button" class="mud-rbtn" id="mudTemplateRename" title="বেছে নেওয়া টেমপ্লেটের নাম বদলান">নাম বদল</button>
                         </div>
                         <div class="mud-rgroup-label">টেমপ্লেট</div>
                     </div>

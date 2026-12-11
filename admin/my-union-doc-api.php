@@ -201,6 +201,30 @@ if ($action === 'templates') {
     doc_api_out(['ok' => true, 'templates' => (object) repdoc_doc_read_templates($mode)]);
 }
 
+/* G5-05: keep a timestamped backup copy before overwrite/import. */
+function doc_api_backup(string $file): void
+{
+    if (is_file($file)) {
+        @copy($file, $file . '.bak-' . date('Ymd-His'));
+    }
+}
+
+if ($action === 'template-rename') {
+    // G5-02: rename keeps the same template document, no copy.
+    $old = repdoc_doc_clean_template_name((string) ($body['old'] ?? ''));
+    $new = repdoc_doc_clean_template_name((string) ($body['new'] ?? ''));
+    if ($old === '' || $new === '') doc_api_out(['ok' => false, 'error' => 'টেমপ্লেটের নাম লিখুন।'], 400);
+    $result = repdoc_doc_mutate_templates($mode, static function (array &$templates) use ($old, $new): array {
+        if (!isset($templates[$old])) return ['ok' => false, 'error' => 'টেমপ্লেটটি পাওয়া যায়নি।'];
+        if ($new !== $old && isset($templates[$new])) return ['ok' => false, 'error' => 'এই নামে আরেকটি টেমপ্লেট আছে — অন্য নাম দিন।'];
+        $templates[$new] = $templates[$old];
+        if ($new !== $old) unset($templates[$old]);
+        return ['ok' => true, 'changed' => true, 'name' => $new];
+    });
+    if (empty($result['ok'])) doc_api_out($result, 422);
+    doc_api_out(['ok' => true, 'name' => $new, 'templates' => (object) ($result['templates'] ?? [])]);
+}
+
 if ($action === 'template-save') {
     $name = repdoc_doc_clean_template_name((string) ($body['name'] ?? ''));
     $html = isset($body['html']) && is_string($body['html']) ? $body['html'] : '';
@@ -209,6 +233,7 @@ if ($action === 'template-save') {
     $html = repdoc_doc_sanitize_html($html);
     if ($html === '') doc_api_out(['ok' => false, 'error' => 'টেমপ্লেটটি খালি।'], 400);
 
+    doc_api_backup(repdoc_doc_templates_file($mode));
     $result = repdoc_doc_mutate_templates($mode, static function (array &$templates) use ($name, $html): array {
         $templates[$name] = $html;
         return ['ok' => true, 'changed' => true, 'name' => $name];
@@ -234,6 +259,7 @@ if ($action === 'import') {
     if (!is_array($incoming)) {
         doc_api_out(['ok' => false, 'error' => 'ইম্পোর্ট করা ফাইলে কোনো রেকর্ড পাওয়া যায়নি।'], 400);
     }
+    doc_api_backup(repdoc_doc_records_file($mode));
     $counts = ['add' => 0, 'upd' => 0, 'skipped' => 0];
     $result = repdoc_doc_mutate_records($mode, static function (array &$data) use ($incoming, $mode, &$counts): array {
         $counts = repdoc_doc_merge_records($data, $incoming, $mode);

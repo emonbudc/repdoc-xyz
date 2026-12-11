@@ -22,6 +22,8 @@ require_once __DIR__ . '/lib/guard.php';
 <title>ভিডব্লিউবি আবেদনপত্র — এক পাতায়</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="assets/vwb-shell.css?v=1">
+<script>try{if(localStorage.getItem('vwb-rail')==='1')document.documentElement.classList.add('bt-rail');}catch(e){}</script>
 <script>window.CAPTCHA_SITE_KEY="pk_01a2a2132623084172fbfc4a2d7ab266484e7fdcedb5b12bd17d981783bd2227";window.RECAPTCHA_SITE_KEY=window.CAPTCHA_SITE_KEY;window.CAPTCHA_BASE_URL='lib/captcha_relay.php?route=';</script>
 <script src="lib/captcha_relay.php?route=/captcha/loader.js&app=vwb" async defer></script>
 <style>
@@ -30,26 +32,27 @@ require_once __DIR__ . '/lib/guard.php';
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:15px;line-height:1.6;background-image:radial-gradient(900px 320px at 50% -180px,rgba(11,87,208,.08),transparent 68%),linear-gradient(180deg,#f8fbff 0,#f4f7fc 420px,#f4f7fc 100%);-webkit-font-smoothing:antialiased}
 .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;vertical-align:-5px;font-size:21px}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
-.hero{background:linear-gradient(112deg,#083ea9 0%,#0b57d0 55%,#1d7ae6 100%);color:#fff;padding:34px 0 30px;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 80% -20%,rgba(255,255,255,.22),transparent 70%),radial-gradient(300px 200px at 12% 120%,rgba(0,20,80,.28),transparent 70%)}
-.hero .wrap{position:relative}
-.hero h1{margin:0 0 6px;font-size:26px;line-height:1.35}
-.hero p{margin:0;opacity:.92;font-size:15px;max-width:640px}
-.live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
-.progress{position:sticky;top:0;z-index:20;background:rgba(244,247,252,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);padding:10px 0}
+.page-head{padding:22px 0 4px}
+.page-head h1{margin:0 0 6px;font-size:24px;line-height:1.35;color:var(--blue-deep)}
+.page-head p{margin:0;font-size:14.5px;color:var(--muted);max-width:640px}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);border:1px solid #d5e2f6;color:var(--blue);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+.progress{position:sticky;top:80px;z-index:20;background:rgba(244,247,252,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);padding:10px 0}
 .progress ol{list-style:none;margin:0;padding:0;display:flex;gap:8px}
-.progress li{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.progress li{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted);min-height:44px}
 .progress li .no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-family:var(--font-en);font-size:12px;font-weight:700;flex:0 0 auto}
 .progress li.active{border-color:var(--blue);color:var(--blue)}
 .progress li.active .no{background:linear-gradient(160deg,#1a73e8,#0b57d0);color:#fff}
 .progress li.done{border-color:var(--green);color:var(--green)}
 .progress li.done .no{background:var(--green);color:#fff}
-@media(max-width:640px){.progress li span.lbl{display:none}.progress li{justify-content:center}}
+@media(max-width:640px){.progress{top:72px}.progress li span.lbl{display:none}.progress li{justify-content:center}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:18px 0}
 .card.locked{opacity:.55}
 .card h2{margin:0 0 4px;font-size:19px;color:var(--blue-deep)}
 .card h2 .material-symbols-outlined{color:var(--blue)}
 .card .sub{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.card h3.sec-h{display:flex;align-items:center;gap:8px;font-size:16px;margin:18px 0 10px}
+.card h3.sec-h:first-of-type{margin-top:6px}
+.card h3.sec-h::after{content:"";flex:1;border-top:1px solid var(--line)}
 .eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-en);font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:4px 9px;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
@@ -66,7 +69,7 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 .err{font-size:12.5px;color:var(--red);font-weight:600;min-height:1.2em;margin-top:3px}
 .err:empty{display:none}
 .choice{display:flex;flex-wrap:wrap;gap:10px}
-.choice label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 16px;border:1px solid #d5deea;border-radius:999px;background:#f8fafc;font-weight:600;cursor:pointer}
+.choice label{display:flex;align-items:center;gap:8px;margin:0;padding:11px 16px;border:1px solid #d5deea;border-radius:999px;background:#f8fafc;font-weight:600;cursor:pointer}
 .choice label:has(input:checked){border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
 .choice input{accent-color:var(--blue);width:17px;height:17px;margin:0}
 .locked-note{display:flex;gap:9px;align-items:flex-start;background:var(--blue-soft);border:1px solid #d5e2f6;border-radius:10px;padding:11px 13px;font-size:13.5px;color:#1e3a5f;margin-bottom:14px}
@@ -74,13 +77,13 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 .summary-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{background:var(--blue-soft);border:1px solid #d5e2f6;border-radius:999px;padding:5px 12px;font-size:13px}
 .chip b{color:var(--blue-deep)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 26px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 26px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px}
 .btn-primary{background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;box-shadow:0 10px 20px -14px rgba(11,87,208,.9);width:100%}
 .btn-primary:disabled{background:#cbd5e1;color:#64748b;box-shadow:none;cursor:not-allowed}
-.btn-ghost{background:#fff;border:1px solid #d5e2f6;color:var(--blue);padding:10px 18px;font-size:14px}
+.btn-ghost{background:#fff;border:1px solid #d5e2f6;color:var(--blue);padding:10px 18px;font-size:14px;min-height:44px}
 .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .row2 .btn{flex:1 1 200px}
-.declare{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer}
+.declare{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px}
 .declare input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;accent-color:var(--blue)}
 .otp-boxes{display:flex;gap:10px;justify-content:center;margin:14px 0}
 .otp-boxes input{width:54px;height:60px;text-align:center;font-size:26px;font-family:var(--font-en);font-weight:700;padding:0}
@@ -93,8 +96,6 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 .kv{text-align:left;max-width:520px;margin:16px auto 0;font-size:14.5px}
 .kv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #d5deea;padding:7px 0}
 .kv div span:first-child{color:var(--muted)}
-.footer{color:var(--muted);font-size:12.5px;text-align:center;padding:8px 0 34px}
-.footer a{color:var(--blue)}
 .autosave-chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);border:1px solid #d5e2f6;color:var(--blue);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
 .autosave-chip .material-symbols-outlined{font-size:17px}
 .autosave-chip.is-saving{color:var(--orange);border-color:#fdba74;background:#fff7ed}
@@ -105,15 +106,60 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 .draft-bar .btn{margin-left:auto}
 .vwb-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12233f;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;box-shadow:0 10px 24px -10px rgba(6,20,40,.5);opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 .vwb-toast.show{opacity:1}
-@media print{:root{--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}body{background:#fff}.hero,.progress,.notice,.btn,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #999;break-inside:avoid}}
+@media print{:root{--font-bn:'Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}body{background:#fff}.bt-sidebar,.bt-topbar,.bt-bottomnav,.bd-footer,.progress,.notice,.btn,.no-print{display:none!important}.bt-content{margin-left:0}.card{box-shadow:none;border:1px solid #999;break-inside:avoid}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
+<div class="bt-shell">
+<div class="bt-scrim" id="btScrim" hidden></div>
+<aside class="bt-sidebar" id="btSidebar" aria-label="VWB প্যানেল">
+  <div class="bt-brand-row">
+    <a class="bt-brand" href="/" aria-label="Repdoc — হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
+      <span class="bt-brand-tag">Admin</span>
+    </a>
+    <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+    </button>
+  </div>
+  <nav class="bt-nav" aria-label="VWB মেনু">
+    <p class="bt-side-label">ভিডব্লিউবি</p>
+    <a class="bt-link is-active" href="index.php" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">description</span><span class="bt-link-label">আবেদনের ফরম</span></a>
+    <a class="bt-link" href="list.php"><span class="material-symbols-outlined" aria-hidden="true">list_alt</span><span class="bt-link-label">আবেদনের তালিকা</span></a>
+    <a class="bt-link" href="extension.php"><span class="material-symbols-outlined" aria-hidden="true">extension</span><span class="bt-link-label">এক্সটেনশন</span></a>
+  </nav>
+  <div class="bt-side-user">
+    <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
+    <span class="bt-who"><strong>Admin</strong><span>Admin</span></span>
+    <span class="bt-side-actions">
+      <a class="bt-icon-btn" href="/" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>
+      <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
+    </span>
+  </div>
+</aside>
+<div class="bt-content">
+  <header class="bt-topbar">
+    <button type="button" class="bt-icon-btn bt-menu-btn" id="btMenuBtn" aria-label="মেনু খুলুন" aria-controls="btSidebar" aria-expanded="false">
+      <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+    </button>
+    <button type="button" class="bt-icon-btn bt-rail-btn" id="btRailBtn" aria-label="সাইডবার দেখান/লুকান" title="সাইডবার দেখান/লুকান" aria-pressed="false">
+      <span class="material-symbols-outlined" aria-hidden="true">dock_to_left</span>
+    </button>
+    <a class="bt-topbar-brand" href="/" aria-label="Repdoc — হোম">
+      <img src="assets/repdoc/logo.png" alt="Repdoc" height="28">
+    </a>
+    <p class="bt-topbar-title"><span class="bt-crumb-cur" id="btCrumbCur">আবেদনের ফরম</span></p>
+    <div class="bt-topbar-right">
+      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong>Admin</strong></span></span>
+      <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
+    </div>
+  </header>
+  <main class="bt-main">
+<div class="page-head">
 <span class="live-badge"><span class="material-symbols-outlined" style="font-size:17px">cloud_done</span> লাইভ — আসল আবেদন জমা হবে</span>
 <h1>ভিডব্লিউবি আবেদনপত্র — এক পাতায়</h1>
 <p>২০২৭–২০২৯ চক্রে অন্তর্ভুক্তির আবেদন। আগে দুই পাতায় (OTP পাতা + আবেদন ফরম) যা করতে হতো, এখন সব এক পাতাতেই — পরিচয়, OTP যাচাই, পূর্ণ তথ্য, পেমেন্ট ও জমা।</p>
-</div></header>
+</div>
 
 <nav class="progress"><div class="wrap"><ol>
 <li id="stepPill1" class="active"><span class="no">১</span><span class="lbl">পরিচয় ও OTP</span></li>
@@ -163,8 +209,8 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <input type="date" id="applicationDob" name="applicationDob" required>
 <div class="hint">NID অনুযায়ী জন্মতারিখ। বয়স ২০–৪৯ বছর হতে হবে।</div><div class="err" id="applicationDobError"></div>
 </div>
-<div class="field"><label>লিঙ্গ <span class="req">*</span></label>
-<input type="text" value="মহিলা" readonly aria-readonly="true">
+<div class="field"><label for="applicantGenderText">লিঙ্গ <span class="req">*</span></label>
+<input type="text" id="applicantGenderText" value="মহিলা" readonly aria-readonly="true">
 <input type="hidden" name="applicantGender" value="female">
 </div>
 </div>
@@ -212,7 +258,7 @@ OTP পাতার কপি সংরক্ষণ করা হয়েছে
 <fieldset id="sec2Fields" disabled style="border:0;margin:0;padding:0;min-width:0">
 <div class="summary-chips" id="identityChips"></div>
 
-<h3 style="margin:6px 0 10px;font-size:16px">ব্যক্তিগত তথ্য</h3>
+<h3 class="sec-h">ব্যক্তিগত তথ্য</h3>
 <div class="grid">
 <div class="field"><label for="applicantNameBan">আবেদনকারীর নাম (বাংলা) <span class="req">*</span></label>
 <input type="text" id="applicantNameBan" name="applicantNameBan" required>
@@ -235,7 +281,7 @@ OTP পাতার কপি সংরক্ষণ করা হয়েছে
 </select><div class="err" id="ddReligionError"></div></div>
 </div>
 
-<h3 style="margin:18px 0 10px;font-size:16px">যোগাযোগের তথ্য (বর্তমান ঠিকানা)</h3>
+<h3 class="sec-h">যোগাযোগের তথ্য (বর্তমান ঠিকানা)</h3>
 <div class="grid">
 <div class="field"><label for="ddDivisionPresent">বিভাগ <span class="req">*</span></label>
 <select id="ddDivisionPresent" name="divisionIdPresent"><option value="0">বিভাগ নির্বাচন করুন</option></select>
@@ -265,7 +311,7 @@ OTP পাতার কপি সংরক্ষণ করা হয়েছে
 <div class="err" id="tbPresentAddressError"></div></div>
 </div>
 
-<h3 style="margin:18px 0 10px;font-size:16px">যোগাযোগের তথ্য (স্থায়ী ঠিকানা)</h3>
+<h3 class="sec-h">যোগাযোগের তথ্য (স্থায়ী ঠিকানা)</h3>
 <label class="declare" style="margin-bottom:12px"><input type="checkbox" id="sameAsPresent"> বর্তমান ঠিকানার অনুরূপ</label>
 <div class="grid">
 <div class="field"><label for="ddDivision">বিভাগ <span class="req">*</span></label>
@@ -297,7 +343,7 @@ OTP পাতার কপি সংরক্ষণ করা হয়েছে
 <div class="err" id="tbPermanentAddressError"></div></div>
 </div>
 
-<h3 style="margin:18px 0 10px;font-size:16px">অন্যান্য তথ্যসমূহ</h3>
+<h3 class="sec-h">অন্যান্য তথ্যসমূহ</h3>
 <div class="grid">
 <div class="field"><label for="age">বয়স <span class="req">*</span></label>
 <input type="text" id="age" name="age" readonly>
@@ -421,8 +467,17 @@ OTP পাতার কপি সংরক্ষণ করা হয়েছে
 </section>
 
 </form>
-<p class="footer">ভিডব্লিউবি — মহিলা বিষয়ক অধিদপ্তর, নারী ও শিশু বিষয়ক মন্ত্রণালয়। এই এক পাতার ফরমটি <a href="https://dwavwb.gov.bd/vwb/external-user-otp">OTP পাতা</a> ও <a href="https://dwavwb.gov.bd/vwb/applicant/vgd/form">আবেদন ফরম</a> — দুটি সরকারি পাতার তথ্য একত্র করে বানানো। আবেদন সরাসরি সরকারি সার্ভারে জমা হয় (PHP প্রক্সি দিয়ে) — OTP যাচাইয়ের ধাপটি এখনো তৈরি হচ্ছে, বিস্তারিত README-তে।</p>
 </div>
+</main>
+<footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>ভিডব্লিউবি আবেদন</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="/">হোম</a><a href="index.php">ভিডব্লিউবি আবেদন</a><a href="list.php">আবেদনের তালিকা</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে<span class="bd-footer-updated">সর্বশেষ আপডেট: ১২ ডিসেম্বর ২০২৬</span></div></div></footer>
+</div>
+</div>
+<nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
+  <a class="is-active" href="index.php" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">description</span>ফরম</a>
+  <a href="list.php"><span class="material-symbols-outlined" aria-hidden="true">list_alt</span>তালিকা</a>
+  <a href="extension.php"><span class="material-symbols-outlined" aria-hidden="true">extension</span>এক্সটেনশন</a>
+</nav>
+<script src="assets/vwb-shell.js"></script>
 
 <div class="vwb-toast" id="vwbToast"></div>
 

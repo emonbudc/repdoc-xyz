@@ -226,24 +226,21 @@ $dashSections = [
     <div class="adm-tools-grid adm-tools-grid-3">
         <a class="adm-tool-card" href="my-union-offline-prottoyon.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <svg class="wm" viewBox="0 0 24 24"><use href="#a-shield"/></svg>
-                <span class="tv">Offline Prottoyon</span>
+                <img src="../src/assets/image/my-union/offline-prottoyon.webp" alt="" loading="lazy">
             </span>
             <span class="adm-tool-name">Offline Prottoyon</span>
             <span class="adm-tool-cat">অফলাইন প্রত্যয়ন তৈরি ও প্রিন্ট করুন</span>
         </a>
         <a class="adm-tool-card" href="my-union-reports.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <svg class="wm" viewBox="0 0 24 24"><use href="#a-file"/></svg>
-                <span class="tv">Reports And Letters</span>
+                <img src="../src/assets/image/my-union/reports-letters.webp" alt="" loading="lazy">
             </span>
             <span class="adm-tool-name">Reports And Letters</span>
             <span class="adm-tool-cat">চিঠি, প্রতিবেদন ও আবেদন তৈরি করুন</span>
         </a>
         <a class="adm-tool-card" href="my-union-lactating.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <svg class="wm" viewBox="0 0 24 24"><use href="#a-users"/></svg>
-                <span class="tv">মাতৃত্বকালীন ভাতা</span>
+                <img src="../src/assets/image/my-union/maternity-allowance.webp" alt="" loading="lazy">
             </span>
             <span class="adm-tool-name">মাতৃত্বকালীন ভাতা</span>
             <span class="adm-tool-cat">রেজোলিউশন, ফরওয়ার্ডিং ও প্রত্যয়ন একসাথে তৈরি করুন</span>

@@ -5,7 +5,7 @@
 body.home-ant{
   --ha-blue:#1E4FE0; --ha-blue-dark:#163BB0; --ha-blue-soft:#EAF0FF; --ha-navy:#0B1424; --ha-navy-2:#111E33;
   --ha-paper:#F3F6FC; --ha-card:#FFFFFF; --ha-border:#E3EAF6; --ha-border-strong:#D4DEF2;
-  --ha-text:#0F1B2E; --ha-muted:#5B6B84; --ha-muted2:#7A8AA3;
+  --ha-text:#0F1B2E; --ha-muted:#5B6B84; --ha-muted2:#54657F;
   --ha-green:#16A34A; --ha-green-bg:#EAF7EE; --ha-amber:#B45309; --ha-amber-bg:#FEF3C7;
   --ha-radius:22px; --ha-radius-sm:14px;
   --ha-shadow:0 4px 24px rgba(11,20,36,.06),0 1px 3px rgba(11,20,36,.04);

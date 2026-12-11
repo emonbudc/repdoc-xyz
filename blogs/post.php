@@ -186,7 +186,7 @@ foreach ($comments as $c) $commentTotal += 1 + count($c['replies']);
 
 $isLand = (string) ($post['cat_slug'] ?? '') === 'land-deeds';
 $tocH2 = array_values(array_filter($tocItems, static fn($t) => (int) $t['level'] === 2));
-$showToc = $isLand && count($tocH2) >= 3;
+$showToc = ($isLand || (string) ($post['cat_slug'] ?? '') === 'sarkari-seba') && count($tocH2) >= 3;
 
 $CANON = repdoc_canonical('blogs/' . $post['slug'] . '/');
 $SEO_TITLE = trim((string) $post['meta_title']) !== '' ? (string) $post['meta_title'] : (string) $post['title'] . ' — Repdoc ব্লগ';

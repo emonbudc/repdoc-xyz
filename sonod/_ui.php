@@ -1,53 +1,175 @@
 <?php
 declare(strict_types=1);
 
-if (!function_exists('repdoc_sonod_styles')) {
-    function repdoc_sonod_styles(): void
+/**
+ * Repdoc — sonod guide shared UI helpers (redesign 2026-12-12,
+ * preview-exact). Used by sonod/index.php, sonod/guide.php and the
+ * showcase related-guide card. Guide copy itself stays in
+ * src/sonod_guides.php; showcase file facts come from
+ * src/templates.php + src/officefiles_topics.php.
+ */
+
+if (!function_exists('repdoc_sonod_icon')) {
+    /** Material icon per guide slug. */
+    function repdoc_sonod_icon(string $slug): string
     {
-        ?>
-    <style>
-        .sonod-page { background: var(--bg, #fffefb); }
-        .sonod-wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 72px; }
-        .sonod-crumbs { font-size: .86rem; color: var(--text-muted, #667085); margin: 0 0 20px; }
-        .sonod-crumbs a { color: inherit; text-decoration: none; }
-        .sonod-crumbs a:hover { text-decoration: underline; }
-        .sonod-hero { padding: 18px 0 10px; }
-        .sonod-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0f766e; background: #ccfbf1; border-radius: 999px; padding: 6px 12px; }
-        .sonod-hero h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.28; margin: 14px 0 12px; max-width: 900px; }
-        .sonod-lead { font-size: 1.06rem; line-height: 1.8; color: var(--text-muted, #475467); max-width: 860px; margin: 0; }
-        .sonod-note { border-left: 4px solid #14b8a6; background: #f0fdfa; color: #134e4a; border-radius: 8px; padding: 14px 16px; line-height: 1.7; margin: 20px 0; font-size: .94rem; }
-        .sonod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 20px 0 8px; }
-        .sonod-card { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 20px; text-decoration: none; color: inherit; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
-        .sonod-card:hover { border-color: #14b8a6; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 118, 110, .10); }
-        .sonod-card strong { font-size: 1.05rem; }
-        .sonod-card span { color: #475467; line-height: 1.65; font-size: .93rem; }
-        .sonod-card em { margin-top: auto; font-style: normal; font-size: .86rem; font-weight: 700; color: #0f766e; }
-        .sonod-group { margin-top: 34px; }
-        .sonod-group h2 { font-size: 1.35rem; margin: 0 0 4px; }
-        .sonod-group p { margin: 0; color: #667085; }
-        .sonod-section { margin-top: 34px; }
-        .sonod-section h2 { font-size: 1.3rem; margin: 0 0 10px; }
-        .sonod-section h3 { font-size: 1.02rem; margin: 20px 0 6px; }
-        .sonod-section p, .sonod-section li { line-height: 1.78; color: #344054; }
-        .sonod-section ul, .sonod-section ol { padding-left: 22px; margin: 8px 0 0; }
-        .sonod-meta { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 14px 0 0; color: #667085; font-size: .86rem; }
-        .sonod-aka { margin: 10px 0 0; color: #475467; font-size: .92rem; line-height: 1.65; }
-        .sonod-panel { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 22px; margin-top: 18px; }
-        .sonod-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-        .sonod-cta a { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 9px; font-weight: 700; text-decoration: none; }
-        .sonod-cta .primary { background: #0f766e; color: #fff; }
-        .sonod-cta .secondary { border: 1px solid #cbd5e1; color: #0f172a; background: #fff; }
-        .sonod-faq { margin-top: 8px; }
-        .sonod-faq details { border-bottom: 1px solid #e4e7ec; padding: 14px 0; }
-        .sonod-faq summary { cursor: pointer; font-weight: 700; color: #1d2939; }
-        .sonod-faq p { margin: 8px 0 0; }
-        .sonod-related { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-        .sonod-related a { border: 1px solid #d0d5dd; background: #fff; color: #0f172a; text-decoration: none; border-radius: 999px; padding: 8px 14px; font-size: .9rem; }
-        .sonod-related a:hover { border-color: #14b8a6; color: #0f766e; }
-        .sonod-source { font-size: .86rem; color: #667085; margin-top: 30px; }
-        @media (max-width: 640px) { .sonod-wrap { padding-top: 18px; } .sonod-panel { padding: 18px; } }
-    </style>
-        <?php
+        $icons = [
+            'nagorik-sonod'       => 'badge',
+            'warish-sonod'        => 'groups',
+            'charitrik-sonod'     => 'verified_user',
+            'jatiyota-sonod'      => 'flag',
+            'sthayi-basinda-sonod' => 'home',
+            'paribarik-sonod'     => 'family_restroom',
+            'income-sonod'        => 'payments',
+            'bhumihin-sonod'      => 'landscape',
+            'protibondhi-sonod'   => 'accessible',
+            'mrityu-pratyayon'    => 'article',
+            'trade-license'       => 'storefront',
+            'sonod-verification'  => 'qr_code_scanner',
+        ];
+        return $icons[$slug] ?? 'menu_book';
+    }
+}
+
+if (!function_exists('repdoc_sonod_reading_minutes')) {
+    /** Reading time from the guide's real copy (same rate as the blog). */
+    function repdoc_sonod_reading_minutes(array $guide): int
+    {
+        $parts = [
+            (string) ($guide['intro'] ?? ''),
+            (string) ($guide['definition'] ?? ''),
+            implode(' ', array_map('strval', (array) ($guide['uses'] ?? []))),
+            implode(' ', array_map('strval', (array) ($guide['docs'] ?? []))),
+            implode(' ', array_map('strval', (array) ($guide['steps'] ?? []))),
+            (string) ($guide['repdoc'] ?? ''),
+        ];
+        foreach ((array) ($guide['faqs'] ?? []) as $faq) {
+            $parts[] = (string) ($faq['q'] ?? '') . ' ' . (string) ($faq['a'] ?? '');
+        }
+        $chars = mb_strlen(trim(implode(' ', $parts)), 'UTF-8');
+        return max(1, (int) ceil($chars / 1100));
+    }
+}
+
+if (!function_exists('repdoc_sonod_guide_file_slugs')) {
+    /**
+     * Showcase file slugs (word) that belong to one sonod guide.
+     * Mirrors the sonod entries of repdoc_template_guide_links()
+     * (src/templates.php) so the two directions of the interlinking
+     * can never point at different files, plus any template the
+     * guide data itself lists.
+     *
+     * @return string[]
+     */
+    function repdoc_sonod_guide_file_slugs(string $guideSlug, array $guide = []): array
+    {
+        $map = [
+            'income-sonod'      => ['pattayan-income'],
+            'charitrik-sonod'   => ['pattayan-charitrik-sonod', 'pattayan-charitra-english'],
+            'warish-sonod'      => ['pattayan-warish'],
+            'mrityu-pratyayon'  => ['pattayan-death-2015', 'pattayan-death-english-2016'],
+            'protibondhi-sonod' => ['pattayan-boyosko-disabled-person-2015'],
+            'paribarik-sonod'   => ['application-family-certificate'],
+        ];
+        $slugs = $map[$guideSlug] ?? [];
+        foreach ((array) ($guide['templates'] ?? []) as $templateLink) {
+            $path = trim((string) ($templateLink['path'] ?? ''), '/');
+            $parts = explode('/', $path);
+            $fileSlug = (string) end($parts);
+            if ($fileSlug !== '' && !in_array($fileSlug, $slugs, true)) {
+                $slugs[] = $fileSlug;
+            }
+        }
+        return $slugs;
+    }
+}
+
+if (!function_exists('repdoc_sonod_file_card_data')) {
+    /**
+     * Display data for one showcase file card, or null when the file
+     * is not published. Bangla title, topic thumbnail (real per-file
+     * thumb first), size and the showcase URL.
+     *
+     * @return array{href:string,title:string,img:string,size:string,ext:string,anchor:string}|null
+     */
+    function repdoc_sonod_file_card_data(string $fileSlug, string $anchor = ''): ?array
+    {
+        if (!function_exists('repdoc_template_find_by_slug')) return null;
+        $row = repdoc_template_find_by_slug('word', $fileSlug);
+        if ($row === null) return null;
+        $title = repdoc_template_bangla_subject((string) $row['description'])
+            ?? (string) $row['title'];
+        $img = !empty($row['thumb'])
+            ? (string) $row['thumb']
+            : repdoc_office_topic_img(repdoc_office_topic(
+                (string) $row['name'],
+                (string) $row['title'] . ' ' . (string) $row['description']
+            ));
+        return [
+            'href'   => (string) $row['href'],
+            'title'  => $title,
+            'img'    => $img,
+            'size'   => repdoc_catalog_human_size((int) $row['size']),
+            'ext'    => strtoupper((string) $row['ext']),
+            'anchor' => $anchor,
+        ];
+    }
+}
+
+if (!function_exists('repdoc_sonod_guide_files')) {
+    /**
+     * Published showcase files for one guide, as card data.
+     *
+     * @return array<int,array{href:string,title:string,img:string,size:string,ext:string,anchor:string}>
+     */
+    function repdoc_sonod_guide_files(string $guideSlug, array $guide = []): array
+    {
+        $anchors = [];
+        foreach ((array) ($guide['templates'] ?? []) as $templateLink) {
+            $path = trim((string) ($templateLink['path'] ?? ''), '/');
+            $parts = explode('/', $path);
+            $anchors[(string) end($parts)] = (string) ($templateLink['anchor'] ?? '');
+        }
+        $files = [];
+        foreach (repdoc_sonod_guide_file_slugs($guideSlug, $guide) as $fileSlug) {
+            $card = repdoc_sonod_file_card_data($fileSlug, $anchors[$fileSlug] ?? '');
+            if ($card !== null) $files[] = $card;
+        }
+        return $files;
+    }
+}
+
+if (!function_exists('repdoc_sonod_search_text')) {
+    /**
+     * Client-side search haystack for one guide card: label, title,
+     * summary, aka line, group label and a small synonym map so basic
+     * English / alternate Bangla terms also match.
+     */
+    function repdoc_sonod_search_text(string $slug, array $guide, string $groupLabel = ''): string
+    {
+        $synonyms = [
+            'nagorik-sonod'        => 'citizenship nagorik nagarik নাগরিকত্ব পরিচয়পত্র',
+            'warish-sonod'         => 'heir legal heir উত্তরাধিকার ওয়ারিশান সম্পত্তি',
+            'charitrik-sonod'      => 'character চরিত্র চারিত্রিক',
+            'jatiyota-sonod'       => 'nationality জাতীয়তা',
+            'sthayi-basinda-sonod' => 'permanent resident domicile স্থায়ী বাসিন্দা ঠিকানা',
+            'paribarik-sonod'      => 'family পরিবার পারিবারিক',
+            'income-sonod'         => 'income salary আয় বেতন বার্ষিক আয়',
+            'bhumihin-sonod'       => 'landless ভূমিহীন জমি নেই',
+            'protibondhi-sonod'    => 'disability disabled প্রতিবন্ধী বয়স্ক',
+            'mrityu-pratyayon'     => 'death মৃত্যু মরণ',
+            'trade-license'        => 'trade license licence business ট্রেড লাইসেন্স ব্যবসা দোকান',
+            'sonod-verification'   => 'verify verification qr যাচাই ভেরিফিকেশন',
+        ];
+        $text = implode(' ', [
+            (string) ($guide['label'] ?? ''),
+            (string) ($guide['title'] ?? ''),
+            (string) ($guide['desc'] ?? ''),
+            (string) ($guide['aka'] ?? ''),
+            $groupLabel,
+            $synonyms[$slug] ?? '',
+        ]);
+        return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $text)), 'UTF-8');
     }
 }
 
@@ -55,20 +177,87 @@ if (!function_exists('repdoc_sonod_disclaimer')) {
     function repdoc_sonod_disclaimer(): void
     {
         ?>
-        <p class="sonod-note"><strong>জরুরি:</strong> এখানে দেওয়া তথ্য সাধারণ ধারণার জন্য; সরকারি সনদ ইস্যু, ফি, সময় ও নিয়ম সংশ্লিষ্ট ইউনিয়ন পরিষদ, পৌরসভা, সিটি কর্পোরেশন বা দপ্তরের সর্বশেষ নির্দেশনা অনুযায়ীই প্রযোজ্য।</p>
+        <p class="sonod-note">
+            <span class="material-icons" aria-hidden="true">info</span>
+            <span><strong>জরুরি:</strong> এখানে দেওয়া তথ্য সাধারণ ধারণার জন্য; সরকারি সনদ ইস্যু, ফি, সময় ও নিয়ম সংশ্লিষ্ট ইউনিয়ন পরিষদ, পৌরসভা, সিটি কর্পোরেশন বা দপ্তরের সর্বশেষ নির্দেশনা অনুযায়ীই প্রযোজ্য।</span>
+        </p>
         <?php
     }
 }
 
 if (!function_exists('repdoc_sonod_card')) {
-    function repdoc_sonod_card(string $slug, array $guide): void
+    /** One guide card on the index (whole card clickable). */
+    function repdoc_sonod_card(string $slug, array $guide, string $groupLabel = ''): void
+    {
+        $files = repdoc_sonod_guide_files($slug, $guide);
+        $minutes = repdoc_sonod_reading_minutes($guide);
+        ?>
+        <article class="sonod-card" data-sonod-card
+                 data-group="<?= e((string) ($guide['group'] ?? '')) ?>"
+                 data-search="<?= e(repdoc_sonod_search_text($slug, $guide, $groupLabel)) ?>">
+            <span class="sonod-card-ico" aria-hidden="true"><span class="material-icons"><?= e(repdoc_sonod_icon($slug)) ?></span></span>
+            <h3><a class="sonod-card-link" href="<?= e(repdoc_url('sonod/' . $slug . '/')) ?>"><?= e((string) $guide['label']) ?></a></h3>
+            <p><?= e(repdoc_template_trim((string) $guide['desc'], 130)) ?></p>
+            <p class="sonod-card-chips">
+                <?php if ($files !== []): ?>
+                <span class="sonod-chip"><span class="material-icons" aria-hidden="true">description</span><?= e(repdoc_bn_digits((string) count($files))) ?>টি ফাইল</span>
+                <?php endif; ?>
+                <span class="sonod-chip"><span class="material-icons" aria-hidden="true">schedule</span><?= e(repdoc_bn_digits((string) $minutes)) ?> মিনিটে পড়ুন</span>
+            </p>
+            <span class="sonod-card-cta"><?= e((string) $guide['label']) ?> গাইড পড়ুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+        </article>
+        <?php
+    }
+}
+
+if (!function_exists('repdoc_sonod_file_card')) {
+    /**
+     * One showcase file card (thumbnail, Bangla title, size, download
+     * button to the showcase page). $guideLink optionally adds the
+     * related-guide link under the card (index popular strip), so the
+     * card keeps two distinct links.
+     *
+     * @param array{href:string,title:string,img:string,size:string,ext:string,anchor:string} $file
+     * @param array{href:string,anchor:string}|null $guideLink
+     */
+    function repdoc_sonod_file_card(array $file, ?array $guideLink = null): void
+    {
+        $titleAnchor = $file['anchor'] !== '' ? $file['anchor'] : $file['title'];
+        ?>
+        <article class="sonod-file-card">
+            <a class="sonod-file-thumb" href="<?= e($file['href']) ?>" tabindex="-1" aria-hidden="true">
+                <img src="<?= e($file['img']) ?>" alt="" width="320" height="213" loading="lazy" decoding="async">
+            </a>
+            <div class="sonod-file-body">
+                <p class="sonod-file-format">Microsoft Word · <?= e($file['ext']) ?> · <?= e($file['size']) ?></p>
+                <h3><a href="<?= e($file['href']) ?>"><?= e($titleAnchor) ?></a></h3>
+                <p class="sonod-file-actions">
+                    <a class="sonod-file-dl" href="<?= e($file['href']) ?>">
+                        <span class="material-icons" aria-hidden="true">file_download</span> ফ্রি ডাউনলোড
+                    </a>
+                    <?php if ($guideLink !== null): ?>
+                    <a class="sonod-file-guide" href="<?= e($guideLink['href']) ?>">
+                        <span class="material-icons" aria-hidden="true">menu_book</span> <?= e($guideLink['anchor']) ?>
+                    </a>
+                    <?php endif; ?>
+                </p>
+            </div>
+        </article>
+        <?php
+    }
+}
+
+if (!function_exists('repdoc_sonod_updated_bar')) {
+    /** Navy strip above the shared footer: last-updated + location. */
+    function repdoc_sonod_updated_bar(): void
     {
         ?>
-        <a class="sonod-card" href="<?= e(repdoc_url('sonod/' . $slug . '/')) ?>">
-            <strong><?= e((string) $guide['label']) ?></strong>
-            <span><?= e((string) $guide['desc']) ?></span>
-            <em><?= e((string) $guide['label']) ?> গাইড পড়ুন →</em>
-        </a>
+        <div class="sonod-updated-bar">
+            <div class="container sonod-updated-inner">
+                <span><span class="material-icons" aria-hidden="true">update</span> সনদ গাইড সর্বশেষ হালনাগাদ: <?= e(repdoc_sonod_updated_bn()) ?></span>
+                <span><span class="material-icons" aria-hidden="true">place</span> বগুড়া, বাংলাদেশ</span>
+            </div>
+        </div>
         <?php
     }
 }

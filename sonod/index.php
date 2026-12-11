@@ -12,6 +12,7 @@ require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
 require_once dirname(__DIR__) . '/src/sonod_guides.php';
+require_once dirname(__DIR__) . '/src/officefiles_topics.php';
 require_once __DIR__ . '/_ui.php';
 
 $guides = repdoc_sonod_guides();
@@ -47,6 +48,22 @@ $faqs = [
         'a' => 'সনদের ধরন ও এলাকাভেদে কাগজপত্র ভিন্ন। প্রতিটি গাইডে সাধারণ চেকলিস্ট দেওয়া আছে; চূড়ান্ত তালিকা সংশ্লিষ্ট অফিস থেকেই নিশ্চিত করুন।',
     ],
 ];
+// Popular showcase files strip (redesign 2026-12-12): the same three
+// files this hub always linked, now as thumbnail cards, each with a
+// link back to its related sonod guide (two-way interlinking).
+$popularFiles = [];
+foreach ([
+    ['pattayan-income', 'আয়ের প্রত্যয়নপত্রের Word টেমপ্লেট', 'income-sonod', 'আয় সনদের গাইড'],
+    ['pattayan-warish', 'ওয়ারিশ প্রত্যয়নপত্রের Word টেমপ্লেট', 'warish-sonod', 'ওয়ারিশ সনদের গাইড'],
+    ['pattayan-charitrik-sonod', 'চারিত্রিক সনদের Word টেমপ্লেট', 'charitrik-sonod', 'চারিত্রিক সনদের গাইড'],
+] as [$fileSlug, $fileAnchor, $guideSlug, $guideAnchor]) {
+    $fileCard = repdoc_sonod_file_card_data($fileSlug, $fileAnchor);
+    if ($fileCard === null) continue;
+    $popularFiles[] = [
+        'file'  => $fileCard,
+        'guide' => ['href' => repdoc_url('sonod/' . $guideSlug . '/'), 'anchor' => $guideAnchor],
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -120,16 +137,18 @@ $faqs = [
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <?php repdoc_sonod_styles(); ?>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/sonod.css?v=1')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
 </head>
 <body class="catalog-page sonod-page">
+    <a class="sonod-skip" href="#sonod-main">গাইডের তালিকায় যান</a>
     <?php
     repdoc_catalog_sprite();
     repdoc_catalog_header([
@@ -143,75 +162,128 @@ $faqs = [
     ]);
     ?>
 
-    <main class="sonod-wrap">
-        <nav class="sonod-crumbs" aria-label="Breadcrumb">
-            <a href="<?= e($HOME) ?>">হোম</a> › <span aria-current="page">সনদ গাইড</span>
-        </nav>
+    <main id="sonod-main" class="sonod-main">
+        <div class="container sonod-wrap">
+            <nav class="sonod-crumbs" aria-label="ব্রেডক্রাম্ব">
+                <ol>
+                    <li><a href="<?= e($HOME) ?>">হোম</a></li>
+                    <li aria-current="page">সনদ গাইড</li>
+                </ol>
+            </nav>
 
-        <section class="sonod-hero" aria-labelledby="sonodHubTitle">
-            <span class="sonod-kicker">Bangla certificate guides</span>
-            <h1 id="sonodHubTitle">সনদ গাইড: কী লাগে, কোথায় আবেদন করবেন, কীভাবে যাচাই করবেন</h1>
-            <p class="sonod-lead">নাগরিক, ওয়ারিশ, চারিত্রিক, আয়, ভূমিহীন, প্রতিবন্ধী, মৃত্যু ও ট্রেড লাইসেন্সসহ সাধারণ সনদের জন্য বাংলা চেকলিস্ট। প্রতিটি গাইডে সাধারণ কাগজপত্র, আবেদনের ধাপ এবং সচরাচর জিজ্ঞাসা এক জায়গায় সাজানো হয়েছে।</p>
-            <p class="sonod-meta"><span><?= e((string) count($guides)) ?>টি গাইড</span><span>সর্বশেষ হালনাগাদ: <?= e(repdoc_sonod_updated_bn()) ?></span><span>পড়তে কোনো লগইন লাগে না</span></p>
-        </section>
+            <section class="sonod-hero" aria-labelledby="sonodHubTitle">
+                <p class="sonod-kicker"><span class="material-icons" aria-hidden="true">menu_book</span> Bangla certificate guides</p>
+                <h1 id="sonodHubTitle">সনদ গাইড: কী লাগে, কোথায় আবেদন করবেন, কীভাবে যাচাই করবেন</h1>
+                <p class="sonod-lead">নাগরিক, ওয়ারিশ, চারিত্রিক, আয়, ভূমিহীন, প্রতিবন্ধী, মৃত্যু ও ট্রেড লাইসেন্সসহ সাধারণ সনদের জন্য বাংলা চেকলিস্ট। প্রতিটি গাইডে সাধারণ কাগজপত্র, আবেদনের ধাপ এবং সচরাচর জিজ্ঞাসা এক জায়গায় সাজানো হয়েছে।</p>
 
-        <?php repdoc_sonod_disclaimer(); ?>
+                <form class="sonod-search" data-sonod-search role="search">
+                    <div class="sonod-search-box">
+                        <span class="material-icons" aria-hidden="true">search</span>
+                        <input type="search" name="q" autocomplete="off"
+                               placeholder="গাইড খুঁজুন — যেমন: ওয়ারিশ, citizenship, ট্রেড লাইসেন্স"
+                               aria-label="সনদ গাইড খুঁজুন">
+                        <span class="sonod-spinner" data-sonod-spinner hidden aria-hidden="true"></span>
+                        <button type="button" class="sonod-search-clear" data-sonod-clear hidden aria-label="খোঁজ মুছে ফেলুন">
+                            <span class="material-icons" aria-hidden="true">close</span>
+                        </button>
+                        <button type="submit" class="sonod-search-btn">খুঁজুন</button>
+                    </div>
+                </form>
 
-        <?php foreach ($groups as $groupKey => $group): ?>
-            <?php
-            $groupGuides = array_filter($guides, static fn(array $guide): bool => ($guide['group'] ?? '') === $groupKey);
-            if ($groupGuides === []) continue;
-            ?>
-            <section class="sonod-group" aria-labelledby="group-<?= e($groupKey) ?>">
-                <h2 id="group-<?= e($groupKey) ?>"><?= e((string) $group['label']) ?></h2>
-                <p><?= e((string) $group['sub']) ?></p>
-                <div class="sonod-grid">
-                    <?php foreach ($groupGuides as $slug => $guide): ?>
-                        <?php repdoc_sonod_card((string) $slug, $guide); ?>
+                <ul class="sonod-meta">
+                    <li><span class="material-icons" aria-hidden="true">menu_book</span> <strong><?= e(repdoc_bn_digits((string) count($guides))) ?>টি</strong> গাইড</li>
+                    <li><span class="material-icons" aria-hidden="true">update</span> সর্বশেষ হালনাগাদ: <strong><?= e(repdoc_sonod_updated_bn()) ?></strong></li>
+                    <li><span class="material-icons" aria-hidden="true">lock_open</span> পড়তে কোনো লগইন লাগে না</li>
+                </ul>
+            </section>
+
+            <?php repdoc_sonod_disclaimer(); ?>
+
+            <div class="sonod-toolbar">
+                <div class="sonod-filters" role="group" aria-label="বিভাগ অনুযায়ী গাইড ছাঁকুন">
+                    <button type="button" class="sonod-filter" data-sonod-filter="all" aria-pressed="true">সব গাইড</button>
+                    <?php foreach ($groups as $groupKey => $group): ?>
+                    <button type="button" class="sonod-filter" data-sonod-filter="<?= e($groupKey) ?>" aria-pressed="false"><?= e((string) $group['label']) ?></button>
                     <?php endforeach; ?>
                 </div>
-            </section>
-        <?php endforeach; ?>
-
-        <section class="sonod-section" aria-labelledby="sonodTemplates">
-            <h2 id="sonodTemplates">Word ফরম্যাটে প্রত্যয়নপত্রের টেমপ্লেট</h2>
-            <p>গাইড পড়ার পর সরাসরি ফরম্যাট দরকার হলে — জনপ্রিয় প্রত্যয়নপত্রের এডিটযোগ্য Word টেমপ্লেট সম্পূর্ণ ফ্রি ডাউনলোড:</p>
-            <div class="sonod-related">
-                <a href="<?= e(repdoc_url('showcase/word/pattayan-income/')) ?>">আয়ের প্রত্যয়নপত্রের Word টেমপ্লেট</a>
-                <a href="<?= e(repdoc_url('showcase/word/pattayan-warish/')) ?>">ওয়ারিশ প্রত্যয়নপত্রের Word টেমপ্লেট</a>
-                <a href="<?= e(repdoc_url('showcase/word/pattayan-charitrik-sonod/')) ?>">চারিত্রিক সনদের Word টেমপ্লেট</a>
-                <a href="<?= e(repdoc_url('officefiles/')) ?>">Word ফরম্যাটে প্রত্যয়নপত্রের টেমপ্লেট — সব ফাইল</a>
+                <p class="sonod-count" data-sonod-count role="status" aria-live="polite"><?= e(repdoc_bn_digits((string) count($guides))) ?>টি গাইড পাওয়া গেছে</p>
             </div>
-        </section>
 
-        <section class="sonod-section" aria-labelledby="sonodHow">
-            <h2 id="sonodHow">সঠিক সনদ খোঁজার সহজ ধাপ</h2>
-            <ol>
-                <li><strong>প্রয়োজনটি পরিষ্কার করুন:</strong> কোন প্রতিষ্ঠান সনদটি চাইছে এবং তারা কোন নাম/ফরম্যাট চায়, আগে জেনে নিন।</li>
-                <li><strong>কর্তৃপক্ষ শনাক্ত করুন:</strong> আপনার ঠিকানার ইউনিয়ন পরিষদ, পৌরসভা, সিটি কর্পোরেশন বা জেলা প্রশাসন—কোনটি প্রযোজ্য তা নিশ্চিত করুন।</li>
-                <li><strong>কাগজপত্র মিলিয়ে নিন:</strong> গাইডের সাধারণ চেকলিস্ট দেখুন, তারপর অফিসের সর্বশেষ তালিকা অনুযায়ী কাগজ জমা দিন।</li>
-                <li><strong>যাচাই করুন:</strong> সনদ হাতে পাওয়ার পর ইস্যুকারী কর্তৃপক্ষের নির্দেশনা অনুযায়ী বৈধতা যাচাই করুন।</li>
-            </ol>
-            <div class="sonod-cta">
-                <a class="primary" href="<?= e(repdoc_url('genaretor/certificate/')) ?>">প্রত্যয়ন টেমপ্লেট দেখুন</a>
-                <a class="secondary" href="<?= e($VERIFY) ?>">সনদ যাচাই করুন</a>
-            </div>
-        </section>
-
-        <section class="sonod-section sonod-faq" aria-labelledby="sonodFaq">
-            <h2 id="sonodFaq">সচরাচর জিজ্ঞাসা</h2>
-            <?php foreach ($faqs as $faq): ?>
-                <details>
-                    <summary><?= e($faq['q']) ?></summary>
-                    <p><?= e($faq['a']) ?></p>
-                </details>
+            <?php foreach ($groups as $groupKey => $group): ?>
+                <?php
+                $groupGuides = array_filter($guides, static fn(array $guide): bool => ($guide['group'] ?? '') === $groupKey);
+                if ($groupGuides === []) continue;
+                ?>
+                <section class="sonod-group" data-sonod-group aria-labelledby="group-<?= e($groupKey) ?>">
+                    <div class="sonod-group-head">
+                        <h2 id="group-<?= e($groupKey) ?>"><?= e((string) $group['label']) ?></h2>
+                        <p><?= e((string) $group['sub']) ?></p>
+                    </div>
+                    <div class="sonod-grid">
+                        <?php foreach ($groupGuides as $slug => $guide): ?>
+                            <?php repdoc_sonod_card((string) $slug, $guide, (string) $group['label']); ?>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
             <?php endforeach; ?>
-        </section>
 
-        <p class="sonod-source">তথ্যসূত্র: স্থানীয় সরকার প্রতিষ্ঠান ও সংশ্লিষ্ট দপ্তরের প্রকাশিত সাধারণ প্রক্রিয়া। নির্দিষ্ট ফি, সময় ও ফরম্যাট পরিবর্তন হতে পারে—আবেদনের আগে অফিসে যাচাই করুন।</p>
+            <div class="sonod-empty" data-sonod-empty hidden>
+                <span class="material-icons" aria-hidden="true">search_off</span>
+                <h2>কোনো গাইড পাওয়া যায়নি</h2>
+                <p>অন্য নামে খুঁজে দেখুন — যেমন “ওয়ারিশ”, “citizenship” বা “ট্রেড লাইসেন্স”।</p>
+                <button type="button" class="sonod-btn sonod-btn-primary" data-sonod-empty-clear>সব গাইড দেখুন</button>
+            </div>
+
+            <section class="sonod-section" aria-labelledby="sonodTemplates">
+                <h2 id="sonodTemplates"><span class="material-icons" aria-hidden="true">description</span> Word ফরম্যাটে প্রত্যয়নপত্রের টেমপ্লেট</h2>
+                <p class="sonod-section-sub">গাইড পড়ার পর সরাসরি ফরম্যাট দরকার হলে — জনপ্রিয় প্রত্যয়নপত্রের এডিটযোগ্য Word টেমপ্লেট সম্পূর্ণ ফ্রি ডাউনলোড:</p>
+                <ul class="sonod-files">
+                    <?php foreach ($popularFiles as $popular): ?>
+                    <li><?php repdoc_sonod_file_card($popular['file'], $popular['guide']); ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="sonod-cta">
+                    <a class="sonod-btn sonod-btn-ghost" href="<?= e(repdoc_url('officefiles/')) ?>">
+                        <span class="material-icons" aria-hidden="true">folder_open</span>
+                        Word ফরম্যাটে প্রত্যয়নপত্রের টেমপ্লেট — সব ফাইল
+                    </a>
+                </div>
+            </section>
+
+            <section class="sonod-section" aria-labelledby="sonodHow">
+                <h2 id="sonodHow"><span class="material-icons" aria-hidden="true">route</span> সঠিক সনদ খোঁজার সহজ ধাপ</h2>
+                <ol class="sonod-steps">
+                    <li><span class="sonod-step-no" aria-hidden="true">১</span><span><strong>প্রয়োজনটি পরিষ্কার করুন:</strong> কোন প্রতিষ্ঠান সনদটি চাইছে এবং তারা কোন নাম/ফরম্যাট চায়, আগে জেনে নিন।</span></li>
+                    <li><span class="sonod-step-no" aria-hidden="true">২</span><span><strong>কর্তৃপক্ষ শনাক্ত করুন:</strong> আপনার ঠিকানার ইউনিয়ন পরিষদ, পৌরসভা, সিটি কর্পোরেশন বা জেলা প্রশাসন—কোনটি প্রযোজ্য তা নিশ্চিত করুন।</span></li>
+                    <li><span class="sonod-step-no" aria-hidden="true">৩</span><span><strong>কাগজপত্র মিলিয়ে নিন:</strong> গাইডের সাধারণ চেকলিস্ট দেখুন, তারপর অফিসের সর্বশেষ তালিকা অনুযায়ী কাগজ জমা দিন।</span></li>
+                    <li><span class="sonod-step-no" aria-hidden="true">৪</span><span><strong>যাচাই করুন:</strong> সনদ হাতে পাওয়ার পর ইস্যুকারী কর্তৃপক্ষের নির্দেশনা অনুযায়ী বৈধতা যাচাই করুন।</span></li>
+                </ol>
+                <div class="sonod-cta">
+                    <a class="sonod-btn sonod-btn-primary" href="<?= e(repdoc_url('genaretor/certificate/')) ?>">
+                        <span class="material-icons" aria-hidden="true">badge</span> প্রত্যয়ন টেমপ্লেট দেখুন
+                    </a>
+                    <a class="sonod-btn sonod-btn-ghost" href="<?= e($VERIFY) ?>">
+                        <span class="material-icons" aria-hidden="true">qr_code_scanner</span> সনদ যাচাই করুন
+                    </a>
+                </div>
+            </section>
+
+            <section class="sonod-section sonod-faq" aria-labelledby="sonodFaq">
+                <h2 id="sonodFaq"><span class="material-icons" aria-hidden="true">help</span> সচরাচর জিজ্ঞাসা</h2>
+                <?php foreach ($faqs as $faq): ?>
+                    <details>
+                        <summary><?= e($faq['q']) ?><span class="material-icons" aria-hidden="true">expand_more</span></summary>
+                        <p><?= e($faq['a']) ?></p>
+                    </details>
+                <?php endforeach; ?>
+            </section>
+
+            <p class="sonod-source">তথ্যসূত্র: স্থানীয় সরকার প্রতিষ্ঠান ও সংশ্লিষ্ট দপ্তরের প্রকাশিত সাধারণ প্রক্রিয়া। নির্দিষ্ট ফি, সময় ও ফরম্যাট পরিবর্তন হতে পারে—আবেদনের আগে অফিসে যাচাই করুন।</p>
+        </div>
     </main>
 
     <?php
+    repdoc_sonod_updated_bar();
     repdoc_catalog_footer([
         'home'  => $HOME,
         'login' => $LOGIN_URL,
@@ -219,5 +291,6 @@ $faqs = [
     ]);
     ?>
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
+    <script src="<?= e(repdoc_url('src/assets/js/sonod.js?v=1')) ?>" defer></script>
 </body>
 </html>

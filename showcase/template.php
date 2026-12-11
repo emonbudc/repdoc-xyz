@@ -179,7 +179,17 @@ foreach ($guideLinks as $gl) {
     if ($guideCard === null && ($gl['kind'] ?? '') === 'guide') {
         $guideCard = ['url' => (string) $gl['url'], 'title' => (string) $gl['anchor'],
                       'excerpt' => '', 'minutes' => 0, 'kicker' => 'বাংলা গাইড থেকে'];
-        if (preg_match('#/blogs/([a-z0-9-]+)/#', (string) $gl['url'], $m)) {
+        if (preg_match('#/sonod/([a-z0-9-]+)/#', (string) $gl['url'], $m)) {
+            // Sonod guide card (2026-12-12): real guide title, summary
+            // and reading time, same as blog guides already show.
+            require_once dirname(__DIR__) . '/sonod/_ui.php';
+            $sonodGuide = repdoc_sonod_guide($m[1]);
+            if ($sonodGuide !== null) {
+                $guideCard['title'] = (string) $sonodGuide['title'];
+                $guideCard['excerpt'] = repdoc_template_trim((string) $sonodGuide['desc'], 170);
+                $guideCard['minutes'] = repdoc_sonod_reading_minutes($sonodGuide);
+            }
+        } elseif (preg_match('#/blogs/([a-z0-9-]+)/#', (string) $gl['url'], $m)) {
             require_once dirname(__DIR__) . '/src/blog.php';
             $post = blog_post_by_slug($m[1]);
             if ($post !== null) {

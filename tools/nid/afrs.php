@@ -28,11 +28,11 @@ function afrs_decrypt(string $input): array
 {
     $token = afrs_extract_token($input);
     if (strlen($token) < 64 || !preg_match('#^[A-Za-z0-9+/=]+$#', $token)) {
-        throw new RuntimeException('That does not look like a valid wallet token.');
+        throw new RuntimeException('এটি বৈধ ওয়ালেট টোকেন বলে মনে হচ্ছে না।');
     }
     $raw = base64_decode($token, true);
     if ($raw === false || strlen($raw) < 33) {
-        throw new RuntimeException('Token base64 is invalid.');
+        throw new RuntimeException('টোকেনের base64 ঠিক নেই।');
     }
     $iv = substr($raw, 0, 16);
     $tag = substr($raw, -16);
@@ -40,18 +40,18 @@ function afrs_decrypt(string $input): array
     $key = base64_decode(AFRS_KEY_B64, true);
     $json = openssl_decrypt($ct, 'aes-128-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
     if ($json === false) {
-        throw new RuntimeException('Token decryption failed.');
+        throw new RuntimeException('টোকেন ডিক্রিপ্ট করা যায়নি।');
     }
     $info = json_decode($json, true);
     if (!is_array($info) || empty($info['jobId']) || empty($info['url'])) {
-        throw new RuntimeException('Token payload is missing job data.');
+        throw new RuntimeException('টোকেনের পেলোডে জবের তথ্য নেই।');
     }
     if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', (string)$info['jobId'])) {
-        throw new RuntimeException('Token jobId is invalid.');
+        throw new RuntimeException('টোকেনের jobId ঠিক নেই।');
     }
     $parts = parse_url((string)$info['url']);
     if (!$parts || ($parts['scheme'] ?? '') !== 'https' || !str_ends_with($parts['host'] ?? '', 'nidw.gov.bd')) {
-        throw new RuntimeException('Token upload URL is not an official NIDW host.');
+        throw new RuntimeException('টোকেনের আপলোড URL অফিসিয়াল NIDW হোস্ট নয়।');
     }
     return [
         'jobId' => (string)$info['jobId'],
@@ -65,7 +65,7 @@ function ws_connect(string $host, int $port, string $path, int $timeout = 10)
     $ctx = stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
     $fp = @stream_socket_client("tls://$host:$port", $errno, $errstr, $timeout, STREAM_CLIENT_CONNECT, $ctx);
     if (!$fp) {
-        throw new RuntimeException("MQTT connect failed: $errno $errstr");
+        throw new RuntimeException("MQTT সংযোগ ব্যর্থ হয়েছে: $errno $errstr");
     }
     stream_set_timeout($fp, 1);
     $key = base64_encode(random_bytes(16));
@@ -83,7 +83,7 @@ function ws_connect(string $host, int $port, string $path, int $timeout = 10)
     }
     if (!preg_match('#^HTTP/1\.[01] 101#', $hdr)) {
         fclose($fp);
-        throw new RuntimeException('MQTT websocket handshake failed.');
+        throw new RuntimeException('MQTT ওয়েবসকেট হ্যান্ডশেক ব্যর্থ হয়েছে।');
     }
     return $fp;
 }
@@ -248,12 +248,12 @@ function afrs_mqtt_connect(string $job): array
         $pkt = mqtt_read_pkt($fp, $buf);
         if (!$pkt || (ord($pkt[0]) >> 4) !== 2) {
             fclose($fp);
-            throw new RuntimeException('MQTT connection was refused.');
+            throw new RuntimeException('MQTT সংযোগ প্রত্যাখ্যান করা হয়েছে।');
         }
         $rc = ord(substr($pkt, -1));
         if ($rc !== 0) {
             fclose($fp);
-            throw new RuntimeException("MQTT broker returned code $rc.");
+            throw new RuntimeException("MQTT ব্রোকার $rc কোড ফেরত দিয়েছে।");
         }
         $vh = pack('n', 1) . mqtt_str('/frs/job/' . $job) . chr(1);
         ws_send($fp, mqtt_pkt(8, 2, $vh));
@@ -271,12 +271,12 @@ function afrs_mqtt_wait($fp, string &$buf, int $timeout, array &$log): ?string
     while (time() < $end) {
         $pkt = mqtt_read_pkt($fp, $buf);
         if ($pkt === null) {
-            $log[] = ['mqtt', 'Connection closed before a final status.'];
+            $log[] = ['mqtt', 'ফাইনাল স্ট্যাটাস আসার আগেই সংযোগ বন্ধ হয়ে গেছে।'];
             break;
         }
         $type = ord($pkt[0]) >> 4;
         if ($type === 9) {
-            $log[] = ['mqtt', 'Subscribed to job topic.'];
+            $log[] = ['mqtt', 'জব টপিকে সাবস্ক্রাইব হয়েছে।'];
             continue;
         }
         if ($type === 12) {

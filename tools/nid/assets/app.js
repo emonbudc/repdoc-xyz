@@ -103,8 +103,8 @@ function ensureJsQR() {
         qrLoader = new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
-            script.onload = () => (window.jsQR ? resolve() : reject(new Error('QR decoder unavailable.')));
-            script.onerror = () => reject(new Error('QR decoder unavailable.'));
+            script.onload = () => (window.jsQR ? resolve() : reject(new Error('QR ডিকোডার পাওয়া যাচ্ছে না।')));
+            script.onerror = () => reject(new Error('QR ডিকোডার পাওয়া যাচ্ছে না।'));
             document.head.appendChild(script);
         });
     }
@@ -115,7 +115,7 @@ function loadImage(url) {
     return new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error('That image could not be read.'));
+        image.onerror = () => reject(new Error('ওই ছবিটি পড়া যায়নি।'));
         image.src = url;
     });
 }
@@ -128,7 +128,7 @@ async function decodeQr(file) {
         const width = image.naturalWidth;
         const height = image.naturalHeight;
         if (!width || !height) {
-            throw new Error('That image has no readable pixels.');
+            throw new Error('ওই ছবিতে পড়ার মতো পিক্সেল নেই।');
         }
         const max = 1800;
         const first = Math.min(1, max / Math.max(width, height));
@@ -158,14 +158,14 @@ async function handleQrFile(file) {
         return;
     }
     if (!file.type.startsWith('image/')) {
-        setDecodeStatus('Choose an image file.', 'bad');
+        setDecodeStatus('একটি ছবির ফাইল বেছে নিন।', 'bad');
         return;
     }
-    setDecodeStatus('Reading the QR...');
+    setDecodeStatus('QR পড়া হচ্ছে…');
     try {
         const data = await decodeQr(file);
         if (!data) {
-            setDecodeStatus('No QR code found in that image.', 'bad');
+            setDecodeStatus('ওই ছবিতে কোনো QR কোড পাওয়া যায়নি।', 'bad');
             return;
         }
         /* Owner rule (2026-11-27): decoding only fills the link
@@ -177,9 +177,9 @@ async function handleQrFile(file) {
         qrPreview.src = previewUrl;
         qrPreview.hidden = false;
         dropzone.classList.add('has-code');
-        setDecodeStatus('QR decoded — link filled in. Attach the face photo, then press the run button.', 'ok');
+        setDecodeStatus('QR ডিকোড হয়েছে — লিংক বসে গেছে। ফেস ফটো যোগ করে রান বাটনে চাপ দিন।', 'ok');
     } catch (error) {
-        setDecodeStatus(error.message || 'That QR could not be read.', 'bad');
+        setDecodeStatus(error.message || 'ওই QR পড়া যায়নি।', 'bad');
     }
 }
 
@@ -393,8 +393,8 @@ document.addEventListener('click', async (event) => {
     const ok = await copyText(button.dataset.copy || '');
     const label = button.lastChild;
     const original = label && label.nodeType === 3 ? label.textContent : button.textContent;
-    if (label && label.nodeType === 3) label.textContent = ok ? 'Copied' : 'Copy failed';
-    else button.textContent = ok ? 'Copied' : 'Copy failed';
+    if (label && label.nodeType === 3) label.textContent = ok ? 'কপি হয়েছে' : 'কপি ব্যর্থ';
+    else button.textContent = ok ? 'কপি হয়েছে' : 'কপি ব্যর্থ';
     window.setTimeout(() => {
         if (label && label.nodeType === 3) label.textContent = original;
         else button.textContent = original;

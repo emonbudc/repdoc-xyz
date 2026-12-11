@@ -93,7 +93,7 @@ function nf_result_store(): array
 }
 
 if (!$toolActive) {
-    $error = 'This tool is currently off. An admin can enable it from the admin panel.';
+    $error = 'এই টুলটি বর্তমানে বন্ধ আছে। অ্যাডমিন প্যানেল থেকে অ্যাডমিন এটি চালু করতে পারবেন।';
 } elseif ($isPost && !$csrfOk) {
     $error = 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
 } else {
@@ -147,32 +147,32 @@ if ($isPost && $csrfOk && $toolActive) {
     $job = '';
     $fp = null;
     $buf = '';
-    $photoLabel = 'Default photo';
+    $photoLabel = 'ডিফল্ট ফেস ফটো';
     $charged = 0;
     $chargeError = false;
 
     try {
         if ($urlValue === '') {
-            throw new RuntimeException('Paste a wallet link or upload the QR first.');
+            throw new RuntimeException('আগে ওয়ালেট লিংক পেস্ট করুন বা QR আপলোড করুন।');
         }
 
         $t = microtime(true);
         $info = afrs_decrypt($urlValue);
         $job = $info['jobId'];
-        $steps[] = ['Decrypt link', 'ok', 'Job ' . afrs_mask($job), (int)round((microtime(true) - $t) * 1000)];
+        $steps[] = ['লিংক ডিক্রিপ্ট', 'ok', 'জব ' . afrs_mask($job), (int)round((microtime(true) - $t) * 1000)];
 
         $photoPath = REPDOC_LOVE . '/nid/face.jpg';
         if (isset($_FILES['photo']) && ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             if ($_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
-                throw new RuntimeException('The photo upload did not complete.');
+                throw new RuntimeException('ছবি আপলোড সম্পূর্ণ হয়নি।');
             }
             if ((int)$_FILES['photo']['size'] > 8 * 1024 * 1024) {
-                throw new RuntimeException('Keep the face photo under 8 MB.');
+                throw new RuntimeException('ফেস ছবিটি 8 MB-র নিচে রাখুন।');
             }
             $tmp = (string)$_FILES['photo']['tmp_name'];
             $infoImg = @getimagesize($tmp);
             if (!$infoImg || ($infoImg['mime'] ?? '') !== 'image/jpeg') {
-                throw new RuntimeException('Use a JPEG face photo.');
+                throw new RuntimeException('JPEG ফেস ছবি ব্যবহার করুন।');
             }
             $photoPath = $tmp;
             $photoLabel = (string)$_FILES['photo']['name'];
@@ -180,7 +180,7 @@ if ($isPost && $csrfOk && $toolActive) {
 
         $bytes = file_get_contents($photoPath);
         if ($bytes === false || strlen($bytes) < 1000) {
-            throw new RuntimeException('The face photo could not be read.');
+            throw new RuntimeException('ফেস ছবিটি পড়া যায়নি।');
         }
 
         // Ref derived from the idempotency key (was random per POST,
@@ -199,24 +199,24 @@ if ($isPost && $csrfOk && $toolActive) {
         $t = microtime(true);
         [$fp, $buf, $mqttError] = afrs_mqtt_connect($job);
         if ($fp) {
-            $steps[] = ['Open live status', 'ok', 'Subscribed on MQTT', (int)round((microtime(true) - $t) * 1000)];
+            $steps[] = ['লাইভ স্ট্যাটাস খোলা', 'ok', 'MQTT-তে সাবস্ক্রাইব হয়েছে', (int)round((microtime(true) - $t) * 1000)];
         } else {
-            $steps[] = ['Open live status', 'warn', (string)$mqttError, (int)round((microtime(true) - $t) * 1000)];
+            $steps[] = ['লাইভ স্ট্যাটাস খোলা', 'warn', (string)$mqttError, (int)round((microtime(true) - $t) * 1000)];
         }
 
         $t = microtime(true);
         [$code, $body, $curlError] = afrs_put($info['upload'], $bytes);
         if ($code !== 200) {
-            throw new RuntimeException('Photo upload failed with HTTP ' . $code . ($curlError !== '' ? ' — ' . $curlError : ''));
+            throw new RuntimeException('ছবি আপলোড ব্যর্থ হয়েছে — HTTP ' . $code . ($curlError !== '' ? ' — ' . $curlError : ''));
         }
-        $steps[] = ['Upload face', 'ok', 'HTTP 200 · ' . number_format(strlen($bytes)) . ' bytes', (int)round((microtime(true) - $t) * 1000)];
+        $steps[] = ['ফেস আপলোড', 'ok', 'HTTP 200 · ' . number_format(strlen($bytes)) . ' বাইট', (int)round((microtime(true) - $t) * 1000)];
 
         $t = microtime(true);
         [$code, $body, $curlError] = afrs_commence($job);
         if ($code !== 202 && $code !== 200) {
-            throw new RuntimeException('Commence failed with HTTP ' . $code . ($curlError !== '' ? ' — ' . $curlError : ''));
+            throw new RuntimeException('কমেন্স ব্যর্থ হয়েছে — HTTP ' . $code . ($curlError !== '' ? ' — ' . $curlError : ''));
         }
-        $steps[] = ['Commence job', 'ok', 'HTTP ' . $code, (int)round((microtime(true) - $t) * 1000)];
+        $steps[] = ['জব কমেন্স', 'ok', 'HTTP ' . $code, (int)round((microtime(true) - $t) * 1000)];
 
         $final = null;
         if ($fp) {
@@ -226,13 +226,13 @@ if ($isPost && $csrfOk && $toolActive) {
             $fp = null;
             $finalState = $final === null ? 'warn' : (strtoupper($final) === 'MATCH' ? 'ok' : 'warn');
             $steps[] = [
-                'Face match',
+                'ফেস ম্যাচ',
                 $finalState,
-                $final ?? 'No final status within 75s',
+                $final ?? '৭৫ সেকেন্ডের মধ্যে কোনো ফাইনাল স্ট্যাটাস আসেনি',
                 (int)round((microtime(true) - $t) * 1000),
             ];
         } else {
-            $steps[] = ['Face match', 'warn', 'MQTT unavailable — watch the claim tab', 0];
+            $steps[] = ['ফেস ম্যাচ', 'warn', 'MQTT পাওয়া যাচ্ছে না — ক্লেইম ট্যাবটি লক্ষ্য করুন', 0];
         }
 
         $result = [
@@ -278,9 +278,9 @@ if ($isPost && $csrfOk && $toolActive) {
     if ($nfIsAjax && $nfPreChargeFail) {
         $nfField = '';
         $nfMsg = (string) $error;
-        if (str_contains($nfMsg, 'photo') || str_contains($nfMsg, 'JPEG') || str_contains($nfMsg, '8 MB')) {
+        if (str_contains($nfMsg, 'ছবি') || str_contains($nfMsg, 'photo') || str_contains($nfMsg, 'JPEG') || str_contains($nfMsg, '8 MB')) {
             $nfField = 'photo';
-        } elseif (str_contains($nfMsg, 'wallet') || str_contains($nfMsg, 'QR')
+        } elseif (str_contains($nfMsg, 'ওয়ালেট') || str_contains($nfMsg, 'টোকেন') || str_contains($nfMsg, 'wallet') || str_contains($nfMsg, 'QR')
             || str_contains($nfMsg, 'Token') || str_contains($nfMsg, 'token')) {
             $nfField = 'url';
         }
@@ -315,7 +315,7 @@ $claimUrl = $final !== null
 $broker = [];
 foreach (($result['mqtt'] ?? []) as $entry) {
     $value = trim((string)($entry[1] ?? ''));
-    if ($value === '' || stripos($value, 'Subscribed') !== false) {
+    if ($value === '' || stripos($value, 'Subscribed') !== false || stripos($value, 'সাবস্ক্রাইব') !== false) {
         continue;
     }
     if (!in_array($value, $broker, true)) {
@@ -343,7 +343,7 @@ foreach (($result['mqtt'] ?? []) as $entry) {
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 <script src="assets/jsQR.js?v=1" defer></script>
-<script src="assets/app.js?v=2" defer></script>
+<script src="assets/app.js?v=3" defer></script>
 </head>
 <body class="bt-form bt-nidface" data-has-result="<?= $result ? '1' : '0' ?>">
 <a class="nf-skip" href="#runPanel">ফর্মে যান</a>

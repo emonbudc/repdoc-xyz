@@ -196,6 +196,7 @@ if (!function_exists('repdoc_jsonld_site')) {
             '@type'       => 'WebSite',
             '@id'         => $base . '#website',
             'name'        => 'Repdoc',
+            'alternateName' => ['repdoc.xyz', 'Repdoc BD'],
             'url'         => $base,
             'publisher'   => ['@id' => $base . '#org'],
             'inLanguage'  => ['bn'],

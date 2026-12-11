@@ -44,10 +44,10 @@ $__homeFaq = [
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড — Word, PDF, PSD | Repdoc</title>
+<title>Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড (Word, PDF, PSD)</title>
 <meta name="description" content="ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।">
 <?php repdoc_seo_head([
-    'title'       => 'ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড — Word, PDF, PSD | Repdoc',
+    'title'       => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড (Word, PDF, PSD)',
     'description' => 'ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।',
     'canonical'   => 'https://repdoc.xyz/',
 ]); ?>

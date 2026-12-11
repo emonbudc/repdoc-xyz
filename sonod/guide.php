@@ -96,6 +96,22 @@ foreach ((array) $guide['related'] as $relatedSlug) {
     $relatedGuide = repdoc_sonod_guide((string) $relatedSlug);
     if ($relatedGuide !== null) $related[(string) $relatedSlug] = $relatedGuide;
 }
+// Blog guides related to each sonod guide (internal links from strong sonod pages to blog).
+$blogLinksMap = [
+    'nagorik-sonod'      => [['prottoyonpotro-nite-ki-lage', 'প্রত্যয়নপত্র নিতে কী লাগে — ব্লগ গাইড'], ['jonmo-nibondhon-abedon-guide', 'জন্ম নিবন্ধন আবেদন গাইড']],
+    'warish-sonod'       => [['warish-sonod-guide', 'ওয়ারিশ সনদ — ব্লগ গাইড'], ['bontonnama-guide', 'বণ্টননামা দলিল গাইড'], ['namjari-mutation-guide', 'নামজারি গাইড']],
+    'charitrik-sonod'    => [['prottoyonpotro-nite-ki-lage', 'প্রত্যয়নপত্র নিতে কী লাগে — ব্লগ গাইড'], ['professional-cv-banano-guide', 'সিভি বানানোর গাইড']],
+    'jatiyota-sonod'     => [['prottoyonpotro-nite-ki-lage', 'প্রত্যয়নপত্র নিতে কী লাগে — ব্লগ গাইড'], ['jonmo-nibondhon-jachai-guide', 'জন্ম নিবন্ধন যাচাই গাইড']],
+    'sthayi-basinda-sonod' => [['prottoyonpotro-nite-ki-lage', 'প্রত্যয়নপত্র নিতে কী লাগে — ব্লগ গাইড'], ['warish-sonod-guide', 'ওয়ারিশ সনদ — ব্লগ গাইড']],
+    'paribarik-sonod'    => [['warish-sonod-guide', 'ওয়ারিশ সনদ — ব্লগ গাইড'], ['vwb-abedon-guide', 'VWB আবেদন গাইড']],
+    'income-sonod'       => [['prottoyonpotro-nite-ki-lage', 'প্রত্যয়নপত্র নিতে কী লাগে — ব্লগ গাইড'], ['professional-cv-banano-guide', 'সিভি বানানোর গাইড']],
+    'bhumihin-sonod'     => [['khatian-jachai-guide', 'খতিয়ান যাচাই গাইড'], ['jomi-porimap-simana-guide', 'জমি পরিমাপ ও সীমানা গাইড']],
+    'protibondhi-sonod'  => [['prottoyonpotro-nite-ki-lage', 'প্রত্যয়নপত্র নিতে কী লাগে — ব্লগ গাইড'], ['vwb-abedon-guide', 'VWB আবেদন গাইড']],
+    'mrityu-pratyayon'   => [['mrittu-nibondhon-guide', 'মৃত্যু নিবন্ধন — ব্লগ গাইড'], ['warish-sonod-guide', 'ওয়ারিশ সনদ — ব্লগ গাইড']],
+    'trade-license'      => [['sokol-doliler-format', 'সকল দলিলের ফরম্যাট'], ['flat-registry-guide', 'ফ্ল্যাট রেজিস্ট্রি গাইড']],
+    'sonod-verification' => [['jonmo-nibondhon-jachai-guide', 'জন্ম নিবন্ধন যাচাই গাইড'], ['bdris-tools-ki', 'BDRIS Tools কি']],
+];
+$blogLinks = $blogLinksMap[$slug] ?? [];
 $guideFiles = repdoc_sonod_guide_files($slug, $guide);
 $minutes    = repdoc_sonod_reading_minutes($guide);
 ?>
@@ -299,6 +315,9 @@ $minutes    = repdoc_sonod_reading_minutes($guide);
                                 <ul class="sonod-related">
                                     <?php foreach ($related as $relatedSlug => $relatedGuide): ?>
                                         <li><a href="<?= e(repdoc_url('sonod/' . $relatedSlug . '/')) ?>"><span class="material-icons" aria-hidden="true"><?= e(repdoc_sonod_icon((string) $relatedSlug)) ?></span><?= e((string) $relatedGuide['label']) ?> গাইড</a></li>
+                                    <?php endforeach; ?>
+                                    <?php foreach ($blogLinks as [$blogSlug, $blogLabel]): ?>
+                                        <li><a href="<?= e(repdoc_url('blogs/' . $blogSlug . '/')) ?>"><span class="material-icons" aria-hidden="true">article</span><?= e($blogLabel) ?></a></li>
                                     <?php endforeach; ?>
                                     <li><a href="<?= e($HUB) ?>"><span class="material-icons" aria-hidden="true">grid_view</span>সব সনদ গাইড</a></li>
                                 </ul>

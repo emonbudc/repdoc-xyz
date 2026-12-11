@@ -292,7 +292,7 @@ body.home-ant tbody tr{transition:background .12s}
 body.home-ant tbody tr:hover{background:color-mix(in srgb,var(--ha-blue-soft) 45%,transparent)}
 body.home-ant .tool-name{font-weight:600;display:flex;align-items:center;gap:10px}
 body.home-ant .tool-name .material-icons{color:var(--ha-blue);background:var(--ha-blue-soft);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px;flex:none;overflow:hidden;line-height:34px}
-body.home-ant .status{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:var(--ha-green);background:var(--ha-green-bg);padding:4px 10px;border-radius:999px;white-space:nowrap}
+body.home-ant .status{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:#166534;background:var(--ha-green-bg);padding:4px 10px;border-radius:999px;white-space:nowrap}
 body.home-ant .status i{width:7px;height:7px;border-radius:50%;background:var(--ha-green);display:block;box-shadow:0 0 0 3px color-mix(in srgb,var(--ha-green) 18%,transparent)}
 body.home-ant .price{font-weight:700}
 body.home-ant .table-open{color:var(--ha-blue);font-weight:700;display:inline-flex;align-items:center;gap:3px;min-height:36px;padding:0 6px;border-radius:8px}
@@ -492,7 +492,7 @@ body.home-ant .btn-navy-ghost:hover{border-color:#fff;background:rgba(255,255,25
 
 /* Plain content sections (Pdf Tools / Temp Mail / Blog) */
 body.home-ant .ha-sec{padding-top:8px}
-body.home-ant .ha-pdf-hub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--ha-navy);color:#fff;border-radius:16px;padding:16px;text-decoration:none;margin-top:16px}
+body.home-ant .ha-pdf-hub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#0B1424;color:#fff;border-radius:16px;padding:16px;text-decoration:none;margin-top:16px}
 body.home-ant .ha-pdf-hub b{font-size:18px}
 body.home-ant .ha-pdf-hub span{color:#B9C8E8;font-size:14px}
 body.home-ant .ha-pdf-hub em{font-style:normal;background:var(--ha-blue);color:#fff;padding:9px 18px;border-radius:999px;font-weight:600;white-space:nowrap}

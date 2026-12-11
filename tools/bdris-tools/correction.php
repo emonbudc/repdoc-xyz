@@ -2794,7 +2794,7 @@ if ($cpDraftData) { ?>
 <div class="cp-captcha-row">
 <img id="cpCaptchaImg" src="data:image/png;base64,<?php echo cp_h($st['captcha']); ?>" alt="BDRIS captcha">
 <button type="button" class="btn btn-ghost cp-captcha-refresh" data-cp-captcha-refresh aria-label="নতুন ক্যাপচা নিন" title="নতুন ক্যাপচা নিন"><span class="mi" aria-hidden="true">refresh</span></button>
-<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" inputmode="numeric" autocomplete="off" placeholder="ক্যাপচা কোড *" value=""></label>
+<label class="field"><span class="bd-sr-only">ক্যাপচা কোড *</span><input name="captchaAns" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ক্যাপচা কোড *" value=""></label>
 <button type="submit" name="cp_action" value="search" class="btn btn-main"><span class="mi" aria-hidden="true">search</span><span class="cp-search-btn-txt">সার্চ করুন</span></button>
 </div>
 <?php } else { ?>

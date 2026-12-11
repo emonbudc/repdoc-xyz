@@ -97,6 +97,34 @@ $toolShort = [
     'officefiles' => 'Word / Excel',
 ];
 
+/* Navy card images — same set as the admin Dashboard (src/assets/image/dashboard/)
+   and All Generators page (src/assets/image/all-generators/). A missing file falls
+   back to the SVG watermark + short label. */
+$toolImages = [
+    'birth' => 'all-generators/birth-certificate.webp',
+    'birth-v2' => 'all-generators/birth-certificate-v2.webp',
+    'death' => 'all-generators/death-certificate.webp',
+    'bdris-tools' => 'dashboard/bdris-tools.webp',
+    'votersearch' => 'dashboard/votersearch.webp',
+    'votersearch-v2' => 'dashboard/votersearch-v2.webp',
+    'pdf-tools' => 'dashboard/pdf-tools.webp',
+    'pdf-voter' => 'dashboard/pdf-voter-list.webp',
+    'pdf-birth' => 'dashboard/pdf-birth-book.webp',
+    'nid' => 'all-generators/nid.webp',
+    'smartnid' => 'all-generators/smart-nid.webp',
+    'passport' => 'dashboard/passport-photo.webp',
+    'nidface' => 'dashboard/nid-face.webp',
+    'certificate' => 'all-generators/education-certificates.webp',
+    'prottoyon-tool' => 'all-generators/prottoyon.webp',
+    'cvmaker' => 'all-generators/cv-maker.webp',
+    'land' => 'dashboard/land-records.webp',
+    'dwamcbp' => 'all-generators/dwamcbp.webp',
+    'showcase' => 'dashboard/template-showcase.webp',
+    'offlinefiles' => 'dashboard/psd-ai-files.webp',
+    'officefiles' => 'dashboard/word-excel-files.webp',
+];
+$udcSiteRoot = dirname(__DIR__, 2);
+
 udc_page_start('ড্যাশবোর্ড', 'index.php');
 udc_notice();
 ?>
@@ -212,10 +240,21 @@ udc_notice();
     <div class="panel-head">সব টুলস <span class="count"><?= e(prottoyon_bn_digits((string) count($udcTools))) ?>টি</span></div>
     <div class="udc-tools-grid">
         <?php foreach ($udcTools as $t): ?>
+            <?php
+                $udcImg = '';
+                $udcRel = $toolImages[$t['key']] ?? '';
+                if ($udcRel !== '' && is_file($udcSiteRoot . '/src/assets/image/' . $udcRel)) {
+                    $udcImg = repdoc_url('src/assets/image/' . $udcRel);
+                }
+            ?>
             <a class="udc-tool-card" href="<?= e(repdoc_url($t['url'])) ?>">
-                <span class="udc-tool-visual">
-                    <svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($t['icon']) ?>"/></svg>
-                    <span class="tv"><?= e($toolShort[$t['key']] ?? $t['nav']) ?></span>
+                <span class="udc-tool-visual<?= $udcImg !== '' ? ' has-img' : '' ?>">
+                    <?php if ($udcImg !== ''): ?>
+                        <img src="<?= e($udcImg) ?>" alt="" loading="lazy">
+                    <?php else: ?>
+                        <svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($t['icon']) ?>"/></svg>
+                        <span class="tv"><?= e($toolShort[$t['key']] ?? $t['nav']) ?></span>
+                    <?php endif; ?>
                 </span>
                 <span class="udc-tool-name"><?= e($t['name']) ?></span>
             </a>

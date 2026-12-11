@@ -69,6 +69,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 
     $action = (string) ($_POST['action'] ?? 'save');
+
+    // G3-01: move up/down saves ONLY the reorder of stored rows;
+    // unsaved edits/removes in the same submit are not applied.
+    $moveUp = (string) ($_POST['move_up'] ?? '');
+    $moveDown = (string) ($_POST['move_down'] ?? '');
+    if ($moveUp !== '' || $moveDown !== '') {
+        $stored = repdoc_archive_items();
+        $target = $moveUp !== '' ? $moveUp : $moveDown;
+        foreach ($stored as $i => $row) {
+            if ((string) $i !== $target) continue;
+            $swap = $moveUp !== '' ? $i - 1 : $i + 1;
+            if ($swap >= 0 && $swap < count($stored)) {
+                $tmp = $stored[$swap]; $stored[$swap] = $stored[$i]; $stored[$i] = $tmp;
+            }
+            break;
+        }
+        $clean = [];
+        foreach ($stored as $row) { unset($row['_key']); $clean[] = $row; }
+        $result = repdoc_archive_save($clean);
+        flash_set($result['ok'] ? 'ok' : 'error', $result['ok']
+            ? 'ক্রম বদলানো হয়েছে। বাকি অসংরক্ষিত বদল সেভ হয়নি — সেভ বাটনে চাপুন।'
+            : 'ক্রম বদলানো যায়নি — আবার চেষ্টা করুন।');
+        $daFinish('document-archive.php');
+    }
     $titles = $_POST['title'] ?? [];
     $removes = $_POST['remove'] ?? [];
     if (!is_array($titles)) $titles = [];

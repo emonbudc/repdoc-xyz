@@ -3156,3 +3156,7 @@ body.admin-drawer-open { overflow: hidden; }
     .admin-body .quick-link { min-height: 44px; }
     .admin-body .adm-seg { min-height: 44px; }
 }
+
+.admin-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px 84px;color:#5B6B82;font-size:12.5px}
+@media(min-width:861px){.admin-footer{padding-bottom:18px}}
+.admin-pager{display:flex;align-items:center;gap:12px;justify-content:center;padding:14px 0;font-size:14px}

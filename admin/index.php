@@ -73,7 +73,7 @@ if ($db) {
         $attention[] = ['icon' => 'group', 'value' => number_format($stats['pending']), 'label' => 'ব্যবহারকারী অনুমোদনের অপেক্ষায়', 'href' => 'users.php?status=pending'];
     }
     if ($stats['pendingApps'] > 0) {
-        $attention[] = ['icon' => 'storefront', 'value' => number_format($stats['pendingApps']), 'label' => 'Entrepreneur আবেদন অপেক্ষায়', 'href' => 'entrepreneur.php?status=pending'];
+        $attention[] = ['icon' => 'storefront', 'value' => number_format($stats['pendingApps']), 'label' => 'উদ্যোক্তা আবেদন অপেক্ষায়', 'href' => 'entrepreneur.php?status=pending'];
     }
     try {
         $untils = $db->query('SELECT MAX(expires_at) AS until FROM subscription_grants GROUP BY user_id')->fetchAll(PDO::FETCH_COLUMN);
@@ -112,7 +112,7 @@ admin_notice();
         <a class="btn btn-primary btn-sm" href="users.php?status=pending">ব্যবহারকারী অনুমোদন (<?= number_format($stats['pending']) ?>)</a>
     <?php endif; ?>
     <?php if ($db && $stats['pendingApps'] > 0): ?>
-        <a class="btn btn-primary btn-sm" href="entrepreneur.php?status=pending">Entrepreneur আবেদন (<?= number_format($stats['pendingApps']) ?>)</a>
+        <a class="btn btn-primary btn-sm" href="entrepreneur.php?status=pending">উদ্যোক্তা আবেদন (<?= number_format($stats['pendingApps']) ?>)</a>
     <?php endif; ?>
 </div>
 
@@ -135,7 +135,7 @@ admin_notice();
         <div class="adm-hero-stats">
             <span class="hs"><span class="k">সক্রিয় ব্যবহারকারী</span><span class="v"><?= number_format($stats['approved']) ?></span></span>
             <span class="hs"><span class="k">অনুমোদনের অপেক্ষায়</span><span class="v"><?= number_format($stats['pending']) ?></span></span>
-            <span class="hs"><span class="k">Entrepreneur আবেদন</span><span class="v"><?= number_format($stats['pendingApps']) ?></span></span>
+            <span class="hs"><span class="k">উদ্যোক্তা আবেদন</span><span class="v"><?= number_format($stats['pendingApps']) ?></span></span>
             <span class="hs"><span class="k">ক্রেডিট সার্কুলেশন</span><span class="v"><?= number_format($stats['balance']) ?></span></span>
         </div>
     </div>
@@ -149,25 +149,6 @@ admin_notice();
             <div class="pm-name"><?= e(($dashMe['fullname'] ?? '') !== '' ? (string) $dashMe['fullname'] : (string) ($dashMe['email'] ?? 'Repdoc Admin')) ?></div>
             <div class="pm-meta">অ্যাডমিন প্যানেল · <a href="profile.php">আমার প্রোফাইল</a></div>
         </div>
-    </div>
-</div>
-
-<div class="stat-grid">
-    <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-users"/></svg></span>
-        <span class="stat-text"><span class="k">Total users</span><span class="v"><?= number_format($stats['users']) ?></span><span class="s"><?= number_format($stats['approved']) ?> active</span></span>
-    </div>
-    <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-id"/></svg></span>
-        <span class="stat-text"><span class="k">Pending approval</span><span class="v"><?= number_format($stats['pending']) ?></span><span class="s"><?= number_format($stats['pendingApps']) ?> entrepreneur apps</span></span>
-    </div>
-    <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
-        <span class="stat-text"><span class="k">Active users</span><span class="v"><?= number_format($stats['approved']) ?></span><span class="s">approved accounts</span></span>
-    </div>
-    <div class="stat-card">
-        <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-wallet"/></svg></span>
-        <span class="stat-text"><span class="k">Credits in circulation</span><span class="v"><?= number_format($stats['balance']) ?></span><span class="s">across all users</span></span>
     </div>
 </div>
 
@@ -196,8 +177,8 @@ admin_notice();
 
 <?php
 $dashSections = [
-    ['title' => 'Tools', 'items' => $dashTools],
-    ['title' => 'Generators', 'items' => $dashGenerators],
+    ['title' => 'টুলস', 'items' => $dashTools],
+    ['title' => 'জেনারেটর', 'items' => $dashGenerators],
 ];
 ?>
 <?php foreach ($dashSections as $section): ?>

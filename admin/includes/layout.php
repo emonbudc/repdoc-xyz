@@ -604,7 +604,7 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=4">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=21">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=22">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=7">
     <?php endif; ?>
@@ -869,6 +869,10 @@ function admin_page_end(): void
         </div>
     </div>
 
+    <footer class="admin-footer">
+        <span>Repdoc অ্যাডমিন · বগুড়া, বাংলাদেশ</span>
+        <span>সর্বশেষ হালনাগাদ: <?= e(strtr(date('d/m/Y', (int) filemtime(__FILE__)), ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯'])) ?></span>
+    </footer>
     <div class="admin-toasts" id="adminToasts" aria-live="polite"></div>
 
     <?php
@@ -1209,6 +1213,15 @@ function admin_page_end(): void
             });
         }
         window.repdocConfirm = repdocConfirm;
+        /* G3-02: switches in live forms save on toggle (Ajax + busy). */
+        document.addEventListener('change', function (ev) {
+            var input = ev.target;
+            if (!input || input.type !== 'checkbox' || !input.closest('.adm-switch')) return;
+            var form = input.closest('form[data-live]');
+            if (!form || form.dataset.liveBusy === '1') return;
+            input.setAttribute('aria-busy', 'true');
+            if (form.requestSubmit) form.requestSubmit();
+        });
 
         /* data-confirm on a form or its submitter: custom named confirm
            instead of native confirm(). Capture phase so it runs before

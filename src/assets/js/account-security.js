@@ -465,7 +465,7 @@
 
     /* ── Session countdown (mirrors 1h idle rule) ──────── */
     var timerEl = root.querySelector('[data-session-timer]');
-    var remain = 3599;
+    var remain = timerEl ? Math.max(0, Math.min(3599, parseInt(timerEl.getAttribute('data-remaining') || '3599', 10))) : 3599;
     function paintTimer() {
         if (!timerEl) return;
         var m = Math.floor(remain / 60), s = remain % 60;

@@ -32,6 +32,9 @@ $whereSql = $where !== [] ? ' WHERE ' . implode(' AND ', $where) : '';
 
 $rows = [];
 $view = null;
+$page = 1;
+$pageCount = 1;
+$filteredTotal = 0;
 $total = 0;
 $sentCount = 0;
 $failedCount = 0;
@@ -46,7 +49,14 @@ if ($db) {
         $st->execute([date('Y-m-d 00:00:00')]);
         $todayCount = (int) $st->fetchColumn();
 
-        $st = $db->prepare('SELECT id, user_id, to_email, subject, status, error, ip, created_at FROM mail_log' . $whereSql . ' ORDER BY id DESC LIMIT 300');
+        $cst = $db->prepare('SELECT COUNT(*) FROM mail_log' . $whereSql);
+        $cst->execute($params);
+        $filteredTotal = (int) $cst->fetchColumn();
+        $perPage = 50;
+        $pageCount = max(1, (int) ceil($filteredTotal / $perPage));
+        $page = max(1, min($pageCount, (int) ($_GET['page'] ?? 1)));
+        $offset = ($page - 1) * $perPage;
+        $st = $db->prepare('SELECT id, user_id, to_email, subject, status, error, ip, created_at FROM mail_log' . $whereSql . " ORDER BY id DESC LIMIT $perPage OFFSET $offset");
         $st->execute($params);
         $rows = $st->fetchAll();
 
@@ -186,5 +196,13 @@ admin_notice();
     </div>
 <?php endif; ?>
 
+<?php if ($pageCount > 1): ?>
+<nav class="admin-pager" aria-label="পেজ">
+    <?php $qs = http_build_query(array_filter(['q' => $q, 'status' => $status])); ?>
+    <?php if ($page > 1): ?><a class="btn btn-secondary btn-sm" href="emails.php?<?= e($qs . ($qs !== '' ? '&' : '') . 'page=' . ($page - 1)) ?>">আগের</a><?php endif; ?>
+    <span>পেজ <?= e(strtr((string) $page, ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯'])) ?> / <?= e(strtr((string) $pageCount, ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯'])) ?></span>
+    <?php if ($page < $pageCount): ?><a class="btn btn-secondary btn-sm" href="emails.php?<?= e($qs . ($qs !== '' ? '&' : '') . 'page=' . ($page + 1)) ?>">পরের</a><?php endif; ?>
+</nav>
+<?php endif; ?>
 <?php
 admin_page_end();

@@ -38,7 +38,7 @@ function gm_price_form(string $key, array $row, string $name): string
         <input type="number" name="price" min="0" required step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($name) ?> — ক্রেডিট মূল্য">
         <span class="unit">ক্রেডিট</span>
         <label class="adm-switch" title="চালু / বন্ধ" aria-label="চালু / বন্ধ">
-            <input type="checkbox" name="active" value="1"<?= !empty($row['active']) ? ' checked' : '' ?> onchange="this.form.requestSubmit()">
+            <input type="checkbox" name="active" value="1"<?= !empty($row['active']) ? ' checked' : '' ?>>
             <span class="track"></span>
         </label>
         <button type="submit" class="btn btn-primary btn-sm">সেভ</button>

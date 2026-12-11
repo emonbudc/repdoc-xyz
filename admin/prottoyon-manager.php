@@ -139,7 +139,7 @@ function pm_fee_form(string $key, array $row, string $title): string
         <input type="number" name="price" min="0" required step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($title) ?> — ফি (ক্রেডিট)">
         <span class="unit">ক্রেডিট</span>
         <label class="adm-switch" title="চালু / বন্ধ" aria-label="চালু / বন্ধ">
-            <input type="checkbox" name="active" value="1"<?= (int) ($row['active'] ?? 0) === 1 ? ' checked' : '' ?> onchange="this.form.requestSubmit()">
+            <input type="checkbox" name="active" value="1"<?= (int) ($row['active'] ?? 0) === 1 ? ' checked' : '' ?>>
             <span class="track"></span>
         </label>
         <button type="submit" class="btn btn-primary btn-sm">সেভ</button>

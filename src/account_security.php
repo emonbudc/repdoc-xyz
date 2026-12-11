@@ -598,7 +598,7 @@ if (!function_exists('repdoc_acctsec_render')) {
                 <div class="adm-info-rows">
                     <div class="adm-info-row"><span class="k">Idle timeout</span><span class="v">১ ঘণ্টা (শেষ কার্যকলাপ থেকে)</span></div>
                     <div class="adm-info-row"><span class="k">নতুন ডিভাইস যাচাই</span><span class="v">পুরনো ডিভাইসের অনুমোদন অথবা 2FA কোড</span></div>
-                    <div class="adm-info-row"><span class="k">এই সেশন শেষ হতে বাকি</span><span class="v" data-session-timer>৫৯:৫৯</span></div>
+                    <div class="adm-info-row"><span class="k">এই সেশন শেষ হতে বাকি</span><span class="v" data-session-timer data-remaining="<?= max(0, 3600 - (time() - (int) ($_SESSION['repdoc_last_activity'] ?? time()))) ?>">৫৯:৫৯</span></div>
                 </div>
                 <p class="acctsec-note">
                     <span class="material-icons" aria-hidden="true">info</span>

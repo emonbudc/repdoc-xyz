@@ -1033,56 +1033,11 @@ if ($role !== '') $activeFilters[] = ['label' => 'রোল: ' . ($role === 'adm
     </div>
 </div>
 
-<form class="panel" method="post" action="users.php">
-    <div class="panel-head">সাবস্ক্রিপশন — প্ল্যান ও পেমেন্ট সেটিংস</div>
-    <div class="panel-body">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="sub_settings">
-        <div class="field">
-            <label for="bkash_number">বিকাশ নম্বর (পেমেন্ট নেওয়ার)</label>
-            <input type="tel" id="bkash_number" name="bkash_number" value="<?= e($oldSubSettings['values']['bkash_number'] ?? $subSettings['bkash_number']) ?>" placeholder="01XXXXXXXXX" autocomplete="off" inputmode="tel"<?= ua_field_attrs($oldSubSettings['errors'], 'bkash_number', 'uerr-bkash') ?>>
-            <?= ua_field_error_html($oldSubSettings['errors'], 'bkash_number', 'uerr-bkash') ?>
-            <p class="admin-sub">সাবস্ক্রাইব পেইজে এই নম্বরটাই ব্যবহারকারীকে দেখানো হবে। খালি থাকলে পেইজে "নম্বর শীঘ্রই আসছে" দেখাবে।</p>
-        </div>
-        <?php foreach ($subPlanRows as $p): ?>
-            <?php $pk = (string) $p['key']; ?>
-            <div class="field-row">
-                <div class="field">
-                    <label for="ulabel_<?= e($pk) ?>">প্ল্যানের নাম (<?= e($pk) ?>)</label>
-                    <input type="text" id="ulabel_<?= e($pk) ?>" name="label_<?= e($pk) ?>" value="<?= e($oldSubSettings['values']['label_' . $pk] ?? $p['label']) ?>" required<?= ua_field_attrs($oldSubSettings['errors'], 'label_' . $pk, 'uerr-label-' . $pk) ?>>
-                    <?= ua_field_error_html($oldSubSettings['errors'], 'label_' . $pk, 'uerr-label-' . $pk) ?>
-                </div>
-                <div class="field">
-                    <label for="umonths_<?= e($pk) ?>">মেয়াদ (মাস)</label>
-                    <input type="number" id="umonths_<?= e($pk) ?>" name="months_<?= e($pk) ?>" value="<?= e($oldSubSettings['values']['months_' . $pk] ?? (string) (int) $p['months']) ?>" min="1" max="120" required inputmode="numeric"<?= ua_field_attrs($oldSubSettings['errors'], 'months_' . $pk, 'uerr-months-' . $pk) ?>>
-                    <?= ua_field_error_html($oldSubSettings['errors'], 'months_' . $pk, 'uerr-months-' . $pk) ?>
-                </div>
-                <div class="field">
-                    <label for="uprice_<?= e($pk) ?>">দাম (৳)</label>
-                    <input type="number" id="uprice_<?= e($pk) ?>" name="price_<?= e($pk) ?>" value="<?= e($oldSubSettings['values']['price_' . $pk] ?? (string) (int) $p['price']) ?>" min="0" max="100000" required inputmode="numeric"<?= ua_field_attrs($oldSubSettings['errors'], 'price_' . $pk, 'uerr-price-' . $pk) ?>>
-                    <?= ua_field_error_html($oldSubSettings['errors'], 'price_' . $pk, 'uerr-price-' . $pk) ?>
-                </div>
-            </div>
-        <?php endforeach; ?>
-        <label class="field checkbox-inline">
-            <input type="checkbox" name="subscription_only" value="1" aria-label="শুধু সাবস্ক্রিপশন মোড" <?= (isset($oldSubSettings['values']['subscription_only']) ? $oldSubSettings['values']['subscription_only'] === '1' : $subSettings['subscription_only']) ? 'checked' : '' ?>>
-            <strong>শুধু সাবস্ক্রিপশন মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
-        </label>
-        <div class="field">
-            <button type="submit" class="btn btn-primary">সেভ করুন</button>
-        </div>
-    </div>
-</form>
-
 <div class="panel">
-    <div class="panel-head">ক্রেডিট → সাবস্ক্রিপশন মাইগ্রেশন (একবারই)</div>
+    <div class="panel-head">সাবস্ক্রিপশন সেটিংস ও মাইগ্রেশন</div>
     <div class="panel-body">
-        <p>বর্তমানে <strong><?= ua_bn_num($migratable) ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট <?= ua_bn_money($migratableCredit) ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
-        <form method="post" action="users.php" data-confirm="সত্যিই <?= ua_bn_num($migratable) ?> জন ব্যবহারকারীর ব্যালেন্স (মোট <?= ua_bn_money($migratableCredit) ?>) সাবস্ক্রিপশনে রূপান্তর করবেন? এটি একবারের কাজ।" data-confirm-ok="হ্যাঁ, মাইগ্রেশন চালান">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="sub_migrate">
-            <button type="submit" class="btn btn-primary" <?= $migratable === 0 ? 'disabled' : '' ?>>মাইগ্রেশন চালান</button>
-        </form>
+        <p class="admin-sub">প্ল্যানের দাম, বিকাশ নম্বর, শুধু-সাবস্ক্রিপশন মোড ও ক্রেডিট মাইগ্রেশন এখন এক জায়গাতেই — সাবস্ক্রিপশন পেজে।</p>
+        <a class="btn btn-primary" href="subscriptions.php"><span class="material-icons" aria-hidden="true">workspace_premium</span> সাবস্ক্রিপশন পেজে যান</a>
     </div>
 </div>
 

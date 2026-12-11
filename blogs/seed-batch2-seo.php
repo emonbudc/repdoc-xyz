@@ -101,9 +101,16 @@ foreach ($ops as $slug => $op) {
     $c = (string) $p['content_html'];
     if (strpos($c, $op['marker']) !== false) { echo "SKIP $slug\n"; continue; }
     $anchor = '<h2>আরও পড়ুন</h2>';
-    if (substr_count($c, $anchor) !== 1) $anchor = '<h2>সাধারণ প্রশ্ন</h2>';
-    if (substr_count($c, $anchor) !== 1) { echo "NO ANCHOR $slug count=" . substr_count($c, $anchor) . "\n"; continue; }
-    $c = str_replace($anchor, $op['html'] . $anchor, $c);
+    if (substr_count($c, $anchor) === 1) {
+        $c = str_replace($anchor, $op['html'] . $anchor, $c);
+    } elseif (preg_match('/<h2[^>]*>সাধারণ প্রশ্ন<\/h2>/u', $c, $m) === 1) {
+        $c = str_replace($m[0], $op['html'] . $m[0], $c);
+    } else {
+        // Debug: show last h2s present in content.
+        preg_match_all('/<h2[^>]*>([^<]{1,60})<\/h2>/u', $c, $mm);
+        echo "NO ANCHOR $slug h2s=" . implode(' | ', array_slice($mm[1], -4)) . "\n";
+        continue;
+    }
     $d = $p; unset($d['cat_slug'], $d['cat_name']);
     $d['content_html'] = $c;
     $tags = array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $p['id']));

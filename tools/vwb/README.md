@@ -10,7 +10,21 @@ VWB (Vulnerable Women Benefit, আগে VGD) 2027–2029 চক্রের আ
 - **পেমেন্ট:** সবসময় মোবাইল ব্যাংকিং (ধরন লক করা)
 - **বয়স:** ২০–৪৯ (সরকারি ফরমের নিয়ম)
 
-## অবস্থা: লাইভ জমা (OTP যাচাই বাকি)
+## অবস্থা: লাইভ জমা (OTP যাচাই বাকি) + রিবিল্ড ফেজ ১
+
+> **রিবিল্ড (branch `vwb-rebuild`, 2026-12-12) — ফেজ ১ সম্পূর্ণ:**
+> ড্রাফট স্টোর + ফি API যোগ হয়েছে। `vwb_applications` টেবিল
+> (`src/bootstrap.php` মাইগ্রেশন, স্কিমা `2026-12-12-2`; SQL ডকুমেন্টেশন
+> `lib/vwb_applications.sql`), API `lib/vwb_applications.php`
+> (meta/list/get/save/delete/check/submission/geo/branches/banks/grants/
+> balance), গার্ড এখন admin **অথবা** admin-অনুমোদিত ব্যবহারকারী
+> (`lib/vwb_access.php`, `users.vwb_access`)। ফি **৳৫, শুধুমাত্র সরকারি
+> জমা নিশ্চিত হলে, একবারই** — submission এন্ডপয়েন্টে একটাই ট্রানজাকশনে
+> কাটে (fee_deducted=0 গার্ড + ব্যালেন্স ≥৫ গার্ড + লেজার রো
+> `ref='vwb_application:<id>'`)। ড্রাফট সেভ/এডিট/ব্যর্থ জমায় ফি কাটে না।
+> NID ছবি, OTP, পাসওয়ার্ড কখনো সংরক্ষণ করা হয় না। পুরনো এক-পাতার ফরম
+> (`index.php`) ও `vwb_api.php` ফ্লো অপরিবর্তিত — ফেজ ২-এ `list.php` /
+> `view.php` যোগ হবে।
 
 generateOtp + জমা — আসল সার্ভারে যায়। OTP যাচাইয়ের এন্ডপয়েন্ট এখনো
 জানা যায়নি (স্টাব, দেখুন নিচে)।

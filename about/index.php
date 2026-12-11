@@ -10,6 +10,17 @@ declare(strict_types=1);
  * identical to the rest of the public site.
  */
 
+// Guest page-cache readiness (same pattern as the homepage): when the
+// request carries no session cookie, the visitor is a guest and the
+// rendered page contains nothing per-user — so skip the session
+// entirely (no Set-Cookie, no no-store limiter) and mark the response
+// edge-cacheable for the Cloudflare guest cache rule. Requests WITH
+// the cookie keep the exact previous behaviour (session, no-store).
+$__aboutGuestCache = !isset($_COOKIE['repdoc_sid']) || (string) $_COOKIE['repdoc_sid'] === '';
+if ($__aboutGuestCache) {
+    define('REPDOC_NO_AUTO_SESSION', true);
+}
+
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
@@ -22,6 +33,10 @@ $CANON     = repdoc_canonical('about/');
 $HOME      = repdoc_url('/');
 $LOGIN_URL = repdoc_url('public/login/');
 $APPLY_URL = repdoc_url('Entrepreneur/apply/');
+
+if ($__aboutGuestCache && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=3600');
+}
 
 $currentUser = current_user();
 $dashUrl     = $currentUser !== null ? repdoc_panel_home() : $LOGIN_URL;

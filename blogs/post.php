@@ -23,6 +23,17 @@ declare(strict_types=1);
  * for everyone logged in.
  */
 
+// Guest page-cache readiness (same pattern as the homepage): when the
+// request carries no session cookie, the visitor is a guest and the
+// rendered page contains nothing per-user — so skip the session
+// entirely (no Set-Cookie, no no-store limiter) and mark the response
+// edge-cacheable for the Cloudflare guest cache rule. Requests WITH
+// the cookie keep the exact previous behaviour (session, no-store).
+$__postGuestCache = !isset($_COOKIE['repdoc_sid']) || (string) $_COOKIE['repdoc_sid'] === '';
+if ($__postGuestCache) {
+    define('REPDOC_NO_AUTO_SESSION', true);
+}
+
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/blog.php';
@@ -71,6 +82,10 @@ if ($post === null) {
 </html>
     <?php
     exit;
+}
+
+if ($__postGuestCache && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=3600');
 }
 
 $postId = (int) $post['id'];

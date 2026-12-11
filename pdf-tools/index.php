@@ -9,6 +9,17 @@ declare(strict_types=1);
  * page; individual tool pages keep _chrome.php + app.css unchanged.
  */
 
+// Guest page-cache readiness (same pattern as the homepage): when the
+// request carries no session cookie, the visitor is a guest and the
+// rendered page contains nothing per-user — so skip the session
+// entirely (no Set-Cookie, no no-store limiter) and mark the response
+// edge-cacheable for the Cloudflare guest cache rule. Requests WITH
+// the cookie keep the exact previous behaviour (session, no-store).
+$__pdfGuestCache = !isset($_COOKIE['repdoc_sid']) || (string) $_COOKIE['repdoc_sid'] === '';
+if ($__pdfGuestCache) {
+    define('REPDOC_NO_AUTO_SESSION', true);
+}
+
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/pdf_tools.php';
@@ -17,6 +28,9 @@ require_once dirname(__DIR__) . '/src/pdf_tools_public.php';
 $SEO_TITLE = 'Pdf Tools — ফ্রি অনলাইন PDF টুলস | Repdoc';
 $SEO_DESC  = 'PDF মার্জ, স্প্লিট, কমপ্রেস, রোটেট, ওয়াটারমার্ক, PDF থেকে JPG ও JPG থেকে PDFসহ ১৫টি ফ্রি অনলাইন PDF টুল — লগইন ছাড়াই, ফাইল সংরক্ষণ হয় না।';
 $CANON     = repdoc_canonical('pdf-tools/');
+if ($__pdfGuestCache && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=3600');
+}
 $defs      = pdf_pub_defs();
 $cats      = pdf_pub_categories();
 

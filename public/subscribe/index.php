@@ -12,10 +12,24 @@ declare(strict_types=1);
  * free behind the ad gate — subscribers skip the ads.
  */
 
+// Guest page-cache readiness (same pattern as the homepage): when the
+// request carries no session cookie, the visitor is a guest and the
+// rendered page contains nothing per-user — so skip the session
+// entirely (no Set-Cookie, no no-store limiter) and mark the response
+// edge-cacheable for the Cloudflare guest cache rule. Requests WITH
+// the cookie keep the exact previous behaviour (session, no-store).
+$__subGuestCache = !isset($_COOKIE['repdoc_sid']) || (string) $_COOKIE['repdoc_sid'] === '';
+if ($__subGuestCache) {
+    define('REPDOC_NO_AUTO_SESSION', true);
+}
+
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/nav.php';
 repdoc_security_headers();
+if ($__subGuestCache && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=3600');
+}
 
 $settings = repdoc_subscription_settings();
 $plans = $settings['plans'];
@@ -74,7 +88,7 @@ $daysLeft = $active && $until ? max(0, (int) ceil(((int) strtotime((string) $unt
 
 $SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — সব জেনারেটর মাসিক ৩০০ টাকা থেকে';
 $SEO_DESC  = 'Repdoc-এর ফরম-ভিত্তিক ডকুমেন্ট জেনারেটরের সাবস্ক্রিপশন প্ল্যান: মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা। মেয়াদে সব জেনারেটর আনলিমিটেড।';
-$CANON     = repdoc_url('public/subscribe/');
+$CANON     = repdoc_canonical('public/subscribe/');
 
 /* The page's visible FAQ section and its FAQPage JSON-LD share this one
  * source, so the schema can never drift from what visitors read. 'a' is

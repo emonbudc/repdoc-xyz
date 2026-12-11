@@ -24,6 +24,16 @@ if (!defined('REPDOC_LOVE')) {
     define('REPDOC_LOVE', REPDOC_ROOT . DIRECTORY_SEPARATOR . 'love');
 }
 
+// Schema version gate: repdoc_db() runs repdoc_ensure_schema() (full
+// CREATE TABLE IF NOT EXISTS + column-migration checks) only when the
+// flag file in love/ does not carry this version, instead of on every
+// request. IMPORTANT: bump this version whenever tables or columns are
+// added to repdoc_ensure_schema(), or the new DDL will never run on a
+// host whose flag file already matches.
+if (!defined('REPDOC_SCHEMA_VERSION')) {
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-1');
+}
+
 // ── Server-side config (hosting only, never committed) ─────────────
 // love/hosting-config.php is generated at deploy time from GitHub Secrets
 // (see .github/workflows/deploy.yml) and excluded from Git + FTP sync.
@@ -107,6 +117,10 @@ if (!function_exists('repdoc_security_headers')) {
         // Hide PHP version where feasible (see also expose_php=Off recommendation).
         if (function_exists('header_remove')) @header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
+        // HSTS baseline (the root .htaccess asks for includeSubDomains +
+        // preload too, but .htaccess uploads are rejected by the host FTP,
+        // so the header is also sent from PHP where it always applies).
+        header('Strict-Transport-Security: max-age=31536000');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
@@ -587,9 +601,10 @@ if (!function_exists('repdoc_session')) {
     }
 }
 // A page may opt out of the automatic session start by defining
-// REPDOC_NO_AUTO_SESSION before including this file. Only the guest
-// homepage (index.php) does this, and only when the request carries no
-// session cookie, so Cloudflare can edge-cache the guest response: with
+// REPDOC_NO_AUTO_SESSION before including this file. Public pages do
+// this only when the request carries no session cookie (guest
+// homepage, blog list/post, Pdf Tools hub, About, Subscribe), so
+// Cloudflare can edge-cache the guest response: with
 // no session_start() there is no Set-Cookie and no no-store cache
 // limiter. Anything that truly needs a session (captcha verify, login)
 // starts it explicitly itself, as it already does.
@@ -744,10 +759,19 @@ function repdoc_db(): ?PDO
 
     $pdo = repdoc_uses_mysql() ? repdoc_mysql_pdo() : repdoc_sqlite_pdo(CENTRAL_DB_PATH, true);
     if ($pdo instanceof PDO) {
-        try {
-            repdoc_ensure_schema($pdo);
-        } catch (Throwable $e) {
-            // Leave the connection; callers surface their own errors.
+        // Skip the DDL checks when the schema flag already matches the
+        // current version (see REPDOC_SCHEMA_VERSION). Fail-open: any
+        // flag read/write problem simply runs ensure as before.
+        $schemaFlag = REPDOC_LOVE . DIRECTORY_SEPARATOR . 'schema_version.txt';
+        $schemaCurrent = is_file($schemaFlag)
+            && trim((string) @file_get_contents($schemaFlag)) === REPDOC_SCHEMA_VERSION;
+        if (!$schemaCurrent) {
+            try {
+                repdoc_ensure_schema($pdo);
+                @file_put_contents($schemaFlag, REPDOC_SCHEMA_VERSION . "\n", LOCK_EX);
+            } catch (Throwable $e) {
+                // Leave the connection; callers surface their own errors.
+            }
         }
     }
     return $pdo;

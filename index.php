@@ -55,7 +55,7 @@ $__homeFaq = [
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/webp" href="/public/icon-192.webp">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/anek-bangla-bengali.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/material-icons-sub.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/material-icons-sub2.woff2">
 <?php $__fontsCss = __DIR__ . '/src/assets/fonts/fonts.css'; if (is_file($__fontsCss)) { echo '<style>/* self-hosted fonts (PageSpeed) */', file_get_contents($__fontsCss), '</style>'; } ?>
 <?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
 <?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>

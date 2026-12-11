@@ -60,8 +60,7 @@ $__homeFaq = [
 <?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
 <?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
 <?php foreach (['homepage','header'] as $__css) { $__p = __DIR__ . '/src/assets/css/' . $__css . '.css'; if (is_file($__p)) { echo '<style>/* ' . $__css . '.css inlined (PageSpeed) */', file_get_contents($__p), '</style>'; } } ?>
-<script src="/src/assets/js/auto-animate.min.js?v=1" defer></script>
-<script src="/src/assets/js/homepage.js?v=1" defer></script>
+<script>window.addEventListener('load',function(){var l=function(){['auto-animate.min','homepage'].forEach(function(n){var s=document.createElement('script');s.src='/src/assets/js/'+n+'.js?v=2';s.async=false;document.body.appendChild(s);});};if('requestIdleCallback' in window){requestIdleCallback(l,{timeout:1500});}else{setTimeout(l,200);}});</script>
 <?php
 // FAQPage JSON-LD — generated from the same $__homeFaq array that the FAQ
 // section below renders, so schema and visible text always match.

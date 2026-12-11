@@ -609,3 +609,6 @@ body.home-ant .dk-nav.on{background:#1E4FE0;color:#fff}
 body.home-ant .dk-main{flex:1;padding:16px;background:#F3F6FC;display:flex;flex-direction:column;gap:10px;min-width:0}
 body.home-ant .dk-greet{font-family:"Anek Bangla",sans-serif;font-size:19px;font-weight:700}
 body.home-ant .dk-greet-sub{font-size:12px;color:#5B6B84;margin:0}
+
+/* PageSpeed: skip style/layout/paint for below-fold sections until near viewport */
+body.home-ant .ha-sec,body.home-ant .table-card,body.home-ant .app-band,body.home-ant .join-band{content-visibility:auto;contain-intrinsic-size:auto 600px}

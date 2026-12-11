@@ -154,7 +154,6 @@ if (!function_exists('repdoc_render_tool_header')) {
             if (__headV2) {
                 var __onScrollHeadV2 = function () { __headV2.classList.toggle('s', window.scrollY > 20); };
                 window.addEventListener('scroll', __onScrollHeadV2, { passive: true });
-                requestAnimationFrame(__onScrollHeadV2);
             }
         </script>
         <?php

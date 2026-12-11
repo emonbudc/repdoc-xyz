@@ -1077,11 +1077,14 @@
 
 .adm-profile-grid {
     display: grid;
-    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 860px;
     gap: 14px;
     align-items: start;
 }
 .adm-p-account { grid-column: 1; grid-row: 1; }
+.adm-p-account .panel-head .btn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.adm-p-account .panel-head .btn .material-icons { font-size: 16px; }
 .adm-p-form { grid-column: 2; grid-row: 1; }
 .adm-p-pass { grid-column: 2; grid-row: 2; }
 .adm-profile-grid .panel { margin-bottom: 0; }

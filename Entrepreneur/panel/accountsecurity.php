@@ -11,7 +11,10 @@ require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__, 2) . '/src/account_security.php';
 
 $me = current_user();
-repdoc_acctsec_handle_ajax($me);
+if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
+    repdoc_acctsec_handle_ajax($me);
+}
+repdoc_acctsec_handle_plain($me, repdoc_url('Entrepreneur/panel/accountsecurity.php'), '#');
 
 udc_page_start('সিকিউরিটি সেন্টার', 'accountsecurity.php');
 udc_notice();

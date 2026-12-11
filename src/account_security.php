@@ -168,6 +168,121 @@ if (!function_exists('repdoc_acctsec_handle_ajax')) {
     }
 }
 
+if (!function_exists('repdoc_acctsec_handle_plain')) {
+    /**
+     * No-JS fallback for the security forms (G1-07): a plain POST (no
+     * X-Requested-With) for password / totp_confirm / totp_disable is
+     * handled with the same rules as the Ajax handler, then flash +
+     * redirect back. Other actions (e.g. profile) are left untouched
+     * for the caller's own handler, CSRF included. Never returns when
+     * it handles an action.
+     */
+    function repdoc_acctsec_handle_plain(array $me, string $backUrl, string $hashPrefix): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST'
+            || ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
+            return;
+        }
+        $action = (string) ($_POST['action'] ?? '');
+        if (!in_array($action, ['password', 'totp_confirm', 'totp_disable'], true)) {
+            return;
+        }
+        $view = $action === 'password' ? 'password' : 'totp';
+        $back = $backUrl . $hashPrefix . $view;
+        if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+            flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
+            redirect($back);
+        }
+        $userId = (int) $me['id'];
+        $db = repdoc_db();
+
+        if ($action === 'password') {
+            $limit = repdoc_rate_limit('acctsec_password', (string) $userId, 10, 900);
+            if (!$limit['ok']) {
+                flash_set('error', 'অনেকবার চেষ্টা করা হয়েছে। ' . max(1, (int) ceil(((int) $limit['retry_after']) / 60)) . ' মিনিট পর আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            $row = repdoc_user_by_id($userId);
+            $current = (string) ($_POST['current_password'] ?? '');
+            $new = (string) ($_POST['new_password'] ?? '');
+            $confirm = (string) ($_POST['confirm_password'] ?? '');
+            if ($row === null || !$db) {
+                flash_set('error', 'পাসওয়ার্ড বদল হয়নি — আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            if (!password_verify($current, (string) ($row['password'] ?? ''))) {
+                flash_set('error', 'বর্তমান পাসওয়ার্ড ভুল।');
+                redirect($back);
+            }
+            if (strlen($new) < 8) {
+                flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
+                redirect($back);
+            }
+            if ($new === $current) {
+                flash_set('error', 'নতুন পাসওয়ার্ড আগেরটার মতো হতে পারবে না।');
+                redirect($back);
+            }
+            if ($new !== $confirm) {
+                flash_set('error', 'দুটি পাসওয়ার্ড মিলছে না।');
+                redirect($back);
+            }
+            try {
+                $db->prepare('UPDATE users SET password = ? WHERE id = ?')
+                   ->execute([password_hash($new, PASSWORD_DEFAULT), $userId]);
+                repdoc_device_unbind($userId);
+            } catch (Throwable $ex) {
+                flash_set('error', 'পাসওয়ার্ড বদল হয়নি — আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                @session_regenerate_id(true);
+            }
+            flash_set('ok', 'পাসওয়ার্ড বদলানো হয়েছে। সব ডিভাইস unbind হয়ে গেছে — পরের লগইনে এই ডিভাইস আবার বাঁধা হবে।');
+            redirect($back);
+        }
+
+        if ($action === 'totp_confirm') {
+            $secret = (string) ($_SESSION['repdoc_totp_setup_secret'] ?? '');
+            if ($secret === '') {
+                flash_set('error', '2FA সেটআপ শুরু করা যায়নি — এই ধাপের জন্য JavaScript চালু করে আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            $matched = repdoc_totp_match_step($secret, (string) ($_POST['code'] ?? ''));
+            if ($matched === null) {
+                flash_set('error', 'কোড মিলছে না, আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            if (!repdoc_totp_enroll($userId, $secret, $matched)) {
+                flash_set('error', 'সেটআপ সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            unset($_SESSION['repdoc_totp_setup_secret']);
+            flash_set('ok', '2FA চালু হয়েছে।');
+            redirect($back);
+        }
+
+        $result = repdoc_totp_verify($userId, (string) ($_POST['code'] ?? ''));
+        if ($result['status'] === 'ok') {
+            if (!repdoc_totp_remove($userId)) {
+                flash_set('error', '2FA বন্ধ করা যায়নি — আবার চেষ্টা করুন।');
+                redirect($back);
+            }
+            flash_set('ok', '2FA বন্ধ করা হয়েছে।');
+            redirect($back);
+        }
+        if ($result['status'] === 'replay') {
+            flash_set('error', 'এই কোডটি ইতিমধ্যে ব্যবহার হয়ে গেছে — অ্যাপে নতুন কোড আসা পর্যন্ত অপেক্ষা করুন।');
+        } elseif ($result['status'] === 'locked') {
+            flash_set('error', 'অনেকবার ভুল কোড — ' . (int) ($result['minutes'] ?? 30) . ' মিনিট পর আবার চেষ্টা করুন।');
+        } elseif ($result['status'] === 'invalid') {
+            flash_set('error', 'কোডটি সঠিক নয়। আরও ' . (int) ($result['remaining'] ?? 0) . ' বার ভুল হলে কোড যাচাই সাময়িকভাবে লক হয়ে যাবে।');
+        } else {
+            flash_set('error', (string) ($result['error'] ?? 'কোড যাচাই করা যাচ্ছে না।'));
+        }
+        redirect($back);
+    }
+}
+
 if (!function_exists('repdoc_acctsec_bn_date')) {
     function repdoc_acctsec_bn_date(string $value): string
     {
@@ -198,7 +313,7 @@ if (!function_exists('repdoc_acctsec_render')) {
                                                     '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
 <?php if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')): ?><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"><?php endif; ?>
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=6')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=7')) ?>">
 <div class="acctsec" id="acctsec"
      data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
      data-reset-url="<?= e(repdoc_url('public/2fa-reset/')) ?>">
@@ -243,6 +358,7 @@ if (!function_exists('repdoc_acctsec_render')) {
     </div>
 
     <?php endif; ?>
+    <noscript><p class="acctsec-note"><span class="material-icons" aria-hidden="true">info</span> JavaScript বন্ধ আছে — পাসওয়ার্ড বদল ও 2FA বন্ধ করা যাবে, তবে নতুন 2FA চালু করতে JavaScript লাগবে।</p></noscript>
     <div data-view="list">
         <div class="acctsec-list-card">
             <button type="button" class="acctsec-row" data-open="password">
@@ -299,24 +415,25 @@ if (!function_exists('repdoc_acctsec_render')) {
                 <h2 tabindex="-1">পাসওয়ার্ড পরিবর্তন</h2>
             </div>
             <div class="panel-body">
-                <div class="acctsec-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
-                <form class="acctsec-form" data-form="password" novalidate>
+                <form class="acctsec-form" data-form="password" method="post" action="<?= e((string) ($_SERVER['SCRIPT_NAME'] ?? '')) ?>" novalidate>
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="password">
                     <div class="acctsec-banner-ok" data-success hidden role="status"></div>
                     <div class="field">
                         <label for="acctsec-current">বর্তমান পাসওয়ার্ড</label>
                         <span class="acctsec-input-wrap">
-                            <input type="password" id="acctsec-current" name="current_password"
+                            <input type="password" id="acctsec-current" name="current_password" aria-describedby="acctsec-err-current"
                                    placeholder="বর্তমান পাসওয়ার্ড দিন" autocomplete="current-password">
                             <button type="button" class="acctsec-eye" data-eye aria-label="পাসওয়ার্ড দেখান">
                                 <span class="material-icons" aria-hidden="true">visibility</span>
                             </button>
                         </span>
-                        <p class="acctsec-error" data-error="current_password" hidden></p>
+                        <p class="acctsec-error" id="acctsec-err-current" data-error="current_password" role="alert" hidden></p>
                     </div>
                     <div class="field">
                         <label for="acctsec-new">নতুন পাসওয়ার্ড</label>
                         <span class="acctsec-input-wrap">
-                            <input type="password" id="acctsec-new" name="new_password"
+                            <input type="password" id="acctsec-new" name="new_password" aria-describedby="acctsec-err-new" minlength="8"
                                    placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" autocomplete="new-password">
                             <button type="button" class="acctsec-eye" data-eye aria-label="পাসওয়ার্ড দেখান">
                                 <span class="material-icons" aria-hidden="true">visibility</span>
@@ -326,18 +443,18 @@ if (!function_exists('repdoc_acctsec_render')) {
                             <span></span><span></span><span></span><span></span>
                             <em data-meter-label></em>
                         </div>
-                        <p class="acctsec-error" data-error="new_password" hidden></p>
+                        <p class="acctsec-error" id="acctsec-err-new" data-error="new_password" role="alert" hidden></p>
                     </div>
                     <div class="field">
                         <label for="acctsec-confirm">নতুন পাসওয়ার্ড আবার লিখুন</label>
                         <span class="acctsec-input-wrap">
-                            <input type="password" id="acctsec-confirm" name="confirm_password"
+                            <input type="password" id="acctsec-confirm" name="confirm_password" aria-describedby="acctsec-err-confirm"
                                    placeholder="নতুন পাসওয়ার্ড আবার লিখুন" autocomplete="new-password">
                             <button type="button" class="acctsec-eye" data-eye aria-label="পাসওয়ার্ড দেখান">
                                 <span class="material-icons" aria-hidden="true">visibility</span>
                             </button>
                         </span>
-                        <p class="acctsec-error" data-error="confirm_password" hidden></p>
+                        <p class="acctsec-error" id="acctsec-err-confirm" data-error="confirm_password" role="alert" hidden></p>
                     </div>
                     <p class="acctsec-caps" data-caps hidden>
                         <span class="material-icons" aria-hidden="true">keyboard_capslock</span> Caps Lock চালু আছে
@@ -367,7 +484,6 @@ if (!function_exists('repdoc_acctsec_render')) {
                 </span>
             </div>
             <div class="panel-body">
-                <div class="acctsec-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="acctsec-banner-ok" data-totp-success hidden role="status"></div>
 
                 <div data-totp-off <?= $enrolled ? 'hidden' : '' ?>>
@@ -381,23 +497,29 @@ if (!function_exists('repdoc_acctsec_render')) {
                         <div class="acctsec-qr" data-qr>
                             <span class="acctsec-spinner acctsec-spinner-dark"></span>
                         </div>
+                        <div class="acctsec-secret-error" data-secret-error role="alert" hidden>
+                            <span>QR / সিক্রেট কী লোড হয়নি।</span>
+                            <button type="button" class="btn btn-secondary btn-sm" data-secret-retry>আবার চেষ্টা করুন</button>
+                        </div>
                         <p class="acctsec-secret-label">স্ক্যান না হলে এই কী অ্যাপে লিখুন — গোপন রাখুন</p>
                         <div class="acctsec-secret">
                             <code data-secret>····</code>
-                            <button type="button" class="acctsec-copy" data-copy aria-label="সিক্রেট কী কপি করুন">
+                            <button type="button" class="acctsec-copy" data-copy disabled aria-label="সিক্রেট কী কপি করুন">
                                 <span class="material-icons" aria-hidden="true">content_copy</span>
                             </button>
                         </div>
-                        <button type="button" class="btn btn-primary acctsec-submit" data-totp-next>
+                        <button type="button" class="btn btn-primary acctsec-submit" data-totp-next disabled>
                             <span class="acctsec-spinner" hidden></span><span>স্ক্যান হয়েছে, পরের ধাপ</span>
                         </button>
                     </div>
-                    <form data-form="totp-confirm" data-totp-step="2" hidden novalidate>
+                    <form data-form="totp-confirm" data-totp-step="2" method="post" action="<?= e((string) ($_SERVER['SCRIPT_NAME'] ?? '')) ?>" hidden novalidate>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="totp_confirm">
                         <div class="field">
                             <label for="acctsec-totp-code">অ্যাপের ৬ ডিজিটের কোড</label>
-                            <input type="text" id="acctsec-totp-code" name="code" class="acctsec-code"
+                            <input type="text" id="acctsec-totp-code" name="code" class="acctsec-code" aria-describedby="acctsec-err-totp-code"
                                    inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-                            <p class="acctsec-error" data-error="totp_code" hidden></p>
+                            <p class="acctsec-error" id="acctsec-err-totp-code" data-error="totp_code" role="alert" hidden></p>
                         </div>
                         <button type="submit" class="btn btn-primary acctsec-submit" data-submit>
                             <span class="acctsec-spinner" hidden></span><span data-submit-label>2FA চালু করুন</span>
@@ -410,12 +532,14 @@ if (!function_exists('repdoc_acctsec_render')) {
                     <p class="acctsec-lead" data-totp-since>
                         চালু হয়েছে: <?= $enrolled ? e(repdoc_acctsec_bn_date($state['totp_enrolled_at'])) : '' ?>
                     </p>
-                    <form data-form="totp-disable" novalidate>
+                    <form data-form="totp-disable" method="post" action="<?= e((string) ($_SERVER['SCRIPT_NAME'] ?? '')) ?>" novalidate>
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="totp_disable">
                         <div class="field">
                             <label for="acctsec-totp-disable-code">বন্ধ করতে বর্তমান কোড দিন</label>
-                            <input type="text" id="acctsec-totp-disable-code" name="code" class="acctsec-code"
+                            <input type="text" id="acctsec-totp-disable-code" name="code" class="acctsec-code" aria-describedby="acctsec-err-totp-disable"
                                    inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-                            <p class="acctsec-error" data-error="totp_disable_code" hidden></p>
+                            <p class="acctsec-error" id="acctsec-err-totp-disable" data-error="totp_disable_code" role="alert" hidden></p>
                         </div>
                         <button type="submit" class="btn acctsec-btn-danger-outline acctsec-submit" data-submit>
                             <span class="acctsec-spinner" hidden></span><span data-submit-label>2FA বন্ধ করুন</span>
@@ -437,7 +561,6 @@ if (!function_exists('repdoc_acctsec_render')) {
                 <h2 tabindex="-1">লগড ইন ব্রাউজার</h2>
             </div>
             <div class="panel-body">
-                <div class="acctsec-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div data-device-body>
                     <?php if ($state['device_bound']): ?>
                     <div class="acctsec-device-row">
@@ -524,7 +647,7 @@ if (!function_exists('repdoc_acctsec_render')) {
     <div class="acctsec-toasts" data-toasts aria-live="polite"></div>
 </div>
 <script>window.__acctsecCsrf = <?= json_encode(csrf_token()) ?>;</script>
-<script defer src="<?= e(repdoc_url('src/assets/js/account-security.js?v=2')) ?>"></script>
+<script defer src="<?= e(repdoc_url('src/assets/js/account-security.js?v=3')) ?>"></script>
         <?php
     }
 }
@@ -541,7 +664,7 @@ if (!function_exists('repdoc_profile_section_tabs')) {
     {
         ?>
 <?php if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')): ?><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"><?php endif; ?>
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=6')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=7')) ?>">
 <div class="profile-sections" role="tablist" aria-label="প্রোফাইল অংশ">
     <button type="button" role="tab" id="tab-personal" aria-selected="true"
             aria-controls="section-personal" data-profile-tab="personal">
@@ -556,8 +679,7 @@ if (!function_exists('repdoc_profile_section_tabs')) {
 (function () {
     var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-profile-tab]'));
     if (!tabs.length) return;
-    var loaded = {};
-    function show(name, focus) {
+    function show(name, focus, push) {
         tabs.forEach(function (t) {
             var on = t.getAttribute('data-profile-tab') === name;
             t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -567,26 +689,22 @@ if (!function_exists('repdoc_profile_section_tabs')) {
         document.querySelectorAll('[data-profile-section]').forEach(function (s) {
             s.hidden = s.getAttribute('data-profile-section') !== name;
         });
-        if (history.replaceState) history.replaceState(null, '', '#' + name);
-        if (name === 'security' && !loaded.security) {
-            loaded.security = true;
-            var sec = document.querySelector('[data-profile-section="security"]');
-            if (sec) {
-                sec.classList.add('profile-section-loading');
-                setTimeout(function () { sec.classList.remove('profile-section-loading'); }, 400);
-            }
-        }
+        if (push && history.pushState) history.pushState(null, '', '#' + name);
     }
     tabs.forEach(function (t, i) {
-        t.addEventListener('click', function () { show(t.getAttribute('data-profile-tab'), false); });
+        t.addEventListener('click', function () { show(t.getAttribute('data-profile-tab'), false, true); });
         t.addEventListener('keydown', function (ev) {
             if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
             ev.preventDefault();
             var next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-            show(next.getAttribute('data-profile-tab'), true);
+            show(next.getAttribute('data-profile-tab'), true, true);
         });
     });
-    show(location.hash === '#security' ? 'security' : 'personal', false);
+    window.addEventListener('popstate', function () {
+        if (location.hash.indexOf('#security') === 0) show('security', false, false);
+        else if (location.hash === '#personal' || location.hash === '') show('personal', false, false);
+    });
+    show(location.hash.indexOf('#security') === 0 ? 'security' : 'personal', false, false);
 })();
 </script>
         <?php
@@ -653,8 +771,8 @@ if (!function_exists('repdoc_profile_edit_pen')) {
     function repdoc_profile_edit_pen(): void
     {
         ?>
-<button type="button" class="profile-edit-pen" data-profile-edit-open aria-label="তথ্য এডিট করুন" title="তথ্য এডিট করুন">
-    <span class="material-icons" aria-hidden="true">edit</span>
+<button type="button" class="profile-edit-pen" data-profile-edit-open>
+    <span class="material-icons" aria-hidden="true">edit</span><span>তথ্য এডিট করুন</span>
 </button>
         <?php
     }
@@ -668,7 +786,9 @@ if (!function_exists('repdoc_profile_edit_modal')) {
 <div class="acctsec-modal" data-modal="profile-edit" hidden>
     <div class="acctsec-modal-card profile-edit-card" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
         <h3 id="profile-edit-title">তথ্য এডিট করুন</h3>
-        <form data-form="profile-edit" enctype="multipart/form-data" novalidate>
+        <form data-form="profile-edit" method="post" action="<?= e((string) ($_SERVER['SCRIPT_NAME'] ?? '')) ?>" enctype="multipart/form-data" novalidate>
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="profile">
             <div class="profile-edit-photo">
                 <img src="<?= e($avatarSrc) ?>" alt="" data-edit-preview>
                 <label class="btn btn-secondary btn-sm profile-edit-pick">
@@ -681,18 +801,18 @@ if (!function_exists('repdoc_profile_edit_modal')) {
                 </label>
                 <?php endif; ?>
             </div>
-            <p class="acctsec-error" data-error="photo" hidden></p>
+            <p class="acctsec-error" id="profile-err-photo" data-error="photo" role="alert" hidden></p>
             <div class="field">
                 <label for="profile-edit-name">নাম</label>
-                <input type="text" id="profile-edit-name" name="fullname" required maxlength="120"
+                <input type="text" id="profile-edit-name" name="fullname" required maxlength="120" aria-describedby="profile-err-fullname"
                        placeholder="আপনার নাম" value="<?= e((string) ($row['fullname'] ?? '')) ?>">
-                <p class="acctsec-error" data-error="fullname" hidden></p>
+                <p class="acctsec-error" id="profile-err-fullname" data-error="fullname" role="alert" hidden></p>
             </div>
             <div class="field">
                 <label for="profile-edit-phone">ফোন</label>
-                <input type="text" id="profile-edit-phone" name="phone" maxlength="32" inputmode="tel"
+                <input type="text" id="profile-edit-phone" name="phone" maxlength="32" inputmode="tel" aria-describedby="profile-err-phone"
                        placeholder="মোবাইল নম্বর" value="<?= e((string) ($row['phone'] ?? '')) ?>">
-                <p class="acctsec-error" data-error="phone" hidden></p>
+                <p class="acctsec-error" id="profile-err-phone" data-error="phone" role="alert" hidden></p>
             </div>
             <div class="field">
                 <label for="profile-edit-email">ইমেইল (লগইন আইডি — বদলানো যায় না)</label>
@@ -722,7 +842,9 @@ if (!function_exists('repdoc_profile_edit_modal')) {
         box.appendChild(el);
         setTimeout(function () { el.remove(); }, 3400);
     }
-    function open() {
+    var lastTrigger = null;
+    function open(ev) {
+        lastTrigger = (ev && ev.currentTarget) || document.activeElement;
         modal.hidden = false;
         var name = form.querySelector('[name="fullname"]');
         if (name) name.focus();
@@ -730,6 +852,20 @@ if (!function_exists('repdoc_profile_edit_modal')) {
     function close() {
         if (modal.dataset.loading === '1') return;
         modal.hidden = true;
+        if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus({ preventScroll: true });
+        lastTrigger = null;
+    }
+    function fieldError(field, msg) {
+        var el = form.querySelector('[data-error="' + field + '"]');
+        if (el) { el.textContent = msg; el.hidden = false; }
+        var input = form.querySelector('[name="' + field + '"]');
+        if (input && input.type !== 'file') {
+            input.setAttribute('aria-invalid', 'true');
+            input.scrollIntoView({ block: 'center' });
+            input.focus({ preventScroll: true });
+        } else if (el) {
+            el.scrollIntoView({ block: 'center' });
+        }
     }
     document.querySelectorAll('[data-profile-edit-open]').forEach(function (b) {
         b.addEventListener('click', open);
@@ -737,7 +873,17 @@ if (!function_exists('repdoc_profile_edit_modal')) {
     modal.querySelector('[data-profile-edit-close]').addEventListener('click', close);
     modal.addEventListener('click', function (ev) { if (ev.target === modal) close(); });
     document.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape' && !modal.hidden) close();
+        if (modal.hidden) return;
+        if (ev.key === 'Escape') { close(); return; }
+        if (ev.key !== 'Tab') return;
+        var items = Array.prototype.slice.call(modal.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), [tabindex]:not([tabindex="-1"])'))
+            .filter(function (el) { return el.offsetParent !== null; });
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        else if (!modal.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
     });
     var file = form.querySelector('input[type="file"]');
     var preview = form.querySelector('[data-edit-preview]');
@@ -747,13 +893,11 @@ if (!function_exists('repdoc_profile_edit_modal')) {
     form.addEventListener('submit', function (ev) {
         ev.preventDefault();
         form.querySelectorAll('.acctsec-error').forEach(function (el) { el.hidden = true; });
+        form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
         var name = form.querySelector('[name="fullname"]').value.trim();
-        if (!name) {
-            var err = form.querySelector('[data-error="fullname"]');
-            err.textContent = 'নাম খালি রাখা যাবে না।';
-            err.hidden = false;
-            return;
-        }
+        if (!name) { fieldError('fullname', 'নাম খালি রাখা যাবে না।'); return; }
+        var phone = form.querySelector('[name="phone"]').value.trim();
+        if (phone && !/^[0-9+\-\s]+$/.test(phone)) { fieldError('phone', 'ফোন নম্বরটি সঠিক নয়।'); return; }
         var btn = form.querySelector('[data-submit]');
         var spin = btn.querySelector('.acctsec-spinner');
         var lab = btn.querySelector('[data-submit-label]');
@@ -783,14 +927,14 @@ if (!function_exists('repdoc_profile_edit_modal')) {
             if (res.ok) {
                 close();
                 document.querySelectorAll('.pb-name').forEach(function (el) { el.textContent = res.fullname; });
+                document.querySelectorAll('[data-profile-phone]').forEach(function (el) { el.textContent = res.phone || '—'; });
                 if (res.photo_url) {
                     document.querySelectorAll('.pb-avatar').forEach(function (el) { el.src = res.photo_url; });
                     preview.src = res.photo_url;
                 }
                 toast(res.message);
             } else if (res.field) {
-                var el = form.querySelector('[data-error="' + res.field + '"]');
-                if (el) { el.textContent = res.error; el.hidden = false; }
+                fieldError(res.field, res.error);
             } else {
                 toast(res.error || 'প্রোফাইল সেভ হয়নি — আবার চেষ্টা করুন।');
             }

@@ -6,7 +6,6 @@
     var csrf = window.__acctsecCsrf || '';
     var state = {};
     try { state = JSON.parse(root.getAttribute('data-state') || '{}'); } catch (e) { state = {}; }
-    var loadedViews = {};
     var lastRow = null;
     var bn = function (n) {
         return String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[+d]; });
@@ -58,6 +57,7 @@
         var input = form.querySelector('[name="' + field + '"]') ||
                     form.querySelector('[name="code"]');
         if (input) {
+            input.setAttribute('aria-invalid', 'true');
             input.classList.remove('acctsec-shake');
             void input.offsetWidth;
             input.classList.add('acctsec-shake');
@@ -66,6 +66,7 @@
     }
     function clearErrors(form) {
         form.querySelectorAll('.acctsec-error').forEach(function (el) { el.hidden = true; });
+        form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
     }
 
     function applyState(next) {
@@ -108,21 +109,29 @@
         if (on) on.hidden = !state.totp_enrolled;
     }
 
-    /* ── Views ─────────────────────────────────────────── */
-    function showView(name) {
+    /* ── Views (hash/history state, G1-06) ─────────────── */
+    var embedded = !!root.closest('[data-profile-section="security"]');
+    var pushedView = false;
+    function hashFor(name) {
+        if (name === 'list') return embedded ? '#security' : window.location.pathname + window.location.search;
+        return (embedded ? '#security/' : '#') + name;
+    }
+    function viewFromHash() {
+        var m = embedded
+            ? window.location.hash.match(/^#security\/(password|totp|device)$/)
+            : window.location.hash.match(/^#(password|totp|device)$/);
+        return m ? m[1] : null;
+    }
+    function showView(name, push) {
         root.querySelectorAll('[data-view]').forEach(function (v) {
             v.hidden = v.getAttribute('data-view') !== name;
         });
+        if (push && window.history.pushState) {
+            window.history.pushState({ acctsec: name }, '', hashFor(name));
+            pushedView = name !== 'list';
+        }
         if (name !== 'list') {
             var view = root.querySelector('[data-view="' + name + '"]');
-            var panels = view.querySelectorAll('.acctsec-panel');
-            if (!loadedViews[name]) {
-                loadedViews[name] = true;
-                panels.forEach(function (p) { p.classList.add('is-loading'); });
-                setTimeout(function () {
-                    panels.forEach(function (p) { p.classList.remove('is-loading'); });
-                }, 450);
-            }
             var h = view.querySelector('.panel-head h2');
             if (h) h.focus({ preventScroll: true });
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -132,21 +141,37 @@
     root.querySelectorAll('[data-open]').forEach(function (row) {
         row.addEventListener('click', function () {
             lastRow = row;
-            showView(row.getAttribute('data-open'));
+            showView(row.getAttribute('data-open'), true);
         });
     });
     root.querySelectorAll('[data-back]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            showView('list');
+            if (pushedView) { window.history.back(); return; }
+            showView('list', false);
+            if (window.history.replaceState) window.history.replaceState(null, '', hashFor('list'));
             if (lastRow) lastRow.focus({ preventScroll: true });
         });
     });
+    window.addEventListener('popstate', function () {
+        pushedView = false;
+        if (embedded && window.location.hash === '#personal') return; /* tabs handle it */
+        var name = viewFromHash() || 'list';
+        showView(name, false);
+        if (name === 'list' && lastRow) lastRow.focus({ preventScroll: true });
+    });
+    var initialView = viewFromHash();
+    if (initialView) {
+        lastRow = root.querySelector('[data-open="' + initialView + '"]');
+        showView(initialView, false);
+    }
 
     /* ── Modals ────────────────────────────────────────── */
     var openModalEl = null;
-    function openModal(name) {
+    var modalTrigger = null;
+    function openModal(name, trigger) {
         var m = root.querySelector('[data-modal="' + name + '"]');
         if (!m) return;
+        modalTrigger = trigger || document.activeElement;
         m.hidden = false;
         openModalEl = m;
         var first = m.querySelector('button, a');
@@ -156,6 +181,8 @@
         if (!openModalEl || openModalEl.dataset.loading === '1') return;
         openModalEl.hidden = true;
         openModalEl = null;
+        if (modalTrigger && document.contains(modalTrigger)) modalTrigger.focus({ preventScroll: true });
+        modalTrigger = null;
     }
     root.querySelectorAll('[data-modal]').forEach(function (m) {
         m.addEventListener('click', function (ev) { if (ev.target === m) closeModal(); });
@@ -164,7 +191,17 @@
         });
     });
     document.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape') closeModal();
+        if (!openModalEl) return;
+        if (ev.key === 'Escape') { closeModal(); return; }
+        if (ev.key !== 'Tab') return;
+        var items = Array.prototype.slice.call(openModalEl.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), [tabindex]:not([tabindex="-1"])'))
+            .filter(function (el) { return el.offsetParent !== null; });
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        else if (!openModalEl.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
     });
     function alertPopup(msg) {
         var t = root.querySelector('[data-alert-text]');
@@ -239,7 +276,6 @@
                         var sub = root.querySelector('[data-sub="password"]');
                         if (sub) sub.textContent = 'এইমাত্র বদলানো হয়েছে';
                         applyState(res.state);
-                        toast(res.message);
                     } else if (res.popup) {
                         alertPopup(res.error);
                     } else if (res.field) {
@@ -258,35 +294,73 @@
 
     /* ── 2FA ───────────────────────────────────────────── */
     var secretLoaded = false;
+    var secretLoading = false;
+    function secretError(show) {
+        var box = root.querySelector('[data-secret-error]');
+        if (box) box.hidden = !show;
+        var qr = root.querySelector('[data-qr]');
+        if (qr && show) qr.innerHTML = '';
+    }
     function loadSecret() {
-        if (secretLoaded) return;
-        secretLoaded = true;
+        if (secretLoaded || secretLoading) return;
+        secretLoading = true;
+        secretError(false);
         ajax({ action: 'totp_secret' }).then(function (res) {
+            secretLoading = false;
             if (res.ok) {
+                secretLoaded = true;
                 var qr = root.querySelector('[data-qr]');
                 if (qr) qr.innerHTML = res.qr_svg;
                 var sec = root.querySelector('[data-secret]');
                 if (sec) sec.textContent = res.secret;
+                var next = root.querySelector('[data-totp-next]');
+                if (next) next.disabled = false;
+                var copy = root.querySelector('[data-copy]');
+                if (copy) copy.disabled = false;
             } else if (res.state) {
                 applyState(res.state);
+            } else {
+                secretError(true);
             }
-        }).catch(function () { secretLoaded = false; });
+        }).catch(function () {
+            secretLoading = false;
+            secretError(true);
+        });
     }
+    var secretRetry = root.querySelector('[data-secret-retry]');
+    if (secretRetry) secretRetry.addEventListener('click', loadSecret);
     var copyBtn = root.querySelector('[data-copy]');
     if (copyBtn) {
         copyBtn.addEventListener('click', function () {
+            if (!secretLoaded) return;
             var sec = root.querySelector('[data-secret]');
             var text = sec ? sec.textContent.replace(/\s+/g, '') : '';
+            if (!text) return;
             var icon = copyBtn.querySelector('.material-icons');
-            icon.textContent = 'hourglass_top';
             var done = function () {
                 icon.textContent = 'check';
                 toast('কপি হয়েছে');
                 setTimeout(function () { icon.textContent = 'content_copy'; }, 1600);
             };
-            if (navigator.clipboard && text) {
-                navigator.clipboard.writeText(text).then(done).catch(done);
-            } else { done(); }
+            var failed = function () {
+                icon.textContent = 'content_copy';
+                toast('কপি হয়নি — কীটি নিজে লিখে নিন');
+            };
+            var fallback = function () {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                ta.remove();
+                if (ok) done(); else failed();
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(fallback);
+            } else { fallback(); }
         });
     }
     function totpStep(n) {
@@ -301,13 +375,10 @@
     var nextBtn = root.querySelector('[data-totp-next]');
     if (nextBtn) {
         nextBtn.addEventListener('click', function () {
-            setLoading(nextBtn, true);
-            setTimeout(function () {
-                setLoading(nextBtn, false);
-                totpStep(2);
-                var code = root.querySelector('#acctsec-totp-code');
-                if (code) code.focus();
-            }, 400);
+            if (!secretLoaded) return;
+            totpStep(2);
+            var code = root.querySelector('#acctsec-totp-code');
+            if (code) code.focus();
         });
     }
     var prevBtn = root.querySelector('[data-totp-prev]');
@@ -330,7 +401,6 @@
                     var ok = root.querySelector('[data-totp-success]');
                     ok.textContent = res.message;
                     ok.hidden = false;
-                    toast(res.message);
                 } else if (res.field) {
                     showError(confirmForm, res.field, res.error);
                 } else {
@@ -368,11 +438,15 @@
                     disableForm.reset();
                     applyState(res.state);
                     totpStep(1);
+                    secretLoaded = false;
+                    var nextB = root.querySelector('[data-totp-next]');
+                    if (nextB) nextB.disabled = true;
+                    var copyB = root.querySelector('[data-copy]');
+                    if (copyB) copyB.disabled = true;
                     loadSecret();
                     var ok = root.querySelector('[data-totp-success]');
                     ok.textContent = res.message;
                     ok.hidden = false;
-                    toast(res.message);
                 } else if (res.field) {
                     showError(disableForm, res.field, res.error);
                 } else {

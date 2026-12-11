@@ -108,14 +108,18 @@ admin_notice();
         <h1 class="admin-title">Dashboard</h1>
         <p class="admin-sub">Users, credits and quick access to every tool and generator.</p>
     </div>
-    <?php if ($stats['pending'] + $stats['pendingApps'] > 0): ?>
-        <a class="btn btn-primary btn-sm" href="users.php?status=pending">Review pending</a>
+    <?php if ($db && $stats['pending'] > 0): ?>
+        <a class="btn btn-primary btn-sm" href="users.php?status=pending">ব্যবহারকারী অনুমোদন (<?= number_format($stats['pending']) ?>)</a>
+    <?php endif; ?>
+    <?php if ($db && $stats['pendingApps'] > 0): ?>
+        <a class="btn btn-primary btn-sm" href="entrepreneur.php?status=pending">Entrepreneur আবেদন (<?= number_format($stats['pendingApps']) ?>)</a>
     <?php endif; ?>
 </div>
 
 <?php if (!$db): ?>
     <div class="alert alert-error" role="alert">
-        Could not connect to the database. Try running <a href="../src/setup.php">/src/setup.php</a> once.
+        ডাটাবেসে সংযোগ করা যায়নি — সংখ্যাগুলো দেখানো যাচ্ছে না, তবে নিচের টুলস ও জেনারেটর ব্যবহার করা যাবে।
+        <a class="btn btn-secondary btn-sm" href="index.php">আবার চেষ্টা করুন</a>
     </div>
 <?php else: ?>
 
@@ -123,7 +127,7 @@ admin_notice();
     <div class="adm-hero-card">
         <div class="adm-hero-row">
             <div>
-                <div class="hc-k">সাইটের অবস্থা <span class="adm-pill-live">লাইভ</span></div>
+                <div class="hc-k">সাইটের অবস্থা</div>
                 <div class="hc-v"><?= number_format($stats['users']) ?> <small>মোট ব্যবহারকারী</small></div>
             </div>
             <a class="adm-btn-light" href="users.php">ব্যবহারকারী দেখুন</a>
@@ -167,6 +171,8 @@ admin_notice();
     </div>
 </div>
 
+<?php endif; ?>
+
 <?php if ($attention): ?>
 <section class="attn-section" aria-label="মনোযোগ দরকার">
     <div class="ld-section-head">
@@ -203,15 +209,30 @@ $dashSections = [
         </div>
         <div class="adm-tools-grid">
             <?php foreach ($section['items'] as $tool): ?>
-                <?php $icon = $dashIcons[(string) ($tool['slug'] ?? '')] ?? 'a-grid'; ?>
-                <a class="adm-tool-card" href="<?= e((string) $tool['url']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
+                <?php
+                $icon = $dashIcons[(string) ($tool['slug'] ?? '')] ?? 'a-grid';
+                $toolStatus = admin_tool_status($tool);
+                $toolUrl = (string) ($tool['slug'] ?? '') === 'bdris-tools'
+                    ? 'https://tools.repdoc.xyz/tools/bdris-tools/'
+                    : (string) $tool['url'];
+                $toolBroken = $toolStatus['state'] === 'missing';
+                ?>
+                <?php if ($toolBroken): ?>
+                <span class="adm-tool-card is-disabled" aria-disabled="true" title="<?= e($toolStatus['title']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
+                <?php else: ?>
+                <a class="adm-tool-card" href="<?= e($toolUrl) ?>" title="<?= e($toolStatus['title']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
+                <?php endif; ?>
                     <span class="adm-tool-visual" aria-hidden="true">
+                        <span class="adm-tool-dot is-<?= e($toolStatus['state']) ?>"></span>
                         <svg class="wm" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg>
                         <span class="tv"><?= e((string) $tool['name']) ?></span>
                     </span>
                     <span class="adm-tool-name"><?= e((string) $tool['name']) ?></span>
                     <span class="adm-tool-cat"><?= e((string) ($tool['cat'] ?? '')) ?></span>
-                </a>
+                    <?php if ($toolStatus['state'] !== 'ok'): ?>
+                    <span class="adm-tool-status is-<?= e($toolStatus['state']) ?>"><?= e($toolStatus['title']) ?></span>
+                    <?php endif; ?>
+                <?php if ($toolBroken): ?></span><?php else: ?></a><?php endif; ?>
             <?php endforeach; ?>
         </div>
     </section>
@@ -248,7 +269,6 @@ $dashSections = [
     </div>
 </section>
 
-<?php endif; ?>
 <script>
 /* Live clock in the profile mini card (presentation only). */
 (function () {

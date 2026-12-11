@@ -602,9 +602,9 @@ function admin_page_start(string $title, string $active): void
     <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=9">
     <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=6">
     <?php if ($active === 'index.php'): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=3">
+        <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=4">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=17">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=18">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=6">
     <?php endif; ?>
@@ -1381,7 +1381,10 @@ function admin_page_end(): void
         });
 
         document.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Escape') closeMenus();
+            if (ev.key !== 'Escape') return;
+            var open = openMenu();
+            closeMenus();
+            if (open && open.owner) open.owner.focus({ preventScroll: true });
         });
 
         document.addEventListener('focusin', function (ev) {

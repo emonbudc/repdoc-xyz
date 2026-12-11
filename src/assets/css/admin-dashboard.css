@@ -57,3 +57,16 @@
 .admin-body .attn-value { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
 .admin-body .attn-label { font-size: .8rem; color: #5B6B82; }
 .admin-body .attn-arrow { margin-inline-start: auto; color: #94A3B8; font-size: 18px; }
+
+/* Tool status dot + broken-tool card (G1-29) */
+.admin-body .adm-tool-visual .adm-tool-dot {
+    position: absolute; top: 8px; left: 8px; width: 10px; height: 10px;
+    border-radius: 50%; border: 2px solid #fff; box-sizing: content-box;
+}
+.admin-body .adm-tool-dot.is-ok { background: #16A34A; }
+.admin-body .adm-tool-dot.is-warn { background: #D97706; }
+.admin-body .adm-tool-dot.is-missing { background: #B42318; }
+.admin-body .adm-tool-card.is-disabled { opacity: .55; cursor: not-allowed; }
+.admin-body .adm-tool-card.is-disabled:hover { border-color: var(--border-color); box-shadow: none; transform: none; }
+.admin-body .adm-tool-status { padding: 0 9px 9px; font-size: .68rem; font-weight: 700; color: #B42318; }
+.admin-body .adm-tool-status.is-warn { color: #B45309; }

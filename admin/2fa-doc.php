@@ -13,9 +13,20 @@ require_admin();
 
 $requestId = (int) ($_GET['request_id'] ?? 0);
 $kind = (string) ($_GET['kind'] ?? '');
-if (!in_array($kind, ['nid', 'selfie'], true) || $requestId <= 0) {
+function repdoc_2fa_doc_fail(): never
+{
     http_response_code(404);
-    exit('Not found');
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="bn"><meta charset="utf-8">'
+       . '<title>ডকুমেন্ট পাওয়া যায়নি</title>'
+       . '<p style="font:16px/1.7 system-ui,sans-serif;max-width:520px;margin:80px auto;text-align:center">'
+       . 'ডকুমেন্টটি পাওয়া যায়নি — আবেদনটি হয়তো ইতিমধ্যে নিষ্পত্তি হয়ে গেছে, অথবা লিংকটি ভুল।<br><br>'
+       . '<a href="users.php">ব্যবহারকারী পেজে ফিরুন</a></p></html>';
+    exit;
+}
+
+if (!in_array($kind, ['nid', 'selfie'], true) || $requestId <= 0) {
+    repdoc_2fa_doc_fail();
 }
 
 $db = repdoc_db();
@@ -33,8 +44,7 @@ if ($db) {
 $rel = $row ? (string) ($row[$kind . '_path'] ?? '') : '';
 $full = $rel !== '' ? repdoc_totp_reset_doc_full_path($rel) : null;
 if ($full === null) {
-    http_response_code(404);
-    exit('Not found');
+    repdoc_2fa_doc_fail();
 }
 
 $finfo = @finfo_open(FILEINFO_MIME_TYPE);

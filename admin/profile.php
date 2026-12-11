@@ -36,6 +36,11 @@ if (($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") === "XMLHttpRequest"
     require_once dirname(__DIR__) . "/src/account_security.php";
     repdoc_profile_edit_ajax($me);
 }
+/* No-JS fallback for the security forms (password/2FA): plain POST,
+   same rules as Ajax, flash + redirect (G1-07). Profile action is
+   left for the handler below. */
+require_once dirname(__DIR__) . '/src/account_security.php';
+repdoc_acctsec_handle_plain($me, 'profile.php', '#security/');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
@@ -101,9 +106,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash_set('error', 'বর্তমান পাসওয়ার্ড মেলেনি।');
             redirect('profile.php');
         }
-        if (strlen($new) < 6) {
-            flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
-            redirect('profile.php');
+        if (strlen($new) < 8) {
+            flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
+            redirect('profile.php#security/password');
+        }
+        if ($new === $current) {
+            flash_set('error', 'নতুন পাসওয়ার্ড আগেরটার মতো হতে পারবে না।');
+            redirect('profile.php#security/password');
         }
         if ($new !== $confirm) {
             flash_set('error', 'নতুন পাসওয়ার্ড দুই জায়গায় এক হয়নি।');
@@ -176,9 +185,16 @@ repdoc_profile_section_tabs();
 <div class="adm-profile-grid">
 
 <div class="panel adm-p-account">
-    <div class="panel-head">অ্যাকাউন্টের তথ্য</div>
+    <div class="panel-head">অ্যাকাউন্টের তথ্য
+        <button type="button" class="btn btn-secondary btn-sm" data-profile-edit-open>
+            <span class="material-icons" aria-hidden="true">edit</span> তথ্য এডিট করুন
+        </button>
+    </div>
     <div class="panel-body">
         <div class="adm-info-rows">
+            <div class="adm-info-row"><span class="k">নাম</span><span class="v pb-name"><?= e((string) ($row['fullname'] ?? '')) ?></span></div>
+            <div class="adm-info-row"><span class="k">ইমেইল</span><span class="v"><?= e((string) ($row['email'] ?? '')) ?></span></div>
+            <div class="adm-info-row"><span class="k">ফোন</span><span class="v" data-profile-phone><?= e((string) ($row['phone'] ?? '') !== '' ? (string) $row['phone'] : '—') ?></span></div>
             <div class="adm-info-row"><span class="k">রোল</span><span class="v">অ্যাডমিন</span></div>
             <div class="adm-info-row"><span class="k">ব্যালেন্স</span><span class="v"><?= (int) ($row['balance'] ?? 0) ?> ক্রেডিট</span></div>
             <div class="adm-info-row"><span class="k">যোগদান</span><span class="v"><?= e($fmtDate($row['created_at'] ?? '')) ?></span></div>

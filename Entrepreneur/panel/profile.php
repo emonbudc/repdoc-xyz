@@ -27,6 +27,9 @@ if (($_SERVER["HTTP_X_REQUESTED_WITH"] ?? "") === "XMLHttpRequest"
     require_once dirname(__DIR__, 2) . "/src/account_security.php";
     repdoc_profile_edit_ajax($me);
 }
+/* No-JS fallback for the security forms (G1-07), same as admin. */
+require_once dirname(__DIR__, 2) . '/src/account_security.php';
+repdoc_acctsec_handle_plain($me, $selfUrl, '#security/');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
@@ -92,9 +95,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash_set('error', 'বর্তমান পাসওয়ার্ড মেলেনি।');
             redirect($selfUrl);
         }
-        if (strlen($new) < 6) {
-            flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
-            redirect($selfUrl);
+        if (strlen($new) < 8) {
+            flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
+            redirect($selfUrl . '#security/password');
+        }
+        if ($new === $current) {
+            flash_set('error', 'নতুন পাসওয়ার্ড আগেরটার মতো হতে পারবে না।');
+            redirect($selfUrl . '#security/password');
         }
         if ($new !== $confirm) {
             flash_set('error', 'নতুন পাসওয়ার্ড দুই জায়গায় এক হয়নি।');

@@ -2975,7 +2975,7 @@ function dobValue(id){const d=enDigits(val(id));return /^\d{2}\/\d{2}\/\d{4}$/.t
 function parentVerifyAllowed(){const d=dobValue('dob');if(!d)return false;return Number(d.split('/')[2])>=2013}
 function toggleVerifyButtons(){const on=parentVerifyAllowed();$$('.verify-btn').forEach(function(b){b.classList.toggle('hidden',!on);b.disabled=!on});$$('.parent-verify-fields').forEach(function(box){box.classList.toggle('hidden',!on);Array.prototype.forEach.call(box.querySelectorAll('input'),function(inp){inp.disabled=!on})})}
 function resetVerifyButton(type){const b=document.getElementById(type+'VerifyBtn');if(!b)return;b.classList.remove('is-done');b.textContent='যাচাই'}
-async function verifyParent(btn){const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(btn.disabled)return;if(!parentVerifyAllowed()){fieldError('dob','শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে');return}if(ubrn.length!==17){fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return}if(!dob){fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return}if(!nameEn){fieldError(type+'NameEn',label+' নাম ইংরেজিতে দিন');return}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;updateNames();toast(j.message||label+' তথ্য যাচাই হয়েছে');done=true}catch(e){const fid=/জন্ম তারিখ/.test(e.message)?type+'Dob':(/নাম/.test(e.message)?type+'NameEn':type+'Ubrn');showFieldErrors([e.message],[fid],{focus:false});showFormError(e.message)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}}
+async function verifyParent(btn,opts){opts=opts||{};let errMsg='';let okMsg='';const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(btn.disabled)return{ok:false,message:''};if(!parentVerifyAllowed()){fieldError('dob','শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে');return{ok:false,message:'শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে'}}if(ubrn.length!==17){fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return{ok:false,message:label+' ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন'}}if(!dob){fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return{ok:false,message:label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন'}}if(!nameEn){fieldError(type+'NameEn',label+' নাম ইংরেজিতে দিন');return{ok:false,message:label+' নাম ইংরেজিতে দিন'}}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;['NameBn','NameEn'].forEach(function(sfx){const e=document.getElementById(type+sfx);if(e){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});updateNames();if(typeof updateReview==='function')updateReview();if(typeof scheduleDraft==='function')scheduleDraft();okMsg=j.message||label+' তথ্য যাচাই হয়েছে';if(!opts.quiet)toast(okMsg);done=true}catch(e){const fid=/জন্ম তারিখ/.test(e.message)?type+'Dob':(/নাম/.test(e.message)?type+'NameEn':type+'Ubrn');errMsg=e.message;showFieldErrors([e.message],[fid],{focus:false});if(!opts.quiet)showFormError(e.message)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}return{ok:done,message:done?okMsg:errMsg}}
 $$('.verify-btn').forEach(function(btn){btn.addEventListener('click',function(){verifyParent(btn)})});
 ['fatherUbrn','fatherDob','fatherNameEn','motherUbrn','motherDob','motherNameEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){resetVerifyButton(id.indexOf('father')===0?'father':'mother')})});
 $('#dob').addEventListener('input',toggleVerifyButtons);
@@ -4079,6 +4079,26 @@ function afBuildFields(person,father,mother,formDob){
  }
  return{fields:fields,notes:notes};
 }
+/* Which parents to auto-verify after autofill: only a parent whose own
+   paste box was filled in this autofill, child born 2013 or later, and
+   the form now holds 17-digit BRN + DOB + English name for them.
+   vals = current form values after filling. Father first, then mother. */
+function afAutoVerifyList(father,mother,vals){
+ vals=vals||{};
+ var pd=afParseDate(vals.dob||'');
+ var childYear=(pd&&pd!=='invalid')?Number(pd.split('/')[2]):0;
+ if(childYear<2013)return[];
+ var list=[];
+ [['father',father],['mother',mother]].forEach(function(pair){
+  var type=pair[0];
+  if(!pair[1])return;
+  var ubrn=afEnDigits(vals[type+'Ubrn']||'').replace(/\D/g,'');
+  var dob=afParseDate(vals[type+'Dob']||'');
+  var nameEn=String(vals[type+'NameEn']||'').trim();
+  if(ubrn.length===17&&dob&&dob!=='invalid'&&nameEn)list.push(type);
+ });
+ return list;
+}
 /* bd-autofill:end */
 (function(){
  var pop=document.getElementById('bdAutofillPop');
@@ -4121,7 +4141,9 @@ function afBuildFields(person,father,mother,formDob){
    }
   });
  });
- document.getElementById('bdAutofillGo').addEventListener('click',function(){
+ var afBusy=false;
+ document.getElementById('bdAutofillGo').addEventListener('click',async function(){
+  if(afBusy){toast('যাচাই চলছে — একটু অপেক্ষা করুন',true);return}
   var boxes=[
    {id:'afPerson',label:'ব্যক্তির NID'},
    {id:'afFather',label:'পিতার NID / জন্ম সনদ'},
@@ -4159,7 +4181,40 @@ function afBuildFields(person,father,mother,formDob){
    ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('bd-af-filled')});
   },2600);
   var bnCount=String(ids.length).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]});
-  toast(bnCount+'টি ঘর অটো ফিল হয়েছে'+(built.notes.length?' — '+built.notes.join(', '):''));
+  var fillMsg=bnCount+'টি ঘর অটো ফিল হয়েছে'+(built.notes.length?' — '+built.notes.join(', '):'');
+  /* Auto-verify parents whose own box was just filled (2013+ child,
+     BRN + DOB + English name present) — sequentially, father first. */
+  function fv(id){var e=document.getElementById(id);return e?e.value:''}
+  var verifyList=(typeof afAutoVerifyList==='function'&&typeof verifyParent==='function')
+   ?afAutoVerifyList(parsed[1],parsed[2],{dob:fv('dob'),
+     fatherUbrn:fv('fatherUbrn'),fatherDob:fv('fatherDob'),fatherNameEn:fv('fatherNameEn'),
+     motherUbrn:fv('motherUbrn'),motherDob:fv('motherDob'),motherNameEn:fv('motherNameEn')})
+   :[];
+  if(!verifyList.length){toast(fillMsg);return}
+  var goBtn=document.getElementById('bdAutofillGo');
+  afBusy=true;if(goBtn)goBtn.disabled=true;
+  toast(fillMsg+' — পিতা-মাতার যাচাই চলছে…');
+  var okLabels=[],failMsgs=[];
+  try{
+   for(var vi=0;vi<verifyList.length;vi++){
+    var vtype=verifyList[vi];
+    var vlabel=vtype==='father'?'পিতার':'মাতার';
+    var vbtn=document.getElementById(vtype+'VerifyBtn');
+    if(!vbtn||vbtn.disabled){failMsgs.push(vlabel+' যাচাই করা যায়নি');continue}
+    var vres=await verifyParent(vbtn,{quiet:true});
+    if(vres&&vres.ok)okLabels.push(vlabel);
+    else failMsgs.push(vlabel+' যাচাই ব্যর্থ'+(vres&&vres.message?' — '+vres.message:''));
+   }
+  }finally{
+   afBusy=false;if(goBtn)goBtn.disabled=false;
+   if(typeof updateNames==='function')updateNames();
+   if(typeof updateReview==='function')updateReview();
+   if(typeof scheduleDraft==='function')scheduleDraft();
+  }
+  var summary=fillMsg;
+  if(okLabels.length)summary+=' — '+okLabels.join(' ও ')+' তথ্য যাচাই হয়েছে';
+  toast(summary,failMsgs.length>0);
+  if(failMsgs.length&&typeof showFormError==='function')showFormError(failMsgs.join(' । '));
  });
 })();
 </script>

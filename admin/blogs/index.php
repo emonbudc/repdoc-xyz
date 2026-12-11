@@ -172,7 +172,7 @@ foreach ($allPosts as $ap) {
                                 <span class="admin-row-actions">
                                     <?php if ($p['status'] !== 'published'): ?><button type="submit" name="action" value="publish" class="btn btn-secondary btn-sm">Publish</button><?php endif; ?>
                                     <?php if ($p['status'] === 'published'): ?><button type="submit" name="action" value="draft" class="btn btn-secondary btn-sm">Draft</button><?php endif; ?>
-                                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm" onclick="return confirm('পোস্টটি স্থায়ীভাবে মুছে ফেলতে চান?')">মুছুন</button>
+                                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm" data-confirm="পোস্টটি স্থায়ীভাবে মুছে ফেলতে চান?" data-confirm-danger>মুছুন</button>
                                 </span>
                             </form>
                         </span>

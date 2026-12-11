@@ -145,7 +145,7 @@ admin_notice();
                 Cron: <?php if ($cronSeen): ?>
                     <span class="admin-chip-status is-approved">চলছে</span> — স্বয়ংক্রিয় ব্যাকআপের চিহ্ন পাওয়া গেছে।
                 <?php else: ?>
-                    <span class="admin-chip-status is-pending">এখনো ধরা পড়েনি</span> — cPanel-এ cron job বসানো না থাকলে নিচের কমান্ডটা বসান।
+                    <span class="admin-chip-status is-pending">এখনো ধরা পড়েনি</span> — FlyPanel-এ cron job বসানো না থাকলে নিচের কমান্ডটা বসান।
                 <?php endif; ?>
             </p>
         <?php endif; ?>
@@ -198,7 +198,7 @@ admin_notice();
                             <td class="admin-actions">
                                 <span class="admin-row-actions">
                                     <a class="btn btn-secondary btn-sm" href="backup.php?download=<?= e(urlencode($s['set'])) ?>"><span class="material-icons" aria-hidden="true">download</span> ডাউনলোড (ZIP)</a>
-                                    <form method="post" data-live action="backup.php" onsubmit="return confirm('এই ব্যাকআপ সেটটি মুছে ফেলবেন?');">
+                                    <form method="post" data-live action="backup.php" data-confirm="এই ব্যাকআপ সেটটি মুছে ফেলবেন?" data-confirm-danger>
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="set" value="<?= e($s['set']) ?>">
@@ -221,7 +221,7 @@ admin_notice();
 <div class="panel">
     <div class="panel-head">স্বয়ংক্রিয় ব্যাকআপ (Cron)</div>
     <div class="panel-body">
-        <p>cPanel → <strong>Cron Jobs</strong>-এ একটা job যোগ করুন — প্রতিদিন রাত ২:৩০ (Once Per Day) বেছে এই কমান্ডটা বসান:</p>
+        <p>FlyPanel → <strong>Cron Jobs</strong>-এ একটা job যোগ করুন — প্রতিদিন রাত ২:৩০ (Once Per Day) বেছে এই কমান্ডটা বসান:</p>
         <div class="adm-code-row"><span>Cron command</span><code><?= e($cronCommand) ?></code></div>
         <p class="admin-sub">
             cron চালু হলে এই পেজের "Cron: চলছে" লেখাটা নিজে থেকে সবুজ হয়ে যাবে (শেষ চালানোর চিহ্ন থেকে বোঝা যায়)।
@@ -233,7 +233,7 @@ admin_notice();
     <div class="panel-head">রিস্টোর কীভাবে করবেন</div>
     <div class="panel-body">
         <p>
-            ১) দরকারি সেটের ZIP নামিয়ে খুলুন। ২) cPanel File Manager দিয়ে ফাইলগুলো <code>love/</code> ফোল্ডারে তুলুন
+            ১) দরকারি সেটের ZIP নামিয়ে খুলুন। ২) FlyPanel File Manager দিয়ে ফাইলগুলো <code>love/</code> ফোল্ডারে তুলুন
             (repdoc.db ইত্যাদি একই নামে বসবে)। ৩) সাইট খুলে যাচাই করুন। কোড GitHub থেকে আসে, ডেটা এই ব্যাকআপ থেকে —
             দুটো মিললেই পুরো সাইট ফিরে আসে। গোপন কনফিগ ফাইলগুলো (hosting-config.php ইত্যাদি) ব্যাকআপে থাকে না,
             সেগুলো আলাদা করে আবার বসাতে হবে।

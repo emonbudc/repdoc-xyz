@@ -419,20 +419,23 @@ admin_notice();
 <dialog class="ent-dialog" id="todoModalBackdrop" aria-labelledby="todoModalTitle">
     <div class="ent-dialog-head">
         <div>
-            <h2 class="ent-dialog-title" id="todoModalTitle">Delete TODO?</h2>
+            <h2 class="ent-dialog-title" id="todoModalTitle">TODO মুছবেন?</h2>
         </div>
     </div>
     <div class="ent-dialog-body">
-        <p id="todoModalText">Are you sure you want to delete this task? This cannot be undone.</p>
+        <p id="todoModalText">এই কাজটি মুছে ফেলবেন? এটি ফেরানো যাবে না।</p>
     </div>
     <div class="ent-dialog-foot">
-        <button type="button" class="btn btn-secondary btn-sm" id="todoModalCancel">Cancel</button>
-        <button type="button" class="btn btn-danger btn-sm" id="todoModalConfirm">Delete</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="todoModalCancel">বাতিল</button>
+        <button type="button" class="btn btn-danger btn-sm" id="todoModalConfirm">মুছুন</button>
     </div>
 </dialog>
 
 <script>
 (function () {
+    var list = document.getElementById('todoList');
+    var empty = document.getElementById('todoEmpty');
+    var addForm = document.querySelector('form[action="changelog.php"]');
     var planList = document.getElementById('planList');
     var planEmpty = document.getElementById('planEmpty');
     var planAddForm = document.querySelector('.plan-add-form');
@@ -480,7 +483,7 @@ admin_notice();
             headers: { 'Accept': 'application/json' }
         }).then(function (r) { return r.json(); }).then(function (res) {
             if (!res || !res.ok) {
-                alert((res && res.message) || 'Request failed.');
+                (window.repdocToast ? repdocToast((res && res.message) || 'অনুরোধ ব্যর্থ হয়েছে।', 'error') : alert((res && res.message) || 'অনুরোধ ব্যর্থ হয়েছে।'));
                 return;
             }
             if (res.action === 'add') {
@@ -532,7 +535,7 @@ admin_notice();
                 }
             }
         }).catch(function () {
-            alert('Connection problem.');
+            (window.repdocToast ? repdocToast('সংযোগে সমস্যা — আবার চেষ্টা করুন।', 'error') : alert('সংযোগে সমস্যা — আবার চেষ্টা করুন।'));
         }).finally(function () {
             if (submitter) submitter.disabled = false;
         });
@@ -550,7 +553,7 @@ admin_notice();
             if (msg) msg.textContent = 'Are you sure you want to delete this plan?';
         } else {
             if (title) title.textContent = 'Delete TODO?';
-            if (msg) msg.textContent = 'Are you sure you want to delete this task? This cannot be undone.';
+            if (msg) msg.textContent = 'এই কাজটি মুছে ফেলবেন? এটি ফেরানো যাবে না।';
         }
         if (backdrop) {
             if (typeof backdrop.showModal === 'function') {

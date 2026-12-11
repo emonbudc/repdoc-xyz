@@ -186,7 +186,7 @@ admin_notice();
                                           placeholder="Short note shown under the link title (optional)"><?= e((string) ($link['desc'] ?? '')) ?></textarea>
                             </div>
                             <div class="admin-row-actions">
-                                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" onclick="return confirm('Remove this link?')">Remove</button>
+                                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" data-confirm="এই লিংকটি সরিয়ে দেবেন?" data-confirm-danger>সরান</button>
                                 <button type="button" class="admin-icon-btn" data-move="up" aria-label="Move link up" title="Move up"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
                                 <button type="button" class="admin-icon-btn" data-move="down" aria-label="Move link down" title="Move down"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
                             </div>
@@ -205,7 +205,7 @@ admin_notice();
                 <button type="button" class="btn btn-secondary" id="linkAdd"><span class="material-icons" aria-hidden="true">add</span> Add link</button>
                 <button type="submit" class="btn btn-primary" name="action" value="save">Save links</button>
                 <button type="submit" class="btn btn-secondary" name="action" value="delete"
-                        onclick="return confirm('Delete the checked links?');">Delete checked</button>
+                        data-confirm="বাছাই করা লিংকগুলো মুছে ফেলবেন?" data-confirm-danger>বাছাই করা মুছুন</button>
             </div>
         </form>
     </div>

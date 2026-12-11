@@ -235,7 +235,7 @@ admin_notice();
 </form>
 
 <?php if ($savedExists): ?>
-    <form method="post" data-live onsubmit="return confirm('সাইডবারের ক্রম ডিফল্টে ফিরিয়ে দেবেন? আপনার সাজানো ক্রম মুছে যাবে।');">
+    <form method="post" data-live data-confirm="সাইডবারের ক্রম ডিফল্টে ফিরিয়ে দেবেন? আপনার সাজানো ক্রম মুছে যাবে।" data-confirm-danger>
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="reset">
         <div class="form-actions">

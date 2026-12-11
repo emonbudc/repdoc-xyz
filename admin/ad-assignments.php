@@ -223,7 +223,7 @@ admin_notice();
                                 <td data-label="Enabled"><span class="admin-chip-status <?= ((int) $row['is_enabled']) === 1 ? 'is-approved' : 'is-muted' ?>"><?= ((int) $row['is_enabled']) === 1 ? 'Enabled' : 'Disabled' ?></span></td>
                                 <td class="admin-actions">
                                     <span class="admin-row-actions">
-                                        <form method="post" action="ad-assignments.php" data-live onsubmit="return confirm('Delete this assignment?');">
+                                        <form method="post" action="ad-assignments.php" data-live data-confirm="এই অ্যাসাইনমেন্টটি মুছে ফেলবেন?" data-confirm-danger>
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="delete-assignment">
                                             <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">

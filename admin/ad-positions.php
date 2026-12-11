@@ -234,7 +234,7 @@ admin_notice();
                                 <a class="btn btn-primary btn-sm" href="ads.php?position=<?= e(urlencode($slug)) ?>">Use this spot</a>
                                 <a class="btn btn-secondary btn-sm" href="ad-positions.php?edit=<?= (int) $pos['id'] ?>">Edit</a>
                                 <?php if (!$builtIn): ?>
-                                    <form method="post" action="ad-positions.php" data-live onsubmit="return confirm('Delete this custom placement?');">
+                                    <form method="post" action="ad-positions.php" data-live data-confirm="এই কাস্টম প্লেসমেন্টটি মুছে ফেলবেন?" data-confirm-danger>
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete-position">
                                         <input type="hidden" name="id" value="<?= (int) $pos['id'] ?>">

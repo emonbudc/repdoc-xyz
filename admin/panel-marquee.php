@@ -138,7 +138,7 @@ admin_notice();
 
                 <div class="admin-row-actions">
                     <button type="submit" class="btn btn-primary">সেভ করুন</button>
-                    <button type="submit" class="btn btn-secondary" name="action" value="reset" formnovalidate>রিসেট</button>
+                    <button type="submit" class="btn btn-secondary" name="action" value="reset" formnovalidate data-confirm="মার্কি সেটিংস ডিফল্টে ফিরিয়ে দেবেন?">রিসেট</button>
                 </div>
 
             </form>

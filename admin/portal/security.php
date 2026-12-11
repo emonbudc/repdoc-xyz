@@ -134,7 +134,7 @@ portal_page_start('Site Portal — সিকিউরিটি সেন্ট�
                 </tbody>
             </table>
         </div>
-        <form method="post" data-live action="portal/security.php" onsubmit="return confirm('বর্তমান ফাইলগুলোকেই বিশ্বস্ত ধরে নতুন বেসলাইন সেভ করবেন? অচেনা বদল থাকলে তা এই বেসলাইনে ঢুকে যাবে।');">
+        <form method="post" data-live action="portal/security.php" data-confirm="বর্তমান ফাইলগুলোকেই বিশ্বস্ত ধরে নতুন বেসলাইন সেভ করবেন? অচেনা বদল থাকলে তা এই বেসলাইনে ঢুকে যাবে।">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save_baseline">
             <button type="submit" class="btn btn-primary">বর্তমান অবস্থা দিয়ে বেসলাইন সেভ করুন</button>

@@ -857,7 +857,7 @@ admin_notice();
                         <input type="hidden" name="action" value="gsc_inspect">
                         <button class="btn btn-secondary btn-sm" type="submit">৫টি পেজ Inspect</button>
                     </form>
-                    <form method="post" data-live action="seo.php?tab=ov" onsubmit="return confirm('Search Console ডিসকানেক্ট করে সেভ করা টোকেন মুছে ফেলবেন?')">
+                    <form method="post" data-live action="seo.php?tab=ov" data-confirm="Search Console ডিসকানেক্ট করে সেভ করা টোকেন মুছে ফেলবেন?" data-confirm-danger>
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="gsc_disconnect">
                         <button class="btn btn-secondary btn-sm" type="submit">ডিসকানেক্ট</button>
@@ -1149,7 +1149,7 @@ admin_notice();
                                     <td data-label="অবস্থা"><span class="admin-chip-status <?= $entry['status'] === 'pending' ? 'is-pending' : 'is-approved' ?>"><?= $entry['status'] === 'pending' ? 'অপেক্ষমাণ' : 'সম্পন্ন' ?></span></td>
                                     <td data-label="তারিখ"><?= e($entry['date']) ?></td>
                                     <td class="admin-actions">
-                                        <form method="post" data-live action="seo.php?tab=reports" onsubmit="return confirm('এই লগ এন্ট্রি মুছে ফেলবেন?')">
+                                        <form method="post" data-live action="seo.php?tab=reports" data-confirm="এই লগ এন্ট্রি মুছে ফেলবেন?" data-confirm-danger>
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="log_delete">
                                             <input type="hidden" name="idx" value="<?= (int) $logIdx ?>">

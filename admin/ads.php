@@ -441,7 +441,7 @@ admin_notice();
                                 <input type="hidden" name="ad_id" value="<?= (int) $row['id'] ?>">
                                 <button type="submit" class="btn btn-sm <?= $isLive ? 'btn-secondary' : 'btn-primary' ?>"><?= $isLive ? 'Pause' : 'Go live' ?></button>
                             </form>
-                            <form method="post" action="ads.php" data-live onsubmit="return confirm('Delete this ad?');">
+                            <form method="post" action="ads.php" data-live data-confirm="এই বিজ্ঞাপনটি মুছে ফেলবেন?" data-confirm-danger>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete-ad">
                                 <input type="hidden" name="ad_id" value="<?= (int) $row['id'] ?>">

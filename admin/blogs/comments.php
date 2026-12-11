@@ -139,7 +139,7 @@ admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/com
                             <span class="admin-row-actions">
                                 <?php if ($c['status'] !== 'approved'): ?><button type="submit" name="action" value="approved" class="btn btn-secondary btn-sm">Approve</button><?php endif; ?>
                                 <?php if ($c['status'] === 'approved'): ?><button type="submit" name="action" value="pending" class="btn btn-secondary btn-sm">Hold</button><?php endif; ?>
-                                <button type="submit" name="action" value="deleted" class="btn btn-danger btn-sm" onclick="return confirm('কমেন্টটি মুছে ফেলতে চান?')">মুছুন</button>
+                                <button type="submit" name="action" value="deleted" class="btn btn-danger btn-sm" data-confirm="কমেন্টটি মুছে ফেলতে চান?" data-confirm-danger>মুছুন</button>
                             </span>
                         </form>
                     </td>

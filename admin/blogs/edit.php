@@ -56,6 +56,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($data['published_at'] === '' || strtotime($data['published_at']) === false) {
                 $data['status'] = 'draft';
                 $data['published_at'] = '';
+                $notice = 'প্রকাশের সময় ঠিকমতো দেওয়া হয়নি — পোস্টটি খসড়া হিসেবে সংরক্ষিত হচ্ছে।';
+                $noticeOk = false;
             }
         }
         if (!empty($_FILES['cover_file']) && ($_FILES['cover_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
@@ -71,7 +73,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (admin_live_request()) {
                 admin_live_json([
                     'ok'      => true,
-                    'message' => 'পোস্ট সংরক্ষিত হয়েছে।',
+                    'type'    => $noticeOk ? 'ok' : 'warn',
+                    'message' => $noticeOk ? 'পোস্ট সংরক্ষিত হয়েছে।' : ('পোস্ট সংরক্ষিত হয়েছে, তবে: ' . $notice),
                     'refresh' => true,
                     'url'     => 'edit.php?id=' . $savedId . '&saved=1',
                 ]);
@@ -180,13 +183,13 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                 <div class="dash-side">
                     <div class="field"><label for="f-status">স্ট্যাটাস</label>
                         <select name="status" id="f-status">
-                            <?php foreach (['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled', 'archived' => 'Archived'] as $sv => $sl): ?>
+                            <?php foreach (['draft' => 'খসড়া', 'published' => 'প্রকাশিত', 'scheduled' => 'নির্ধারিত', 'archived' => 'আর্কাইভ'] as $sv => $sl): ?>
                             <option value="<?= $sv ?>"<?= (($post['status'] ?? 'draft') === $sv) ? ' selected' : '' ?>><?= $sl ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="field" id="sched-wrap" hidden><label>প্রকাশের সময় (Scheduled)</label>
-                        <input type="datetime-local" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>">
+                    <div class="field" id="sched-wrap" hidden><label for="f-sched">প্রকাশের সময় (নির্ধারিত)</label>
+                        <input type="datetime-local" id="f-sched" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>">
                     </div>
                     <div class="field"><label for="f-slug">Slug (ইংরেজি, ছোট)</label>
                         <input type="text" name="slug" id="f-slug" value="<?= $v('slug') ?>" placeholder="খালি রাখলে শিরোনাম থেকে তৈরি হবে">
@@ -202,14 +205,14 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                     <div class="field"><label for="f-tags">ট্যাগ (কমা দিয়ে)</label>
                         <input type="text" name="tags" id="f-tags" value="<?= e($postTags) ?>">
                     </div>
-                    <div class="field"><label class="adm-switch-row"><span class="adm-switch"><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>><span class="track"></span></span><span class="adm-switch-text"><strong>Featured</strong> (ব্লগ হোমে বড় কার্ড)</span></label></div>
+                    <div class="field"><label class="adm-switch-row"><span class="adm-switch"><input type="checkbox" name="featured" value="1"<?= !empty($post['featured']) ? ' checked' : '' ?>><span class="track"></span></span><span class="adm-switch-text"><strong>ফিচার্ড</strong> (ব্লগ হোমে বড় কার্ড)</span></label></div>
                     <fieldset class="adm-fieldset">
                         <legend>কভার ছবি</legend>
                         <?php if (!empty($post['cover_image'])): ?>
                             <img class="adm-cover-preview" src="../../<?= e((string) $post['cover_image']) ?>" alt="">
                         <?php endif; ?>
                         <input type="hidden" name="cover_image" value="<?= $v('cover_image') ?>">
-                        <div class="field"><span class="adm-filepick"><input type="file" id="cover_file" name="cover_file" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="cover_file">কভার ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></div>
+                        <div class="field"><span class="adm-filepick"><input type="file" id="cover_file" name="cover_file" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'ফাইল বাছা হয়নি';}"><label class="btn btn-secondary btn-sm" for="cover_file">কভার ছবি বাছুন</label><span class="adm-file-name">ফাইল বাছা হয়নি</span></span> <small>WebP-তে রূপান্তর হয়ে সেভ হবে (সর্বোচ্চ 1280px)</small></div>
                         <div class="field"><label for="f-cover-alt">Alt text (SEO — বাধ্যতামূলকভাবে অর্থবহ)</label>
                         <input type="text" name="cover_alt" id="f-cover-alt" value="<?= $v('cover_alt') ?>"></div>
                     </fieldset>

@@ -119,7 +119,7 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
                             <a class="btn btn-ghost btn-sm" href="../../blogs/category/<?= e((string) $c['slug']) ?>/" target="_blank" rel="noopener">দেখুন</a>
                             <form method="post" data-live>
                                 <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-                                <span class="admin-row-actions"><button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('ক্যাটাগরি মুছতে চান?')">মুছুন</button></span>
+                                <span class="admin-row-actions"><button type="submit" class="btn btn-danger btn-sm" data-confirm="ক্যাটাগরিটি মুছতে চান?" data-confirm-danger>মুছুন</button></span>
                             </form>
                         </span>
                     </td>
@@ -163,7 +163,7 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
         <div class="adm-stat-chips">
         <?php foreach ($tags as $t): ?>
             <span class="adm-chip adm-chip-cat">#<?= e((string) $t['name']) ?>
-            <form method="post" data-live><?= csrf_field() ?><input type="hidden" name="action" value="delete_tag"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>"><button type="submit" class="admin-icon-btn is-danger" onclick="return confirm('ট্যাগ মুছতে চান?')" title="মুছুন" aria-label="ট্যাগ মুছুন: <?= e((string) $t['name']) ?>"><span class="material-icons" aria-hidden="true">close</span></button></form></span>
+            <form method="post" data-live><?= csrf_field() ?><input type="hidden" name="action" value="delete_tag"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>"><button type="submit" class="admin-icon-btn is-danger" data-confirm="ট্যাগটি মুছতে চান?" data-confirm-danger title="মুছুন" aria-label="ট্যাগ মুছুন: <?= e((string) $t['name']) ?>"><span class="material-icons" aria-hidden="true">close</span></button></form></span>
         <?php endforeach; ?>
         </div>
         <?php endif; ?>

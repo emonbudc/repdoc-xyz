@@ -157,7 +157,7 @@ admin_notice();
         <p class="admin-sub">Every blocked or missing URL with full request details — including debug probes like <code>/admin/login</code>, <code>/wp-login.php</code> and <code>/.env</code>. Click <strong>details</strong> on a row to expand.</p>
     </div>
     <?php if ($db && $stats['unique'] > 0): ?>
-        <form method="post" action="bad-requests.php" data-live onsubmit="return confirm('Clear the whole bad request log?');">
+        <form method="post" action="bad-requests.php" data-live data-confirm="পুরো ব্যাড-রিকোয়েস্ট লগ মুছে ফেলবেন?" data-confirm-danger>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="clear">
             <button type="submit" class="btn btn-danger btn-sm">Clear log</button>

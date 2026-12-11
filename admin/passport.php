@@ -274,7 +274,7 @@ admin_notice();
 
                 <div class="admin-row-actions">
                     <button type="submit" class="btn btn-primary">সেটিংস সেভ করুন</button>
-                    <button type="submit" class="btn btn-secondary" name="action" value="restore_prompt">ডিফল্ট প্রম্পট ফিরিয়ে আনুন</button>
+                    <button type="submit" class="btn btn-secondary" name="action" value="restore_prompt" data-confirm="কাস্টম প্রম্পট মুছে ডিফল্ট প্রম্পট ফিরিয়ে আনবেন?">ডিফল্ট প্রম্পট ফিরিয়ে আনুন</button>
                 </div>
 
                 <p class="admin-sub">
@@ -352,7 +352,7 @@ admin_notice();
                     <a class="btn btn-secondary btn-sm" href="passport.php">রিসেট</a>
                 <?php endif; ?>
                 <?php if ($filterUser > 0): ?>
-                    <button type="submit" class="btn btn-danger btn-sm" form="ppDeleteUser">এই ইউজারের সব মুছুন</button>
+                    <button type="submit" class="btn btn-danger btn-sm" form="ppDeleteUser" data-confirm="এই ইউজারের সব ছবি মুছে ফেলবেন? এটি ফেরানো যাবে না।" data-confirm-danger>এই ইউজারের সব মুছুন</button>
                 <?php endif; ?>
             </div>
         </form>
@@ -414,7 +414,7 @@ admin_notice();
                                         <input type="hidden" name="action" value="delete_file">
                                         <input type="hidden" name="u" value="<?= (int) $file['user'] ?>">
                                         <input type="hidden" name="f" value="<?= e((string) $file['name']) ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
+                                        <button type="submit" class="btn btn-danger btn-sm" data-confirm="এই ফাইলটি মুছে ফেলবেন?" data-confirm-danger>মুছুন</button>
                                     </form>
                                 </span>
                             </td>

@@ -4,24 +4,74 @@ const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selec
 const form = $('#runForm');
 const urlInput = $('#urlInput');
 const runBtn = $('#runBtn');
+const runBtnLabel = $('#runBtnLabel');
 const overlay = $('#runOverlay');
 const dropzone = $('#dropzone');
 const qrFile = $('#qrFile');
 const qrPreview = $('#qrPreview');
 const decodeStatus = $('#decodeStatus');
 const photoInput = $('#photoInput');
+const photoRow = $('#photoRow');
 const photoThumb = $('#photoThumb');
 const photoName = $('#photoName');
 
-$$('.tab').forEach((tab) => {
+/* ── Error popup (same pattern as the BDRIS/generator forms) ── */
+const pop = $('#nfErrPop');
+const popMsg = $('#nfErrPopMsg');
+const popBtn = $('#nfErrPopBtn');
+let popOnClose = null;
+function showError(msg, onClose) {
+    if (!pop || !popMsg || !popBtn) return;
+    popMsg.textContent = msg;
+    popOnClose = typeof onClose === 'function' ? onClose : null;
+    pop.hidden = false;
+    popBtn.focus();
+}
+function hideError() {
+    if (!pop) return;
+    pop.hidden = true;
+    const cb = popOnClose;
+    popOnClose = null;
+    if (cb) cb();
+}
+popBtn?.addEventListener('click', hideError);
+pop?.addEventListener('click', (event) => {
+    if (event.target === pop) hideError();
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && pop && !pop.hidden) hideError();
+});
+
+/* Server-rendered error (e.g. expired result link): popup it,
+   keeping the inline box only as the no-JS fallback. */
+const serverErr = $('#nfServerError');
+if (serverErr) {
+    const serverMsg = serverErr.textContent.trim();
+    serverErr.remove();
+    if (serverMsg) showError(serverMsg);
+}
+
+function markInvalid(el, bad) {
+    if (!el) return;
+    el.classList.toggle('is-invalid', !!bad);
+    if (bad) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+}
+function focusField(el) {
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    window.setTimeout(() => el.focus({ preventScroll: true }), 60);
+}
+
+$$('.nf-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-        $$('.tab').forEach((item) => {
+        $$('.nf-tab').forEach((item) => {
             const active = item === tab;
             item.classList.toggle('active', active);
             item.setAttribute('aria-selected', active ? 'true' : 'false');
         });
-        $$('.tab-panel').forEach((panel) => {
-            panel.classList.toggle('hidden', panel.dataset.panel !== tab.dataset.tab);
+        $$('.nf-tab-panel').forEach((panel) => {
+            panel.classList.toggle('nf-hidden', panel.dataset.panel !== tab.dataset.tab);
         });
     });
 });
@@ -31,6 +81,7 @@ $('#pasteBtn')?.addEventListener('click', async () => {
         const text = await navigator.clipboard.readText();
         if (text.trim()) {
             urlInput.value = text.trim();
+            markInvalid(urlInput, false);
         }
     } catch (error) {
         urlInput.focus();
@@ -39,7 +90,7 @@ $('#pasteBtn')?.addEventListener('click', async () => {
 
 function setDecodeStatus(text, state) {
     decodeStatus.textContent = text;
-    decodeStatus.className = 'decode-status' + (state ? ' ' + state : '');
+    decodeStatus.className = 'nf-decode-status' + (state ? ' ' + state : '');
 }
 
 let qrLoader = null;
@@ -117,7 +168,11 @@ async function handleQrFile(file) {
             setDecodeStatus('No QR code found in that image.', 'bad');
             return;
         }
+        /* Owner rule (2026-11-27): decoding only fills the link
+           field and shows this message — the run starts ONLY
+           when the user presses the run button. No auto-submit. */
         urlInput.value = data;
+        markInvalid(urlInput, false);
         const previewUrl = URL.createObjectURL(file);
         qrPreview.src = previewUrl;
         qrPreview.hidden = false;
@@ -170,7 +225,7 @@ dropzone?.addEventListener('drop', (event) => {
 });
 
 document.addEventListener('paste', (event) => {
-    const activeTab = $('.tab.active');
+    const activeTab = $('.nf-tab.active');
     if (!activeTab || activeTab.dataset.tab !== 'qr') {
         return;
     }
@@ -193,6 +248,7 @@ photoInput?.addEventListener('change', () => {
     if (!file) {
         return;
     }
+    markInvalid(photoRow, false);
     const previewUrl = URL.createObjectURL(file);
     photoThumb.textContent = '';
     const image = document.createElement('img');
@@ -202,6 +258,8 @@ photoInput?.addEventListener('change', () => {
     photoName.textContent = file.name;
 });
 
+urlInput?.addEventListener('input', () => markInvalid(urlInput, false));
+
 urlInput?.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
         event.preventDefault();
@@ -209,27 +267,100 @@ urlInput?.addEventListener('keydown', (event) => {
     }
 });
 
+/* ── Ajax run: button spinner + loading overlay + double-submit
+   lock, popup errors, field highlight. On a finished run the
+   server has charged exactly once and returns a one-session
+   result link; the result card renders from there. ── */
+let busy = false;
+function setBusy(on) {
+    busy = on;
+    if (runBtn) {
+        runBtn.disabled = on;
+        runBtn.classList.toggle('btn-busy', on);
+    }
+    if (runBtnLabel) runBtnLabel.textContent = on ? 'চালু হচ্ছে…' : 'ফেস স্টেপ চালান';
+    if (overlay) overlay.style.display = on ? 'flex' : 'none';
+}
+function adoptCsrf(tok) {
+    if (!tok || !form) return;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) meta.setAttribute('content', tok);
+    form.querySelectorAll('input[name="csrf_token"]').forEach((f) => { f.value = tok; });
+}
+function newIdem() {
+    const idem = $('#nfIdem');
+    if (!idem) return;
+    const bytes = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+    idem.value = Array.prototype.map.call(bytes, (b) => ('0' + b.toString(16)).slice(-2)).join('');
+}
+function fieldEl(name) {
+    if (name === 'url') return urlInput;
+    if (name === 'photo') return photoRow;
+    return null;
+}
+
 form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy) return;
     if (!urlInput.value.trim()) {
-        event.preventDefault();
-        urlInput.focus();
+        markInvalid(urlInput, true);
+        showError('ওয়ালেট লিংক পেস্ট করুন বা QR আপলোড করুন।', () => {
+            const urlTab = $('.nf-tab[data-tab="url"]');
+            if (urlTab && !urlTab.classList.contains('active')) urlTab.click();
+            focusField(urlInput);
+        });
         return;
     }
-    runBtn.disabled = true;
-    const label = runBtn.querySelector('span');
-    if (label) {
-        label.textContent = 'চালু হচ্ছে…';
-    }
-    overlay.hidden = false;
+    setBusy(true);
+    fetch(window.location.pathname, {
+        method: 'POST',
+        body: new FormData(form),
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+    }).then((resp) => {
+        adoptCsrf(resp.headers.get('X-CSRF-Token'));
+        return resp.json().catch(() => null);
+    }).then((json) => {
+        if (json && json.ok && json.redirect) {
+            window.location.assign(json.redirect);
+            return; /* stay busy/overlay until navigation */
+        }
+        setBusy(false);
+        if (json && json.csrf_token) adoptCsrf(json.csrf_token);
+        if (json && json.error) {
+            /* Server answered and did not charge (pre-charge
+               failure): next try is a new attempt, so mint a
+               fresh idempotency key. */
+            newIdem();
+            const el = fieldEl(json.field);
+            if (el) markInvalid(el, true);
+            showError(json.error, () => {
+                if (json.field === 'url') {
+                    const urlTab = $('.nf-tab[data-tab="url"]');
+                    if (urlTab && !urlTab.classList.contains('active')) urlTab.click();
+                }
+                if (el) focusField(el === photoRow ? photoInput : el);
+            });
+        } else {
+            /* Non-JSON reply (e.g. session expired → login page):
+               outcome unknown, keep the idempotency key so a
+               retry cannot double-charge. */
+            showError('সার্ভার থেকে সঠিক উত্তর আসেনি — লগইন সেশন শেষ হয়ে থাকতে পারে। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+        }
+    }).catch(() => {
+        /* Network failure: the request may still have reached the
+           server, so keep idem + CSRF as-is — the retry is
+           de-duplicated server-side and cannot double-charge. */
+        setBusy(false);
+        showError('সংযোগ করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। আবার জমা দিলে দ্বিগুণ চার্জ হবে না।');
+    });
 });
 
 window.addEventListener('pageshow', () => {
-    overlay.hidden = true;
-    runBtn.disabled = false;
-    const label = runBtn.querySelector('span');
-    if (label) {
-        label.textContent = 'ফেস স্টেপ চালান';
-    }
+    if (busy) setBusy(false);
+    else if (overlay) overlay.style.display = 'none';
 });
 
 async function copyText(text) {
@@ -260,10 +391,13 @@ document.addEventListener('click', async (event) => {
         return;
     }
     const ok = await copyText(button.dataset.copy || '');
-    const original = button.textContent;
-    button.textContent = ok ? 'Copied' : 'Copy failed';
+    const label = button.lastChild;
+    const original = label && label.nodeType === 3 ? label.textContent : button.textContent;
+    if (label && label.nodeType === 3) label.textContent = ok ? 'Copied' : 'Copy failed';
+    else button.textContent = ok ? 'Copied' : 'Copy failed';
     window.setTimeout(() => {
-        button.textContent = original;
+        if (label && label.nodeType === 3) label.textContent = original;
+        else button.textContent = original;
     }, 1400);
 });
 

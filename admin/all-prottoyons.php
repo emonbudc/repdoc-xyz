@@ -40,6 +40,7 @@ admin_notice();
     <a class="btn btn-primary btn-sm" href="prottoyon-manager.php">প্রত্যয়ন ম্যানেজার</a>
 </div>
 
+<?php adm_catalogue_search(); ?>
 <?php foreach ($groups as $group => $items): ?>
     <?php adm_catalogue_head($group, count($items), 'verified'); ?>
     <div class="adm-tools-grid adm-tools-grid-auto">

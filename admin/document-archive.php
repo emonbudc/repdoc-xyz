@@ -180,7 +180,7 @@ function archive_row_html(string $key, array $item, array $ctx): void
             <span class="admin-row-actions">
                 <button type="submit" class="admin-icon-btn" name="move_up" value="<?= e($key) ?>" title="উপরে নিন" aria-label="উপরে নিন"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
                 <button type="submit" class="admin-icon-btn" name="move_down" value="<?= e($key) ?>" title="নিচে নিন" aria-label="নিচে নিন"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
-                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e($key) ?>]" value="1" onclick="return confirm('এই আইটেমটি বাদ দেবেন?')">বাদ দিন</button>
+                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e($key) ?>]" value="1" data-confirm="এই আইটেমটি বাদ দেবেন?" data-confirm-danger>বাদ দিন</button>
             </span>
         </div>
 
@@ -413,9 +413,11 @@ admin_notice();
 
     /* Live submit refresh: the shell handler ignores res.refresh, so the
        page reloads itself after the toast (same pattern as admin/seo.php). */
+        try { var sy = sessionStorage.getItem('admScroll'); if (sy !== null) { sessionStorage.removeItem('admScroll'); window.scrollTo(0, parseInt(sy, 10) || 0); } } catch (e) {}
     document.addEventListener('repdoc:live-applied', function (ev) {
         var res = ev.detail || {};
         if (res.refresh) {
+            try { sessionStorage.setItem('admScroll', String(window.scrollY)); } catch (e) {}
             setTimeout(function () { location.reload(); }, 1200);
         }
     });

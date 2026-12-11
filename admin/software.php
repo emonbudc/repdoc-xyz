@@ -53,7 +53,7 @@ $swFinish = static function (string $url): void {
             'url'     => $url,
         ]);
     }
-    $swFinish($url);
+    redirect($url);
 };
 
 // ── POST: create / update / delete / move / toggle ──────────────────
@@ -194,8 +194,8 @@ admin_notice();
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Publishing</p>
-        <h1 class="admin-title">Software Downloads</h1>
+        <p class="kicker">প্রকাশনা</p>
+        <h1 class="admin-title">সফটওয়্যার ডাউনলোড</h1>
         <p class="admin-sub">Manage the public /software/ list, thumbnails and external download links. No installer is hosted on Repdoc.</p>
     </div>
     <div class="admin-row-actions">
@@ -277,7 +277,7 @@ admin_notice();
                 <?php if ($formThumb !== ''): ?>
                     <img src="<?= e($formThumb) ?>" alt="Current thumbnail" width="96" height="72" loading="lazy">
                 <?php endif; ?>
-                <span class="adm-filepick"><input type="file" id="sw-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="sw-thumb">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+                <span class="adm-filepick"><input type="file" id="sw-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'ফাইল বাছা হয়নি';}"><label class="btn btn-secondary btn-sm" for="sw-thumb">ছবি বাছুন</label><span class="adm-file-name">ফাইল বাছা হয়নি</span></span>
                 <span class="hint">JPG, PNG, WebP or GIF · max 2 MB · 4:3 recommended</span>
                 <?php if ($formThumb !== ''): ?>
                     <label><input type="checkbox" name="remove_thumb" value="1"> Remove thumbnail</label>
@@ -381,7 +381,7 @@ admin_notice();
                         <td class="admin-actions">
                             <span class="admin-row-actions">
                                 <a class="btn btn-secondary btn-sm" href="software.php?edit=<?= e(rawurlencode((string) $row['id'])) ?>">Edit</a>
-                                <form method="post" action="software.php" data-live onsubmit="return confirm('Delete this software entry? The thumbnail will be removed too.');">
+                                <form method="post" action="software.php" data-live data-confirm="এই সফটওয়্যার এন্ট্রিটি মুছে ফেলবেন? থাম্বনেইলও মুছে যাবে।" data-confirm-danger>
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= e((string) $row['id']) ?>">
@@ -410,9 +410,11 @@ admin_notice();
 (function () {
     /* Live submit refresh: the shell handler ignores res.refresh, so the
        page reloads itself after the toast (same pattern as admin/seo.php). */
+        try { var sy = sessionStorage.getItem('admScroll'); if (sy !== null) { sessionStorage.removeItem('admScroll'); window.scrollTo(0, parseInt(sy, 10) || 0); } } catch (e) {}
     document.addEventListener('repdoc:live-applied', function (ev) {
         var res = ev.detail || {};
         if (res.refresh) {
+            try { sessionStorage.setItem('admScroll', String(window.scrollY)); } catch (e) {}
             setTimeout(function () { location.reload(); }, 1200);
         }
     });

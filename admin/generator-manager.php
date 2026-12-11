@@ -35,9 +35,9 @@ function gm_price_form(string $key, array $row, string $name): string
     <form class="adm-price-form" id="<?= e($id) ?>" method="post" action="generator-manager.php" data-live>
         <?= csrf_field() ?>
         <input type="hidden" name="tool_key" value="<?= e($key) ?>">
-        <input type="number" name="price" min="0" step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($name) ?> — ক্রেডিট মূল্য">
+        <input type="number" name="price" min="0" required step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($name) ?> — ক্রেডিট মূল্য">
         <span class="unit">ক্রেডিট</span>
-        <label class="adm-switch" title="চালু / বন্ধ">
+        <label class="adm-switch" title="চালু / বন্ধ" aria-label="চালু / বন্ধ">
             <input type="checkbox" name="active" value="1"<?= !empty($row['active']) ? ' checked' : '' ?> onchange="this.form.requestSubmit()">
             <span class="track"></span>
         </label>
@@ -57,10 +57,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         flash_set('error', 'Security token mismatch — please try again.');
     } else {
         $key    = (string) ($_POST['tool_key'] ?? '');
-        $price  = max(0, (int) ($_POST['price'] ?? 0));
+        if (!isset($_POST['price']) || trim((string) $_POST['price']) === '') { flash_set('error', 'মূল্য খালি রাখা যাবে না — ফ্রি করতে 0 লিখুন।'); $price = -1; } else { $price = max(0, (int) $_POST['price']); }
         $active = isset($_POST['active']);
         if ($key === '' || !array_key_exists($key, repdoc_default_tools())) {
             flash_set('error', 'Unknown tool.');
+        } elseif ($price < 0) {
+            /* empty price: error flash already set, nothing saved */
         } elseif (set_tool_price($key, $price, $active)) {
             flash_set('ok', ($prices[$key]['name'] ?? $key) . ' — ' . number_format($price) . ' ক্রেডিট · ' . ($active ? 'চালু' : 'বন্ধ'));
         } else {
@@ -189,7 +191,7 @@ admin_notice();
 <?php endif; ?>
 
 <div class="adm-segments" id="gmChips" role="navigation" aria-label="Generator categories">
-    <button type="button" class="adm-seg is-active" data-sub="all">সব</button>
+    <button type="button" class="adm-seg is-active" aria-pressed="true" data-sub="all">সব</button>
     <?php foreach ($subcats as $sub => $meta): ?>
         <button type="button" class="adm-seg" data-sub="<?= e($sub) ?>"><?= e($meta['label']) ?></button>
     <?php endforeach; ?>

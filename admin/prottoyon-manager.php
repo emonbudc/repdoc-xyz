@@ -37,10 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? 
         flash_set('error', 'Security token mismatch — please try again.');
     } else {
         $key    = (string) ($_POST['tool_key'] ?? '');
-        $price  = max(0, (int) ($_POST['price'] ?? 0));
+        if (!isset($_POST['price']) || trim((string) $_POST['price']) === '') { flash_set('error', 'মূল্য খালি রাখা যাবে না — ফ্রি করতে 0 লিখুন।'); $price = -1; } else { $price = max(0, (int) $_POST['price']); }
         $active = isset($_POST['active']);
         if ($key === '' || !array_key_exists($key, repdoc_default_tools())) {
             flash_set('error', 'Unknown tool.');
+        } elseif ($price < 0) {
+            /* empty price: error flash already set, nothing saved */
         } elseif (set_tool_price($key, $price, $active)) {
             flash_set('ok', ($prices[$key]['name'] ?? $key) . ' — ' . number_format($price) . ' ক্রেডিট · ' . ($active ? 'চালু' : 'বন্ধ'));
         } else {
@@ -133,9 +135,9 @@ function pm_fee_form(string $key, array $row, string $title): string
         <?= csrf_field() ?>
         <input type="hidden" name="form" value="fee">
         <input type="hidden" name="tool_key" value="<?= e($key) ?>">
-        <input type="number" name="price" min="0" step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($title) ?> — ফি (ক্রেডিট)">
+        <input type="number" name="price" min="0" required step="1" value="<?= (int) ($row['price'] ?? 0) ?>" aria-label="<?= e($title) ?> — ফি (ক্রেডিট)">
         <span class="unit">ক্রেডিট</span>
-        <label class="adm-switch" title="চালু / বন্ধ">
+        <label class="adm-switch" title="চালু / বন্ধ" aria-label="চালু / বন্ধ">
             <input type="checkbox" name="active" value="1"<?= (int) ($row['active'] ?? 0) === 1 ? ' checked' : '' ?> onchange="this.form.requestSubmit()">
             <span class="track"></span>
         </label>
@@ -163,13 +165,13 @@ function pm_log_row(array $row, array $types): string
         <td data-label="সময়"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
         <td class="admin-actions">
             <span class="admin-row-actions">
-                <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View</a>
+                <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">দেখুন</a>
                 <form method="post" action="prottoyon-manager.php" data-live>
                     <?= csrf_field() ?>
                     <input type="hidden" name="form" value="log">
                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                     <input type="hidden" name="act" value="<?= $revoked ? 'restore' : 'revoke' ?>">
-                    <button type="submit" class="btn <?= $revoked ? 'btn-secondary' : 'btn-danger' ?> btn-sm" onclick="return confirm('নিশ্চিত?')"><?= $revoked ? 'Restore' : 'Revoke' ?></button>
+                    <button type="submit" class="btn <?= $revoked ? 'btn-secondary' : 'btn-danger' ?> btn-sm" data-confirm="সনদটি বাতিল/পুনর্বহাল করবেন?"><?= $revoked ? 'পুনর্বহাল' : 'বাতিল' ?></button>
                 </form>
             </span>
         </td>

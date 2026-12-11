@@ -89,3 +89,40 @@ function adm_catalogue_head(string $label, int $count, string $icon = 'category'
     <h2 class="adm-cat-head"><?= e($label) ?> <span class="n"><?= number_format($count) ?>টি</span></h2>
     <?php
 }
+
+/** Instant client search box for catalogue grids (G3-03/G3-14). */
+function adm_catalogue_search(string $placeholder = 'নাম দিয়ে খুঁজুন…'): void
+{
+    ?>
+    <div class="field" style="max-width:420px;margin:0 0 14px">
+        <label for="admCatSearch">খুঁজুন</label>
+        <input type="search" id="admCatSearch" placeholder="<?= e($placeholder) ?>" autocomplete="off">
+    </div>
+    <p class="admin-sub" id="admCatEmpty" role="status" hidden>খোঁজে কিছু মেলেনি — <button type="button" class="btn btn-secondary btn-sm" id="admCatClear">খোঁজ মুছুন</button></p>
+    <script>
+    (function () {
+        var input = document.getElementById('admCatSearch');
+        var empty = document.getElementById('admCatEmpty');
+        if (!input) return;
+        function apply() {
+            var q = input.value.trim().toLowerCase(), shown = 0;
+            document.querySelectorAll('.adm-tool-card').forEach(function (card) {
+                var hit = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+                card.style.display = hit ? '' : 'none';
+                if (hit) shown++;
+            });
+            document.querySelectorAll('.adm-tools-grid').forEach(function (grid) {
+                var any = Array.prototype.some.call(grid.children, function (c) { return c.style.display !== 'none'; });
+                grid.style.display = any ? '' : 'none';
+                var head = grid.previousElementSibling;
+                if (head && head.classList.contains('adm-cat-head')) head.style.display = any ? '' : 'none';
+            });
+            if (empty) empty.hidden = shown !== 0;
+        }
+        input.addEventListener('input', apply);
+        var clear = document.getElementById('admCatClear');
+        if (clear) clear.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+    })();
+    </script>
+    <?php
+}

@@ -32,7 +32,7 @@ function pdfsetup_panels(array $st, ?string $installLog): string
     <div class="panel">
         <div class="panel-head">সেটআপ অবস্থা</div>
         <div class="panel-body">
-            <table class="data">
+            <div class="table-wrap"><table class="data admin-table--cards">
                 <tr><td>Python</td><td><?= e($st['python'] !== '' ? $st['python'] : 'পাওয়া যায়নি') ?></td></tr>
                 <tr><td>PyPDF2 (ভোটার কনভার্টার)</td><td><?= $st['pypdf_ok'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>' . e($st['pypdf']) . '</span>' : '<span class="admin-chip-status is-revoked"><span class="material-icons">cancel</span>বসানো নেই</span>' ?></td></tr>
                 <tr><td>PyMuPDF / fitz (জন্ম বই কনভার্টার)</td><td><?= $st['fitz_ok'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>' . e($st['fitz']) . '</span>' : '<span class="admin-chip-status is-revoked"><span class="material-icons">cancel</span>বসানো নেই</span>' ?></td></tr>
@@ -40,7 +40,7 @@ function pdfsetup_panels(array $st, ?string $installLog): string
                 <tr><td>PHP আপলোড সীমা</td><td>upload <?= e((string) $st['upload_max']) ?> · post <?= e((string) $st['post_max']) ?> (টুলের ক্যাপ 50 MB)</td></tr>
                 <tr><td>শেষ সেটআপ</td><td><?= e((string) ($st['state']['installed_at'] ?? 'কখনো নয়')) ?></td></tr>
                 <tr><td>সার্বিক অবস্থা</td><td><?= $st['ready'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>কনভার্টার প্রস্তুত</span>' : '<span class="admin-chip-status is-pending"><span class="material-icons">warning</span>সেটআপ বাকি</span>' ?></td></tr>
-            </table>
+            </table></div>
         </div>
     </div>
 

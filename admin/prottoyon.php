@@ -116,8 +116,8 @@ admin_notice();
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Prottoyon</p>
-        <h1 class="admin-title">Prottoyon Logs</h1>
+        <p class="kicker">প্রত্যয়ন</p>
+        <h1 class="admin-title">প্রত্যয়ন লগ</h1>
         <p class="admin-sub"><?= count(prottoyon_registry()) ?> current + <?= count(prottoyon_legacy_types()) ?> historical templates (<?= count(prottoyon_all_types()) ?> unique keys) — <?= number_format($total) ?> submissions total. Newest first.</p>
     </div>
     <a class="btn btn-primary btn-sm" href="prottoyon-manager.php">ফি সেট</a>
@@ -222,7 +222,7 @@ admin_notice();
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                     <input type="hidden" name="act" value="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'restore' : 'revoke' ?>">
-                                    <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" onclick="return confirm('নিশ্চিত?')"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'Restore' : 'Revoke' ?></button>
+                                    <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" data-confirm="সনদটি বাতিল/পুনর্বহাল করবেন?"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'পুনর্বহাল' : 'বাতিল' ?></button>
                                 </form>
                             </span>
                         </td>
@@ -243,9 +243,11 @@ admin_notice();
        Same pattern as admin/bad-requests.php — the shell handler itself
        does not act on res.refresh, so the page listens for
        repdoc:live-applied. */
+        try { var sy = sessionStorage.getItem('admScroll'); if (sy !== null) { sessionStorage.removeItem('admScroll'); window.scrollTo(0, parseInt(sy, 10) || 0); } } catch (e) {}
     document.addEventListener('repdoc:live-applied', function (ev) {
         var res = ev.detail || {};
         if (res.refresh) {
+            try { sessionStorage.setItem('admScroll', String(window.scrollY)); } catch (e) {}
             setTimeout(function () { location.reload(); }, 1200);
         }
     });

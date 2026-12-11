@@ -74,7 +74,7 @@ $action = '<form method="post" action="' . e(repdoc_url('admin/prottoyon.php')) 
     . csrf_field()
     . '<input type="hidden" name="id" value="' . (int) $row['id'] . '">'
     . '<input type="hidden" name="act" value="' . ($revoked ? 'restore' : 'revoke') . '">'
-    . '<button type="submit" class="btn btn-sm ' . ($revoked ? 'btn-secondary' : 'btn-danger') . '" onclick="return confirm(\'নিশ্চিত?\')">' . ($revoked ? 'পুনর্বহাল' : 'বাতিল') . '</button>'
+    . '<button type="submit" class="btn btn-sm ' . ($revoked ? 'btn-secondary' : 'btn-danger') . '" onclick="return confirm(\'সনদটি বাতিল/পুনর্বহাল করবেন?\')">' . ($revoked ? 'পুনর্বহাল' : 'বাতিল') . '</button>'
     . '</form>';
 
 $options = [

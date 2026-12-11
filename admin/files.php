@@ -339,8 +339,8 @@ admin_notice();
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Uploads</p>
-        <h1 class="admin-title">File Packs</h1>
+        <p class="kicker">আপলোড</p>
+        <h1 class="admin-title">ফাইল প্যাক</h1>
         <p class="admin-sub">PSD / AI / PLP + Word / Excel / PowerPoint — <?= number_format($totalFiles) ?> files · <?= e(files_human_size($totalBytes)) ?> total · <?= number_format($described) ?> with a description. Public pages update instantly.</p>
     </div>
 </div>
@@ -365,7 +365,7 @@ admin_notice();
                 </div>
                 <div class="field">
                     <label for="up-pack">File (same name goes live)</label>
-                    <span class="adm-filepick"><input type="file" id="up-pack" name="pack" class="adm-file-input" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="up-pack">ফাইল বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+                    <span class="adm-filepick"><input type="file" id="up-pack" name="pack" class="adm-file-input" accept=".psd,.psb,.ai,.eps,.plp,.doc,.docx,.rtf,.odt,.xls,.xlsx,.csv,.ppt,.pptx,.zip" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'ফাইল বাছা হয়নি';}"><label class="btn btn-secondary btn-sm" for="up-pack">ফাইল বাছুন</label><span class="adm-file-name">ফাইল বাছা হয়নি</span></span>
                 </div>
             </div>
             <div class="field">
@@ -374,7 +374,7 @@ admin_notice();
             </div>
             <div class="field">
                 <label for="up-thumb">Thumbnail <span class="hint">— optional JPG, PNG, WebP or GIF · max 2 MB</span></label>
-                <span class="adm-filepick"><input type="file" id="up-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="up-thumb">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+                <span class="adm-filepick"><input type="file" id="up-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'ফাইল বাছা হয়নি';}"><label class="btn btn-secondary btn-sm" for="up-thumb">ছবি বাছুন</label><span class="adm-file-name">ফাইল বাছা হয়নি</span></span>
             </div>
             <div class="field"><button type="submit" class="btn btn-primary">Upload</button></div>
         </form>
@@ -452,7 +452,7 @@ admin_notice();
                                         <?php if ($thumbUrl !== ''): ?>
                                             <img src="<?= e($thumbUrl) ?>" alt="Current thumbnail" width="84" height="56" loading="lazy">
                                         <?php endif; ?>
-                                        <span class="adm-filepick"><input type="file" id="thumb-<?= e($rowKey) ?>" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="thumb-<?= e($rowKey) ?>">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span>
+                                        <span class="adm-filepick"><input type="file" id="thumb-<?= e($rowKey) ?>" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'ফাইল বাছা হয়নি';}"><label class="btn btn-secondary btn-sm" for="thumb-<?= e($rowKey) ?>">ছবি বাছুন</label><span class="adm-file-name">ফাইল বাছা হয়নি</span></span>
                                         <?php if ($thumbUrl !== ''): ?>
                                             <label><input type="checkbox" name="remove_thumb" value="1"> Remove thumbnail</label>
                                         <?php endif; ?>
@@ -469,7 +469,7 @@ admin_notice();
                             <span class="admin-row-actions">
                                 <a class="btn btn-secondary btn-sm" href="<?= e($page) ?>" target="_blank" rel="noopener">View</a>
                                 <a class="btn btn-secondary btn-sm" href="<?= e($dl) ?>">Download</a>
-                                <form method="post" action="files.php" data-live onsubmit="return confirm('Delete <?= e($r['name']) ?>?');">
+                                <form method="post" action="files.php" data-live data-confirm="‘<?= e($r['name']) ?>’ ফাইলটি মুছে ফেলবেন?" data-confirm-danger>
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="type" value="<?= e($r['type']) ?>">
@@ -500,9 +500,11 @@ admin_notice();
        reload (same 1200ms timing as the shell's non-JSON fallback).
        Same pattern as admin/seo.php — the shell handler itself does not
        act on res.refresh, so the page listens for repdoc:live-applied. */
+        try { var sy = sessionStorage.getItem('admScroll'); if (sy !== null) { sessionStorage.removeItem('admScroll'); window.scrollTo(0, parseInt(sy, 10) || 0); } } catch (e) {}
     document.addEventListener('repdoc:live-applied', function (ev) {
         var res = ev.detail || {};
         if (res.refresh) {
+            try { sessionStorage.setItem('admScroll', String(window.scrollY)); } catch (e) {}
             setTimeout(function () { location.reload(); }, 1200);
         }
     });

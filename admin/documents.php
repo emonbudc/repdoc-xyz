@@ -164,8 +164,8 @@ admin_notice();
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Logs</p>
-        <h1 class="admin-title">Document Logs</h1>
+        <p class="kicker">লগ</p>
+        <h1 class="admin-title">ডকুমেন্ট লগ</h1>
         <p class="admin-sub">Birth, NID &amp; Smart NID submissions — <?= number_format($total) ?> entries total. Newest first.</p>
     </div>
 </div>
@@ -246,7 +246,7 @@ admin_notice();
                         <td data-label="PDF"><?= doc_pdf_link($row) ?></td>
                         <td class="admin-actions">
                             <span class="admin-row-actions">
-                                <form method="post" action="documents.php?tool=<?= e($tool) ?>&amp;limit=<?= $limit ?>" data-live onsubmit="return confirm('Delete this log entry permanently?');">
+                                <form method="post" action="documents.php?tool=<?= e($tool) ?>&amp;limit=<?= $limit ?>" data-live data-confirm="এই লগ এন্ট্রিটি স্থায়ীভাবে মুছে ফেলবেন?" data-confirm-danger>
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
@@ -272,9 +272,11 @@ admin_notice();
        Same pattern as admin/bad-requests.php — the shell handler itself
        does not act on res.refresh, so the page listens for
        repdoc:live-applied. */
+        try { var sy = sessionStorage.getItem('admScroll'); if (sy !== null) { sessionStorage.removeItem('admScroll'); window.scrollTo(0, parseInt(sy, 10) || 0); } } catch (e) {}
     document.addEventListener('repdoc:live-applied', function (ev) {
         var res = ev.detail || {};
         if (res.refresh) {
+            try { sessionStorage.setItem('admScroll', String(window.scrollY)); } catch (e) {}
             setTimeout(function () { location.reload(); }, 1200);
         }
     });

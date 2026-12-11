@@ -61,6 +61,7 @@ admin_notice();
     <a class="btn btn-primary btn-sm" href="tool-manager.php">Tool Manager</a>
 </div>
 
+<?php adm_catalogue_search(); ?>
 <?php foreach ($groups as $cat => $items): ?>
     <?php adm_catalogue_head($cat, count($items), 'build'); ?>
     <div class="adm-tools-grid adm-tools-grid-auto">

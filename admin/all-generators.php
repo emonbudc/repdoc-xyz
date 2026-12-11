@@ -49,18 +49,19 @@ admin_notice();
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Generators</p>
+        <p class="kicker">জেনারেটর</p>
         <h1 class="admin-title">সব জেনারেটর</h1>
         <p class="admin-sub">সব জেনারেটরের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই জেনারেটরটি খুলবে। দাম ও সেটিংসের জন্য জেনারেটর ম্যানেজার।</p>
     </div>
     <a class="btn btn-primary btn-sm" href="generator-manager.php">জেনারেটর ম্যানেজার</a>
 </div>
 
+<?php adm_catalogue_search(); ?>
 <?php foreach ($subcats as $sub => $meta): ?>
     <?php if (empty($groups[$sub])) continue; ?>
     <?php adm_catalogue_head((string) $meta['label'], count($groups[$sub]), (string) $meta['icon']); ?>
     <div class="adm-tools-grid adm-tools-grid-auto">
-        <?php foreach ($groups[$sub] as $g): ?>
+<?php foreach ($groups[$sub] as $g): ?>
             <?php adm_catalogue_card($g['name'], $g['url'], (string) $meta['label'], $g['icon'], (string) ($g['image'] ?? '')); ?>
         <?php endforeach; ?>
     </div>

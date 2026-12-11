@@ -371,8 +371,8 @@ admin_notice();
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Services</p>
-        <h1 class="admin-title">Tools &amp; Generator</h1>
+        <p class="kicker">সেবা</p>
+        <h1 class="admin-title">টুলস ও জেনারেটর</h1>
         <p class="admin-sub">Every tool on the site in one place — usage, credit price and the maintenance switch.</p>
     </div>
 </div>
@@ -424,7 +424,7 @@ admin_notice();
                 <input type="search" id="tmSearch" placeholder="টুল খুঁজুন..." autocomplete="off" aria-label="Search tools">
             </label>
             <div class="tm-chips" id="tmChips">
-                <button type="button" class="tm-chip is-active" data-group="all">সব <span class="n"><?= number_format(count($tools)) ?></span></button>
+                <button type="button" class="tm-chip is-active" aria-pressed="true" data-group="all">সব <span class="n"><?= number_format(count($tools)) ?></span></button>
                 <?php foreach ($groupOrder as $groupKey => $groupMeta): ?>
                     <?php if ($groupCounts[$groupKey] === 0) continue; ?>
                     <button type="button" class="tm-chip" data-group="<?= e($groupKey) ?>"><?= e($groupMeta[0]) ?> <span class="n"><?= number_format($groupCounts[$groupKey]) ?></span></button>

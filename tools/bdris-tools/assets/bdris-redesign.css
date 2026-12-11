@@ -121,6 +121,8 @@ html.bt-rail .bt-side-profile{justify-content:center;flex:0 0 auto}
 .bd-footer-nav a{color:#dce9ff;text-decoration:none}
 .bd-footer-nav a:hover{color:#fff}
 .bd-footer-tag{font-size:12px;text-align:right;color:#d7e5ff;line-height:1.6}
+/* Footer last-updated line (owner rule: every tool footer) */
+.bd-footer-updated{display:block;margin-top:5px;font-size:11px;font-weight:600;color:#a8c2ec}
 .bt-marquee-wrap{border-radius:12px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
 
 /* ── Service cards (preview .bento/.tool: জন্ম hero → সংশোধন → মৃত্যু → সংরক্ষিত) ── */

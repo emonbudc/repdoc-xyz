@@ -138,6 +138,23 @@ $mgPanelHome = repdoc_url('admin/index.php');
 $mgProfile = repdoc_url('admin/profile.php');
 $mgLogout = repdoc_url('public/logout.php');
 $mgSite = repdoc_url('');
+
+// Footer last-updated date (owner rule): latest mtime of this page,
+// the shared shell CSS and the shell JS, in Bangla (Dhaka).
+$mgUpdatedTs = max(
+    (int)@filemtime(__FILE__),
+    (int)@filemtime(__DIR__ . '/assets/bdris-redesign.css'),
+    (int)@filemtime(__DIR__ . '/assets/bdris-shell.js')
+);
+if ($mgUpdatedTs <= 0) {
+    $mgUpdatedTs = time();
+}
+$mgUpdatedDt = (new DateTimeImmutable('@' . $mgUpdatedTs))->setTimezone(new DateTimeZone('Asia/Dhaka'));
+$mgBnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+$mgUpdated = strtr(
+    $mgUpdatedDt->format('j') . ' ' . $mgBnMonths[(int)$mgUpdatedDt->format('n') - 1] . ' ' . $mgUpdatedDt->format('Y'),
+    ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']
+);
 ?>
 <!doctype html>
 <html lang="bn">
@@ -154,7 +171,7 @@ $mgSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=28">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -280,7 +297,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 <?php bt_house_ad('merge'); ?>
 </main>
 
-  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে<span class="bd-footer-updated">সর্বশেষ আপডেট: <?= e($mgUpdated) ?></span></div></div></footer>
 </div>
 </div>
 

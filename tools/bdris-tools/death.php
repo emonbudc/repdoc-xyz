@@ -869,7 +869,7 @@ function dp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=28">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -954,8 +954,24 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
 
 function dp_page_close(): void
 {
-    echo <<<'HTML'
-  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+    // Footer last-updated date (owner rule): latest mtime of this page,
+    // the shared shell CSS and the shell JS, in Bangla (Dhaka).
+    $dpUpdatedTs = max(
+        (int)@filemtime(__FILE__),
+        (int)@filemtime(__DIR__ . '/assets/bdris-redesign.css'),
+        (int)@filemtime(__DIR__ . '/assets/bdris-shell.js')
+    );
+    if ($dpUpdatedTs <= 0) {
+        $dpUpdatedTs = time();
+    }
+    $dpUpdatedDt = (new DateTimeImmutable('@' . $dpUpdatedTs))->setTimezone(new DateTimeZone('Asia/Dhaka'));
+    $dpBnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+    $dpUpdated = strtr(
+        $dpUpdatedDt->format('j') . ' ' . $dpBnMonths[(int)$dpUpdatedDt->format('n') - 1] . ' ' . $dpUpdatedDt->format('Y'),
+        ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']
+    );
+    echo str_replace('%%BDRIS_UPDATED%%', dp_h($dpUpdated), <<<'HTML'
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="assets/repdoc/logo.png" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>BDRIS টুলস</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="../../index.php">হোম</a><a href="index.php">BDRIS টুলস</a><a href="saved.php">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে<span class="bd-footer-updated">সর্বশেষ আপডেট: %%BDRIS_UPDATED%%</span></div></div></footer>
 </div>
 </div>
 
@@ -1015,7 +1031,7 @@ function dp_page_close(): void
 <script src="assets/bdris-shell.js?v=2"></script>
 </body>
 </html>
-HTML;
+HTML);
 }
 
 $dpSid = dp_sid();

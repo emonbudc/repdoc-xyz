@@ -54,11 +54,11 @@ admin_notice();
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Tools</p>
+        <p class="kicker">টুলস</p>
         <h1 class="admin-title">সব টুলস</h1>
-        <p class="admin-sub">সব টুলের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই টুলটি খুলবে। দাম ও সেটিংসের জন্য Tool Manager।</p>
+        <p class="admin-sub">সব টুলের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই টুলটি খুলবে। দাম ও সেটিংসের জন্য টুল ম্যানেজার।</p>
     </div>
-    <a class="btn btn-primary btn-sm" href="tool-manager.php">Tool Manager</a>
+    <a class="btn btn-primary btn-sm" href="tool-manager.php">টুল ম্যানেজার</a>
 </div>
 
 <?php adm_catalogue_search(); ?>

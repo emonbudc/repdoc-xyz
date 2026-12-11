@@ -64,7 +64,7 @@ $daFinish = static function (string $url): void {
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Session expired — please try again.');
+        flash_set('error', 'সেশন শেষ হয়ে গেছে — আবার চেষ্টা করুন।');
         $daFinish('document-archive.php');
     }
 
@@ -180,7 +180,7 @@ function archive_row_html(string $key, array $item, array $ctx): void
             <span class="admin-row-actions">
                 <button type="submit" class="admin-icon-btn" name="move_up" value="<?= e($key) ?>" title="উপরে নিন" aria-label="উপরে নিন"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
                 <button type="submit" class="admin-icon-btn" name="move_down" value="<?= e($key) ?>" title="নিচে নিন" aria-label="নিচে নিন"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
-                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e($key) ?>]" value="1" data-confirm="এই আইটেমটি বাদ দেবেন?" data-confirm-danger>বাদ দিন</button>
+                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e($key) ?>]" value="1" data-confirm="‘<?= e((string) ($item['title'] !== '' ? $item['title'] : 'নতুন আইটেম')) ?>’ আইটেমটি বাদ দেবেন? বাকি সব পরিবর্তনও একসঙ্গে সেভ হবে।" data-confirm-danger>বাদ দিন</button>
             </span>
         </div>
 
@@ -274,14 +274,14 @@ function archive_row_html(string $key, array $item, array $ctx): void
     <?php
 }
 
-admin_page_start('Document Archive', 'document-archive.php');
+admin_page_start('ডকুমেন্ট আর্কাইভ', 'document-archive.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <span class="kicker">Content</span>
-        <h1 class="admin-title">Document Archive</h1>
+        <span class="kicker">কনটেন্ট</span>
+        <h1 class="admin-title">ডকুমেন্ট আর্কাইভ</h1>
         <p class="admin-sub">
             ডকুমেন্ট আর্কাইভ পেজের (Entrepreneur/panel/landing.php) কার্ড, লিংক, আইকন আর রং এখান থেকে বদলান।
             সেভ করলেই লাইভ পেজে দেখা যাবে। ফাইল দিতে হবে <code>Entrepreneur/data/</code> ফোল্ডারে।

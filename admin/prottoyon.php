@@ -110,7 +110,7 @@ if ($db) {
     }
 }
 
-admin_page_start('Prottoyon Logs', 'prottoyon.php');
+admin_page_start('প্রত্যয়ন লগ', 'prottoyon.php');
 admin_notice();
 ?>
 
@@ -118,55 +118,55 @@ admin_notice();
     <div>
         <p class="kicker">প্রত্যয়ন</p>
         <h1 class="admin-title">প্রত্যয়ন লগ</h1>
-        <p class="admin-sub"><?= count(prottoyon_registry()) ?> current + <?= count(prottoyon_legacy_types()) ?> historical templates (<?= count(prottoyon_all_types()) ?> unique keys) — <?= number_format($total) ?> submissions total. Newest first.</p>
+        <p class="admin-sub">বর্তমান <?= count(prottoyon_registry()) ?>টি + পুরাতন <?= count(prottoyon_legacy_types()) ?>টি টেমপ্লেট (মোট <?= count(prottoyon_all_types()) ?>টি আলাদা কী) — মোট <?= number_format($total) ?>টি জমা। নতুনগুলো আগে।</p>
     </div>
     <a class="btn btn-primary btn-sm" href="prottoyon-manager.php">ফি সেট</a>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Could not connect to the database.</div>
+    <div class="alert alert-error" role="alert">ডেটাবেসে সংযোগ করা যায়নি।</div>
 <?php else: ?>
 
 <form class="filter-bar" method="get" action="prottoyon.php">
     <div class="field">
-        <label for="type">Certificate</label>
+        <label for="type">প্রত্যয়ন</label>
         <select id="type" name="type">
-            <option value="all"<?= $type === 'all' ? ' selected' : '' ?>>All certificate types</option>
+            <option value="all"<?= $type === 'all' ? ' selected' : '' ?>>সব প্রত্যয়নের ধরন</option>
             <?php foreach ($types as $key => $t): ?>
-                <option value="<?= e($key) ?>"<?= $type === $key ? ' selected' : '' ?>><?= e($t['title']) ?><?= !empty($t['legacy']) ? ' (legacy)' : '' ?></option>
+                <option value="<?= e($key) ?>"<?= $type === $key ? ' selected' : '' ?>><?= e($t['title']) ?><?= !empty($t['legacy']) ? ' (পুরাতন)' : '' ?></option>
             <?php endforeach; ?>
         </select>
     </div>
     <div class="field">
-        <label for="q">Search</label>
-        <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Name, cert no, app ID, email">
+        <label for="q">খুঁজুন</label>
+        <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="নাম, সনদ নং, আবেদন আইডি, ইমেইল">
     </div>
     <div class="field">
-        <label for="limit">Max entries</label>
+        <label for="limit">সর্বোচ্চ এন্ট্রি</label>
         <select id="limit" name="limit">
             <?php foreach ([50, 100, 200, 500] as $n): ?>
                 <option value="<?= $n ?>"<?= $limit === $n ? ' selected' : '' ?>><?= $n ?></option>
             <?php endforeach; ?>
         </select>
     </div>
-    <button type="submit" class="btn btn-primary btn-sm">View</button>
+    <button type="submit" class="btn btn-primary btn-sm">দেখুন</button>
 </form>
 
 <div class="panel">
-    <div class="panel-head">Submissions <span class="count">Showing <?= count($rows) ?></span></div>
+    <div class="panel-head">জমা <span class="count">দেখানো হচ্ছে <?= count($rows) ?>টি</span></div>
 
     <?php if (!$rows): ?>
         <div class="admin-empty">
             <div class="ae-icon"><span class="material-icons" aria-hidden="true">verified</span></div>
-            <div class="ae-title">No prottoyon submissions yet</div>
-            <div class="ae-text">Certificate submissions will appear here once generated.</div>
+            <div class="ae-title">এখনো কোনো প্রত্যয়ন জমা নেই</div>
+            <div class="ae-text">প্রত্যয়ন তৈরি হলেই জমাগুলো এখানে দেখা যাবে।</div>
             <a class="btn btn-primary btn-sm" href="prottoyon-manager.php">ফি সেট</a>
         </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="admin-table admin-table--cards">
                 <thead>
-                    <tr><th>#</th><th>User</th><th>Certificate</th><th>Cert No</th><th>Status</th><th>সব তথ্য</th><th>Time</th><th>Action</th></tr>
+                    <tr><th>#</th><th>ব্যবহারকারী</th><th>প্রত্যয়ন</th><th>সনদ নং</th><th>স্ট্যাটাস</th><th>সব তথ্য</th><th>সময়</th><th>অ্যাকশন</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $row): ?>
@@ -188,12 +188,12 @@ admin_notice();
                                 <span class="admin-chip-status is-approved">UDC</span>
                             <?php endif; ?>
                         </td>
-                        <td data-label="Certificate">
+                        <td data-label="প্রত্যয়ন">
                             <span class="admin-chip-status is-muted"><?= e($types[$tkey]['title'] ?? $row['tool_key']) ?></span>
                             <?php if ($isLegacy): ?><span class="admin-chip-status is-muted">পুরাতন</span><?php endif; ?>
                         </td>
-                        <td data-label="Cert No"><span class="cell-sub"><?= e((string) ($row['cert_no'] ?? '')) ?: '—' ?></span></td>
-                        <td data-label="Status">
+                        <td data-label="সনদ নং"><span class="cell-sub"><?= e((string) ($row['cert_no'] ?? '')) ?: '—' ?></span></td>
+                        <td data-label="স্ট্যাটাস">
                             <?php if (($row['status'] ?? 'valid') === 'revoked'): ?>
                                 <span class="admin-chip-status is-revoked">বাতিল</span>
                             <?php else: ?>
@@ -214,15 +214,15 @@ admin_notice();
                                 —
                             <?php endif; ?>
                         </td>
-                        <td data-label="Time"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
+                        <td data-label="সময়"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
                         <td class="admin-actions">
                             <span class="admin-row-actions">
-                                <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">View</a>
+                                <a class="btn btn-secondary btn-sm" href="prottoyon-view.php?id=<?= (int) $row['id'] ?>" target="_blank" rel="noopener">দেখুন</a>
                                 <form method="post" action="prottoyon.php?type=<?= e($type) ?>&amp;q=<?= e($q) ?>" data-live>
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                     <input type="hidden" name="act" value="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'restore' : 'revoke' ?>">
-                                    <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" data-confirm="সনদটি বাতিল/পুনর্বহাল করবেন?"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'পুনর্বহাল' : 'বাতিল' ?></button>
+                                    <button type="submit" class="btn btn-sm <?= ($row['status'] ?? 'valid') === 'revoked' ? 'btn-secondary' : 'btn-danger' ?>" data-confirm="<?= ($row['status'] ?? 'valid') === 'revoked' ? 'সনদটি পুনর্বহাল করবেন?' : 'সনদটি বাতিল করবেন?' ?><?= !empty($row['cert_no']) ? ' (সনদ নং ' . e((string) $row['cert_no']) . ')' : '' ?>"><?= ($row['status'] ?? 'valid') === 'revoked' ? 'পুনর্বহাল' : 'বাতিল' ?></button>
                                 </form>
                             </span>
                         </td>

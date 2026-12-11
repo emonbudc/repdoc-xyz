@@ -42,12 +42,12 @@ function tm_price_row(string $key, string $name, int $price, bool $active): stri
             <?= csrf_field() ?>
             <input type="hidden" name="tool_key" value="<?= e($key) ?>">
             <input type="number" name="price" min="0" step="1" value="<?= $price ?>"
-                   aria-label="<?= e($name) ?> — credits per use">
-            <label class="tp-price-active adm-switch">
+                   aria-label="<?= e($name) ?> — প্রতি ব্যবহারে ক্রেডিট">
+            <label class="tp-price-active adm-switch" title="চালু / বন্ধ" aria-label="চালু / বন্ধ">
                 <input type="checkbox" name="active" value="1"<?= $active ? ' checked' : '' ?>>
                 <span class="track"></span>
             </label>
-            <span class="admin-chip-status <?= $active ? 'is-approved' : 'is-revoked' ?>"><?= $active ? 'Active' : 'Off' ?></span>
+            <span class="admin-chip-status <?= $active ? 'is-approved' : 'is-revoked' ?>"><?= $active ? 'চালু' : 'বন্ধ' ?></span>
             <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
         </form>
     </div>
@@ -83,22 +83,22 @@ function tm_price_badge(array $tool, array $prices): array
         $row = reset($rows);
         if (!$row['active']) return ['label' => 'বন্ধ', 'class' => 'is-off'];
         return (int) $row['price'] > 0
-            ? ['label' => number_format((int) $row['price']) . ' cr', 'class' => 'is-paid']
+            ? ['label' => number_format((int) $row['price']) . ' ক্রেডিট', 'class' => 'is-paid']
             : ['label' => 'ফ্রি', 'class' => 'is-free'];
     }
 
     return $active === count($rows)
-        ? ['label' => count($rows) . ' key', 'class' => 'is-multi']
-        : ['label' => $active . '/' . count($rows) . ' key', 'class' => 'is-off'];
+        ? ['label' => count($rows) . 'টি কী', 'class' => 'is-multi']
+        : ['label' => $active . '/' . count($rows) . 'টি কী', 'class' => 'is-off'];
 }
 
 function tm_group_meta(string $url): array
 {
     return match (admin_tool_folder($url)) {
-        'genaretor' => ['genaretor', 'Generator', 'a-layout'],
-        'tools'     => ['tools', 'Tools', 'a-grid'],
-        ''          => ['admin', 'Admin', 'a-lock'],
-        default     => ['pages', 'Pages', 'a-file'],
+        'genaretor' => ['genaretor', 'জেনারেটর', 'a-layout'],
+        'tools'     => ['tools', 'টুলস', 'a-grid'],
+        ''          => ['admin', 'অ্যাডমিন', 'a-lock'],
+        default     => ['pages', 'পেজ', 'a-file'],
     };
 }
 
@@ -120,13 +120,13 @@ unset($tool);
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'fake_down') {
     // BDRIS Tools "Fake Server Down" toggle (lives in this tool's detail).
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
     } else {
         $fdOn = !empty($_POST['fake_down']);
         if (bdris_tools_settings_save(['fake_down' => $fdOn])) {
             flash_set('ok', $fdOn
-                ? 'Fake Server Down চালু করা হয়েছে।'
-                : 'Fake Server Down বন্ধ করা হয়েছে — এখন সবাই স্বাভাবিকভাবে OTP পাঠাতে পারবে।');
+                ? 'ফেক সার্ভার ডাউন চালু করা হয়েছে।'
+                : 'ফেক সার্ভার ডাউন বন্ধ করা হয়েছে — এখন সবাই স্বাভাবিকভাবে OTP পাঠাতে পারবে।');
         } else {
             flash_set('error', 'সেটিং সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।');
         }
@@ -148,13 +148,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $active = isset($_POST['active']);
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
     } elseif (!isset($keyTool[$key])) {
-        flash_set('error', 'Unknown price key.');
+        flash_set('error', 'অজানা মূল্য-কী।');
     } elseif ($db && set_tool_price($key, $price, $active)) {
         flash_set('ok', ($prices[$key]['name'] ?? $key) . ' — ' . number_format($price) . ' ক্রেডিট · ' . ($active ? 'চালু' : 'বন্ধ'));
     } else {
-        flash_set('error', 'সেভ করা যায়নি — ডেটাবেস unavailable।');
+        flash_set('error', 'সেভ করা যায়নি — ডেটাবেস পাওয়া যাচ্ছে না।');
     }
 
     if (admin_live_request()) {
@@ -373,7 +373,7 @@ admin_notice();
     <div>
         <p class="kicker">সেবা</p>
         <h1 class="admin-title">টুলস ও জেনারেটর</h1>
-        <p class="admin-sub">Every tool on the site in one place — usage, credit price and the maintenance switch.</p>
+        <p class="admin-sub">সাইটের সব টুল এক জায়গায় — ব্যবহার, ক্রেডিট মূল্য ও মেইনটেন্যান্স সুইচ।</p>
     </div>
 </div>
 
@@ -417,11 +417,11 @@ admin_notice();
 <?php endif; ?>
 
 <div class="tm-layout">
-    <aside class="tm-list-panel" aria-label="Tool list">
+    <aside class="tm-list-panel" aria-label="টুলের তালিকা">
         <div class="tm-list-head">
             <label class="tm-search">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-search"/></svg>
-                <input type="search" id="tmSearch" placeholder="টুল খুঁজুন..." autocomplete="off" aria-label="Search tools">
+                <input type="search" id="tmSearch" placeholder="টুল খুঁজুন..." autocomplete="off" aria-label="টুল খুঁজুন">
             </label>
             <div class="tm-chips" id="tmChips">
                 <button type="button" class="tm-chip is-active" aria-pressed="true" data-group="all">সব <span class="n"><?= number_format(count($tools)) ?></span></button>
@@ -431,7 +431,7 @@ admin_notice();
                 <?php endforeach; ?>
             </div>
             <div class="tm-list-tools">
-                <select id="tmStatus" aria-label="Status">
+                <select id="tmStatus" aria-label="স্ট্যাটাস">
                     <option value="">সব স্ট্যাটাস</option>
                     <option value="live">লাইভ</option>
                     <option value="missing">ফাইল নেই</option>
@@ -486,7 +486,7 @@ admin_notice();
                 <h2><?= e((string) $selected['name']) ?></h2>
                 <p class="admin-sub"><code><?= e((string) $selected['check']) ?></code></p>
             </div>
-            <span class="admin-chip-status <?= $selected['live'] ? 'is-approved' : 'is-revoked' ?>"><?= $selected['live'] ? 'live' : 'missing' ?></span>
+            <span class="admin-chip-status <?= $selected['live'] ? 'is-approved' : 'is-revoked' ?>"><?= $selected['live'] ? 'লাইভ' : 'ফাইল নেই' ?></span>
             <?php $selStatus = admin_tool_status($selected); ?>
             <span class="tool-dot is-<?= e($selStatus['state']) ?>" title="<?= e($selStatus['title']) ?>" aria-label="<?= e($selStatus['title']) ?>"></span>
             <div class="tm-detail-actions">
@@ -517,7 +517,7 @@ admin_notice();
         <div class="tm-section">
             <div class="tm-section-head">
                 <h3>ক্রেডিট ও অ্যাক্সেস</h3>
-                <span class="count"><?= number_format(count($selected['price_rows'])) ?> key · <?= number_format($selectedActiveKeys) ?> চালু</span>
+                <span class="count"><?= number_format(count($selected['price_rows'])) ?>টি কী · <?= number_format($selectedActiveKeys) ?> চালু</span>
             </div>
             <?php if ($selected['price_rows']): ?>
                 <div class="tp-price-list">
@@ -525,7 +525,7 @@ admin_notice();
                         <?= tm_price_row((string) $key, $row['name'], $row['price'], $row['active']) ?>
                     <?php endforeach; ?>
                 </div>
-                <p class="tm-hint">প্রতি ব্যবহারে দাম · Off = মেইনটেন্যান্স</p>
+                <p class="tm-hint">প্রতি ব্যবহারে দাম · বন্ধ = মেইনটেন্যান্স</p>
             <?php else: ?>
                 <p class="tm-free">ফ্রি টুল — কোনো ক্রেডিট কাটা হয় না, তাই দাম সেট করার কিছু নেই।</p>
             <?php endif; ?>
@@ -534,8 +534,8 @@ admin_notice();
         <?php if ($tmApps !== null): ?>
         <div class="tm-section">
             <div class="tm-section-head">
-                <h3>Fake Server Down</h3>
-                <span class="count"><?= $tmApps['fakeDown'] ? 'চালু আছে (ON)' : 'বন্ধ আছে (OFF)' ?></span>
+                <h3>ফেক সার্ভার ডাউন</h3>
+                <span class="count"><?= $tmApps['fakeDown'] ? 'চালু আছে' : 'বন্ধ আছে' ?></span>
             </div>
             <p class="tm-hint">চালু থাকলে OTP পাঠানোর সময় Entrepreneur ইউজাররা "BDRIS সার্ভার সাময়িকভাবে ডাউন আছে" বার্তা দেখবে — আসল OTP BDRIS-এ যাবে না। Admin-এর ক্ষেত্রে সবসময় স্বাভাবিক।</p>
             <form method="post" action="tool-manager.php?tool=bdris-tools" data-live>
@@ -543,7 +543,7 @@ admin_notice();
                 <input type="hidden" name="action" value="fake_down">
                 <label class="field adm-switch-row">
                     <span class="adm-switch"><input type="checkbox" name="fake_down" value="1"<?= $tmApps['fakeDown'] ? ' checked' : '' ?>><span class="track" aria-hidden="true"></span></span>
-                    <span class="adm-switch-text">Fake Server Down চালু রাখুন</span>
+                    <span class="adm-switch-text">ফেক সার্ভার ডাউন চালু রাখুন</span>
                 </label>
                 <p><button type="submit" class="btn btn-primary btn-sm">সংরক্ষণ করুন</button></p>
             </form>

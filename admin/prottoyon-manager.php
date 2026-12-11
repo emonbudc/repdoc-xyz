@@ -34,19 +34,19 @@ $types  = prottoyon_all_types();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? '') === 'fee') {
     $key = '';
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
     } else {
         $key    = (string) ($_POST['tool_key'] ?? '');
         if (!isset($_POST['price']) || trim((string) $_POST['price']) === '') { flash_set('error', 'মূল্য খালি রাখা যাবে না — ফ্রি করতে 0 লিখুন।'); $price = -1; } else { $price = max(0, (int) $_POST['price']); }
         $active = isset($_POST['active']);
         if ($key === '' || !array_key_exists($key, repdoc_default_tools())) {
-            flash_set('error', 'Unknown tool.');
+            flash_set('error', 'অজানা টুল।');
         } elseif ($price < 0) {
             /* empty price: error flash already set, nothing saved */
         } elseif (set_tool_price($key, $price, $active)) {
             flash_set('ok', ($prices[$key]['name'] ?? $key) . ' — ' . number_format($price) . ' ক্রেডিট · ' . ($active ? 'চালু' : 'বন্ধ'));
         } else {
-            flash_set('error', 'সেভ করা যায়নি — ডেটাবেস unavailable।');
+            flash_set('error', 'সেভ করা যায়নি — ডেটাবেস পাওয়া যাচ্ছে না।');
         }
     }
     if (admin_live_request()) {
@@ -56,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db && (string) ($_POST['form'] ?? 
             'ok'      => $ok,
             'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'সেভ হয়নি।')),
         ];
+        if (!$ok && isset($_POST['price']) && trim((string) $_POST['price']) === '') $payload['field'] = 'price';
         if ($ok && $key !== '') {
             $fresh = tool_prices();
             if (isset($fresh[$key])) {
@@ -171,7 +172,7 @@ function pm_log_row(array $row, array $types): string
                     <input type="hidden" name="form" value="log">
                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                     <input type="hidden" name="act" value="<?= $revoked ? 'restore' : 'revoke' ?>">
-                    <button type="submit" class="btn <?= $revoked ? 'btn-secondary' : 'btn-danger' ?> btn-sm" data-confirm="সনদটি বাতিল/পুনর্বহাল করবেন?"><?= $revoked ? 'পুনর্বহাল' : 'বাতিল' ?></button>
+                    <button type="submit" class="btn <?= $revoked ? 'btn-secondary' : 'btn-danger' ?> btn-sm" data-confirm="<?= $revoked ? 'সনদটি পুনর্বহাল করবেন?' : 'সনদটি বাতিল করবেন?' ?>"><?= $revoked ? 'পুনর্বহাল' : 'বাতিল' ?></button>
                 </form>
             </span>
         </td>
@@ -211,7 +212,7 @@ admin_notice();
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Prottoyon</p>
+        <p class="kicker">প্রত্যয়ন</p>
         <h1 class="admin-title">প্রত্যয়ন ম্যানেজার</h1>
         <p class="admin-sub">সব প্রত্যয়নের ধরন, ফি ও চালু/বন্ধ অবস্থা — ফি বসে বিদ্যমান প্রাইস ব্যবস্থাতেই (prottoyon_* কী)।</p>
     </div>

@@ -41,17 +41,19 @@ function software_admin_input(): array
  * no-JS path keeps the existing flash + redirect. flash_get() consumes
  * the flash, so it is read only on the live path.
  */
-$swFinish = static function (string $url): void {
+$swFinish = static function (string $url, ?string $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
+        $payload = [
             'ok'      => $flash !== null && $type !== 'error',
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if ($field !== null && $type === 'error') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -59,7 +61,7 @@ $swFinish = static function (string $url): void {
 // ── POST: create / update / delete / move / toggle ──────────────────
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Session expired — please try again.');
+        flash_set('error', 'সেশন শেষ হয়ে গেছে — আবার চেষ্টা করুন।');
         $swFinish('software.php');
     }
 
@@ -74,7 +76,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         if (!$result['ok']) {
             flash_set('error', $result['error']);
-            $swFinish($id !== null && $id !== '' ? 'software.php?edit=' . rawurlencode($id) : 'software.php');
+            $errField = trim((string) $input['name']) === '' ? 'name' : 'url';
+            $swFinish($id !== null && $id !== '' ? 'software.php?edit=' . rawurlencode($id) : 'software.php', $errField);
         }
 
         $savedId = $result['id'];
@@ -86,15 +89,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             [$thumbOk, $thumbErr] = repdoc_file_thumb_save('software', $savedId, $thumb);
             if ($thumbOk) {
                 $thumbUploaded = true;
-                $thumbNotes[] = 'thumbnail saved';
+                $thumbNotes[] = 'থাম্বনেইল সেভ হয়েছে';
             } else {
-                $thumbNotes[] = 'thumbnail: ' . $thumbErr;
+                $thumbNotes[] = 'থাম্বনেইল: ' . $thumbErr;
             }
         }
 
         if (!$thumbUploaded && !empty($_POST['remove_thumb'])) {
             repdoc_file_thumb_delete('software', $savedId);
-            $thumbNotes[] = 'thumbnail removed';
+            $thumbNotes[] = 'থাম্বনেইল সরানো হয়েছে';
         }
 
         $me = current_user();
@@ -104,9 +107,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         $thumbFailed = false;
         foreach ($thumbNotes as $note) {
-            if (str_starts_with($note, 'thumbnail: ')) $thumbFailed = true;
+            if (str_starts_with($note, 'থাম্বনেইল: ')) $thumbFailed = true;
         }
-        $message = ($action === 'create' ? 'Software added' : 'Software updated')
+        $message = ($action === 'create' ? 'সফটওয়্যার যোগ হয়েছে' : 'সফটওয়্যার হালনাগাদ হয়েছে')
             . ': ' . $result['entry']['name'];
         if ($thumbNotes !== []) $message .= ' · ' . implode(' · ', $thumbNotes);
         flash_set($thumbFailed ? 'warn' : 'ok', $message . '.');
@@ -118,24 +121,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'delete') {
         $entry = repdoc_software_find($id);
         if ($entry === null) {
-            flash_set('error', 'Software entry not found.');
+            flash_set('error', 'সফটওয়্যার এন্ট্রি পাওয়া যায়নি।');
             $swFinish('software.php');
         }
         if (!repdoc_software_delete_entry($id)) {
-            flash_set('error', 'Could not delete the entry. Check love/ permissions.');
+            flash_set('error', 'এন্ট্রিটি মোছা যায়নি। love/ ফোল্ডারের অনুমতি যাচাই করুন।');
             $swFinish('software.php');
         }
         repdoc_file_thumb_delete('software', $id);
         $me = current_user();
         if ($me !== null) log_usage((int) $me['id'], 'admin-software', 'ok', 'delete:' . $entry['name']);
-        flash_set('ok', 'Deleted: ' . $entry['name'] . '.');
+        flash_set('ok', 'মুছে ফেলা হয়েছে: ' . $entry['name'] . '।');
         $swFinish('software.php');
     }
 
     if ($action === 'move') {
         $direction = (string) ($_POST['direction'] ?? '');
         if (!repdoc_software_move_entry($id, $direction)) {
-            flash_set('warn', 'Could not move that entry.');
+            flash_set('warn', 'এন্ট্রিটি সরানো যায়নি।');
         }
         $swFinish('software.php');
     }
@@ -143,16 +146,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'toggle') {
         $entry = repdoc_software_find($id);
         if ($entry === null || !repdoc_software_toggle_entry($id)) {
-            flash_set('error', 'Could not update the entry status.');
+            flash_set('error', 'এন্ট্রির স্ট্যাটাস হালনাগাদ করা যায়নি।');
             $swFinish('software.php');
         }
         $me = current_user();
         if ($me !== null) log_usage((int) $me['id'], 'admin-software', 'ok', 'toggle:' . $entry['name']);
-        flash_set('ok', ($entry['active'] ? 'Paused: ' : 'Activated: ') . $entry['name'] . '.');
+        flash_set('ok', ($entry['active'] ? 'বিরত রাখা হয়েছে: ' : 'চালু করা হয়েছে: ') . $entry['name'] . '।');
         $swFinish('software.php');
     }
 
-    flash_set('error', 'Unknown action.');
+    flash_set('error', 'অজানা অ্যাকশন।');
     $swFinish('software.php');
 }
 
@@ -160,7 +163,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $editId = strtolower(trim((string) ($_GET['edit'] ?? '')));
 $editEntry = $editId !== '' ? repdoc_software_find($editId) : null;
 if ($editId !== '' && $editEntry === null) {
-    flash_set('error', 'Software entry not found.');
+    flash_set('error', 'সফটওয়্যার এন্ট্রি পাওয়া যায়নি।');
     redirect('software.php');
 }
 
@@ -188,7 +191,7 @@ $formThumb = $isEdit ? repdoc_file_thumb_url('software', (string) $form['id']) :
 
 $platforms = repdoc_software_platforms();
 
-admin_page_start('Software Downloads', 'software.php');
+admin_page_start('সফটওয়্যার ডাউনলোড', 'software.php');
 admin_notice();
 ?>
 
@@ -196,33 +199,33 @@ admin_notice();
     <div>
         <p class="kicker">প্রকাশনা</p>
         <h1 class="admin-title">সফটওয়্যার ডাউনলোড</h1>
-        <p class="admin-sub">Manage the public /software/ list, thumbnails and external download links. No installer is hosted on Repdoc.</p>
+        <p class="admin-sub">পাবলিক /software/ তালিকা, থাম্বনেইল ও বাইরের ডাউনলোড লিংক পরিচালনা করুন। Repdoc-এ কোনো ইনস্টলার হোস্ট করা হয় না।</p>
     </div>
     <div class="admin-row-actions">
         <a class="btn btn-secondary btn-sm" href="../software/" target="_blank" rel="noopener">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
-            View public page
+            পাবলিক পেজ দেখুন
         </a>
     </div>
 </div>
 
 <div class="stat-grid">
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-grid"/></svg></span><span class="stat-text"><span class="k">Total entries</span><span class="v"><?= e(number_format($total)) ?></span><span class="s">সব সফটওয়্যার এন্ট্রি</span></span></div>
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">Live on site</span><span class="v"><?= e(number_format($activeCount)) ?></span><span class="s">পাবলিক পেজে আছে</span></span></div>
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-layout"/></svg></span><span class="stat-text"><span class="k">Platforms in use</span><span class="v"><?= e(number_format(count($platformsUsed))) ?></span><span class="s">ব্যবহৃত প্ল্যাটফর্ম</span></span></div>
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">Needs attention</span><span class="v"><?= e(number_format($invalidCount)) ?></span><span class="s"><?= $invalidCount > 0 ? 'যাচাই করা দরকার' : 'সব ঠিক আছে' ?></span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-grid"/></svg></span><span class="stat-text"><span class="k">মোট এন্ট্রি</span><span class="v"><?= e(number_format($total)) ?></span><span class="s">সব সফটওয়্যার এন্ট্রি</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">সাইটে লাইভ</span><span class="v"><?= e(number_format($activeCount)) ?></span><span class="s">পাবলিক পেজে আছে</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-layout"/></svg></span><span class="stat-text"><span class="k">ব্যবহৃত প্ল্যাটফর্ম</span><span class="v"><?= e(number_format(count($platformsUsed))) ?></span><span class="s">ব্যবহৃত প্ল্যাটফর্ম</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">নজর দরকার</span><span class="v"><?= e(number_format($invalidCount)) ?></span><span class="s"><?= $invalidCount > 0 ? 'যাচাই করা দরকার' : 'সব ঠিক আছে' ?></span></span></div>
 </div>
 
 <div class="panel">
     <div class="panel-head">
-        <?= $isEdit ? 'Edit software' : 'Add software' ?>
-        <span class="count"><?= $isEdit ? e($form['name']) : 'external download link' ?></span>
+        <?= $isEdit ? 'সফটওয়্যার সম্পাদনা করুন' : 'সফটওয়্যার যোগ করুন' ?>
+        <span class="count"><?= $isEdit ? e($form['name']) : 'বাইরের ডাউনলোড লিংক' ?></span>
         <?php if ($isEdit): ?>
-            <a class="panel-link" href="software.php">Back to add form</a>
+            <a class="panel-link" href="software.php">যোগ করার ফর্মে ফিরুন</a>
         <?php endif; ?>
     </div>
     <div class="panel-body">
-        <form method="post" action="software.php" enctype="multipart/form-data" data-live>
+        <form method="post" action="software.php" enctype="multipart/form-data" data-live data-live-timeout="60000">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="<?= $isEdit ? 'update' : 'create' ?>">
             <?php if ($isEdit): ?>
@@ -232,12 +235,12 @@ admin_notice();
 
             <div class="field-row">
                 <div class="field">
-                    <label for="sw-name">Software name</label>
-                    <input type="text" id="sw-name" name="name" required maxlength="120" value="<?= e((string) $form['name']) ?>" placeholder="e.g. VLC Media Player">
+                    <label for="sw-name">সফটওয়্যারের নাম</label>
+                    <input type="text" id="sw-name" name="name" required maxlength="120" value="<?= e((string) $form['name']) ?>" placeholder="যেমন: VLC Media Player">
                 </div>
 
                 <div class="field">
-                    <label for="sw-platform">Platform</label>
+                    <label for="sw-platform">প্ল্যাটফর্ম</label>
                     <select id="sw-platform" name="platform">
                         <?php foreach ($platforms as $key => $meta): ?>
                             <option value="<?= e($key) ?>"<?= $form['platform'] === $key ? ' selected' : '' ?>>
@@ -248,74 +251,74 @@ admin_notice();
                 </div>
 
                 <div class="field">
-                    <label for="sw-version">Version</label>
-                    <input type="text" id="sw-version" name="version" maxlength="40" value="<?= e((string) $form['version']) ?>" placeholder="e.g. 3.0.21">
-                    <span class="hint">optional</span>
+                    <label for="sw-version">সংস্করণ</label>
+                    <input type="text" id="sw-version" name="version" maxlength="40" value="<?= e((string) $form['version']) ?>" placeholder="যেমন: 3.0.21">
+                    <span class="hint">ঐচ্ছিক</span>
                 </div>
 
                 <div class="field">
-                    <label for="sw-size">Size</label>
-                    <input type="text" id="sw-size" name="size" maxlength="40" value="<?= e((string) $form['size']) ?>" placeholder="e.g. 40 MB">
-                    <span class="hint">optional</span>
+                    <label for="sw-size">আকার</label>
+                    <input type="text" id="sw-size" name="size" maxlength="40" value="<?= e((string) $form['size']) ?>" placeholder="যেমন: 40 MB">
+                    <span class="hint">ঐচ্ছিক</span>
                 </div>
             </div>
 
             <div class="field">
-                <label for="sw-url">Download URL</label>
+                <label for="sw-url">ডাউনলোড লিংক</label>
                 <input type="url" id="sw-url" name="url" required maxlength="1000" value="<?= e((string) $form['url']) ?>" placeholder="https://example.com/download/vlc.exe">
-                <span class="hint">must be a full http(s) link</span>
+                <span class="hint">পুরো http(s) লিংক হতে হবে</span>
             </div>
 
             <div class="field">
-                <label for="sw-desc">Description</label>
+                <label for="sw-desc">বর্ণনা</label>
                 <textarea id="sw-desc" name="description" rows="3" maxlength="<?= SOFTWARE_DESC_MAX ?>" placeholder="এই সফটওয়্যারটি কী কাজে লাগবে, কোন প্ল্যাটফর্মে চলবে — সংক্ষেপে লিখুন…"><?= e((string) $form['description']) ?></textarea>
-                <span class="hint">shown on the public card</span>
+                <span class="hint">পাবলিক কার্ডে দেখা যাবে</span>
             </div>
 
             <div class="field">
-                <label for="sw-thumb">Thumbnail</label>
+                <label for="sw-thumb">থাম্বনেইল</label>
                 <?php if ($formThumb !== ''): ?>
-                    <img src="<?= e($formThumb) ?>" alt="Current thumbnail" width="96" height="72" loading="lazy">
+                    <img src="<?= e($formThumb) ?>" alt="বর্তমান থাম্বনেইল" width="96" height="72" loading="lazy">
                 <?php endif; ?>
                 <span class="adm-filepick"><input type="file" id="sw-thumb" name="thumb" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'ফাইল বাছা হয়নি';}"><label class="btn btn-secondary btn-sm" for="sw-thumb">ছবি বাছুন</label><span class="adm-file-name">ফাইল বাছা হয়নি</span></span>
-                <span class="hint">JPG, PNG, WebP or GIF · max 2 MB · 4:3 recommended</span>
+                <span class="hint">JPG, PNG, WebP বা GIF · সর্বোচ্চ 2 MB · 4:3 অনুপাত ভালো</span>
                 <?php if ($formThumb !== ''): ?>
-                    <label><input type="checkbox" name="remove_thumb" value="1"> Remove thumbnail</label>
+                    <label><input type="checkbox" name="remove_thumb" value="1"> থাম্বনেইল সরান</label>
                 <?php endif; ?>
             </div>
 
             <label class="field adm-switch-row">
                 <span class="adm-switch"><input type="checkbox" name="active" value="1"<?= !empty($form['active']) ? ' checked' : '' ?>><span class="track"></span></span>
-                <span class="adm-switch-text">Published on the public /software/ page</span>
+                <span class="adm-switch-text">পাবলিক /software/ পেজে প্রকাশিত</span>
             </label>
 
             <div class="admin-row-actions">
-                <button type="submit" class="btn btn-primary"><?= $isEdit ? 'Save changes' : 'Add software' ?></button>
+                <button type="submit" class="btn btn-primary"><?= $isEdit ? 'পরিবর্তন সেভ করুন' : 'সফটওয়্যার যোগ করুন' ?></button>
                 <?php if ($isEdit): ?>
-                    <a class="btn btn-secondary" href="software.php">Cancel</a>
+                    <a class="btn btn-secondary" href="software.php">বাতিল</a>
                 <?php endif; ?>
             </div>
-            <p class="admin-sub">Links open in a new tab. Repdoc never mirrors the installer.</p>
+            <p class="admin-sub">লিংক নতুন ট্যাবে খুলবে। Repdoc কখনো ইনস্টলার মিরর করে না।</p>
         </form>
     </div>
 </div>
 
 <div class="panel">
     <div class="panel-head">
-        All software
-        <span class="count"><?= e(number_format($total)) ?> entries</span>
+        সব সফটওয়্যার
+        <span class="count"><?= e(number_format($total)) ?>টি এন্ট্রি</span>
     </div>
     <?php if ($entries === []): ?>
         <div class="admin-empty">
             <div class="ae-icon"><span class="material-icons" aria-hidden="true">download</span></div>
-            <div class="ae-title">No software yet</div>
-            <div class="ae-text">Add the first entry above.</div>
+            <div class="ae-title">এখনো কোনো সফটওয়্যার নেই</div>
+            <div class="ae-text">উপরে প্রথম এন্ট্রিটি যোগ করুন।</div>
         </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="admin-table admin-table--cards">
                 <thead>
-                    <tr><th>Software</th><th>Platform</th><th>Download</th><th>Size</th><th>Updated</th><th>Status</th><th>Order</th><th></th></tr>
+                    <tr><th>সফটওয়্যার</th><th>প্ল্যাটফর্ম</th><th>ডাউনলোড</th><th>আকার</th><th>হালনাগাদ</th><th>স্ট্যাটাস</th><th>ক্রম</th><th></th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($entries as $row):
@@ -339,8 +342,8 @@ admin_notice();
                                 </span>
                             </span>
                         </td>
-                        <td data-label="Platform"><span class="admin-chip-status is-approved"><?= e($platform['label']) ?></span></td>
-                        <td class="wrap" data-label="Download">
+                        <td data-label="প্ল্যাটফর্ম"><span class="admin-chip-status is-approved"><?= e($platform['label']) ?></span></td>
+                        <td class="wrap" data-label="ডাউনলোড">
                             <?php if ($valid): ?>
                                 <a class="cell-name" href="<?= e((string) $row['url']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($host) ?> ↗</a>
                             <?php else: ?>
@@ -348,44 +351,44 @@ admin_notice();
                             <?php endif; ?>
                             <span class="cell-sub"><?= e((string) $row['url']) ?></span>
                             <?php if (!$valid): ?>
-                                <span class="field-error"><?= e((string) ($row['error'] ?? 'Invalid entry.')) ?></span>
+                                <span class="field-error"><?= e((string) ($row['error'] ?? 'অবৈধ এন্ট্রি।')) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td class="num" data-label="Size"><?= e($row['size'] !== '' ? (string) $row['size'] : '—') ?></td>
-                        <td data-label="Updated"><span class="cell-sub"><?= (int) $row['updated_at'] > 0 ? e(date('d-m-Y H:i', (int) $row['updated_at'])) : '—' ?></span></td>
-                        <td data-label="Status">
+                        <td class="num" data-label="আকার"><?= e($row['size'] !== '' ? (string) $row['size'] : '—') ?></td>
+                        <td data-label="হালনাগাদ"><span class="cell-sub"><?= (int) $row['updated_at'] > 0 ? e(date('d-m-Y H:i', (int) $row['updated_at'])) : '—' ?></span></td>
+                        <td data-label="স্ট্যাটাস">
                             <?php if (!$valid): ?>
-                                <span class="admin-chip-status is-revoked">Invalid</span>
+                                <span class="admin-chip-status is-revoked">অবৈধ</span>
                             <?php else: ?>
                                 <form method="post" action="software.php" data-live>
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="toggle">
                                     <input type="hidden" name="id" value="<?= e((string) $row['id']) ?>">
                                     <button type="submit" class="btn btn-secondary btn-sm">
-                                        <?= $active ? 'Pause' : 'Activate' ?>
+                                        <?= $active ? 'বিরত রাখুন' : 'চালু করুন' ?>
                                     </button>
                                 </form>
                             <?php endif; ?>
                         </td>
-                        <td data-label="Order">
+                        <td data-label="ক্রম">
                             <form method="post" action="software.php" data-live>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="move">
                                 <input type="hidden" name="id" value="<?= e((string) $row['id']) ?>">
                                 <span class="admin-row-actions">
-                                    <button type="submit" class="admin-icon-btn" name="direction" value="up" aria-label="Move up" title="Move up"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
-                                    <button type="submit" class="admin-icon-btn" name="direction" value="down" aria-label="Move down" title="Move down"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
+                                    <button type="submit" class="admin-icon-btn" name="direction" value="up" aria-label="উপরে নিন" title="উপরে নিন"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
+                                    <button type="submit" class="admin-icon-btn" name="direction" value="down" aria-label="নিচে নিন" title="নিচে নিন"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
                                 </span>
                             </form>
                         </td>
                         <td class="admin-actions">
                             <span class="admin-row-actions">
-                                <a class="btn btn-secondary btn-sm" href="software.php?edit=<?= e(rawurlencode((string) $row['id'])) ?>">Edit</a>
-                                <form method="post" action="software.php" data-live data-confirm="এই সফটওয়্যার এন্ট্রিটি মুছে ফেলবেন? থাম্বনেইলও মুছে যাবে।" data-confirm-danger>
+                                <a class="btn btn-secondary btn-sm" href="software.php?edit=<?= e(rawurlencode((string) $row['id'])) ?>">সম্পাদনা</a>
+                                <form method="post" action="software.php" data-live data-confirm="‘<?= e((string) $row['name']) ?>’ এন্ট্রিটি মুছে ফেলবেন? থাম্বনেইলও মুছে যাবে।" data-confirm-danger>
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= e((string) $row['id']) ?>">
-                                    <button type="submit" class="admin-icon-btn is-danger" aria-label="Delete <?= e((string) $row['name']) ?>"><span class="material-icons" aria-hidden="true">delete</span></button>
+                                    <button type="submit" class="admin-icon-btn is-danger" aria-label="<?= e((string) $row['name']) ?> মুছুন"><span class="material-icons" aria-hidden="true">delete</span></button>
                                 </form>
                             </span>
                         </td>
@@ -397,11 +400,11 @@ admin_notice();
     <?php endif; ?>
     <div class="panel-body">
         <ul>
-            <li>Entries are stored in <code>love/software.json</code>; the public page updates immediately.</li>
-            <li>Download links must be full <code>http://</code> or <code>https://</code> URLs. Unsafe schemes are rejected.</li>
-            <li>Thumbnails are optional JPG, PNG, WebP or GIF files up to 2 MB.</li>
-            <li>Use ↑ and ↓ to set the public order. Paused entries stay here but disappear from the public page.</li>
-            <li>Repdoc does not host the installer — visitors open the publisher’s download page in a new tab.</li>
+            <li>এন্ট্রিগুলো <code>love/software.json</code>-এ থাকে; পাবলিক পেজ সঙ্গে সঙ্গে হালনাগাদ হয়।</li>
+            <li>ডাউনলোড লিংক পুরো <code>http://</code> বা <code>https://</code> ঠিকানা হতে হবে। অনিরাপদ স্কিম বাতিল হয়।</li>
+            <li>থাম্বনেইল ঐচ্ছিক — JPG, PNG, WebP বা GIF, সর্বোচ্চ 2 MB।</li>
+            <li>↑ ও ↓ দিয়ে পাবলিক ক্রম ঠিক করুন। বিরত এন্ট্রি এখানে থাকে, পাবলিক পেজ থেকে সরে যায়।</li>
+            <li>Repdoc ইনস্টলার হোস্ট করে না — ভিজিটর প্রকাশকের ডাউনলোড পেজ নতুন ট্যাবে খোলে।</li>
         </ul>
     </div>
 </div>

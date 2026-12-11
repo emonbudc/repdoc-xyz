@@ -160,18 +160,18 @@ if (!function_exists('repdoc_file_thumb_save')) {
     {
         $errCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
         if ($errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE) {
-            return [false, 'Thumbnail is too large for the server.'];
+            return [false, 'থাম্বনেইলটি সার্ভারের সীমার চেয়ে বড়।'];
         }
         if ($errCode !== UPLOAD_ERR_OK) {
-            return [false, 'No thumbnail received.'];
+            return [false, 'কোনো থাম্বনেইল পাওয়া যায়নি।'];
         }
         $tmp = (string) ($file['tmp_name'] ?? '');
         if ($tmp === '' || !is_uploaded_file($tmp)) {
-            return [false, 'Thumbnail upload failed.'];
+            return [false, 'থাম্বনেইল আপলোড ব্যর্থ হয়েছে।'];
         }
         $size = (int) ($file['size'] ?? 0);
         if ($size <= 0 || $size > $maxBytes) {
-            return [false, 'Thumbnail must be under ' . number_format($maxBytes / 1048576, 1) . ' MB.'];
+            return [false, 'থাম্বনেইল ' . number_format($maxBytes / 1048576, 1) . ' MB-এর নিচে হতে হবে।'];
         }
         $info = @getimagesize($tmp);
         $map = [
@@ -182,17 +182,17 @@ if (!function_exists('repdoc_file_thumb_save')) {
         ];
         $ext = $info !== false ? ($map[$info[2]] ?? '') : '';
         if ($ext === '') {
-            return [false, 'Thumbnail must be a JPG, PNG, GIF or WebP image.'];
+            return [false, 'থাম্বনেইল JPG, PNG, GIF বা WebP ছবি হতে হবে।'];
         }
 
         $dir = repdoc_file_thumb_dir($type);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-            return [false, 'Thumbnail folder is not writable.'];
+            return [false, 'থাম্বনেইল ফোল্ডারে লেখা যাচ্ছে না।'];
         }
         repdoc_file_thumb_delete($type, $name);
         $target = $dir . DIRECTORY_SEPARATOR . repdoc_file_thumb_hash($type, $name) . '.' . $ext;
         if (!@move_uploaded_file($tmp, $target)) {
-            return [false, 'Could not store the thumbnail.'];
+            return [false, 'থাম্বনেইলটি সংরক্ষণ করা যায়নি।'];
         }
         @chmod($target, 0644);
         return [true, ''];

@@ -37,7 +37,7 @@ function pdfsetup_panels(array $st, ?string $installLog): string
                 <tr><td>PyPDF2 (ভোটার কনভার্টার)</td><td><?= $st['pypdf_ok'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>' . e($st['pypdf']) . '</span>' : '<span class="admin-chip-status is-revoked"><span class="material-icons">cancel</span>বসানো নেই</span>' ?></td></tr>
                 <tr><td>PyMuPDF / fitz (জন্ম বই কনভার্টার)</td><td><?= $st['fitz_ok'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>' . e($st['fitz']) . '</span>' : '<span class="admin-chip-status is-revoked"><span class="material-icons">cancel</span>বসানো নেই</span>' ?></td></tr>
                 <tr><td>আপলোড ফোল্ডার লেখা যায়</td><td><?= $st['jobs_writable'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>হ্যাঁ</span>' : '<span class="admin-chip-status is-revoked"><span class="material-icons">cancel</span>না</span>' ?></td></tr>
-                <tr><td>PHP আপলোড সীমা</td><td>upload <?= e((string) $st['upload_max']) ?> · post <?= e((string) $st['post_max']) ?> (টুলের ক্যাপ 50 MB)</td></tr>
+                <tr><td>PHP আপলোড সীমা</td><td>আপলোড <?= e((string) $st['upload_max']) ?> · পোস্ট <?= e((string) $st['post_max']) ?> (টুলের সর্বোচ্চ 50 MB)</td></tr>
                 <tr><td>শেষ সেটআপ</td><td><?= e((string) ($st['state']['installed_at'] ?? 'কখনো নয়')) ?></td></tr>
                 <tr><td>সার্বিক অবস্থা</td><td><?= $st['ready'] ? '<span class="admin-chip-status is-approved"><span class="material-icons">check_circle</span>কনভার্টার প্রস্তুত</span>' : '<span class="admin-chip-status is-pending"><span class="material-icons">warning</span>সেটআপ বাকি</span>' ?></td></tr>
             </table></div>
@@ -55,7 +55,7 @@ function pdfsetup_panels(array $st, ?string $installLog): string
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="install">
                 <button type="submit" class="btn btn-primary">এখনই ইন্সটল করুন</button>
-                <a class="btn btn-secondary" href="<?= e(repdoc_url('tools/pdf-tools/')) ?>">Pdf Tools খুলুন</a>
+                <a class="btn btn-secondary" href="<?= e(repdoc_url('tools/pdf-tools/')) ?>">পিডিএফ টুলস খুলুন</a>
             </form>
             <p class="admin-sub" id="pdfInstallProgress" role="status" hidden>লাইব্রেরি ইন্সটল হচ্ছে — আধা মিনিট পর্যন্ত লাগতে পারে, পেজটি বন্ধ করবেন না…</p>
             <?php if ($installLog !== null): ?>
@@ -99,13 +99,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
 }
 $st = pdf_tools_status();
 
-admin_page_start('Pdf Tools Setup', 'pdf-tools-setup.php');
+admin_page_start('পিডিএফ টুলস সেটআপ', 'pdf-tools-setup.php');
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">System</p>
-        <h1 class="admin-title">Pdf Tools Setup</h1>
+        <p class="kicker">সিস্টেম</p>
+        <h1 class="admin-title">পিডিএফ টুলস সেটআপ</h1>
         <p class="admin-sub">PDF কনভার্টার টুলগুলোর সার্ভার সেটআপ অবস্থা।</p>
     </div>
 </div>

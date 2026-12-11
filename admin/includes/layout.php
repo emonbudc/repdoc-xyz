@@ -604,7 +604,7 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=4">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=19">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=20">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=7">
     <?php endif; ?>
@@ -1325,7 +1325,38 @@ function admin_page_end(): void
 
         var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-        function apply(res) {
+        /* Field-level error (res.field = input name, res.fields =
+           {name: message}): highlight + message under the field +
+           focus, so a server validation error points at its field
+           instead of only a toast (G3-07). */
+        function markFieldErrors(form, res) {
+            if (!form || !document.contains(form)) return;
+            var fields = {};
+            if (res.fields && typeof res.fields === 'object') fields = res.fields;
+            else if (res.field) fields[res.field] = res.message || '';
+            var first = null;
+            Object.keys(fields).forEach(function (name) {
+                var input = form.querySelector('[name="' + CSS.escape(name) + '"]');
+                if (!input) return;
+                input.setAttribute('aria-invalid', 'true');
+                var pick = input.closest ? input.closest('.adm-filepick') : null;
+                if (pick) pick.classList.add('is-invalid');
+                var anchor = pick || input;
+                var note = document.createElement('span');
+                note.className = 'adm-field-error';
+                note.setAttribute('data-live-field-error', '1');
+                note.setAttribute('role', 'alert');
+                note.textContent = fields[name] || res.message || '';
+                if (note.textContent) anchor.insertAdjacentElement('afterend', note);
+                if (!first) first = input;
+            });
+            if (first) {
+                first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                first.focus({ preventScroll: true });
+            }
+        }
+
+        function apply(res, form) {
             /* An error result must never reload the page away from the
                user's input: page listeners reload on res.refresh. */
             if (res.ok === false) delete res.refresh;
@@ -1412,6 +1443,7 @@ function admin_page_end(): void
             }
 
             closeMenus();
+            if (res.ok === false) markFieldErrors(form, res);
             document.dispatchEvent(new CustomEvent('repdoc:live-applied', { detail: res }));
         }
 
@@ -1438,12 +1470,95 @@ function admin_page_end(): void
                 btn.insertBefore(spinner, btn.firstChild);
             }
 
+            form.querySelectorAll('[data-live-field-error]').forEach(function (n) { n.remove(); });
+            form.querySelectorAll('.adm-filepick.is-invalid').forEach(function (n) { n.classList.remove('is-invalid'); });
+
             var controller = ('AbortController' in window) ? new AbortController() : null;
             var timeoutMs = parseInt(form.getAttribute('data-live-timeout') || '30000', 10) || 30000;
             var timedOut = false;
             var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, timeoutMs) : null;
 
             function retry() { submitLive(form, submitter && document.contains(submitter) ? submitter : null); }
+
+            function finish() {
+                if (timer) clearTimeout(timer);
+                if (progressBox && progressBox.parentNode) progressBox.remove();
+                disabledByUs.forEach(function (b) { if (document.contains(b)) b.disabled = false; });
+                if (spinner && spinner.parentNode) spinner.remove();
+                if (btn && document.contains(btn)) btn.removeAttribute('aria-busy');
+                form.classList.remove('is-busy');
+                form.removeAttribute('aria-busy');
+                delete form.dataset.liveBusy;
+            }
+            function handleResult(status, okHttp, finalUrl, redirected, text) {
+                var json = null;
+                try { json = JSON.parse(text); } catch (err) { json = null; }
+                var loginRedirect = redirected && /login/i.test(finalUrl || '');
+                if (loginRedirect || status === 401) {
+                    errorPopup('সেশন শেষ হয়ে গেছে। আপনার লেখা তথ্য এই পেজেই আছে — আলাদা ট্যাবে আবার লগইন করে তারপর আবার চেষ্টা করুন।',
+                        null, finalUrl || '../public/login.php');
+                    return;
+                }
+                if (!json) {
+                    errorPopup('সার্ভার থেকে অপ্রত্যাশিত উত্তর এসেছে (HTTP ' + status + ')। আপনার লেখা তথ্য মুছেনি — আবার চেষ্টা করুন, অথবা পেজ রিফ্রেশ করে যাচাই করুন কাজটি হয়েছে কিনা।', retry);
+                    return;
+                }
+                if (!okHttp && json.ok === undefined) json.ok = false;
+                apply(json, form);
+                var kind = (json.type === 'warn' || json.warn) ? 'warn'
+                    : (json.ok === false || json.type === 'error') ? 'error' : 'ok';
+                toast(json.message || (kind === 'ok' ? 'সংরক্ষণ হয়েছে।' : 'কাজটি সম্পন্ন করা যায়নি।'), kind);
+            }
+            function handleError(err) {
+                if (timedOut || (err && err.name === 'AbortError')) {
+                    errorPopup('সময় শেষ — সার্ভার উত্তর দেয়নি। কাজটি সার্ভারে চলতেও পারে, তাই আবার চেষ্টার আগে পেজ রিফ্রেশ করে যাচাই করুন। আপনার লেখা তথ্য এই পেজেই আছে।', retry);
+                } else {
+                    errorPopup('সংযোগে সমস্যা হয়েছে — কিছুই বদলায়নি। আপনার লেখা তথ্য এই পেজেই আছে, আবার চেষ্টা করুন।', retry);
+                }
+            }
+
+            /* Upload progress (G3-R1): fetch() cannot report upload
+               progress, so a form carrying a chosen file goes through
+               XHR with a progress bar + percentage in the form. */
+            var hasFile = Array.prototype.some.call(
+                form.querySelectorAll('input[type="file"]'),
+                function (f) { return f.files && f.files.length > 0; });
+            var progressBox = null;
+            if (hasFile && window.XMLHttpRequest) {
+                progressBox = document.createElement('div');
+                progressBox.className = 'adm-upload-progress';
+                progressBox.innerHTML = '<div class="adm-upload-track" role="progressbar" aria-label="আপলোডের অগ্রগতি" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="adm-upload-bar"></span></div>'
+                    + '<span class="adm-upload-text" role="status">আপলোড হচ্ছে… 0%</span>';
+                form.appendChild(progressBox);
+                var bar = progressBox.querySelector('.adm-upload-bar');
+                var track = progressBox.querySelector('.adm-upload-track');
+                var ptext = progressBox.querySelector('.adm-upload-text');
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', form.getAttribute('action') || location.pathname, true);
+                xhr.withCredentials = true;
+                xhr.setRequestHeader('X-Repdoc-Live', '1');
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.timeout = timeoutMs;
+                xhr.upload.addEventListener('progress', function (ev) {
+                    if (!ev.lengthComputable) return;
+                    var pct = Math.min(100, Math.round(ev.loaded * 100 / ev.total));
+                    bar.style.width = pct + '%';
+                    track.setAttribute('aria-valuenow', String(pct));
+                    ptext.textContent = pct >= 100
+                        ? 'আপলোড শেষ — সার্ভারে প্রসেস হচ্ছে…'
+                        : 'আপলোড হচ্ছে… ' + pct + '% (' + (ev.loaded / 1048576).toFixed(1) + ' / ' + (ev.total / 1048576).toFixed(1) + ' MB)';
+                });
+                xhr.addEventListener('load', function () {
+                    handleResult(xhr.status, xhr.status >= 200 && xhr.status < 300,
+                        xhr.responseURL || '', !!xhr.responseURL && xhr.responseURL !== location.href,
+                        xhr.responseText || '');
+                    finish();
+                });
+                xhr.addEventListener('error', function () { handleError(null); finish(); });
+                xhr.addEventListener('timeout', function () { timedOut = true; handleError(null); finish(); });
+                xhr.send(data);
+                return;
+            }
 
             fetch(form.getAttribute('action') || location.pathname, {
                 method: 'POST',
@@ -1454,45 +1569,11 @@ function admin_page_end(): void
             })
             .then(function (response) {
                 return response.text().then(function (text) {
-                    var json = null;
-                    try { json = JSON.parse(text); } catch (err) { json = null; }
-                    return { response: response, json: json };
+                    handleResult(response.status, response.ok, response.url || '', response.redirected, text);
                 });
             })
-            .then(function (out) {
-                var response = out.response, json = out.json;
-                var loginRedirect = response.redirected && /login/i.test(response.url || '');
-                if (loginRedirect || response.status === 401) {
-                    errorPopup('সেশন শেষ হয়ে গেছে। আপনার লেখা তথ্য এই পেজেই আছে — আলাদা ট্যাবে আবার লগইন করে তারপর আবার চেষ্টা করুন।',
-                        null, response.url || '../public/login.php');
-                    return;
-                }
-                if (!json) {
-                    errorPopup('সার্ভার থেকে অপ্রত্যাশিত উত্তর এসেছে (HTTP ' + response.status + ')। আপনার লেখা তথ্য মুছেনি — আবার চেষ্টা করুন, অথবা পেজ রিফ্রেশ করে যাচাই করুন কাজটি হয়েছে কিনা।', retry);
-                    return;
-                }
-                if (!response.ok && json.ok === undefined) json.ok = false;
-                apply(json);
-                var kind = (json.type === 'warn' || json.warn) ? 'warn'
-                    : (json.ok === false || json.type === 'error') ? 'error' : 'ok';
-                toast(json.message || (kind === 'ok' ? 'সংরক্ষণ হয়েছে।' : 'কাজটি সম্পন্ন করা যায়নি।'), kind);
-            })
-            .catch(function (err) {
-                if (timedOut || (err && err.name === 'AbortError')) {
-                    errorPopup('সময় শেষ — সার্ভার উত্তর দেয়নি। কাজটি সার্ভারে চলতেও পারে, তাই আবার চেষ্টার আগে পেজ রিফ্রেশ করে যাচাই করুন। আপনার লেখা তথ্য এই পেজেই আছে।', retry);
-                } else {
-                    errorPopup('সংযোগে সমস্যা হয়েছে — কিছুই বদলায়নি। আপনার লেখা তথ্য এই পেজেই আছে, আবার চেষ্টা করুন।', retry);
-                }
-            })
-            .finally(function () {
-                if (timer) clearTimeout(timer);
-                disabledByUs.forEach(function (b) { if (document.contains(b)) b.disabled = false; });
-                if (spinner && spinner.parentNode) spinner.remove();
-                if (btn && document.contains(btn)) btn.removeAttribute('aria-busy');
-                form.classList.remove('is-busy');
-                form.removeAttribute('aria-busy');
-                delete form.dataset.liveBusy;
-            });
+            .catch(handleError)
+            .finally(finish);
         }
 
         document.addEventListener('submit', function (ev) {

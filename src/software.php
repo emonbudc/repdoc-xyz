@@ -217,11 +217,11 @@ if (!function_exists('repdoc_software_prepare')) {
 
         $error = '';
         if ($name === '') {
-            $error = 'Name is required.';
+            $error = 'নাম আবশ্যক।';
         } elseif ($rawUrl === '') {
-            $error = 'Download URL is required.';
+            $error = 'ডাউনলোড লিংক আবশ্যক।';
         } elseif ($url === '') {
-            $error = 'Use a full http(s) download URL.';
+            $error = 'পুরো http(s) ডাউনলোড লিংক দিন।';
         }
 
         return [$entry, $error];
@@ -343,7 +343,7 @@ if (!function_exists('repdoc_software_save_entry')) {
 
         if ($id !== null && $id !== '') {
             if (!repdoc_software_valid_id($id)) {
-                return ['ok' => false, 'id' => '', 'error' => 'Unknown software entry.', 'entry' => null];
+                return ['ok' => false, 'id' => '', 'error' => 'অজানা সফটওয়্যার এন্ট্রি।', 'entry' => null];
             }
             foreach ($rows as $i => $row) {
                 if ($row['id'] === $id) {
@@ -353,7 +353,7 @@ if (!function_exists('repdoc_software_save_entry')) {
                 }
             }
             if ($existing === null) {
-                return ['ok' => false, 'id' => '', 'error' => 'Software entry not found.', 'entry' => null];
+                return ['ok' => false, 'id' => '', 'error' => 'সফটওয়্যার এন্ট্রি পাওয়া যায়নি।', 'entry' => null];
             }
             $input['id'] = $id;
             $input['created_at'] = $existing['created_at'];
@@ -375,7 +375,7 @@ if (!function_exists('repdoc_software_save_entry')) {
         }
 
         if (!repdoc_software_write($rows)) {
-            return ['ok' => false, 'id' => '', 'error' => 'Could not write love/software.json. Check folder permissions.', 'entry' => null];
+            return ['ok' => false, 'id' => '', 'error' => 'love/software.json লেখা যায়নি। ফোল্ডারের অনুমতি যাচাই করুন।', 'entry' => null];
         }
         return ['ok' => true, 'id' => $entry['id'], 'error' => '', 'entry' => $entry];
     }

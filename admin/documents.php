@@ -56,7 +56,7 @@ $docFinish = static function (string $url): void {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
         $docFinish('documents.php');
     }
 
@@ -65,12 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         if ($logId > 0) {
             try {
                 $db->prepare('DELETE FROM document_logs WHERE id = ?')->execute([$logId]);
-                flash_set('ok', 'Document log deleted.');
+                flash_set('ok', 'ডকুমেন্ট লগ মুছে ফেলা হয়েছে।');
             } catch (Throwable $e) {
-                flash_set('error', 'Could not delete the log entry.');
+                flash_set('error', 'লগ এন্ট্রিটি মোছা যায়নি।');
             }
         } else {
-            flash_set('error', 'Invalid log entry.');
+            flash_set('error', 'অবৈধ লগ এন্ট্রি।');
         }
         $docFinish('documents.php?tool=' . rawurlencode($tool) . '&limit=' . $limit);
     }
@@ -158,7 +158,7 @@ function doc_pdf_link(array $row): string
     return '<a class="btn btn-primary btn-sm" href="' . e($url) . '" target="_blank" rel="noopener">PDF</a>';
 }
 
-admin_page_start('Document Logs', 'documents.php');
+admin_page_start('ডকুমেন্ট লগ', 'documents.php');
 admin_notice();
 ?>
 
@@ -166,49 +166,49 @@ admin_notice();
     <div>
         <p class="kicker">লগ</p>
         <h1 class="admin-title">ডকুমেন্ট লগ</h1>
-        <p class="admin-sub">Birth, NID &amp; Smart NID submissions — <?= number_format($total) ?> entries total. Newest first.</p>
+        <p class="admin-sub">জন্ম, NID ও Smart NID জমা — মোট <?= number_format($total) ?>টি এন্ট্রি। নতুনগুলো আগে।</p>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Could not connect to the database.</div>
+    <div class="alert alert-error" role="alert">ডেটাবেসে সংযোগ করা যায়নি।</div>
 <?php else: ?>
 
 <form class="filter-bar" method="get" action="documents.php">
     <div class="field">
-        <label for="tool">Tool</label>
+        <label for="tool">টুল</label>
         <select id="tool" name="tool">
-            <option value="all"<?= $tool === 'all' ? ' selected' : '' ?>>All tools</option>
+            <option value="all"<?= $tool === 'all' ? ' selected' : '' ?>>সব টুল</option>
             <?php foreach ($allowedTools as $key => $label): ?>
                 <option value="<?= e($key) ?>"<?= $tool === $key ? ' selected' : '' ?>><?= e($label) ?></option>
             <?php endforeach; ?>
         </select>
     </div>
     <div class="field">
-        <label for="limit">Max entries</label>
+        <label for="limit">সর্বোচ্চ এন্ট্রি</label>
         <select id="limit" name="limit">
             <?php foreach ([50, 100, 200, 500] as $n): ?>
                 <option value="<?= $n ?>"<?= $limit === $n ? ' selected' : '' ?>><?= $n ?></option>
             <?php endforeach; ?>
         </select>
     </div>
-    <button type="submit" class="btn btn-primary btn-sm">View</button>
+    <button type="submit" class="btn btn-primary btn-sm">দেখুন</button>
 </form>
 
 <div class="panel">
-    <div class="panel-head">Submissions <span class="count">Showing <?= count($rows) ?></span></div>
+    <div class="panel-head">জমা <span class="count">দেখানো হচ্ছে <?= count($rows) ?>টি</span></div>
 
     <?php if (!$rows): ?>
         <div class="admin-empty">
             <div class="ae-icon"><span class="material-icons" aria-hidden="true">description</span></div>
-            <div class="ae-title">No submissions yet</div>
-            <div class="ae-text">Entries appear here each time birth, NID or Smart NID is generated.</div>
+            <div class="ae-title">এখনো কোনো জমা নেই</div>
+            <div class="ae-text">জন্ম, NID বা Smart NID তৈরি হলেই এখানে এন্ট্রি আসবে।</div>
         </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="data admin-table admin-table--cards adm-doc-table">
                 <thead>
-                    <tr><th>#</th><th>User</th><th>Tool</th><th>NID / BRN</th><th>DOB</th><th>Photo</th><th>Signature</th><th>সব তথ্য</th><th>PDF</th><th>Action</th><th>Time</th></tr>
+                    <tr><th>#</th><th>ব্যবহারকারী</th><th>টুল</th><th>NID / BRN</th><th>জন্মতারিখ</th><th>ছবি</th><th>স্বাক্ষর</th><th>সব তথ্য</th><th>PDF</th><th>অ্যাকশন</th><th>সময়</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $row): ?>
@@ -224,11 +224,11 @@ admin_notice();
                         <td class="admin-cell-title">
                             <span class="cell-name"><?= e($row['fullname'] ?: ('#' . (int) $row['user_id'])) ?></span><span class="cell-sub"><?= e((string) $row['email']) ?></span>
                         </td>
-                        <td data-label="Tool"><span class="admin-chip-status is-muted"><?= e($allowedTools[$row['tool_key']] ?? $row['tool_key']) ?></span></td>
+                        <td data-label="টুল"><span class="admin-chip-status is-muted"><?= e($allowedTools[$row['tool_key']] ?? $row['tool_key']) ?></span></td>
                         <td data-label="NID / BRN"><span class="cell-sub"><?= e((string) $row['ref']) ?: '—' ?></span></td>
-                        <td data-label="DOB"><span class="cell-sub"><?= e((string) $row['dob']) ?: '—' ?></span></td>
-                        <td data-label="Photo"><?= doc_file_cell($row, 'photo') ?></td>
-                        <td data-label="Signature"><?= doc_file_cell($row, 'signature') ?></td>
+                        <td data-label="জন্মতারিখ"><span class="cell-sub"><?= e((string) $row['dob']) ?: '—' ?></span></td>
+                        <td data-label="ছবি"><?= doc_file_cell($row, 'photo') ?></td>
+                        <td data-label="স্বাক্ষর"><?= doc_file_cell($row, 'signature') ?></td>
                         <td class="wrap" data-label="সব তথ্য">
                             <?php if ($info): ?>
                                 <details>
@@ -250,11 +250,11 @@ admin_notice();
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
                                 </form>
                             </span>
                         </td>
-                        <td data-label="Time"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
+                        <td data-label="সময়"><span class="cell-sub"><?= e((string) $row['created_at']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

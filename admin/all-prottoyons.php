@@ -33,7 +33,7 @@ admin_notice();
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Prottoyon</p>
+        <p class="kicker">প্রত্যয়ন</p>
         <h1 class="admin-title">সব প্রত্যয়ন</h1>
         <p class="admin-sub">সব প্রত্যয়নের ডিরেক্ট অ্যাক্সেস — কার্ডে ক্লিক করলেই ওই ধরনের ফর্ম খুলবে। ফি ও সেটিংসের জন্য প্রত্যয়ন ম্যানেজার।</p>
     </div>

@@ -536,13 +536,6 @@ if (!$showFrom) {
         <section class="card nid-submit-card" aria-labelledby="t-submit">
           <div class="card-body">
             <h2 id="t-submit" class="nid-sr-only">জমা দিন</h2>
-            <p class="nid-price-note">
-              <?php if ($repdocPrice > 0 && !$repdocIsAdmin): ?>
-              প্রতিটি জমায় <strong><?= (int) $repdocPrice ?> ক্রেডিট</strong> কাটা হবে (ব্যালেন্স: <?= (int) $repdocBalance ?>)।
-              <?php else: ?>
-              ফর্ম জমা <strong>সম্পূর্ণ ফ্রি</strong>।
-              <?php endif; ?>
-            </p>
             <button type="submit" name="submit" value="Submit" class="btn btn-main nid-submit" id="nidSubmit">
               <span class="mi" aria-hidden="true">portrait</span>
               <span id="nidSubmitLabel">কার্ড তৈরি করুন</span>

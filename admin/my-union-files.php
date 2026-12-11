@@ -153,7 +153,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if ($action === 'move') {
         $targetRel = repdoc_union_normalize_path((string) ($_POST['target'] ?? ''));
-        $destRel = repdoc_union_normalize_path((string) ($_POST['dest'] ?? ''));
+        $destRaw = (string) ($_POST['dest'] ?? '');
+        $destRel = $destRaw === '__root__' ? '' : repdoc_union_normalize_path($destRaw);
         $source = repdoc_union_resolve_path($targetRel);
         $destDir = repdoc_union_resolve_path($destRel);
         if ($targetRel === '' || $source === null || !file_exists($source) || $source === repdoc_union_files_root()) {
@@ -223,7 +224,7 @@ foreach ($programs as $program) {
     }
 }
 
-$folderOptions = ['' => 'Files (root)'];
+$folderOptions = ['' => 'ফাইল (মূল ফোল্ডার)'];
 $filesRoot = repdoc_union_files_root();
 if (is_dir($filesRoot)) {
     try {
@@ -282,7 +283,7 @@ admin_notice();
                 <h2 class="muf-card-title"><?= e($activeProgram['name']) ?></h2>
                 <div class="muf-detail-actions">
                     <a class="muf-btn muf-btn-outline" href="my-union-files.php" data-mu-nav>All programs</a>
-                    <form method="post" data-live action="my-union-files.php" onsubmit="return confirm('Delete this program and all its files?')">
+                    <form method="post" data-live action="my-union-files.php" data-confirm="এই প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন?" data-confirm-danger>
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete-program">
                         <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
@@ -327,7 +328,7 @@ admin_notice();
                                         <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
                                         <div class="muf-menu" hidden>
                                             <a class="muf-menu-item" href="my-union-file.php?kind=program&amp;id=<?= e(rawurlencode($activeProgram['id'])) ?>&amp;file=<?= e(rawurlencode($file['name'])) ?>"><?= muf_icon('download') ?> Download</a>
-                                            <form method="post" data-live action="my-union-files.php" onsubmit="return confirm('Delete this file?')">
+                                            <form method="post" data-live action="my-union-files.php" data-confirm="এই ফাইলটি মুছে ফেলবেন?" data-confirm-danger>
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete-program-file">
                                                 <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
@@ -396,7 +397,7 @@ admin_notice();
                                 <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
                                 <div class="muf-menu" hidden>
                                     <a class="muf-menu-item" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav><?= muf_icon('external') ?> Open</a>
-                                    <form method="post" data-live action="my-union-files.php" onsubmit="return confirm('Delete this program and all its files?')">
+                                    <form method="post" data-live action="my-union-files.php" data-confirm="এই প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন?" data-confirm-danger>
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete-program">
                                         <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
@@ -437,7 +438,7 @@ admin_notice();
                                         <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
                                         <div class="muf-menu" hidden>
                                             <a class="muf-menu-item" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav><?= muf_icon('external') ?> Open</a>
-                                            <form method="post" data-live action="my-union-files.php" onsubmit="return confirm('Delete this program and all its files?')">
+                                            <form method="post" data-live action="my-union-files.php" data-confirm="এই প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন?" data-confirm-danger>
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete-program">
                                                 <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
@@ -553,7 +554,7 @@ admin_notice();
                                     <div class="muf-menu-wrap">
                                         <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
                                         <div class="muf-menu" hidden>
-                                            <form method="post" data-live action="my-union-files.php" onsubmit="return confirm('Delete <?= $entry['dir'] ? 'this folder and everything inside it' : 'this file' ?>?')">
+                                            <form method="post" data-live action="my-union-files.php" data-confirm="<?= $entry['dir'] ? 'এই ফোল্ডার ও ভেতরের সবকিছু মুছে ফেলবেন?' : 'এই ফাইলটি মুছে ফেলবেন?' ?>" data-confirm-danger>
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="path" value="<?= e($path) ?>">
@@ -577,7 +578,7 @@ admin_notice();
                 </div>
             <?php endif; ?>
 
-            <form id="mufBulkForm" method="post" data-live action="my-union-files.php" hidden onsubmit="return confirm('Delete the selected items?')">
+            <form id="mufBulkForm" method="post" data-live action="my-union-files.php" hidden data-confirm="বাছাই করা আইটেমগুলো মুছে ফেলবেন?" data-confirm-danger>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete-many">
                 <input type="hidden" name="path" value="<?= e($path) ?>">
@@ -588,24 +589,24 @@ admin_notice();
     <div class="muf-modal" id="mufMoveModal" hidden>
         <div class="muf-modal-backdrop" data-muf-close></div>
         <div class="muf-modal-card" role="dialog" aria-modal="true" aria-labelledby="mufMoveTitle">
-            <h3 id="mufMoveTitle">Move to Folder</h3>
-            <p>Choose a destination for <strong data-muf-move-name></strong></p>
+            <h3 id="mufMoveTitle">ফোল্ডারে সরান</h3>
+            <p>গন্তব্য বেছে নিন: <strong data-muf-move-name></strong></p>
             <form method="post" data-live action="my-union-files.php">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="move">
                 <input type="hidden" name="path" value="<?= e($path) ?>">
                 <input type="hidden" name="target" value="" data-muf-move-target>
                 <label class="muf-field">
-                    <span class="muf-tool-label">Destination folder</span>
+                    <span class="muf-tool-label">গন্তব্য ফোল্ডার</span>
                     <select class="muf-select" name="dest" required>
                         <?php foreach ($folderOptions as $relDir => $label): ?>
-                            <option value="<?= e($relDir) ?>"><?= e($label) ?></option>
+                            <option value="<?= $relDir === '' ? '__root__' : e($relDir) ?>"<?= $relDir === $path ? ' disabled' : '' ?>><?= e($label) ?><?= $relDir === $path ? ' (বর্তমান ফোল্ডার)' : '' ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
                 <div class="muf-modal-actions">
-                    <button type="button" class="muf-btn muf-btn-ghost" data-muf-close>Cancel</button>
-                    <button type="submit" class="muf-btn muf-btn-primary">Move</button>
+                    <button type="button" class="muf-btn muf-btn-ghost" data-muf-close>বাতিল</button>
+                    <button type="submit" class="muf-btn muf-btn-primary">সরান</button>
                 </div>
             </form>
         </div>

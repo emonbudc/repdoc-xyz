@@ -28,7 +28,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $action = (string) ($_POST['action'] ?? '');
         if ($action === 'delete' && $id > 0) {
             $noticeOk = lactating_delete($id, $userId);
-            $notice = $noticeOk ? 'প্যাকেজটি মুছে ফেলা হয়েছে।' : 'মুছে ফেলা যায়নি।';
+            flash_set($noticeOk ? 'ok' : 'error', $noticeOk ? 'প্যাকেজটি মুছে ফেলা হয়েছে।' : 'মুছে ফেলা যায়নি।');
+            header('Location: my-union-lactating.php');
+            exit;
         } elseif ($action === 'duplicate' && $id > 0) {
             $pkg = lactating_get($id, $userId);
             $newId = $pkg ? lactating_save($userId, $pkg['data'], 0) : 0;
@@ -45,6 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $packages = lactating_list($userId);
 
 admin_page_start('My Union — মাতৃত্বকালীন ভাতা', 'my-union-lactating.php');
+admin_notice();
 ?>
 
 <div class="admin-page-head">
@@ -90,11 +93,11 @@ admin_page_start('My Union — মাতৃত্বকালীন ভাতা
                     <span class="admin-row-actions">
                         <a class="admin-icon-btn" href="../tools/lactating/form.php?id=<?= $p['id'] ?>" title="সম্পাদনা" aria-label="সম্পাদনা"><span class="material-icons" aria-hidden="true">edit</span></a>
                         <a class="admin-icon-btn" href="../tools/lactating/print.php?id=<?= $p['id'] ?>" title="প্রিন্ট" aria-label="প্রিন্ট"><span class="material-icons" aria-hidden="true">print</span></a>
-                        <form method="post" onsubmit="return confirm('এই প্যাকেজটি কপি করবেন?')">
+                        <form method="post" data-confirm="এই প্যাকেজটি কপি করবেন?">
                             <?= csrf_field() ?><input type="hidden" name="action" value="duplicate"><input type="hidden" name="id" value="<?= $p['id'] ?>">
                             <button type="submit" class="admin-icon-btn" title="কপি" aria-label="কপি"><span class="material-icons" aria-hidden="true">content_copy</span></button>
                         </form>
-                        <form method="post" onsubmit="return confirm('প্যাকেজটি মুছে ফেলবেন? এটি ফেরত আনা যাবে না।')">
+                        <form method="post" data-confirm="প্যাকেজটি মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                             <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $p['id'] ?>">
                             <button type="submit" class="admin-icon-btn is-danger" title="মুছুন" aria-label="মুছুন"><span class="material-icons" aria-hidden="true">delete</span></button>
                         </form>

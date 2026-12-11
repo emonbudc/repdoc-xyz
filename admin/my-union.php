@@ -211,7 +211,7 @@ admin_notice();
                                     <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </details>
-                            <form method="post" data-live action="my-union-members.php" onsubmit="return confirm('সদস্যকে মুছে ফেলবেন?')">
+                            <form method="post" data-live action="my-union-members.php" data-confirm="সদস্যকে মুছে ফেলবেন?" data-confirm-danger>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="mp-delete">
                                 <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -278,7 +278,7 @@ admin_notice();
                                     <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </details>
-                            <form method="post" data-live action="my-union-grampolice.php" onsubmit="return confirm('মুছে ফেলবেন?')">
+                            <form method="post" data-live action="my-union-grampolice.php" data-confirm="মুছে ফেলবেন?" data-confirm-danger>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="gp-delete">
                                 <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">

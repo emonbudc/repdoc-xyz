@@ -31,8 +31,11 @@ a{color:var(--blue)}
 /* Sidebar — admin gradient, 200px wide */
 .bt-sidebar{position:fixed;inset:0 auto 0 0;width:200px;background:var(--shell-admin);color:#dbe4f5;display:flex;flex-direction:column;z-index:80;padding:0 0 14px;overflow-y:auto;transition:width .2s ease,transform .25s ease}
 .bt-brand-row{display:flex;align-items:center;gap:10px;height:56px;flex:0 0 56px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.1)}
-.bt-brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0;flex:1}
-.bt-brand img{height:30px;width:auto;max-width:132px;object-fit:contain;display:block;filter:brightness(0) invert(1)}
+/* Brand row: logo (90px at 30px high) + Admin pill (~46px) + 44px collapse
+   button cannot fit one 200px line — the button painted over the pill.
+   Stack the brand: logo above, pill on its own line below. */
+.bt-brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none;min-width:0;flex:1}
+.bt-brand img{height:26px;width:auto;max-width:132px;object-fit:contain;display:block;filter:brightness(0) invert(1)}
 .bt-brand-tag{font-size:10.5px;font-weight:700;line-height:1.4;color:#DBE4F0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .bt-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:9px;border:0;background:transparent;cursor:pointer;text-decoration:none;flex:0 0 auto;padding:0}
 .bt-icon-btn .material-symbols-outlined{font-size:19px}
@@ -49,7 +52,7 @@ a{color:var(--blue)}
 .bt-link.is-active{background:#DCE7FD;color:#0B1F3A;box-shadow:inset 3px 0 0 #1E4FE0}
 .bt-link.is-active .material-symbols-outlined{color:#1E4FE0}
 .bt-link.is-active:hover{color:#0B1F3A}
-.bt-side-user{margin:auto 14px 0;padding:10px;display:flex;align-items:center;gap:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.16);flex:0 0 auto}
+.bt-side-user{margin:auto 14px 0;padding:8px 10px;display:flex;align-items:center;gap:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.16);flex:0 0 auto;overflow:hidden}
 .bt-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-grid;place-items:center;flex:0 0 auto;color:#fff}
 .bt-avatar .material-symbols-outlined{font-size:20px}
 .bt-who{display:flex;flex-direction:column;min-width:0;line-height:1.3}
@@ -67,7 +70,7 @@ a{color:var(--blue)}
   html.bt-rail .bt-brand-tag,html.bt-rail .bt-collapse,html.bt-rail .bt-side-label,
   html.bt-rail .bt-link-label,html.bt-rail .bt-side-user .bt-who,html.bt-rail .bt-side-actions{display:none}
   html.bt-rail .bt-brand-row{justify-content:center;padding:0 6px}
-  html.bt-rail .bt-brand{justify-content:center;flex:0 0 auto}
+  html.bt-rail .bt-brand{justify-content:center;align-items:center;flex:0 0 auto}
   html.bt-rail .bt-brand img{width:56px;height:auto;max-width:56px}
   html.bt-rail .bt-nav{padding:12px 10px}
   html.bt-rail .bt-link{justify-content:center;padding:9px 0;gap:0}
@@ -154,3 +157,31 @@ a.is-nav-loading .material-symbols-outlined{animation:vwbSpin .7s linear infinit
   a.is-nav-loading .material-symbols-outlined{animation:none}
   .bt-sidebar,.bt-content{transition:none}
 }
+
+/* ── PayStation captcha security banner ─────────────────────────
+   The captcha loader injects #captcha-warning-notification /
+   #captcha-error-notification as a fixed full-width bar at the very top
+   of the viewport (z-index 1000000). It must stay visible — never
+   display:none — so while it is shown we shift the shell down by its
+   height instead of letting it cover the topbar and the sidebar brand
+   row. The offset lives in --vwb-captcha-shift on <body> and is consumed
+   (0 fallback) by the shell rules below and by page styles (the sticky
+   step pills in index.php). Dismissing the banner sets inline
+   display:none, which clears the variable and the offset automatically.
+   :has() is supported in all modern browsers; where it is not, the
+   variable stays unset and the page behaves as before (banner overlaps,
+   nothing breaks). Banner height: ~44px single-line on desktop, wraps
+   to ~3 lines on narrow screens, hence the 92px shift ≤640px. */
+body:has(#captcha-warning-notification:not([style*="display: none"]):not([style*="display:none"])),
+body:has(#captcha-error-notification:not([style*="display: none"]):not([style*="display:none"])) {
+  --vwb-captcha-shift: 48px;
+}
+@media (max-width: 640px) {
+  body:has(#captcha-warning-notification:not([style*="display: none"]):not([style*="display:none"])),
+  body:has(#captcha-error-notification:not([style*="display: none"]):not([style*="display:none"])) {
+    --vwb-captcha-shift: 92px;
+  }
+}
+body{padding-top:var(--vwb-captcha-shift,0px)}
+.bt-sidebar{top:var(--vwb-captcha-shift,0px)}
+.bt-topbar{top:calc(10px + var(--vwb-captcha-shift,0px))}

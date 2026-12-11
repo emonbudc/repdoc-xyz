@@ -36,7 +36,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
 .page-head h1{margin:0 0 6px;font-size:24px;line-height:1.35;color:var(--blue-deep)}
 .page-head p{margin:0;font-size:14.5px;color:var(--muted);max-width:640px}
 .live-badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);border:1px solid #d5e2f6;color:var(--blue);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px}
-.progress{position:sticky;top:80px;z-index:20;background:rgba(244,247,252,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);padding:10px 0}
+.progress{position:sticky;top:calc(80px + var(--vwb-captcha-shift,0px));z-index:20;background:rgba(244,247,252,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);padding:10px 0}
 .progress ol{list-style:none;margin:0;padding:0;display:flex;gap:8px}
 .progress li{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted);min-height:44px}
 .progress li .no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-family:var(--font-en);font-size:12px;font-weight:700;flex:0 0 auto}
@@ -44,7 +44,12 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
 .progress li.active .no{background:linear-gradient(160deg,#1a73e8,#0b57d0);color:#fff}
 .progress li.done{border-color:var(--green);color:var(--green)}
 .progress li.done .no{background:var(--green);color:#fff}
-@media(max-width:640px){.progress{top:72px}.progress li span.lbl{display:none}.progress li{justify-content:center}}
+@media(max-width:640px){.progress{top:calc(72px + var(--vwb-captcha-shift,0px))}.progress li span.lbl{display:none}.progress li{justify-content:center}}
+/* Scrolled-to sections must clear the sticky stack (topbar 56px at top:10px
+   + step pills ~64px at top:80px ⇒ ~144px). Applies to every in-page jump
+   (OTP → ধাপ ২, জমা → সাফল্য প্যানেল, ত্রুটি স্ক্রল); hand-scrolling past a
+   sticky bar can still briefly cover a heading mid-scroll, which is normal. */
+#sec1,#sec2,#sec3,#successPanel,.card h3.sec-h{scroll-margin-top:calc(152px + var(--vwb-captcha-shift,0px))}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:18px 0}
 .card.locked{opacity:.55}
 .card h2{margin:0 0 4px;font-size:19px;color:var(--blue-deep)}
@@ -130,9 +135,8 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
   </nav>
   <div class="bt-side-user">
     <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
-    <span class="bt-who"><strong>Admin</strong><span>Admin</span></span>
+    <span class="bt-who"><strong>Admin</strong></span>
     <span class="bt-side-actions">
-      <a class="bt-icon-btn" href="/" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </span>
   </div>
@@ -172,7 +176,7 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 
 <form id="vwbOnePage" novalidate>
 
-<div class="draft-bar" id="draftBar" role="status" hidden><span class="material-symbols-outlined">drafts</span><span>খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে <span class="draft-time">সর্বশেষ সংরক্ষণ: <span id="draftTime">—</span></span></span><button type="button" class="btn btn-ghost" id="btnClearDraft" style="padding:8px 14px">খসড়া মুছুন</button></div>
+<div class="draft-bar" id="draftBar" role="status" hidden><span class="material-symbols-outlined">drafts</span><span>খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে</span><span class="draft-time" id="draftTimeWrap" hidden>সর্বশেষ সংরক্ষণ: <span id="draftTime"></span></span><button type="button" class="btn btn-ghost" id="btnClearDraft" style="padding:8px 14px">খসড়া মুছুন</button></div>
 
 <!-- ============ ধাপ ১ ============ -->
 <section class="card" id="sec1">
@@ -1190,7 +1194,7 @@ function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)retur
 function dropDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 function draftStamp(ms){try{return new Date(Number(ms)||Date.now()).toLocaleString('bn-BD',{dateStyle:'short',timeStyle:'short'})}catch(e){return new Date(Number(ms)||Date.now()).toLocaleString()}}
 function hideDraftBar(){const b=$('draftBar');if(b)b.hidden=true}
-function showDraftBar(d){const b=$('draftBar');if(!b)return;const t=$('draftTime');if(t)t.textContent=draftStamp(d.at);b.hidden=false}
+function showDraftBar(d){const b=$('draftBar');if(!b)return;const w=$('draftTimeWrap');const t=$('draftTime');const ms=Number(d&&d.at);if(w){if(ms>0){if(t)t.textContent=draftStamp(ms);w.hidden=false}else{w.hidden=true}}b.hidden=false}
 function clearDraft(ask){if(ask&&!window.confirm('সংরক্ষিত খসড়া মুছে ফেলবেন?'))return;dropDraft();hideDraftBar();vwbToast('খসড়া মুছে ফেলা হয়েছে')}
 $('btnClearDraft').addEventListener('click', ()=>clearDraft(true));
 function vwbToast(msg){

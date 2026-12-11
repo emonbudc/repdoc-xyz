@@ -120,9 +120,8 @@ table.apps tr:last-child td{border-bottom:0}
   </nav>
   <div class="bt-side-user">
     <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
-    <span class="bt-who"><strong>Admin</strong><span>Admin</span></span>
+    <span class="bt-who"><strong>Admin</strong></span>
     <span class="bt-side-actions">
-      <a class="bt-icon-btn" href="/" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </span>
   </div>
@@ -177,7 +176,8 @@ table.apps tr:last-child td{border-bottom:0}
     <tbody>
     <?php foreach ($apps as $a): ?>
       <tr>
-        <td data-label="আবেদনকারী"><span class="name"><?php echo vwb_list_e($a['name_bn'] !== '' ? $a['name_bn'] : $a['name_en']); ?></span><br><span class="sub"><?php echo vwb_list_e($a['name_en']); ?></span></td>
+        <?php $dispName = $a['name_bn'] !== '' ? $a['name_bn'] : $a['name_en']; ?>
+        <td data-label="আবেদনকারী"><span class="name"><?php echo vwb_list_e($dispName); ?></span><?php if ($a['name_en'] !== '' && $a['name_en'] !== $dispName): ?><br><span class="sub"><?php echo vwb_list_e($a['name_en']); ?></span><?php endif; ?></td>
         <td data-label="NID" class="nid"><?php echo vwb_list_e($a['nid_masked']); ?></td>
         <td data-label="ওয়ার্ড / গ্রাম">ওয়ার্ড <?php echo (int) $a['ward']; ?><br><span class="sub"><?php echo vwb_list_e($a['village']); ?></span></td>
         <?php if ($isAdmin): ?><td data-label="অপারেটর"><?php echo vwb_list_e($a['owner_name'] ?? ''); ?><br><span class="sub"><?php echo vwb_list_e($a['owner_email'] ?? ''); ?></span></td><?php endif; ?>

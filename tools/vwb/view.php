@@ -131,9 +131,8 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   </nav>
   <div class="bt-side-user">
     <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
-    <span class="bt-who"><strong>Admin</strong><span>Admin</span></span>
+    <span class="bt-who"><strong>Admin</strong></span>
     <span class="bt-side-actions">
-      <a class="bt-icon-btn" href="/" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </span>
   </div>

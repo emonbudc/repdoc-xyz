@@ -54,6 +54,15 @@ function adm_catalogue_image(string $slug): string
     return is_file(__DIR__ . '/../../' . substr($rel, 3)) ? $rel : '';
 }
 
+/** Slug → generated card image (admin/all-generators.php), or '' when none.
+ * Navy-style images in src/assets/image/all-generators/<slug>.webp. */
+function adm_generator_image(string $slug): string
+{
+    if ($slug === '') return '';
+    $rel = '../src/assets/image/all-generators/' . $slug . '.webp';
+    return is_file(__DIR__ . '/../../' . substr($rel, 3)) ? $rel : '';
+}
+
 /** One direct-access card. */
 function adm_catalogue_card(string $name, string $url, string $catLabel, string $icon, string $image = ''): void
 {

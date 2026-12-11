@@ -32,15 +32,16 @@ foreach ($map as $slug => $dest) {
     $tool = $tools[$slug];
     if (!is_file(__DIR__ . '/' . (string) ($tool['check'] ?? ''))) continue;
     $groups[(string) $dest[1]][] = [
-        'name' => (string) $tool['name'],
-        'url'  => (string) $tool['url'],
-        'icon' => adm_catalogue_icon($slug),
+        'name'  => (string) $tool['name'],
+        'url'   => (string) $tool['url'],
+        'icon'  => adm_catalogue_icon($slug),
+        'image' => adm_generator_image($slug),
     ];
 }
 
 // Document-editor generators (admin modules, owner-required entries).
-$groups['docs'][] = ['name' => 'রিপোর্ট ও চিঠি', 'url' => 'my-union-reports.php', 'icon' => 'a-file'];
-$groups['cert'][] = ['name' => 'অফলাইন প্রত্যয়ন', 'url' => 'my-union-offline-prottoyon.php', 'icon' => 'a-shield'];
+$groups['docs'][] = ['name' => 'রিপোর্ট ও চিঠি', 'url' => 'my-union-reports.php', 'icon' => 'a-file', 'image' => adm_generator_image('reports-letters')];
+$groups['cert'][] = ['name' => 'অফলাইন প্রত্যয়ন', 'url' => 'my-union-offline-prottoyon.php', 'icon' => 'a-shield', 'image' => adm_generator_image('offline-prottoyon')];
 
 admin_page_start('সব জেনারেটর', 'all-generators.php');
 admin_notice();
@@ -60,7 +61,7 @@ admin_notice();
     <?php adm_catalogue_head((string) $meta['label'], count($groups[$sub]), (string) $meta['icon']); ?>
     <div class="adm-tools-grid adm-tools-grid-auto">
         <?php foreach ($groups[$sub] as $g): ?>
-            <?php adm_catalogue_card($g['name'], $g['url'], (string) $meta['label'], $g['icon']); ?>
+            <?php adm_catalogue_card($g['name'], $g['url'], (string) $meta['label'], $g['icon'], (string) ($g['image'] ?? '')); ?>
         <?php endforeach; ?>
     </div>
 <?php endforeach; ?>

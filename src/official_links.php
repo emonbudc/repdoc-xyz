@@ -24,6 +24,34 @@ if (!function_exists('repdoc_official_links_registry')) {
     function repdoc_official_links_registry(): array
     {
         return [
+            // ভিডব্লিউবি (VWB) — আবেদন ফরম ও সাপোর্ট পাতা live-verified
+            // 2026-12-12 (full page fetch); mowca internal-eservices
+            // HTTP 200 same day; dwa.gov.bd search-verified.
+            'vwb' => [
+                'label_bn' => 'ভিডব্লিউবি (VWB) কর্মসূচি',
+                'links' => [
+                    [
+                        'label_bn' => 'VWB অনলাইন আবেদন ফরম',
+                        'url'      => 'https://dwavwb.gov.bd/vwb/applicant/vgd/form?lang=en',
+                        'note_bn'  => 'এখানেই NID ও মোবাইল নম্বর দিয়ে অনলাইনে আবেদন জমা দিতে হয়।',
+                    ],
+                    [
+                        'label_bn' => 'VWB সাহায্য ও সাপোর্ট',
+                        'url'      => 'https://www.dwavwb.gov.bd/vwb/public/support?lang=en',
+                        'note_bn'  => 'OTP না আসা, আবেদন আটকে যাওয়া — সাধারণ সমস্যার সমাধান এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'মহিলা বিষয়ক অধিদপ্তর',
+                        'url'      => 'https://dwa.gov.bd',
+                        'note_bn'  => 'VWB কর্মসূচির বিজ্ঞপ্তি ও নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'নারী ও শিশু বিষয়ক মন্ত্রণালয়',
+                        'url'      => 'https://mowca.gov.bd/pages/internal-eservices',
+                        'note_bn'  => 'ভিডব্লিউবি কার্যক্রমসহ মন্ত্রণালয়ের সব ই-সেবার তালিকা।',
+                    ],
+                ],
+            ],
             // জমি ও দলিল — URLs live-verified 200 on 2026-12-06.
             'land' => [
                 'label_bn' => 'জমি ও দলিল',

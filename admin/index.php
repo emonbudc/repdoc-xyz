@@ -216,6 +216,8 @@ $dashSections = [
                     ? 'https://tools.repdoc.xyz/tools/bdris-tools/'
                     : (string) $tool['url'];
                 $toolBroken = $toolStatus['state'] === 'missing';
+                $dashImg = (string) ($tool['slug'] ?? '');
+                $dashImg = ($dashImg !== '' && is_file(__DIR__ . '/../src/assets/image/dashboard/' . $dashImg . '.webp')) ? '../src/assets/image/dashboard/' . $dashImg . '.webp' : '';
                 ?>
                 <?php if ($toolBroken): ?>
                 <span class="adm-tool-card is-disabled" aria-disabled="true" title="<?= e($toolStatus['title']) ?>" data-cat="<?= e((string) ($tool['cat'] ?? '')) ?>">
@@ -224,8 +226,12 @@ $dashSections = [
                 <?php endif; ?>
                     <span class="adm-tool-visual" aria-hidden="true">
                         <span class="adm-tool-dot is-<?= e($toolStatus['state']) ?>"></span>
-                        <svg class="wm" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg>
-                        <span class="tv"><?= e((string) $tool['name']) ?></span>
+                        <?php if ($dashImg !== ''): ?>
+                            <img src="<?= e($dashImg) ?>" alt="" loading="lazy">
+                        <?php else: ?>
+                            <svg class="wm" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg>
+                            <span class="tv"><?= e((string) $tool['name']) ?></span>
+                        <?php endif; ?>
                     </span>
                     <span class="adm-tool-name"><?= e((string) $tool['name']) ?></span>
                     <span class="adm-tool-cat"><?= e((string) ($tool['cat'] ?? '')) ?></span>
@@ -247,21 +253,21 @@ $dashSections = [
     <div class="adm-tools-grid adm-tools-grid-3">
         <a class="adm-tool-card" href="my-union-offline-prottoyon.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <img src="../src/assets/image/my-union/offline-prottoyon.webp" alt="" loading="lazy">
+                <img src="../src/assets/image/dashboard/offline-prottoyon.webp" alt="" loading="lazy">
             </span>
             <span class="adm-tool-name">Offline Prottoyon</span>
             <span class="adm-tool-cat">অফলাইন প্রত্যয়ন তৈরি ও প্রিন্ট করুন</span>
         </a>
         <a class="adm-tool-card" href="my-union-reports.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <img src="../src/assets/image/my-union/reports-letters.webp" alt="" loading="lazy">
+                <img src="../src/assets/image/dashboard/reports-letters.webp" alt="" loading="lazy">
             </span>
             <span class="adm-tool-name">Reports And Letters</span>
             <span class="adm-tool-cat">চিঠি, প্রতিবেদন ও আবেদন তৈরি করুন</span>
         </a>
         <a class="adm-tool-card" href="my-union-lactating.php" data-cat="Union">
             <span class="adm-tool-visual" aria-hidden="true">
-                <img src="../src/assets/image/my-union/maternity-allowance.webp" alt="" loading="lazy">
+                <img src="../src/assets/image/dashboard/maternity-allowance.webp" alt="" loading="lazy">
             </span>
             <span class="adm-tool-name">মাতৃত্বকালীন ভাতা</span>
             <span class="adm-tool-cat">রেজোলিউশন, ফরওয়ার্ডিং ও প্রত্যয়ন একসাথে তৈরি করুন</span>

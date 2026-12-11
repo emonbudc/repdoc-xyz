@@ -2807,6 +2807,8 @@ if ($cpDraftData) { ?>
 
 <div class="cp-record-strip"><span class="cp-rs-ic"><span class="mi" aria-hidden="true">person</span></span><span class="cp-rs-txt"><strong><?php echo cp_h(trim((string)($row['personNameBn'] ?? '')) !== '' ? (string)$row['personNameBn'] : (string)($row['personNameEn'] ?? '')); ?></strong><span> · জন্ম তারিখ: <?php echo cp_h((string)$form['dob']); ?></span></span><button type="button" class="btn btn-ghost btn-sm" id="cpReSearchBtn"><span class="mi" aria-hidden="true">search</span>অন্য রেকর্ড সার্চ করুন</button></div>
 
+<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><span class="bd-autofill-hint">সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন</span></div>
+
 <section class="card">
 <div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">edit_note</span></span><h2>সংশোধনের তথ্য</h2><span class="bd-save-chip" id="cpSaveState2"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon2" aria-hidden="true">cloud_done</span></span><span id="cpSaveText2">অটো-সেভ চালু</span></span></div>
 <div class="office cp-office-box"><span class="ic"><span class="mi" aria-hidden="true">apartment</span></span><div style="flex:1;min-width:200px"><strong id="cpRecordOffice"><?php echo cp_h(trim((string)($row['registrationOfficeNameBn'] ?? '')) !== '' ? (string)$row['registrationOfficeNameBn'] : 'বালুয়া ইউনিয়ন পরিষদ'); ?></strong><small>নিবন্ধন কার্যালয়</small></div></div>
@@ -3017,6 +3019,44 @@ if ($cpDraftData) { ?>
         <div class="bd-modal-actions">
             <button type="button" class="bd-btn bd-btn-ghost" id="cpConfirmBack"><span class="mi" aria-hidden="true">arrow_back</span>আবার দেখুন</button>
             <button type="button" class="bd-btn bd-btn-main" id="cpConfirmGo"><span class="mi" aria-hidden="true">check_circle</span><span id="cpConfirmGoLabel">নিশ্চিত করে জমা দিন</span></button>
+        </div>
+    </div>
+</div>
+<style>
+/* Autofill popup (correction form, after search only). Overlay sits
+   below the error popup (z 200) and toast (z 300). */
+.bd-autofill-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.bd-autofill-bar .btn{min-height:44px;padding:0 22px;font-size:15px}
+.bd-autofill-hint{font-size:13px;font-weight:600;color:var(--bd-muted,#5b6579)}
+#cpAutofillPop{z-index:190}
+.bd-af-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bd-af-ic{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#e6f0ff;color:var(--bd-blue,#1677ff)}
+.bd-af-ic .mi{font-size:22px}
+.bd-af-sub{margin:0 0 14px;font-size:13.5px;font-weight:600;line-height:1.55;color:var(--bd-muted,#5b6579)}
+.bd-af-box{margin-bottom:14px}
+.bd-af-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.bd-af-label{font-size:14px;font-weight:800;color:var(--bd-ink,#141a26)}
+.bd-af-paste{appearance:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd-line,#e4e8f0);border-radius:8px;padding:0 12px;height:32px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:var(--bd-blue-deep,#1e4fe0)}
+.bd-af-paste:hover{background:var(--bd-surface2,#f7f9fc)}
+.bd-af-paste .mi{font-size:16px}
+.bd-af-box textarea{min-height:110px;width:100%;box-sizing:border-box}
+input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ecfdf5!important;box-shadow:0 0 0 3px rgba(22,163,74,.18)!important}
+@media(max-width:560px){.bd-autofill-bar .btn{flex:1}.bd-autofill-hint{flex-basis:100%}}
+</style>
+<div class="bd-modal-overlay" id="cpAutofillPop" hidden>
+    <div class="bd-modal wide" role="dialog" aria-modal="true" aria-labelledby="cpAutofillTitle">
+        <div class="bd-af-head">
+            <span class="bd-af-ic" aria-hidden="true"><span class="mi">bolt</span></span>
+            <h3 class="bd-modal-title" id="cpAutofillTitle">অটোফিল</h3>
+        </div>
+        <p class="bd-af-sub">সঠিক তথ্যটা নিচের ঘরে পেস্ট করুন। বর্তমান রেকর্ড থেকে যেসব তথ্য আলাদা, শুধু সেগুলোই সংশোধনের ঘরে বসবে — মিলে যাওয়া তথ্য বসবে না।</p>
+        <div class="bd-af-box">
+            <div class="bd-af-box-head"><label class="bd-af-label" for="cpAfText">সঠিক তথ্য (NID / জন্ম সনদ)</label><button type="button" class="bd-af-paste" id="cpAfPaste"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
+            <textarea id="cpAfText" rows="6" placeholder="সঠিক তথ্য এখানে পেস্ট করুন"></textarea>
+        </div>
+        <div class="bd-modal-actions">
+            <button type="button" class="bd-btn bd-btn-ghost" id="cpAutofillBack">বাতিল</button>
+            <button type="button" class="bd-btn bd-btn-main" id="cpAutofillGo"><span class="mi" aria-hidden="true">bolt</span>অটো ফিল করুন</button>
         </div>
     </div>
 </div>
@@ -4144,6 +4184,190 @@ if ($cpDraftData) { ?>
         });
     }
 
+    /* cp-autofill:start — pure parser/mapping (no DOM), unit-tested in node.
+       Parser duplicated from the birth form autofill (form.php). */
+function afEnDigits(v){return String(v||'').replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d))})}
+function afNormLabel(s){return String(s||'').replace(/[\u0332*_#]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+var AF_HEADINGS=['name','date of birth','dob',"father's name",'fathers name',"mother's name",'mothers name','nid','nid number','id no','brn','birth registration number','নাম','পিতার নাম','মাতার নাম','পিতা','মাতা','জন্ম তারিখ','জাতীয় পরিচয়পত্র নম্বর','জন্ম নিবন্ধন নম্বর','নম্বর'];
+function afCleanLines(text){
+ var out=[];
+ String(text||'').split(/\r?\n/).forEach(function(raw){
+  var line=String(raw||'').replace(/\u0332/g,'').trim();
+  while(line.charAt(0)==='>')line=line.slice(1).trim();
+  line=line.replace(/^\*+|\*+$/g,'').trim();
+  if(!line)return;
+  if(/^[-─—_=]{3,}$/.test(line))return;
+  if(AF_HEADINGS.indexOf(afNormLabel(line))>=0)return;
+  var colon=line.search(/[:：]/);
+  if(colon>0&&colon<=34){
+   var prefix=afNormLabel(line.slice(0,colon));
+   if(AF_HEADINGS.indexOf(prefix)>=0)line=line.slice(colon+1).trim();
+  }
+  if(line)out.push(line);
+ });
+ return out;
+}
+function afParseDate(line){
+ var m=afEnDigits(line).match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+ if(!m)return null;
+ var d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]);
+ var dt=new Date(Date.UTC(y,mo-1,d));
+ if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return 'invalid';
+ function pad(n){return (n<10?'0':'')+n}
+ return pad(d)+'/'+pad(mo)+'/'+y;
+}
+function afParse(text,label){
+ var lines=afCleanLines(text);
+ if(!lines.length)return null;
+ var dob='',number='',dobIdx=-1,numIdx=-1,i,line,digits;
+ for(i=0;i<lines.length;i++){
+  line=lines[i];
+  var pd=afParseDate(line);
+  if(pd==='invalid')throw new Error(label+' ঘরে জন্ম তারিখ ঠিক নেই — DD/MM/YYYY আকারে দিন');
+  if(pd&&dobIdx<0){dob=pd;dobIdx=i;continue}
+  digits=afEnDigits(line).replace(/[\s\-]/g,'');
+  if(/^\d+$/.test(digits)&&digits.length>=5){
+   if([10,13,17].indexOf(digits.length)<0)throw new Error(label+' ঘরে নম্বর ঠিক নেই — ১০, ১৩ বা ১৭ ডিজিটের নম্বর দিন');
+   if(numIdx<0){number=digits;numIdx=i}
+  }
+ }
+ if(dobIdx<0&&numIdx<0)throw new Error(label+' ঘরের তথ্য বোঝা যায়নি — নাম, নম্বর ও জন্ম তারিখসহ পুরো তথ্য পেস্ট করুন');
+ var anchor=Math.min(dobIdx<0?lines.length:dobIdx,numIdx<0?lines.length:numIdx);
+ var lastAnchor=Math.max(dobIdx,numIdx);
+ var nameLines=lines.slice(0,anchor);
+ var rest=[];
+ for(i=anchor;i<lines.length;i++){if(i!==dobIdx&&i!==numIdx)rest.push(lines[i])}
+ if(nameLines.length<1||nameLines.length>2||rest.length>4)throw new Error(label+' ঘরের তথ্য বোঝা যায়নি — নাম, নম্বর ও জন্ম তারিখসহ পুরো তথ্য পেস্ট করুন');
+ function splitPair(pair){
+  var bn='',en='';
+  pair.forEach(function(l){
+   if(/[\u0980-\u09FF]/.test(l)){if(!bn)bn=l;else if(!en)en=l}
+   else if(!en)en=l;else if(!bn)bn=l;
+  });
+  return{bn:bn,en:en};
+ }
+ var name=splitPair(nameLines);
+ if(!name.bn&&!name.en)throw new Error(label+' ঘরে নাম পাওয়া যায়নি');
+ var father=splitPair(rest.slice(0,2));
+ var mother=splitPair(rest.slice(2,4));
+ return{nameBn:name.bn,nameEn:name.en,number:number,dob:dob,
+  fatherBn:father.bn,fatherEn:father.en,motherBn:mother.bn,motherEn:mother.en};
+}
+function cpAfNormVal(s){return String(s||'').replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/\s+/g,' ').trim().toLowerCase()}
+function cpAfNormDate(s){var d=String(s||'').replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/\D/g,'');if(d.length===8)return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);return cpAfNormVal(s)}
+function cpAfBuildFields(p,currents){
+ var cand=[['correctedNameBn',p.nameBn],['correctedNameEn',p.nameEn],['correctedDob',p.dob],['correctedFatherBn',p.fatherBn],['correctedFatherEn',p.fatherEn],['correctedMotherBn',p.motherBn],['correctedMotherEn',p.motherEn]];
+ var fields={},notes=[],same=0;
+ if(p.number){
+  if(p.number.length===17)notes.push('১৭ ডিজিটের নম্বরটি জন্ম নিবন্ধন নম্বর ধরে বসানো হয়নি');
+  else cand.push(['correctedNid',p.number]);
+ }
+ cand.forEach(function(c){
+  var id=c[0],v=c[1];
+  if(!v)return;
+  var cur=(currents&&currents[id])||'';
+  var a,b;
+  if(id==='correctedDob'){a=cpAfNormDate(v);b=cpAfNormDate(cur)}
+  else if(id==='correctedNid'){a=afEnDigits(v).replace(/\D/g,'');b=afEnDigits(cur).replace(/\D/g,'')}
+  else{a=cpAfNormVal(v);b=cpAfNormVal(cur)}
+  if(a===b){same++;return}
+  fields[id]=v;
+ });
+ return{fields:fields,same:same,notes:notes};
+}
+    /* cp-autofill:end */
+
+    // Correction autofill (after search only): paste the correct
+    // NID/birth-cert info, fill only corrected fields that differ
+    // from the current record. Popup markup lives outside #cpApp;
+    // the button is re-created on refreshApp swaps, so bindCpAutofill
+    // runs from init() and guards the static popup listeners.
+    function bindCpAutofill() {
+        var pop = document.getElementById('cpAutofillPop');
+        var openBtn = document.getElementById('cpAutofillBtn');
+        if (!pop) return;
+        function openPop() {
+            pop.hidden = false;
+            document.body.style.overflow = 'hidden';
+            var ta = document.getElementById('cpAfText');
+            if (ta) setTimeout(function () { try { ta.focus(); } catch (e) {} }, 60);
+        }
+        function closePop() {
+            pop.hidden = true;
+            document.body.style.overflow = '';
+            var b = document.getElementById('cpAutofillBtn');
+            if (b) b.focus();
+        }
+        if (openBtn && !openBtn.dataset.cpAfBound) {
+            openBtn.dataset.cpAfBound = '1';
+            openBtn.addEventListener('click', function () { if (!busy) openPop(); });
+        }
+        if (pop.dataset.cpAfBound) return;
+        pop.dataset.cpAfBound = '1';
+        document.getElementById('cpAutofillBack').addEventListener('click', closePop);
+        pop.addEventListener('click', function (ev) { if (ev.target === pop) closePop(); });
+        document.addEventListener('keydown', function (ev) {
+            if (pop.hidden) return;
+            var err = document.getElementById('cpErrPop');
+            if (err && !err.hidden) return;
+            if (ev.key === 'Escape') { ev.preventDefault(); closePop(); }
+        });
+        document.getElementById('cpAfPaste').addEventListener('click', async function () {
+            var ta = document.getElementById('cpAfText');
+            if (!ta) return;
+            try {
+                var text = await navigator.clipboard.readText();
+                if (text) { ta.value = text; ta.focus(); }
+                else cpToast('ক্লিপবোর্ডে কিছু পাওয়া যায়নি — ঘরে চেপে ধরে পেস্ট করুন', true);
+            } catch (e) {
+                ta.focus();
+                cpToast('পেস্ট করা যায়নি — ঘরে চেপে ধরে পেস্ট করুন', true);
+            }
+        });
+        document.getElementById('cpAutofillGo').addEventListener('click', function () {
+            var ta = document.getElementById('cpAfText');
+            var text = ta ? ta.value.trim() : '';
+            if (!text) { showErrPop('আগে সঠিক তথ্যটা পেস্ট করুন'); return; }
+            var parsed;
+            try { parsed = afParse(text, 'সঠিক তথ্য'); }
+            catch (e) { showErrPop(e.message); return; }
+            if (!parsed) { showErrPop('আগে সঠিক তথ্যটা পেস্ট করুন'); return; }
+            var currents = {};
+            document.querySelectorAll('.cp-drow').forEach(function (row) {
+                currents[row.getAttribute('data-field')] = row.getAttribute('data-current') || '';
+            });
+            var built = cpAfBuildFields(parsed, currents);
+            var ids = Object.keys(built.fields);
+            if (!ids.length) {
+                ta.value = '';
+                closePop();
+                cpToast('সব তথ্য বর্তমান রেকর্ডের সঙ্গেই মিলে গেছে — কোনো সংশোধন বসানো হয়নি' + (built.notes.length ? ' (' + built.notes.join(', ') + ')' : ''), true);
+                return;
+            }
+            ids.forEach(function (id) {
+                var el = form ? form.querySelector('[name="' + id + '"]') : null;
+                if (!el) return;
+                el.value = built.fields[id];
+                el.classList.add('bd-af-filled');
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            ta.value = '';
+            closePop();
+            setTimeout(function () {
+                ids.forEach(function (id) {
+                    var el = form ? form.querySelector('[name="' + id + '"]') : null;
+                    if (el) el.classList.remove('bd-af-filled');
+                });
+            }, 2600);
+            function bnNum(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[Number(d)]; }); }
+            var msg = bnNum(ids.length) + 'টি সংশোধনের ঘর অটো ফিল হয়েছে';
+            if (built.same) msg += ' — ' + bnNum(built.same) + 'টি তথ্য বর্তমান রেকর্ডের সঙ্গে মিলে যাওয়ায় বসানো হয়নি';
+            if (built.notes.length) msg += ' (' + built.notes.join(', ') + ')';
+            cpToast(msg);
+        });
+    }
+
     function init() {
         if (uploadHideTimer) { clearTimeout(uploadHideTimer); uploadHideTimer = null; }
         if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
@@ -4241,6 +4465,7 @@ if ($cpDraftData) { ?>
         bindOffice();
         bindApplicant();
         bindGenderPills();
+        bindCpAutofill();
         buildReview();
         form.addEventListener('input', buildReview);
         form.addEventListener('change', buildReview);

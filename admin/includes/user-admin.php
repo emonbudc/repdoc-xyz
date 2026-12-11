@@ -53,7 +53,8 @@ if (!function_exists('ua_bn_num')) {
 if (!function_exists('ua_bn_money')) {
     function ua_bn_money(int $amount): string
     {
-        return '৳' . ua_bn_num(number_format($amount));
+        // Negative prints as −৳১০০, never ৳-১০০ (G2-26).
+        return ($amount < 0 ? '−' : '') . '৳' . ua_bn_num(number_format(abs($amount)));
     }
 }
 
@@ -272,5 +273,104 @@ if (!function_exists('ua_role_key')) {
     {
         if ((string) ($u['role'] ?? '') === 'admin') return 'admin';
         return ua_is_entrepreneur($db, (string) ($u['email'] ?? '')) ? 'entrepreneur' : 'user';
+    }
+}
+
+if (!function_exists('ua_validate_plan_settings')) {
+    /**
+     * Validate the subscription plan-settings POST (G2-03): price and
+     * months are required — an empty field is an error, never silently
+     * 0/free — and a non-empty bKash number must look like a BD mobile
+     * (01 + 9 digits; spaces/dashes/+88 tolerated, stored normalized).
+     * Returns ['plans' => [...], 'bkash' => string,
+     *          'errors' => [field => message], 'old' => [field => raw]].
+     * Pricing policy itself is unchanged (Group B).
+     */
+    function ua_validate_plan_settings(array $post): array
+    {
+        $errors = [];
+        $old = [];
+        $plans = [];
+        foreach (repdoc_subscription_default_plans() as $def) {
+            $key = $def['key'];
+            $label = trim((string) ($post['label_' . $key] ?? ''));
+            $monthsRaw = trim((string) ($post['months_' . $key] ?? ''));
+            $priceRaw = trim((string) ($post['price_' . $key] ?? ''));
+            $old['label_' . $key] = $label;
+            $old['months_' . $key] = $monthsRaw;
+            $old['price_' . $key] = $priceRaw;
+            $planName = $label !== '' ? $label : $def['label'];
+            if ($label === '') {
+                $errors['label_' . $key] = 'প্ল্যানের নাম লিখুন।';
+            }
+            if ($monthsRaw === '' || !ctype_digit(ltrim($monthsRaw, '+')) || (int) $monthsRaw < 1 || (int) $monthsRaw > 120) {
+                $errors['months_' . $key] = '“' . $planName . '” প্ল্যানের মেয়াদ লিখুন (১–১২০ মাস) — খালি রাখা যাবে না।';
+            }
+            if ($priceRaw === '' || !is_numeric($priceRaw) || (int) $priceRaw < 0 || (int) $priceRaw > 100000) {
+                $errors['price_' . $key] = '“' . $planName . '” প্ল্যানের দাম লিখুন — খালি রাখলে ফ্রি হয়ে যাবে না, সেভই হবে না।';
+            }
+            $plans[] = [
+                'key'    => $key,
+                'label'  => $planName,
+                'months' => max(1, min(120, (int) $monthsRaw)),
+                'price'  => max(0, min(100000, (int) $priceRaw)),
+            ];
+        }
+        $bkashRaw = trim((string) ($post['bkash_number'] ?? ''));
+        $old['bkash_number'] = $bkashRaw;
+        $bkash = $bkashRaw;
+        if ($bkashRaw !== '') {
+            $digits = preg_replace('/[\s\-()]/', '', $bkashRaw);
+            $digits = strtr((string) $digits, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9']);
+            if (str_starts_with($digits, '+88')) $digits = substr($digits, 3);
+            if (str_starts_with($digits, '88') && strlen($digits) === 13) $digits = substr($digits, 2);
+            if (!preg_match('/^01[3-9]\d{8}$/', $digits)) {
+                $errors['bkash_number'] = 'বিকাশ নম্বরটি সঠিক নয় — 01 দিয়ে শুরু ১১ সংখ্যার মোবাইল নম্বর দিন (যেমন 017XXXXXXXX), অথবা খালি রাখুন।';
+            } else {
+                $bkash = $digits;
+            }
+        }
+        return ['plans' => $plans, 'bkash' => $bkash, 'errors' => $errors, 'old' => $old];
+    }
+}
+
+if (!function_exists('ua_old_store')) {
+    /** Stash submitted values + field errors across the redirect (G2-10). */
+    function ua_old_store(string $formKey, array $values, array $errors = []): void
+    {
+        $_SESSION['repdoc_old_input'][$formKey] = ['values' => $values, 'errors' => $errors];
+    }
+}
+
+if (!function_exists('ua_old_take')) {
+    /** Read-and-clear stashed old input: ['values'=>[], 'errors'=>[]]. */
+    function ua_old_take(string $formKey): array
+    {
+        $data = $_SESSION['repdoc_old_input'][$formKey] ?? null;
+        unset($_SESSION['repdoc_old_input'][$formKey]);
+        if (!is_array($data)) return ['values' => [], 'errors' => []];
+        return [
+            'values' => is_array($data['values'] ?? null) ? $data['values'] : [],
+            'errors' => is_array($data['errors'] ?? null) ? $data['errors'] : [],
+        ];
+    }
+}
+
+if (!function_exists('ua_field_attrs')) {
+    /** aria-invalid + describedby attributes when a field has an error. */
+    function ua_field_attrs(array $errors, string $field, string $errorId): string
+    {
+        return isset($errors[$field])
+            ? ' aria-invalid="true" aria-describedby="' . e($errorId) . '"'
+            : '';
+    }
+}
+
+if (!function_exists('ua_field_error_html')) {
+    function ua_field_error_html(array $errors, string $field, string $errorId): string
+    {
+        return isset($errors[$field])
+            ? '<span class="adm-field-error" id="' . e($errorId) . '" role="alert">' . e($errors[$field]) . '</span>'
+            : '';
     }
 }

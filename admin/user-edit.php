@@ -40,7 +40,7 @@ if (!$user) {
 // ── POST handlers ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
         redirect('user-edit.php?id=' . $uid);
     }
     $action = (string) ($_POST['action'] ?? '');
@@ -53,17 +53,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $phone = trim((string) ($_POST['phone'] ?? ''));
                 $email = trim((string) ($_POST['email'] ?? ''));
                 $addr  = trim((string) ($_POST['address'] ?? ''));
+                $profileOld = ['fullname' => $name, 'phone' => $phone, 'email' => $email, 'address' => $addr];
                 if ($name === '') {
+                    ua_old_store('ue_profile_' . $uid, $profileOld, ['fullname' => 'নাম খালি রাখা যাবে না।']);
                     flash_set('error', 'নাম খালি রাখা যাবে না।');
                     break;
                 }
                 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    ua_old_store('ue_profile_' . $uid, $profileOld, ['email' => 'সঠিক ইমেইল ঠিকানা দিন।']);
                     flash_set('error', 'সঠিক ইমেইল ঠিকানা দিন।');
+                    break;
+                }
+                if ($phone !== '' && !preg_match('/^[+0-9][0-9\s\-()]{6,19}$/', $phone)) {
+                    ua_old_store('ue_profile_' . $uid, $profileOld, ['phone' => 'মোবাইল নম্বরটি সঠিক নয়।']);
+                    flash_set('error', 'মোবাইল নম্বরটি সঠিক নয়।');
                     break;
                 }
                 $st = $db->prepare('SELECT id FROM users WHERE email = ? AND id <> ?');
                 $st->execute([$email, $uid]);
                 if ($st->fetchColumn()) {
+                    ua_old_store('ue_profile_' . $uid, $profileOld, ['email' => 'এই ইমেইল অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।']);
                     flash_set('error', 'এই ইমেইল অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।');
                     break;
                 }
@@ -77,15 +86,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             case 'role_status': {
                 $target = (string) ($_POST['role_target'] ?? 'user');
                 $newStatus = (string) ($_POST['status'] ?? '');
+                $statusSaved = false;
                 if (in_array($newStatus, ['approved', 'pending', 'rejected'], true)) {
                     if ($newStatus === 'rejected' && $uid === $selfId) {
-                        flash_set('error', 'নিজের অ্যাকাউন্ট বন্ধ করা যাবে না।');
+                        flash_set('error', 'নিজের অ্যাকাউন্ট বন্ধ করা যাবে না — কিছুই সেভ হয়নি।');
                         break;
                     }
                     $db->prepare('UPDATE users SET status = ? WHERE id = ?')->execute([$newStatus, $uid]);
+                    $statusSaved = true;
                 }
                 $res = ua_apply_role($db, $uid, $target, $selfId);
-                flash_set($res['ok'] ? 'ok' : 'error', $res['ok'] ? 'রোল ও অবস্থা সংরক্ষণ করা হয়েছে।' : $res['message']);
+                if ($res['ok']) {
+                    flash_set('ok', 'রোল ও অবস্থা সংরক্ষণ করা হয়েছে।');
+                } elseif ($statusSaved) {
+                    // Partial save must be unmistakable (G2-05).
+                    flash_set('warn', 'আংশিক সেভ হয়েছে: অবস্থা বদলেছে, কিন্তু রোল বদলায়নি — ' . $res['message']);
+                } else {
+                    flash_set('error', $res['message'] . ' কিছুই সেভ হয়নি।');
+                }
                 break;
             }
 
@@ -98,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $amount = (int) ($_POST['amount'] ?? 0);
                 $note   = trim((string) ($_POST['note'] ?? ''));
                 if ($amount === 0) {
+                    ua_old_store('ue_balance_' . $uid, ['amount' => (string) ($_POST['amount'] ?? ''), 'note' => $note], ['amount' => 'সঠিক পরিমাণ লিখুন (যেমন 500 বা -200)।']);
                     flash_set('error', 'সঠিক পরিমাণ লিখুন (যেমন 500 বা -200)।');
                     break;
                 }
@@ -145,10 +164,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $new = (string) ($_POST['new_password'] ?? '');
                 $confirm = (string) ($_POST['new_password2'] ?? '');
                 if (strlen($new) < 8) {
+                    ua_old_store('ue_password_' . $uid, [], ['new_password' => 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।']);
                     flash_set('error', 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
                     break;
                 }
                 if ($new !== $confirm) {
+                    ua_old_store('ue_password_' . $uid, [], ['new_password2' => 'দুটি পাসওয়ার্ড মিলছে না।']);
                     flash_set('error', 'দুটি পাসওয়ার্ড মিলছে না।');
                     break;
                 }
@@ -186,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('error', 'অজানা অ্যাকশন।');
         }
     } catch (Throwable $e) {
-        flash_set('error', 'Operation failed — please try again.');
+        flash_set('error', 'কাজটি সম্পন্ন হয়নি — আবার চেষ্টা করুন।');
     }
 
     redirect($back);
@@ -250,6 +271,10 @@ $roleChip = match ($roleKey) {
     default        => '<span class="adm-chip adm-chip-role-user">সাধারণ ইউজার</span>',
 };
 
+$oldProfile = ua_old_take('ue_profile_' . $uid);
+$oldBalance = ua_old_take('ue_balance_' . $uid);
+$oldPassword = ua_old_take('ue_password_' . $uid);
+
 admin_page_start('ইউজার সম্পাদনা', 'users.php');
 admin_notice();
 ?>
@@ -276,7 +301,7 @@ admin_notice();
                 <span class="adm-chip adm-chip-sub-off">2FA: সেটআপ হয়নি</span>
             <?php endif; ?>
             <span class="adm-chip adm-chip-cat">ডিভাইস: <?= $devLabel !== '' ? e($devLabel) : 'বাঁধা নেই' ?></span>
-            <span class="adm-chip adm-chip-cat">ID #<?= ua_bn_num($uid) ?></span>
+            <span class="adm-chip adm-chip-cat">আইডি #<?= ua_bn_num($uid) ?></span>
         </div>
     </div>
     <div class="ub-id-side">
@@ -293,10 +318,10 @@ admin_notice();
         <form class="ub-card-body" method="post" action="user-edit.php?id=<?= $uid ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="profile">
-            <div class="ub-field"><label for="ue-name">নাম</label><input type="text" id="ue-name" name="fullname" value="<?= e((string) ($user['fullname'] ?? '')) ?>"></div>
-            <div class="ub-field"><label for="ue-phone">মোবাইল</label><input type="text" id="ue-phone" name="phone" value="<?= e((string) ($user['phone'] ?? '')) ?>"></div>
-            <div class="ub-field"><label for="ue-email">ইমেইল</label><input type="email" id="ue-email" name="email" value="<?= e((string) ($user['email'] ?? '')) ?>"></div>
-            <div class="ub-field"><label for="ue-addr">ঠিকানা</label><textarea id="ue-addr" name="address"><?= e($address) ?></textarea></div>
+            <div class="ub-field"><label for="ue-name">নাম</label><input type="text" id="ue-name" name="fullname" required value="<?= e($oldProfile['values']['fullname'] ?? (string) ($user['fullname'] ?? '')) ?>"<?= ua_field_attrs($oldProfile['errors'], 'fullname', 'ue-err-name') ?>><?= ua_field_error_html($oldProfile['errors'], 'fullname', 'ue-err-name') ?></div>
+            <div class="ub-field"><label for="ue-phone">মোবাইল</label><input type="tel" id="ue-phone" name="phone" inputmode="tel" value="<?= e($oldProfile['values']['phone'] ?? (string) ($user['phone'] ?? '')) ?>"<?= ua_field_attrs($oldProfile['errors'], 'phone', 'ue-err-phone') ?>><?= ua_field_error_html($oldProfile['errors'], 'phone', 'ue-err-phone') ?></div>
+            <div class="ub-field"><label for="ue-email">ইমেইল</label><input type="email" id="ue-email" name="email" required value="<?= e($oldProfile['values']['email'] ?? (string) ($user['email'] ?? '')) ?>"<?= ua_field_attrs($oldProfile['errors'], 'email', 'ue-err-email') ?>><?= ua_field_error_html($oldProfile['errors'], 'email', 'ue-err-email') ?></div>
+            <div class="ub-field"><label for="ue-addr">ঠিকানা</label><textarea id="ue-addr" name="address"><?= e($oldProfile['values']['address'] ?? $address) ?></textarea></div>
             <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">save</span> সংরক্ষণ করুন</button>
         </form>
     </div>
@@ -323,10 +348,14 @@ admin_notice();
             </div>
             <div class="ub-field"><p class="ub-hint">নিজের রোল বদলানো যাবে না। রোল "উদ্যোক্তা" করলে অনুমোদিত উদ্যোক্তা প্রোফাইল সক্রিয় হয়; "সাধারণ ইউজার" করলে তা বন্ধ হয়ে যায়।</p></div>
             <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">save</span> সংরক্ষণ করুন</button>
-            <?php if ($user['status'] !== 'approved'): ?>
-                <button type="submit" name="action" value="approve" class="btn btn-secondary" formnovalidate>অ্যাকাউন্ট অনুমোদন</button>
-            <?php endif; ?>
         </form>
+        <?php if ($user['status'] !== 'approved'): ?>
+            <form class="ub-card-body" method="post" action="user-edit.php?id=<?= $uid ?>" data-confirm="“<?= e((string) ($user['fullname'] ?: $user['email'])) ?>”-এর অ্যাকাউন্ট অনুমোদন করবেন? তিনি লগইন করতে পারবেন।" data-confirm-ok="হ্যাঁ, অনুমোদন করুন">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="btn btn-secondary"><span class="material-icons" aria-hidden="true">check_circle</span> অ্যাকাউন্ট অনুমোদন</button>
+            </form>
+        <?php endif; ?>
     </div>
 
     <!-- ৩) ব্যালেন্স -->
@@ -337,9 +366,9 @@ admin_notice();
             <form method="post" action="user-edit.php?id=<?= $uid ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="balance">
-                <div class="ub-field"><label for="ue-amt">পরিমাণ (+ যোগ / − বিয়োগ)</label><input type="number" id="ue-amt" name="amount" step="1" placeholder="যেমন: 500 বা -200"></div>
-                <div class="ub-field"><label for="ue-note">কারণ / নোট</label><input type="text" id="ue-note" name="note" placeholder="যেমন: bKash টপ-আপ যাচাই"></div>
-                <div class="ub-field"><p class="ub-hint">প্রতিটি পরিবর্তন লেজারে লেখা হয় — Transactions পেজে দেখা যাবে।</p></div>
+                <div class="ub-field"><label for="ue-amt">পরিমাণ (+ যোগ / − বিয়োগ)</label><input type="number" id="ue-amt" name="amount" step="1" required inputmode="numeric" value="<?= e($oldBalance['values']['amount'] ?? '') ?>" placeholder="যেমন: 500 বা -200"<?= ua_field_attrs($oldBalance['errors'], 'amount', 'ue-err-amt') ?>><?= ua_field_error_html($oldBalance['errors'], 'amount', 'ue-err-amt') ?></div>
+                <div class="ub-field"><label for="ue-note">কারণ / নোট</label><input type="text" id="ue-note" name="note" value="<?= e($oldBalance['values']['note'] ?? '') ?>" placeholder="যেমন: বিকাশ টপ-আপ যাচাই"></div>
+                <div class="ub-field"><p class="ub-hint">প্রতিটি পরিবর্তন লেজারে লেখা হয় — লেনদেনের লেজার পেজে দেখা যাবে।</p></div>
                 <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">payments</span> ব্যালেন্স আপডেট</button>
             </form>
             <?php if ($ledgerRows): ?>
@@ -384,14 +413,14 @@ admin_notice();
                         <span class="adm-chip adm-chip-sub-exp">মেয়াদ শেষ</span>
                     <?php endif; ?>
                 </div>
-                <div class="ub-progress"><span data-pct="<?= $pct ?>"></span></div>
+                <div class="ub-progress" role="progressbar" aria-label="সাবস্ক্রিপশনের মেয়াদ অতিবাহিত" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pct ?>"><span data-pct="<?= $pct ?>"></span></div>
                 <div class="ub-kv"><span>শুরু</span><b><?= ua_bn_date((string) $g['starts_at']) ?></b></div>
                 <div class="ub-kv"><span>মেয়াদ শেষ</span><b><?= ua_bn_date((string) $g['expires_at']) ?></b></div>
                 <div class="ub-kv"><span>অবশিষ্ট</span><b><?= ua_bn_num($leftDays) ?> / <?= ua_bn_num($totalDays) ?> দিন</b></div>
             <?php else: ?>
                 <div class="ub-field"><p class="ub-note-muted">এই ইউজারের কোনো সাবস্ক্রিপশন নেই (ফ্রি)। নিচে থেকে প্ল্যান বেছে মেয়াদ বাড়িয়ে দিন।</p></div>
             <?php endif; ?>
-            <form method="post" action="user-edit.php?id=<?= $uid ?>" class="ub-field">
+            <form method="post" action="user-edit.php?id=<?= $uid ?>" class="ub-field" id="ueSubExtendForm" data-confirm="“<?= e((string) ($user['fullname'] ?: $user['email'])) ?>”-এর সাবস্ক্রিপশনের মেয়াদ বাড়াবেন?" data-confirm-ok="হ্যাঁ, মেয়াদ বাড়ান">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="sub_extend">
                 <div class="ub-field">
@@ -408,7 +437,7 @@ admin_notice();
                 <form method="post" action="user-edit.php?id=<?= $uid ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="sub_cancel">
-                    <button type="submit" class="btn ub-btn-danger-o" data-ub-arm>সাবস্ক্রিপশন বাতিল</button>
+                    <button type="submit" class="btn ub-btn-danger-o" data-ub-arm data-arm-label="নিশ্চিত? <?= e((string) ($user['fullname'] ?: $user['email'])) ?>-এর সাবস্ক্রিপশন বাতিল হবে — আবার চাপুন">সাবস্ক্রিপশন বাতিল</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -427,17 +456,17 @@ admin_notice();
                 <div class="ub-field"><label for="ue-dist">জেলা</label><input type="text" id="ue-dist" name="district" value="<?= e((string) ($prof['district'] ?? '')) ?>"></div>
                 <div class="ub-toggle-row">
                     <span class="ub-toggle-label">BDRIS Tools</span>
-                    <label class="adm-switch"><input type="checkbox" name="tool_bdris" value="1"<?= $toolAccess['bdris'] ? ' checked' : '' ?>><span class="track"></span></label>
+                    <label class="adm-switch"><input type="checkbox" name="tool_bdris" aria-label="BDRIS Tools অ্যাক্সেস" value="1"<?= $toolAccess['bdris'] ? ' checked' : '' ?>><span class="track"></span></label>
                 </div>
                 <div class="ub-toggle-row">
                     <span class="ub-toggle-label">প্রত্যয়ন (Prottoyon)</span>
-                    <label class="adm-switch"><input type="checkbox" name="tool_prottoyon" value="1"<?= $toolAccess['prottoyon'] ? ' checked' : '' ?>><span class="track"></span></label>
+                    <label class="adm-switch"><input type="checkbox" name="tool_prottoyon" aria-label="প্রত্যয়ন অ্যাক্সেস" value="1"<?= $toolAccess['prottoyon'] ? ' checked' : '' ?>><span class="track"></span></label>
                 </div>
                 <div class="ub-toggle-row">
                     <span class="ub-toggle-label">ডকুমেন্ট জেনারেটর</span>
-                    <label class="adm-switch"><input type="checkbox" name="tool_generator" value="1"<?= $toolAccess['generator'] ? ' checked' : '' ?>><span class="track"></span></label>
+                    <label class="adm-switch"><input type="checkbox" name="tool_generator" aria-label="ডকুমেন্ট জেনারেটর অ্যাক্সেস" value="1"<?= $toolAccess['generator'] ? ' checked' : '' ?>><span class="track"></span></label>
                 </div>
-                <div class="ub-field"><p class="ub-hint">টুল অ্যাক্সেস প্রতি ইউজারের জন্য আলাদা করে সংরক্ষিত থাকে (user_settings)।</p></div>
+                <div class="ub-field"><p class="ub-hint">টুল অ্যাক্সেস প্রতি ইউজারের জন্য আলাদা করে সংরক্ষিত থাকে।</p></div>
                 <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">save</span> সংরক্ষণ করুন</button>
             </form>
         <?php else: ?>
@@ -453,8 +482,8 @@ admin_notice();
         <form class="ub-card-body" method="post" action="user-edit.php?id=<?= $uid ?>" autocomplete="off">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="password">
-            <div class="ub-field"><label for="ue-pw1">নতুন পাসওয়ার্ড</label><input type="password" id="ue-pw1" name="new_password" minlength="8" autocomplete="new-password"></div>
-            <div class="ub-field"><label for="ue-pw2">আবার লিখুন</label><input type="password" id="ue-pw2" name="new_password2" minlength="8" autocomplete="new-password"></div>
+            <div class="ub-field"><label for="ue-pw1">নতুন পাসওয়ার্ড</label><input type="password" id="ue-pw1" name="new_password" required minlength="8" autocomplete="new-password"<?= ua_field_attrs($oldPassword['errors'], 'new_password', 'ue-err-pw1') ?>><?= ua_field_error_html($oldPassword['errors'], 'new_password', 'ue-err-pw1') ?></div>
+            <div class="ub-field"><label for="ue-pw2">আবার লিখুন</label><input type="password" id="ue-pw2" name="new_password2" required minlength="8" autocomplete="new-password"<?= ua_field_attrs($oldPassword['errors'], 'new_password2', 'ue-err-pw2') ?>><?= ua_field_error_html($oldPassword['errors'], 'new_password2', 'ue-err-pw2') ?></div>
             <div class="ub-field"><p class="ub-hint">পাসওয়ার্ড বদলালে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে এবং বাঁধা ডিভাইসের আস্থা বাতিল হবে (কমপক্ষে ৮ অক্ষর)।</p></div>
             <button type="submit" class="btn btn-primary"><span class="material-icons" aria-hidden="true">lock</span> পাসওয়ার্ড সেট করুন</button>
         </form>
@@ -508,12 +537,12 @@ admin_notice();
         <form method="post" action="user-edit.php?id=<?= $uid ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="close_account">
-            <button type="submit" class="btn ub-btn-danger-o" data-ub-arm><span class="material-icons" aria-hidden="true">block</span> অ্যাকাউন্ট বন্ধ করুন</button>
+            <button type="submit" class="btn ub-btn-danger-o" data-ub-arm data-arm-label="নিশ্চিত? <?= e((string) ($user['fullname'] ?: $user['email'])) ?>-এর অ্যাকাউন্ট বন্ধ হবে — আবার চাপুন"><span class="material-icons" aria-hidden="true">block</span> অ্যাকাউন্ট বন্ধ করুন</button>
         </form>
         <form method="post" action="user-edit.php?id=<?= $uid ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete_account">
-            <button type="submit" class="btn btn-danger" data-ub-arm><span class="material-icons" aria-hidden="true">delete_forever</span> অ্যাকাউন্ট মুছুন</button>
+            <button type="submit" class="btn btn-danger" data-ub-arm data-arm-label="নিশ্চিত? <?= e((string) ($user['fullname'] ?: $user['email'])) ?>-এর অ্যাকাউন্ট স্থায়ীভাবে মুছবে — আবার চাপুন"><span class="material-icons" aria-hidden="true">delete_forever</span> অ্যাকাউন্ট মুছুন</button>
         </form>
     </div>
 </div>
@@ -551,34 +580,69 @@ admin_notice();
         el.style.width = pct + '%';
     });
 
-    // Two-step confirm buttons: first click arms, second submits.
+    // Two-step confirm buttons: first click arms (with the user's
+    // name), second submits exactly once — the shell plain-POST guard
+    // locks the form, and this flag blocks any further clicks.
     document.querySelectorAll('[data-ub-arm]').forEach(function (btn) {
         var original = btn.innerHTML, timer = null;
         btn.addEventListener('click', function (e) {
-            if (btn.dataset.armed === '1') { return; } // second click submits
+            if (btn.dataset.fired === '1') { e.preventDefault(); return; }
+            if (btn.dataset.armed === '1') { btn.dataset.fired = '1'; return; }
             e.preventDefault();
             btn.dataset.armed = '1';
-            btn.innerHTML = 'নিশ্চিত? আবার চাপুন';
+            btn.textContent = btn.getAttribute('data-arm-label') || 'নিশ্চিত? আবার চাপুন';
             btn.classList.add('ub-armed');
             timer = setTimeout(function () {
                 btn.dataset.armed = '';
                 btn.innerHTML = original;
                 btn.classList.remove('ub-armed');
-            }, 3500);
+            }, 5000);
         });
     });
 
-    // Device reset modal open/close.
+    /* Sub-extend confirm names the chosen plan too. */
+    var extendForm = document.getElementById('ueSubExtendForm');
+    var planSel = document.getElementById('ue-plan');
+    if (extendForm && planSel) {
+        var baseConfirm = extendForm.getAttribute('data-confirm') || '';
+        var syncConfirm = function () {
+            var opt = planSel.options[planSel.selectedIndex];
+            extendForm.setAttribute('data-confirm', baseConfirm + (opt ? ' প্ল্যান: ' + opt.textContent.trim() + '।' : ''));
+        };
+        planSel.addEventListener('change', syncConfirm);
+        syncConfirm();
+    }
+
+    var firstInvalid = document.querySelector('[aria-invalid="true"]');
+    if (firstInvalid) firstInvalid.focus({ preventScroll: false });
+
+    // Device reset modal: focus trap, focus return, scroll-lock,
+    // initial focus on the safe (cancel) button.
     var backdrop = document.getElementById('ueBackdrop');
     var openBtn = document.getElementById('ueDeviceResetBtn');
-    function closeModal() { backdrop.hidden = true; document.body.style.overflow = ''; }
+    function closeModal() {
+        backdrop.hidden = true;
+        document.body.classList.remove('admin-drawer-open');
+        if (openBtn) openBtn.focus({ preventScroll: true });
+    }
     if (openBtn && backdrop) {
         openBtn.addEventListener('click', function () {
             backdrop.hidden = false;
-            document.body.style.overflow = 'hidden';
+            document.body.classList.add('admin-drawer-open');
+            var cancel = backdrop.querySelector('.ub-modal-foot [data-ue-close]');
+            if (cancel) cancel.focus();
         });
         backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !backdrop.hidden) closeModal(); });
+        backdrop.addEventListener('keydown', function (e) {
+            if (e.key !== 'Tab' || backdrop.hidden) return;
+            var f = Array.prototype.slice.call(backdrop.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'))
+                .filter(function (el) { return el.offsetParent !== null; });
+            if (!f.length) return;
+            var first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
         backdrop.querySelectorAll('[data-ue-close]').forEach(function (el) {
             el.addEventListener('click', closeModal);
         });

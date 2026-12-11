@@ -3050,3 +3050,50 @@ body.admin-drawer-open { overflow: hidden; }
     }
     .admin-body .admin-toast { max-width: none; }
 }
+
+
+/* ── Unit 3 (users/entrepreneur/subscriptions/transactions) ── */
+.admin-live-error-icon.is-info { color: #1E4FE0; }
+.admin-confirm-wrap { z-index: 460; }
+.admin-body :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: #B42318 !important;
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, .14) !important;
+}
+.admin-body .adm-field-error {
+    display: block; margin-top: 5px; font-size: .8rem;
+    color: #B42318; font-weight: 600;
+}
+.admin-body a.is-loading { pointer-events: none; opacity: .75; }
+.admin-body .adm-active-filters {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin: 0 0 12px;
+}
+.admin-body .adm-filter-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #EAF1FE; color: #1E4FE0; border: 1px solid #C7DBFB;
+    border-radius: 999px; padding: 4px 6px 4px 12px;
+    font-size: .82rem; font-weight: 600;
+}
+.admin-body .adm-filter-chip a {
+    display: inline-grid; place-items: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; color: #1E4FE0; text-decoration: none;
+}
+.admin-body .adm-filter-chip a .material-icons { font-size: 15px; }
+.admin-body .adm-clear-filters { font-size: .84rem; font-weight: 700; color: #B42318; }
+.admin-body .adm-search-clear {
+    display: inline-grid; place-items: center; flex: 0 0 auto;
+    width: 28px; height: 28px; border-radius: 50%;
+    color: var(--text-muted); text-decoration: none;
+}
+.admin-body .adm-search-clear:hover { background: #EEF1F6; color: #B42318; }
+.admin-body .adm-search-clear .material-icons { font-size: 17px; }
+.admin-body .adm-pager {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 12px 16px;
+}
+.admin-body .adm-pager-pages { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 860px) {
+    .admin-body .adm-filter-chip a { width: 32px; height: 32px; }
+    .admin-body .adm-search-clear { width: 40px; height: 40px; }
+}

@@ -604,9 +604,9 @@ function admin_page_start(string $title, string $active): void
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=4">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=18">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=19">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
-        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=6">
+        <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=7">
     <?php endif; ?>
     <?php if (str_starts_with($active, 'my-union-')): ?>
         <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">
@@ -1146,6 +1146,175 @@ function admin_page_end(): void
             (primary || cancel).focus();
         }
 
+
+        /* ── Unit 3 shared helpers: custom confirm, plain-POST guard,
+           GET loading, field-invalid marking (G2-01/10/15/25) ── */
+        window.repdocToast = toast;
+
+        var confirmState = null;
+        function repdocConfirm(message, opts) {
+            opts = opts || {};
+            return new Promise(function (resolve) {
+                if (confirmState) confirmState.finish(false);
+                var returnFocus = document.activeElement;
+                var wrap = document.createElement('div');
+                wrap.className = 'admin-live-error-wrap admin-confirm-wrap';
+                var box = document.createElement('div');
+                box.className = 'admin-live-error';
+                box.setAttribute('role', 'alertdialog');
+                box.setAttribute('aria-modal', 'true');
+                box.setAttribute('aria-label', opts.title || 'নিশ্চিত করুন');
+                var icon = document.createElement('span');
+                icon.className = 'material-icons admin-live-error-icon' + (opts.danger ? '' : ' is-info');
+                icon.setAttribute('aria-hidden', 'true');
+                icon.textContent = opts.danger ? 'warning' : 'help_outline';
+                var msg = document.createElement('p');
+                msg.textContent = message;
+                var actions = document.createElement('div');
+                actions.className = 'admin-live-error-actions';
+                var cancel = document.createElement('button');
+                cancel.type = 'button'; cancel.className = 'btn';
+                cancel.textContent = opts.cancelLabel || 'ফিরে যান';
+                var ok = document.createElement('button');
+                ok.type = 'button';
+                ok.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+                ok.textContent = opts.okLabel || 'হ্যাঁ, নিশ্চিত করুন';
+                actions.appendChild(cancel); actions.appendChild(ok);
+                box.appendChild(icon); box.appendChild(msg); box.appendChild(actions);
+                wrap.appendChild(box);
+                function finish(v) {
+                    if (confirmState && confirmState.wrap === wrap) confirmState = null;
+                    wrap.remove();
+                    document.body.classList.remove('admin-drawer-open');
+                    if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+                    resolve(v);
+                }
+                confirmState = { wrap: wrap, finish: finish };
+                cancel.addEventListener('click', function () { finish(false); });
+                ok.addEventListener('click', function () { finish(true); });
+                wrap.addEventListener('click', function (ev) { if (ev.target === wrap) finish(false); });
+                wrap.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(false); }
+                    if (ev.key === 'Tab') {
+                        var f = [cancel, ok];
+                        var first = f[0], last = f[f.length - 1];
+                        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+                        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+                    }
+                });
+                document.body.appendChild(wrap);
+                document.body.classList.add('admin-drawer-open');
+                cancel.focus();
+            });
+        }
+        window.repdocConfirm = repdocConfirm;
+
+        /* data-confirm on a form or its submitter: custom named confirm
+           instead of native confirm(). Capture phase so it runs before
+           the data-live handler; the confirmed resubmit carries the
+           original submitter so decision buttons keep their value. */
+        document.addEventListener('submit', function (ev) {
+            var form = ev.target;
+            if (!form || form.tagName !== 'FORM') return;
+            var submitter = ev.submitter || null;
+            var msg = (submitter && submitter.getAttribute('data-confirm'))
+                || form.getAttribute('data-confirm') || '';
+            if (!msg || form.dataset.confirmOk === '1') return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (form.dataset.confirmPending === '1') return;
+            form.dataset.confirmPending = '1';
+            var danger = (submitter && submitter.hasAttribute('data-confirm-danger'))
+                || form.hasAttribute('data-confirm-danger');
+            var okLabel = (submitter && submitter.getAttribute('data-confirm-ok'))
+                || form.getAttribute('data-confirm-ok') || '';
+            repdocConfirm(msg, { danger: danger, okLabel: okLabel || undefined }).then(function (yes) {
+                delete form.dataset.confirmPending;
+                if (!yes) return;
+                form.dataset.confirmOk = '1';
+                try {
+                    if (submitter && document.contains(submitter) && form.requestSubmit) form.requestSubmit(submitter);
+                    else if (form.requestSubmit) form.requestSubmit();
+                    else form.submit();
+                } finally {
+                    setTimeout(function () { delete form.dataset.confirmOk; }, 0);
+                }
+            });
+        }, true);
+
+        function markBusy(form, submitter) {
+            form.classList.add('is-busy');
+            form.setAttribute('aria-busy', 'true');
+            var btn = submitter || form.querySelector('[type="submit"]');
+            if (btn && btn.tagName === 'BUTTON' && !btn.querySelector('.admin-btn-spinner')) {
+                btn.setAttribute('aria-busy', 'true');
+                var spinner = document.createElement('span');
+                spinner.className = 'admin-btn-spinner';
+                spinner.setAttribute('aria-hidden', 'true');
+                btn.insertBefore(spinner, btn.firstChild);
+            }
+            /* Disable the OTHER submit buttons only: disabling the
+               submitter itself in the submit handler drops its
+               name/value from the posted data. The dataset guard below
+               is what actually blocks a second submit. */
+            form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(function (b) {
+                if (b !== btn && !b.disabled) b.disabled = true;
+            });
+        }
+
+        /* Plain-POST double-submit lock + spinner, and a loading
+           indicator on GET search/filter submits. Bubble phase, so
+           page validation that preventDefault()s runs first. */
+        document.addEventListener('submit', function (ev) {
+            var form = ev.target;
+            if (!form || form.tagName !== 'FORM' || ev.defaultPrevented) return;
+            var method = (form.getAttribute('method') || 'get').toLowerCase();
+            if (method === 'post' && !form.hasAttribute('data-live')) {
+                if (form.dataset.postBusy === '1') { ev.preventDefault(); return; }
+                form.dataset.postBusy = '1';
+                markBusy(form, ev.submitter || null);
+            } else if (method === 'get') {
+                if (form.dataset.getBusy === '1') { ev.preventDefault(); return; }
+                form.dataset.getBusy = '1';
+                markBusy(form, ev.submitter || null);
+            }
+        });
+
+        /* Loading indicator on pager/filter links (data-loading). */
+        document.addEventListener('click', function (ev) {
+            var a = ev.target.closest ? ev.target.closest('a[data-loading]') : null;
+            if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            if (a.classList.contains('is-disabled') || a.getAttribute('aria-disabled') === 'true') {
+                ev.preventDefault(); return;
+            }
+            if (a.dataset.loadingBusy === '1') { ev.preventDefault(); return; }
+            a.dataset.loadingBusy = '1';
+            a.classList.add('is-loading');
+            a.setAttribute('aria-busy', 'true');
+            var spinner = document.createElement('span');
+            spinner.className = 'admin-btn-spinner';
+            spinner.setAttribute('aria-hidden', 'true');
+            a.insertBefore(spinner, a.firstChild);
+        });
+
+        /* Native validation failures: highlight + aria-invalid, cleared
+           as soon as the field is edited. */
+        document.addEventListener('invalid', function (ev) {
+            if (ev.target && ev.target.setAttribute) ev.target.setAttribute('aria-invalid', 'true');
+        }, true);
+        document.addEventListener('input', function (ev) {
+            if (ev.target && ev.target.removeAttribute) ev.target.removeAttribute('aria-invalid');
+        });
+        document.addEventListener('change', function (ev) {
+            if (ev.target && ev.target.removeAttribute) ev.target.removeAttribute('aria-invalid');
+        });
+
+        /* Action menus: aria-haspopup everywhere; opening focuses the
+           first item (not a password input buried in the menu). */
+        document.querySelectorAll('[data-action-menu]').forEach(function (b) {
+            b.setAttribute('aria-haspopup', 'true');
+        });
+
         function closeMenus() {
             document.querySelectorAll('.action-menu:not([hidden])').forEach(function (card) {
                 card.hidden = true;
@@ -1372,8 +1541,8 @@ function admin_page_end(): void
                 trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
                 if (willOpen) {
                     placeMenu(card, trigger);
-                    var first = card.querySelector('input');
-                    if (first) first.focus();
+                    var first = card.querySelector('button:not([disabled]), a[href], input:not([disabled])');
+                    if (first) first.focus({ preventScroll: true });
                 }
                 return;
             }

@@ -34,7 +34,7 @@ $selfId = (int) $me['id'];
 // ── Handle actions (POST → flash → redirect, so a refresh never re-posts) ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch — please try again.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
         redirect('users.php');
     }
 
@@ -74,17 +74,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $phone = trim((string) ($_POST['phone'] ?? ''));
             $target = (string) ($_POST['role_target'] ?? 'user');
             if (!in_array($target, ['user', 'entrepreneur', 'admin'], true)) $target = 'user';
+            $createOld = ['fullname' => $name, 'email' => $email, 'phone' => $phone, 'role_target' => $target];
             if ($name === '') {
+                ua_old_store('create_user', $createOld, ['fullname' => 'ইউজারের নাম লিখুন।']);
                 flash_set('error', 'ইউজারের নাম লিখুন।');
                 redirect($back);
             }
             if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                ua_old_store('create_user', $createOld, ['email' => 'সঠিক ইমেইল ঠিকানা দিন।']);
                 flash_set('error', 'সঠিক ইমেইল ঠিকানা দিন।');
+                redirect($back);
+            }
+            if ($phone !== '' && !preg_match('/^[+0-9][0-9\s\-()]{6,19}$/', $phone)) {
+                ua_old_store('create_user', $createOld, ['phone' => 'মোবাইল নম্বরটি সঠিক নয়।']);
+                flash_set('error', 'মোবাইল নম্বরটি সঠিক নয়।');
                 redirect($back);
             }
             $st = $db->prepare('SELECT id FROM users WHERE email = ?');
             $st->execute([$email]);
             if ($st->fetchColumn()) {
+                ua_old_store('create_user', $createOld, ['email' => 'এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে।']);
                 flash_set('error', 'এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে।');
                 redirect($back);
             }
@@ -98,7 +107,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             if ($target !== 'user' && $newId > 0) {
                 ua_apply_role($db, $newId, $target, $selfId);
             }
-            flash_set('ok', 'নতুন ইউজার তৈরি হয়েছে। অস্থায়ী পাসওয়ার্ড: ' . $tempPw . ' — ইউজারকে এখনই জানিয়ে দিন; পরে এটি আর দেখা যাবে না।');
+            // G2-08: the temp password is shown once in a copyable
+            // modal (session stash), never only in a fading flash.
+            $_SESSION['repdoc_new_user_pw'] = ['name' => $name, 'email' => $email, 'password' => $tempPw];
+            flash_set('ok', 'নতুন ইউজার তৈরি হয়েছে — অস্থায়ী পাসওয়ার্ডটি নিচের বাক্স থেকে কপি করে ইউজারকে জানিয়ে দিন।');
             redirect($back);
         }
 
@@ -111,18 +123,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         }
 
         if ($action === 'sub_settings') {
-            $plans = [];
-            foreach (repdoc_subscription_default_plans() as $def) {
-                $key = $def['key'];
-                $label = trim((string) ($_POST['label_' . $key] ?? $def['label']));
-                $months = max(1, (int) ($_POST['months_' . $key] ?? $def['months']));
-                $price = max(0, (int) ($_POST['price_' . $key] ?? $def['price']));
-                $plans[] = ['key' => $key, 'label' => $label !== '' ? $label : $def['label'], 'months' => $months, 'price' => $price];
+            $check = ua_validate_plan_settings($_POST);
+            if ($check['errors'] !== []) {
+                ua_old_store('users_sub_settings', $check['old'] + ['subscription_only' => !empty($_POST['subscription_only']) ? '1' : ''], $check['errors']);
+                flash_set('error', 'কিছু ঘরে ভুল আছে — লাল চিহ্নিত ঘরগুলো ঠিক করে আবার সেভ করুন। কিছুই সেভ হয়নি।');
+                redirect($back);
             }
             $saved = repdoc_subscription_save_settings([
-                'bkash_number'      => trim((string) ($_POST['bkash_number'] ?? '')),
+                'bkash_number'      => $check['bkash'],
                 'subscription_only' => !empty($_POST['subscription_only']),
-                'plans'             => $plans,
+                'plans'             => $check['plans'],
             ]);
             flash_set($saved ? 'ok' : 'error', $saved ? 'সাবস্ক্রিপশন সেটিংস সেভ হয়েছে।' : 'সেটিংস সেভ করা যায়নি — love/ ফোল্ডারের অনুমতি দেখুন।');
             redirect($back);
@@ -139,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $adj = adjust_balance((int) $row['id'], -$months * 100, 'subscription-migration', $selfId);
                 if (!empty($adj['ok'])) { $done++; $monthsTotal += $months; $creditTotal += $months * 100; }
             }
-            flash_set('ok', "মাইগ্রেশন শেষ: {$done} জন ব্যবহারকারীর মোট ৳{$creditTotal} ব্যালেন্স {$monthsTotal} মাসের সাবস্ক্রিপশনে রূপান্তরিত হয়েছে।");
+            flash_set('ok', 'মাইগ্রেশন শেষ: ' . ua_bn_num($done) . ' জন ব্যবহারকারীর মোট ' . ua_bn_money($creditTotal) . ' ব্যালেন্স ' . ua_bn_num($monthsTotal) . ' মাসের সাবস্ক্রিপশনে রূপান্তরিত হয়েছে।');
             redirect($back);
         }
 
@@ -195,11 +205,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $setupToken = repdoc_ent_issue_token($appId, 'setup', 604800);
                 $setupSent = $setupToken !== '' && repdoc_ent_send_setup($app, $setupToken);
             }
-            flash_set('ok', 'আবেদন অনুমোদন করা হয়েছে।' . ($appEmail === '' ? '' : ($setupSent ? ' Setup email sent.' : ' Setup email could not be sent.')));
+            flash_set('ok', 'আবেদন অনুমোদন করা হয়েছে।' . ($appEmail === '' ? '' : ($setupSent ? ' সেটআপ ইমেইল পাঠানো হয়েছে।' : ' সেটআপ ইমেইল পাঠানো যায়নি।')));
             redirect($back);
         }
     } catch (Throwable $e) {
-        flash_set('error', 'Operation failed — please try again.');
+        flash_set('error', 'কাজটি সম্পন্ন হয়নি — আবার চেষ্টা করুন।');
         redirect($back);
     }
 
@@ -265,9 +275,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
 
             case 'grant_sub':
                 $months = max(1, min(120, (int) ($_POST['months'] ?? 0)));
+                $grantUser = admin_user_find($db, $userId);
+                if (!$grantUser) {
+                    flash_set('error', 'ইউজার পাওয়া যায়নি — গ্রান্ট করা হয়নি।');
+                    break;
+                }
                 $expires = repdoc_subscription_grant($userId, $months, 0, 'manual', '', $selfId);
                 flash_set($expires ? 'ok' : 'error', $expires
-                    ? $months . ' মাসের সাবস্ক্রিপশন দেওয়া হয়েছে। মেয়াদ শেষ: ' . $expires
+                    ? ($grantUser['fullname'] ?: $grantUser['email']) . '-কে ' . ua_bn_num($months) . ' মাসের সাবস্ক্রিপশন দেওয়া হয়েছে। মেয়াদ শেষ: ' . ua_bn_date($expires)
                     : 'গ্রান্ট করা যায়নি।');
                 break;
 
@@ -288,7 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 flash_set('error', 'অজানা অ্যাকশন।');
         }
     } catch (Throwable $e) {
-        flash_set('error', 'Operation failed — please try again.');
+        flash_set('error', 'কাজটি সম্পন্ন হয়নি — আবার চেষ্টা করুন।');
     }
 
     if (admin_live_request()) {
@@ -440,20 +455,21 @@ function admin_user_row(array $u, int $selfId, string $q, string $status, string
         <td data-label="যোগদান"><?= ua_bn_date((string) ($u['created_at'] ?? '')) ?></td>
         <td class="admin-actions">
             <div class="ub-row-actions">
-                <button type="button" class="ub-icon-btn" data-ub-act="details" data-uid="<?= $uid ?>" aria-label="বিবরণ">
+                <button type="button" class="ub-icon-btn" data-ub-act="details" data-uid="<?= $uid ?>" aria-label="<?= e($u['fullname'] ?: $u['email']) ?> — বিবরণ">
                     <span class="material-icons" aria-hidden="true">visibility</span>
                 </button>
-                <a class="ub-icon-btn" href="user-edit.php?id=<?= $uid ?>" aria-label="সম্পাদনা">
+                <a class="ub-icon-btn" href="user-edit.php?id=<?= $uid ?>" aria-label="<?= e($u['fullname'] ?: $u['email']) ?> — সম্পাদনা">
                     <span class="material-icons" aria-hidden="true">edit</span>
                 </a>
                 <span class="ub-menu-wrap">
-                    <button type="button" class="ub-icon-btn" data-ub-menu="<?= $uid ?>" aria-expanded="false" aria-label="আরও অ্যাকশন">
+                    <button type="button" class="ub-icon-btn" data-ub-menu="<?= $uid ?>" aria-expanded="false" aria-haspopup="true" aria-controls="ub-menu-<?= $uid ?>" aria-label="<?= e($u['fullname'] ?: $u['email']) ?> — আরও অ্যাকশন">
                         <span class="material-icons" aria-hidden="true">more_vert</span>
                     </button>
                     <span class="ub-menu" id="ub-menu-<?= $uid ?>" hidden>
                         <button type="button" class="ub-menu-item" data-ub-act="edit" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">edit</span>সম্পাদনা</button>
                         <button type="button" class="ub-menu-item" data-ub-act="approve" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">check_circle</span>অনুমোদন</button>
                         <button type="button" class="ub-menu-item" data-ub-act="balance" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">account_balance_wallet</span>ব্যালেন্স</button>
+                        <button type="button" class="ub-menu-item" data-ub-act="grant_sub" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">workspace_premium</span>সাবস্ক্রিপশন গ্রান্ট</button>
                         <button type="button" class="ub-menu-item" data-ub-act="password" data-uid="<?= $uid ?>"><span class="material-icons" aria-hidden="true">lock_reset</span>পাসওয়ার্ড</button>
                         <span class="ub-menu-sep" aria-hidden="true"></span>
                         <p class="ub-menu-label">নিরাপত্তা</p>
@@ -476,7 +492,7 @@ function admin_users_live_payload(?PDO $db, string $action, int $userId, int $se
 {
     $flash = flash_get();
     $ok = ($flash['type'] ?? 'ok') !== 'error';
-    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'Saved.' : 'অ্যাকশনটি সম্পন্ন করা যায়নি।'))];
+    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'সংরক্ষণ হয়েছে।' : 'অ্যাকশনটি সম্পন্ন করা যায়নি।'))];
 
     if ($ok && $userId > 0) {
         if ($action === 'delete') {
@@ -623,6 +639,7 @@ foreach ($users as $u) {
         'balance'    => (int) $u['balance'],
         'balanceTxt' => ua_bn_money((int) $u['balance']),
         'subTxt'     => admin_sub_text($db, $uid),
+        'subUntil'   => ua_sub_info($db, $uid)['until'],
         'totp'       => isset(admin_totp_map()[$uid]),
         'totpTxt'    => isset(admin_totp_map()[$uid]) ? 'চালু আছে' : 'সেটআপ হয়নি',
         'device'     => $devRow ? trim((string) ($devRow['label'] ?? '')) : '',
@@ -646,6 +663,11 @@ $ubReturn = [
     'q' => $q, 'status' => $status, 'role' => $role,
     'seg' => $seg, 'page' => $page,
 ];
+
+$oldSubSettings = ua_old_take('users_sub_settings');
+$oldCreateUser = ua_old_take('create_user');
+$newUserPw = $_SESSION['repdoc_new_user_pw'] ?? null;
+unset($_SESSION['repdoc_new_user_pw']);
 
 admin_page_start('ইউজার ও ব্যালেন্স', 'users.php');
 admin_notice();
@@ -709,15 +731,19 @@ $segUrl = static function (string $s) use ($q, $status): string {
 ?>
 <div class="admin-filterbar">
     <div class="adm-segments" role="navigation" aria-label="ইউজার ফিল্টার">
-        <a class="adm-seg<?= $seg === 'all' ? ' is-active' : '' ?>" href="<?= e($segUrl('all')) ?>">সব ইউজার <?= ua_bn_num(number_format($totalUsers)) ?></a>
-        <a class="adm-seg<?= $seg === 'udc' ? ' is-active' : '' ?>" href="<?= e($segUrl('udc')) ?>">উদ্যোক্তা <?= ua_bn_num(number_format($entCount)) ?></a>
-        <a class="adm-seg<?= $seg === 'sub' ? ' is-active' : '' ?>" href="<?= e($segUrl('sub')) ?>">সাবস্ক্রাইবার <?= ua_bn_num(number_format($subCount)) ?></a>
+        <a class="adm-seg<?= $seg === 'all' ? ' is-active' : '' ?>" href="<?= e($segUrl('all')) ?>" data-loading<?= $seg === 'all' ? ' aria-current="page"' : '' ?>>সব ইউজার <?= ua_bn_num(number_format($totalUsers)) ?></a>
+        <a class="adm-seg<?= $seg === 'udc' ? ' is-active' : '' ?>" href="<?= e($segUrl('udc')) ?>" data-loading<?= $seg === 'udc' ? ' aria-current="page"' : '' ?>>উদ্যোক্তা <?= ua_bn_num(number_format($entCount)) ?></a>
+        <a class="adm-seg<?= $seg === 'sub' ? ' is-active' : '' ?>" href="<?= e($segUrl('sub')) ?>" data-loading<?= $seg === 'sub' ? ' aria-current="page"' : '' ?>>সাবস্ক্রাইবার <?= ua_bn_num(number_format($subCount)) ?></a>
     </div>
     <form class="admin-search" method="get" action="users.php" role="search">
         <?php if ($seg !== 'all'): ?><input type="hidden" name="seg" value="<?= e($seg) ?>"><?php endif; ?>
         <?php if ($status !== ''): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
+        <?php if ($role !== ''): ?><input type="hidden" name="role" value="<?= e($role) ?>"><?php endif; ?>
         <span class="material-icons" aria-hidden="true">search</span>
         <input type="search" name="q" value="<?= e($q) ?>" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন…" aria-label="ইউজার খুঁজুন">
+        <?php if ($q !== ''): ?>
+            <a class="adm-search-clear" href="<?= e('users.php?' . http_build_query(array_filter(['seg' => $seg === 'all' ? '' : $seg, 'status' => $status, 'role' => $role], static fn($v) => $v !== ''))) ?>" data-loading aria-label="খোঁজ মুছুন"><span class="material-icons" aria-hidden="true">close</span></a>
+        <?php endif; ?>
         <button type="submit" class="btn btn-secondary btn-sm">খুঁজুন</button>
     </form>
     <span class="spacer"></span>
@@ -725,6 +751,25 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <span class="material-icons" aria-hidden="true">person_add</span> নতুন ইউজার
     </button>
 </div>
+
+<?php
+$activeFilters = [];
+if ($q !== '') $activeFilters[] = ['label' => 'খোঁজ: “' . $q . '”', 'params' => ['seg' => $seg === 'all' ? '' : $seg, 'status' => $status, 'role' => $role]];
+if ($seg !== 'all') $activeFilters[] = ['label' => $seg === 'udc' ? 'উদ্যোক্তা' : 'সাবস্ক্রাইবার', 'params' => ['q' => $q, 'status' => $status, 'role' => $role]];
+if ($status !== '') $activeFilters[] = ['label' => 'অবস্থা: ' . (['pending' => 'পেন্ডিং', 'approved' => 'সক্রিয়', 'rejected' => 'বন্ধ'][$status] ?? $status), 'params' => ['q' => $q, 'seg' => $seg === 'all' ? '' : $seg, 'role' => $role]];
+if ($role !== '') $activeFilters[] = ['label' => 'রোল: ' . ($role === 'admin' ? 'অ্যাডমিন' : 'সাধারণ ইউজার'), 'params' => ['q' => $q, 'seg' => $seg === 'all' ? '' : $seg, 'status' => $status]];
+?>
+<?php if ($activeFilters): ?>
+<div class="adm-active-filters" aria-label="সক্রিয় ফিল্টার">
+    <span class="admin-sub">সক্রিয় ফিল্টার:</span>
+    <?php foreach ($activeFilters as $f): ?>
+        <span class="adm-filter-chip"><?= e($f['label']) ?>
+            <a href="<?= e('users.php?' . http_build_query(array_filter($f['params'], static fn($v) => $v !== ''))) ?>" data-loading aria-label="<?= e($f['label']) ?> ফিল্টার মুছুন"><span class="material-icons" aria-hidden="true">close</span></a>
+        </span>
+    <?php endforeach; ?>
+    <a class="adm-clear-filters" href="users.php" data-loading>সব ফিল্টার মুছুন</a>
+</div>
+<?php endif; ?>
 
 <?php if ($pendingTotpReqs): ?>
 <div class="panel" id="tfa-queue">
@@ -759,10 +804,10 @@ $segUrl = static function (string $s) use ($q, $status): string {
                     </div>
                 </div>
                 <div class="ub-qi-thumbs">
-                    <a class="ub-thumb" href="2fa-doc.php?request_id=<?= $rid ?>&kind=nid" target="_blank" rel="noopener">
+                    <a class="ub-thumb" href="2fa-doc.php?request_id=<?= $rid ?>&kind=nid" target="_blank" rel="noopener" aria-label="<?= e($rName) ?>-এর NID কার্ড বড় করে দেখুন">
                         <img src="2fa-doc.php?request_id=<?= $rid ?>&kind=nid" alt="NID কার্ড" loading="lazy">NID কার্ড
                     </a>
-                    <a class="ub-thumb" href="2fa-doc.php?request_id=<?= $rid ?>&kind=selfie" target="_blank" rel="noopener">
+                    <a class="ub-thumb" href="2fa-doc.php?request_id=<?= $rid ?>&kind=selfie" target="_blank" rel="noopener" aria-label="<?= e($rName) ?>-এর সেলফি বড় করে দেখুন">
                         <img src="2fa-doc.php?request_id=<?= $rid ?>&kind=selfie" alt="সেলফি" loading="lazy">সেলফি
                     </a>
                 </div>
@@ -777,7 +822,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
 
 <?php if ($pendingSubReqs): ?>
 <div class="panel">
-    <div class="panel-head">সাবস্ক্রিপশন পেমেন্ট অনুরোধ — যাচাইয়ের অপেক্ষায় <span class="count"><?= count($pendingSubReqs) ?></span></div>
+    <div class="panel-head">সাবস্ক্রিপশন পেমেন্ট অনুরোধ — যাচাইয়ের অপেক্ষায় <span class="count"><?= ua_bn_num(count($pendingSubReqs)) ?>টি</span></div>
     <div class="table-wrap">
         <table class="admin-table admin-table--cards">
             <thead><tr><th>ব্যবহারকারী</th><th>প্ল্যান</th><th>ট্রান্সাকশন আইডি</th><th>প্রেরকের নম্বর</th><th>তারিখ</th><th></th></tr></thead>
@@ -785,18 +830,18 @@ $segUrl = static function (string $s) use ($q, $status): string {
             <?php foreach ($pendingSubReqs as $r): ?>
                 <tr>
                     <td class="admin-cell-title wrap"><span class="cell-name"><?= e((string) ($r['fullname'] ?? '')) ?></span><span class="cell-sub"><?= e((string) ($r['email'] ?? '')) ?></span></td>
-                    <td data-label="প্ল্যান"><?= e((string) $r['plan_key']) ?> — ৳<?= (int) $r['price'] ?> (<?= (int) $r['months'] ?> মাস)</td>
+                    <td data-label="প্ল্যান"><?= e((string) (repdoc_subscription_plan((string) $r['plan_key'])['label'] ?? $r['plan_key'])) ?> — <?= ua_bn_money((int) $r['price']) ?> (<?= ua_bn_num((int) $r['months']) ?> মাস)</td>
                     <td data-label="ট্রান্সাকশন আইডি"><code><?= e((string) $r['trx_id']) ?></code></td>
                     <td data-label="প্রেরকের নম্বর"><?= e((string) $r['sender_phone']) ?></td>
-                    <td data-label="তারিখ"><?= e((string) $r['created_at']) ?></td>
+                    <td data-label="তারিখ"><?= ua_bn_date((string) $r['created_at'], true) ?></td>
                     <td class="admin-actions">
                         <form method="post" action="users.php">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="sub_decide">
                             <input type="hidden" name="request_id" value="<?= (int) $r['id'] ?>">
                             <span class="admin-row-actions">
-                                <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm">অনুমোদন</button>
-                                <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm">বাতিল</button>
+                                <button type="submit" name="decision" value="approve" class="btn btn-primary btn-sm" data-confirm="“<?= e((string) ($r['fullname'] ?? $r['email'] ?? '')) ?>”-এর পেমেন্ট অনুরোধ অনুমোদন করবেন? <?= ua_bn_num((int) $r['months']) ?> মাসের মেয়াদ যোগ হয়ে যাবে।" data-confirm-ok="হ্যাঁ, অনুমোদন করুন">অনুমোদন</button>
+                                <button type="submit" name="decision" value="reject" class="btn btn-secondary btn-sm" data-confirm="“<?= e((string) ($r['fullname'] ?? $r['email'] ?? '')) ?>”-এর পেমেন্ট অনুরোধ বাতিল করবেন?" data-confirm-danger data-confirm-ok="হ্যাঁ, বাতিল করুন">বাতিল</button>
                             </span>
                         </form>
                     </td>
@@ -811,7 +856,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
 
 <?php if ($pendingApps): ?>
 <div class="panel">
-    <div class="panel-head">উদ্যোক্তা আবেদন — পর্যালোচনার অপেক্ষায় <span class="count"><?= count($pendingApps) ?></span>
+    <div class="panel-head">উদ্যোক্তা আবেদন — পর্যালোচনার অপেক্ষায় <span class="count"><?= ua_bn_num(count($pendingApps)) ?>টি</span>
         <a class="panel-link" href="entrepreneur.php?status=pending">সব আবেদন</a>
     </div>
     <div class="table-wrap">
@@ -827,16 +872,16 @@ $segUrl = static function (string $s) use ($q, $status): string {
                     </td>
                     <td data-label="ইউনিয়ন পরিষদ"><?= e((string) ($a['union_parishad'] ?? '')) ?></td>
                     <td data-label="উপজেলা / জেলা"><?= e((string) ($a['upazila'] ?? '')) ?> / <?= e((string) ($a['district'] ?? '')) ?></td>
-                    <td data-label="তারিখ"><?= e((string) ($a['created_at'] ?? '')) ?></td>
+                    <td data-label="তারিখ"><?= ua_bn_date((string) ($a['created_at'] ?? ''), true) ?></td>
                     <td class="admin-actions">
                         <span class="admin-row-actions">
-                            <form method="post" action="users.php">
+                            <form method="post" action="users.php" data-confirm="“<?= e((string) ($a['fullname'] ?? $a['email'] ?? '')) ?>”-এর উদ্যোক্তা আবেদন অনুমোদন করবেন?" data-confirm-ok="হ্যাঁ, অনুমোদন করুন">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="app_approve">
                                 <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
                                 <button type="submit" class="btn btn-primary btn-sm">অনুমোদন</button>
                             </form>
-                            <form method="post" action="users.php" onsubmit="return confirm('আবেদনটি বাতিল করবেন?')">
+                            <form method="post" action="users.php" data-confirm="“<?= e((string) ($a['fullname'] ?? $a['email'] ?? '')) ?>”-এর উদ্যোক্তা আবেদন বাতিল করবেন?" data-confirm-danger data-confirm-ok="হ্যাঁ, বাতিল করুন">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="app_reject">
                                 <input type="hidden" name="app_id" value="<?= (int) $a['id'] ?>">
@@ -861,7 +906,8 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <div class="admin-empty">
             <div class="ae-icon"><span class="material-icons" aria-hidden="true">group</span></div>
             <div class="ae-title">কোনো ইউজার মেলেনি</div>
-            <div class="ae-text">এই ফিল্টারে কোনো ইউজার নেই — ফিল্টার বদলে আবার দেখুন, অথবা নতুন ইউজার তৈরি করুন।</div>
+            <div class="ae-text">এই ফিল্টারে কোনো ইউজার নেই — ফিল্টার মুছে আবার দেখুন, অথবা নতুন ইউজার তৈরি করুন।</div>
+            <?php if ($activeFilters): ?><a class="btn btn-secondary btn-sm" href="users.php" data-loading>ফিল্টার মুছুন</a><?php endif; ?>
             <button type="button" class="btn btn-primary btn-sm" data-ub-create>নতুন ইউজার</button>
         </div>
     <?php else: ?>
@@ -900,11 +946,11 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <div class="panel-body ub-pager">
             <span class="admin-sub">মোট <?= ua_bn_num(number_format($totalFiltered)) ?> জন · এই পেজে <?= ua_bn_num(count($users)) ?>টি সারি দেখানো হচ্ছে</span>
             <span class="ub-pager-pages">
-                <a class="ub-page-btn<?= $page <= 1 ? ' is-disabled' : '' ?>" href="<?= e($pageUrl($page - 1)) ?>">আগের</a>
+                <?php if ($page <= 1): ?><span class="ub-page-btn is-disabled" aria-disabled="true">আগের</span><?php else: ?><a class="ub-page-btn" href="<?= e($pageUrl($page - 1)) ?>" data-loading>আগের</a><?php endif; ?>
                 <?php for ($p = $winStart; $p <= $winEnd; $p++): ?>
-                    <a class="ub-page-btn<?= $p === $page ? ' is-active' : '' ?>" href="<?= e($pageUrl($p)) ?>"><?= ua_bn_num($p) ?></a>
+                    <a class="ub-page-btn<?= $p === $page ? ' is-active' : '' ?>" href="<?= e($pageUrl($p)) ?>" data-loading<?= $p === $page ? ' aria-current="page"' : '' ?>><?= ua_bn_num($p) ?></a>
                 <?php endfor; ?>
-                <a class="ub-page-btn<?= $page >= $totalPages ? ' is-disabled' : '' ?>" href="<?= e($pageUrl($page + 1)) ?>">পরের</a>
+                <?php if ($page >= $totalPages): ?><span class="ub-page-btn is-disabled" aria-disabled="true">পরের</span><?php else: ?><a class="ub-page-btn" href="<?= e($pageUrl($page + 1)) ?>" data-loading>পরের</a><?php endif; ?>
             </span>
         </div>
     <?php endif; ?>
@@ -930,7 +976,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
             <?php endif; ?>
             <?php if ($pendingTotpReqs): ?>
                 <a class="attention-row" href="users.php#tfa-queue">
-                    <span class="attention-n"><?= count($pendingTotpReqs) ?></span>
+                    <span class="attention-n"><?= ua_bn_num(count($pendingTotpReqs)) ?></span>
                     <span class="attention-t">2FA রিসেট আবেদন যাচাইয়ের অপেক্ষায়</span>
                     <span class="attention-go" aria-hidden="true">→</span>
                 </a>
@@ -960,7 +1006,7 @@ $segUrl = static function (string $s) use ($q, $status): string {
                                     <span class="cell-name"><?= e($row['fullname'] ?: '—') ?></span>
                                     <span class="cell-sub"><?= e((string) $row['email']) ?></span>
                                 </td>
-                                <td data-label="ক্রেডিট"><span class="balance <?= ((int) $row['balance']) === 0 ? 'balance-zero' : '' ?>"><?= (int) $row['balance'] ?></span></td>
+                                <td data-label="ক্রেডিট"><span class="balance <?= ((int) $row['balance']) === 0 ? 'balance-zero' : '' ?>"><?= ua_bn_money((int) $row['balance']) ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -994,27 +1040,32 @@ $segUrl = static function (string $s) use ($q, $status): string {
         <input type="hidden" name="action" value="sub_settings">
         <div class="field">
             <label for="bkash_number">বিকাশ নম্বর (পেমেন্ট নেওয়ার)</label>
-            <input type="text" id="bkash_number" name="bkash_number" value="<?= e($subSettings['bkash_number']) ?>" placeholder="01XXXXXXXXX" autocomplete="off">
+            <input type="tel" id="bkash_number" name="bkash_number" value="<?= e($oldSubSettings['values']['bkash_number'] ?? $subSettings['bkash_number']) ?>" placeholder="01XXXXXXXXX" autocomplete="off" inputmode="tel"<?= ua_field_attrs($oldSubSettings['errors'], 'bkash_number', 'uerr-bkash') ?>>
+            <?= ua_field_error_html($oldSubSettings['errors'], 'bkash_number', 'uerr-bkash') ?>
             <p class="admin-sub">সাবস্ক্রাইব পেইজে এই নম্বরটাই ব্যবহারকারীকে দেখানো হবে। খালি থাকলে পেইজে "নম্বর শীঘ্রই আসছে" দেখাবে।</p>
         </div>
         <?php foreach ($subPlanRows as $p): ?>
+            <?php $pk = (string) $p['key']; ?>
             <div class="field-row">
                 <div class="field">
-                    <label>প্ল্যানের নাম (<?= e($p['key']) ?>)</label>
-                    <input type="text" name="label_<?= e($p['key']) ?>" value="<?= e($p['label']) ?>">
+                    <label for="ulabel_<?= e($pk) ?>">প্ল্যানের নাম (<?= e($pk) ?>)</label>
+                    <input type="text" id="ulabel_<?= e($pk) ?>" name="label_<?= e($pk) ?>" value="<?= e($oldSubSettings['values']['label_' . $pk] ?? $p['label']) ?>" required<?= ua_field_attrs($oldSubSettings['errors'], 'label_' . $pk, 'uerr-label-' . $pk) ?>>
+                    <?= ua_field_error_html($oldSubSettings['errors'], 'label_' . $pk, 'uerr-label-' . $pk) ?>
                 </div>
                 <div class="field">
-                    <label>মেয়াদ (মাস)</label>
-                    <input type="number" name="months_<?= e($p['key']) ?>" value="<?= (int) $p['months'] ?>" min="1" max="120">
+                    <label for="umonths_<?= e($pk) ?>">মেয়াদ (মাস)</label>
+                    <input type="number" id="umonths_<?= e($pk) ?>" name="months_<?= e($pk) ?>" value="<?= e($oldSubSettings['values']['months_' . $pk] ?? (string) (int) $p['months']) ?>" min="1" max="120" required inputmode="numeric"<?= ua_field_attrs($oldSubSettings['errors'], 'months_' . $pk, 'uerr-months-' . $pk) ?>>
+                    <?= ua_field_error_html($oldSubSettings['errors'], 'months_' . $pk, 'uerr-months-' . $pk) ?>
                 </div>
                 <div class="field">
-                    <label>দাম (৳)</label>
-                    <input type="number" name="price_<?= e($p['key']) ?>" value="<?= (int) $p['price'] ?>" min="0" max="100000">
+                    <label for="uprice_<?= e($pk) ?>">দাম (৳)</label>
+                    <input type="number" id="uprice_<?= e($pk) ?>" name="price_<?= e($pk) ?>" value="<?= e($oldSubSettings['values']['price_' . $pk] ?? (string) (int) $p['price']) ?>" min="0" max="100000" required inputmode="numeric"<?= ua_field_attrs($oldSubSettings['errors'], 'price_' . $pk, 'uerr-price-' . $pk) ?>>
+                    <?= ua_field_error_html($oldSubSettings['errors'], 'price_' . $pk, 'uerr-price-' . $pk) ?>
                 </div>
             </div>
         <?php endforeach; ?>
         <label class="field checkbox-inline">
-            <input type="checkbox" name="subscription_only" value="1" <?= $subSettings['subscription_only'] ? 'checked' : '' ?>>
+            <input type="checkbox" name="subscription_only" value="1" aria-label="শুধু সাবস্ক্রিপশন মোড" <?= (isset($oldSubSettings['values']['subscription_only']) ? $oldSubSettings['values']['subscription_only'] === '1' : $subSettings['subscription_only']) ? 'checked' : '' ?>>
             <strong>শুধু সাবস্ক্রিপশন মোড</strong> — চালু থাকলে সাবস্ক্রিপশন ছাড়া জেনারেটর চলবে না, ব্যালেন্স থাকলেও না। (ব্যালেন্স মাইগ্রেশনের পরেই চালু করুন।)
         </label>
         <div class="field">
@@ -1026,8 +1077,8 @@ $segUrl = static function (string $s) use ($q, $status): string {
 <div class="panel">
     <div class="panel-head">ক্রেডিট → সাবস্ক্রিপশন মাইগ্রেশন (একবারই)</div>
     <div class="panel-body">
-        <p>বর্তমানে <strong><?= $migratable ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট ৳<?= $migratableCredit ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
-        <form method="post" action="users.php" onsubmit="return confirm('সত্যিই সবার ব্যালেন্স রূপান্তর করবেন? এটি একবারের কাজ।');">
+        <p>বর্তমানে <strong><?= ua_bn_num($migratable) ?> জন</strong> ব্যবহারকারীর ব্যালেন্স ৳১০০ বা বেশি (মোট <?= ua_bn_money($migratableCredit) ?>)। নিয়ম: প্রতি ৳১০০ = ১ মাস; ১০০-র কম অবশিষ্ট অংশ ব্যালেন্সেই থেকে যাবে।</p>
+        <form method="post" action="users.php" data-confirm="সত্যিই <?= ua_bn_num($migratable) ?> জন ব্যবহারকারীর ব্যালেন্স (মোট <?= ua_bn_money($migratableCredit) ?>) সাবস্ক্রিপশনে রূপান্তর করবেন? এটি একবারের কাজ।" data-confirm-ok="হ্যাঁ, মাইগ্রেশন চালান">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="sub_migrate">
             <button type="submit" class="btn btn-primary" <?= $migratable === 0 ? 'disabled' : '' ?>>মাইগ্রেশন চালান</button>
@@ -1103,7 +1154,13 @@ $segUrl = static function (string $s) use ($q, $status): string {
         rows.forEach(function (r) { h += '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; });
         return h + '</tbody></table>';
     }
+    var modalReturnFocus = null;
+    var modalDirty = false;
+    var modalGuardClose = false;
     function openModal(cfg) {
+        if (backdrop.hidden) modalReturnFocus = document.activeElement;
+        modalDirty = false;
+        modalGuardClose = !!cfg.guardClose;
         ico.className = 'ub-modal-ico' + (cfg.danger ? ' is-danger' : '');
         ico.innerHTML = '<span class="material-icons" aria-hidden="true">' + cfg.icon + '</span>';
         title.textContent = cfg.title;
@@ -1115,10 +1172,44 @@ $segUrl = static function (string $s) use ($q, $status): string {
         fReq.value = cfg.rid || '';
         fDecision.value = cfg.decision || '';
         backdrop.hidden = false;
-        var first = body.querySelector('input, select, textarea');
+        document.body.classList.add('admin-drawer-open');
+        var first = body.querySelector('input, select, textarea') || foot.querySelector('button, a[href]');
         if (first) { setTimeout(function () { first.focus(); }, 30); }
     }
-    function closeModal() { backdrop.hidden = true; }
+    function reallyCloseModal() {
+        backdrop.hidden = true;
+        modalDirty = false;
+        modalGuardClose = false;
+        document.body.classList.remove('admin-drawer-open');
+        if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus({ preventScroll: true });
+        modalReturnFocus = null;
+    }
+    function closeModal() {
+        if (backdrop.hidden) return;
+        var needsWarn = modalGuardClose || modalDirty;
+        if (needsWarn && window.repdocConfirm) {
+            var msg = modalGuardClose
+                ? 'অস্থায়ী পাসওয়ার্ডটি কপি করেছেন তো? বন্ধ করলে এটি আর দেখা যাবে না।'
+                : 'লেখা তথ্য সেভ হয়নি — বন্ধ করলে তা হারিয়ে যাবে। বন্ধ করবেন?';
+            window.repdocConfirm(msg, { danger: true, okLabel: 'হ্যাঁ, বন্ধ করুন' }).then(function (yes) {
+                if (yes) reallyCloseModal();
+            });
+            return;
+        }
+        reallyCloseModal();
+    }
+    form.addEventListener('input', function () { modalDirty = true; });
+    form.addEventListener('change', function () { modalDirty = true; });
+    /* Focus trap inside the modal. */
+    backdrop.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || backdrop.hidden) return;
+        var f = Array.prototype.slice.call(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'))
+            .filter(function (el) { return el.offsetParent !== null; });
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     function btn(label, cls, submit, icon) {
         return '<button type="' + (submit ? 'submit' : 'button') + '" class="btn ' + cls + '"' +
             (submit ? '' : ' data-ub-close') + '>' +
@@ -1156,18 +1247,49 @@ $segUrl = static function (string $s) use ($q, $status): string {
                 icon: 'account_balance_wallet', title: 'ব্যালেন্স সমন্বয়', action: 'balance', uid: uid,
                 body: '<div class="ub-field"><p>বর্তমান ব্যালেন্স: <b>' + esc(u.balanceTxt) + '</b> · ' + esc(u.name) + '</p></div>' +
                     '<div class="ub-field"><label for="ubBalAmt">পরিমাণ (+ যোগ / − বিয়োগ)</label>' +
-                    '<input type="number" id="ubBalAmt" name="amount" step="1" placeholder="যেমন: 500 বা -200"></div>' +
+                    '<input type="number" id="ubBalAmt" name="amount" step="1" required inputmode="numeric" placeholder="যেমন: 500 বা -200"></div>' +
                     '<div class="ub-field"><label for="ubBalNote">নোট (লেজারের জন্য)</label>' +
                     '<input type="text" id="ubBalNote" name="note" placeholder="যেমন: bKash টপ-আপ যাচাই"></div>',
                 foot: btn('বাতিল', 'btn-secondary', false) + btn('ব্যালেন্স আপডেট', 'btn-primary', true, 'payments')
             });
+        },
+        grant_sub: function (u, uid) {
+            openModal({
+                icon: 'workspace_premium', title: 'সাবস্ক্রিপশন গ্রান্ট', action: 'grant_sub', uid: uid,
+                body: '<div class="ub-field">' + sumRows([['প্রাপক', u.name], ['ইমেইল', u.email], ['বর্তমান সাবস্ক্রিপশন', u.subTxt]]) + '</div>' +
+                    '<div class="ub-field"><label for="ubGrantMonths">মেয়াদ (মাস)</label>' +
+                    '<input type="number" id="ubGrantMonths" name="months" value="1" min="1" max="120" required inputmode="numeric"></div>' +
+                    '<div class="ub-hint" id="ubGrantPreview"></div>',
+                foot: btn('বাতিল', 'btn-secondary', false) + btn('হ্যাঁ, গ্রান্ট করুন', 'btn-primary', true, 'workspace_premium')
+            });
+            var monthsEl = document.getElementById('ubGrantMonths');
+            var preview = document.getElementById('ubGrantPreview');
+            function bnDate(d) {
+                var months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+                var BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+                var bn = function (n) { return String(n).replace(/[0-9]/g, function (x) { return BN[+x]; }); };
+                return bn(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + bn(d.getFullYear());
+            }
+            function updatePreview() {
+                var m = Math.max(1, Math.min(120, parseInt(monthsEl.value, 10) || 1));
+                var base = new Date();
+                if (u.subUntil) {
+                    var cur = new Date(String(u.subUntil).replace(' ', 'T'));
+                    if (!isNaN(cur) && cur > base) base = cur;
+                }
+                var end = new Date(base.getTime());
+                end.setMonth(end.getMonth() + m);
+                preview.textContent = 'নিশ্চিত করলে “' + u.name + '” (' + u.email + ')-এর নতুন মেয়াদ শেষ হবে: ' + bnDate(end) + '।';
+            }
+            monthsEl.addEventListener('input', updatePreview);
+            updatePreview();
         },
         password: function (u, uid) {
             openModal({
                 icon: 'lock_reset', title: 'পাসওয়ার্ড সেট করুন', action: 'password', uid: uid,
                 body: '<div class="ub-field"><p>' + esc(u.name) + '-এর জন্য নতুন পাসওয়ার্ড দিন। সেট করলে ইউজারের সব সেশন থেকে লগআউট হয়ে যাবে।</p></div>' +
                     '<div class="ub-field"><label for="ubPw">নতুন পাসওয়ার্ড</label>' +
-                    '<input type="password" id="ubPw" name="new_password" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password"></div>',
+                    '<input type="password" id="ubPw" name="new_password" required minlength="8" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password"></div>',
                 foot: btn('বাতিল', 'btn-secondary', false) + btn('পাসওয়ার্ড সেট করুন', 'btn-primary', true, 'lock')
             });
         },
@@ -1217,32 +1339,48 @@ $segUrl = static function (string $s) use ($q, $status): string {
         }
     };
 
-    function openCreate() {
+    function openCreate(old, errors) {
+        old = old || {}; errors = errors || {};
+        var sel = function (v) { return old.role_target === v ? ' selected' : ''; };
+        var err = function (f) { return errors[f] ? '<span class="adm-field-error" role="alert">' + esc(errors[f]) + '</span>' : ''; };
+        var inv = function (f) { return errors[f] ? ' aria-invalid="true"' : ''; };
         openModal({
             icon: 'person_add', title: 'নতুন ইউজার', action: 'create_user',
-            body: '<div class="ub-field"><label for="ubNuName">নাম</label><input type="text" id="ubNuName" name="fullname" placeholder="ইউজারের নাম"></div>' +
-                '<div class="ub-field"><label for="ubNuEmail">ইমেইল</label><input type="email" id="ubNuEmail" name="email" placeholder="name@example.com"></div>' +
-                '<div class="ub-field"><label for="ubNuPhone">মোবাইল</label><input type="text" id="ubNuPhone" name="phone" placeholder="01XXX-XXXXXX"></div>' +
+            body: '<div class="ub-field"><label for="ubNuName">নাম</label><input type="text" id="ubNuName" name="fullname" required value="' + esc(old.fullname || '') + '" placeholder="ইউজারের নাম"' + inv('fullname') + '>' + err('fullname') + '</div>' +
+                '<div class="ub-field"><label for="ubNuEmail">ইমেইল</label><input type="email" id="ubNuEmail" name="email" required value="' + esc(old.email || '') + '" placeholder="name@example.com"' + inv('email') + '>' + err('email') + '</div>' +
+                '<div class="ub-field"><label for="ubNuPhone">মোবাইল</label><input type="tel" id="ubNuPhone" name="phone" inputmode="tel" value="' + esc(old.phone || '') + '" placeholder="01XXX-XXXXXX"' + inv('phone') + '>' + err('phone') + '</div>' +
                 '<div class="ub-field"><label for="ubNuRole">রোল</label><select id="ubNuRole" name="role_target">' +
-                '<option value="user">সাধারণ ইউজার</option><option value="entrepreneur">উদ্যোক্তা</option><option value="admin">অ্যাডমিন</option></select></div>' +
+                '<option value="user"' + sel('user') + '>সাধারণ ইউজার</option><option value="entrepreneur"' + sel('entrepreneur') + '>উদ্যোক্তা</option><option value="admin"' + sel('admin') + '>অ্যাডমিন</option></select></div>' +
                 '<div class="ub-hint">তৈরি হলেই একটি অস্থায়ী পাসওয়ার্ড দেখানো হবে — ইউজারকে জানিয়ে দিলে তিনি লগইন করে নিজের পাসওয়ার্ড ও 2FA সেটআপ করতে পারবেন।</div>',
             foot: btn('বাতিল', 'btn-secondary', false) + btn('ইউজার তৈরি করুন', 'btn-primary', true, 'person_add')
         });
+        var bad = body.querySelector('[aria-invalid="true"]');
+        if (bad) setTimeout(function () { bad.focus(); }, 40);
     }
 
     // One shared submit validation, keyed by the modal's action.
+    function fieldError(el, msg) {
+        if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+        toast(msg);
+    }
     form.addEventListener('submit', function (e) {
         var a = fAction.value;
         if (a === 'balance') {
             var amt = document.getElementById('ubBalAmt');
-            if (!amt || !parseInt(amt.value, 10)) { e.preventDefault(); toast('সঠিক পরিমাণ লিখুন (যেমন 500 বা -200)।'); }
+            if (!amt || !parseInt(amt.value, 10)) { e.preventDefault(); e.stopPropagation(); fieldError(amt, 'সঠিক পরিমাণ লিখুন (যেমন 500 বা -200)।'); }
         } else if (a === 'password') {
             var pw = document.getElementById('ubPw');
-            if (!pw || pw.value.length < 8) { e.preventDefault(); toast('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।'); }
+            if (!pw || pw.value.length < 8) { e.preventDefault(); e.stopPropagation(); fieldError(pw, 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।'); }
         } else if (a === 'create_user') {
             var nm = document.getElementById('ubNuName');
-            if (!nm || !nm.value.trim()) { e.preventDefault(); toast('ইউজারের নাম লিখুন।'); }
+            var em = document.getElementById('ubNuEmail');
+            if (!nm || !nm.value.trim()) { e.preventDefault(); e.stopPropagation(); fieldError(nm, 'ইউজারের নাম লিখুন।'); }
+            else if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { e.preventDefault(); e.stopPropagation(); fieldError(em, 'সঠিক ইমেইল ঠিকানা দিন।'); }
+        } else if (a === 'grant_sub') {
+            var gm = document.getElementById('ubGrantMonths');
+            if (!gm || !(parseInt(gm.value, 10) >= 1)) { e.preventDefault(); e.stopPropagation(); fieldError(gm, 'মেয়াদ (মাস) লিখুন।'); }
         }
+        if (!e.defaultPrevented) modalDirty = false;
     });
 
     function openTfa(kind, rid) {
@@ -1289,10 +1427,12 @@ $segUrl = static function (string $s) use ($q, $status): string {
 
     // ── Row menu ──
     var openMenu = null;
+    var openMenuButton = null;
     function closeMenus() {
         document.querySelectorAll('.ub-menu').forEach(function (m) { m.hidden = true; });
         document.querySelectorAll('[data-ub-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
         openMenu = null;
+        openMenuButton = null;
     }
     document.querySelectorAll('[data-ub-menu]').forEach(function (button) {
         button.addEventListener('click', function (e) {
@@ -1301,11 +1441,23 @@ $segUrl = static function (string $s) use ($q, $status): string {
             var wasOpen = menu && !menu.hidden;
             closeMenus();
             if (menu && !wasOpen) {
-                var rect = button.getBoundingClientRect();
-                menu.classList.toggle('open-up', rect.bottom + 380 > window.innerHeight);
+                /* Fixed positioning (entrepreneur pattern): the card-row
+                   table can never clip the menu. */
+                menu.classList.add('is-fixed');
                 menu.hidden = false;
+                var rect = button.getBoundingClientRect();
+                var width = Math.min(238, window.innerWidth - 16);
+                menu.style.width = width + 'px';
+                menu.style.left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) + 'px';
+                var height = menu.offsetHeight || 380;
+                menu.style.top = (rect.bottom + 6 + height > window.innerHeight - 8
+                    ? Math.max(8, rect.top - height - 6)
+                    : rect.bottom + 6) + 'px';
                 button.setAttribute('aria-expanded', 'true');
                 openMenu = menu;
+                openMenuButton = button;
+                var firstItem = menu.querySelector('.ub-menu-item');
+                if (firstItem) firstItem.focus({ preventScroll: true });
             }
         });
     });
@@ -1334,8 +1486,40 @@ $segUrl = static function (string $s) use ($q, $status): string {
     /* Every [data-ub-create] button (filter bar + empty states) opens
        the create-user modal. */
     document.querySelectorAll('[data-ub-create]').forEach(function (btn) {
-        btn.addEventListener('click', openCreate);
+        btn.addEventListener('click', function () { openCreate(); });
     });
+
+    /* G2-08: one-time temp-password reveal with copy + close warning. */
+    var NEW_PW = <?= json_encode($newUserPw, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var OLD_CREATE = <?= json_encode($oldCreateUser, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    if (NEW_PW && NEW_PW.password) {
+        openModal({
+            icon: 'key', title: 'নতুন ইউজার তৈরি হয়েছে', noForm: true, guardClose: true,
+            body: '<div class="ub-field"><p><b>' + esc(NEW_PW.name) + '</b> (' + esc(NEW_PW.email) + ')-এর অস্থায়ী পাসওয়ার্ড:</p></div>' +
+                '<div class="ub-temp-pw"><code id="ubTempPw">' + esc(NEW_PW.password) + '</code>' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="ubCopyPw"><span class="material-icons" aria-hidden="true">content_copy</span> কপি করুন</button></div>' +
+                '<div class="ub-hint">পাসওয়ার্ডটি কপি করে ইউজারকে এখনই জানিয়ে দিন — এই বাক্স বন্ধ করলে এটি আর দেখা যাবে না।</div>',
+            foot: btn('কপি করেছি, বন্ধ করুন', 'btn-primary', false)
+        });
+        var copyBtn = document.getElementById('ubCopyPw');
+        if (copyBtn) copyBtn.addEventListener('click', function () {
+            var done = function () { copyBtn.innerHTML = '<span class="material-icons" aria-hidden="true">check</span> কপি হয়েছে'; };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(NEW_PW.password).then(done, function () { toast('কপি করা যায়নি — পাসওয়ার্ডটি হাতে লিখে নিন।'); });
+            } else {
+                var ta = document.createElement('textarea');
+                ta.value = NEW_PW.password;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); done(); } catch (err) { toast('কপি করা যায়নি — পাসওয়ার্ডটি হাতে লিখে নিন।'); }
+                ta.remove();
+            }
+        });
+    } else if (OLD_CREATE && OLD_CREATE.values && Object.keys(OLD_CREATE.values).length) {
+        openCreate(OLD_CREATE.values, OLD_CREATE.errors || {});
+    }
+    var firstSettingsError = document.querySelector('.panel [aria-invalid="true"]');
+    if (firstSettingsError && backdrop.hidden) firstSettingsError.focus({ preventScroll: false });
 
     backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(); });
     document.querySelectorAll('[data-ub-close]').forEach(function (el) {
@@ -1345,7 +1529,11 @@ $segUrl = static function (string $s) use ($q, $status): string {
         if (e.target.closest('[data-ub-close]')) closeModal();
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeModal(); closeMenus(); }
+        if (e.key !== 'Escape') return;
+        if (!backdrop.hidden) { closeModal(); return; }
+        var btn = openMenuButton;
+        closeMenus();
+        if (btn) btn.focus({ preventScroll: true });
     });
 })();
 </script>

@@ -22,8 +22,9 @@ $gName      = $gMe
     ? (trim((string)($gMe['fullname'] ?? '')) !== '' ? (string)$gMe['fullname'] : (string)($gMe['email'] ?? ''))
     : '';
 $gPhoto     = $gMe ? repdoc_profile_photo_url((int)($gMe['id'] ?? 0)) : '';
-$gAvatar    = $gPhoto !== '' ? $gPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$gAvatar    = 'https://repdoc.xyz' . ($gPhoto !== '' ? $gPhoto : repdoc_url($gIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
 $gPanelHome = $gIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+$gProfile   = $gIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $gRoleTag   = $gIsAdmin ? 'Admin' : 'UDC Panel';
 $gLogout    = repdoc_url('public/logout.php');
 $gSite      = repdoc_url('');
@@ -118,8 +119,10 @@ $gUpdated = strtr(
   </nav>
 
   <div class="bt-side-user">
-    <img class="bt-avatar" src="<?php echo gen_h($gAvatar); ?>" alt="" aria-hidden="true">
-    <span class="bt-who"><strong><?php echo gen_h($gName); ?></strong><span><?php echo gen_h($gRoleTag); ?></span></span>
+    <a class="bt-side-profile" href="<?php echo gen_h($gProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
+      <img class="bt-avatar" src="<?php echo gen_h($gAvatar); ?>" alt="" aria-hidden="true">
+      <span class="bt-who"><strong><?php echo gen_h($gName); ?></strong><span><?php echo gen_h($gRoleTag); ?></span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="<?php echo gen_h($gSite); ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="<?php echo gen_h($gLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -141,10 +144,10 @@ $gUpdated = strtr(
     <p class="bt-topbar-title"><?php if (!$gIsAdmin) { ?>UDC<span class="bt-crumb-sep">/</span><?php } ?><span class="bt-crumb-cur">জন্ম নিবন্ধন প্রতিলিপি</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="<?php echo gen_h($gTools . 'find/index.php'); ?>" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"<?php echo $gMe ? ' title="' . gen_h((string)($gMe['email'] ?? '')) . '"' : ''; ?>>
+      <a class="bt-topbar-user" href="<?php echo gen_h($gProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="<?php echo gen_h($gAvatar); ?>" alt="" aria-hidden="true">
         <span class="bt-who"><strong><?php echo gen_h($gName); ?></strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="<?php echo gen_h($gLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>

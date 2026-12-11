@@ -46,13 +46,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $packages = lactating_list($userId);
 
-admin_page_start('My Union — মাতৃত্বকালীন ভাতা', 'my-union-lactating.php');
+admin_page_start('আমার ইউনিয়ন — মাতৃত্বকালীন ভাতা', 'my-union-lactating.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">My Union</p>
+        <p class="kicker">আমার ইউনিয়ন</p>
         <h1 class="admin-title">মাতৃত্বকালীন ভাতা</h1>
         <p class="admin-sub">একবার উপকারভোগীর তালিকা দিলেই তিনটি ডকুমেন্ট তৈরি হয়।</p>
     </div>
@@ -80,7 +80,7 @@ admin_notice();
         <div class="table-wrap">
         <table class="admin-table admin-table--cards">
             <thead>
-            <tr><th>ভাতার মাস</th><th>অর্থবছর</th><th>উপকারভোগী</th><th>সর্বশেষ সম্পাদনা</th><th></th></tr>
+            <tr><th>ভাতার মাস</th><th>অর্থবছর</th><th>উপকারভোগী</th><th>সর্বশেষ সম্পাদনা</th><th><span class="muf-sr-only">অ্যাকশন</span></th></tr>
             </thead>
             <tbody>
             <?php foreach ($packages as $p): ?>
@@ -93,11 +93,11 @@ admin_notice();
                     <span class="admin-row-actions">
                         <a class="admin-icon-btn" href="../tools/lactating/form.php?id=<?= $p['id'] ?>" title="সম্পাদনা" aria-label="সম্পাদনা"><span class="material-icons" aria-hidden="true">edit</span></a>
                         <a class="admin-icon-btn" href="../tools/lactating/print.php?id=<?= $p['id'] ?>" title="প্রিন্ট" aria-label="প্রিন্ট"><span class="material-icons" aria-hidden="true">print</span></a>
-                        <form method="post" data-confirm="এই প্যাকেজটি কপি করবেন?">
+                        <form method="post" data-confirm="“<?= e($p['month_label'] !== '' ? $p['month_label'] : 'মাস দেওয়া হয়নি') ?>” প্যাকেজটি কপি করবেন?">
                             <?= csrf_field() ?><input type="hidden" name="action" value="duplicate"><input type="hidden" name="id" value="<?= $p['id'] ?>">
                             <button type="submit" class="admin-icon-btn" title="কপি" aria-label="কপি"><span class="material-icons" aria-hidden="true">content_copy</span></button>
                         </form>
-                        <form method="post" data-confirm="প্যাকেজটি মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
+                        <form method="post" data-confirm="“<?= e($p['month_label'] !== '' ? $p['month_label'] : 'মাস দেওয়া হয়নি') ?>” প্যাকেজটি মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                             <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $p['id'] ?>">
                             <button type="submit" class="admin-icon-btn is-danger" title="মুছুন" aria-label="মুছুন"><span class="material-icons" aria-hidden="true">delete</span></button>
                         </form>

@@ -609,11 +609,11 @@ function admin_page_start(string $title, string $active): void
         <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=7">
     <?php endif; ?>
     <?php if (str_starts_with($active, 'my-union-')): ?>
-        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=3">
+        <link rel="stylesheet" href="../src/assets/css/my-union.css?v=4">
     <?php endif; ?>
     <?php if (in_array($active, ['my-union-offline-prottoyon.php', 'my-union-reports.php'], true)): ?>
-        <link rel="stylesheet" href="../src/assets/css/my-union-docs.css?v=7">
-        <script defer src="../src/assets/js/my-union-docs.js?v=7"></script>
+        <link rel="stylesheet" href="../src/assets/css/my-union-docs.css?v=8">
+        <script defer src="../src/assets/js/my-union-docs.js?v=8"></script>
     <?php endif; ?>
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
@@ -1150,6 +1150,7 @@ function admin_page_end(): void
         /* ── Unit 3 shared helpers: custom confirm, plain-POST guard,
            GET loading, field-invalid marking (G2-01/10/15/25) ── */
         window.repdocToast = toast;
+        window.repdocErrorPopup = errorPopup;
 
         var confirmState = null;
         function repdocConfirm(message, opts) {

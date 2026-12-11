@@ -6,7 +6,7 @@ require_once dirname(__DIR__) . '/src/my_union.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        repdoc_union_done('error', 'Session expired — please try again.', 'my-union.php?tab=staff');
+        repdoc_union_done('error', 'সেশন শেষ হয়ে গেছে — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', 'my-union.php?tab=staff');
     }
 
     $action = (string) ($_POST['action'] ?? '');
@@ -22,17 +22,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'remark'      => (string) ($_POST['remark'] ?? ''),
         ]);
         if (!$result['ok']) {
-            repdoc_union_done('error', (string) ($result['error'] ?? 'Could not save the member.'), 'my-union.php?tab=staff');
+            repdoc_union_done('error', (string) ($result['error'] ?? 'সেভ করা যায়নি।'), 'my-union.php?tab=staff', trim((string) ($_POST['name'] ?? '')) === '' ? 'name' : '');
         }
-        repdoc_union_done('ok', $id !== '' ? 'Member updated.' : 'Member added.', 'my-union.php?tab=staff');
+        repdoc_union_done('ok', $id !== '' ? 'সদস্যের তথ্য হালনাগাদ হয়েছে।' : 'সদস্য যোগ হয়েছে।', 'my-union.php?tab=staff');
     }
 
     if ($action === 'mp-delete') {
         $id = (string) ($_POST['id'] ?? '');
         if (!repdoc_union_members_remove($id)) {
-            repdoc_union_done('error', 'Member not found.', 'my-union.php?tab=staff');
+            repdoc_union_done('error', 'রেকর্ডটি পাওয়া যায়নি।', 'my-union.php?tab=staff');
         }
-        repdoc_union_done('ok', 'Member deleted.', 'my-union.php?tab=staff');
+        repdoc_union_done('ok', 'সদস্য মুছে ফেলা হয়েছে।', 'my-union.php?tab=staff');
     }
 
     redirect('my-union.php?tab=staff');

@@ -278,22 +278,22 @@ if (!function_exists('repdoc_union_upload_result')) {
     {
         $parts = [];
         if ($result['saved'] > 0) {
-            $parts[] = $result['saved'] . ' file' . ($result['saved'] === 1 ? '' : 's') . ' uploaded';
+            $parts[] = repdoc_union_bn_digits((string) $result['saved']) . 'টি ফাইল আপলোড হয়েছে';
         }
         if ($result['blocked'] !== []) {
-            $parts[] = 'refused (file type not allowed): ' . implode(', ', $result['blocked']);
+            $parts[] = 'এই ধরনের ফাইল অনুমোদিত নয়: ' . implode(', ', $result['blocked']);
         }
         if ($result['too_big']) {
-            $parts[] = 'file too large (max 20 MB per file; server limit ' . ini_get('upload_max_filesize') . ')';
+            $parts[] = 'ফাইল খুব বড় (প্রতিটি সর্বোচ্চ ২০ MB; সার্ভারের সীমা ' . ini_get('upload_max_filesize') . ')';
         }
         if ($result['failed'] > 0) {
-            $parts[] = $result['failed'] . ' failed';
+            $parts[] = repdoc_union_bn_digits((string) $result['failed']) . 'টি ব্যর্থ হয়েছে';
         }
-        if ($parts === []) $parts[] = 'No files selected';
+        if ($parts === []) $parts[] = 'কোনো ফাইল বাছাই করা হয়নি';
 
         $problem = $result['blocked'] !== [] || $result['failed'] > 0 || $result['too_big'];
         $type = $result['saved'] === 0 && $problem ? 'error' : ($problem ? 'warn' : 'ok');
-        return ['type' => $type, 'message' => ucfirst(implode(' · ', $parts)) . '.'];
+        return ['type' => $type, 'message' => implode(' · ', $parts) . '।'];
     }
 }
 
@@ -395,7 +395,7 @@ if (!function_exists('repdoc_union_program_add')) {
     function repdoc_union_program_add(string $name): array
     {
         $name = repdoc_union_clean($name, 120);
-        if ($name === '') return ['ok' => false, 'error' => 'Program name is required.'];
+        if ($name === '') return ['ok' => false, 'error' => 'প্রোগ্রামের নাম লিখুন।'];
 
         // Same name already registered: reuse it instead of creating a
         // duplicate program (the cause of double listings).
@@ -407,11 +407,11 @@ if (!function_exists('repdoc_union_program_add')) {
 
         $root = repdoc_union_programs_root();
         if (!is_dir($root) && !@mkdir($root, 0755, true)) {
-            return ['ok' => false, 'error' => 'Storage folder is not writable.'];
+            return ['ok' => false, 'error' => 'স্টোরেজ ফোল্ডারে লেখা যাচ্ছে না।'];
         }
 
         $base = repdoc_union_safe_name($name);
-        if ($base === '') return ['ok' => false, 'error' => 'Program name is not usable.'];
+        if ($base === '') return ['ok' => false, 'error' => 'এই প্রোগ্রামের নাম ব্যবহার করা যাচ্ছে না — অন্য নাম দিন।'];
 
         $id = $base;
         $n = 2;
@@ -420,14 +420,14 @@ if (!function_exists('repdoc_union_program_add')) {
             $n++;
         }
         if (file_exists($root . '/' . $id) || !@mkdir($root . '/' . $id, 0755)) {
-            return ['ok' => false, 'error' => 'Could not create the program folder.'];
+            return ['ok' => false, 'error' => 'প্রোগ্রামের ফোল্ডার তৈরি করা যায়নি।'];
         }
 
         $programs = repdoc_union_programs(true);
         $programs[] = ['id' => $id, 'name' => $name, 'created' => time()];
         if (!repdoc_union_programs_save($programs)) {
             @rmdir($root . '/' . $id);
-            return ['ok' => false, 'error' => 'Could not save the program list.'];
+            return ['ok' => false, 'error' => 'প্রোগ্রামের তালিকা সেভ করা যায়নি।'];
         }
         return ['ok' => true, 'id' => $id, 'name' => $name];
     }
@@ -486,15 +486,17 @@ if (!function_exists('repdoc_union_human_size')) {
 }
 
 if (!function_exists('repdoc_union_done')) {
-    function repdoc_union_done(string $type, string $message, string $url): never
+    function repdoc_union_done(string $type, string $message, string $url, string $field = ''): never
     {
         if (admin_live_request()) {
-            admin_live_json([
+            $payload = [
                 'ok'      => $type !== 'error',
                 'message' => $message,
                 'refresh' => true,
                 'url'     => $url,
-            ]);
+            ];
+            if ($field !== '' && $type === 'error') $payload['field'] = $field;
+            admin_live_json($payload);
         }
         flash_set($type, $message);
         redirect($url);
@@ -580,7 +582,7 @@ if (!function_exists('repdoc_union_grampolice_upsert')) {
     function repdoc_union_grampolice_upsert(string $id, array $input): array
     {
         $name = repdoc_union_clean((string) ($input['name'] ?? ''));
-        if ($name === '') return ['ok' => false, 'error' => 'Member name is required.'];
+        if ($name === '') return ['ok' => false, 'error' => 'নাম লিখুন।'];
 
         $data = [
             'name'        => $name,
@@ -599,17 +601,17 @@ if (!function_exists('repdoc_union_grampolice_upsert')) {
                 if ($row['id'] !== $id) continue;
                 $rows[$i] = ['id' => $id] + $data;
                 if (!repdoc_union_grampolice_save($rows)) {
-                    return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+                    return ['ok' => false, 'error' => 'সেভ করা যায়নি — স্টোরেজে লেখা যাচ্ছে না।'];
                 }
                 return ['ok' => true, 'id' => $id];
             }
-            return ['ok' => false, 'error' => 'Member not found.'];
+            return ['ok' => false, 'error' => 'রেকর্ডটি পাওয়া যায়নি।'];
         }
 
         $id = 'gp-' . bin2hex(random_bytes(4));
         $rows[] = ['id' => $id] + $data;
         if (!repdoc_union_grampolice_save($rows)) {
-            return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+            return ['ok' => false, 'error' => 'সেভ করা যায়নি — স্টোরেজে লেখা যাচ্ছে না।'];
         }
         return ['ok' => true, 'id' => $id];
     }
@@ -699,7 +701,7 @@ if (!function_exists('repdoc_union_members_upsert')) {
     function repdoc_union_members_upsert(string $id, array $input): array
     {
         $name = repdoc_union_clean((string) ($input['name'] ?? ''));
-        if ($name === '') return ['ok' => false, 'error' => 'Member name is required.'];
+        if ($name === '') return ['ok' => false, 'error' => 'নাম লিখুন।'];
 
         $data = [
             'name'        => $name,
@@ -718,17 +720,17 @@ if (!function_exists('repdoc_union_members_upsert')) {
                 if ($row['id'] !== $id) continue;
                 $rows[$i] = ['id' => $id] + $data;
                 if (!repdoc_union_members_save($rows)) {
-                    return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+                    return ['ok' => false, 'error' => 'সেভ করা যায়নি — স্টোরেজে লেখা যাচ্ছে না।'];
                 }
                 return ['ok' => true, 'id' => $id];
             }
-            return ['ok' => false, 'error' => 'Member not found.'];
+            return ['ok' => false, 'error' => 'রেকর্ডটি পাওয়া যায়নি।'];
         }
 
         $id = 'mp-' . bin2hex(random_bytes(4));
         $rows[] = ['id' => $id] + $data;
         if (!repdoc_union_members_save($rows)) {
-            return ['ok' => false, 'error' => 'Could not save — love/my-union is not writable.'];
+            return ['ok' => false, 'error' => 'সেভ করা যায়নি — স্টোরেজে লেখা যাচ্ছে না।'];
         }
         return ['ok' => true, 'id' => $id];
     }

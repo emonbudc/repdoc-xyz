@@ -47,6 +47,98 @@
         statusEl.classList.toggle('is-warn', !!warn);
     }
 
+    /* Custom confirm/popup from the admin shell instead of native
+       confirm()/prompt() (G5-14); errors get a popup, not only the
+       small status line (G5-16). */
+    function mudConfirm(message, opts) {
+        if (window.repdocConfirm) return window.repdocConfirm(message, opts || {});
+        return Promise.resolve(window.confirm(message));
+    }
+    function mudError(message, onRetry) {
+        status(message, true);
+        if (window.repdocErrorPopup) window.repdocErrorPopup(message, onRetry || null);
+    }
+    function mudAskText(title, label, placeholder) {
+        return new Promise(function (resolve) {
+            var returnFocus = document.activeElement;
+            var wrap = document.createElement('div');
+            wrap.className = 'mud-modal';
+            wrap.innerHTML = '<div class="mud-modal-box mud-modal-box-sm" role="dialog" aria-modal="true">' +
+                '<div class="mud-modal-head"><span></span>' +
+                '<button type="button" class="mud-modal-close" aria-label="বন্ধ করুন">✕</button></div>' +
+                '<div class="mud-prompt-body"><div style="flex:1">' +
+                '<label class="mud-rr-label" for="mudAskInput"></label>' +
+                '<input type="text" id="mudAskInput" class="mud-ask-input" maxlength="120">' +
+                '<p class="mud-ask-error" role="alert" hidden></p></div></div>' +
+                '<div class="mud-prompt-acts">' +
+                '<button type="button" class="mud-rbtn" data-ask-cancel>বাতিল</button>' +
+                '<button type="button" class="mud-rbtn mud-rbtn-primary" data-ask-ok>সেভ করুন</button>' +
+                '</div></div>';
+            wrap.querySelector('.mud-modal-head span').textContent = title;
+            wrap.querySelector('label').textContent = label;
+            var input = wrap.querySelector('#mudAskInput');
+            input.placeholder = placeholder || '';
+            var error = wrap.querySelector('.mud-ask-error');
+            function finish(value) {
+                wrap.remove();
+                if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+                resolve(value);
+            }
+            function submit() {
+                var value = input.value.trim();
+                if (!value) {
+                    input.setAttribute('aria-invalid', 'true');
+                    input.classList.add('is-invalid');
+                    error.textContent = 'নাম লিখুন।';
+                    error.hidden = false;
+                    input.focus();
+                    return;
+                }
+                finish(value);
+            }
+            input.addEventListener('input', function () {
+                input.removeAttribute('aria-invalid');
+                input.classList.remove('is-invalid');
+                error.hidden = true;
+            });
+            input.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') { ev.preventDefault(); submit(); }
+            });
+            wrap.querySelector('[data-ask-ok]').addEventListener('click', submit);
+            wrap.querySelector('[data-ask-cancel]').addEventListener('click', function () { finish(null); });
+            wrap.querySelector('.mud-modal-close').addEventListener('click', function () { finish(null); });
+            wrap.addEventListener('click', function (ev) { if (ev.target === wrap) finish(null); });
+            wrap.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(null); }
+            });
+            document.body.appendChild(wrap);
+            input.focus();
+        });
+    }
+
+    /* Modal focus trap + focus return (G5-23). */
+    var modalReturnFocus = null;
+    function modalOpened(box, focusEl) {
+        modalReturnFocus = document.activeElement;
+        if (focusEl) focusEl.focus();
+    }
+    function modalClosed() {
+        if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus({ preventScroll: true });
+        modalReturnFocus = null;
+    }
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Tab') return;
+        var open = document.querySelectorAll('.mud-modal:not([hidden])');
+        if (!open.length) return;
+        var box = open[open.length - 1];
+        var items = Array.prototype.slice.call(box.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+            .filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    }, true);
+
     function esc(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
             return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
@@ -332,9 +424,9 @@
     function parseResponse(response) {
         var fresh = response.headers.get('X-CSRF-Token');
         if (fresh) csrf = fresh; // CSRF tokens rotate per request; adopt the new one.
-        return response.json().catch(function () { return { ok: false, error: 'Invalid server response.' }; }).then(function (data) {
+        return response.json().catch(function () { return { ok: false, error: 'সার্ভার থেকে ঠিকমতো সাড়া পাওয়া যায়নি।' }; }).then(function (data) {
             if (!response.ok || !data || data.ok === false) {
-                throw new Error((data && data.error) || ('Request failed (' + response.status + ').'));
+                throw new Error((data && data.error) || ('অনুরোধ ব্যর্থ হয়েছে (' + bnNum(response.status) + ')।'));
             }
             return data;
         });
@@ -423,8 +515,10 @@
             var skipBtn = $('mudSerialPromptSkip');
             var closeBtn = $('mudSerialPromptClose');
             if (!box || !addBtn || !skipBtn) { resolve(true); return; }
+            var returnFocus = document.activeElement;
             function cleanup() {
                 box.hidden = true;
+                if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
                 addBtn.removeEventListener('click', onAdd);
                 skipBtn.removeEventListener('click', onSkip);
                 if (closeBtn) closeBtn.removeEventListener('click', onClose);
@@ -460,7 +554,7 @@
             if (addSerial) previewSerial();
             apiPost('draft-clear', {}).catch(function () {});
             refresh();
-            status('New letter');
+            status('নতুন চিঠি');
             if (focus) {
                 body.focus();
                 var last = body.lastElementChild;
@@ -527,7 +621,7 @@
         var ratio = page.classList.contains('land') ? 210 / 297 : 297 / 210;
         var count = Math.max(1, Math.ceil(page.offsetHeight / (page.offsetWidth * ratio) - 0.01));
         if (pagesEl) {
-            pagesEl.textContent = count + (count > 1 ? ' pages' : ' page');
+            pagesEl.textContent = bnNum(count) + ' পেজ';
             pagesEl.classList.toggle('is-warn', count > 1);
         }
         page.classList.toggle('multi', count > 1);
@@ -537,7 +631,7 @@
         page.classList.toggle('no-letterhead', !state.letterhead);
         var btn = $('mudLetterhead');
         if (btn) {
-            btn.textContent = state.letterhead ? 'Hide letterhead' : 'Show letterhead';
+            btn.textContent = state.letterhead ? 'লেটারহেড লুকান' : 'লেটারহেড দেখান';
             btn.classList.toggle('is-on', state.letterhead);
             btn.setAttribute('aria-pressed', state.letterhead ? 'true' : 'false');
         }
@@ -562,16 +656,16 @@
         if (html === state.lastDraft) return;
         state.lastDraft = html;
         apiPost('draft-save', { html: html, cur: state.current || '' }).then(function () {
-            status('Draft saved');
+            status('খসড়া সেভ হয়েছে');
         }).catch(function (err) {
-            status('Draft: ' + err.message, true);
+            status('খসড়া সেভ হয়নি: ' + err.message, true);
         });
     }
 
     function changed() {
         state.dirty = true;
         refresh();
-        status('Editing…');
+        status('সম্পাদনা চলছে…');
         clearTimeout(state.draftTimer);
         state.draftTimer = setTimeout(saveDraft, 2500);
     }
@@ -689,7 +783,7 @@
         select.innerHTML = '';
         var placeholder = document.createElement('option');
         placeholder.value = '';
-        placeholder.textContent = cfg.templatesLabel || 'Templates…';
+        placeholder.textContent = cfg.templatesLabel || 'টেমপ্লেট বেছে নিন…';
         select.appendChild(placeholder);
         Object.keys(builtins).forEach(function (name) {
             var option = document.createElement('option');
@@ -711,22 +805,23 @@
         var html = value.charAt(0) === 'b' ? (builtins[key] ? builtins[key]() : '') : (state.templates[key] || '');
         if (!html) return;
         var wasSaved = !!state.current;
-        if (wasSaved) {
-            if (!confirm('এটি সংরক্ষিত স্মারকের চিঠি। টেমপ্লেট বসালে নতুন চিঠি (নতুন স্মারক নং) হবে; সংরক্ষিত চিঠি অপরিবর্তিত থাকবে। এগিয়ে যাবেন?')) return;
-        } else if (hasContent() && !confirm('Replace the current letter text with this template?')) {
-            return;
-        }
-        var canSerial = !/land-mark|plain-mark/.test(html);
-        askSerialChoice().then(function (addSerial) {
-            if (addSerial === null) return;
-            setCur(null);
-            state.lastType = key;
-            body.innerHTML = (addSerial && canSerial ? refLineHTML() : '') + html;
-            if (addSerial && canSerial) previewSerial();
-            changed();
-            body.focus();
-            var first = body.querySelector('.ph');
-            if (first) selectPh(first);
+        var gate = wasSaved
+            ? mudConfirm('এটি সংরক্ষিত স্মারকের চিঠি। “' + key + '” টেমপ্লেট বসালে নতুন চিঠি (নতুন স্মারক নং) হবে; সংরক্ষিত চিঠি অপরিবর্তিত থাকবে। এগিয়ে যাবেন?', { okLabel: 'হ্যাঁ, বসান' })
+            : (hasContent() ? mudConfirm('বর্তমান লেখা বদলে “' + key + '” টেমপ্লেট বসাবেন?', { danger: true, okLabel: 'হ্যাঁ, বদলে বসান' }) : Promise.resolve(true));
+        gate.then(function (yes) {
+            if (!yes) return;
+            var canSerial = !/land-mark|plain-mark/.test(html);
+            return askSerialChoice().then(function (addSerial) {
+                if (addSerial === null) return;
+                setCur(null);
+                state.lastType = key;
+                body.innerHTML = (addSerial && canSerial ? refLineHTML() : '') + html;
+                if (addSerial && canSerial) previewSerial();
+                changed();
+                body.focus();
+                var first = body.querySelector('.ph');
+                if (first) selectPh(first);
+            });
         });
     }
 
@@ -847,7 +942,29 @@
 
     function rrGenerate(resetOverrides) {
         if (resetOverrides) rrState.overrides = {};
+        var fromEl = $('mudRrFrom'), toEl = $('mudRrTo');
+        [fromEl, toEl, $('mudRrBirth')].forEach(function (el) {
+            if (el) { el.removeAttribute('aria-invalid'); el.classList.remove('is-invalid'); }
+        });
+        if (fromEl && toEl && fromEl.value && toEl.value && fromEl.value > toEl.value) {
+            toEl.setAttribute('aria-invalid', 'true');
+            toEl.classList.add('is-invalid');
+            $('mudRrSummary').textContent = 'শেষ তারিখ শুরুর তারিখের আগে হতে পারবে না।';
+            toEl.focus();
+            return;
+        }
         var out = rrCompute();
+        if (out.parsed.birth + out.parsed.death === 0) {
+            var birthEl = $('mudRrBirth');
+            if (birthEl) {
+                birthEl.setAttribute('aria-invalid', 'true');
+                birthEl.classList.add('is-invalid');
+                birthEl.focus();
+            }
+            $('mudRrSummary').textContent = 'কোনো ডাটা পড়া যায়নি — জন্ম নিবন্ধনের ডাটা পেস্ট করে আবার চেষ্টা করুন।';
+            $('mudRrInsert').disabled = true;
+            return;
+        }
         rrState.html = out.html;
         rrRenderUnk(out.unk);
         var summary = 'পঠিত: জন্ম ' + bnNum(out.parsed.birth) + 'টি, মৃত্যু ' + bnNum(out.parsed.death) + 'টি • ছকে বসেছে: জন্ম ' + bnNum(out.totals.birth) + 'টি, মৃত্যু ' + bnNum(out.totals.death) + 'টি';
@@ -856,55 +973,69 @@
         $('mudRrInsert').disabled = false;
     }
 
-    function rrOpen() { var m = $('mudRegrepModal'); if (m) m.hidden = false; }
-    function rrClose() { var m = $('mudRegrepModal'); if (m) m.hidden = true; }
+    function rrOpen() { var m = $('mudRegrepModal'); if (m) { m.hidden = false; modalOpened(m, $('mudRrBirth')); } }
+    function rrClose() { var m = $('mudRegrepModal'); if (m && !m.hidden) { m.hidden = true; modalClosed(); } }
 
     function rrInsertNow() {
         if (!rrState.html) return;
-        if (state.current) {
-            if (!confirm('এটি সংরক্ষিত স্মারকের চিঠি। রিপোর্ট বসালে নতুন চিঠি (নতুন স্মারক নং) হবে; সংরক্ষিত চিঠি অপরিবর্তিত থাকবে। এগিয়ে যাবেন?')) return;
-        } else if (hasContent() && !confirm('Replace the current letter text with this report?')) {
-            return;
-        }
-        setCur(null);
-        state.lastType = 'মাসিক জন্ম মৃত্যু রিপোর্ট';
-        body.innerHTML = rrState.html;
-        previewSerial();
-        changed();
-        rrClose();
-        body.focus();
-        status('অটো রিপোর্ট বসানো হয়েছে');
+        var gate = state.current
+            ? mudConfirm('এটি সংরক্ষিত স্মারকের চিঠি। রিপোর্ট বসালে নতুন চিঠি (নতুন স্মারক নং) হবে; সংরক্ষিত চিঠি অপরিবর্তিত থাকবে। এগিয়ে যাবেন?', { okLabel: 'হ্যাঁ, বসান' })
+            : (hasContent() ? mudConfirm('বর্তমান লেখা বদলে অটো রিপোর্ট বসাবেন?', { danger: true, okLabel: 'হ্যাঁ, বদলে বসান' }) : Promise.resolve(true));
+        gate.then(function (yes) {
+            if (!yes) return;
+            setCur(null);
+            state.lastType = 'মাসিক জন্ম মৃত্যু রিপোর্ট';
+            body.innerHTML = rrState.html;
+            previewSerial();
+            changed();
+            rrClose();
+            body.focus();
+            status('অটো রিপোর্ট বসানো হয়েছে');
+        });
     }
 
     function saveTemplate() {
         if (!hasContent()) {
-            status('Write the letter first, then save it as a template.', true);
+            mudError('আগে চিঠিটি লিখুন, তারপর টেমপ্লেট হিসেবে সেভ করুন।');
+            body.focus();
             return;
         }
-        var name = (prompt('Template name:') || '').trim();
-        if (!name) return;
-        status('Saving template…');
-        apiPost('template-save', { name: name, html: textOnly().innerHTML }).then(function (data) {
-            state.templates = data.templates || {};
-            fillTemplateSelect();
-            status('Template saved');
-        }).catch(function (err) {
-            status('Template: ' + err.message, true);
+        mudAskText('টেমপ্লেট সেভ করুন', 'টেমপ্লেটের নাম', 'যেমন: স্থায়ী বাসিন্দার প্রত্যয়ন').then(function (name) {
+            if (!name) return;
+            status('টেমপ্লেট সেভ হচ্ছে…');
+            var btn = $('mudTemplateSave');
+            if (btn) { btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); }
+            apiPost('template-save', { name: name, html: textOnly().innerHTML }).then(function (data) {
+                state.templates = data.templates || {};
+                fillTemplateSelect();
+                status('টেমপ্লেট সেভ হয়েছে: ' + name);
+                if (window.repdocToast) window.repdocToast('টেমপ্লেট সেভ হয়েছে: ' + name, 'ok');
+            }).catch(function (err) {
+                mudError('টেমপ্লেট সেভ হয়নি: ' + err.message, saveTemplate);
+            }).finally(function () {
+                if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); }
+            });
         });
     }
 
     function commitSave() {
         if (!state.loaded) {
-            status('Still loading records…', true);
+            mudError('রেকর্ড এখনো লোড হচ্ছে — একটু পরে আবার সেভ করুন।');
             return Promise.resolve(null);
         }
         if (!hasContent()) {
-            status('Write the letter first, then save.', true);
+            mudError('আগে চিঠিটি লিখুন, তারপর সেভ করুন।');
+            body.focus();
             return Promise.resolve(null);
         }
         if (state.busy) return Promise.resolve(null);
         state.busy = true;
-        status('Saving…');
+        status('সেভ হচ্ছে…');
+        shell.setAttribute('aria-busy', 'true');
+        ['mudSave', 'mudQatSave'].forEach(function (id) {
+            var btn = $(id);
+            if (btn) { btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); }
+        });
         return apiPost('save', { uid: state.current || '', html: body.innerHTML, type: state.lastType || '' }).then(function (data) {
             var record = data.record;
             setCur(record.uid);
@@ -914,20 +1045,34 @@
             body.innerHTML = record.html;
             updateRecordInState(record);
             refresh();
-            status('Saved ' + (record.serial != null ? 'স্মারক ' + bnNum(record.year) + '/' + bnNum(record.serial) : '(প্রতিবেদন)'));
+            status('সেভ হয়েছে' + (record.serial != null ? ' — স্মারক ' + bnNum(record.year) + '/' + bnNum(record.serial) : ' (প্রতিবেদন)'));
+            if (window.repdocToast) window.repdocToast('সেভ হয়েছে' + (record.serial != null ? ' — স্মারক ' + bnNum(record.year) + '/' + bnNum(record.serial) : ''), 'ok');
             apiPost('draft-clear', {}).catch(function () {});
             if (!modal.hidden) renderPanel();
             return record;
         }).catch(function (err) {
-            status('Save failed: ' + err.message, true);
+            mudError('সেভ হয়নি: ' + err.message, function () { commitSave(); });
             return null;
         }).finally(function () {
             state.busy = false;
+            shell.removeAttribute('aria-busy');
+            ['mudSave', 'mudQatSave'].forEach(function (id) {
+                var btn = $(id);
+                if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); }
+            });
         });
     }
 
     function loadRecord(record) {
-        if (state.dirty && hasContent() && !confirm('বর্তমান অসংরক্ষিত লেখা বাদ যাবে। রেকর্ডটি খুলবেন?')) return;
+        if (state.dirty && hasContent()) {
+            mudConfirm('বর্তমান অসংরক্ষিত লেখা বাদ যাবে। ' + refLabel(record) + ' রেকর্ডটি খুলবেন?', { danger: true, okLabel: 'হ্যাঁ, খুলুন' })
+                .then(function (yes) { if (yes) loadRecordNow(record); });
+            return;
+        }
+        loadRecordNow(record);
+    }
+
+    function loadRecordNow(record) {
         state.lastRange = null;
         body.innerHTML = record.html || '';
         setCur(record.uid);
@@ -941,11 +1086,14 @@
     }
 
     function openRecord(uid) {
-        status('Loading…');
+        status('খোলা হচ্ছে…');
+        if (listBox) listBox.setAttribute('aria-busy', 'true');
         apiGet('get', { uid: uid }).then(function (data) {
             loadRecord(data.record);
         }).catch(function (err) {
-            status('Open failed: ' + err.message, true);
+            mudError('রেকর্ড খোলা যায়নি: ' + err.message, function () { openRecord(uid); });
+        }).finally(function () {
+            if (listBox) listBox.removeAttribute('aria-busy');
         });
     }
 
@@ -963,16 +1111,27 @@
             serial = Number(match[2]);
         } else {
             match = query.match(/^\D*(\d+)\D*$/);
-            if (!match) { status('Enter a serial number, for example 5 or 2026/5.', true); return; }
+            if (!match) {
+                input.setAttribute('aria-invalid', 'true');
+                input.classList.add('is-invalid');
+                status('স্মারক নং লিখুন, যেমন ৫ অথবা ২০২৬/৫।', true);
+                input.focus(); input.select();
+                return;
+            }
             serial = Number(match[1]);
         }
         var found = state.records.filter(function (record) {
             return Number(record.serial) === serial && (!year || Number(record.year) === year);
         });
         if (!found.length) {
+            input.setAttribute('aria-invalid', 'true');
+            input.classList.add('is-invalid');
             status('স্মারক নং ' + bnNum(serial) + ' পাওয়া যায়নি', true);
+            input.focus(); input.select();
             return;
         }
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('is-invalid');
         if (!year && found.length > 1) {
             var currentYear = found.filter(function (record) { return Number(record.year) === new Date().getFullYear(); });
             if (currentYear.length === 1) found = currentYear;
@@ -998,7 +1157,11 @@
             acts.innerHTML = '';
             mkBtn('JSON ডাউনলোড', exportRecords);
             mkBtn('JSON ইম্পোর্ট', function () { if (importFile) importFile.click(); });
-            mkBtn('রিফ্রেশ', function () { loadRecords().then(renderPanel); });
+            mkBtn('রিফ্রেশ', function () {
+                return loadRecords().then(renderPanel).catch(function (err) {
+                    mudError('রেকর্ড লোড হয়নি: ' + err.message);
+                });
+            });
         }
         var query = toEn(($('mudFilter') && $('mudFilter').value) || '').toLowerCase().trim();
         var base = (state.panelBase || state.records).slice();
@@ -1037,11 +1200,25 @@
             cancel.className = 'mud-tbtn';
             cancel.textContent = record.cancelled ? 'সক্রিয় করুন' : 'বাতিল';
             cancel.addEventListener('click', function () {
-                apiPost('cancel', { uid: record.uid, cancelled: !record.cancelled }).then(function (data) {
-                    updateRecordInState(data.record);
-                    renderPanel();
-                    if (state.current === data.record.uid) status(data.record.cancelled ? 'Record cancelled.' : 'Record restored.');
-                }).catch(function (err) { status('Update failed: ' + err.message, true); });
+                var ask = record.cancelled
+                    ? Promise.resolve(true)
+                    : mudConfirm(refLabel(record) + ' রেকর্ডটি বাতিল করবেন?', { danger: true, okLabel: 'হ্যাঁ, বাতিল করুন' });
+                ask.then(function (yes) {
+                    if (!yes) return;
+                    cancel.disabled = true;
+                    cancel.classList.add('is-busy');
+                    cancel.setAttribute('aria-busy', 'true');
+                    apiPost('cancel', { uid: record.uid, cancelled: !record.cancelled }).then(function (data) {
+                        updateRecordInState(data.record);
+                        renderPanel();
+                        status(data.record.cancelled ? 'রেকর্ড বাতিল হয়েছে: ' + refLabel(data.record) : 'রেকর্ড সক্রিয় হয়েছে: ' + refLabel(data.record));
+                    }).catch(function (err) {
+                        cancel.disabled = false;
+                        cancel.classList.remove('is-busy');
+                        cancel.removeAttribute('aria-busy');
+                        mudError('হালনাগাদ হয়নি: ' + err.message);
+                    });
+                });
             });
             rowEl.appendChild(main);
             rowEl.appendChild(cancel);
@@ -1054,7 +1231,19 @@
         button.type = 'button';
         button.className = 'mud-tbtn';
         button.textContent = label;
-        button.addEventListener('click', handler);
+        button.addEventListener('click', function () {
+            var result = handler();
+            if (result && typeof result.finally === 'function') {
+                button.disabled = true;
+                button.classList.add('is-busy');
+                button.setAttribute('aria-busy', 'true');
+                result.finally(function () {
+                    button.disabled = false;
+                    button.classList.remove('is-busy');
+                    button.removeAttribute('aria-busy');
+                });
+            }
+        });
         var acts = $('mudModalActs');
         if (acts) acts.appendChild(button);
     }
@@ -1068,15 +1257,19 @@
         var filter = $('mudFilter');
         if (filter) filter.value = '';
         modal.hidden = false;
+        modalOpened(modal, filter);
         if (!state.loaded) {
-            loadRecords().then(renderPanel).catch(function (err) { status('Load failed: ' + err.message, true); });
+            if (listBox) listBox.innerHTML = '<div class="mud-empty mud-loading" role="status">রেকর্ড লোড হচ্ছে…</div>';
+            loadRecords().then(renderPanel).catch(function (err) {
+                mudError('রেকর্ড লোড হয়নি: ' + err.message, function () { openPanel(base, title); });
+            });
         } else {
             renderPanel();
         }
     }
 
     function closePanel() {
-        if (modal) modal.hidden = true;
+        if (modal && !modal.hidden) { modal.hidden = true; modalClosed(); }
     }
 
     function downloadBlob(blob, name) {
@@ -1091,11 +1284,12 @@
     }
 
     function exportRecords() {
-        apiGet('export').then(function (data) {
+        status('JSON তৈরি হচ্ছে…');
+        return apiGet('export').then(function (data) {
             downloadBlob(new Blob([JSON.stringify(data.data, null, 1)], { type: 'application/json' }), mode === 'reports' ? 'reports.json' : 'sonod.json');
-            status('JSON downloaded');
+            status('JSON ডাউনলোড হয়েছে');
         }).catch(function (err) {
-            status('Export failed: ' + err.message, true);
+            mudError('JSON ডাউনলোড হয়নি: ' + err.message, exportRecords);
         });
     }
 
@@ -1104,7 +1298,7 @@
         file.text().then(function (text) {
             var parsed = JSON.parse(text);
             var rows = Array.isArray(parsed) ? parsed : (parsed.records || (parsed.data && parsed.data.records) || null);
-            if (!rows) throw new Error('No records found in this file.');
+            if (!rows) throw new Error('এই ফাইলে কোনো রেকর্ড পাওয়া যায়নি।');
             return apiPost('import', { records: rows });
         }).then(function (data) {
             return loadRecords().then(function () {
@@ -1113,7 +1307,7 @@
                 status('ইম্পোর্ট: ' + bnNum(counts.add || 0) + ' নতুন, ' + bnNum(counts.upd || 0) + ' হালনাগাদ');
             });
         }).catch(function (err) {
-            status('Import failed: ' + err.message, true);
+            mudError('ইম্পোর্ট হয়নি: ' + err.message);
         }).finally(function () {
             if (importFile) importFile.value = '';
         });
@@ -1157,7 +1351,7 @@
             }
             previewSerial();
             refresh();
-            status('Draft restored');
+            status('খসড়া ফিরিয়ে আনা হয়েছে');
             return draft;
         }).catch(function () { return null; });
     }
@@ -1177,7 +1371,7 @@
     }
 
     function downloadHtml() {
-        status('Preparing HTML…');
+        status('HTML তৈরি হচ্ছে…');
         var cssUrl = new URL('../src/assets/css/my-union-docs.css', location.href).href;
         var fontUrl = new URL('../src/assets/fonts/SolaimanLipi.ttf', location.href).href;
         var logoUrl = new URL('../src/assets/image/union-letterhead-logo.png', location.href).href;
@@ -1196,14 +1390,14 @@
             clone.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
             clone.querySelectorAll('.ph').forEach(function (el) { el.classList.remove('ph'); el.removeAttribute('data-orig'); });
             clone.querySelectorAll('.is-empty').forEach(function (el) { el.classList.remove('is-empty'); });
-            var title = titleOf() || cfg.label || 'Document';
+            var title = titleOf() || cfg.label || 'নথি';
             var html = '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
                 '<title>' + esc(title) + '</title><style>' + css + '</style></head><body class="mud-standalone"><div class="mud-shell"><div class="mud-desk">' +
                 clone.outerHTML + '</div></div></body></html>';
             downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'letter-' + new Date().toISOString().slice(0, 10) + '.html');
-            status('HTML downloaded');
+            status('HTML ডাউনলোড হয়েছে');
         }).catch(function (err) {
-            status('HTML export failed: ' + err.message, true);
+            mudError('HTML ডাউনলোড হয়নি: ' + err.message, downloadHtml);
         });
     }
 
@@ -1273,7 +1467,7 @@
         [10, 11, 12, 13, 14, 16, 18, 20, 24, 28].forEach(function (pt) {
             var option = document.createElement('option');
             option.value = String(pt);
-            option.textContent = pt + ' pt';
+            option.textContent = bnNum(pt) + ' pt';
             if (pt === 13) option.selected = true;
             fontSize.appendChild(option);
         });
@@ -1356,7 +1550,10 @@
     if ($('mudQatSave')) $('mudQatSave').addEventListener('click', commitSave);
     if ($('mudSave')) $('mudSave').addEventListener('click', commitSave);
     if ($('mudSearchGo')) $('mudSearchGo').addEventListener('click', doSearch);
-    if ($('mudSearch')) $('mudSearch').addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } });
+    if ($('mudSearch')) {
+        $('mudSearch').addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } });
+        $('mudSearch').addEventListener('input', function () { this.removeAttribute('aria-invalid'); this.classList.remove('is-invalid'); });
+    }
     if ($('mudList')) $('mudList').addEventListener('click', function () { openPanel(null); });
     if ($('mudSignature')) $('mudSignature').addEventListener('click', insertSignature);
     if ($('mudTemplate')) $('mudTemplate').addEventListener('change', function () { var value = this.value; this.value = ''; insertTemplate(value); });
@@ -1400,8 +1597,9 @@
     });
     if ($('mudDownload')) $('mudDownload').addEventListener('click', downloadHtml);
     if ($('mudNew')) $('mudNew').addEventListener('click', function () {
-        if (!confirm('Clear the letter body and start a new letter?')) return;
-        startLetter(true, true);
+        if (!hasContent()) { startLetter(true, true); return; }
+        mudConfirm('বর্তমান লেখা মুছে নতুন চিঠি শুরু করবেন?', { danger: true, okLabel: 'হ্যাঁ, নতুন শুরু করুন' })
+            .then(function (yes) { if (yes) startLetter(true, true); });
     });
     if ($('mudModalClose')) $('mudModalClose').addEventListener('click', closePanel);
     if ($('mudFilter')) $('mudFilter').addEventListener('input', renderPanel);
@@ -1423,7 +1621,7 @@
         else refresh();
         previewSerial();
     }).catch(function (err) {
-        status('Load failed: ' + err.message, true);
+        mudError('রেকর্ড লোড হয়নি: ' + err.message, function () { location.reload(); });
         startLetter(false, true);
     });
 })();

@@ -10,13 +10,13 @@ $muSubtitle = $muSubtitle ?? 'এই বিভাগটি শীঘ্রই �
     <div class="muf-head">
         <div class="muf-head-icon"><?= muf_icon('clock') ?></div>
         <div class="muf-head-text">
-            <h1>My Union – <?= e($muLabel) ?></h1>
+            <h1>আমার ইউনিয়ন – <?= e($muLabel) ?></h1>
             <p><?= e($muSubtitle) ?></p>
         </div>
-        <nav class="muf-crumb-pill" aria-label="Breadcrumb">
-            <a href="index.php" aria-label="Dashboard"><?= muf_icon('home') ?></a>
+        <nav class="muf-crumb-pill" aria-label="ব্রেডক্রাম্ব">
+            <a href="index.php" aria-label="ড্যাশবোর্ড"><?= muf_icon('home') ?></a>
             <span class="muf-sep"><?= muf_icon('chevron') ?></span>
-            <a href="my-union-chairman.php">My Union</a>
+            <a href="my-union.php">আমার ইউনিয়ন</a>
             <span class="muf-sep"><?= muf_icon('chevron') ?></span>
             <span class="muf-now"><?= e($muLabel) ?></span>
         </nav>
@@ -25,8 +25,8 @@ $muSubtitle = $muSubtitle ?? 'এই বিভাগটি শীঘ্রই �
     <div class="muf-card">
         <div class="muf-soon">
             <span class="muf-soon-icon"><?= muf_icon('clock') ?></span>
-            <h2>Coming Soon</h2>
-            <p>The <?= e($muLabel) ?> section is under construction. It will open here once it is ready.</p>
+            <h2>শীঘ্রই আসছে</h2>
+            <p><?= e($muLabel) ?> বিভাগটি তৈরি হচ্ছে। প্রস্তুত হলেই এখানে চালু হবে।</p>
         </div>
     </div>
 </div>

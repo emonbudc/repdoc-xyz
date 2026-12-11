@@ -6,7 +6,7 @@ require_once dirname(__DIR__) . '/src/my_union.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        repdoc_union_done('error', 'Session expired — please try again.', 'my-union-files.php');
+        repdoc_union_done('error', 'সেশন শেষ হয়ে গেছে — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', 'my-union-files.php');
     }
 
     $action = (string) ($_POST['action'] ?? '');
@@ -14,7 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     $filesRoot = repdoc_union_files_root();
     if (!is_dir($filesRoot) && !@mkdir($filesRoot, 0755, true)) {
-        repdoc_union_done('error', 'Storage folder is not writable: love/my-union/chairman/files', 'my-union-files.php');
+        repdoc_union_done('error', 'স্টোরেজ ফোল্ডারে লেখা যাচ্ছে না।', 'my-union-files.php');
     }
 
     $currentDir = repdoc_union_resolve_path($rel);
@@ -34,11 +34,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'add-program') {
         $added = repdoc_union_program_add((string) ($_POST['program'] ?? ''));
         if (!$added['ok']) {
-            repdoc_union_done('error', (string) ($added['error'] ?? 'Could not add the program.'), 'my-union-files.php');
+            repdoc_union_done('error', (string) ($added['error'] ?? 'প্রোগ্রাম যোগ করা যায়নি।'), 'my-union-files.php', 'program');
         }
 
         $type = 'ok';
-        $message = 'Program added: ' . $added['name'];
+        $message = 'প্রোগ্রাম যোগ হয়েছে: ' . $added['name'];
         $files = $_FILES['files'] ?? null;
         if (is_array($files) && isset($files['name'])) {
             $first = is_array($files['name']) ? (string) ($files['name'][0] ?? '') : (string) $files['name'];
@@ -58,7 +58,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $id = (string) ($_POST['program_id'] ?? '');
         $dir = repdoc_union_program_dir($id);
         if ($dir === null) {
-            repdoc_union_done('error', 'Program not found.', 'my-union-files.php');
+            repdoc_union_done('error', 'প্রোগ্রামটি পাওয়া যায়নি।', 'my-union-files.php');
         }
         $summary = repdoc_union_upload_result(repdoc_union_store_uploads($_FILES['files'] ?? [], $dir));
         repdoc_union_done($summary['type'], $summary['message'], 'my-union-files.php?program=' . rawurlencode($id));
@@ -69,16 +69,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $dir = repdoc_union_program_dir($id);
         $file = repdoc_union_normalize_path((string) ($_POST['file'] ?? ''));
         if ($dir === null || $file === '' || str_contains($file, '/')) {
-            repdoc_union_done('error', 'File not found.', 'my-union-files.php');
+            repdoc_union_done('error', 'ফাইলটি পাওয়া যায়নি।', 'my-union-files.php');
         }
         $abs = realpath($dir . DIRECTORY_SEPARATOR . $file);
         if ($abs === false || !is_file($abs) || !str_starts_with($abs, $dir . DIRECTORY_SEPARATOR)) {
-            repdoc_union_done('error', 'File not found.', 'my-union-files.php');
+            repdoc_union_done('error', 'ফাইলটি পাওয়া যায়নি।', 'my-union-files.php');
         }
         if (!@unlink($abs)) {
-            repdoc_union_done('error', 'Could not delete the file.', 'my-union-files.php');
+            repdoc_union_done('error', 'ফাইলটি মুছে ফেলা যায়নি।', 'my-union-files.php');
         }
-        repdoc_union_done('ok', 'File deleted: ' . basename($abs), 'my-union-files.php?program=' . rawurlencode($id));
+        repdoc_union_done('ok', 'ফাইল মুছে ফেলা হয়েছে: ' . basename($abs), 'my-union-files.php?program=' . rawurlencode($id));
     }
 
     if ($action === 'delete-program') {
@@ -92,40 +92,40 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
         if ($name === '' || !repdoc_union_program_remove($id)) {
-            repdoc_union_done('error', 'Program not found.', 'my-union-files.php');
+            repdoc_union_done('error', 'প্রোগ্রামটি পাওয়া যায়নি।', 'my-union-files.php');
         }
-        repdoc_union_done('ok', 'Program deleted: ' . $name, 'my-union-files.php');
+        repdoc_union_done('ok', 'প্রোগ্রাম মুছে ফেলা হয়েছে: ' . $name, 'my-union-files.php');
     }
 
     if ($action === 'mkdir') {
         $name = repdoc_union_safe_name((string) ($_POST['folder'] ?? ''));
         if ($name === '') {
-            repdoc_union_done('error', 'Folder name is not usable.', $back);
+            repdoc_union_done('error', 'এই ফোল্ডারের নাম ব্যবহার করা যাচ্ছে না — অন্য নাম দিন।', $back, 'folder');
         }
         $target = $currentDir . '/' . $name;
         if (file_exists($target)) {
-            repdoc_union_done('error', 'A file or folder with that name already exists.', $back);
+            repdoc_union_done('error', 'এই নামে একটি ফাইল বা ফোল্ডার আগেই আছে।', $back, 'folder');
         }
         if (!@mkdir($target, 0755)) {
-            repdoc_union_done('error', 'Could not create the folder.', $back);
+            repdoc_union_done('error', 'ফোল্ডার তৈরি করা যায়নি।', $back, 'folder');
         }
-        repdoc_union_done('ok', 'Folder created: ' . $name, $back);
+        repdoc_union_done('ok', 'ফোল্ডার তৈরি হয়েছে: ' . $name, $back);
     }
 
     if ($action === 'delete') {
         $targetRel = repdoc_union_normalize_path((string) ($_POST['target'] ?? ''));
         $target = repdoc_union_resolve_path($targetRel);
         if ($targetRel === '' || $target === null || $target === repdoc_union_files_root()) {
-            repdoc_union_done('error', 'Nothing to delete.', $back);
+            repdoc_union_done('error', 'মুছে ফেলার মতো কিছু পাওয়া যায়নি।', $back);
         }
         $wasDir = is_dir($target);
         $name = basename($target);
         if (!repdoc_union_delete_tree($target)) {
-            repdoc_union_done('error', 'Could not delete: ' . $name, $back);
+            repdoc_union_done('error', 'মুছে ফেলা যায়নি: ' . $name, $back);
         }
         $parent = strpos($targetRel, '/') !== false ? substr($targetRel, 0, strrpos($targetRel, '/')) : '';
         $parentUrl = 'my-union-files.php' . ($parent !== '' ? '?path=' . rawurlencode($parent) : '');
-        repdoc_union_done('ok', ($wasDir ? 'Folder deleted: ' : 'File deleted: ') . $name, $parentUrl);
+        repdoc_union_done('ok', ($wasDir ? 'ফোল্ডার মুছে ফেলা হয়েছে: ' : 'ফাইল মুছে ফেলা হয়েছে: ') . $name, $parentUrl);
     }
 
     if ($action === 'delete-many') {
@@ -146,8 +146,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $failed++;
             }
         }
-        $message = $doneCount . ' item' . ($doneCount === 1 ? '' : 's') . ' deleted';
-        if ($failed > 0) $message .= ' · ' . $failed . ' failed';
+        $message = repdoc_union_bn_digits((string) $doneCount) . 'টি আইটেম মুছে ফেলা হয়েছে';
+        if ($failed > 0) $message .= ' · ' . repdoc_union_bn_digits((string) $failed) . 'টি ব্যর্থ';
         repdoc_union_done($failed > 0 ? 'warn' : 'ok', $message, $back);
     }
 
@@ -158,27 +158,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $source = repdoc_union_resolve_path($targetRel);
         $destDir = repdoc_union_resolve_path($destRel);
         if ($targetRel === '' || $source === null || !file_exists($source) || $source === repdoc_union_files_root()) {
-            repdoc_union_done('error', 'Item not found.', $back);
+            repdoc_union_done('error', 'আইটেমটি পাওয়া যায়নি।', $back);
         }
         if ($destDir === null || !is_dir($destDir)) {
-            repdoc_union_done('error', 'Destination folder not found.', $back);
+            repdoc_union_done('error', 'গন্তব্য ফোল্ডার পাওয়া যায়নি।', $back, 'dest');
         }
         $sourceReal = realpath($source);
         $destReal = realpath($destDir);
         if ($sourceReal === false || $destReal === false) {
-            repdoc_union_done('error', 'Could not resolve the paths.', $back);
+            repdoc_union_done('error', 'পথ খুঁজে পাওয়া যায়নি।', $back);
         }
         if (is_dir($sourceReal) && ($destReal === $sourceReal || str_starts_with($destReal . DIRECTORY_SEPARATOR, $sourceReal . DIRECTORY_SEPARATOR))) {
-            repdoc_union_done('error', 'Cannot move a folder into itself.', $back);
+            repdoc_union_done('error', 'ফোল্ডারকে তার নিজের ভেতরে সরানো যাবে না।', $back, 'dest');
         }
         $targetAbs = $destDir . DIRECTORY_SEPARATOR . basename($source);
         if (file_exists($targetAbs)) {
-            repdoc_union_done('error', 'Destination already has an item named ' . basename($source) . '.', $back);
+            repdoc_union_done('error', 'গন্তব্যে “' . basename($source) . '” নামে একটি আইটেম আগেই আছে।', $back, 'dest');
         }
         if (!@rename($source, $targetAbs)) {
-            repdoc_union_done('error', 'Could not move: ' . basename($source), $back);
+            repdoc_union_done('error', 'সরানো যায়নি: ' . basename($source), $back);
         }
-        repdoc_union_done('ok', 'Moved: ' . basename($source), $back);
+        repdoc_union_done('ok', 'সরানো হয়েছে: ' . basename($source), $back);
     }
 
     redirect('my-union-files.php');
@@ -242,14 +242,14 @@ if (is_dir($filesRoot)) {
     }
 }
 
-$crumbNow = $activeProgram !== null ? $activeProgram['name'] : ($path !== '' ? basename($path) : 'Programs');
+$crumbNow = $activeProgram !== null ? $activeProgram['name'] : ($path !== '' ? basename($path) : 'প্রোগ্রামসমূহ');
 
 
-admin_page_start('My Union — Files', 'my-union-files.php');
+admin_page_start('আমার ইউনিয়ন — ফাইলসমূহ', 'my-union-files.php');
 admin_notice();
 ?>
 
-<div class="admin-pill-tab" role="tablist" aria-label="My Union">
+<div class="admin-pill-tab" role="tablist" aria-label="আমার ইউনিয়ন">
     <a href="my-union.php" role="tab" aria-selected="false">ওভারভিউ</a>
     <a href="my-union.php?tab=staff" role="tab" aria-selected="false">স্টাফ</a>
     <a class="is-active" href="my-union-files.php" role="tab" aria-selected="true">ফাইলসমূহ</a>
@@ -260,18 +260,18 @@ admin_notice();
     <div class="muf-head">
         <div class="muf-head-icon"><?= muf_icon('folder') ?></div>
         <div class="muf-head-text">
-            <h1>My Union – Files</h1>
+            <h1>আমার ইউনিয়ন – ফাইলসমূহ</h1>
             <p>আপনার ইউনিয়নের সকল ফাইল এখানে পরিচালনা করুন</p>
         </div>
-        <nav class="muf-crumb-pill" aria-label="Breadcrumb">
-            <a href="my-union-files.php" data-mu-nav aria-label="Files home"><?= muf_icon('home') ?></a>
+        <nav class="muf-crumb-pill" aria-label="ব্রেডক্রাম্ব">
+            <a href="my-union-files.php" data-mu-nav aria-label="ফাইলের মূল পেজ"><?= muf_icon('home') ?></a>
             <?php if ($activeProgram !== null || $path !== ''): ?>
-                <a href="my-union-files.php" data-mu-nav>Programs</a>
+                <a href="my-union-files.php" data-mu-nav>প্রোগ্রামসমূহ</a>
                 <span class="muf-sep"><?= muf_icon('chevron') ?></span>
                 <span class="muf-now"><?= e($crumbNow) ?></span>
             <?php else: ?>
                 <span class="muf-sep"><?= muf_icon('chevron') ?></span>
-                <span class="muf-now">Programs</span>
+                <span class="muf-now">প্রোগ্রামসমূহ</span>
             <?php endif; ?>
         </nav>
     </div>
@@ -282,12 +282,12 @@ admin_notice();
                 <span class="muf-tile muf-tile-cyan"><?= muf_icon('file') ?></span>
                 <h2 class="muf-card-title"><?= e($activeProgram['name']) ?></h2>
                 <div class="muf-detail-actions">
-                    <a class="muf-btn muf-btn-outline" href="my-union-files.php" data-mu-nav>All programs</a>
-                    <form method="post" data-live action="my-union-files.php" data-confirm="এই প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন?" data-confirm-danger>
+                    <a class="muf-btn muf-btn-outline" href="my-union-files.php" data-mu-nav>সব প্রোগ্রাম</a>
+                    <form method="post" data-live action="my-union-files.php" data-confirm="“<?= e($activeProgram['name']) ?>” প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete-program">
                         <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
-                        <button type="submit" class="muf-btn muf-btn-danger"><?= muf_icon('trash') ?> Delete program</button>
+                        <button type="submit" class="muf-btn muf-btn-danger"><?= muf_icon('trash') ?> প্রোগ্রাম মুছুন</button>
                     </form>
                 </div>
             </div>
@@ -297,22 +297,22 @@ admin_notice();
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-program-files">
                     <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
-                    <span class="muf-tool-label">Add files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</span>
+                    <span class="muf-tool-label">ফাইল যোগ করুন — ছবি, PDF, Word/Excel/PowerPoint, zip বা txt — প্রতিটি সর্বোচ্চ ২০ MB</span>
                     <label class="muf-filepick">
-                        <input class="muf-file-input" type="file" name="files[]" multiple required onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+' files':(this.files.length?this.files[0].name:'No file chosen');}">
-                        <span class="muf-filepick-btn">Choose files</span>
-                        <span class="muf-filepick-name">No file chosen</span>
+                        <input class="muf-file-input" type="file" name="files[]" multiple required aria-label="আপলোডের ফাইল বাছুন" onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+'টি ফাইল':(this.files.length?this.files[0].name:'কোনো ফাইল বাছাই করা হয়নি');}">
+                        <span class="muf-filepick-btn">ফাইল বাছুন</span>
+                        <span class="muf-filepick-name">কোনো ফাইল বাছাই করা হয়নি</span>
                     </label>
-                    <button type="submit" class="muf-btn muf-btn-primary"><?= muf_icon('cloud') ?> Upload files</button>
+                    <button type="submit" class="muf-btn muf-btn-primary"><?= muf_icon('cloud') ?> ফাইল আপলোড</button>
                 </form>
             </div>
 
             <?php if ($activeProgram['files'] === []): ?>
-                <div class="muf-empty">No files in this program yet.</div>
+                <div class="muf-empty">এই প্রোগ্রামে এখনো কোনো ফাইল নেই।</div>
             <?php else: ?>
                 <div class="muf-table-wrap">
                     <table class="muf-table">
-                        <thead><tr><th>File</th><th>Size</th><th>Modified</th><th></th></tr></thead>
+                        <thead><tr><th>ফাইল</th><th>আকার</th><th>পরিবর্তন</th><th><span class="muf-sr-only">অ্যাকশন</span></th></tr></thead>
                         <tbody>
                         <?php foreach ($activeProgram['files'] as $file): ?>
                             <tr>
@@ -322,18 +322,18 @@ admin_notice();
                                     </span>
                                 </td>
                                 <td class="muf-size"><?= e(repdoc_union_human_size($file['size'])) ?></td>
-                                <td class="muf-mod"><?= $file['mtime'] > 0 ? e(date('d-m-Y H:i', $file['mtime'])) : '—' ?></td>
+                                <td class="muf-mod"><?= $file['mtime'] > 0 ? e(repdoc_union_bn_digits(date('d-m-Y H:i', $file['mtime']))) : '—' ?></td>
                                 <td class="muf-actions-cell">
                                     <div class="muf-menu-wrap">
-                                        <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
+                                        <button type="button" class="muf-kebab" data-muf-menu aria-label="অ্যাকশন" aria-haspopup="true" aria-expanded="false"><?= muf_icon('dots') ?></button>
                                         <div class="muf-menu" hidden>
-                                            <a class="muf-menu-item" href="my-union-file.php?kind=program&amp;id=<?= e(rawurlencode($activeProgram['id'])) ?>&amp;file=<?= e(rawurlencode($file['name'])) ?>"><?= muf_icon('download') ?> Download</a>
-                                            <form method="post" data-live action="my-union-files.php" data-confirm="এই ফাইলটি মুছে ফেলবেন?" data-confirm-danger>
+                                            <a class="muf-menu-item" href="my-union-file.php?kind=program&amp;id=<?= e(rawurlencode($activeProgram['id'])) ?>&amp;file=<?= e(rawurlencode($file['name'])) ?>"><?= muf_icon('download') ?> ডাউনলোড</a>
+                                            <form method="post" data-live action="my-union-files.php" data-confirm="“<?= e($file['name']) ?>” ফাইলটি মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete-program-file">
                                                 <input type="hidden" name="program_id" value="<?= e($activeProgram['id']) ?>">
                                                 <input type="hidden" name="file" value="<?= e($file['name']) ?>">
-                                                <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> Delete</button>
+                                                <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> মুছুন</button>
                                             </form>
                                         </div>
                                     </div>
@@ -347,39 +347,39 @@ admin_notice();
         </div>
     <?php else: ?>
         <div class="muf-card">
-            <div class="muf-tabs" role="tablist" aria-label="Programs view">
-                <button type="button" class="muf-tab is-active" data-muf-tab="cards" role="tab" aria-selected="true"><?= muf_icon('grid') ?> Cards</button>
-                <button type="button" class="muf-tab" data-muf-tab="list" role="tab" aria-selected="false"><?= muf_icon('list') ?> List</button>
+            <div class="muf-tabs" role="tablist" aria-label="প্রোগ্রাম দেখার ধরন">
+                <button type="button" class="muf-tab is-active" data-muf-tab="cards" role="tab" aria-selected="true"><?= muf_icon('grid') ?> কার্ড</button>
+                <button type="button" class="muf-tab" data-muf-tab="list" role="tab" aria-selected="false"><?= muf_icon('list') ?> তালিকা</button>
             </div>
 
             <form class="muf-addform" id="mufAddForm" method="post" data-live action="my-union-files.php" enctype="multipart/form-data">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="add-program">
                 <div class="muf-field">
-                    <label for="mufProgramName">Program name:</label>
-                    <input class="muf-input" id="mufProgramName" type="text" name="program" maxlength="120" placeholder="Program name" required>
+                    <label for="mufProgramName">প্রোগ্রামের নাম</label>
+                    <input class="muf-input" id="mufProgramName" type="text" name="program" maxlength="120" placeholder="প্রোগ্রামের নাম লিখুন" required>
                 </div>
                 <div class="muf-field">
-                    <label>Related files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</label>
+                    <span class="muf-tool-label" id="mufRelatedLabel">সংশ্লিষ্ট ফাইল — ছবি, PDF, Word/Excel/PowerPoint, zip বা txt — প্রতিটি সর্বোচ্চ ২০ MB</span>
                     <label class="muf-filepick">
-                        <input class="muf-file-input" type="file" name="files[]" multiple onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+' files':(this.files.length?this.files[0].name:'No file chosen');}">
-                        <span class="muf-filepick-btn">Choose files</span>
-                        <span class="muf-filepick-name">No file chosen</span>
+                        <input class="muf-file-input" type="file" name="files[]" multiple aria-labelledby="mufRelatedLabel" onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+'টি ফাইল':(this.files.length?this.files[0].name:'কোনো ফাইল বাছাই করা হয়নি');}">
+                        <span class="muf-filepick-btn">ফাইল বাছুন</span>
+                        <span class="muf-filepick-name">কোনো ফাইল বাছাই করা হয়নি</span>
                     </label>
                 </div>
-                <button type="submit" class="muf-btn muf-btn-primary"><?= muf_icon('plus') ?> Add program</button>
+                <button type="submit" class="muf-btn muf-btn-primary"><?= muf_icon('plus') ?> প্রোগ্রাম যোগ করুন</button>
             </form>
         </div>
 
         <div class="muf-card" id="mufProgCards">
             <div class="muf-card-head">
                 <span class="muf-tile muf-tile-cyan"><?= muf_icon('file') ?></span>
-                <h2 class="muf-card-title">Programs <span>(<?= number_format(count($programs)) ?>)</span></h2>
-                <button type="button" class="muf-viewall" data-muf-tab-go="list">View all <?= muf_icon('arrow') ?></button>
+                <h2 class="muf-card-title">প্রোগ্রামসমূহ <span>(<?= e(repdoc_union_bn_digits((string) count($programs))) ?>)</span></h2>
+                <button type="button" class="muf-viewall" data-muf-tab-go="list">সব দেখুন <?= muf_icon('arrow') ?></button>
             </div>
 
             <?php if ($programs === []): ?>
-                <div class="muf-empty">No programs yet — add the first one above.</div>
+                <div class="muf-empty">এখনো কোনো প্রোগ্রাম নেই — উপরে প্রথমটি যোগ করুন।</div>
             <?php else: ?>
                 <?php foreach (array_slice($programs, 0, 3) as $program): ?>
                     <div class="muf-prog">
@@ -388,20 +388,20 @@ admin_notice();
                             <p class="muf-prog-name"><?= e($program['name']) ?></p>
                             <div class="muf-prog-meta">
                                 <?= muf_icon('calendar') ?>
-                                <?= number_format(count($program['files'])) ?> files • created <?= (int) $program['created'] > 0 ? e(date('d-m-Y', (int) $program['created'])) : '—' ?>
+                                <?= e(repdoc_union_bn_digits((string) count($program['files']))) ?>টি ফাইল • তৈরি <?= (int) $program['created'] > 0 ? e(repdoc_union_bn_digits(date('d-m-Y', (int) $program['created']))) : '—' ?>
                             </div>
                         </div>
                         <div class="muf-prog-actions">
-                            <a class="muf-open" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav>Open <?= muf_icon('external') ?></a>
+                            <a class="muf-open" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav>খুলুন <?= muf_icon('external') ?></a>
                             <div class="muf-menu-wrap">
-                                <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
+                                <button type="button" class="muf-kebab" data-muf-menu aria-label="অ্যাকশন" aria-haspopup="true" aria-expanded="false"><?= muf_icon('dots') ?></button>
                                 <div class="muf-menu" hidden>
-                                    <a class="muf-menu-item" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav><?= muf_icon('external') ?> Open</a>
-                                    <form method="post" data-live action="my-union-files.php" data-confirm="এই প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন?" data-confirm-danger>
+                                    <a class="muf-menu-item" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav><?= muf_icon('external') ?> খুলুন</a>
+                                    <form method="post" data-live action="my-union-files.php" data-confirm="“<?= e($program['name']) ?>” প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete-program">
                                         <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
-                                        <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> Delete program</button>
+                                        <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> প্রোগ্রাম মুছুন</button>
                                     </form>
                                 </div>
                             </div>
@@ -414,15 +414,15 @@ admin_notice();
         <div class="muf-card" id="mufProgList" hidden>
             <div class="muf-card-head">
                 <span class="muf-tile muf-tile-cyan"><?= muf_icon('file') ?></span>
-                <h2 class="muf-card-title">All Programs <span>(<?= number_format(count($programs)) ?>)</span></h2>
-                <button type="button" class="muf-viewall" data-muf-tab-go="cards">Cards view <?= muf_icon('grid') ?></button>
+                <h2 class="muf-card-title">সব প্রোগ্রাম <span>(<?= e(repdoc_union_bn_digits((string) count($programs))) ?>)</span></h2>
+                <button type="button" class="muf-viewall" data-muf-tab-go="cards">কার্ড ভিউ <?= muf_icon('grid') ?></button>
             </div>
             <?php if ($programs === []): ?>
-                <div class="muf-empty">No programs yet.</div>
+                <div class="muf-empty">এখনো কোনো প্রোগ্রাম নেই।</div>
             <?php else: ?>
                 <div class="muf-table-wrap">
                     <table class="muf-table">
-                        <thead><tr><th>Program</th><th>Files</th><th>Created</th><th></th></tr></thead>
+                        <thead><tr><th>প্রোগ্রাম</th><th>ফাইল</th><th>তৈরি</th><th><span class="muf-sr-only">অ্যাকশন</span></th></tr></thead>
                         <tbody>
                         <?php foreach ($programs as $program): ?>
                             <tr>
@@ -431,18 +431,18 @@ admin_notice();
                                         <?= muf_icon('file', 'muf-svg is-file') ?><?= e($program['name']) ?>
                                     </a>
                                 </td>
-                                <td class="muf-size"><?= number_format(count($program['files'])) ?></td>
-                                <td class="muf-mod"><?= (int) $program['created'] > 0 ? e(date('d-m-Y', (int) $program['created'])) : '—' ?></td>
+                                <td class="muf-size"><?= e(repdoc_union_bn_digits((string) count($program['files']))) ?></td>
+                                <td class="muf-mod"><?= (int) $program['created'] > 0 ? e(repdoc_union_bn_digits(date('d-m-Y', (int) $program['created']))) : '—' ?></td>
                                 <td class="muf-actions-cell">
                                     <div class="muf-menu-wrap">
-                                        <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
+                                        <button type="button" class="muf-kebab" data-muf-menu aria-label="অ্যাকশন" aria-haspopup="true" aria-expanded="false"><?= muf_icon('dots') ?></button>
                                         <div class="muf-menu" hidden>
-                                            <a class="muf-menu-item" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav><?= muf_icon('external') ?> Open</a>
-                                            <form method="post" data-live action="my-union-files.php" data-confirm="এই প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন?" data-confirm-danger>
+                                            <a class="muf-menu-item" href="my-union-files.php?program=<?= e(rawurlencode($program['id'])) ?>" data-mu-nav><?= muf_icon('external') ?> খুলুন</a>
+                                            <form method="post" data-live action="my-union-files.php" data-confirm="“<?= e($program['name']) ?>” প্রোগ্রাম ও এর সব ফাইল মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete-program">
                                                 <input type="hidden" name="program_id" value="<?= e($program['id']) ?>">
-                                                <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> Delete program</button>
+                                                <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> প্রোগ্রাম মুছুন</button>
                                             </form>
                                         </div>
                                     </div>
@@ -458,8 +458,8 @@ admin_notice();
         <div class="muf-card muf-files-card" id="mufFilesCard">
             <div class="muf-card-head">
                 <span class="muf-tile muf-tile-purple"><?= muf_icon('folder') ?></span>
-                <h2 class="muf-card-title">Files <span>(<?= number_format(count($entries)) ?> ITEMS)</span></h2>
-                <button type="button" class="muf-newfolder" data-muf-newfolder><?= muf_icon('folder-plus') ?> New folder</button>
+                <h2 class="muf-card-title">ফাইলসমূহ <span>(<?= e(repdoc_union_bn_digits((string) count($entries))) ?>টি)</span></h2>
+                <button type="button" class="muf-newfolder" data-muf-newfolder><?= muf_icon('folder-plus') ?> নতুন ফোল্ডার</button>
             </div>
 
             <div class="muf-toolbar">
@@ -467,18 +467,18 @@ admin_notice();
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-files">
                     <input type="hidden" name="path" value="<?= e($path) ?>">
-                    <span class="muf-tool-label">Upload files — images, PDF, Word/Excel/PowerPoint, zip or txt — max 20 MB each</span>
+                    <span class="muf-tool-label">ফাইল আপলোড করুন — ছবি, PDF, Word/Excel/PowerPoint, zip বা txt — প্রতিটি সর্বোচ্চ ২০ MB</span>
                     <label class="muf-filepick">
-                        <input class="muf-file-input" type="file" name="files[]" multiple required onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+' files':(this.files.length?this.files[0].name:'No file chosen');}">
-                        <span class="muf-filepick-btn">Choose files</span>
-                        <span class="muf-filepick-name">No file chosen</span>
+                        <input class="muf-file-input" type="file" name="files[]" multiple required aria-label="আপলোডের ফাইল বাছুন" onchange="var n=this.parentNode.querySelector('.muf-filepick-name');if(n){n.textContent=this.files.length>1?this.files.length+'টি ফাইল':(this.files.length?this.files[0].name:'কোনো ফাইল বাছাই করা হয়নি');}">
+                        <span class="muf-filepick-btn">ফাইল বাছুন</span>
+                        <span class="muf-filepick-name">কোনো ফাইল বাছাই করা হয়নি</span>
                     </label>
                 </form>
 
-                <button type="submit" form="" class="muf-btn muf-btn-primary" data-muf-upload-trigger><?= muf_icon('cloud') ?> Upload</button>
+                <button type="submit" form="" class="muf-btn muf-btn-primary" data-muf-upload-trigger><?= muf_icon('cloud') ?> আপলোড</button>
 
-                <input class="muf-input" id="mufFolderName" type="text" name="folder" form="mufMkdirForm" maxlength="120" placeholder="Folder name" required>
-                <button type="submit" form="mufMkdirForm" class="muf-btn muf-btn-outline"><?= muf_icon('folder-plus') ?> Create folder</button>
+                <label class="muf-sr-only" for="mufFolderName">নতুন ফোল্ডারের নাম</label><input class="muf-input" id="mufFolderName" type="text" name="folder" form="mufMkdirForm" maxlength="120" placeholder="ফোল্ডারের নাম লিখুন" required>
+                <button type="submit" form="mufMkdirForm" class="muf-btn muf-btn-outline"><?= muf_icon('folder-plus') ?> ফোল্ডার তৈরি করুন</button>
             </div>
 
             <form id="mufMkdirForm" method="post" data-live action="my-union-files.php" hidden>
@@ -489,7 +489,7 @@ admin_notice();
 
             <?php if ($path !== ''): ?>
                 <div class="muf-path">
-                    <a href="my-union-files.php" data-mu-nav>Files</a>
+                    <a href="my-union-files.php" data-mu-nav>ফাইলসমূহ</a>
                     <?php
                     $crumbRel = '';
                     foreach (explode('/', $path) as $crumbPart):
@@ -502,24 +502,24 @@ admin_notice();
             <?php endif; ?>
 
             <div class="muf-bulk">
-                <span><span data-muf-count>0</span> selected</span>
-                <button type="submit" form="mufBulkForm" class="muf-btn muf-btn-danger"><?= muf_icon('trash') ?> Delete selected</button>
-                <button type="button" class="muf-btn muf-btn-ghost" data-muf-cancel>Cancel</button>
+                <span><span data-muf-count>০</span>টি বাছাই করা</span>
+                <button type="submit" form="mufBulkForm" class="muf-btn muf-btn-danger"><?= muf_icon('trash') ?> বাছাই করা মুছুন</button>
+                <button type="button" class="muf-btn muf-btn-ghost" data-muf-cancel>বাতিল</button>
             </div>
 
             <?php if ($entries === []): ?>
-                <div class="muf-empty">No files or folders here yet.</div>
+                <div class="muf-empty">এখানে এখনো কোনো ফাইল বা ফোল্ডার নেই।</div>
             <?php else: ?>
                 <div class="muf-table-wrap">
                     <table class="muf-table" id="mufFilesTable">
                         <thead>
                             <tr>
                                 <th class="muf-check"></th>
-                                <th><button type="button" class="muf-sort" data-muf-sort="name">Name <span class="muf-arrow">↕</span></button></th>
-                                <th><button type="button" class="muf-sort" data-muf-sort="type">Type <span class="muf-arrow">↕</span></button></th>
-                                <th><button type="button" class="muf-sort" data-muf-sort="size">Size <span class="muf-arrow">↕</span></button></th>
-                                <th><button type="button" class="muf-sort" data-muf-sort="mtime">Modified <span class="muf-arrow">↕</span></button></th>
-                                <th><button type="button" class="muf-kebab" data-muf-selectall aria-label="Select multiple"><?= muf_icon('dots') ?></button></th>
+                                <th><button type="button" class="muf-sort" data-muf-sort="name">নাম <span class="muf-arrow">↕</span></button></th>
+                                <th><button type="button" class="muf-sort" data-muf-sort="type">ধরন <span class="muf-arrow">↕</span></button></th>
+                                <th><button type="button" class="muf-sort" data-muf-sort="size">আকার <span class="muf-arrow">↕</span></button></th>
+                                <th><button type="button" class="muf-sort" data-muf-sort="mtime">পরিবর্তন <span class="muf-arrow">↕</span></button></th>
+                                <th><button type="button" class="muf-kebab" data-muf-selectall aria-label="একাধিক বাছাই করুন"><?= muf_icon('dots') ?></button></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -529,7 +529,7 @@ admin_notice();
                             $entryDownload = 'my-union-file.php?path=' . rawurlencode($entryRel);
                         ?>
                             <tr data-name="<?= e(mb_strtolower($entry['name'])) ?>" data-type="<?= e($entryType !== '' ? $entryType : 'file') ?>" data-size="<?= (int) $entry['size'] ?>" data-mtime="<?= (int) $entry['mtime'] ?>">
-                                <td class="muf-check"><input class="muf-checkbox" type="checkbox" name="targets[]" value="<?= e($entryRel) ?>" form="mufBulkForm"></td>
+                                <td class="muf-check"><input class="muf-checkbox" type="checkbox" name="targets[]" value="<?= e($entryRel) ?>" form="mufBulkForm" aria-label="“<?= e($entry['name']) ?>” বাছাই করুন"></td>
                                 <td>
                                     <?php if ($entry['dir']): ?>
                                         <a class="muf-name" href="my-union-files.php?path=<?= e(rawurlencode($entryRel)) ?>" data-mu-nav>
@@ -542,32 +542,32 @@ admin_notice();
                                 <td>
                                     <span class="muf-type">
                                         <?php if ($entry['dir']): ?>
-                                            <?= muf_icon('folder', 'muf-svg is-folder') ?> Folder
+                                            <?= muf_icon('folder', 'muf-svg is-folder') ?> ফোল্ডার
                                         <?php else: ?>
-                                            <?= muf_icon('file', 'muf-svg is-file') ?> <?= e(strtoupper((string) pathinfo($entry['name'], PATHINFO_EXTENSION)) ?: 'File') ?>
+                                            <?= muf_icon('file', 'muf-svg is-file') ?> <?= e(strtoupper((string) pathinfo($entry['name'], PATHINFO_EXTENSION)) ?: 'ফাইল') ?>
                                         <?php endif; ?>
                                     </span>
                                 </td>
                                 <td class="muf-size"><?= $entry['dir'] ? '—' : e(repdoc_union_human_size($entry['size'])) ?></td>
-                                <td class="muf-mod"><?= $entry['mtime'] > 0 ? e(date('d-m-Y H:i', $entry['mtime'])) : '—' ?></td>
+                                <td class="muf-mod"><?= $entry['mtime'] > 0 ? e(repdoc_union_bn_digits(date('d-m-Y H:i', $entry['mtime']))) : '—' ?></td>
                                 <td class="muf-actions-cell">
                                     <div class="muf-menu-wrap">
-                                        <button type="button" class="muf-kebab" data-muf-menu aria-label="Actions"><?= muf_icon('dots') ?></button>
+                                        <button type="button" class="muf-kebab" data-muf-menu aria-label="অ্যাকশন" aria-haspopup="true" aria-expanded="false"><?= muf_icon('dots') ?></button>
                                         <div class="muf-menu" hidden>
-                                            <form method="post" data-live action="my-union-files.php" data-confirm="<?= $entry['dir'] ? 'এই ফোল্ডার ও ভেতরের সবকিছু মুছে ফেলবেন?' : 'এই ফাইলটি মুছে ফেলবেন?' ?>" data-confirm-danger>
+                                            <form method="post" data-live action="my-union-files.php" data-confirm="“<?= e($entry['name']) ?>” <?= $entry['dir'] ? 'ফোল্ডার ও ভেতরের সবকিছু' : 'ফাইলটি' ?> মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="path" value="<?= e($path) ?>">
                                                 <input type="hidden" name="target" value="<?= e($entryRel) ?>">
-                                                <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> Delete</button>
+                                                <button type="submit" class="muf-menu-item is-danger"><?= muf_icon('trash') ?> মুছুন</button>
                                             </form>
-                                            <button type="button" class="muf-menu-item" data-muf-move="<?= e($entryRel) ?>"><?= muf_icon('move') ?> Move to Folder</button>
+                                            <button type="button" class="muf-menu-item" data-muf-move="<?= e($entryRel) ?>"><?= muf_icon('move') ?> ফোল্ডারে সরান</button>
                                             <?php if ($entry['dir']): ?>
-                                                <span class="muf-menu-item is-disabled"><?= muf_icon('download') ?> Download</span>
+                                                <span class="muf-menu-item is-disabled"><?= muf_icon('download') ?> ডাউনলোড</span>
                                             <?php else: ?>
-                                                <a class="muf-menu-item" href="<?= e($entryDownload) ?>"><?= muf_icon('download') ?> Download</a>
+                                                <a class="muf-menu-item" href="<?= e($entryDownload) ?>"><?= muf_icon('download') ?> ডাউনলোড</a>
                                             <?php endif; ?>
-                                            <button type="button" class="muf-menu-item" data-muf-select="<?= e($entryRel) ?>"><?= muf_icon('check') ?> Select Multiple</button>
+                                            <button type="button" class="muf-menu-item" data-muf-select="<?= e($entryRel) ?>"><?= muf_icon('check') ?> একাধিক বাছাই</button>
                                         </div>
                                     </div>
                                 </td>
@@ -578,7 +578,7 @@ admin_notice();
                 </div>
             <?php endif; ?>
 
-            <form id="mufBulkForm" method="post" data-live action="my-union-files.php" hidden data-confirm="বাছাই করা আইটেমগুলো মুছে ফেলবেন?" data-confirm-danger>
+            <form id="mufBulkForm" method="post" data-live action="my-union-files.php" hidden data-confirm="বাছাই করা আইটেমগুলো মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete-many">
                 <input type="hidden" name="path" value="<?= e($path) ?>">
@@ -623,6 +623,7 @@ admin_notice();
         if (busy) return;
         busy = true;
         host.classList.add('is-busy');
+        host.setAttribute('aria-busy', 'true');
         fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
             .then(function (r) { return r.text(); })
             .then(function (html) {
@@ -636,11 +637,18 @@ admin_notice();
             .finally(function () {
                 busy = false;
                 host.classList.remove('is-busy');
+                host.removeAttribute('aria-busy');
             });
     }
 
     function closeMenus() {
         host.querySelectorAll('.muf-menu:not([hidden])').forEach(function (menu) { menu.hidden = true; });
+        host.querySelectorAll('[data-muf-menu][aria-expanded="true"]').forEach(function (btn) {
+            btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+    function bnDigits(n) {
+        return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; });
     }
 
     function setTab(name) {
@@ -661,7 +669,10 @@ admin_notice();
         var card = host.querySelector('#mufFilesCard');
         var counter = host.querySelector('[data-muf-count]');
         if (!card || !counter) return;
-        counter.textContent = card.querySelectorAll('.muf-checkbox:checked').length;
+        var count = card.querySelectorAll('.muf-checkbox:checked').length;
+        counter.textContent = bnDigits(count);
+        var bulk = host.querySelector('#mufBulkForm');
+        if (bulk) bulk.setAttribute('data-confirm', 'বাছাই করা ' + bnDigits(count) + 'টি আইটেম মুছে ফেলবেন? এটি ফেরত আনা যাবে না।');
     }
 
     function setSelecting(on) {
@@ -742,6 +753,9 @@ admin_notice();
                 if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - height - 8);
                 menu.style.left = left + 'px';
                 menu.style.top = top + 'px';
+                trigger.setAttribute('aria-expanded', 'true');
+                var firstItem = menu.querySelector('a[href], button:not([disabled])');
+                if (firstItem) firstItem.focus();
             }
             return;
         }
@@ -794,7 +808,10 @@ admin_notice();
             if (moveTarget) moveTarget.value = moveBtn.getAttribute('data-muf-move');
             if (moveName) moveName.textContent = moveBtn.getAttribute('data-muf-move');
             modal.hidden = false;
+            modal.dataset.returnFocus = '1';
             closeMenus();
+            var dest = modal.querySelector('select[name="dest"]');
+            if (dest) dest.focus();
             return;
         }
 
@@ -830,15 +847,31 @@ admin_notice();
             if (!name) return;
             var files = ev.target.files;
             if (!files || files.length === 0) {
-                name.textContent = 'No file chosen';
+                name.textContent = 'কোনো ফাইল বাছাই করা হয়নি';
             } else if (files.length === 1) {
                 name.textContent = files[0].name;
             } else {
-                name.textContent = files.length + ' files selected';
+                name.textContent = String(files.length).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) + 'টি ফাইল বাছাই করা';
             }
             return;
         }
         if (ev.target.matches('.muf-checkbox')) updateCount();
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        var modal = host.querySelector('#mufMoveModal:not([hidden])');
+        if (ev.key === 'Escape') {
+            if (modal) { modal.hidden = true; return; }
+            closeMenus();
+            return;
+        }
+        if (ev.key === 'Tab' && modal) {
+            var items = Array.prototype.slice.call(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'));
+            if (!items.length) return;
+            var first = items[0], last = items[items.length - 1];
+            if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+            else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        }
     });
 
     window.addEventListener('popstate', function () {

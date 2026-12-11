@@ -308,10 +308,10 @@ if (!function_exists('repdoc_doc_read_records')) {
 if (!function_exists('repdoc_doc_mutate_records')) {
     function repdoc_doc_mutate_records(string $mode, callable $mutator): array
     {
-        if (!repdoc_doc_meta($mode)) return ['ok' => false, 'error' => 'Unknown document type.'];
+        if (!repdoc_doc_meta($mode)) return ['ok' => false, 'error' => 'অজানা নথির ধরন।'];
         $dir = repdoc_doc_root($mode);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-            return ['ok' => false, 'error' => 'Storage folder is not writable.'];
+            return ['ok' => false, 'error' => 'স্টোরেজ ফোল্ডারে লেখা যাচ্ছে না।'];
         }
         $lock = @fopen($dir . '/records.lock', 'c');
         $locked = $lock ? @flock($lock, LOCK_EX) : false;
@@ -324,7 +324,7 @@ if (!function_exists('repdoc_doc_mutate_records')) {
             $deadline = microtime(true) + 3;
             while (!@mkdir($lockDir, 0755)) {
                 if (microtime(true) >= $deadline) {
-                    return ['ok' => false, 'error' => 'Could not lock the records file.'];
+                    return ['ok' => false, 'error' => 'রেকর্ড ফাইল লক করা যায়নি — আবার চেষ্টা করুন।'];
                 }
                 usleep(50000);
             }
@@ -333,18 +333,18 @@ if (!function_exists('repdoc_doc_mutate_records')) {
         try {
             $data = repdoc_doc_read_records($mode);
             $result = $mutator($data);
-            if (!is_array($result)) $result = ['ok' => false, 'error' => 'Invalid operation.'];
+            if (!is_array($result)) $result = ['ok' => false, 'error' => 'অবৈধ অনুরোধ।'];
             if (!empty($result['changed'])) {
                 $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
                 if ($json === false) {
-                    $result = ['ok' => false, 'error' => 'Could not encode the records.'];
+                    $result = ['ok' => false, 'error' => 'রেকর্ড তৈরি করা যায়নি।'];
                 } elseif (!repdoc_doc_atomic_write(repdoc_doc_records_file($mode), $json . "\n")) {
-                    $result = ['ok' => false, 'error' => 'Could not write the records file.'];
+                    $result = ['ok' => false, 'error' => 'রেকর্ড ফাইলে লেখা যায়নি।'];
                 }
             }
             return $result;
         } catch (Throwable $e) {
-            return ['ok' => false, 'error' => 'Could not update the records.'];
+            return ['ok' => false, 'error' => 'রেকর্ড হালনাগাদ করা যায়নি।'];
         } finally {
             if ($lock) {
                 @flock($lock, LOCK_UN);
@@ -377,10 +377,10 @@ if (!function_exists('repdoc_doc_read_templates')) {
 if (!function_exists('repdoc_doc_mutate_templates')) {
     function repdoc_doc_mutate_templates(string $mode, callable $mutator): array
     {
-        if (!repdoc_doc_meta($mode)) return ['ok' => false, 'error' => 'Unknown document type.'];
+        if (!repdoc_doc_meta($mode)) return ['ok' => false, 'error' => 'অজানা নথির ধরন।'];
         $dir = repdoc_doc_root($mode);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-            return ['ok' => false, 'error' => 'Storage folder is not writable.'];
+            return ['ok' => false, 'error' => 'স্টোরেজ ফোল্ডারে লেখা যাচ্ছে না।'];
         }
         $lock = @fopen($dir . '/templates.lock', 'c');
         $locked = $lock ? @flock($lock, LOCK_EX) : false;
@@ -393,7 +393,7 @@ if (!function_exists('repdoc_doc_mutate_templates')) {
             $deadline = microtime(true) + 3;
             while (!@mkdir($lockDir, 0755)) {
                 if (microtime(true) >= $deadline) {
-                    return ['ok' => false, 'error' => 'Could not lock the templates file.'];
+                    return ['ok' => false, 'error' => 'টেমপ্লেট ফাইল লক করা যায়নি — আবার চেষ্টা করুন।'];
                 }
                 usleep(50000);
             }
@@ -402,19 +402,19 @@ if (!function_exists('repdoc_doc_mutate_templates')) {
         try {
             $templates = repdoc_doc_read_templates($mode);
             $result = $mutator($templates);
-            if (!is_array($result)) $result = ['ok' => false, 'error' => 'Invalid operation.'];
+            if (!is_array($result)) $result = ['ok' => false, 'error' => 'অবৈধ অনুরোধ।'];
             if (!empty($result['changed'])) {
                 $json = json_encode($templates, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
                 if ($json === false) {
-                    $result = ['ok' => false, 'error' => 'Could not encode the templates.'];
+                    $result = ['ok' => false, 'error' => 'টেমপ্লেট তৈরি করা যায়নি।'];
                 } elseif (!repdoc_doc_atomic_write(repdoc_doc_templates_file($mode), $json . "\n")) {
-                    $result = ['ok' => false, 'error' => 'Could not write the templates file.'];
+                    $result = ['ok' => false, 'error' => 'টেমপ্লেট ফাইলে লেখা যায়নি।'];
                 }
             }
             $result['templates'] = $templates;
             return $result;
         } catch (Throwable $e) {
-            return ['ok' => false, 'error' => 'Could not update the templates.'];
+            return ['ok' => false, 'error' => 'টেমপ্লেট হালনাগাদ করা যায়নি।'];
         } finally {
             if ($lock) {
                 @flock($lock, LOCK_UN);

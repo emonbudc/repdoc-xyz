@@ -540,3 +540,72 @@ body.mud-standalone .mud-statusbar { display: none !important; }
 .mud-prompt-text { padding-top: 2px; color: #222; font-size: 13px; line-height: 1.6; }
 .mud-prompt-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px 16px; }
 .mud-prompt-acts .mud-rbtn { min-width: 108px; height: 30px; }
+
+/* ── Admin UX audit unit C (Group A): editor chrome only.
+   The letterhead/document/print rules above are untouched. ── */
+.mud-office, .mud-toolbar, .mud-ribbon-tabs, .mud-statusbar, .mud-modal-box, .mud-tbtn {
+    font-family: "Anek Bangla", system-ui, -apple-system, sans-serif;
+}
+.mud-titlebar, .mud-rtab, .mud-ribbon-title, .mud-rbtn, .mud-rselect,
+.mud-rsearch input, .mud-toolbar label input, .mud-status, .mud-pagecount,
+.mud-modal-filter, .mud-rr-field input[type="date"], .mud-rr-unk-row select {
+    font-family: "Anek Bangla", system-ui, -apple-system, sans-serif;
+}
+.mud-sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.mud-ribbon-title { color: #595959; }
+.mud-empty { color: #595959; }
+.mud-rbtn:focus-visible, .mud-rtab:focus-visible, .mud-tbtn:focus-visible,
+.mud-modal-close:focus-visible, .mud-row-main:focus-visible {
+    outline: 2px solid #1e4fe0; outline-offset: 1px;
+}
+.mud-rbtn[disabled], .mud-tbtn[disabled] { opacity: .55; cursor: default; }
+.mud-rbtn.is-busy::before, .mud-tbtn.is-busy::before {
+    content: ""; display: inline-block; width: 12px; height: 12px;
+    margin-inline-end: 6px; vertical-align: -2px; border-radius: 50%;
+    border: 2px solid currentColor; border-top-color: transparent;
+    animation: mud-spin .7s linear infinite;
+}
+@keyframes mud-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .mud-rbtn.is-busy::before, .mud-tbtn.is-busy::before { animation: none; }
+}
+.mud-rsearch input.is-invalid, .mud-rr-text.is-invalid,
+.mud-rr-field input.is-invalid, .mud-ask-input.is-invalid {
+    border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220, 38, 38, .18);
+}
+.mud-ask-input {
+    width: 100%; height: 44px; padding: 0 10px;
+    border: 1px solid #ababab; border-radius: 6px; background: #fff;
+    font: inherit; font-size: 16px;
+}
+.mud-ask-error { margin: 6px 0 0; color: #b91c1c; font-size: 13px; font-weight: 600; }
+.mud-loading { animation: mud-pulse 1.2s ease-in-out infinite; }
+@keyframes mud-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .mud-loading { animation: none; } }
+.mud-row { min-height: 52px; }
+.mud-row-main { min-height: 44px; justify-content: center; }
+@media screen and (max-width: 760px) {
+    .mud-titlebar { height: 44px; }
+    .mud-qat-btn { min-height: 44px; min-width: 44px; }
+    .mud-ribbon-tabs { height: auto; }
+    .mud-rtab { min-height: 44px; }
+    .mud-rbtn { min-height: 44px; min-width: 44px; }
+    .mud-rselect, .mud-rsearch input { min-height: 44px; font-size: 16px; }
+    .mud-toolbar label input { min-height: 44px; font-size: 16px; }
+    .mud-lh-toggle { min-height: 44px; }
+    .mud-lh-toggle input { width: 22px; height: 22px; }
+    .mud-modal-close { width: 44px; height: 44px; }
+    .mud-modal-filter { min-height: 44px; font-size: 16px; }
+    .mud-modal-acts .mud-tbtn, .mud-modal-acts .mud-rbtn { min-height: 44px; }
+    .mud-row .mud-tbtn { min-height: 44px; }
+    .mud-rr-text { font-size: 16px; }
+    .mud-rr-field input[type="date"] { min-height: 44px; font-size: 16px; }
+    .mud-rr-sts label { min-height: 44px; }
+    .mud-rr-sts input { width: 22px; height: 22px; }
+    .mud-rr-unk-row select { min-height: 44px; font-size: 16px; }
+    .mud-prompt-acts .mud-rbtn { min-height: 44px; }
+    .mud-statusbar { height: auto; min-height: 32px; flex-wrap: wrap; padding-block: 4px; }
+}

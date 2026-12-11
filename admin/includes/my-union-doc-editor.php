@@ -4,10 +4,10 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/my_union.php';
 
 $mudMode = $mudMode ?? 'prottoyon';
-$mudLabel = $mudLabel ?? 'Offline Prottoyon';
+$mudLabel = $mudLabel ?? 'অফলাইন প্রত্যয়ন';
 $mudSubtitle = $mudSubtitle ?? 'সনদ, প্রত্যয়ন ও প্রতিবেদন তৈরি করুন';
 $mudIcon = $mudIcon ?? 'id';
-$mudTemplatesLabel = $mudTemplatesLabel ?? 'Templates';
+$mudTemplatesLabel = $mudTemplatesLabel ?? 'টেমপ্লেট বেছে নিন…';
 
 $profile = repdoc_union_profile();
 $chairmanName = (string) ($profile['name'] ?? '');
@@ -30,13 +30,13 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
     <div class="muf-head">
         <div class="muf-head-icon"><?= muf_icon($mudIcon) ?></div>
         <div class="muf-head-text">
-            <h1>My Union – <?= e($mudLabel) ?></h1>
+            <h1>আমার ইউনিয়ন – <?= e($mudLabel) ?></h1>
             <p><?= e($mudSubtitle) ?></p>
         </div>
-        <nav class="muf-crumb-pill" aria-label="Breadcrumb">
-            <a href="index.php" aria-label="Dashboard"><?= muf_icon('home') ?></a>
+        <nav class="muf-crumb-pill" aria-label="ব্রেডক্রাম্ব">
+            <a href="index.php" aria-label="ড্যাশবোর্ড"><?= muf_icon('home') ?></a>
             <span class="muf-sep"><?= muf_icon('chevron') ?></span>
-            <a href="my-union-chairman.php">My Union</a>
+            <a href="my-union.php">আমার ইউনিয়ন</a>
             <span class="muf-sep"><?= muf_icon('chevron') ?></span>
             <span class="muf-now"><?= e($mudLabel) ?></span>
         </nav>
@@ -47,109 +47,109 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
             <div class="mud-titlebar">
                 <div class="mud-qat">
                     <span class="mud-wordmark" aria-hidden="true">W</span>
-                    <button type="button" class="mud-qat-btn" id="mudQatSave" title="Save (Ctrl+S)">Save</button>
+                    <button type="button" class="mud-qat-btn" id="mudQatSave" title="সেভ করুন (Ctrl+S)">সেভ</button>
                 </div>
-                <span class="mud-doc-title"><?= e($mudLabel) ?> - Word</span>
+                <span class="mud-doc-title"><?= e($mudLabel) ?></span>
                 <div class="mud-window-actions" aria-hidden="true"><span>—</span><span>□</span><span>×</span></div>
             </div>
 
-            <div class="mud-ribbon-tabs" role="tablist" aria-label="Ribbon tabs">
-                <button type="button" class="mud-rtab" data-mud-tab="file" role="tab" aria-selected="false">File</button>
-                <button type="button" class="mud-rtab is-active" data-mud-tab="home" role="tab" aria-selected="true">Home</button>
-                <button type="button" class="mud-rtab" data-mud-tab="insert" role="tab" aria-selected="false">Insert</button>
-                <button type="button" class="mud-rtab" data-mud-tab="layout" role="tab" aria-selected="false">Page Layout</button>
+            <div class="mud-ribbon-tabs" role="tablist" aria-label="এডিটর ট্যাব">
+                <button type="button" class="mud-rtab" data-mud-tab="file" role="tab" aria-selected="false">ফাইল</button>
+                <button type="button" class="mud-rtab is-active" data-mud-tab="home" role="tab" aria-selected="true">হোম</button>
+                <button type="button" class="mud-rtab" data-mud-tab="insert" role="tab" aria-selected="false">যোগ করুন</button>
+                <button type="button" class="mud-rtab" data-mud-tab="layout" role="tab" aria-selected="false">পেজ সেটআপ</button>
                 <span class="mud-rtab-spacer"></span>
                 <span class="mud-ribbon-title"><?= e($mudLabel) ?></span>
             </div>
 
-            <div class="mud-toolbar" role="toolbar" aria-label="Editing tools">
+            <div class="mud-toolbar" role="toolbar" aria-label="সম্পাদনার টুল">
                 <div class="mud-rpanel" data-mud-panel="file" hidden>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
-                            <button type="button" class="mud-rbtn mud-rbtn-primary" id="mudSave" title="Save (Ctrl+S)">Save</button>
-                            <button type="button" class="mud-rbtn" id="mudList" title="Saved records and JSON backup">Records</button>
-                            <button type="button" class="mud-rbtn" id="mudNew">New</button>
+                            <button type="button" class="mud-rbtn mud-rbtn-primary" id="mudSave" title="সেভ করুন (Ctrl+S)">সেভ</button>
+                            <button type="button" class="mud-rbtn" id="mudList" title="সংরক্ষিত রেকর্ড ও JSON ব্যাকআপ">রেকর্ড</button>
+                            <button type="button" class="mud-rbtn" id="mudNew">নতুন</button>
                         </div>
-                        <div class="mud-rgroup-label">File</div>
+                        <div class="mud-rgroup-label">ফাইল</div>
                     </div>
                 </div>
 
                 <div class="mud-rpanel is-active" data-mud-panel="home">
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
-                            <button type="button" class="mud-rbtn" data-mud-cmd="undo" title="Undo">↶</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="redo" title="Redo">↷</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="undo" title="আগের অবস্থায় ফিরুন" aria-label="আগের অবস্থায় ফিরুন">↶</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="redo" title="আবার করুন" aria-label="আবার করুন">↷</button>
                         </div>
-                        <div class="mud-rgroup-label">Undo</div>
+                        <div class="mud-rgroup-label">ফিরুন</div>
                     </div>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
-                            <select id="mudFontSize" class="mud-rselect" title="Font size"></select>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="bold" title="Bold"><b>B</b></button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="italic" title="Italic"><i>I</i></button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="underline" title="Underline"><u>U</u></button>
+                            <label class="mud-sr-only" for="mudFontSize">ফন্টের আকার</label><select id="mudFontSize" class="mud-rselect" title="ফন্টের আকার"></select>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="bold" title="মোটা (Bold)" aria-label="মোটা"><b>B</b></button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="italic" title="বাঁকা (Italic)" aria-label="বাঁকা"><i>I</i></button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="underline" title="নিচে দাগ (Underline)" aria-label="নিচে দাগ"><u>U</u></button>
                         </div>
-                        <div class="mud-rgroup-label">Font</div>
+                        <div class="mud-rgroup-label">ফন্ট</div>
                     </div>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
-                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyLeft" title="Align left">Left</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyCenter" title="Align center">Center</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyRight" title="Align right">Right</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyFull" title="Justify">Justify</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="insertUnorderedList" title="Bullet list">• List</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="insertOrderedList" title="Numbered list">1. List</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="outdent" title="Outdent">⇤</button>
-                            <button type="button" class="mud-rbtn" data-mud-cmd="indent" title="Indent">⇥</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyLeft" title="বামে সাজান">বাম</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyCenter" title="মাঝে সাজান">মাঝ</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyRight" title="ডানে সাজান">ডান</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="justifyFull" title="দুই পাশ সমান করুন">জাস্টিফাই</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="insertUnorderedList" title="বুলেট তালিকা">• তালিকা</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="insertOrderedList" title="নম্বর তালিকা">১. তালিকা</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="outdent" title="ইনডেন্ট কমান" aria-label="ইনডেন্ট কমান">⇤</button>
+                            <button type="button" class="mud-rbtn" data-mud-cmd="indent" title="ইনডেন্ট বাড়ান" aria-label="ইনডেন্ট বাড়ান">⇥</button>
                         </div>
-                        <div class="mud-rgroup-label">Paragraph</div>
+                        <div class="mud-rgroup-label">অনুচ্ছেদ</div>
                     </div>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
                             <div class="mud-rsearch">
-                                <input type="text" id="mudSearch" inputmode="numeric" placeholder="স্মারক নং" title="Search by serial">
-                                <button type="button" class="mud-rbtn" id="mudSearchGo" title="Search">Find</button>
+                                <label class="mud-sr-only" for="mudSearch">স্মারক নং দিয়ে খুঁজুন</label><input type="text" id="mudSearch" inputmode="numeric" placeholder="স্মারক নং" title="স্মারক নং দিয়ে খুঁজুন">
+                                <button type="button" class="mud-rbtn" id="mudSearchGo" title="খুঁজুন">খুঁজুন</button>
                             </div>
                         </div>
-                        <div class="mud-rgroup-label">Editing</div>
+                        <div class="mud-rgroup-label">সম্পাদনা</div>
                     </div>
                 </div>
 
                 <div class="mud-rpanel" data-mud-panel="insert" hidden>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
-                            <button type="button" class="mud-rbtn" id="mudSignature" title="Insert signature">Signature</button>
+                            <button type="button" class="mud-rbtn" id="mudSignature" title="স্বাক্ষরের ব্লক বসান">স্বাক্ষর</button>
                         </div>
-                        <div class="mud-rgroup-label">Text</div>
+                        <div class="mud-rgroup-label">লেখা</div>
                     </div>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
-                            <select id="mudTemplate" class="mud-rselect" title="Insert a template"></select>
-                            <button type="button" class="mud-rbtn" id="mudTemplateSave" title="Save current text as a template">Save template</button>
+                            <label class="mud-sr-only" for="mudTemplate">টেমপ্লেট বসান</label><select id="mudTemplate" class="mud-rselect" title="টেমপ্লেট বসান"></select>
+                            <button type="button" class="mud-rbtn" id="mudTemplateSave" title="বর্তমান লেখা টেমপ্লেট হিসেবে সেভ করুন">টেমপ্লেট সেভ</button>
                         </div>
-                        <div class="mud-rgroup-label">Templates</div>
+                        <div class="mud-rgroup-label">টেমপ্লেট</div>
                     </div>
                     <?php if ($mudMode === 'reports'): ?>
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
                             <button type="button" class="mud-rbtn mud-rbtn-primary" id="mudRegrepOpen" title="ডাটা পেস্ট করে মাসিক জন্ম-মৃত্যু পরিসংখ্যান অটো তৈরি করুন">অটো মাসিক রিপোর্ট</button>
                         </div>
-                        <div class="mud-rgroup-label">Auto Report</div>
+                        <div class="mud-rgroup-label">অটো রিপোর্ট</div>
                     </div>
                     <?php endif; ?>
                     <div class="mud-rgroup mud-rgroup-wide">
                         <div class="mud-rgroup-body">
-                            <label>Rows <input type="number" id="mudRows" min="1" max="30" value="3"></label>
-                            <label>Cols <input type="number" id="mudCols" min="1" max="10" value="3"></label>
-                            <button type="button" class="mud-rbtn" id="mudTableInsert">Insert table</button>
-                            <button type="button" class="mud-rbtn" id="mudRowAdd">+ Row</button>
-                            <button type="button" class="mud-rbtn" id="mudRowDel">− Row</button>
-                            <button type="button" class="mud-rbtn" id="mudColAdd">+ Col</button>
-                            <button type="button" class="mud-rbtn" id="mudColDel">− Col</button>
-                            <button type="button" class="mud-rbtn" id="mudBorders" title="Toggle table borders">Borders</button>
-                            <button type="button" class="mud-rbtn mud-rbtn-danger" id="mudTableDel">Delete table</button>
+                            <label for="mudRows">সারি <input type="number" id="mudRows" min="1" max="30" value="3"></label>
+                            <label for="mudCols">কলাম <input type="number" id="mudCols" min="1" max="10" value="3"></label>
+                            <button type="button" class="mud-rbtn" id="mudTableInsert">টেবিল বসান</button>
+                            <button type="button" class="mud-rbtn" id="mudRowAdd">+ সারি</button>
+                            <button type="button" class="mud-rbtn" id="mudRowDel">− সারি</button>
+                            <button type="button" class="mud-rbtn" id="mudColAdd">+ কলাম</button>
+                            <button type="button" class="mud-rbtn" id="mudColDel">− কলাম</button>
+                            <button type="button" class="mud-rbtn" id="mudBorders" title="টেবিলের বর্ডার চালু/বন্ধ করুন">বর্ডার</button>
+                            <button type="button" class="mud-rbtn mud-rbtn-danger" id="mudTableDel">টেবিল মুছুন</button>
                         </div>
-                        <div class="mud-rgroup-label">Table</div>
+                        <div class="mud-rgroup-label">টেবিল</div>
                     </div>
                 </div>
 
@@ -157,9 +157,9 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                     <div class="mud-rgroup">
                         <div class="mud-rgroup-body">
                             <span class="mud-rnote">A4</span>
-                            <button type="button" class="mud-rbtn is-on" id="mudLetterhead" aria-pressed="true" title="Show or hide the official letterhead">Hide letterhead</button>
-                            <button type="button" class="mud-rbtn" id="mudPrint">Print</button>
-                            <button type="button" class="mud-rbtn" id="mudDownload">Save .html</button>
+                            <button type="button" class="mud-rbtn is-on" id="mudLetterhead" aria-pressed="true" title="সরকারি লেটারহেড দেখান বা লুকান">লেটারহেড লুকান</button>
+                            <button type="button" class="mud-rbtn" id="mudPrint">প্রিন্ট</button>
+                            <button type="button" class="mud-rbtn" id="mudDownload">HTML সেভ</button>
                             <?php if ($mudMode === 'prottoyon'): ?>
                             <label class="mud-lh-toggle" title="ছাপানো লেটারহেড প্যাডে প্রিন্টের জন্য লেটারহেড, রুল, ওয়াটারমার্ক ও ফুটার লুকানো থাকবে; লেখার জায়গা একই থাকবে">
                                 <input type="checkbox" id="mudLhHide">
@@ -167,7 +167,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                             </label>
                             <?php endif; ?>
                         </div>
-                        <div class="mud-rgroup-label">Page Setup</div>
+                        <div class="mud-rgroup-label">পেজ সেটআপ</div>
                     </div>
                 </div>
             </div>
@@ -204,7 +204,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
         </div>
 
         <div class="mud-statusbar">
-            <span class="mud-pagecount" id="mudPages">1 page</span>
+            <span class="mud-pagecount" id="mudPages">১ পেজ</span>
             <span class="mud-status" id="mudStatus" aria-live="polite"></span>
             <span class="mud-zoom">100%</span>
         </div>
@@ -214,7 +214,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
             <div class="mud-modal-box mud-rr-box" role="dialog" aria-modal="true" aria-labelledby="mudRegrepTitle">
                 <div class="mud-modal-head">
                     <span id="mudRegrepTitle">জন্ম ও মৃত্যু নিবন্ধন পরিসংখ্যান — অটো রিপোর্ট</span>
-                    <button type="button" class="mud-modal-close" id="mudRegrepClose" aria-label="Close">✕</button>
+                    <button type="button" class="mud-modal-close" id="mudRegrepClose" aria-label="বন্ধ করুন">✕</button>
                 </div>
                 <div class="mud-rr-body">
                     <label class="mud-rr-label" for="mudRrBirth">জন্ম নিবন্ধনের ডাটা</label>
@@ -225,9 +225,9 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                         <label class="mud-rr-field">শুরুর তারিখ <input type="date" id="mudRrFrom"></label>
                         <label class="mud-rr-field">শেষ তারিখ <input type="date" id="mudRrTo"></label>
                         <span class="mud-rr-sts" id="mudRrSts">
-                            <label><input type="checkbox" value="REGISTERED" checked> REGISTERED</label>
-                            <label><input type="checkbox" value="APPLIED"> APPLIED</label>
-                            <label><input type="checkbox" value="REJECTED"> REJECTED</label>
+                            <label><input type="checkbox" value="REGISTERED" checked> নিবন্ধিত</label>
+                            <label><input type="checkbox" value="APPLIED"> আবেদন করা</label>
+                            <label><input type="checkbox" value="REJECTED"> বাতিল/প্রত্যাখ্যাত</label>
                         </span>
                     </div>
                     <p class="mud-rr-hint">তারিখ ফাঁকা রাখলে ডাটার সব তারিখ ধরা হবে। বয়স হিসাব হয় নিবন্ধনের তারিখ (২য় কলাম) ও জন্মতারিখ (৩য় কলাম) থেকে। লিঙ্গ নাম থেকে অনুমান করা হয়; বোঝা না গেলে নিচে বেছে দেওয়ার তালিকা আসবে।</p>
@@ -249,11 +249,11 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
             <div class="mud-modal-box" role="dialog" aria-modal="true" aria-labelledby="mudModalTitle">
                 <div class="mud-modal-head">
                     <span id="mudModalTitle">সংরক্ষিত সনদ ও চিঠি</span>
-                    <button type="button" class="mud-modal-close" id="mudModalClose" aria-label="Close">✕</button>
+                    <button type="button" class="mud-modal-close" id="mudModalClose" aria-label="বন্ধ করুন">✕</button>
                 </div>
                 <div class="mud-modal-info" id="mudModalInfo"></div>
                 <div class="mud-modal-acts" id="mudModalActs"></div>
-                <input type="text" class="mud-modal-filter" id="mudFilter" placeholder="ফিল্টার (নম্বর / নাম / বিষয়)">
+                <label class="mud-sr-only" for="mudFilter">রেকর্ড ফিল্টার</label><input type="text" class="mud-modal-filter" id="mudFilter" placeholder="ফিল্টার (নম্বর / নাম / বিষয়)">
                 <div class="mud-modal-list" id="mudListBox"></div>
                 <input type="file" id="mudImportFile" accept=".json,application/json" hidden>
             </div>
@@ -262,7 +262,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
             <div class="mud-modal-box mud-modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="mudSerialPromptTitle">
                 <div class="mud-modal-head">
                     <span id="mudSerialPromptTitle">স্মারক নম্বর</span>
-                    <button type="button" class="mud-modal-close" id="mudSerialPromptClose" aria-label="Close">✕</button>
+                    <button type="button" class="mud-modal-close" id="mudSerialPromptClose" aria-label="বন্ধ করুন">✕</button>
                 </div>
                 <div class="mud-prompt-body">
                     <div class="mud-prompt-icon" aria-hidden="true">i</div>

@@ -43,19 +43,19 @@ if (is_dir($filesRoot)) {
 $programFileCount = 0;
 foreach ($programs as $prog) $programFileCount += count(repdoc_union_program_files((string) $prog['id']));
 
-admin_page_start('My Union', 'my-union.php');
+admin_page_start('আমার ইউনিয়ন', 'my-union.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">My Union</p>
+        <p class="kicker">আমার ইউনিয়ন</p>
         <h1 class="admin-title">মাই ইউনিয়ন</h1>
         <p class="admin-sub">ইউনিয়ন পরিষদের তথ্য, স্টাফ ও ফাইল — এক পেজে।</p>
     </div>
 </div>
 
-<div class="admin-pill-tab" role="tablist" aria-label="My Union">
+<div class="admin-pill-tab" role="tablist" aria-label="আমার ইউনিয়ন">
     <a class="<?= $tab === 'overview' ? 'is-active' : '' ?>" href="my-union.php" role="tab" aria-selected="<?= $tab === 'overview' ? 'true' : 'false' ?>">ওভারভিউ</a>
     <a class="<?= $tab === 'staff' ? 'is-active' : '' ?>" href="my-union.php?tab=staff" role="tab" aria-selected="<?= $tab === 'staff' ? 'true' : 'false' ?>">স্টাফ</a>
     <a class="<?= $tab === 'files' ? 'is-active' : '' ?>" href="my-union.php?tab=files" role="tab" aria-selected="<?= $tab === 'files' ? 'true' : 'false' ?>">ফাইলসমূহ</a>
@@ -85,9 +85,9 @@ admin_notice();
     <a class="adm-tool-card" href="my-union-offline-prottoyon.php">
         <span class="adm-tool-visual" aria-hidden="true">
             <svg class="wm" viewBox="0 0 24 24"><use href="#a-shield"/></svg>
-            <span class="tv">Offline Prottoyon</span>
+            <span class="tv">অফলাইন প্রত্যয়ন</span>
         </span>
-        <span class="adm-tool-name">Offline Prottoyon</span>
+        <span class="adm-tool-name">অফলাইন প্রত্যয়ন</span>
         <span class="adm-tool-cat">অফলাইন প্রত্যয়ন তৈরি ও প্রিন্ট করুন</span>
     </a>
     <a class="adm-tool-card" href="my-union-reports.php">
@@ -141,11 +141,11 @@ admin_notice();
                 <form method="post" data-live enctype="multipart/form-data" action="my-union-chairman.php">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="upload-photo">
-                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'No file chosen';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">No file chosen</span></span></div>
+                    <div class="field"><span class="adm-filepick"><input type="file" id="chairman-photo" name="photo" class="adm-file-input" accept="image/jpeg,image/png,image/webp,image/gif" required onchange="var n=this.parentNode.querySelector('.adm-file-name');if(n){n.textContent=this.files.length?this.files[0].name:'কোনো ফাইল বাছাই করা হয়নি';}"><label class="btn btn-secondary btn-sm" for="chairman-photo">ছবি বাছুন</label><span class="adm-file-name">কোনো ফাইল বাছাই করা হয়নি</span></span></div>
                     <button type="submit" class="btn btn-primary btn-sm">ছবি আপলোড</button>
                 </form>
                 <?php if ($photo !== ''): ?>
-                    <form method="post" data-live action="my-union-chairman.php">
+                    <form method="post" data-live action="my-union-chairman.php" data-confirm="চেয়ারম্যানের ছবি সরিয়ে ফেলবেন?" data-confirm-danger>
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="remove-photo">
                         <button type="submit" class="btn btn-secondary btn-sm">ছবি সরান</button>
@@ -155,10 +155,10 @@ admin_notice();
             <form method="post" data-live action="my-union-chairman.php">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="save-info">
-                <div class="field"><label>নাম</label><input type="text" name="name" value="<?= e($profile['name']) ?>" maxlength="160" required></div>
-                <div class="field"><label>পদবী</label><input type="text" name="title" value="<?= e($profile['title']) ?>" maxlength="160"></div>
-                <div class="field"><label>ফোন</label><input type="text" name="phone" value="<?= e($profile['phone']) ?>" maxlength="40"></div>
-                <div class="field"><label>NID</label><input type="text" name="nid" value="<?= e($profile['nid']) ?>" maxlength="40"></div>
+                <div class="field"><label for="ch-name">নাম</label><input type="text" id="ch-name" name="name" value="<?= e($profile['name']) ?>" maxlength="160" required></div>
+                <div class="field"><label for="ch-title">পদবী</label><input type="text" id="ch-title" name="title" value="<?= e($profile['title']) ?>" maxlength="160"></div>
+                <div class="field"><label for="ch-phone">ফোন</label><input type="text" id="ch-phone" name="phone" inputmode="tel" value="<?= e($profile['phone']) ?>" maxlength="40"></div>
+                <div class="field"><label for="ch-nid">NID</label><input type="text" id="ch-nid" name="nid" inputmode="numeric" value="<?= e($profile['nid']) ?>" maxlength="40"></div>
                 <button type="submit" class="btn btn-primary btn-sm">সেভ করুন</button>
             </form>
         </div>
@@ -166,19 +166,19 @@ admin_notice();
 </div>
 
 <div class="panel">
-    <div class="panel-head">সদস্য (Members) <span class="count"><?= count($members) ?> জন</span></div>
+    <div class="panel-head">সদস্য <span class="count"><?= count($members) ?> জন</span></div>
     <div class="panel-body">
         <form method="post" data-live action="my-union-members.php">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="mp-save">
             <input type="hidden" name="id" value="">
             <div class="field-row">
-                <div class="field"><label>নাম</label><input type="text" name="name" maxlength="160" required></div>
-                <div class="field"><label>পদবী</label><input type="text" name="designation" maxlength="120" value="ইউনিয়ন পরিষদের মেম্বার"></div>
-                <div class="field"><label>ওয়ার্ড</label><input type="text" name="ward" maxlength="40"></div>
-                <div class="field"><label>মোবাইল</label><input type="text" name="phone" maxlength="60"></div>
-                <div class="field"><label>ঠিকানা</label><input type="text" name="address" maxlength="300"></div>
-                <div class="field"><label>মন্তব্য</label><input type="text" name="remark" maxlength="200"></div>
+                <div class="field"><label for="mp-add-name">নাম</label><input type="text" id="mp-add-name" name="name" maxlength="160" required></div>
+                <div class="field"><label for="mp-add-designation">পদবী</label><input type="text" id="mp-add-designation" name="designation" maxlength="120" value="ইউনিয়ন পরিষদের মেম্বার"></div>
+                <div class="field"><label for="mp-add-ward">ওয়ার্ড</label><input type="text" id="mp-add-ward" name="ward" inputmode="numeric" maxlength="40"></div>
+                <div class="field"><label for="mp-add-phone">মোবাইল</label><input type="text" id="mp-add-phone" name="phone" inputmode="tel" maxlength="60"></div>
+                <div class="field"><label for="mp-add-address">ঠিকানা</label><input type="text" id="mp-add-address" name="address" maxlength="300"></div>
+                <div class="field"><label for="mp-add-remark">মন্তব্য</label><input type="text" id="mp-add-remark" name="remark" maxlength="200"></div>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">সদস্য যোগ করুন</button>
         </form>
@@ -202,16 +202,16 @@ admin_notice();
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="mp-save">
                                     <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
-                                    <div class="field"><label>নাম</label><input type="text" name="name" value="<?= e((string) $m['name']) ?>" maxlength="160" required></div>
-                                    <div class="field"><label>পদবী</label><input type="text" name="designation" value="<?= e((string) $m['designation']) ?>" maxlength="120"></div>
-                                    <div class="field"><label>ওয়ার্ড</label><input type="text" name="ward" value="<?= e((string) $m['ward']) ?>" maxlength="40"></div>
-                                    <div class="field"><label>মোবাইল</label><input type="text" name="phone" value="<?= e((string) $m['phone']) ?>" maxlength="60"></div>
-                                    <div class="field"><label>ঠিকানা</label><input type="text" name="address" value="<?= e((string) $m['address']) ?>" maxlength="300"></div>
-                                    <div class="field"><label>মন্তব্য</label><input type="text" name="remark" value="<?= e((string) ($m['remark'] ?? '')) ?>" maxlength="200"></div>
+                                    <div class="field"><label for="mp-edit-<?= e((string) $m['id']) ?>-name">নাম</label><input type="text" id="mp-edit-<?= e((string) $m['id']) ?>-name" name="name" value="<?= e((string) $m['name']) ?>" maxlength="160" required></div>
+                                    <div class="field"><label for="mp-edit-<?= e((string) $m['id']) ?>-designation">পদবী</label><input type="text" id="mp-edit-<?= e((string) $m['id']) ?>-designation" name="designation" value="<?= e((string) $m['designation']) ?>" maxlength="120"></div>
+                                    <div class="field"><label for="mp-edit-<?= e((string) $m['id']) ?>-ward">ওয়ার্ড</label><input type="text" id="mp-edit-<?= e((string) $m['id']) ?>-ward" name="ward" inputmode="numeric" value="<?= e((string) $m['ward']) ?>" maxlength="40"></div>
+                                    <div class="field"><label for="mp-edit-<?= e((string) $m['id']) ?>-phone">মোবাইল</label><input type="text" id="mp-edit-<?= e((string) $m['id']) ?>-phone" name="phone" inputmode="tel" value="<?= e((string) $m['phone']) ?>" maxlength="60"></div>
+                                    <div class="field"><label for="mp-edit-<?= e((string) $m['id']) ?>-address">ঠিকানা</label><input type="text" id="mp-edit-<?= e((string) $m['id']) ?>-address" name="address" value="<?= e((string) $m['address']) ?>" maxlength="300"></div>
+                                    <div class="field"><label for="mp-edit-<?= e((string) $m['id']) ?>-remark">মন্তব্য</label><input type="text" id="mp-edit-<?= e((string) $m['id']) ?>-remark" name="remark" value="<?= e((string) ($m['remark'] ?? '')) ?>" maxlength="200"></div>
                                     <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </details>
-                            <form method="post" data-live action="my-union-members.php" data-confirm="সদস্যকে মুছে ফেলবেন?" data-confirm-danger>
+                            <form method="post" data-live action="my-union-members.php" data-confirm="“<?= e((string) $m['name']) ?>” সদস্যকে মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="mp-delete">
                                 <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -240,12 +240,12 @@ admin_notice();
             <input type="hidden" name="action" value="gp-save">
             <input type="hidden" name="id" value="">
             <div class="field-row">
-                <div class="field"><label>নাম</label><input type="text" name="name" maxlength="160" required></div>
-                <div class="field"><label>পদবী</label><input type="text" name="designation" maxlength="120"></div>
-                <div class="field"><label>ইউনিয়ন</label><input type="text" name="union" maxlength="120"></div>
-                <div class="field"><label>NID</label><input type="text" name="nid" maxlength="40"></div>
-                <div class="field"><label>মোবাইল</label><input type="text" name="phone" maxlength="60"></div>
-                <div class="field"><label>মন্তব্য</label><input type="text" name="remark" maxlength="200"></div>
+                <div class="field"><label for="gp-add-name">নাম</label><input type="text" id="gp-add-name" name="name" maxlength="160" required></div>
+                <div class="field"><label for="gp-add-designation">পদবী</label><input type="text" id="gp-add-designation" name="designation" maxlength="120"></div>
+                <div class="field"><label for="gp-add-union">ইউনিয়ন</label><input type="text" id="gp-add-union" name="union" maxlength="120"></div>
+                <div class="field"><label for="gp-add-nid">NID</label><input type="text" id="gp-add-nid" name="nid" inputmode="numeric" maxlength="40"></div>
+                <div class="field"><label for="gp-add-phone">মোবাইল</label><input type="text" id="gp-add-phone" name="phone" inputmode="tel" maxlength="60"></div>
+                <div class="field"><label for="gp-add-remark">মন্তব্য</label><input type="text" id="gp-add-remark" name="remark" maxlength="200"></div>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">যোগ করুন</button>
         </form>
@@ -269,16 +269,16 @@ admin_notice();
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="gp-save">
                                     <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
-                                    <div class="field"><label>নাম</label><input type="text" name="name" value="<?= e((string) $m['name']) ?>" maxlength="160" required></div>
-                                    <div class="field"><label>পদবী</label><input type="text" name="designation" value="<?= e((string) ($m['designation'] ?? '')) ?>" maxlength="120"></div>
-                                    <div class="field"><label>ইউনিয়ন</label><input type="text" name="union" value="<?= e((string) ($m['union'] ?? '')) ?>" maxlength="120"></div>
-                                    <div class="field"><label>NID</label><input type="text" name="nid" value="<?= e((string) ($m['nid'] ?? '')) ?>" maxlength="40"></div>
-                                    <div class="field"><label>মোবাইল</label><input type="text" name="phone" value="<?= e((string) ($m['phone'] ?? '')) ?>" maxlength="60"></div>
-                                    <div class="field"><label>মন্তব্য</label><input type="text" name="remark" value="<?= e((string) ($m['remark'] ?? '')) ?>" maxlength="200"></div>
+                                    <div class="field"><label for="gp-edit-<?= e((string) $m['id']) ?>-name">নাম</label><input type="text" id="gp-edit-<?= e((string) $m['id']) ?>-name" name="name" value="<?= e((string) $m['name']) ?>" maxlength="160" required></div>
+                                    <div class="field"><label for="gp-edit-<?= e((string) $m['id']) ?>-designation">পদবী</label><input type="text" id="gp-edit-<?= e((string) $m['id']) ?>-designation" name="designation" value="<?= e((string) ($m['designation'] ?? '')) ?>" maxlength="120"></div>
+                                    <div class="field"><label for="gp-edit-<?= e((string) $m['id']) ?>-union">ইউনিয়ন</label><input type="text" id="gp-edit-<?= e((string) $m['id']) ?>-union" name="union" value="<?= e((string) ($m['union'] ?? '')) ?>" maxlength="120"></div>
+                                    <div class="field"><label for="gp-edit-<?= e((string) $m['id']) ?>-nid">NID</label><input type="text" id="gp-edit-<?= e((string) $m['id']) ?>-nid" name="nid" inputmode="numeric" value="<?= e((string) ($m['nid'] ?? '')) ?>" maxlength="40"></div>
+                                    <div class="field"><label for="gp-edit-<?= e((string) $m['id']) ?>-phone">মোবাইল</label><input type="text" id="gp-edit-<?= e((string) $m['id']) ?>-phone" name="phone" inputmode="tel" value="<?= e((string) ($m['phone'] ?? '')) ?>" maxlength="60"></div>
+                                    <div class="field"><label for="gp-edit-<?= e((string) $m['id']) ?>-remark">মন্তব্য</label><input type="text" id="gp-edit-<?= e((string) $m['id']) ?>-remark" name="remark" value="<?= e((string) ($m['remark'] ?? '')) ?>" maxlength="200"></div>
                                     <button type="submit" class="btn btn-primary btn-sm">সেভ</button>
                                 </form>
                             </details>
-                            <form method="post" data-live action="my-union-grampolice.php" data-confirm="মুছে ফেলবেন?" data-confirm-danger>
+                            <form method="post" data-live action="my-union-grampolice.php" data-confirm="“<?= e((string) $m['name']) ?>” গ্রাম পুলিশকে মুছে ফেলবেন? এটি ফেরত আনা যাবে না।" data-confirm-danger>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="gp-delete">
                                 <input type="hidden" name="id" value="<?= e((string) $m['id']) ?>">
@@ -303,9 +303,9 @@ admin_notice();
     <div class="panel-head">অন্যান্য স্টাফ</div>
     <div class="panel-body">
         <div class="adm-info-rows">
-            <div class="adm-info-row"><span class="k">Secretary (সচিব)</span><span class="v">শীঘ্রই আসছে</span></div>
-            <div class="adm-info-row"><span class="k">AACO</span><span class="v">শীঘ্রই আসছে</span></div>
-            <div class="adm-info-row"><span class="k">UDC (উদ্যোক্তা)</span><span class="v">শীঘ্রই আসছে</span></div>
+            <div class="adm-info-row"><span class="k">সচিব</span><span class="v">শীঘ্রই আসছে</span></div>
+            <div class="adm-info-row"><span class="k">সহকারী হিসাবরক্ষক (AACO)</span><span class="v">শীঘ্রই আসছে</span></div>
+            <div class="adm-info-row"><span class="k">উদ্যোক্তা (UDC)</span><span class="v">শীঘ্রই আসছে</span></div>
         </div>
     </div>
 </div>

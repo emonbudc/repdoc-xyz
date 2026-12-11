@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-1');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-2');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1097,6 +1097,89 @@ function repdoc_ensure_schema(PDO $db): void
         name_bn $text NOT NULL
     )$suffix");
 
+    // VWB direct-apply applications (Repdoc VWB rebuild, Phase 1, 2026-12-12).
+    // One row per government submission draft. Fee columns: fee_deducted guards
+    // the once-only ৳5 deduction (see tools/vwb/lib/vwb_applications.php).
+    // Geography stores government option ids (not names): present_* / permanent_*
+    // are division/district/upazila/union/ward ids; religion/marital/occupation/
+    // wall/land store the government option ids as strings ('1' = ইসলাম etc.)
+    // — the API's meta action returns the id → Bangla-label maps.
+    // payment_provider stores the NAME ('bKash'/'Rocket'/'Nagad'); the API
+    // derives the government provider id (1/2/30) on read for the extension.
+    // Extra columns beyond the rebuild plan's §4 table (gap-fix, 2026-12-12):
+    // payment_bank, payment_account_name, guarantee, agreement — all four are
+    // required by the government form and were missing from the plan's table.
+    // Never stores: NID photo, OTP, passwords.
+    $vwbStatus = $mysql ? "ENUM('pending','submitted','failed') NOT NULL DEFAULT 'pending'" : "VARCHAR(16) NOT NULL DEFAULT 'pending'";
+    $vwbPayMethod = $mysql ? "ENUM('mfs','bank') NOT NULL DEFAULT 'mfs'" : "VARCHAR(8) NOT NULL DEFAULT 'mfs'";
+    $db->exec("CREATE TABLE IF NOT EXISTS vwb_applications (
+        id $id,
+        user_id INT NOT NULL,
+        status $vwbStatus,
+        govt_application_no VARCHAR(64) NULL,
+        fee_deducted TINYINT(1) NOT NULL DEFAULT 0,
+        fee_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+        nid VARCHAR(17) NOT NULL,
+        dob DATE NOT NULL,
+        name_en VARCHAR(190) NOT NULL DEFAULT '',
+        name_bn VARCHAR(190) NOT NULL DEFAULT '',
+        father_name VARCHAR(190) NOT NULL DEFAULT '',
+        mother_name VARCHAR(190) NOT NULL DEFAULT '',
+        guardian_name VARCHAR(190) NOT NULL DEFAULT '',
+        mobile VARCHAR(14) NOT NULL DEFAULT '',
+        religion VARCHAR(8) NOT NULL DEFAULT '1',
+        marital_status VARCHAR(8) NOT NULL DEFAULT '',
+        guardian_type VARCHAR(16) NOT NULL DEFAULT 'husband',
+        present_division INT NOT NULL DEFAULT 0,
+        present_district INT NOT NULL DEFAULT 0,
+        present_upazila INT NOT NULL DEFAULT 0,
+        present_union INT NOT NULL DEFAULT 0,
+        present_ward INT NOT NULL DEFAULT 0,
+        present_village VARCHAR(190) NOT NULL DEFAULT '',
+        present_post_code VARCHAR(16) NOT NULL DEFAULT '',
+        present_house $text NOT NULL DEFAULT '',
+        permanent_same TINYINT(1) NOT NULL DEFAULT 1,
+        permanent_division INT NOT NULL DEFAULT 0,
+        permanent_district INT NOT NULL DEFAULT 0,
+        permanent_upazila INT NOT NULL DEFAULT 0,
+        permanent_union INT NOT NULL DEFAULT 0,
+        permanent_ward INT NOT NULL DEFAULT 0,
+        permanent_village VARCHAR(190) NOT NULL DEFAULT '',
+        permanent_post_code VARCHAR(16) NOT NULL DEFAULT '',
+        permanent_house $text NOT NULL DEFAULT '',
+        family_members INT NOT NULL DEFAULT 0,
+        earner_occupation VARCHAR(8) NOT NULL DEFAULT '',
+        wall_material VARCHAR(8) NOT NULL DEFAULT '',
+        land_ownership VARCHAR(8) NOT NULL DEFAULT '',
+        payment_method $vwbPayMethod,
+        payment_provider VARCHAR(32) NOT NULL DEFAULT '',
+        payment_bank VARCHAR(64) NOT NULL DEFAULT '',
+        payment_branch VARCHAR(190) NOT NULL DEFAULT '',
+        payment_account_no VARCHAR(64) NOT NULL DEFAULT '',
+        payment_account_name VARCHAR(190) NOT NULL DEFAULT '',
+        declaration TINYINT(1) NOT NULL DEFAULT 0,
+        guarantee TINYINT(1) NOT NULL DEFAULT 0,
+        agreement TINYINT(1) NOT NULL DEFAULT 0,
+        q_other_benefit TINYINT(1) NULL,
+        q_has_permanent_income TINYINT(1) NULL,
+        q_has_toilet TINYINT(1) NULL,
+        q_village_electricity TINYINT(1) NULL,
+        q_home_electricity TINYINT(1) NULL,
+        q_has_fan TINYINT(1) NULL,
+        q_has_tubewell TINYINT(1) NULL,
+        q_has_adolescent_girl TINYINT(1) NULL,
+        q_has_unmarried_girl_15_18 TINYINT(1) NULL,
+        q_has_disabled_member TINYINT(1) NULL,
+        q_has_acid_survivor TINYINT(1) NULL,
+        q_has_returnee_migrant TINYINT(1) NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        submitted_at DATETIME NULL
+    )$suffix");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_vwb_applications_user ON vwb_applications (user_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_vwb_applications_nid ON vwb_applications (nid)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_vwb_applications_status ON vwb_applications (status)');
+
     // Lightweight migrations for databases created before these columns existed.
     $migrate = [
         ['document_logs', 'cert_no', 'ALTER TABLE document_logs ADD COLUMN cert_no ' . ($mysql ? 'VARCHAR(255)' : 'TEXT')],
@@ -1127,6 +1210,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['twofa_reset_requests', 'reason', "ALTER TABLE twofa_reset_requests ADD COLUMN reason VARCHAR(255) NOT NULL DEFAULT ''"],
         ['users', 'login_verified_at', 'ALTER TABLE users ADD COLUMN login_verified_at DATETIME NULL'],
         ['users', 'photo', "ALTER TABLE users ADD COLUMN photo VARCHAR(255) NOT NULL DEFAULT ''"],
+        ['users', 'vwb_access', 'ALTER TABLE users ADD COLUMN vwb_access INT NOT NULL DEFAULT 0'],
         ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {

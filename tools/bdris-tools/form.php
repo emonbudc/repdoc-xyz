@@ -4044,14 +4044,26 @@ function afParse(text,label){
  return{nameBn:name.bn,nameEn:name.en,number:number,dob:dob,
   fatherBn:father.bn,fatherEn:father.en,motherBn:mother.bn,motherEn:mother.en};
 }
-function afBuildFields(person,father,mother){
+function afBuildFields(person,father,mother,formDob){
  var fields={},notes=[];
  function put(id,v){if(v)fields[id]=v}
  if(person){
   put('personLastBn',person.nameBn);put('personLastEn',person.nameEn);
   put('nid',person.number);put('dob',person.dob);
-  put('fatherNameBn',person.fatherBn);put('fatherNameEn',person.fatherEn);
-  put('motherNameBn',person.motherBn);put('motherNameEn',person.motherEn);
+  /* Child born 2013 or later: parent BRN + verification (যাচাই) is
+     mandatory, so parent names must not come from the person box.
+     Father/mother boxes below still fill normally for verification. */
+  var pd=afParseDate(person.dob||formDob||'');
+  var childYear=(pd&&pd!=='invalid')?Number(pd.split('/')[2]):0;
+  if(childYear>=2013){
+   var skipped=[];
+   if((person.fatherBn||person.fatherEn)&&!(father&&(father.nameBn||father.nameEn)))skipped.push('পিতার');
+   if((person.motherBn||person.motherEn)&&!(mother&&(mother.nameBn||mother.nameEn)))skipped.push('মাতার');
+   if(skipped.length)notes.push('জন্ম ২০১৩ বা পরে হওয়ায় ব্যক্তির ঘর থেকে '+skipped.join(' ও ')+' নাম বসানো হয়নি — ওই ঘরে তথ্য দিয়ে যাচাই করুন');
+  }else{
+   put('fatherNameBn',person.fatherBn);put('fatherNameEn',person.fatherEn);
+   put('motherNameBn',person.motherBn);put('motherNameEn',person.motherEn);
+  }
  }
  if(father){
   put('fatherNameBn',father.nameBn);put('fatherNameEn',father.nameEn);
@@ -4126,7 +4138,8 @@ function afBuildFields(person,father,mother){
    showFormError('আগে যেকোনো একটি ঘরে তথ্য পেস্ট করুন');
    return;
   }
-  var built=afBuildFields(parsed[0],parsed[1],parsed[2]);
+  var dobEl=document.getElementById('dob');
+  var built=afBuildFields(parsed[0],parsed[1],parsed[2],dobEl?dobEl.value:'');
   var ids=Object.keys(built.fields);
   ids.forEach(function(id){
    var el=document.getElementById(id);

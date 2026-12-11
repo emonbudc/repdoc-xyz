@@ -7,6 +7,7 @@ if (!is_admin() && !is_udc()) {
 }
 repdoc_security_headers();
 require __DIR__ . '/afrs.php';
+require_once dirname(__DIR__) . '/bdris-tools/house-ad.php';
 
 function h(mixed $value): string
 {
@@ -443,8 +444,6 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       </div>
 
       <div class="nf-status-row" aria-label="টুলের অবস্থা">
-        <span class="nf-chip"><span class="mi" aria-hidden="true">payments</span>প্রতি রান <strong><?= $hasSub ? 'সাবস্ক্রিপশন' : ($price > 0 ? e(number_format($price)) . ' ক্রেডিট' : 'ফ্রি') ?></strong></span>
-        <span class="nf-chip"><span class="mi" aria-hidden="true">account_balance_wallet</span>ব্যালেন্স <strong><?= $isAdmin ? 'অ্যাডমিন' : e(number_format($balance)) ?></strong></span>
         <span class="nf-chip"><span class="mi" aria-hidden="true"><?= $toolActive ? 'check_circle' : 'cancel' ?></span>টুল <strong><?= $toolActive ? 'চালু' : 'বন্ধ' ?></strong></span>
       </div>
 
@@ -492,19 +491,19 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
               <label class="btn btn-ghost nf-photo-btn" for="photoInput"><span class="mi" aria-hidden="true">photo_camera</span>পরিবর্তন</label>
               <input type="file" id="photoInput" name="photo" accept="image/jpeg" hidden>
             </div>
-            <div class="nf-cost-line<?= (($price > 0 && !$isAdmin && !$hasSub && $balance < $price) || ($subOnly && !$isAdmin && !$hasSub)) ? ' warn' : '' ?>">
+            <?php if ($isAdmin || $hasSub || $subOnly || $price <= 0): ?>
+            <div class="nf-cost-line<?= ($subOnly && !$isAdmin && !$hasSub) ? ' warn' : '' ?>">
               <?php if ($isAdmin): ?>
               অ্যাডমিন — কোনো চার্জ নেই
               <?php elseif ($hasSub): ?>
               সাবস্ক্রিপশন চালু আছে — প্রতি রানে কোনো চার্জ নেই<?php if ($subUntil): ?> · মেয়াদ <strong><?= e(date('d M Y', (int) strtotime((string) $subUntil))) ?></strong> পর্যন্ত<?php endif; ?>
               <?php elseif ($subOnly): ?>
               এই টুলটি সাবস্ক্রিপশন-ভিত্তিক — <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন কিনুন</a>
-              <?php elseif ($price > 0): ?>
-              প্রতি সাবমিটে <strong><?= number_format($price) ?></strong> ক্রেডিট · ব্যালেন্স <strong><?= number_format($balance) ?></strong>
               <?php else: ?>
               ফ্রি টুল — কোনো চার্জ নেই
               <?php endif; ?>
             </div>
+            <?php endif; ?>
             <button type="submit" class="btn btn-main nf-run-btn" id="runBtn"<?= $canRun ? '' : ' disabled' ?>>
               <span class="mi" aria-hidden="true">play_arrow</span>
               <span id="runBtnLabel">ফেস স্টেপ চালান</span>
@@ -587,6 +586,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         </div>
       </section>
       <?php endif; ?>
+      <?php bt_house_ad('nid-face', 'nid'); ?>
     </div>
   </main>
   <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="<?= h($gLogo) ?>" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>এনআইডি ফেস ভেরিফিকেশন</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="<?= h($gSite) ?>">হোম</a><a href="<?= h($gTools . 'index.php') ?>">BDRIS টুলস</a><a href="<?= h($gTools . 'saved.php') ?>">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে<span class="bd-footer-updated">সর্বশেষ আপডেট: <?= h($gUpdated) ?></span></div></div></footer>

@@ -738,8 +738,9 @@ $fxName = $fxMe
     ? (trim((string)($fxMe['fullname'] ?? '')) !== '' ? (string)$fxMe['fullname'] : (string)($fxMe['email'] ?? ''))
     : '';
 $fxPhoto = ($fxMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($fxMe['id'] ?? 0)) : '';
-$fxAvatar = $fxPhoto !== '' ? $fxPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$fxAvatar = 'https://repdoc.xyz' . ($fxPhoto !== '' ? $fxPhoto : repdoc_url($fxIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
 $fxPanelHome = repdoc_url('admin/index.php');
+$fxProfile = repdoc_url('admin/profile.php');
 $fxRoleTag = 'Admin';
 $fxLogout = repdoc_url('public/logout.php');
 $fxSite = repdoc_url('');
@@ -759,7 +760,7 @@ $fxSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="../assets/bdris-redesign.css?v=15">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=27">
 <style>
 /* জন্ম নিবন্ধন সার্চ V2 — page-local styles on top of bt-find.
    Kept here so assets/bdris-redesign.css stays untouched. */
@@ -859,8 +860,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="<?php echo fv2_h($fxProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="<?php echo fv2_h($fxAvatar); ?>" alt="" aria-hidden="true">
     <span class="bt-who"><strong><?php echo fv2_h($fxName); ?></strong><span><?php echo fv2_h($fxRoleTag); ?></span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="<?php echo fv2_h($fxSite); ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="<?php echo fv2_h($fxLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -882,10 +885,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <p class="bt-topbar-title"><span class="bt-crumb-cur">জন্ম নিবন্ধন সার্চ V2</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="index.php" aria-label="জন্ম নিবন্ধন সার্চ V2" title="জন্ম নিবন্ধন সার্চ V2" aria-current="page"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"<?php echo $fxMe ? ' title="' . fv2_h((string)($fxMe['email'] ?? '')) . '"' : ''; ?>>
+      <a class="bt-topbar-user" href="<?php echo fv2_h($fxProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="<?php echo fv2_h($fxAvatar); ?>" alt="" aria-hidden="true">
         <span class="bt-who"><strong><?php echo fv2_h($fxName); ?></strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="<?php echo fv2_h($fxLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -1423,5 +1426,6 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 })();
 </script>
 <?php } ?>
+<script src="../assets/bdris-shell.js?v=2"></script>
 </body>
 </html>

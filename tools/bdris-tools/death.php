@@ -848,8 +848,9 @@ function dp_page_open(string $title): void
         ? (trim((string)($dpMe['fullname'] ?? '')) !== '' ? (string)$dpMe['fullname'] : (string)($dpMe['email'] ?? ''))
         : '';
     $dpPhoto = ($dpMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($dpMe['id'] ?? 0)) : '';
-    $dpAvatar = $dpPhoto !== '' ? $dpPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $dpAvatar = 'https://repdoc.xyz' . ($dpPhoto !== '' ? $dpPhoto : repdoc_url($dpIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
     $dpPanelHome = $dpIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $dpProfile = $dpIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $dpRoleTag = $dpIsAdmin ? 'Admin' : 'UDC Panel';
     $dpLogout = repdoc_url('public/logout.php');
     $dpSite = repdoc_url('');
@@ -868,7 +869,7 @@ function dp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=16">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -908,6 +909,7 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
     <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="find/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
+    ' . ($dpIsAdmin ? '<a class="bt-link" href="find-v2/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a>' : '') . '
     <p class="bt-side-label">জেনারেটর</p>
     <a class="bt-link" href="/genaretor/birth/"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
     <a class="bt-link" href="/genaretor/birth-v2/"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
@@ -915,8 +917,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="' . dp_h($dpProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="' . dp_h($dpAvatar) . '" alt="" aria-hidden="true">
     <span class="bt-who"><strong>' . dp_h($dpName) . '</strong><span>' . dp_h($dpRoleTag) . '</span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="' . dp_h($dpSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="' . dp_h($dpLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -938,10 +942,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <p class="bt-topbar-title">' . ($dpIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur">' . dp_h($dpTopTitle) . '</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"' . ($dpMe ? ' title="' . dp_h((string)($dpMe['email'] ?? '')) . '"' : '') . '>
+      <a class="bt-topbar-user" href="' . dp_h($dpProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="' . dp_h($dpAvatar) . '" alt="" aria-hidden="true">
         <span class="bt-who"><strong>' . dp_h($dpName) . '</strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="' . dp_h($dpLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -1008,6 +1012,7 @@ function dp_page_close(): void
   });
 })();
 </script>
+<script src="assets/bdris-shell.js?v=2"></script>
 </body>
 </html>
 HTML;

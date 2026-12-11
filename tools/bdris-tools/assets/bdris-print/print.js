@@ -355,6 +355,29 @@
         });
     }
 
+    /* Mutual lock + icon-preserving busy state for the two saved
+       detail buttons (প্রিন্ট / PDF ডাউনলোড): only one may run. */
+    function printButtons() {
+        return [document.getElementById('bdrisPrintNowBtn'), document.getElementById('bdrisPrintBtn')].filter(Boolean);
+    }
+    function setPrintBusy(btn, label) {
+        var old = btn.innerHTML;
+        printButtons().forEach(function (b) { b.disabled = true; });
+        btn.innerHTML = '<span class="bd-spinner" aria-hidden="true"></span>' + label;
+        return old;
+    }
+    function clearPrintBusy(btn, old) {
+        btn.innerHTML = old;
+        printButtons().forEach(function (b) { b.disabled = false; });
+    }
+    function printError(message) {
+        if (typeof window.svPrintError === 'function') {
+            window.svPrintError(message);
+        } else {
+            alert(message);
+        }
+    }
+
     async function generateDownload() {
         var btn = document.getElementById('bdrisPrintBtn');
         if (!btn || btn.disabled) {
@@ -366,21 +389,17 @@
         try {
             data = JSON.parse(raw);
         } catch (e) {}
-        var old = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'PDF ডাউনলোড হচ্ছে…';
+        var old = setPrintBusy(btn, 'PDF ডাউনলোড হচ্ছে…');
         try {
             var bytes = await getPdf(raw, data);
             download(bytes, 'birth-application-' + (data.applicationNumber || 'copy') + '.pdf');
-            btn.textContent = 'PDF ডাউনলোড হয়েছে';
+            btn.innerHTML = '<span class="mi" aria-hidden="true">check</span>PDF ডাউনলোড হয়েছে';
             setTimeout(function () {
-                btn.textContent = old;
-                btn.disabled = false;
+                clearPrintBusy(btn, old);
             }, 2200);
         } catch (e) {
-            btn.textContent = old;
-            btn.disabled = false;
-            alert('PDF তৈরি করা যায়নি: ' + (e && e.message ? e.message : e));
+            clearPrintBusy(btn, old);
+            printError('PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।');
         }
     }
 
@@ -396,26 +415,17 @@
         try {
             data = JSON.parse(raw);
         } catch (e) {}
-        var old = btn.textContent;
-        btn.disabled = true;
-        if (other) {
-            other.disabled = true;
-        }
-        btn.textContent = 'PDF তৈরি হচ্ছে…';
+        var old = setPrintBusy(btn, 'PDF তৈরি হচ্ছে…');
         try {
             var bytes = await getPdf(raw, data);
             var urls = await getPages(raw, bytes);
             await printPdf(urls);
-            btn.textContent = 'প্রিন্ট ডায়ালগ খোলা হয়েছে';
+            btn.innerHTML = '<span class="mi" aria-hidden="true">check</span>প্রিন্ট ডায়ালগ খোলা হয়েছে';
         } catch (e) {
-            alert('প্রিন্ট করা যায়নি: ' + (e && e.message ? e.message : e));
+            printError('প্রিন্ট করা যায়নি। আবার চেষ্টা করুন।');
         } finally {
             setTimeout(function () {
-                btn.textContent = old;
-                btn.disabled = false;
-                if (other) {
-                    other.disabled = false;
-                }
+                clearPrintBusy(btn, old);
             }, 1500);
         }
     }

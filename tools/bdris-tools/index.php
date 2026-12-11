@@ -91,8 +91,9 @@ $ixName = $ixMe
     ? (trim((string)($ixMe['fullname'] ?? '')) !== '' ? (string)$ixMe['fullname'] : (string)($ixMe['email'] ?? ''))
     : '';
 $ixPhoto = $ixMe ? repdoc_profile_photo_url((int)($ixMe['id'] ?? 0)) : '';
-$ixAvatar = $ixPhoto !== '' ? $ixPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$ixAvatar = 'https://repdoc.xyz' . ($ixPhoto !== '' ? $ixPhoto : repdoc_url($ixIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
 $ixPanelHome = $ixIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+$ixProfile = $ixIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $ixRoleTag = $ixIsAdmin ? 'Admin' : 'UDC Panel';
 $ixLogout = repdoc_url('public/logout.php');
 $ixSite = repdoc_url('');
@@ -111,7 +112,7 @@ $ixSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=18">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -161,8 +162,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="<?php echo ix_h($ixProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="<?php echo ix_h($ixAvatar); ?>" alt="" aria-hidden="true">
     <span class="bt-who"><strong><?php echo ix_h($ixName); ?></strong><span><?php echo ix_h($ixRoleTag); ?></span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="<?php echo ix_h($ixSite); ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="<?php echo ix_h($ixLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -184,10 +187,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <p class="bt-topbar-title"><?php if (!$ixIsAdmin) { ?>UDC<span class="bt-crumb-sep">/</span><?php } ?><span class="bt-crumb-cur">ড্যাশবোর্ড</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"<?php echo $ixMe ? ' title="' . ix_h((string)($ixMe['email'] ?? '')) . '"' : ''; ?>>
+      <a class="bt-topbar-user" href="<?php echo ix_h($ixProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="<?php echo ix_h($ixAvatar); ?>" alt="" aria-hidden="true">
         <span class="bt-who"><strong><?php echo ix_h($ixName); ?></strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="<?php echo ix_h($ixLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -327,5 +330,6 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   }
 })();
 </script>
+<script src="assets/bdris-shell.js?v=2"></script>
 </body>
 </html>

@@ -30,6 +30,24 @@ $gSite      = repdoc_url('');
 $gLogo      = repdoc_url('tools/bdris-tools/assets/repdoc/logo.png');
 $gTools     = repdoc_url('tools/bdris-tools/');
 
+// Footer last-updated date (owner rule): latest mtime of this page,
+// the shared shell CSS and this tool's form.js, in Bangla (Dhaka).
+$gUpdatedTs = max(
+    (int)@filemtime(__FILE__),
+    (int)@filemtime(dirname(__DIR__) . '/assets/gen-shell.css'),
+    (int)@filemtime(__DIR__ . '/js/form.js')
+);
+if ($gUpdatedTs <= 0) {
+    $gUpdatedTs = time();
+}
+$gUpdatedDt = (new DateTimeImmutable('@' . $gUpdatedTs))->setTimezone(new DateTimeZone('Asia/Dhaka'));
+$gBnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+$gUpdated = strtr(
+    $gUpdatedDt->format('j') . ' ' . $gBnMonths[(int)$gUpdatedDt->format('n') - 1] . ' ' . $gUpdatedDt->format('Y'),
+    ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']
+);
+
+
 // Admin-only preview record. Open /genaretor/death/?demo=1 to load it.
 $repdocDemoMode = $gIsAdmin && (($_GET['demo'] ?? '') === '1');
 $repdocDemoRecord = [
@@ -76,7 +94,7 @@ $repdocDemoRecord = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=6')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -118,6 +136,7 @@ $repdocDemoRecord = [
     <a class="bt-link" href="<?php echo gen_h($gTools . 'saved.php'); ?>"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
     <a class="bt-link" href="<?php echo gen_h($gTools . 'merge.php'); ?>"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="<?php echo gen_h($gTools . 'find/index.php'); ?>"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
+    <?php if ($gIsAdmin) { ?><a class="bt-link" href="<?php echo gen_h($gTools . 'find-v2/index.php'); ?>"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a><?php } ?>
     <p class="bt-side-label">জেনারেটর</p>
     <a class="bt-link" href="<?php echo gen_h(repdoc_url('genaretor/birth/')); ?>"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
     <a class="bt-link" href="<?php echo gen_h(repdoc_url('genaretor/birth-v2/')); ?>"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
@@ -180,11 +199,11 @@ $repdocDemoRecord = [
             <div class="field" style="margin-top:12px">
                 <label for="fetchCaptchaInput">ক্যাপচার উত্তর *</label>
                 <div class="gen-captcha-row">
-                    <img id="fetchCaptchaImg" src="" alt="ক্যাপচা ছবি">
-                    <input type="text" id="fetchCaptchaInput" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
-                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha()" aria-label="নতুন ক্যাপচা" title="নতুন ক্যাপচা">
+                    <img id="fetchCaptchaImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ক্যাপচা ছবি">
+                    <button class="btn btn-ghost" type="button" onclick="refreshCaptcha(false, true)" aria-label="নতুন ক্যাপচা নিন" title="নতুন ক্যাপচা নিন">
                         <span class="mi" aria-hidden="true">refresh</span>
                     </button>
+                    <input type="text" id="fetchCaptchaInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="ছবির সংখ্যাগুলো লিখুন" autocomplete="off">
                 </div>
                 <input type="hidden" id="fetchCaptchaToken">
             </div>
@@ -218,15 +237,15 @@ $repdocDemoRecord = [
                 <div class="card-body">
                     <div class="grid2">
                         <div class="field">
-                            <label for="nibkar">নিবন্ধন কার্যালয়ের নাম</label>
+                            <label for="nibkar">নিবন্ধন কার্যালয়ের নাম *</label>
                             <input type="text" id="nibkar" name="nibkar" required placeholder="নিবন্ধন কার্যালয়ের নাম লিখুন" value="Balua Union Parishad">
                         </div>
                         <div class="field">
-                            <label for="thanaandzilla">থানা ও জেলা</label>
+                            <label for="thanaandzilla">থানা ও জেলা *</label>
                             <input type="text" id="thanaandzilla" name="thanaandzilla" required placeholder="থানা ও জেলা লিখুন" value="Sonatola, Bogura">
                         </div>
                         <div class="field">
-                            <label for="death_registration_number">নিবন্ধন নম্বর</label>
+                            <label for="death_registration_number">নিবন্ধন নম্বর *</label>
                             <input type="text" id="death_registration_number" name="death_registration_number" required placeholder="১৭ সংখ্যার নিবন্ধন নম্বর লিখুন" maxlength="17">
                         </div>
                         <div class="field">
@@ -234,11 +253,11 @@ $repdocDemoRecord = [
                             <input type="text" id="dodDisplay" disabled placeholder="উপরের তারিখ থেকে স্বয়ংক্রিয়ভাবে পূরণ হবে">
                         </div>
                         <div class="field">
-                            <label for="reg_date">নিবন্ধনের তারিখ</label>
+                            <label for="reg_date">নিবন্ধনের তারিখ *</label>
                             <input type="date" id="reg_date" name="reg_date" required>
                         </div>
                         <div class="field">
-                            <label for="issue_date">সনদের ইস্যু তারিখ</label>
+                            <label for="issue_date">সনদের ইস্যু তারিখ *</label>
                             <input type="date" id="issue_date" name="issue_date" required>
                         </div>
                         <div class="field">
@@ -257,7 +276,7 @@ $repdocDemoRecord = [
                 </div>
                 <div class="card-body">
                     <div class="field row">
-                        <label>নাম</label>
+                        <label>নাম *</label>
                         <div class="pair-row">
                             <input type="text" id="name_bn" name="name_bn" required placeholder="বাংলায় নাম লিখুন" aria-label="নাম (বাংলায়)">
                             <input type="text" id="name_en" name="name_en" required placeholder="ইংরেজিতে পূর্ণ নাম লিখুন" aria-label="নাম (ইংরেজিতে)">
@@ -265,24 +284,26 @@ $repdocDemoRecord = [
                     </div>
                     <div class="grid2">
                         <div class="field">
-                            <label id="genderLabel">লিঙ্গ</label>
+                            <label id="genderLabel">লিঙ্গ *</label>
                             <div class="gen-gender" role="radiogroup" aria-labelledby="genderLabel">
                                 <button type="button" role="radio" aria-checked="false" data-value="Male">পুরুষ</button>
                                 <button type="button" role="radio" aria-checked="false" data-value="Female">মহিলা</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="Third Gender">তৃতীয় লিঙ্গ</button>
                             </div>
                             <select id="gender" name="gender" class="bd-sr-select" required aria-label="লিঙ্গ">
                                 <option value="">-- নির্বাচন করুন --</option>
                                 <option value="Male">পুরুষ</option>
                                 <option value="Female">মহিলা</option>
+                                <option value="Third Gender">তৃতীয় লিঙ্গ</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="dob">জন্ম তারিখ</label>
+                            <label for="dob">জন্ম তারিখ *</label>
                             <input type="date" id="dob" name="dob" required>
                         </div>
                     </div>
                     <div class="field row">
-                        <label>মাতার নাম</label>
+                        <label>মাতার নাম *</label>
                         <div class="pair-row">
                             <input type="text" id="mother_name_bn" name="mother_name_bn" required placeholder="মাতার নাম বাংলায়" aria-label="মাতার নাম (বাংলায়)">
                             <input type="text" id="mother_name_en" name="mother_name_en" required placeholder="ইংরেজিতে মাতার নাম লিখুন" aria-label="মাতার নাম (ইংরেজিতে)">
@@ -296,7 +317,7 @@ $repdocDemoRecord = [
                         </div>
                     </div>
                     <div class="field row">
-                        <label>পিতার নাম</label>
+                        <label>পিতার নাম *</label>
                         <div class="pair-row">
                             <input type="text" id="father_name_bn" name="father_name_bn" required placeholder="পিতার নাম বাংলায়" aria-label="পিতার নাম (বাংলায়)">
                             <input type="text" id="father_name_en" name="father_name_en" required placeholder="ইংরেজিতে পিতার নাম লিখুন" aria-label="পিতার নাম (ইংরেজিতে)">
@@ -321,19 +342,19 @@ $repdocDemoRecord = [
                 <div class="card-body">
                     <div class="grid2">
                         <div class="field">
-                            <label for="dod">মৃত্যুর তারিখ</label>
+                            <label for="dod">মৃত্যুর তারিখ *</label>
                             <input type="date" id="dod" name="dod" required onchange="updateDodText()">
                         </div>
                     </div>
                     <div class="field row">
-                        <label>মৃত্যুর স্থান</label>
+                        <label>মৃত্যুর স্থান *</label>
                         <div class="pair-row">
                             <input type="text" id="pod_bn" name="pod_bn" required placeholder="মৃত্যুর স্থান বাংলায়" aria-label="মৃত্যুর স্থান (বাংলায়)">
                             <input type="text" id="pod_en" name="pod_en" required placeholder="ইংরেজিতে মৃত্যুর স্থান লিখুন" aria-label="মৃত্যুর স্থান (ইংরেজিতে)">
                         </div>
                     </div>
                     <div class="field row">
-                        <label>মৃত্যুর কারণ</label>
+                        <label>মৃত্যুর কারণ *</label>
                         <div class="pair-row">
                             <input type="text" id="cause_bn" name="cause_bn" required placeholder="মৃত্যুর কারণ বাংলায়" aria-label="মৃত্যুর কারণ (বাংলায়)">
                             <input type="text" id="cause_en" name="cause_en" required placeholder="ইংরেজিতে মৃত্যুর কারণ লিখুন" aria-label="মৃত্যুর কারণ (ইংরেজিতে)">
@@ -370,16 +391,16 @@ $repdocDemoRecord = [
         <?php bt_house_ad(); ?>
     </div>
   </main>
-  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>মৃত্যু নিবন্ধন প্রতিলিপি</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="<?php echo gen_h($gSite); ?>">হোম</a><a href="<?php echo gen_h($gTools . 'index.php'); ?>">BDRIS টুলস</a><a href="<?php echo gen_h($gTools . 'saved.php'); ?>">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div></div></footer>
+  <footer class="bd-footer"><div class="bd-footer-inner"><div class="bd-footer-brand"><img src="<?php echo gen_h($gLogo); ?>" alt="Repdoc" height="38" loading="lazy"><div><strong>Repdoc</strong><small>মৃত্যু নিবন্ধন প্রতিলিপি</small></div></div><nav class="bd-footer-nav" aria-label="ফুটার মেনু"><a href="<?php echo gen_h($gSite); ?>">হোম</a><a href="<?php echo gen_h($gTools . 'index.php'); ?>">BDRIS টুলস</a><a href="<?php echo gen_h($gTools . 'saved.php'); ?>">সংরক্ষিত আবেদন</a></nav><div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে<span class="bd-footer-updated">সর্বশেষ আপডেট: <?php echo gen_h($gUpdated); ?></span></div></div></footer>
 </div>
 </div>
 
 <nav class="bt-bottomnav" aria-label="দ্রুত মেনু">
   <a href="<?php echo gen_h($gTools . 'index.php'); ?>"><span class="mi" aria-hidden="true">grid_view</span>ড্যাশবোর্ড</a>
   <a href="<?php echo gen_h($gTools . 'form.php'); ?>"><span class="mi" aria-hidden="true">child_care</span>জন্ম</a>
-  <a class="is-active" href="<?php echo gen_h(repdoc_url('genaretor/death/')); ?>" aria-current="page"><span class="mi" aria-hidden="true">church</span>মৃত্যু প্রতিলিপি</a>
   <a href="<?php echo gen_h($gTools . 'correction.php'); ?>"><span class="mi" aria-hidden="true">edit_note</span>সংশোধন</a>
-  <button type="button" id="btMenuBtn2"><span class="mi" aria-hidden="true">menu</span>মেনু</button>
+  <a href="<?php echo gen_h($gTools . 'death.php'); ?>"><span class="mi" aria-hidden="true">church</span>মৃত্যু</a>
+  <a href="<?php echo gen_h($gTools . 'saved.php'); ?>"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
 <!-- Loading overlay -->
@@ -412,10 +433,6 @@ $repdocDemoRecord = [
     if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   if (menuBtn) menuBtn.addEventListener('click', function () {
-    setDrawer(!sidebar.classList.contains('is-open'));
-  });
-  var menuBtn2 = document.getElementById('btMenuBtn2');
-  if (menuBtn2) menuBtn2.addEventListener('click', function () {
     setDrawer(!sidebar.classList.contains('is-open'));
   });
   if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
@@ -515,6 +532,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.REPDOC_DEATH_DEMO = <?= json_encode($repdocDemoRecord, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
-<script src="js/form.js?v=8" defer></script>
+<script src="js/form.js?v=12" defer></script>
 </body>
 </html>

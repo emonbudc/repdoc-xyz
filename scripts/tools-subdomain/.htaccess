@@ -8,7 +8,7 @@ Options -Indexes
     RewriteRule \.(?:md|csv|bak|sql|db|log|ini|sh|env)$ - [F,L,NC]
     RewriteRule ^(?:gate|setup-links)\.php$ - [F,L,NC]
     RewriteRule ^src/.*\.php$ - [F,L,NC]
-    RewriteRule ^(?:tools/(?:.*/)?(?:install|merge)\.php|genaretor/birth/install\.php)$ - [F,L,NC]
+    RewriteRule ^(?:tools/(?:.*/)?install\.php|genaretor/birth/install\.php)$ - [F,L,NC]
 
     RewriteCond %{REQUEST_URI} !^/(?:index\.php)?$
     RewriteCond %{REQUEST_URI} !^/(?:tools|genaretor|src|public)(?:/|$)

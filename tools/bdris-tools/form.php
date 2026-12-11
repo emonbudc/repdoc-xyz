@@ -2117,8 +2117,9 @@ function ff_page_open(string $title): void
         ? (trim((string)($ffMe['fullname'] ?? '')) !== '' ? (string)$ffMe['fullname'] : (string)($ffMe['email'] ?? ''))
         : '';
     $ffPhoto = ($ffMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($ffMe['id'] ?? 0)) : '';
-    $ffAvatar = $ffPhoto !== '' ? $ffPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $ffAvatar = 'https://repdoc.xyz' . ($ffPhoto !== '' ? $ffPhoto : repdoc_url($ffIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
     $ffPanelHome = $ffIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $ffProfile = $ffIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $ffRoleTag = $ffIsAdmin ? 'Admin' : 'UDC Panel';
     $ffLogout = repdoc_url('public/logout.php');
     $ffSite = repdoc_url('');
@@ -2137,7 +2138,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=12">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2177,6 +2178,7 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
     <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="find/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
+    ' . ($ffIsAdmin ? '<a class="bt-link" href="find-v2/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a>' : '') . '
     <p class="bt-side-label">জেনারেটর</p>
     <a class="bt-link" href="/genaretor/birth/"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
     <a class="bt-link" href="/genaretor/birth-v2/"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
@@ -2184,8 +2186,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="' . ff_h($ffProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="' . ff_h($ffAvatar) . '" alt="" aria-hidden="true">
     <span class="bt-who"><strong>' . ff_h($ffName) . '</strong><span>' . ff_h($ffRoleTag) . '</span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="' . ff_h($ffSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="' . ff_h($ffLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -2207,10 +2211,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <p class="bt-topbar-title">' . ($ffIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur">' . ff_h($ffTopTitle) . '</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"' . ($ffMe ? ' title="' . ff_h((string)($ffMe['email'] ?? '')) . '"' : '') . '>
+      <a class="bt-topbar-user" href="' . ff_h($ffProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="' . ff_h($ffAvatar) . '" alt="" aria-hidden="true">
         <span class="bt-who"><strong>' . ff_h($ffName) . '</strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="' . ff_h($ffLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -2238,7 +2242,7 @@ function ff_page_close(): void
   <a href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="err-pop-overlay" id="ffErrPop" hidden>
     <div class="err-pop" role="alertdialog" aria-modal="true" aria-labelledby="ffErrPopMsg">
         <span class="err-pop-icon" aria-hidden="true"><span class="mi">error</span></span>
@@ -2262,25 +2266,38 @@ function ff_page_close(): void
     if (!pop) return;
     var popMsg = document.getElementById('ffErrPopMsg');
     var popBtn = document.getElementById('ffErrPopBtn');
+    var lastFocus = null;
     // Same behaviour as the login page popup: the error floats over
     // the page — the page itself never scrolls or moves.
     function showErrPop(msg) {
         if (!msg) return;
+        if (pop.hidden) lastFocus = document.activeElement;
         popMsg.textContent = msg;
         pop.hidden = false;
         document.body.style.overflow = 'hidden';
         if (popBtn) popBtn.focus();
     }
     function closeErrPop() {
+        if (pop.hidden) return;
         pop.hidden = true;
         document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+        lastFocus = null;
     }
     window.ffShowErrPop = showErrPop;
     window.ffCloseErrPop = closeErrPop;
     if (popBtn) popBtn.addEventListener('click', closeErrPop);
-    // Preview rule (same as the confirm/failure popups): this popup
-    // closes ONLY via its "ঠিক আছে" button — no Esc / backdrop
-    // dismissal handlers are registered on purpose.
+    // Error popup only: Esc / backdrop dismiss it (the confirm and
+    // failure popups stay button-only). Tab is trapped inside.
+    pop.addEventListener('click', function (e) { if (e.target === pop) closeErrPop(); });
+    document.addEventListener('keydown', function (e) {
+        if (pop.hidden) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeErrPop(); return; }
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            if (popBtn) popBtn.focus();
+        }
+    });
     if (window.__ffBootError) { showErrPop(window.__ffBootError); window.__ffBootError = ''; }
 })();
 </script>
@@ -2342,6 +2359,7 @@ function ff_page_close(): void
   }
 })();
 </script>
+<script src="assets/bdris-shell.js?v=2"></script>
 </body>
 </html>
 HTML;
@@ -2387,10 +2405,14 @@ function ff_render_result(array $result): void
     $fatherBn = $val('father_bn');
     $motherBn = $val('mother_bn');
     $copyText = "জন্ম নিবন্ধন\n\n" . $app . "\n\n" . $nameBn . ' | ' . $fatherBn . ' | ' . $motherBn;
+    $deadline = trim((string)($d['deadline'] ?? ($result['deadline'] ?? '')));
+    if ($deadline === '—') $deadline = '';
+    $deadlineBn = strtr($deadline, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
     ff_page_open('আবেদন জমা হয়েছে');
     ?>
     <div class="bd-result">
     <div class="bd-id-card">
+    <div><span class="bd-result-success"><span class="mi" aria-hidden="true">check_circle</span>সফলভাবে জমা হয়েছে</span></div>
     <span class="bd-id-label">আবেদন আইডি</span>
     <div class="bd-id-row">
     <strong class="bd-id-value"><?php echo ff_h($app); ?></strong>
@@ -2402,10 +2424,11 @@ function ff_render_result(array $result): void
     <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>পিতার নাম</span><strong><?php echo ff_h($fatherBn); ?></strong></div>
     <div class="bd-sum-cell"><span class="bd-sum-label"><span class="mi" aria-hidden="true">person</span>মাতার নাম</span><strong><?php echo ff_h($motherBn); ?></strong></div>
     </div>
+    <?php if ($deadlineBn !== '') { ?><div class="bd-result-deadline"><span class="mi" aria-hidden="true">schedule</span><span>সনদ সংগ্রহের শেষ তারিখ: <b><?php echo ff_h($deadlineBn); ?></b> — এই তারিখের মধ্যে আবেদন কপি নিয়ে কার্যালয়ে যোগাযোগ করুন।</span></div><?php } ?>
     </div>
     <div class="bd-result-actions">
     <?php if ($copyUrl !== '') { ?><a class="bd-btn bd-btn-main" href="<?php echo ff_h($copyUrl); ?>" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">description</span>আবেদন কপি প্রিন্ট</a><?php } ?>
-    <a class="bd-btn bd-btn-ghost" href="<?php echo ff_h(basename(__FILE__)); ?>"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo ff_h(basename(__FILE__) . '?new=1'); ?>"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a>
     <a class="bd-btn bd-btn-ghost" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত আবেদন</a>
     </div>
     </div>
@@ -2416,11 +2439,22 @@ function ff_render_result(array $result): void
         if (!btn) return;
         var txt = document.getElementById('bdCopyBtnText');
         var data = <?php echo json_encode($copyText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        var copyLock = false;
+        function unlockCopy(delay) {
+            setTimeout(function () {
+                copyLock = false;
+                btn.disabled = false;
+                btn.classList.remove('btn-busy');
+                btn.removeAttribute('aria-busy');
+                btn.classList.remove('is-copied');
+                if (txt) txt.textContent = 'কপি করুন';
+            }, delay);
+        }
         function done() {
             btn.classList.add('is-copied');
             if (txt) txt.textContent = 'কপি হয়েছে';
             if (typeof toast === 'function') toast('কপি হয়েছে');
-            setTimeout(function () { btn.classList.remove('is-copied'); if (txt) txt.textContent = 'কপি করুন'; }, 2200);
+            unlockCopy(2200);
         }
         function fallback() {
             var ta = document.createElement('textarea');
@@ -2429,10 +2463,15 @@ function ff_render_result(array $result): void
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) {}
+            var ok=false; try { ok=document.execCommand('copy'); } catch (e) {} if(ok){done();}else{if(txt)txt.textContent='কপি করা যায়নি';unlockCopy(2600);}
             document.body.removeChild(ta);
         }
         btn.addEventListener('click', function () {
+            if (copyLock || btn.disabled) return;
+            copyLock = true;
+            btn.disabled = true;
+            btn.classList.add('btn-busy');
+            btn.setAttribute('aria-busy', 'true');
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(data).then(done, fallback);
             } else {
@@ -2509,6 +2548,7 @@ if ($ffAction !== '') {
         $ffLock = null;
     }
     if ($ffAction === 'submit' && !empty($ffResult['ok'])) {
+        $ffResult['ff_done_at'] = time();
         $_SESSION['ff_result'] = $ffResult;
         // The application has moved on: no relay photo may still
         // arrive for this form state — cancel every open relay token
@@ -2529,9 +2569,17 @@ if ($ffAction !== '') {
     ff_json($ffResult, $ffCode);
 }
 
+if (isset($_GET['new']) && $_GET['new'] === '1') {
+    unset($_SESSION['ff_result']);
+    header('Location: ' . basename(__FILE__));
+    exit;
+}
 if (isset($_GET['done']) && $_GET['done'] === '1') {
     $ffDone = $_SESSION['ff_result'] ?? null;
-    unset($_SESSION['ff_result']);
+    if (is_array($ffDone) && time() - (int)($ffDone['ff_done_at'] ?? 0) > 1800) {
+        unset($_SESSION['ff_result']);
+        $ffDone = null;
+    }
     if (is_array($ffDone) && !empty($ffDone['ok'])) {
         ff_render_result($ffDone);
     } else {
@@ -2626,8 +2674,9 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <label class="field"><span class="bd-sr-only">পুরো নাম (ইংরেজিতে) *</span><input name="personLastEn" id="personLastEn" autocomplete="off" placeholder="পুরো নাম (ইংরেজিতে) *" required></label>
 <label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" id="dob" placeholder="জন্ম তারিখ — DD/MM/YYYY *" inputmode="numeric" maxlength="10" required></label>
 <div class="field"><span class="bd-sr-only" id="genderLabel">লিঙ্গ *</span><div class="bd-gender-picker" role="radiogroup" aria-labelledby="genderLabel"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false">পুরুষ</button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false">মহিলা</button><button type="button" class="bd-gender-opt" data-gender="THIRD_GENDER" role="radio" aria-checked="false">তৃতীয় লিঙ্গ</button></div><select name="gender" id="gender" class="bd-sr-select" required aria-label="লিঙ্গ"><option value="">লিঙ্গ নির্বাচন করুন</option><option value="FEMALE">মহিলা</option><option value="MALE">পুরুষ</option><option value="THIRD_GENDER">তৃতীয় লিঙ্গ</option></select></div>
-<label class="field"><span class="bd-sr-only">সন্তান সংখ্যা *</span><select name="thChild" id="thChild" required>
-<?php for ($i = 1; $i <= 11; $i++) { echo '<option value="' . $i . '">' . $i . '</option>'; } ?>
+<label class="field"><span class="bd-field-label">সন্তান সংখ্যা *</span><select name="thChild" id="thChild" required>
+<option value="">সন্তান সংখ্যা *</option>
+<?php $ffOrdinals = ['১ম সন্তান', '২য় সন্তান', '৩য় সন্তান', '৪র্থ সন্তান', '৫ম সন্তান', '৬ষ্ঠ সন্তান', '৭ম সন্তান', '৮ম সন্তান', '৯ম সন্তান', '১০ম সন্তান', '১১তম সন্তান']; foreach ($ffOrdinals as $ffOi => $ffOl) { echo '<option value="' . ($ffOi + 1) . '">' . ff_h($ffOl) . '</option>'; } ?>
 </select></label>
 <label class="field"><span class="bd-sr-only">জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</span><input name="nid" id="nid" inputmode="numeric" maxlength="17" placeholder="জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)"></label>
 </div>
@@ -2721,7 +2770,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 .relay-head h3{margin:0;font-size:15px;font-weight:700;color:#141a26}
 .relay-hicon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:#e6f0ff;color:#1677ff}
 .relay-hicon .mi{font-size:19px}
-.relay-x{margin-left:auto;border:0;background:#f7f8fb;border-radius:50%;width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;color:#5b6579;cursor:pointer;padding:0}
+.relay-x{margin-left:auto;border:0;background:#f7f8fb;border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;display:grid;place-items:center;color:#5b6579;cursor:pointer;padding:0}
 .relay-x:hover{background:#e4e8f0;color:#141a26}
 .relay-x .mi{font-size:19px}
 .relay-body{padding:16px;display:flex;flex-direction:column;gap:14px}
@@ -2733,12 +2782,16 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 .relay-count b{font-weight:700}
 .relay-status{margin:0;font-size:13.5px;font-weight:600;color:#5b6579;text-align:center}
 .relay-status.relay-ok{color:#16a34a}
+.relay-status.relay-expired{color:#dc2626}
+.relay-count.relay-expired{background:#fdecec;color:#dc2626}
+.relay-count.relay-expired .mi{color:#dc2626}
+.relay-copybtn[disabled]{opacity:.6;cursor:not-allowed}
 .relay-foot{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
 .relay-foot .btn{width:100%;min-height:44px}
 .relay-linkrow{display:flex;gap:8px;align-items:stretch}
 .relay-linkrow.hidden{display:none}
-.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f7f8fb;border:1px solid #e4e8f0;border-radius:9px;padding:0 11px;height:40px;font-size:12.5px;color:#5b6579;display:flex;align-items:center;text-align:left}
-.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#141a26;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f7f8fb;border:1px solid #e4e8f0;border-radius:9px;padding:0 11px;height:44px;min-height:44px;font-size:12.5px;color:#5b6579;display:flex;align-items:center;text-align:left}
+.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-height:44px;min-width:44px;padding:0 16px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#141a26;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 .relay-copybtn .mi{font-size:18px}
 .relay-copybtn:hover{background:#f7f8fb}
 .relay-copybtn:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
@@ -2757,11 +2810,11 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </style>
 <?php } ?>
 
-<section class="card" id="secApplicant"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2><span class="card-sub">যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</span></div><div class="card-body">
+<section class="card" id="secApplicant"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">badge</span></span><h2>আবেদনকারী</h2><span class="bd-saved-chip<?php echo $ffApplicantNeedsSetup ? '' : ' is-saved'; ?>" id="applicantSavedChip"><span class="mi" aria-hidden="true"><?php echo $ffApplicantNeedsSetup ? 'info' : 'check_circle'; ?></span><span id="applicantSavedChipText"><?php echo $ffApplicantNeedsSetup ? 'এখনো সংরক্ষিত হয়নি' : 'সংরক্ষিত তথ্য'; ?></span></span><span class="card-sub">যিনি আবেদন জমা দিচ্ছেন — তার নিজের তথ্য</span></div><div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">আবেদনকারীর নাম (English) *</span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" placeholder="আবেদনকারীর নাম (English) *" required></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)"></label>
-<label class="field"><span class="bd-sr-only">আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="আবেদনকারীর জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<label class="field"><span class="bd-field-label">আবেদনকারীর নাম (English) *</span><input name="applicantName" id="applicantName" value="<?php echo ff_h($ffApplicantName); ?>" autocomplete="off" placeholder="আবেদনকারীর নাম (English) *" required></label>
+<label class="field"><span class="bd-field-label">আবেদনকারীর জন্ম নিবন্ধন নম্বর</span><input name="applicantBrn" id="applicantBrn" value="<?php echo ff_h($ffApplicantBrn); ?>" inputmode="numeric" maxlength="17" placeholder="আবেদনকারীর জন্ম নিবন্ধন নম্বর (১৭ ডিজিট)"></label>
+<label class="field"><span class="bd-field-label">আবেদনকারীর জন্ম তারিখ</span><input name="applicantDob" id="applicantDob" value="<?php echo ff_h($ffApplicantDob); ?>" placeholder="আবেদনকারীর জন্ম তারিখ — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
 </div>
 <?php if ($ffApplicantNeedsSetup) { ?>
 <div class="notice" style="margin-top:12px">আপনার নিজের আবেদনকারীর তথ্য একবার সেট করুন — তথ্য বদলালেই আপনার ডিফল্ট আবেদনকারী হিসেবে সংরক্ষিত হবে এবং পরের আবেদনগুলোতে স্বয়ংক্রিয়ভাবে বসবে।</div>
@@ -2798,7 +2851,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="declaration" value="on">
 <div class="alert err hidden" id="submitErr" role="alert" style="margin-bottom:12px"></div>
 <div class="alert ok hidden" id="submitOk" role="status" style="margin-bottom:12px"></div>
-<div class="actions end"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>><span class="mi" aria-hidden="true">send</span>আবেদন জমা দিন</button><span class="hint hidden" id="submitHint"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm hidden" id="clearDraftBtn">খসড়া মুছুন</button></div>
+<div class="actions end"><button type="submit" class="btn btn-main" id="submitBtn"<?php echo $ffVerified ? '' : ' disabled'; ?>><span class="mi" aria-hidden="true">send</span>আবেদন জমা দিন</button><span class="hint" id="submitHint" role="status"><?php echo $ffVerified ? 'ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন' : 'আগে মোবাইল নম্বর যাচাই করুন'; ?></span><button type="button" class="btn btn-ghost btn-sm hidden" id="clearDraftBtn"><span class="mi" aria-hidden="true">restart_alt</span>খসড়া রিসেট</button></div>
 </form>
 <?php bt_house_ad('birth-form'); ?>
 <div class="bd-modal-overlay" id="bdConfirmPop" hidden>
@@ -2824,6 +2877,17 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
         </div>
     </div>
 </div>
+<div class="bd-modal-overlay" id="bdActionPop" hidden>
+    <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="bdActionTitle" aria-describedby="bdActionMsg">
+        <span class="bd-modal-icon" aria-hidden="true"><span class="mi" id="bdActionIcon">delete</span></span>
+        <h3 class="bd-modal-title" id="bdActionTitle" style="text-align:center;margin-bottom:8px"></h3>
+        <p class="bd-modal-msg" id="bdActionMsg"></p>
+        <div class="bd-modal-actions">
+            <button type="button" class="bd-btn bd-btn-ghost" id="bdActionBack">বাতিল</button>
+            <button type="button" class="bd-btn bd-btn-main" id="bdActionGo">নিশ্চিত করুন</button>
+        </div>
+    </div>
+</div>
 
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -2831,7 +2895,7 @@ const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
 const $=function(s){return document.querySelector(s)};
 const $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 const api=function(n){return location.pathname+'?action='+n};
-function toast(msg,bad){if(bad&&window.__popMsgAt&&window.__popMsgAt.msg===msg&&Date.now()-window.__popMsgAt.at<2500)return;const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.className='toast'},4200)}
+function toast(msg,bad){if(bad&&window.__popMsgAt&&window.__popMsgAt.msg===msg&&Date.now()-window.__popMsgAt.at<2500)return;const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.className='toast'},bad?5200:3500)}
 const SESSION_EXPIRED_MSG='সেশন শেষ হয়ে গেছে — আবার লগইন করুন';
 function isSessionExpired(r){try{return !!(r&&(r.redirected||/login/i.test(String(r.url||''))))}catch(e){return false}}
 async function post(name,data){const r=await fetch(api(name),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data||{})});let j=null;try{j=await r.json()}catch(e){if(isSessionExpired(r)){showFormError(SESSION_EXPIRED_MSG);throw new Error(SESSION_EXPIRED_MSG)}throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}if(!r.ok||!j||!j.ok){throw new Error((j&&(j.message||j.error))||'অনুরোধ ব্যর্থ হয়েছে')}return j}
@@ -2845,7 +2909,7 @@ function dobValue(id){const d=enDigits(val(id));return /^\d{2}\/\d{2}\/\d{4}$/.t
 function parentVerifyAllowed(){const d=dobValue('dob');if(!d)return false;return Number(d.split('/')[2])>=2013}
 function toggleVerifyButtons(){const on=parentVerifyAllowed();$$('.verify-btn').forEach(function(b){b.classList.toggle('hidden',!on);b.disabled=!on});$$('.parent-verify-fields').forEach(function(box){box.classList.toggle('hidden',!on);Array.prototype.forEach.call(box.querySelectorAll('input'),function(inp){inp.disabled=!on})})}
 function resetVerifyButton(type){const b=document.getElementById(type+'VerifyBtn');if(!b)return;b.classList.remove('is-done');b.textContent='যাচাই'}
-async function verifyParent(btn){const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(!parentVerifyAllowed()){toast('শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে',true);return}if(ubrn.length!==17){toast('১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন',true);return}if(!dob){toast(label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন',true);return}if(!nameEn){toast(label+' নাম ইংরেজিতে দিন',true);return}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;updateNames();toast(j.message||label+' তথ্য যাচাই হয়েছে');done=true}catch(e){toast(e.message,true)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}}
+async function verifyParent(btn){const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(btn.disabled)return;if(!parentVerifyAllowed()){fieldError('dob','শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে');return}if(ubrn.length!==17){fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return}if(!dob){fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return}if(!nameEn){fieldError(type+'NameEn',label+' নাম ইংরেজিতে দিন');return}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;updateNames();toast(j.message||label+' তথ্য যাচাই হয়েছে');done=true}catch(e){const fid=/জন্ম তারিখ/.test(e.message)?type+'Dob':(/নাম/.test(e.message)?type+'NameEn':type+'Ubrn');showFieldErrors([e.message],[fid],{focus:false});showFormError(e.message)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}}
 $$('.verify-btn').forEach(function(btn){btn.addEventListener('click',function(){verifyParent(btn)})});
 ['fatherUbrn','fatherDob','fatherNameEn','motherUbrn','motherDob','motherNameEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){resetVerifyButton(id.indexOf('father')===0?'father':'mother')})});
 $('#dob').addEventListener('input',toggleVerifyButtons);
@@ -2865,7 +2929,7 @@ function renderFiles(){
  const missing=missingTypes();
  uploaded.forEach(function(a){
   const row=document.createElement('div');row.className='file';
-  const link=document.createElement('a');link.className='thumb';link.href=fileUrl(a);link.target='_blank';link.rel='noopener';
+  const link=document.createElement('a');link.className='thumb';link.href=fileUrl(a);link.target='_blank';link.rel='noopener';link.setAttribute('aria-label',(a.typeName||'সংযুক্তি')+' দেখুন');
   if(a.file&&isImg(a)){const img=document.createElement('img');img.src=fileUrl(a);img.alt=a.typeName||'সংযুক্তি';link.appendChild(img)}
   else{link.textContent=a.file?(/\.pdf$/i.test(String(a.name||''))?'PDF':'FILE'):'—'}
   row.appendChild(link);
@@ -2876,17 +2940,62 @@ function renderFiles(){
   row.appendChild(t);
   if(missing.length&&a.file){
    const rb=document.createElement('button');rb.type='button';rb.className='btn btn-ghost btn-sm';rb.textContent='একই ফাইল';rb.title='এই ফাইলটি পরের সংযুক্তিতেও ব্যবহার করুন';
-   rb.addEventListener('click',async function(){const targets=missingTypes();if(!targets.length){toast('অন্য কোনো সংযুক্তি বাকি নেই',true);return}const target=targets[0];setBusy(rb,true);uploadProg('forward');try{const j=await post('reuse',{id:String(a.id),type:target.id,typeName:target.name});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();uploadProg('done');setTimeout(hideUploadProg,700);toast('একই ফাইল "'+target.name+'"-এ যোগ হয়েছে')}catch(e){hideUploadProg();toast(e.message,true);setBusy(rb,false)}});
+   rb.addEventListener('click',async function(){if(rb.disabled)return;const targets=missingTypes();if(!targets.length){fieldError('attachmentType','অন্য কোনো সংযুক্তি বাকি নেই');return}const target=targets[0];setBusy(rb,true);uploadProg('forward');try{const j=await post('reuse',{id:String(a.id),type:target.id,typeName:target.name});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();uploadProg('done');setTimeout(hideUploadProg,700);toast('একই ফাইল "'+target.name+'"-এ যোগ হয়েছে')}catch(e){hideUploadProg();showFieldErrors([e.message],['attachmentType'],{focus:false});showFormError(e.message)}finally{setBusy(rb,false)}});
    row.appendChild(rb);
   }
   const b=document.createElement('button');b.type='button';b.className='adel';b.setAttribute('aria-label','সংযুক্তি মুছুন');b.innerHTML='<span class="mi" aria-hidden="true">delete</span>';
-  b.addEventListener('click',async function(){b.disabled=true;try{const j=await post('remove',{id:String(a.id)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();toast('সংযুক্তি মুছে ফেলা হয়েছে')}catch(e){toast(e.message,true);b.disabled=false}});
+  b.addEventListener('click',function(){
+   if(b.disabled)return;
+   openActionConfirm({title:'সংযুক্তি মুছবেন?',message:'"'+(a.typeName||('সংযুক্তি #'+a.type))+'" সংযুক্তিটি মুছে ফেলা হবে। পরে দরকার হলে আবার আপলোড করতে হবে।',goLabel:'মুছুন',goIcon:'delete',icon:'delete',returnFocus:b},async function(){
+    b.disabled=true;b.classList.add('btn-busy');b.setAttribute('aria-busy','true');
+    try{
+     const j=await post('remove',{id:String(a.id)});
+     uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});
+     renderFiles();updateTypeHint();updateReview();toast('সংযুক্তি মুছে ফেলা হয়েছে');
+    }catch(e){
+     b.disabled=false;b.classList.remove('btn-busy');b.removeAttribute('aria-busy');
+     showFieldErrors([e.message],['attachmentType'],{focus:false});
+     throw e;
+    }
+   });
+  });
   row.appendChild(b);
   box.appendChild(row);
  });
 }
 function updateTypeHint(){const hint=$('#typeHint');const sel=$('#attachmentType');const ids=Array.from(sel.options).filter(function(o){return o.value}).map(function(o){return Number(o.value)});if(!ids.length){hint.classList.add('hidden');return}const have=uploaded.map(function(a){return Number(a.type)});const missing=ids.filter(function(id){return have.indexOf(id)<0});hint.classList.remove('hidden');if(missing.length){hint.textContent='এখনো বাকি: '+missing.map(function(id){const o=Array.from(sel.options).find(function(x){return Number(x.value)===id});return o?o.textContent:('#'+id)}).join(', ')}else{hint.textContent='প্রয়োজনীয় সংযুক্তি সম্পূর্ণ হয়েছে'}}
-async function loadTypes(){const dob=val('dob');const sel=$('#attachmentType');if(!/^\d{2}\/\d{2}\/\d{4}$/.test(enDigits(dob))){sel.innerHTML='<option value="">আগে জন্ম তারিখ দিন</option>';updateTypeHint();renderFiles();return}sel.innerHTML='<option value="">আন হচ্ছে…</option>';try{const j=await post('attachment_types',{dob:enDigits(dob)});sel.innerHTML='';if(!j.items.length){sel.innerHTML='<option value="">কোনো ধরন পাওয়া যায়নি</option>';updateTypeHint();renderFiles();return}j.items.forEach(function(t){const o=document.createElement('option');o.value=String(t.id);o.textContent=t.nameBn;sel.appendChild(o)});updateTypeHint();renderFiles()}catch(e){const ids=[40,41];sel.innerHTML='';ids.forEach(function(id){const o=document.createElement('option');o.value=String(id);o.textContent='সংযুক্তি #'+id;sel.appendChild(o)});updateTypeHint();renderFiles();toast(e.message,true)}}
+let typesSeq=0;let typesLockedUp=false;let typesLockedRelay=false;
+async function loadTypes(){
+ const dob=val('dob');const sel=$('#attachmentType');const seq=++typesSeq;
+ if(!/^\d{2}\/\d{2}\/\d{4}$/.test(enDigits(dob))){sel.innerHTML='<option value="">আগে জন্ম তারিখ দিন</option>';updateTypeHint();renderFiles();return}
+ sel.innerHTML='<option value="">আন হচ্ছে…</option>';sel.disabled=true;sel.setAttribute('aria-busy','true');
+ const wrap=sel.closest('.field');if(wrap)wrap.classList.add('is-loading');
+ const upBtn=$('#uploadBtn');const relayBtn=document.getElementById('relayAllBtn');
+ if(upBtn&&!upBtn.disabled){typesLockedUp=true;upBtn.disabled=true}
+ if(relayBtn&&!relayBtn.disabled){typesLockedRelay=true;relayBtn.disabled=true}
+ try{
+  const j=await post('attachment_types',{dob:enDigits(dob)});
+  if(seq!==typesSeq)return;
+  sel.innerHTML='';
+  if(!j.items.length){sel.innerHTML='<option value="">কোনো ধরন পাওয়া যায়নি</option>';updateTypeHint();renderFiles();return}
+  j.items.forEach(function(t){const o=document.createElement('option');o.value=String(t.id);o.textContent=t.nameBn;sel.appendChild(o)});
+  clearFieldError(sel);updateTypeHint();renderFiles();
+ }catch(e){
+  if(seq!==typesSeq)return;
+  const ids=[40,41];sel.innerHTML='';
+  ids.forEach(function(id){const o=document.createElement('option');o.value=String(id);o.textContent='সংযুক্তি #'+id;sel.appendChild(o)});
+  updateTypeHint();renderFiles();
+  showFieldErrors([e.message+' — সাময়িক সংযুক্তির ধরন বসানো হয়েছে'],['attachmentType'],{focus:false});
+  toast(e.message,true);
+ }finally{
+  if(seq===typesSeq){
+   sel.disabled=false;sel.removeAttribute('aria-busy');
+   if(wrap)wrap.classList.remove('is-loading');
+   if(typesLockedUp&&upBtn){upBtn.disabled=false;typesLockedUp=false}
+   if(typesLockedRelay&&relayBtn){relayBtn.disabled=false;typesLockedRelay=false}
+  }
+ }
+}
 let typeTimer=null;$('#dob').addEventListener('input',function(){clearTimeout(typeTimer);typeTimer=setTimeout(loadTypes,500)});
 
 function fmtSize(n){const b=Number(n)||0;if(b>=1048576)return (Math.round(b/104857.6)/10).toFixed(1)+' MB';return Math.max(1,Math.round(b/1024))+' KB'}
@@ -2900,7 +3009,7 @@ function syncGeoNames(){syncGeoName('birthPlaceDiv','geoDivName','geoDivNameEn')
 function clearSelect(el,ph){if(!el)return;el.innerHTML='';const o=document.createElement('option');o.value='';o.textContent=ph;el.appendChild(o)}
 function fillSelect(el,items,ph){clearSelect(el,ph);items.forEach(function(it){const o=document.createElement('option');o.value=String(it.id);o.textContent=it.nameBn||it.nameEn||('#'+it.id);o.dataset.level=String(it.level||'');o.dataset.parent=String(it.parent||'');o.dataset.nameEn=String(it.nameEn||'');el.appendChild(o)})}
 function selectedLevel(el){const o=el&&el.options[el.selectedIndex];return o?Number(o.dataset.level||0):0}
-async function loadGeo(parent,order,type,ward,el,ph){fillSelect(el,[],'আন হচ্ছে…');try{const q=await post('geo',{parent:parent,order:order,type:type,ward:ward?'1':'0'});fillSelect(el,q.items,ph);return q.items}catch(e){fillSelect(el,[],ph);toast(e.message,true);return []}}
+async function loadGeo(parent,order,type,ward,el,ph){fillSelect(el,[],'আন হচ্ছে…');try{const q=await post('geo',{parent:parent,order:order,type:type,ward:ward?'1':'0'});fillSelect(el,q.items,ph);return q.items}catch(e){fillSelect(el,[],ph);showFormError(e.message);return []}}
 async function onDivision(){const v=Number(val('birthPlaceDiv'));setHidden('div',v);setHidden('dist',0);setHidden('city',0);setHidden('union',0);setHidden('ward',0);setHidden('area',0);setHidden('locationId',0);clearSelect($('#birthPlaceDist'),'জেলা নির্বাচন করুন');clearSelect($('#birthPlaceCityCorpCantOrUpazila'),'উপজেলা / সিটি নির্বাচন করুন');clearSelect($('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন');clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v>0)await loadGeo(v,2,2,false,$('#birthPlaceDist'),'জেলা নির্বাচন করুন')}
 async function onDistrict(){const v=Number(val('birthPlaceDist'));setHidden('dist',v);setHidden('city',0);setHidden('union',0);setHidden('ward',0);setHidden('area',0);setHidden('locationId',0);clearSelect($('#birthPlaceCityCorpCantOrUpazila'),'উপজেলা / সিটি নির্বাচন করুন');clearSelect($('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন');clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v>0)await loadGeo(v,3,3,false,$('#birthPlaceCityCorpCantOrUpazila'),'উপজেলা / সিটি নির্বাচন করুন')}
 async function onCity(){const el=$('#birthPlaceCityCorpCantOrUpazila');const v=Number(val('birthPlaceCityCorpCantOrUpazila'));const lvl=selectedLevel(el);setHidden('city',v);setHidden('cityLevel',lvl);setHidden('union',0);setHidden('ward',0);setHidden('area',0);setHidden('locationId',0);const unionRow=document.querySelector('.geo-union-row');const wardRow=document.querySelector('.geo-ward-row');clearSelect($('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন');clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v<=0)return;if(lvl===3){unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');$('#birthPlacePaurasavaOrUnion').disabled=false;await loadGeo(v,4,5,false,$('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন')}else if(lvl===4||lvl===5){unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');const opt=el.options[el.selectedIndex];const u=$('#birthPlacePaurasavaOrUnion');u.innerHTML='';const o=document.createElement('option');o.value=String(v);o.textContent=opt.textContent;o.dataset.nameEn=opt.dataset.nameEn||'';u.appendChild(o);setHidden('union',v);setHidden('locationId',v);await loadGeo(v,4,lvl,true,$('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন')}else if(lvl===7){unionRow.classList.add('hidden');wardRow.classList.add('hidden');setHidden('wardKind','city');setHidden('locationId',v)}else if(lvl===8){unionRow.classList.add('hidden');wardRow.classList.add('hidden');setHidden('wardKind','city');setHidden('locationId',v)}else{unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');await loadGeo(v,4,5,false,$('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন')}}
@@ -2949,14 +3058,114 @@ function applyVillageMode(){const balua=isBaluaOffice();const vr=$('#voterAreaRo
 ['manualVillageBnRow','manualVillageEnRow','manualPostBnRow','manualPostEnRow'].forEach(function(id){const r=document.getElementById(id);if(r)r.classList.toggle('hidden',balua)});
 ['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e){e.disabled=balua;e.required=!balua}});
 if(balua){setPostHidden('বালুয়াহাট ৫৮২৬','Baluahat -5826');fillVoterAreas()}else{syncManualAddress()}}
-function resetVerifiedForOfficeChange(msg){if(!verified)return;verified=false;verifiedPhone='';const vs=$('#verifyStatus');if(vs){vs.className='status';vs.querySelector('b').textContent='হয়নি'}const sb=$('#submitBtn');if(sb)sb.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আগে মোবাইল নম্বর যাচাই করুন';const ob=$('#otpBox');if(ob)ob.classList.add('hidden');const oi=$('#otp');if(oi)oi.value='';toast(msg||'অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন',true)}
-function applyOffice(opts){opts=opts||{};const sel=$('#officeSelect');const o=officeById(sel?sel.value:val('geoUnion'));if(!o)return;setHidden('union',o.id);setHidden('locationId',o.id);const gn=document.getElementById('geoUnionName');if(gn)gn.value=o.bn;const ge=document.getElementById('geoUnionNameEn');if(ge)ge.value=o.en;const u=$('#birthPlacePaurasavaOrUnion');if(u){u.innerHTML='';const op=document.createElement('option');op.value=String(o.id);op.textContent=o.bn;op.dataset.level=String(o.level);op.dataset.nameEn=o.en;u.appendChild(op)}const t=$('#officeTitle');if(t)t.textContent=officeLabel(o);const sub=$('#officeSub');if(sub)sub.textContent=o.bn+', সোনাতলা, বগুড়া, রাজশাহী';buildWardOptions();applyVillageMode();syncGeoNames();updateReview();if(opts.save){resetVerifiedForOfficeChange();post('set_default_office',{office:o.id}).then(function(){toast('ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে')}).catch(function(e){toast(e.message,true)})}scheduleDraft()}
+function resetVerifiedForOfficeChange(msg,silent){if(!verified)return;verified=false;verifiedPhone='';verifiedLocation=0;const vs=$('#verifyStatus');if(vs){vs.className='status';vs.querySelector('b').textContent='হয়নি'}const sb=$('#submitBtn');if(sb)sb.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আগে মোবাইল নম্বর যাচাই করুন';const ob=$('#otpBox');if(ob)ob.classList.add('hidden');const oi=$('#otp');if(oi)oi.value='';if(!silent)toast(msg||'অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন',true)}
+let lastOfficeId=Number(val('geoUnion'))||1356;
+function verifiedSnapshot(){
+ const vs=$('#verifyStatus');const sb=$('#submitBtn');const sh=$('#submitHint');const ob=$('#otpBox');const oi=$('#otp');
+ return {verified:verified,verifiedPhone:verifiedPhone,verifiedLocation:verifiedLocation,
+  statusClass:vs?vs.className:'status',statusText:vs&&vs.querySelector('b')?vs.querySelector('b').textContent:'',
+  submitDisabled:sb?sb.disabled:true,hint:sh?sh.textContent:'',
+  otpHidden:ob?ob.classList.contains('hidden'):true,otpValue:oi?oi.value:''};
+}
+function restoreVerifiedSnapshot(snap){
+ verified=snap.verified;verifiedPhone=snap.verifiedPhone;verifiedLocation=snap.verifiedLocation;
+ const vs=$('#verifyStatus');if(vs){vs.className=snap.statusClass;const b=vs.querySelector('b');if(b)b.textContent=snap.statusText}
+ const sb=$('#submitBtn');if(sb)sb.disabled=snap.submitDisabled;
+ const sh=$('#submitHint');if(sh)sh.textContent=snap.hint;
+ const ob=$('#otpBox');if(ob)ob.classList.toggle('hidden',snap.otpHidden);
+ const oi=$('#otp');if(oi)oi.value=snap.otpValue;
+}
+function applyOffice(opts){
+ opts=opts||{};const sel=$('#officeSelect');const o=officeById(sel?sel.value:val('geoUnion'));if(!o)return;
+ const prevOfficeId=lastOfficeId;
+ const snap=opts.save?verifiedSnapshot():null;
+ const prevWard=val('birthPlaceWardInPaurasavaOrUnion');
+ const prevVoter=val('voterArea');
+ setHidden('union',o.id);setHidden('locationId',o.id);
+ const gn=document.getElementById('geoUnionName');if(gn)gn.value=o.bn;
+ const ge=document.getElementById('geoUnionNameEn');if(ge)ge.value=o.en;
+ const u=$('#birthPlacePaurasavaOrUnion');
+ if(u){u.innerHTML='';const op=document.createElement('option');op.value=String(o.id);op.textContent=o.bn;op.dataset.level=String(o.level);op.dataset.nameEn=o.en;u.appendChild(op)}
+ const t=$('#officeTitle');if(t)t.textContent=officeLabel(o);
+ const sub=$('#officeSub');if(sub)sub.textContent=o.bn+', সোনাতলা, বগুড়া, রাজশাহী';
+ buildWardOptions();applyVillageMode();syncGeoNames();updateReview();
+ if(!opts.save){lastOfficeId=Number(o.id);scheduleDraft();return}
+ const wasVerified=!!(snap&&snap.verified);
+ resetVerifiedForOfficeChange(null,true);
+ const osel=$('#officeSelect');
+ const wrap=osel?osel.closest('.field'):null;
+ if(osel){osel.disabled=true;osel.setAttribute('aria-busy','true')}
+ if(wrap)wrap.classList.add('is-loading');
+ bdSaveChip('saving');
+ post('set_default_office',{office:o.id}).then(function(){
+  lastOfficeId=Number(o.id);
+  bdSaveChip('saved');clearFieldError(osel);toast(wasVerified?'অফিস বদলানো হয়েছে — আবার ওটিপি যাচাই করুন':'ডিফল্ট কার্যালয় সংরক্ষিত হয়েছে',wasVerified);
+ }).catch(function(e){
+  // Roll the whole office UI (and any OTP-verified state) back to
+  // the previous office — the save did not happen, so the form must
+  // not pretend the new office is the default.
+  bdSaveChip('idle');
+  if(osel)osel.value=String(prevOfficeId);
+  applyOffice({save:false});
+  const ws=$('#birthPlaceWardInPaurasavaOrUnion');
+  if(ws&&prevWard){ws.value=prevWard;if(ws.value===prevWard)ws.dispatchEvent(new Event('change'))}
+  const vs2=$('#voterArea');
+  if(vs2&&prevVoter){vs2.value=prevVoter;if(vs2.value===prevVoter)vs2.dispatchEvent(new Event('change'))}
+  if(snap)restoreVerifiedSnapshot(snap);
+  showFieldErrors([e.message],['officeSelect'],{focus:false});
+  showFormError(e.message+' — আগের কার্যালয় ফিরিয়ে দেওয়া হয়েছে');
+ }).finally(function(){
+  if(osel){osel.disabled=false;osel.removeAttribute('aria-busy')}
+  if(wrap)wrap.classList.remove('is-loading');
+ });
+ scheduleDraft();
+}
 $('#officeSelect').addEventListener('change',function(){applyOffice({save:true})});
 let applicantDirty=false;let applicantSavePromise=null;
 function applicantPayload(){return {applicantName:val('applicantName'),applicantBrn:enDigits(val('applicantBrn')).replace(/\D/g,''),applicantDob:dobValue('applicantDob')||val('applicantDob')}}
-function saveApplicantDefault(){if(applicantDirty){applicantDirty=false;const p=post('set_default_applicant',applicantPayload()).then(function(){toast('ডিফল্ট আবেদনকারী সংরক্ষিত হয়েছে')}).catch(function(e){applicantDirty=true;throw e});applicantSavePromise=p;p.then(function(){if(applicantSavePromise===p)applicantSavePromise=null},function(){if(applicantSavePromise===p)applicantSavePromise=null});return p}return applicantSavePromise||Promise.resolve()}
-function markApplicantChanged(){applicantDirty=true;resetVerifiedForOfficeChange('আবেদনকারী বদলানো হয়েছে — আবার ওটিপি যাচাই করুন')}
-['applicantName','applicantBrn','applicantDob'].forEach(function(id){const e=document.getElementById(id);if(!e)return;e.addEventListener('input',markApplicantChanged);e.addEventListener('change',function(){saveApplicantDefault().catch(function(err){toast(err.message,true)})});e.addEventListener('blur',function(){saveApplicantDefault().catch(function(err){toast(err.message,true)})})});
+function applicantChip(state){
+ const chip=$('#applicantSavedChip');if(!chip)return;
+ const tx=$('#applicantSavedChipText');const ic=chip.querySelector('.mi');
+ chip.classList.remove('is-saved','is-saving','is-error');
+ if(state==='saving'){chip.classList.add('is-saving');if(ic)ic.textContent='sync';if(tx)tx.textContent='সংরক্ষণ হচ্ছে…'}
+ else if(state==='saved'){chip.classList.add('is-saved');if(ic)ic.textContent='check_circle';if(tx)tx.textContent='সংরক্ষিত তথ্য'}
+ else if(state==='error'){chip.classList.add('is-error');if(ic)ic.textContent='error';if(tx)tx.textContent='সংরক্ষণ হয়নি'}
+ else{if(ic)ic.textContent='info';if(tx)tx.textContent='পরিবর্তন সংরক্ষণ হয়নি'}
+}
+function handleApplicantSaveError(e){
+ const msg=String((e&&e.message)||'আবেদনকারীর তথ্য সংরক্ষণ হয়নি');
+ if(/জন্ম নিবন্ধন/.test(msg)){fieldError('applicantBrn',msg);return true}
+ if(/জন্ম তারিখ/.test(msg)){fieldError('applicantDob',msg);return true}
+ if(/আবেদনকারীর নাম|নাম ইংরেজি/.test(msg)){fieldError('applicantName',msg);return true}
+ return false;
+}
+function saveApplicantDefault(){
+ if(applicantSavePromise)return applicantSavePromise;
+ if(!applicantDirty)return Promise.resolve();
+ const p=(async function(){
+  while(applicantDirty){
+   applicantDirty=false;
+   applicantChip('saving');bdSaveChip('saving');
+   const sec=$('#secApplicant');if(sec)sec.setAttribute('aria-busy','true');
+   try{
+    await post('set_default_applicant',applicantPayload());
+    applicantChip('saved');bdSaveChip('saved');
+    toast('ডিফল্ট আবেদনকারী সংরক্ষিত হয়েছে');
+   }catch(e){
+    applicantDirty=true;
+    applicantChip('error');bdSaveChip('idle');
+    throw e;
+   }finally{
+    if(sec)sec.removeAttribute('aria-busy');
+   }
+  }
+ })();
+ applicantSavePromise=p;
+ p.then(function(){if(applicantSavePromise===p)applicantSavePromise=null},function(){if(applicantSavePromise===p)applicantSavePromise=null});
+ return p;
+}
+function markApplicantChanged(){applicantDirty=true;applicantChip('dirty');resetVerifiedForOfficeChange('আবেদনকারী বদলানো হয়েছে — আবার ওটিপি যাচাই করুন')}
+['applicantName','applicantBrn','applicantDob'].forEach(function(id){const e=document.getElementById(id);if(!e)return;e.addEventListener('input',markApplicantChanged);e.addEventListener('change',function(){saveApplicantDefault().catch(function(err){if(!handleApplicantSaveError(err))showFormError(err.message)})});e.addEventListener('blur',function(){saveApplicantDefault().catch(function(err){if(!handleApplicantSaveError(err))showFormError(err.message)})})});
 ['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){syncManualAddress();updateReview()})});
 function setCustomVillage(on,clear){const bn=$('#birthPlaceVilAreaTownBn');const en=$('#birthPlaceVilAreaTownEn');if(!bn||!en)return;const hb=document.querySelector('input[name="birthPlaceVilAreaTownBn"]');const he=document.querySelector('input[name="birthPlaceVilAreaTownEn"]');const lb=bn.closest('label');const le=en.closest('label');if(on){if(lb)lb.classList.remove('hidden');if(le)le.classList.remove('hidden');bn.disabled=false;en.disabled=false;if(clear){bn.value='';en.value='';if(hb)hb.value='';if(he)he.value='';bn.placeholder='গ্রাম/পাড়া/মহল্লার নাম (বাংলা)';en.placeholder='Village/area name (English)'}}else{if(lb)lb.classList.add('hidden');if(le)le.classList.add('hidden');bn.disabled=true;en.disabled=true;bn.value='ডাকঘরঃ';en.value='Post:';if(hb)hb.value='ডাকঘরঃ';if(he)he.value='Post:'}}
 function resetVoterAreaFields(){const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ ';if(en)en.value='Village: ';setCustomVillage(false);const s=$('#voterArea');if(s)s.dataset.applied=''}
@@ -2973,19 +3182,86 @@ $('#voterArea').addEventListener('change',applyVoterArea);
 ['birthPlaceDiv','birthPlaceDist','birthPlaceCityCorpCantOrUpazila','birthPlacePaurasavaOrUnion','birthPlaceWardInPaurasavaOrUnion'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('change',function(){setTimeout(syncGeoNames,0)})});
 ['birthPlaceVilAreaTownBn','birthPlaceVilAreaTownEn'].forEach(function(id){const el=document.getElementById(id);const h=document.querySelector('input[name="'+id+'"]');if(el&&h)el.addEventListener('input',function(){h.value=el.value})});
 
-function setBusy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.old=btn.innerHTML;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.innerHTML=btn.dataset.old}}
+function setBusy(btn,on){if(!btn)return;btn.disabled=on;btn.classList.toggle('btn-busy',on);btn.setAttribute('aria-busy',on?'true':'false');if(on){if(!btn.dataset.old)btn.dataset.old=btn.innerHTML;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.innerHTML=btn.dataset.old;delete btn.dataset.old}}
 function otpNames(){return {'personInfoForBirth.personNameBn':fullName('personFirstBn','personLastBn'),'personInfoForBirth.personNameEn':fullName('personFirstEn','personLastEn'),'personInfoForBirth.father.personNameBn':val('fatherNameBn'),'personInfoForBirth.father.personNameEn':val('fatherNameEn'),'personInfoForBirth.mother.personNameBn':val('motherNameBn'),'personInfoForBirth.mother.personNameEn':val('motherNameEn')}}
 function otpPayload(){return {phone:val('phone'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
 let verified=<?php echo $ffVerified ? 'true' : 'false'; ?>;
 let verifiedLocation=<?php echo (int)($ffState['verified_location'] ?? 0); ?>;
 let verifiedPhone=<?php echo json_encode((string)preg_replace('/\D+/', '', (string)($ffState['otp_phone'] ?? ''))); ?>;
 if(verified){const vs=$('#verifyStatus');vs.className='status ok';vs.querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}
-function requireBasic(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return false}if(!fullName('personFirstEn','personLastEn')||!fullName('personFirstBn','personLastBn')){toast('শিশুর নাম আগে দিন',true);return false}if(!/^\d{11}$/.test(enDigits(val('phone')).replace(/\D/g,''))){toast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন',true);return false}if(!val('relationWithApplicant')||!val('applicantName')){toast('আবেদনকারীর তথ্য দিন',true);return false}return true}
-$('#sendOtpBtn').addEventListener('click',async function(){if(!requireBasic())return;const b=this;setBusy(b,true);try{await saveApplicantDefault();const j=await post('send_otp',otpPayload());toast(j.message||'ওটিপি পাঠানো হয়েছে');$('#otpBox').classList.remove('hidden');const oe=$('#otp');if(oe)try{oe.focus({preventScroll:true})}catch(e){}$('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
-$('#verifyOtpBtn').addEventListener('click',async function(){const code=enDigits(val('otp')).replace(/\D/g,'');if(code.length<4){toast('ওটিপি কোড দিন',true);return}const b=this;setBusy(b,true);try{await saveApplicantDefault();const p=otpPayload();p.otp=code;const j=await post('verify_otp',p);verified=true;verifiedLocation=Number(val('geoLocationId'))||0;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');toast(j.message||'যাচাই হয়েছে');$('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';$('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন'}catch(e){toast(e.message,true)}finally{setBusy(b,false)}});
+$('#phone').addEventListener('input',function(){if(verified&&enDigits(val('phone')).replace(/\D/g,'')!==verifiedPhone)resetVerifiedForOfficeChange('মোবাইল নম্বর বদলানো হয়েছে — আবার ওটিপি যাচাই করুন')});
+function requireBasic(){
+ if(!bootReady){showFormError('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন');return false}
+ if(!fullName('personFirstBn','personLastBn'))return fieldError('personLastBn','শিশুর নাম আগে দিন');
+ if(!fullName('personFirstEn','personLastEn'))return fieldError('personLastEn','শিশুর নাম ইংরেজিতে দিন');
+ if(!val('fatherNameBn'))return fieldError('fatherNameBn','পিতার নাম বাংলায় দিন');
+ if(!val('fatherNameEn'))return fieldError('fatherNameEn','পিতার নাম ইংরেজিতে দিন');
+ if(!val('motherNameBn'))return fieldError('motherNameBn','মাতার নাম বাংলায় দিন');
+ if(!val('motherNameEn'))return fieldError('motherNameEn','মাতার নাম ইংরেজিতে দিন');
+ if(!val('birthPlaceWardInPaurasavaOrUnion'))return fieldError('birthPlaceWardInPaurasavaOrUnion','ওয়ার্ড নির্বাচন করুন');
+ if(!/^(01\d{9}|8801\d{9})$/.test(enDigits(val('phone')).replace(/\D/g,'')))return fieldError('phone','সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন');
+ if(!val('applicantName'))return fieldError('applicantName','আবেদনকারীর নাম ইংরেজিতে দিন');
+ if(!val('relationWithApplicant'))return fieldError('applicantName','আবেদনকারীর সম্পর্ক নির্বাচন করুন');
+ return true;
+}
+function otpSendError(e){
+ if(handleApplicantSaveError(e))return;
+ const msg=String((e&&e.message)||'ওটিপি পাঠানো যায়নি');
+ if(/ওয়ার্ড/.test(msg)){fieldError('birthPlaceWardInPaurasavaOrUnion',msg);return}
+ if(/কার্যালয়|অফিস/.test(msg)){fieldError('officeSelect',msg);return}
+ if(/আবেদনকারী/.test(msg)){fieldError('applicantName',msg);return}
+ if(/নাম/.test(msg)){fieldError(firstEmptyId(['personLastBn','personLastEn','fatherNameBn','fatherNameEn','motherNameBn','motherNameEn']),msg);return}
+ if(/মোবাইল|নম্বর|phone/i.test(msg)){fieldError('phone',msg);return}
+ showFieldErrors([msg],['phone'],{focus:false});
+ showFormError(msg);
+}
+function otpVerifyError(e){
+ if(handleApplicantSaveError(e))return;
+ const msg=String((e&&e.message)||'ওটিপি যাচাই হয়নি');
+ if(/এই নম্বরে|মোবাইল নম্বর/.test(msg)){fieldError('phone',msg);return}
+ if(/ওয়ার্ড/.test(msg)){fieldError('birthPlaceWardInPaurasavaOrUnion',msg);return}
+ if(/কার্যালয়|অফিস/.test(msg)){fieldError('officeSelect',msg);return}
+ if(/আবেদনকারী/.test(msg)){fieldError('applicantName',msg);return}
+ fieldError('otp',msg);
+}
+$('#sendOtpBtn').addEventListener('click',async function(){
+ if(this.disabled||!requireBasic())return;
+ const b=this;setBusy(b,true);
+ try{
+  await saveApplicantDefault();
+  const j=await post('send_otp',otpPayload());
+  // A fresh OTP supersedes any earlier verification (the server
+  // resets it too) — submit stays locked until this code verifies.
+  verified=false;verifiedPhone='';verifiedLocation=0;
+  const sb=$('#submitBtn');if(sb)sb.disabled=true;
+  const sh=$('#submitHint');if(sh)sh.textContent='ওটিপি কোড দিয়ে যাচাই করুন';
+  clearFieldError(document.getElementById('phone'));
+  toast(j.message||'ওটিপি পাঠানো হয়েছে');
+  $('#otpBox').classList.remove('hidden');
+  const oe=$('#otp');if(oe){oe.value='';try{oe.focus({preventScroll:true})}catch(e){}}
+  $('#verifyStatus').className='status';$('#verifyStatus').querySelector('b').textContent='ওটিপি পাঠানো হয়েছে';
+ }catch(e){otpSendError(e)}finally{setBusy(b,false)}
+});
+$('#verifyOtpBtn').addEventListener('click',async function(){
+ if(this.disabled)return;
+ const code=enDigits(val('otp')).replace(/\D/g,'');
+ if(code.length<4){fieldError('otp','ওটিপি কোড দিন');return}
+ if(!requireBasic())return;
+ const b=this;setBusy(b,true);
+ try{
+  await saveApplicantDefault();
+  const p=otpPayload();p.otp=code;
+  const j=await post('verify_otp',p);
+  verified=true;verifiedLocation=Number(val('geoLocationId'))||0;verifiedPhone=enDigits(val('phone')).replace(/\D/g,'');
+  clearFieldError(document.getElementById('otp'));clearFieldError(document.getElementById('phone'));
+  toast(j.message||'যাচাই হয়েছে');
+  $('#verifyStatus').className='status ok';$('#verifyStatus').querySelector('b').textContent='যাচাই হয়েছে';
+  $('#submitBtn').disabled=false;$('#submitHint').textContent='ওটিপি যাচাই হয়েছে — এখন আবেদন জমা দিন';
+ }catch(e){otpVerifyError(e)}finally{setBusy(b,false)}
+});
 
-$('#uploadBtn').addEventListener('click',function(){if(!bootReady){toast('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন',true);return}const type=val('attachmentType');if(!type){toast('আগে জন্ম তারিখ দিন',true);return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){toast('এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন',true);return}$('#fileInput').click()});
-$('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));if(!okType){toast('শুধু JPG, PNG বা PDF ফাইল দিন',true);this.value='';return}if(f.size>UPLOAD_MAX){toast('ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে',true);this.value='';return}const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');toast('সংযুক্তি যোগ হয়েছে')}catch(e){toast(e.message,true)}finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}});
+$('#uploadBtn').addEventListener('click',function(){if(this.disabled)return;if(!bootReady){showFormError('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন');return}const type=val('attachmentType');if(!type){fieldError(val('dob')?'attachmentType':'dob',val('dob')?'সংযুক্তির ধরন নির্বাচন করুন':'আগে জন্ম তারিখ দিন');return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){fieldError('attachmentType','এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন');return}$('#fileInput').click()});
+$('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));if(!okType){fieldError('attachmentType','শুধু JPG, PNG বা PDF ফাইল দিন');this.value='';return}if(f.size>UPLOAD_MAX){fieldError('attachmentType','ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে');this.value='';return}const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');clearFieldError(sel);toast('সংযুক্তি যোগ হয়েছে')}catch(e){showFieldErrors([e.message],['attachmentType'],{focus:false});showFormError(e.message)}finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}});
 
 const appForm=$('#appForm');
 function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=String(v||'').trim()||'—'}
@@ -3004,21 +3280,188 @@ function updateReview(){
 function clearFormError(){if(window.ffCloseErrPop)window.ffCloseErrPop()}
 function showFormError(msg,quiet){window.__popMsgAt={msg:msg,at:Date.now()};if(window.ffShowErrPop){window.ffShowErrPop(msg)}else{toast(msg,true)}}
 function clearFieldErrors(){$$('.field-err').forEach(function(n){n.remove()});$$('.is-invalid').forEach(function(n){n.classList.remove('is-invalid');n.removeAttribute('aria-invalid')})}
-function showFieldErrors(errors,fields){
- clearFieldErrors();
- const list=Array.isArray(errors)?errors:[];const map=Array.isArray(fields)?fields:[];let first=null;const seen={};
- list.forEach(function(msg,i){
-  const id=map[i]||'';if(!id||seen[id])return;const el=document.getElementById(id);if(!el)return;
-  seen[id]=true;
-  el.classList.add('is-invalid');el.setAttribute('aria-invalid','true');
-  const n=document.createElement('small');n.className='field-err';n.dataset.for=id;n.textContent=msg;
-  const host=el.closest('.input-group')||el;
-  host.insertAdjacentElement('afterend',n);
-  if(!first)first=el;
- });
- if(first){try{first.focus({preventScroll:true})}catch(e){}}
+function isVisibleField(el){
+ if(!el||el.type==='hidden')return false;
+ let n=el;
+ while(n&&n!==document.body){if(n.hidden||(n.classList&&n.classList.contains('hidden')))return false;n=n.parentElement}
+ return !!(el.offsetParent||(el.getClientRects&&el.getClientRects().length));
 }
-function clearFieldError(el){if(!el||!el.id)return;const n=document.querySelector('.field-err[data-for="'+el.id+'"]');if(n)n.remove();el.classList.remove('is-invalid');el.removeAttribute('aria-invalid')}
+function firstEmptyId(ids){for(let i=0;i<ids.length;i++){if(!val(ids[i]))return ids[i]}return ids[0]}
+// Server error keys do not always name a visible control (voterArea is
+// disabled until a ward is picked and hidden for non-Balua offices,
+// there is no email input, one parent-name error covers four fields,
+// gender is a 1px select behind the text pills). Map every key to
+// visible field(s) so an error is never marked on an invisible box.
+function mapErrorField(id,msg){
+ msg=String(msg||'');
+ const manual=['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'];
+ if(id==='gender')return['gender'];
+ if(id==='email')return['phone'];
+ if(id==='relationWithApplicant'||id==='relation')return['applicantName'];
+ if(id==='voterArea'){
+  if(!isBaluaOffice())return[manual.filter(function(m){return !val(m)})[0]||'manualVillageBn'];
+  const vs=document.getElementById('voterArea');
+  if(vs&&vs.value==='__other')return[firstEmptyId(['birthPlaceVilAreaTownBn','birthPlaceVilAreaTownEn'])];
+  if(vs&&!vs.disabled&&isVisibleField(vs)&&!vs.value)return['voterArea'];
+  return['birthPlaceWardInPaurasavaOrUnion'];
+ }
+ if(id==='manualVillageBn'||id==='manualVillageEn'||id==='manualPostBn'||id==='manualPostEn'){
+  if(isBaluaOffice())return['birthPlaceWardInPaurasavaOrUnion'];
+  const empty=manual.filter(function(m){return !val(m)});
+  return empty.length?empty:[id];
+ }
+ if(id==='fatherNameBn'||id==='fatherNameEn'||id==='motherNameBn'||id==='motherNameEn'){
+  const names=['fatherNameBn','fatherNameEn','motherNameBn','motherNameEn'];
+  const empty=names.filter(function(m){return !val(m)});
+  return empty.length?empty:[id];
+ }
+ if(id==='personLastBn'||id==='personLastEn'){
+  const names=['personLastBn','personLastEn'];
+  const empty=names.filter(function(m){return !val(m)});
+  return empty.length?empty:[id];
+ }
+ if(id==='birthPlaceWardInPaurasavaOrUnion'&&/কার্যালয়|অফিস/.test(msg))return['officeSelect'];
+ if(id==='phone'&&/সম্পর্ক/.test(msg))return['applicantName'];
+ if(id==='phone'&&/আবেদনকারী/.test(msg)&&!/মোবাইল|নম্বর|ওটিপি/.test(msg))return['applicantName'];
+ if(id==='otp'){const ob=document.getElementById('otpBox');if(ob)ob.classList.remove('hidden');return['otp']}
+ const el=document.getElementById(id);
+ if(el&&(id==='gender'||(isVisibleField(el)&&!el.disabled)))return[id];
+ if(el&&isVisibleField(el))return[id];
+ return['phone'];
+}
+function showFieldErrors(errors,fields,opts){
+ opts=opts||{};
+ clearFieldErrors();
+ const list=Array.isArray(errors)?errors:[];const map=Array.isArray(fields)?fields:[];
+ let first=null;const seen={};
+ list.forEach(function(msg,i){
+  const rawId=map[i]||'';if(!rawId)return;
+  mapErrorField(rawId,msg).forEach(function(id){
+   if(seen[id])return;seen[id]=true;
+   const n=document.createElement('small');n.className='field-err';n.dataset.for=id;n.textContent=msg;
+   if(id==='gender'){
+    const picker=document.querySelector('.bd-gender-picker');
+    const sel=document.getElementById('gender');
+    if(picker){picker.classList.add('is-invalid');picker.insertAdjacentElement('afterend',n)}
+    if(sel){sel.classList.add('is-invalid');sel.setAttribute('aria-invalid','true')}
+    if(!first)first=(picker&&picker.querySelector('.bd-gender-opt'))||sel;
+    return;
+   }
+   const el=document.getElementById(id);if(!el)return;
+   el.classList.add('is-invalid');el.setAttribute('aria-invalid','true');
+   const host=el.closest('.input-group')||el;
+   host.insertAdjacentElement('afterend',n);
+   if(!first)first=el;
+  });
+ });
+ if(first&&opts.focus!==false&&!window.__bdFailOpen){try{first.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(function(){try{first.focus({preventScroll:true})}catch(e){}},250)}
+ return first;
+}
+function fieldError(id,msg){showFieldErrors([msg],[id]);toast(msg,true);return false}
+function clearFieldError(el){
+ if(!el||!el.id)return;
+ const n=document.querySelector('.field-err[data-for="'+el.id+'"]');if(n)n.remove();
+ el.classList.remove('is-invalid');el.removeAttribute('aria-invalid');
+ if(el.id==='gender'){const p=document.querySelector('.bd-gender-picker');if(p)p.classList.remove('is-invalid')}
+}
+const FIELD_MSGS={personLastBn:'শিশুর পুরো নাম বাংলায় দিন',personLastEn:'শিশুর পুরো নাম ইংরেজিতে দিন',dob:'জন্ম তারিখ DD/MM/YYYY আকারে দিন',gender:'লিঙ্গ নির্বাচন করুন',thChild:'সন্তান সংখ্যা নির্বাচন করুন',birthPlaceWardInPaurasavaOrUnion:'ওয়ার্ড নির্বাচন করুন',voterArea:'গ্রাম/এলাকা নির্বাচন করুন',manualVillageBn:'গ্রাম বাংলায় লিখুন',manualVillageEn:'গ্রাম ইংরেজিতে লিখুন',manualPostBn:'ডাকঘর বাংলায় লিখুন',manualPostEn:'ডাকঘর ইংরেজিতে লিখুন',fatherNameBn:'পিতার নাম বাংলায় দিন',fatherNameEn:'পিতার নাম ইংরেজিতে দিন',motherNameBn:'মাতার নাম বাংলায় দিন',motherNameEn:'মাতার নাম ইংরেজিতে দিন',applicantName:'আবেদনকারীর নাম ইংরেজিতে দিন',phone:'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন',otp:'ওটিপি কোড দিন',attachmentType:'সংযুক্তির ধরন নির্বাচন করুন',officeSelect:'কার্যালয় নির্বাচন করুন'};
+function validDobValue(id){
+ const d=dobValue(id);if(!d)return false;
+ const p=d.split('/').map(Number);
+ const dt=new Date(p[2],p[1]-1,p[0]);
+ return dt.getFullYear()===p[2]&&dt.getMonth()===p[1]-1&&dt.getDate()===p[0];
+}
+function validateRequiredVisible(){
+ const errors=[];const fields=[];
+ const add=function(id,msg){if(fields.indexOf(id)<0){fields.push(id);errors.push(msg||FIELD_MSGS[id]||'এই ঘরটি পূরণ করুন')}};
+ Array.prototype.forEach.call(appForm.querySelectorAll('[required]'),function(el){
+  if(el.id==='gender'){if(!el.value)add('gender');return}
+  if(el.disabled||!isVisibleField(el))return;
+  if(!String(el.value||'').trim())add(el.id);
+ });
+ if(val('dob')&&!validDobValue('dob'))add('dob');
+ ['fatherDob','motherDob','applicantDob'].forEach(function(id){
+  const el=document.getElementById(id);
+  if(el&&!el.disabled&&isVisibleField(el)&&val(id)&&!validDobValue(id))add(id,(FIELD_MSGS[id]||'জন্ম তারিখ DD/MM/YYYY আকারে দিন'));
+ });
+ const phoneDigits=enDigits(val('phone')).replace(/\D/g,'');
+ if(val('phone')&&!/^(01\d{9}|8801\d{9})$/.test(phoneDigits))add('phone');
+ if(val('nid')){const d=enDigits(val('nid')).replace(/\D/g,'');if(d.length<10||d.length>17)add('nid','জাতীয় পরিচয়পত্র নম্বর সঠিক নয়')}
+ if(val('applicantBrn')&&enDigits(val('applicantBrn')).replace(/\D/g,'').length!==17)add('applicantBrn','আবেদনকারীর জন্ম নিবন্ধন নম্বর ঠিক ১৭ ডিজিটের হতে হবে');
+ ['fatherUbrn','motherUbrn'].forEach(function(id){
+  const el=document.getElementById(id);
+  if(el&&!el.disabled&&isVisibleField(el)&&val(id)&&enDigits(val(id)).replace(/\D/g,'').length!==17)add(id,'জন্ম নিবন্ধন নম্বর ঠিক ১৭ ডিজিটের হতে হবে');
+ });
+ if(isBaluaOffice()&&val('birthPlaceWardInPaurasavaOrUnion')){
+  const vs=document.getElementById('voterArea');
+  if(vs&&vs.value==='__other'){
+   if(!val('birthPlaceVilAreaTownBn'))add('birthPlaceVilAreaTownBn','গ্রাম/এলাকার নাম বাংলায় লিখুন');
+   if(!val('birthPlaceVilAreaTownEn'))add('birthPlaceVilAreaTownEn','গ্রাম/এলাকার নাম ইংরেজিতে লিখুন');
+  }
+ }
+ if(errors.length){showFieldErrors(errors,fields);toast(errors[0],true);return false}
+ return true;
+}
+function trapTab(container,e){
+ const f=Array.prototype.slice.call(container.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(function(el){return el.offsetParent!==null||el.getClientRects().length});
+ if(!f.length){e.preventDefault();return}
+ const first=f[0];const last=f[f.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ else if(!container.contains(document.activeElement)){e.preventDefault();first.focus()}
+}
+// Generic button-only confirm (attachment delete, draft reset):
+// focus trapped inside, returned to the invoking control on close,
+// the confirm button carries the busy spinner while the action runs.
+let bdActionCb=null;let bdActionLastFocus=null;let bdActionBusy=false;
+function closeActionConfirm(restore){
+ const pop=$('#bdActionPop');if(pop)pop.hidden=true;
+ document.body.style.overflow='';
+ bdActionCb=null;bdActionBusy=false;
+ const go=$('#bdActionGo');const back=$('#bdActionBack');
+ if(go){setBusy(go,false);go.disabled=false}
+ if(back)back.disabled=false;
+ if(restore!==false&&bdActionLastFocus&&bdActionLastFocus.focus&&document.contains(bdActionLastFocus))bdActionLastFocus.focus();
+ else if(restore!==false){const fb=document.getElementById('attachmentType')||document.getElementById('uploadBtn');if(fb&&fb.focus)fb.focus()}
+ bdActionLastFocus=null;
+}
+function openActionConfirm(opts,onGo){
+ const pop=$('#bdActionPop');if(!pop||!pop.hidden)return;
+ opts=opts||{};
+ bdActionCb=onGo;bdActionBusy=false;
+ bdActionLastFocus=opts.returnFocus||document.activeElement;
+ const t=$('#bdActionTitle');if(t)t.textContent=opts.title||'নিশ্চিত করুন';
+ const m=$('#bdActionMsg');if(m)m.textContent=opts.message||'';
+ const ic=$('#bdActionIcon');if(ic)ic.textContent=opts.icon||'delete';
+ const go=$('#bdActionGo');const back=$('#bdActionBack');
+ if(go){delete go.dataset.old;go.innerHTML='';const gi=document.createElement('span');gi.className='mi';gi.setAttribute('aria-hidden','true');gi.textContent=opts.goIcon||'check_circle';go.appendChild(gi);go.appendChild(document.createTextNode(opts.goLabel||'নিশ্চিত করুন'));go.disabled=false}
+ if(back){back.textContent=opts.backLabel||'বাতিল';back.disabled=false}
+ pop.hidden=false;document.body.style.overflow='hidden';
+ if(back)back.focus();
+}
+$('#bdActionBack').addEventListener('click',function(){if(bdActionBusy)return;closeActionConfirm()});
+$('#bdActionGo').addEventListener('click',async function(){
+ if(bdActionBusy||!bdActionCb)return;
+ bdActionBusy=true;
+ const go=this;const back=$('#bdActionBack');
+ setBusy(go,true);if(back)back.disabled=true;
+ try{
+  await bdActionCb();
+  closeActionConfirm();
+ }catch(e){
+  const rf=bdActionLastFocus;
+  closeActionConfirm(false);
+  if(rf&&rf.focus&&document.contains(rf))rf.focus();
+  else{const fb=document.getElementById('attachmentType')||document.getElementById('uploadBtn');if(fb&&fb.focus)fb.focus()}
+  showFormError((e&&e.message)||'কাজটি করা যায়নি');
+ }
+});
+document.addEventListener('keydown',function(e){
+ const pop=$('#bdActionPop');
+ if(!pop||pop.hidden)return;
+ if(e.key==='Escape'){e.preventDefault();return}
+ if(e.key==='Tab')trapTab(pop,e);
+});
 appForm.addEventListener('input',function(e){clearFieldError(e.target);updateReview();scheduleDraft()});
 appForm.addEventListener('change',function(e){clearFieldError(e.target);updateReview();scheduleDraft()});
 $$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){const t=document.getElementById(b.dataset.goto);if(!t)return;t.scrollIntoView({behavior:'smooth',block:'start'});const f=t.querySelector('input:not([type=hidden]),select');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},350)})});
@@ -3041,42 +3484,95 @@ function showSubmitSuccess(j){
 // ── Redesign popups (confirm + failure) ──────────────────────
 // Same modal shell as the form's error popup, but these two are
 // dismissed ONLY by their buttons — no Esc / backdrop handler is
-// registered for them on purpose.
+// registered for them on purpose. Tab is trapped inside each and
+// focus returns to the invoking control when it closes.
 let bdConfirmCb=null;
+let bdConfirmOpen=false;
+let bdConfirmLastFocus=null;
+let bdFailLastFocus=null;
+let submitInFlight=false;
+function resetConfirmButtons(){
+ const go=$('#bdConfirmGo');const back=$('#bdConfirmBack');
+ if(go){setBusy(go,false);go.disabled=false}
+ if(back)back.disabled=false;
+}
 function openBdConfirm(cb){
  const pop=$('#bdConfirmPop');if(!pop){cb();return}
- bdConfirmCb=cb;
+ if(bdConfirmOpen||submitInFlight)return;
+ bdConfirmCb=cb;bdConfirmOpen=true;
+ bdConfirmLastFocus=$('#submitBtn')||document.activeElement;
+ resetConfirmButtons();
  const grid=$('#reviewGrid');const host=$('#bdConfirmReview');
  if(grid&&host){host.innerHTML='';const clone=grid.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});host.appendChild(clone)}
  pop.hidden=false;document.body.style.overflow='hidden';
  const go=$('#bdConfirmGo');if(go)go.focus();
 }
-function closeBdConfirm(){const pop=$('#bdConfirmPop');if(pop)pop.hidden=true;document.body.style.overflow=''}
-$('#bdConfirmBack').addEventListener('click',function(){bdConfirmCb=null;closeBdConfirm()});
-$('#bdConfirmGo').addEventListener('click',function(){const cb=bdConfirmCb;bdConfirmCb=null;closeBdConfirm();if(cb)cb()});
-function showBdFail(msg,debug){
+function closeBdConfirm(restore){
+ const pop=$('#bdConfirmPop');if(pop)pop.hidden=true;
+ bdConfirmOpen=false;bdConfirmCb=null;
+ resetConfirmButtons();
+ if(!window.__bdFailOpen)document.body.style.overflow='';
+ if(restore&&bdConfirmLastFocus&&bdConfirmLastFocus.focus&&document.contains(bdConfirmLastFocus))bdConfirmLastFocus.focus();
+ bdConfirmLastFocus=null;
+}
+$('#bdConfirmBack').addEventListener('click',function(){if(submitInFlight)return;closeBdConfirm(true)});
+$('#bdConfirmGo').addEventListener('click',function(){
+ if(submitInFlight||!bdConfirmCb)return;
+ const cb=bdConfirmCb;bdConfirmCb=null;
+ cb();
+});
+function showBdFail(msg,debug){window.__bdFailOpen=true;
  const pop=$('#bdFailPop');if(!pop){showFormError(msg);return}
+ bdFailLastFocus=$('#submitBtn')||document.activeElement;
  const m=$('#bdFailMsg');if(m)m.textContent=msg;
  const d=$('#bdFailDebug');const pre=$('#bdFailDebugText');
  if(d&&pre){if(debug){pre.textContent=debug;d.hidden=false;d.open=false}else{d.hidden=true;pre.textContent=''}}
  pop.hidden=false;document.body.style.overflow='hidden';
  const b=$('#bdFailBack');if(b)b.focus();
 }
-function closeBdFail(){const pop=$('#bdFailPop');if(pop)pop.hidden=true;document.body.style.overflow=''}
+function closeBdFail(){
+ const pop=$('#bdFailPop');if(pop)pop.hidden=true;
+ document.body.style.overflow='';window.__bdFailOpen=false;
+ const f=document.querySelector('.is-invalid');
+ if(f){
+  const target=f.id==='gender'?(document.querySelector('.bd-gender-opt')||f):f;
+  try{target.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+  setTimeout(function(){try{target.focus({preventScroll:true})}catch(e){}},250);
+ }else if(bdFailLastFocus&&bdFailLastFocus.focus&&document.contains(bdFailLastFocus)){
+  bdFailLastFocus.focus();
+ }
+ bdFailLastFocus=null;
+}
 $('#bdFailBack').addEventListener('click',closeBdFail);
+document.addEventListener('keydown',function(e){
+ const cp=$('#bdConfirmPop');const fp=$('#bdFailPop');
+ const open=(cp&&!cp.hidden)?cp:((fp&&!fp.hidden)?fp:null);
+ if(!open)return;
+ if(e.key==='Escape'){e.preventDefault();return}
+ if(e.key==='Tab')trapTab(open,e);
+});
 appForm.addEventListener('submit',function(e){
  e.preventDefault();
- if(!verified){toast('আগে মোবাইল নম্বর যাচাই করুন',true);return}
- if(verifiedPhone&&verifiedPhone!==enDigits(val('phone')).replace(/\D/g,'')){toast('নম্বর বদলেছে, আবার ওটিপি যাচাই করুন',true);return}
- if(!uploaded.length){toast('প্রয়োজনীয় সংযুক্তি দিন',true);return}
+ // In-flight / confirm-open guard: Enter (or a second click) can
+ // never start a parallel confirm or a parallel send.
+ if(submitInFlight||bdConfirmOpen)return;
+ if(!validateRequiredVisible())return;
+ if(!verified){fieldError('phone','আগে মোবাইল নম্বর ওটিপি দিয়ে যাচাই করুন');return}
+ if(verifiedPhone&&verifiedPhone!==enDigits(val('phone')).replace(/\D/g,'')){fieldError('phone','নম্বর বদলেছে, আবার ওটিপি যাচাই করুন');return}
+ if(!uploaded.length){fieldError('attachmentType','প্রয়োজনীয় সংযুক্তি দিন');return}
  const sel=$('#attachmentType');const ids=Array.from(sel.options).filter(function(o){return o.value}).map(function(o){return Number(o.value)});const have=uploaded.map(function(a){return Number(a.type)});
- if(ids.some(function(id){return have.indexOf(id)<0})){toast('প্রতিটি প্রয়োজনীয় সংযুক্তি যোগ করুন',true);return}
- if(!appForm.checkValidity()){appForm.reportValidity();return}
+ if(ids.some(function(id){return have.indexOf(id)<0})){fieldError('attachmentType','প্রতিটি প্রয়োজনীয় সংযুক্তি যোগ করুন');return}
  // All validations passed — the redesign's double-check popup
  // comes first; the original submit flow below runs unchanged
- // only after the user confirms there.
+ // only after the user confirms there. The popup stays open with
+ // its confirm button spinning while the send is in flight.
  openBdConfirm(function(){
+ if(submitInFlight)return;
+ submitInFlight=true;
  clearFormError();clearFieldErrors();hideSubmitBoxes();
+ const go=$('#bdConfirmGo');const back=$('#bdConfirmBack');
+ if(go)setBusy(go,true);
+ if(back)back.disabled=true;
  const b=$('#submitBtn');setBusy(b,true);b.classList.add('btn-busy');
  let netTries=0;
  const send=function(){
@@ -3084,8 +3580,10 @@ appForm.addEventListener('submit',function(e){
   fetch(api('submit'),{method:'POST',headers:{'Accept':'application/json'},body:fd})
   .then(function(r){return r.json().catch(function(){if(isSessionExpired(r)){const se=new Error(SESSION_EXPIRED_MSG);se.server=true;se.sessionExpired=true;throw se}throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}).then(function(j){if(!r.ok||!j||!j.ok){const err=new Error((j&&(j.message||j.error))||'আবেদন জমা হয়নি');err.payload=j;err.server=true;throw err}return j})})
   .then(function(j){
+   // Keep submitInFlight set: the page is leaving for the result.
+   closeBdConfirm(false);
    setBusy(b,false);b.classList.remove('btn-busy');
-   draftOff=true;draftDirty=false;dropDraft();hideDraftBar();
+   draftOff=true;draftDirty=false;dropDraft();hideDraftBar();updateDraftAffordance();
    newSubmitKey();
    showSubmitSuccess(j);
    b.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আবেদন জমা হয়েছে';
@@ -3095,10 +3593,12 @@ appForm.addEventListener('submit',function(e){
    // may or may not have been processed. Retry with the SAME submit
    // key — the server-side idempotency guard makes this safe.
    if(!err.server&&netTries<2){netTries++;send();return}
+   submitInFlight=false;
+   closeBdConfirm(false);
    setBusy(b,false);b.classList.remove('btn-busy');
-   if(err&&err.sessionExpired){showFormError(SESSION_EXPIRED_MSG);return}
+   if(err&&err.sessionExpired){if(b&&b.focus)b.focus();showFormError(SESSION_EXPIRED_MSG);return}
    const p=(err&&err.payload)||{};const hasFields=Array.isArray(p.errors)&&p.errors.length>0;
-   if(hasFields)showFieldErrors(p.errors,p.fields);
+   if(hasFields)showFieldErrors(p.errors,p.fields,{focus:false});
    showBdFail(p.message||err.message||'আবেদন জমা হয়নি',typeof p.debug==='string'?p.debug:'');
   });
  };
@@ -3109,7 +3609,7 @@ appForm.addEventListener('submit',function(e){
 const DRAFT_KEY='bdrisBirthDraftV1';
 const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','officeSelect','birthPlaceWardInPaurasavaOrUnion','voterArea','manualVillageBn','manualVillageEn','manualPostBn','manualPostEn','phone'];
 let draftDirty=false;let draftOff=false;
-function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return String(d.fields[k]||'').trim()!==''}))}
+function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return k!=='officeSelect'&&String(d.fields[k]||'').trim()!==''}))}
 function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.fields?d:null}catch(e){return null}}
 function dropDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 const BD_CHIP_IDLE='<span class="mi" aria-hidden="true">cloud_done</span>';
@@ -3125,11 +3625,21 @@ function bdSaveChip(state){
  else if(state==='saved'){chip.classList.add('is-saved');if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='অটো-সেভ হয়েছে';bdChipTimer=setTimeout(function(){bdSaveChip('idle')},4000)}
  else{if(ic)ic.innerHTML=BD_CHIP_IDLE;if(tx)tx.textContent='অটো-সেভ চালু'}
 }
-function saveDraft(){if(draftOff)return;try{const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});const d={v:1,at:Date.now(),fields:f};if(draftHasData(d)){bdSaveChip('saving');localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setTimeout(function(){bdSaveChip('saved')},450)}else{dropDraft();bdSaveChip('idle')}}catch(e){}}
-function scheduleDraft(){draftDirty=true}
+function saveDraft(){if(draftOff)return;try{const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});const d={v:1,at:Date.now(),fields:f};if(draftHasData(d)){bdSaveChip('saving');localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setTimeout(function(){bdSaveChip('saved')},450)}else{dropDraft();bdSaveChip('idle')}updateDraftAffordance()}catch(e){}}
+function scheduleDraft(){draftDirty=true;updateDraftAffordance()}
 setInterval(function(){if(draftDirty&&!draftOff){draftDirty=false;saveDraft()}},1000);
 window.addEventListener('pagehide',function(){if(draftDirty&&!draftOff)saveDraft()});
 function hideDraftBar(){const b=$('#draftBar');if(b)b.classList.add('hidden')}
+function updateDraftAffordance(){
+ const b=$('#clearDraftBtn');if(!b)return;
+ const stored=draftHasData(readDraft());
+ const current=draftFields.some(function(id){
+  if(id==='officeSelect')return false;
+  const e=document.getElementById(id);
+  return !!(e&&String(e.value||'').trim()!=='');
+ });
+ b.classList.toggle('hidden',!(stored||current));
+}
 function draftStamp(ms){try{return new Date(Number(ms)||Date.now()).toLocaleString('bn-BD',{dateStyle:'short',timeStyle:'short'})}catch(e){return new Date(Number(ms)||Date.now()).toLocaleString()}}
 function showDraftBar(d){const b=$('#draftBar');if(!b)return;const t=$('#draftTime');if(t)t.textContent=draftStamp(d.at);b.classList.remove('hidden')}
 function applyDraft(d){
@@ -3146,12 +3656,34 @@ function applyDraft(d){
  const vs=$('#voterArea');const va=f['voterArea']||'';
  if(vs&&va){vs.value=va;if(vs.value===va)vs.dispatchEvent(new Event('change'))}
  toggleVerifyButtons();updateNames();updateReview();showDraftBar(d);
+ // A restored draft can carry a different phone/office than the one
+ // OTP was verified for — revalidate before trusting the old state.
+ if(verified){
+  const phoneDigits=enDigits(val('phone')).replace(/\D/g,'');
+  if(phoneDigits!==verifiedPhone)resetVerifiedForOfficeChange('খসড়ার মোবাইল নম্বর যাচাই করা নম্বরের সঙ্গে মেলেনি — আবার ওটিপি যাচাই করুন');
+  else if(verifiedLocation&&Number(val('geoLocationId'))!==verifiedLocation)resetVerifiedForOfficeChange('খসড়ার কার্যালয় যাচাই করা কার্যালয়ের সঙ্গে মেলেনি — আবার ওটিপি যাচাই করুন');
+ }
+ updateDraftAffordance();
  if(val('dob')){clearTimeout(typeTimer);loadTypes()}
  toast('খসড়া পুনরুদ্ধার হয়েছে');
 }
-function clearDraft(ask){if(ask&&!window.confirm('সংরক্ষিত খসড়া মুছে ফেলবেন?'))return;dropDraft();hideDraftBar();toast('খসড়া মুছে ফেলা হয়েছে')}
-$('#discardDraftBtn').addEventListener('click',function(){clearDraft(false)});
-$('#clearDraftBtn').addEventListener('click',function(){clearDraft(true)});
+function clearDraft(ask,btn){
+ const doClear=async function(){
+  draftOff=true;draftDirty=false;dropDraft();hideDraftBar();updateDraftAffordance();
+  toast('খসড়া মুছে ফেলা হয়েছে');
+  await new Promise(function(r){setTimeout(r,450)});
+  location.href=location.pathname;
+ };
+ if(!ask){doClear();return}
+ openActionConfirm({
+  title:'খসড়া রিসেট করবেন?',
+  message:'শুধু এই ব্রাউজারে সংরক্ষিত খসড়ার লেখা মুছে ফর্ম নতুন হবে। আপলোড করা সংযুক্তি, ওটিপি যাচাই এবং সংরক্ষিত কার্যালয়/আবেদনকারীর তথ্য মুছবে না।',
+  goLabel:'খসড়া মুছুন',goIcon:'delete',icon:'restart_alt',
+  returnFocus:btn||document.activeElement
+ },doClear);
+}
+$('#discardDraftBtn').addEventListener('click',function(){clearDraft(true,this)});
+$('#clearDraftBtn').addEventListener('click',function(){clearDraft(true,this)});
 
 buildWardOptions();
 applyVillageMode();
@@ -3164,6 +3696,7 @@ if(verified&&verifiedLocation&&Number(val('geoLocationId'))!==verifiedLocation)r
 if(val('dob'))loadTypes();
 const autoDraft=readDraft();
 if(draftHasData(autoDraft))applyDraft(autoDraft);
+updateDraftAffordance();
 </script>
 
 <script>
@@ -3177,8 +3710,8 @@ function wireCopy(btn,getText){
   var orig=btn.innerHTML,lock=false;
   btn.addEventListener('click',async function(){
     var text=getText();
-    if(!text||lock)return;
-    lock=true;
+    if(!text||lock||btn.disabled)return;
+    lock=true;btn.disabled=true;btn.classList.add('btn-busy');btn.setAttribute('aria-busy','true');
     var ok=false;
     try{await navigator.clipboard.writeText(text);ok=true}
     catch(e){
@@ -3186,9 +3719,11 @@ function wireCopy(btn,getText){
     }
     if(ok){
       btn.innerHTML=ICO_CHECK_SM+'<span>কপি হয়েছে</span>';btn.classList.add('copied');
-      setTimeout(function(){btn.innerHTML=orig;btn.classList.remove('copied');lock=false},2500);
+      setTimeout(function(){btn.innerHTML=orig;btn.classList.remove('copied');btn.classList.remove('btn-busy');btn.removeAttribute('aria-busy');btn.disabled=false;lock=false},2500);
     }else{
-      lock=false;toast('কপি করা যায়নি — লিংকটি চেপে ধরে সিলেক্ট করে কপি করুন',true);
+      lock=false;btn.classList.remove('btn-busy');btn.removeAttribute('aria-busy');btn.disabled=false;
+      var st=document.getElementById('relaySessStatus');if(st)st.textContent='কপি করা যায়নি — লিংকটি চেপে ধরে সিলেক্ট করে কপি করুন';
+      toast('কপি করা যায়নি — লিংকটি চেপে ধরে সিলেক্ট করে কপি করুন',true);
     }
   });
 }
@@ -3201,13 +3736,27 @@ var sQr=document.getElementById('relaySessQr'),sStatus=document.getElementById('
     sRetry=document.getElementById('relaySessRetry'),sClose=document.getElementById('relaySessClose'),
     sLinkRow=document.getElementById('relaySessLinkRow'),sLinkText=document.getElementById('relaySessLinkText'),
     sCopyBtn=document.getElementById('relaySessCopyBtn');
-var sTimer=null,sCountTimer=null,sToken=null,sDeadline=0,sBusy=false,sUrl='';
+var sTimer=null,sCountTimer=null,sToken=null,sDeadline=0,sBusy=false,sUrl='',sCreating=false;
 wireCopy(sCopyBtn,function(){return sUrl});
 var ICO_CLOCK_SM='<span class="mi" aria-hidden="true">schedule</span>';
 var ICO_UP_SM='<span class="mi" aria-hidden="true">upload</span>';
 function sStopTimers(){if(sTimer){clearInterval(sTimer);sTimer=null}if(sCountTimer){clearInterval(sCountTimer);sCountTimer=null}}
-function sCloseModal(){sStopTimers();sModal.classList.add('hidden');sToken=null;sUrl=''}
-function sTickCount(){sCount.textContent=fmtLeft(sDeadline-Date.now());if(Date.now()>sDeadline){sStopTimers();sStatus.textContent='মেয়াদ শেষ';sRetry.classList.remove('hidden')}}
+var sLastFocus=null;
+function sCloseModal(){
+ sStopTimers();sModal.classList.add('hidden');document.body.style.overflow='';sToken=null;sUrl='';
+ if(relayAllBtn){relayAllBtn.disabled=false;relayAllBtn.classList.remove('btn-busy');relayAllBtn.removeAttribute('aria-busy')}
+ if(sLastFocus&&sLastFocus.focus&&document.contains(sLastFocus))sLastFocus.focus();
+}
+function sExpire(){
+ sStopTimers();
+ sStatus.textContent='QR কোডের মেয়াদ শেষ হয়েছে — নতুন QR কোড নিন';
+ sStatus.classList.remove('relay-ok');sStatus.classList.add('relay-expired');
+ var countWrap=sCount?sCount.closest('.relay-count'):null;
+ if(sCount)sCount.textContent='০:০০';
+ if(countWrap)countWrap.classList.add('relay-expired');
+ if(sRetry){setBusy(sRetry,false);sRetry.disabled=false;sRetry.classList.remove('hidden');sRetry.focus()}
+}
+function sTickCount(){sCount.textContent=fmtLeft(sDeadline-Date.now());if(Date.now()>sDeadline)sExpire()}
 function slotStateHtml(st){
   if(st==='consumed')return {cls:'is-done',html:ICO_CHECK_SM+'<span>যুক্ত হয়েছে</span>'};
   if(st==='received')return {cls:'is-received',html:ICO_UP_SM+'<span>এসেছে</span>'};
@@ -3242,28 +3791,59 @@ async function sPoll(){
     (j.slots||[]).forEach(updateSessSlot);
     if(j.relay==='complete'){
       sStopTimers();
-      sStatus.textContent=relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';sStatus.classList.add('relay-ok');
+      sStatus.textContent=relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';
+      sStatus.classList.remove('relay-expired');sStatus.classList.add('relay-ok');
       toast('ফোন থেকে সব ছবি এসেছে');
       setTimeout(sCloseModal,1200);
     }else if(j.relay==='expired'){
-      sStopTimers();sStatus.textContent='মেয়াদ শেষ';sRetry.classList.remove('hidden');
+      sExpire();
     }else{
-      sStatus.textContent=relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';
+      var slotMsg=(j.slots||[]).filter(function(x){return x.message})[0];
+      if(slotMsg){
+        sStatus.textContent=slotMsg.message+' — আবার চেষ্টা চলছে';
+        sStatus.classList.add('relay-expired');
+      }else{
+        sStatus.textContent=relayBn(j.done||0)+'/'+relayBn(j.total||0)+'টি এসেছে';
+        sStatus.classList.remove('relay-expired');
+      }
     }
-  }catch(e){/* transient poll errors are ignored; the next tick retries */}
+  }catch(e){
+    /* Transient poll errors retry on the next tick; say so in the
+       modal instead of leaving a stale status. */
+    if(sToken&&!sModal.classList.contains('hidden'))sStatus.textContent='সংযোগে সমস্যা হচ্ছে — আবার চেষ্টা চলছে';
+  }
   sBusy=false;
 }
-async function startSessRelay(){
+async function startSessRelay(fromRetry){
+  if(sCreating)return;
   var missing=(typeof missingTypes==='function')?missingTypes():[];
-  if(!missing.length){toast('সব সংযুক্তি ইতিমধ্যে যোগ হয়েছে',true);return}
+  if(!missing.length){
+    var typeSel=document.getElementById('attachmentType');
+    var hasTypes=!!(typeSel&&Array.prototype.some.call(typeSel.options,function(o){return o.value}));
+    if(!hasTypes){fieldError(val('dob')?'attachmentType':'dob',val('dob')?'সংযুক্তির ধরন আন হচ্ছে — একটু পরে চেষ্টা করুন':'আগে জন্ম তারিখ দিন');return}
+    fieldError('attachmentType','সব সংযুক্তি ইতিমধ্যে যোগ হয়েছে');return;
+  }
+  // The outer button stays disabled while the modal is open; only
+  // the in-modal retry may start a fresh session from that state.
+  if(relayAllBtn.disabled&&!fromRetry)return;
+  sCreating=true;
   sStopTimers();sToken=null;sUrl='';
-  sModal.classList.remove('hidden');
-  sQr.innerHTML='';sSlots.innerHTML='';sStatus.classList.remove('relay-ok');sStatus.textContent='তৈরি হচ্ছে…';
-  sRetry.classList.add('hidden');sCount.textContent='১০:০০';
+  relayAllBtn.disabled=true;relayAllBtn.classList.add('btn-busy');relayAllBtn.setAttribute('aria-busy','true');
+  if(!fromRetry)sLastFocus=document.activeElement;
+  sModal.classList.remove('hidden');document.body.style.overflow='hidden';
+  if(fromRetry&&sRetry)setBusy(sRetry,true);
+  else if(sClose)sClose.focus();
+  sQr.innerHTML='';sSlots.innerHTML='';
+  sStatus.classList.remove('relay-ok','relay-expired');sStatus.textContent='তৈরি হচ্ছে…';
+  var countWrap=sCount?sCount.closest('.relay-count'):null;
+  if(countWrap)countWrap.classList.remove('relay-expired');
+  if(!fromRetry)sRetry.classList.add('hidden');
+  sCount.textContent='১০:০০';
   if(sLinkRow)sLinkRow.classList.add('hidden');
   try{
     var r=await fetch('relay.php?action=create_session',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({slots:missing.map(function(t){return {type:t.id,typeName:t.name}})})});
     var j=null;try{j=await r.json()}catch(e){}
+    if(sModal.classList.contains('hidden'))return;
     if(!j&&(r.redirected||/login/i.test(String(r.url||''))))throw new Error('সেশন শেষ হয়ে গেছে — আবার লগইন করুন');
     if(!r.ok||!j||!j.ok)throw new Error((j&&j.message)||'QR কোড তৈরি করা যায়নি');
     sToken=j.token;
@@ -3273,18 +3853,29 @@ async function startSessRelay(){
     renderSessSlots(j.slots||missing.map(function(t){return {type:t.id,name:t.name,status:'pending'}}));
     sDeadline=Date.now()+((Number(j.ttl)||600)*1000);
     sStatus.textContent='০/'+relayBn((j.slots||[]).length||missing.length)+'টি এসেছে';
+    if(sRetry){setBusy(sRetry,false);sRetry.classList.add('hidden')}
     sCountTimer=setInterval(sTickCount,500);sTickCount();
     sTimer=setInterval(sPoll,2000);sPoll();
   }catch(e){
-    sStatus.textContent=e.message;sRetry.classList.remove('hidden');
+    if(sModal.classList.contains('hidden'))return;
+    sStatus.textContent=e.message;
+    sStatus.classList.add('relay-expired');
+    if(sRetry){setBusy(sRetry,false);sRetry.disabled=false;sRetry.classList.remove('hidden');sRetry.focus()}
+  }finally{
+    sCreating=false;
   }
 }
-relayAllBtn.addEventListener('click',startSessRelay);
-sRetry.addEventListener('click',function(){sRetry.classList.add('hidden');startSessRelay()});
+relayAllBtn.addEventListener('click',function(){startSessRelay(false)});
+sRetry.addEventListener('click',function(){if(sRetry.disabled||sCreating)return;startSessRelay(true)});
 sClose.addEventListener('click',sCloseModal);
 var sX=document.getElementById('relaySessX');
 if(sX)sX.addEventListener('click',sCloseModal);
 sModal.addEventListener('click',function(e){if(e.target===sModal)sCloseModal()});
+document.addEventListener('keydown',function(e){
+  if(sModal.classList.contains('hidden'))return;
+  if(e.key==='Escape')sCloseModal();
+  else if(e.key==='Tab'&&typeof trapTab==='function')trapTab(sModal,e);
+});
 })();
 </script>
 <script>

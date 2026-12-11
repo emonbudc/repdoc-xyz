@@ -14,6 +14,8 @@ require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/seo.php';
 require_once dirname(__DIR__) . '/src/filemeta.php';
 require_once dirname(__DIR__) . '/src/catalog.php';
+require_once dirname(__DIR__) . '/src/downloadgate.php';
+require_once dirname(__DIR__) . '/src/officefiles_topics.php';
 
 $type   = is_string($_GET['type'] ?? null) ? strtolower(trim($_GET['type'])) : '';
 $slug   = is_string($_GET['slug'] ?? null) ? strtolower(trim($_GET['slug'])) : '';
@@ -138,6 +140,60 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
     $ogWidth  = 1200;
     $ogHeight = 630;
 }
+
+// ── Redesign (2026-12-11, preview-exact) display data ──────────
+// Visible H1 = Bangla subject (same derivation as the meta title,
+// minus its suffix); the English filename moves to a small line.
+$h1Subject = null;
+$kwTitle = $kwEntry !== null ? trim((string) ($kwEntry['title'] ?? '')) : '';
+if ($kwTitle !== '') {
+    $h1Subject = trim((string) preg_split('/\s+—\s+/u', $kwTitle, 2)[0]);
+}
+if ($h1Subject === null || $h1Subject === '') {
+    $h1Subject = repdoc_template_title_overrides()[$type . ':' . $slug] ?? null;
+}
+if (($h1Subject === null || $h1Subject === '')
+    && preg_match('/\p{Bengali}/u', $title) && !preg_match('/[A-Za-z]{3,}/', $title)) {
+    $h1Subject = $title;
+}
+if ($h1Subject === null || $h1Subject === '') {
+    $h1Subject = repdoc_template_bangla_subject($description) ?? $title;
+}
+$fileName = (string) $row['name'];
+$heroImg = !empty($row['thumb'])
+    ? (string) $row['thumb']
+    : repdoc_office_topic_img(repdoc_office_topic($fileName, $title . ' ' . $description));
+$heroAlt = $title . ' — ' . (string) $meta['full'] . ' টেমপ্লেট প্রিভিউ'
+    . ($kwAltPhrase !== '' ? ' — ' . $kwAltPhrase : '');
+$isSubscriber = $currentUser !== null
+    && (is_admin() || user_has_active_subscription((int) $currentUser['id']));
+$freeLeft = $isSubscriber ? null : repdoc_download_gate_remaining_free();
+$bn = static fn (int $n): string => repdoc_catalog_bn_digits((string) $n);
+
+// Related guide card (suggestion 6): first guide-kind link, with the
+// real blog post's title/excerpt/reading time when it is a blog guide.
+$guideLinks = repdoc_template_guide_links($type, $slug);
+$guideCard = null;
+$extraLinks = [];
+foreach ($guideLinks as $gl) {
+    if ($guideCard === null && ($gl['kind'] ?? '') === 'guide') {
+        $guideCard = ['url' => (string) $gl['url'], 'title' => (string) $gl['anchor'],
+                      'excerpt' => '', 'minutes' => 0, 'kicker' => 'বাংলা গাইড থেকে'];
+        if (preg_match('#/blogs/([a-z0-9-]+)/#', (string) $gl['url'], $m)) {
+            require_once dirname(__DIR__) . '/src/blog.php';
+            $post = blog_post_by_slug($m[1]);
+            if ($post !== null) {
+                $guideCard['title'] = (string) ($post['title'] ?? $guideCard['title']);
+                $guideCard['excerpt'] = trim((string) ($post['excerpt'] ?? ''));
+                $guideCard['minutes'] = blog_reading_minutes((string) ($post['content_html'] ?? ''));
+                $guideCard['kicker'] = 'ব্লগ গাইড থেকে';
+            }
+        }
+    } else {
+        $extraLinks[] = $gl;
+    }
+}
+$related = array_slice($related, 0, 4);
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -207,15 +263,17 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/template.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/template.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
+    <script src="<?= e(repdoc_url('src/assets/js/template.js?v=1')) ?>" defer></script>
 </head>
 <body class="catalog-page tpl-page">
     <a class="skip-link" href="#tpl-main">টেমপ্লেটের বিবরণে যান</a>
@@ -233,39 +291,110 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
     ?>
 
     <main id="tpl-main" class="tpl-main-wrap">
-        <div class="container">
+        <div class="container tpl-wrap">
             <nav class="tpl-crumbs" aria-label="ব্রেডক্রাম্ব">
                 <ol>
                     <li><a href="<?= e($homeUrl) ?>">হোম</a></li>
                     <li><a href="<?= e($showcaseUrl) ?>">টেমপ্লেট শোকেস</a></li>
                     <li><a href="<?= e($hubUrl) ?>"><?= e($crumbFormat) ?></a></li>
-                    <li aria-current="page"><?= e($title) ?></li>
+                    <li aria-current="page"><?= e($h1Subject) ?></li>
                 </ol>
             </nav>
 
-            <div class="tpl-layout">
-                <article class="tpl-content">
-                    <p class="tpl-kicker"><?= e((string) $meta['full']) ?> · <?= e($extLabel) ?></p>
-                    <h1 class="tpl-title"><?= e($title) ?></h1>
+            <section class="tpl-hero" aria-labelledby="tplTitle">
+                <div class="tpl-hero-main">
+                    <p class="tpl-badge">
+                        <span class="tpl-badge-w" aria-hidden="true"><?= e(mb_substr((string) $meta['label'], 0, 1, 'UTF-8')) ?></span>
+                        <?= e((string) $meta['full']) ?> · <?= e($extLabel) ?>
+                    </p>
+                    <p class="tpl-meta">
+                        <span>ফরম্যাট <strong><?= e((string) $meta['full']) ?></strong></span>
+                        <span>সাইজ <strong><?= e($sizeLabel) ?></strong></span>
+                        <span>হালনাগাদ <strong><?= e($dateLabel) ?></strong></span>
+                    </p>
+                    <h1 id="tplTitle" class="tpl-title"><?= e($h1Subject) ?></h1>
+                    <?php if ($fileName !== $h1Subject): ?>
+                    <p class="tpl-filename">ফাইলের নাম: <?= e($fileName) ?></p>
+                    <?php endif; ?>
                     <p class="tpl-lead"><?= e($description) ?></p>
 
-                    <div class="tpl-chips" aria-label="ফাইল সংক্ষেপে">
-                        <span class="tpl-chip"><?= e((string) $meta['label']) ?></span>
-                        <span class="tpl-chip"><?= e($extLabel) ?></span>
-                        <span class="tpl-chip"><?= e($sizeLabel) ?></span>
-                        <span class="tpl-chip"><?= e($dateLabel) ?></span>
+                    <div class="tpl-cta-row">
+                        <?php if ($isSubscriber): ?>
+                        <a class="tpl-dl-btn" data-dl-btn data-dl-mode="direct" href="<?= e($downloadUrl) ?>">
+                            <span class="material-icons" aria-hidden="true">file_download</span>
+                            <span data-dl-label>ডাউনলোড করুন</span>
+                        </a>
+                        <p class="tpl-cta-note"><?= $currentUser !== null && is_admin()
+                            ? 'অ্যাডমিন অ্যাকাউন্ট — সরাসরি ডাউনলোড হবে, কোনো অপেক্ষা নয়।'
+                            : 'সাবস্ক্রাইবার — সরাসরি ডাউনলোড হবে, কোনো অপেক্ষা নয়।' ?></p>
+                        <?php elseif ($freeLeft !== null && $freeLeft <= 0): ?>
+                        <button type="button" class="tpl-dl-btn is-limit" data-dl-btn disabled aria-disabled="true">
+                            <span class="material-icons" aria-hidden="true">lock</span>
+                            <span data-dl-label>আজকের ফ্রি সীমা শেষ</span>
+                        </button>
+                        <p class="tpl-cta-note">আজকের ফ্রি ডাউনলোড শেষ — আগামীকাল আবার পাবেন। সাবস্ক্রাইবার হলে সীমা ছাড়াই ডাউনলোড।</p>
+                        <?php else: ?>
+                        <button type="button" class="tpl-dl-btn" data-dl-btn data-dl-mode="gate"
+                                data-gate-url="<?= e($downloadUrl) ?>" data-free-left="<?= (int) $freeLeft ?>">
+                            <span class="material-icons" aria-hidden="true">file_download</span>
+                            <span data-dl-label>ফ্রি ডাউনলোড</span>
+                        </button>
+                        <p class="tpl-cta-note" data-free-note>
+                            <strong>আজ আর <?= e($bn((int) $freeLeft)) ?>টি ফ্রি ডাউনলোড বাকি</strong><br>
+                            ১৫ সেকেন্ডের গেটের পর ফাইলটি নামবে — লগ ইন লাগবে না।
+                        </p>
+                        <?php endif; ?>
                     </div>
 
-                    <figure class="tpl-preview<?= empty($row['thumb']) ? ' tpl-preview-art' : '' ?>" style="--tpl-soft:<?= e((string) $meta['soft']) ?>">
-                        <?php if (!empty($row['thumb'])): ?>
-                            <img src="<?= e((string) $row['thumb']) ?>" alt="<?= e($title) ?> — <?= e((string) $meta['full']) ?> টেমপ্লেট প্রিভিউ<?= $kwAltPhrase !== '' ? ' — ' . e($kwAltPhrase) : '' ?>" width="480" height="360" fetchpriority="high" decoding="async">
-                        <?php else: ?>
-                            <?= repdoc_catalog_preview_art($type) ?>
+                    <?php if ($bijoyRow !== null): ?>
+                    <div class="tpl-bijoy">
+                        <?php if ($isSubscriber): ?>
+                        <a class="tpl-bijoy-btn" data-dl-btn data-dl-mode="direct" href="<?= e($bijoyDownloadUrl) ?>">
+                            <span class="material-icons" aria-hidden="true">file_download</span>
+                            <span data-dl-label>বিজয় ফন্ট সংস্করণ ডাউনলোড</span>
+                        </a>
+                        <?php elseif ($freeLeft !== null && $freeLeft > 0): ?>
+                        <button type="button" class="tpl-bijoy-btn" data-dl-btn data-dl-mode="gate"
+                                data-gate-url="<?= e($bijoyDownloadUrl) ?>" data-free-left="<?= (int) $freeLeft ?>">
+                            <span class="material-icons" aria-hidden="true">file_download</span>
+                            <span data-dl-label>বিজয় ফন্ট সংস্করণ — ফ্রি ডাউনলোড</span>
+                        </button>
                         <?php endif; ?>
-                        <figcaption><?= e($title) ?> — <?= e((string) $meta['full']) ?> টেমপ্লেট</figcaption>
-                    </figure>
+                        <p class="tpl-font-note">
+                            এই দলিলটি দুই ফন্ট সংস্করণে পাওয়া যায়। উপরের ফাইলটি <strong>ইউনিকোড</strong> — আধুনিক Word, মোবাইল ও যেকোনো ডিভাইসে সরাসরি খুলবে।
+                            যারা <strong>Bijoy কীবোর্ড ও SutonnyMJ ফন্টে</strong> কাজ করেন — যেমন পুরনো প্রিন্টিং সেটআপে — তাদের জন্য বিজয় সংস্করণটি; দুই ফাইলের লেখা ও কাঠামো একই।
+                        </p>
+                    </div>
+                    <?php endif; ?>
 
-                    <section class="tpl-section" aria-labelledby="tplAbout">
+                    <div class="tpl-gate" data-gate-panel hidden>
+                        <div class="tpl-gate-head">
+                            <span class="material-icons" aria-hidden="true">timer</span>
+                            <strong>ফ্রি গেট চলছে</strong>
+                            <button type="button" class="tpl-gate-cancel" data-gate-cancel>বাতিল করুন</button>
+                        </div>
+                        <p class="tpl-gate-text">বিজ্ঞাপনে ক্লিক করলেই ১৫ সেকেন্ডের কাউন্টডাউন শুরু হবে — সময় শেষ হলে এই প্যানেল থেকেই ডাউনলোড বাটন চালু হবে। পেজ বদলাতে হবে না।</p>
+                        <div class="tpl-gate-frame-wrap">
+                            <span class="tpl-gate-loading" data-gate-loading>
+                                <span class="tpl-spinner" aria-hidden="true"></span> অপেক্ষা করুন…
+                            </span>
+                            <iframe class="tpl-gate-frame" data-gate-frame title="ফ্রি ডাউনলোড গেট" loading="lazy"></iframe>
+                        </div>
+                    </div>
+                    <p class="tpl-done" data-dl-done hidden>
+                        <span class="material-icons" aria-hidden="true">check_circle</span>
+                        <span><strong>ডাউনলোড শুরু হয়েছে</strong><br>ফাইলটি আপনার ডিভাইসে সেভ হচ্ছে।</span>
+                    </p>
+                </div>
+                <figure class="tpl-hero-fig">
+                    <img src="<?= e($heroImg) ?>" alt="<?= e($heroAlt) ?>" width="480" height="320" fetchpriority="high" decoding="async">
+                    <figcaption><?= e($h1Subject) ?> — <?= e((string) $meta['full']) ?> টেমপ্লেট</figcaption>
+                </figure>
+            </section>
+
+            <div class="tpl-layout">
+                <article class="tpl-content">
+                    <section class="tpl-card" aria-labelledby="tplAbout">
                         <h2 id="tplAbout">এই টেমপ্লেট সম্পর্কে</h2>
                         <p><?= e($description) ?></p>
                         <p>
@@ -280,12 +409,12 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
                         <?php endif; ?>
                     </section>
 
-                    <section class="tpl-section" aria-labelledby="tplHow">
+                    <section class="tpl-card" aria-labelledby="tplHow">
                         <h2 id="tplHow">কীভাবে ব্যবহার করবেন</h2>
                         <ol class="tpl-steps">
                             <?php foreach ($steps as $i => $step): ?>
                                 <li>
-                                    <span class="tpl-step-no" aria-hidden="true"><?= e(repdoc_catalog_bn_digits((string) ($i + 1))) ?></span>
+                                    <span class="tpl-step-no" aria-hidden="true"><?= e($bn($i + 1)) ?></span>
                                     <span><?= e($step) ?></span>
                                 </li>
                             <?php endforeach; ?>
@@ -294,70 +423,9 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
                         <p><?= e($kwPrimary) ?> ফ্রি ডাউনলোড করে উপরের ধাপগুলো অনুসরণ করলেই ডকুমেন্টটি ব্যবহারের জন্য তৈরি।</p>
                         <?php endif; ?>
                     </section>
-
-                    <?php if ($related !== []): ?>
-                    <section class="tpl-section" aria-labelledby="tplRelated">
-                        <h2 id="tplRelated">একই ধরনের আরও টেমপ্লেট</h2>
-                        <ul class="tpl-related">
-                            <?php foreach ($related as $item): ?>
-                                <?php
-                                $relatedFormat = $FORMATS[$item['type']] ?? null;
-                                if ($relatedFormat === null) continue;
-                                ?>
-                                <li>
-                                    <a href="<?= e((string) $item['href']) ?>">
-                                        <span class="tpl-related-format"><?= e((string) $relatedFormat['label']) ?> · <?= e(strtoupper((string) $item['ext'])) ?></span>
-                                        <strong><?= e((string) $item['title']) ?></strong>
-                                        <span class="tpl-related-desc"><?= e(repdoc_template_trim((string) $item['description'], 110)) ?></span>
-                                    </a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </section>
-                    <?php endif; ?>
                 </article>
 
-                <aside class="tpl-side" aria-label="ডাউনলোড ও ফাইল তথ্য">
-                    <div class="tpl-card tpl-download-card">
-                        <p class="tpl-side-kicker">ডাউনলোড</p>
-                        <h2>ফাইলটি নিন</h2>
-                        <p class="tpl-side-text">
-                            <?= $currentUser !== null
-                                ? 'নিচের বাটনে ক্লিক করে ফাইলটি সরাসরি ডাউনলোড করুন।'
-                                : 'নিচের বাটনে ক্লিক করুন — মাত্র ১৫ সেকেন্ডের ছোট বিজ্ঞাপনের পর ফাইলটি সম্পূর্ণ ফ্রিতে ডাউনলোড হবে, লগ ইন লাগবে না।' ?>
-                        </p>
-                        <a class="btn btn-primary tpl-cta" href="<?= e($downloadUrl) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg>
-                            <span><?= $currentUser !== null ? 'ডাউনলোড করুন' : 'ফ্রি ডাউনলোড' ?></span>
-                        </a>
-                        <?php if ($bijoyRow !== null): ?>
-                        <a class="btn tpl-cta tpl-cta-bijoy" href="<?= e($bijoyDownloadUrl) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg>
-                            <span><?= $currentUser !== null ? 'বিজয় ফন্ট সংস্করণ ডাউনলোড' : 'বিজয় ফন্ট সংস্করণ — ফ্রি ডাউনলোড' ?></span>
-                        </a>
-                        <p class="tpl-side-text tpl-font-note">
-                            এই দলিলটি দুই ফন্ট সংস্করণে পাওয়া যায়। উপরের ফাইলটি <strong>ইউনিকোড</strong> — আধুনিক Word, মোবাইল ও যেকোনো ডিভাইসে সরাসরি খুলবে।
-                            যারা <strong>Bijoy কীবোর্ড ও SutonnyMJ ফন্টে</strong> কাজ করেন — যেমন পুরনো প্রিন্টিং সেটআপে — তাদের জন্য বিজয় সংস্করণটি; দুই ফাইলের লেখা ও কাঠামো একই।
-                        </p>
-                        <?php endif; ?>
-                        <a class="tpl-text-link" href="<?= e($hubUrl) ?>">সব <?= e((string) $meta['label']) ?> ফাইল দেখুন</a>
-                        <?php if ($currentUser === null): ?>
-                            <a class="tpl-text-link" href="<?= e($applyUrl) ?>">অ্যাকাউন্টের জন্য আবেদন করুন</a>
-                        <?php endif; ?>
-                    </div>
-
-                    <?php $guideLinks = repdoc_template_guide_links($type, $slug); ?>
-                    <?php if ($guideLinks !== []): ?>
-                    <div class="tpl-card">
-                        <h2>গাইড ও অনলাইন টুল</h2>
-                        <ul class="tpl-format-links">
-                            <?php foreach ($guideLinks as $guideLink): ?>
-                                <li><a href="<?= e((string) $guideLink['url']) ?>"><?= e((string) $guideLink['anchor']) ?></a></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                    <?php endif; ?>
-
+                <aside class="tpl-side" aria-label="ফাইল তথ্য ও গাইড">
                     <div class="tpl-card">
                         <h2>ফাইল তথ্য</h2>
                         <dl class="tpl-facts">
@@ -365,22 +433,130 @@ if (str_ends_with((string) $ogImage, '/src/assets/image/og-cover.png')) {
                             <div><dt>এক্সটেনশন</dt><dd><?= e($extLabel) ?></dd></div>
                             <div><dt>সাইজ</dt><dd><?= e($sizeLabel) ?></dd></div>
                             <div><dt>হালনাগাদ</dt><dd><?= e($dateLabel) ?></dd></div>
-                            <div><dt>অ্যাক্সেস</dt><dd>লগ ইন প্রয়োজন</dd></div>
+                            <div><dt>ভাষা</dt><dd>বাংলা</dd></div>
+                            <div class="tpl-access"><dt>অ্যাক্সেস</dt>
+                                <dd><span class="material-icons" aria-hidden="true">check_circle</span> ফ্রি — লগ ইন লাগবে না</dd></div>
                         </dl>
+                        <a class="tpl-text-link" href="<?= e($hubUrl) ?>">সব <?= e((string) $meta['label']) ?> ফাইল দেখুন</a>
                     </div>
+
+                    <?php if ($guideCard !== null): ?>
+                    <div class="tpl-card tpl-guide">
+                        <h2>সম্পর্কিত গাইড</h2>
+                        <p class="tpl-guide-kicker">
+                            <span class="material-icons" aria-hidden="true">menu_book</span>
+                            <?= e($guideCard['kicker']) ?>
+                        </p>
+                        <h3 class="tpl-guide-title"><?= e($guideCard['title']) ?></h3>
+                        <?php if ($guideCard['excerpt'] !== ''): ?>
+                        <p class="tpl-guide-excerpt"><?= e($guideCard['excerpt']) ?></p>
+                        <?php endif; ?>
+                        <?php if ($guideCard['minutes'] > 0): ?>
+                        <p class="tpl-guide-meta">
+                            <span class="material-icons" aria-hidden="true">schedule</span>
+                            <?= e($bn($guideCard['minutes'])) ?> মিনিটে পড়ুন
+                        </p>
+                        <?php endif; ?>
+                        <a class="tpl-guide-cta" href="<?= e($guideCard['url']) ?>">
+                            পুরো গাইড পড়ুন
+                            <span class="material-icons" aria-hidden="true">arrow_forward</span>
+                        </a>
+                        <?php if ($extraLinks !== []): ?>
+                        <ul class="tpl-format-links tpl-guide-extra">
+                            <?php foreach ($extraLinks as $gl): ?>
+                                <li><a href="<?= e((string) $gl['url']) ?>"><?= e((string) $gl['anchor']) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <?php endif; ?>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="tpl-card">
                         <h2>আরও ফরম্যাট</h2>
                         <ul class="tpl-format-links">
                             <li><a href="<?= e(repdoc_url('officefiles/')) ?>">MS Office ফাইল <span>Word · Excel · PowerPoint</span></a></li>
+                            <li><a href="<?= e($showcaseUrl) ?>">সব টেমপ্লেট শোকেস <span><?= e($bn(204)) ?>টি ফাইল</span></a></li>
                             <li><a href="<?= e(repdoc_url('offlinefiles/')) ?>">ডিজাইন ফাইল <span>PSD · AI · PLP</span></a></li>
-                            <li><a href="<?= e($showcaseUrl) ?>">সব টেমপ্লেট শোকেস <span><?= e(repdoc_catalog_bn_digits('204')) ?>টি ফাইল</span></a></li>
                         </ul>
                     </div>
                 </aside>
             </div>
+
+            <?php if ($related !== []): ?>
+            <section class="tpl-related-wrap" aria-labelledby="tplRelated">
+                <h2 id="tplRelated">একই বিষয়ের আরও ফাইল</h2>
+                <p class="tpl-related-sub">একই ধরনের আরও টেমপ্লেট — প্রতিটিই ফ্রি ডাউনলোড করা যায়।</p>
+                <ul class="tpl-related">
+                    <?php foreach ($related as $item): ?>
+                        <?php
+                        $relatedFormat = $FORMATS[$item['type']] ?? null;
+                        if ($relatedFormat === null) continue;
+                        $relTitle = repdoc_template_bangla_subject((string) $item['description'])
+                            ?? (string) $item['title'];
+                        $relImg = !empty($item['thumb'])
+                            ? (string) $item['thumb']
+                            : repdoc_office_topic_img(repdoc_office_topic(
+                                (string) $item['name'],
+                                (string) $item['title'] . ' ' . (string) $item['description']));
+                        ?>
+                        <li>
+                            <a class="tpl-rel-card" href="<?= e((string) $item['href']) ?>">
+                                <img src="<?= e($relImg) ?>" alt="" width="320" height="213" loading="lazy" decoding="async">
+                                <span class="tpl-rel-body">
+                                    <span class="tpl-related-format"><?= e((string) $relatedFormat['full']) ?> · <?= e(strtoupper((string) $item['ext'])) ?></span>
+                                    <strong><?= e($relTitle) ?></strong>
+                                    <span class="tpl-related-desc"><?= e(repdoc_template_trim((string) $item['description'], 110)) ?></span>
+                                    <span class="tpl-rel-foot">
+                                        <span>ফ্রি ডাউনলোড</span>
+                                        <span class="tpl-rel-dl" aria-hidden="true">
+                                            <span class="material-icons">file_download</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+            <?php endif; ?>
+
+            <?php if (!$isSubscriber): ?>
+            <section class="tpl-substrip" aria-label="সাবস্ক্রিপশন">
+                <span class="material-icons" aria-hidden="true">workspace_premium</span>
+                <p><strong>সাবস্ক্রাইবার হলে অপেক্ষা ছাড়াই সরাসরি ডাউনলোড</strong>
+                   <span>মাসিক মাত্র ৳৩০০ থেকে — গেটও নেই, দৈনিক সীমাও নেই।</span></p>
+                <a class="tpl-sub-btn" href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রাইব করুন</a>
+            </section>
+            <?php endif; ?>
         </div>
     </main>
+
+    <div class="tpl-stickybar" data-stickybar>
+        <div class="tpl-stickybar-inner">
+            <p class="tpl-stickybar-title">
+                <strong><?= e($h1Subject) ?></strong>
+                <span><?= e($extLabel) ?> · <?= e($sizeLabel) ?> · ফ্রি</span>
+            </p>
+            <?php if ($isSubscriber): ?>
+            <a class="tpl-dl-btn tpl-dl-btn-sm" data-dl-btn data-dl-mode="direct" href="<?= e($downloadUrl) ?>">
+                <span class="material-icons" aria-hidden="true">file_download</span>
+                <span data-dl-label>ডাউনলোড করুন</span>
+            </a>
+            <?php elseif ($freeLeft !== null && $freeLeft <= 0): ?>
+            <button type="button" class="tpl-dl-btn tpl-dl-btn-sm is-limit" data-dl-btn disabled aria-disabled="true">
+                <span class="material-icons" aria-hidden="true">lock</span>
+                <span data-dl-label>আজকের ফ্রি সীমা শেষ</span>
+            </button>
+            <?php else: ?>
+            <button type="button" class="tpl-dl-btn tpl-dl-btn-sm" data-dl-btn data-dl-mode="gate"
+                    data-gate-url="<?= e($downloadUrl) ?>" data-free-left="<?= (int) $freeLeft ?>">
+                <span class="material-icons" aria-hidden="true">file_download</span>
+                <span data-dl-label>ফ্রি ডাউনলোড</span>
+            </button>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="tpl-toast" data-tpl-toast role="status" aria-live="polite" hidden></div>
 
     <?php
     repdoc_catalog_footer([

@@ -48,8 +48,9 @@ $fxName = $fxMe
     ? (trim((string)($fxMe['fullname'] ?? '')) !== '' ? (string)$fxMe['fullname'] : (string)($fxMe['email'] ?? ''))
     : '';
 $fxPhoto = ($fxMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($fxMe['id'] ?? 0)) : '';
-$fxAvatar = $fxPhoto !== '' ? $fxPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+$fxAvatar = 'https://repdoc.xyz' . ($fxPhoto !== '' ? $fxPhoto : repdoc_url($fxIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
 $fxPanelHome = $fxIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+$fxProfile = $fxIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $fxRoleTag = $fxIsAdmin ? 'Admin' : 'UDC Panel';
 $fxLogout = repdoc_url('public/logout.php');
 $fxSite = repdoc_url('');
@@ -68,7 +69,7 @@ $fxSite = repdoc_url('');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="../assets/bdris-redesign.css?v=17">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -110,6 +111,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <a class="bt-link" href="../saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
     <a class="bt-link" href="../merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link is-active" href="index.php" aria-current="page"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
+    <?php if ($fxIsAdmin) { ?><a class="bt-link" href="../find-v2/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a><?php } ?>
     <p class="bt-side-label">জেনারেটর</p>
     <a class="bt-link" href="/genaretor/birth/"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
     <a class="bt-link" href="/genaretor/birth-v2/"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
@@ -117,8 +119,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="<?php echo fx_h($fxProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="<?php echo fx_h($fxAvatar); ?>" alt="" aria-hidden="true">
     <span class="bt-who"><strong><?php echo fx_h($fxName); ?></strong><span><?php echo fx_h($fxRoleTag); ?></span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="<?php echo fx_h($fxSite); ?>" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="<?php echo fx_h($fxLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -140,10 +144,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <p class="bt-topbar-title"><?php echo $fxIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>'; ?><span class="bt-crumb-cur">জন্ম রেকর্ড অনুসন্ধান</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান" aria-current="page"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"<?php echo $fxMe ? ' title="' . fx_h((string)($fxMe['email'] ?? '')) . '"' : ''; ?>>
+      <a class="bt-topbar-user" href="<?php echo fx_h($fxProfile); ?>" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="<?php echo fx_h($fxAvatar); ?>" alt="" aria-hidden="true">
         <span class="bt-who"><strong><?php echo fx_h($fxName); ?></strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="<?php echo fx_h($fxLogout); ?>" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -587,5 +591,6 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     search(prefill());
 })();
 </script>
+<script src="../assets/bdris-shell.js?v=2"></script>
 </body>
 </html>

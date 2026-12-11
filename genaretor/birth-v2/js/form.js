@@ -17,69 +17,235 @@ function icon(name, extraClass) {
     return '<span class="mi' + spin + extra + '" aria-hidden="true">' + mi + '</span>';
 }
 
-/* ── Mobile nav toggle ── */
-function toggleNav() {
-    const nav = document.getElementById('siteNav');
-    if (!nav) return;
-    const open = nav.classList.toggle('is-open');
-    const btn  = document.querySelector('.nav-toggle');
-    if (btn) {
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        btn.setAttribute('aria-label', open ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন');
-    }
+/* ── UX helpers (generator audit fixes, 2026-12-11) ── */
+function genBnToEn(s) {
+    return String(s == null ? '' : s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+}
+function genEnToBn(s) {
+    return String(s == null ? '' : s).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[+d]);
 }
 
-/* ── Theme toggle (light is the site default; dark is the attribute) ──
-   Shares the `siteTheme` key with the homepage, so the choice follows the user
-   across every page. The sun/moon icons are swapped by CSS from [data-theme]. */
-function applyThemeUI(theme) {
-    const label = document.getElementById('themeToggleLabel');
-    if (label) label.textContent = theme === 'dark' ? 'Light' : 'Dark';
-}
-function toggleTheme() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const next = isDark ? 'light' : 'dark';
-    if (next === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
+/* Field error: strong mark + message under the field + aria wiring.
+   The gender error marks the pill group, not the hidden select. */
+function genFieldError(el, msg) {
+    if (!el) return;
+    genClearFieldError(el);
+    if (el.id === 'gender') {
+        const group = document.querySelector('.gen-gender');
+        if (group) group.classList.add('is-invalid');
     } else {
-        document.documentElement.removeAttribute('data-theme');
+        el.classList.add('invalid');
     }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#071426' : '#F4F7FC');
-    try { localStorage.setItem('siteTheme', next); } catch (e) {}
-    applyThemeUI(next);
+    el.setAttribute('aria-invalid', 'true');
+    const box = el.closest('.field') || el.parentElement;
+    if (!box) return;
+    const err = document.createElement('span');
+    err.className = 'field-err gen-field-err';
+    err.id = (el.id || el.name) + '-err';
+    err.setAttribute('role', 'alert');
+    err.textContent = msg;
+    box.appendChild(err);
+    el.setAttribute('aria-describedby', err.id);
 }
-// Sync the toggle button UI with the theme applied pre-paint
-applyThemeUI(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-
-/* ── Form sections ── */
-const SECTION_IDS = ['issuedate','dob','name_bn','mother_name_bn','addressx'];
-
-function scrollToSection(index) {
-    const sections = document.querySelectorAll('.form-section');
-    if (sections[index]) {
-        sections[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+function genClearFieldError(el) {
+    if (!el) return;
+    el.classList.remove('invalid');
+    if (el.id === 'gender') {
+        const group = document.querySelector('.gen-gender');
+        if (group) group.classList.remove('is-invalid');
+    }
+    el.removeAttribute('aria-invalid');
+    const errId = el.getAttribute('aria-describedby');
+    if (errId) {
+        const err = document.getElementById(errId);
+        if (err) err.remove();
+        el.removeAttribute('aria-describedby');
     }
 }
-
-function updateStepper() {
-    const steps = document.querySelectorAll('.step-item');
-    steps.forEach((step, i) => {
-        const fields = document.querySelectorAll(`.form-section[data-section="${i}"] input[required], .form-section[data-section="${i}"] select[required]`);
-        let allFilled = true;
-        fields.forEach(f => { if (!f.value) allFilled = false; });
-        step.classList.toggle('completed', allFilled);
-        step.classList.remove('active');
-    });
-    // Set active based on scroll position
-    const scrollPos = window.scrollY + 200;
-    let activeIdx = 0;
-    document.querySelectorAll('.form-section').forEach((sec, i) => {
-        const top = sec.offsetTop;
-        if (scrollPos >= top) activeIdx = i;
-    });
-    steps.forEach((s, i) => s.classList.toggle('active', i === activeIdx));
+function genFocusField(el) {
+    if (!el) return;
+    const target = el.id === 'gender'
+        ? (document.querySelector('.gen-gender [data-value]') || el)
+        : el;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+    }, 250);
 }
+
+/* Server/network errors in Bangla — never raw English to the operator.
+   Already-Bangla BDRIS validation text passes through unchanged. */
+function genBnError(msg) {
+    const m = String(msg || '');
+    if (/captcha/i.test(m)) return 'ক্যাপচা মেলেনি বা মেয়াদ শেষ — নতুন ক্যাপচা দেওয়া হয়েছে, আবার চেষ্টা করুন।';
+    if (/session expired/i.test(m)) return 'সেশন শেষ হয়ে গেছে — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।';
+    if (/authentication|login/i.test(m)) return 'লগইন সেশন শেষ — আবার লগইন করে চেষ্টা করুন।';
+    if (/could not connect|failed to fetch|network/i.test(m)) return 'যাচাই সেবায় সংযোগ করা যায়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    if (/17 digits/i.test(m)) return 'নিবন্ধন নম্বর ১৭ অংকের হতে হবে।';
+    if (/format/i.test(m)) return 'তারিখ সঠিকভাবে দিন।';
+    if (/could not parse|structure/i.test(m)) return 'রেকর্ড পড়া যায়নি — আবার চেষ্টা করুন, সমস্যা থাকলে অ্যাডমিনকে জানান।';
+    if (/not found|no record|no data/i.test(m)) return 'এই নম্বর ও তারিখে কোনো রেকর্ড পাওয়া যায়নি — তথ্য মিলিয়ে আবার চেষ্টা করুন।';
+    if (/[\u0980-\u09FF]/.test(m)) return m;
+    return 'যাচাই ব্যর্থ হয়েছে — তথ্য মিলিয়ে আবার চেষ্টা করুন।';
+}
+
+function genTrapTab(e, container) {
+    const items = Array.prototype.slice.call(
+        container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+/* Custom confirm popup (BDRIS bd-modal pattern) — replaces native
+   confirm(). Esc/backdrop cancels; focus returns to the opener. */
+let genConfirmResolve = null;
+let genConfirmLastFocus = null;
+function genConfirm(msg, okLabel, opts) {
+    opts = opts || {};
+    return new Promise(resolve => {
+        let overlay = document.getElementById('genConfirmPop');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.className = 'bd-modal-overlay';
+            overlay.id = 'genConfirmPop';
+            overlay.hidden = true;
+            overlay.innerHTML =
+                '<div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="genConfirmMsg">' +
+                '<span class="bd-modal-icon" id="genConfirmIcon" style="background:#fdf3e3;color:#b45309"><span class="mi" aria-hidden="true">warning</span></span>' +
+                '<p class="bd-modal-msg" id="genConfirmMsg"></p>' +
+                '<div class="bd-modal-actions">' +
+                '<button type="button" class="bd-btn bd-btn-ghost" id="genConfirmCancel">বাতিল</button>' +
+                '<button type="button" class="bd-btn bd-btn-main" id="genConfirmOk"></button>' +
+                '</div></div>';
+            document.body.appendChild(overlay);
+            overlay.querySelector('#genConfirmCancel').addEventListener('click', () => genCloseConfirm(false));
+            overlay.querySelector('#genConfirmOk').addEventListener('click', () => genCloseConfirm(true));
+            overlay.addEventListener('click', e => { if (e.target === overlay) genCloseConfirm(false); });
+            document.addEventListener('keydown', e => {
+                if (overlay.hidden) return;
+                if (e.key === 'Escape') genCloseConfirm(false);
+                if (e.key === 'Tab') genTrapTab(e, overlay);
+            });
+        }
+        overlay.querySelector('#genConfirmMsg').textContent = msg;
+        overlay.querySelector('#genConfirmOk').textContent = okLabel || 'নিশ্চিত করুন';
+        overlay.querySelector('#genConfirmCancel').textContent = opts.cancelLabel || 'বাতিল';
+        overlay.querySelector('#genConfirmIcon .mi').textContent = opts.icon || 'warning';
+        genConfirmResolve = resolve;
+        genConfirmLastFocus = document.activeElement;
+        overlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+        overlay.querySelector('#genConfirmCancel').focus();
+    });
+}
+function genCloseConfirm(result) {
+    const overlay = document.getElementById('genConfirmPop');
+    if (overlay) overlay.hidden = true;
+    document.body.style.overflow = '';
+    if (genConfirmLastFocus && genConfirmLastFocus.focus) genConfirmLastFocus.focus();
+    const resolve = genConfirmResolve;
+    genConfirmResolve = null;
+    if (resolve) resolve(result);
+}
+
+/* Verify button lock + captcha-ready gate */
+let genVerifyBusy = false;
+let genCaptchaReady = false;
+function genVerifyBtn() { return document.querySelector('.gen-verify-btn'); }
+function genSetVerifyBusy(busy) {
+    genVerifyBusy = busy;
+    const btn = genVerifyBtn();
+    if (btn) {
+        if (busy) {
+            if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            btn.innerHTML = icon('i-spinner') + ' যাচাই হচ্ছে…';
+        } else {
+            btn.disabled = !genCaptchaReady;
+            btn.removeAttribute('aria-busy');
+            if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
+        }
+    }
+    const refreshBtn = document.querySelector('.gen-captcha-row .btn');
+    if (refreshBtn) refreshBtn.disabled = busy;
+}
+function genSetCaptchaReady(ready) {
+    genCaptchaReady = ready;
+    const btn = genVerifyBtn();
+    if (btn && !genVerifyBusy) btn.disabled = !ready;
+}
+
+/* Labels of required fields still empty after a verify fill */
+function genEmptyRequiredLabels() {
+    const labels = [];
+    document.querySelectorAll('#' + GEN_FORM_ID + ' input[required], #' + GEN_FORM_ID + ' select[required]').forEach(f => {
+        if (f.value) return;
+        let label = f.getAttribute('aria-label') || '';
+        if (!label && f.id === 'gender') label = 'লিঙ্গ';
+        if (!label) {
+            const lab = document.querySelector('label[for="' + f.id + '"]');
+            label = lab ? lab.textContent.replace(/\s*\*\s*$/, '').trim() : f.id;
+        }
+        labels.push(label);
+    });
+    return labels;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    /* Date inputs: no future dates */
+    const today = new Date().toISOString().split('T')[0];
+    ['fetchDob', 'fetchDod', 'dob', 'dod', 'reg_date', 'issue_date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.type === 'date') el.max = today;
+    });
+
+    /* Enter in the verify card runs the verify */
+    ['fetchUbrn', 'fetchDob', 'fetchDod', 'fetchCaptchaInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); doDirectFetch(); }
+        });
+    });
+
+    /* Gender pills: radiogroup keyboard (arrows/Home/End, one Tab stop) */
+    const group = document.querySelector('.gen-gender');
+    if (group) {
+        const pills = Array.prototype.slice.call(group.querySelectorAll('[data-value]'));
+        function syncTab() {
+            const on = pills.findIndex(p => p.getAttribute('aria-checked') === 'true');
+            pills.forEach((p, i) => { p.tabIndex = (i === (on >= 0 ? on : 0)) ? 0 : -1; });
+        }
+        syncTab();
+        pills.forEach(p => p.addEventListener('click', () => setTimeout(syncTab, 0)));
+        const sel = document.getElementById('gender');
+        if (sel) sel.addEventListener('change', syncTab);
+        group.addEventListener('keydown', e => {
+            const idx = pills.indexOf(document.activeElement);
+            if (idx < 0) return;
+            let next = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = pills[(idx + 1) % pills.length];
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = pills[(idx - 1 + pills.length) % pills.length];
+            else if (e.key === 'Home') next = pills[0];
+            else if (e.key === 'End') next = pills[pills.length - 1];
+            if (next) { e.preventDefault(); next.click(); next.focus(); }
+        });
+    }
+
+    /* Logout confirm (BDRIS pattern) */
+    document.addEventListener('click', e => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href*="logout"]') : null;
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        genConfirm('লগআউট করবেন?', 'লগআউট করুন', { icon: 'logout', cancelLabel: 'থাকুন' }).then(ok => {
+            if (ok) window.location.href = a.href;
+        });
+    });
+});
 
 /* ── Progress bar ── */
 function updateProgressBar() {
@@ -95,8 +261,6 @@ function updateProgressBar() {
 /* ── Progress + stepper + preview update ── */
 function refreshAll() {
     updateProgressBar();
-    updatePreview();
-    updateStepper();
 }
 
 /* ── Verify gate: nothing in the form is usable before a successful verify ── */
@@ -125,24 +289,19 @@ document.querySelectorAll('#birthForm input[required], #birthForm select[require
         el.classList.toggle('invalid', !el.value);
         if (el.value) el.classList.add('valid');
         refreshAll();
-        updatePreview();
-        updateStepper();
     });
     el.addEventListener('input', () => {
         if (el.value) {
+            genClearFieldError(el);
             el.classList.remove('invalid');
             el.classList.add('valid');
         } else {
             el.classList.remove('valid');
         }
         refreshAll();
-        updatePreview();
-        updateStepper();
     });
     el.addEventListener('change', () => {
         refreshAll();
-        updatePreview();
-        updateStepper();
     });
 });
 
@@ -158,8 +317,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.getElementById('givendate').value) document.getElementById('givendate').value = today;
 
     refreshAll();
-    updatePreview();
-    updateStepper();
 
     // Lock the form until a successful verify-and-fill
     setFormLocked(true);
@@ -186,53 +343,15 @@ document.getElementById('birthForm').addEventListener('submit', (e) => {
     }
 });
 
-/* ── Real-time Certificate Preview ── */
-function togglePreview() {
-    const panel = document.getElementById('certPreview');
-    const btn = document.getElementById('previewToggle');
-    if (!panel || !btn) return;
-    panel.classList.toggle('visible');
-    const visible = panel.classList.contains('visible');
-    btn.classList.toggle('active', visible);
-    btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
-    const label = btn.querySelector('.preview-toggle-label');
-    if (label) label.textContent = visible ? 'Hide Preview' : 'Live Preview';
-}
-
-function updatePreview() {
-    const updated = document.getElementById('previewUpdated');
-    if (!updated && !document.getElementById('certPreview')) return;
-    const map = {
-        'issuedate': 'pv_issuedate',
-        'givendate': 'pv_givendate',
-        'birth_registration_number': 'pv_brn',
-        'gender': 'pv_gender',
-        'name_bn': 'pv_name_bn',
-        'name_en': 'pv_name_en',
-        'dob': 'pv_dob',
-        'bp_bn': 'pv_bp',
-        'mother_name_bn': 'pv_mother',
-        'father_name_bn': 'pv_father',
-        'addressx': 'pv_address'
-    };
-    for (const [srcId, destId] of Object.entries(map)) {
-        const src = document.getElementById(srcId);
-        const dest = document.getElementById(destId);
-        if (src && dest) {
-            const val = src.value || '';
-            dest.textContent = val || '—';
-            dest.className = 'preview-value' + (val ? '' : ' empty');
-        }
-    }
-    if (updated) updated.textContent = 'updated ' + new Date().toLocaleTimeString();
-}
-
 /* ── Auto-save Draft (localStorage) ── */
 function autoSaveDraft() {
     const fields = document.querySelectorAll('#birthForm input, #birthForm select');
     const data = {};
     fields.forEach(f => { data[f.id || f.name] = f.value; });
-    localStorage.setItem('birthCertDraftV2', JSON.stringify(data));
+    const json = JSON.stringify(data);
+    if (window._genLastDraft === json) return;
+    window._genLastDraft = json;
+    localStorage.setItem('birthCertDraftV2', json);
     const indicator = document.getElementById('saveIndicator');
     indicator.className = 'save-indicator saved';
     indicator.innerHTML = icon('i-check-circle') + ' খসড়া সংরক্ষিত ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
@@ -248,6 +367,7 @@ function restoreDraft() {
     if (!saved) return;
     try {
         const data = JSON.parse(saved);
+        window._genLastDraft = saved;
         let restored = 0;
         for (const [id, val] of Object.entries(data)) {
             if (!val) continue;
@@ -266,54 +386,30 @@ function restoreDraft() {
                 indicator.className = 'save-indicator';
                 indicator.innerHTML = icon('i-circle') + ' স্বয়ংক্রিয় সংরক্ষণ প্রস্তুত';
             }, 4000);
-            updatePreview();
             refreshAll();
-            updateStepper();
             if (document.getElementById('dob').value) updateDobText();
         }
     } catch(e) {}
 }
 
 /* ── Reset ── */
-document.getElementById('resetBtn').addEventListener('click', () => {
-    if (confirm('আপনি কি নিশ্চিত যে আপনি ফর্মটি রিসেট করতে চান?')) {
+document.getElementById('resetBtn').addEventListener('click', async () => {
+    const okGo = await genConfirm('ফর্মটি রিসেট করবেন? সব ঘরের তথ্য মুছে যাবে।', 'রিসেট করুন');
+    if (okGo) {
         document.getElementById('birthForm').reset();
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('issuedate').value = today;
         document.getElementById('givendate').value = today;
-        document.querySelectorAll('input, select').forEach(i => { i.classList.remove('invalid'); i.classList.remove('valid'); });
+        document.querySelectorAll('input, select').forEach(i => { i.classList.remove('invalid'); i.classList.remove('valid'); genClearFieldError(i); });
         localStorage.removeItem('birthCertDraftV2');
         ssClearDraft();
+        window._genLastDraft = null;
+        const genderSel = document.getElementById('gender');
+        if (genderSel) genderSel.dispatchEvent(new Event('change'));
         refreshAll();
-        updatePreview();
-        updateStepper();
         updateDobText();
     }
 });
-
-/* ── Clear Draft ── */
-function clearAutoSaveDraft() {
-    if (confirm('সংরক্ষিত খসড়া মুছে ফেলতে চান কি?')) {
-        localStorage.removeItem('birthCertDraftV2');
-        ssClearDraft();
-        document.getElementById('birthForm').reset();
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('issuedate').value = today;
-        document.getElementById('givendate').value = today;
-        document.querySelectorAll('input, select').forEach(i => { i.classList.remove('invalid'); i.classList.remove('valid'); });
-        const indicator = document.getElementById('saveIndicator');
-        indicator.className = 'save-indicator saved';
-        indicator.innerHTML = icon('i-trash') + ' খসড়া মুছে ফেলা হয়েছে';
-        setTimeout(() => {
-            indicator.className = 'save-indicator';
-            indicator.innerHTML = icon('i-circle') + ' স্বয়ংক্রিয় সংরক্ষণ প্রস্তুত';
-        }, 3000);
-        refreshAll();
-        updatePreview();
-        updateStepper();
-        updateDobText();
-    }
-}
 
 /* ── CSRF token adoption ──
    Tokens are single-use: every verified request rotates them and the
@@ -350,8 +446,11 @@ async function refreshCsrfToken() {
     return false;
 }
 
-/* ── In-page error popup (markup in index.php, BDRIS-form pattern) ── */
+/* ── In-page error popup (markup in index.php, BDRIS-form pattern) ──
+   Focus trap, Esc/backdrop closes (error-popup rule), focus returns
+   to the opener on close. */
 let genPopRetry = null;
+let genPopLastFocus = null;
 function showGenPop(msg, onRetry) {
     const pop = document.getElementById('genErrPop');
     const msgEl = document.getElementById('genErrPopMsg');
@@ -360,6 +459,7 @@ function showGenPop(msg, onRetry) {
     msgEl.textContent = msg;
     genPopRetry = (typeof onRetry === 'function') ? onRetry : null;
     btn.textContent = genPopRetry ? 'আবার চেষ্টা করুন' : 'ঠিক আছে';
+    genPopLastFocus = document.activeElement;
     pop.hidden = false;
     document.body.style.overflow = 'hidden';
     btn.focus();
@@ -368,15 +468,23 @@ function closeGenPop() {
     const pop = document.getElementById('genErrPop');
     if (pop) pop.hidden = true;
     document.body.style.overflow = '';
+    if (genPopLastFocus && genPopLastFocus.focus) genPopLastFocus.focus();
 }
 (function () {
+    const pop = document.getElementById('genErrPop');
     const btn = document.getElementById('genErrPopBtn');
-    if (!btn) return;
+    if (!pop || !btn) return;
     btn.addEventListener('click', () => {
         const fn = genPopRetry;
         genPopRetry = null;
         closeGenPop();
         if (fn) fn();
+    });
+    pop.addEventListener('click', e => { if (e.target === pop) closeGenPop(); });
+    document.addEventListener('keydown', e => {
+        if (pop.hidden) return;
+        if (e.key === 'Escape') closeGenPop();
+        if (e.key === 'Tab') genTrapTab(e, pop);
     });
 })();
 
@@ -483,218 +591,23 @@ document.getElementById('birthForm').addEventListener('submit', function(e) {
     }
     e.preventDefault();
     if (!formVerified || genBusy) return; // the gate handler above shows the lock note
-    const fields = document.querySelectorAll('input[required], select[required]');
-    let ok = true;
+    const fields = document.querySelectorAll('#birthForm input[required], #birthForm select[required]');
+    let firstBad = null;
     fields.forEach(f => {
-        if (!f.value) { f.classList.add('invalid'); f.classList.remove('valid'); ok = false; }
+        genClearFieldError(f);
+        if (!f.value) {
+            f.classList.remove('valid');
+            genFieldError(f, 'এই ঘরটি পূরণ করুন।');
+            if (!firstBad) firstBad = f;
+        }
     });
-    if (!ok) {
-        alert('অনুগ্রহ করে সমস্ত প্রয়োজনীয় ক্ষেত্র পূরণ করুন।');
+    if (firstBad) {
+        genFocusField(firstBad);
         return;
     }
     ssSaveDraft();
     preflightNativeSubmit();
 });
-
-/* ── Bulk fill ── */
-function fillFormFromBulk() {
-    const raw = document.getElementById('bulkDataInput').value;
-    if (!raw.trim()) { showStatus('bulkFillStatus', 'কোনো ডাটা পাওয়া যায়নি।', 'warn'); return; }
-
-    const mapping = {
-        'জন্ম নিবন্ধন নম্বর':  { id: 'birth_registration_number' },
-        'জন্ম তারিখ':           { id: 'dob',      type: 'date' },
-        'নিবন্ধনের তারিখ':      { id: 'issuedate', type: 'date' },
-        'লিঙ্গ':                { id: 'gender',    type: 'select' },
-        'পুরো নাম':             { id: 'name_bn' },
-        'পুরো নাম ইংরেজিতে':    { id: 'name_en' },
-        'মাতার নাম':            { id: 'mother_name_bn' },
-        'মাতার নাম ইংরেজিতে':   { id: 'mother_name_en' },
-        'পিতার নাম':            { id: 'father_name_bn' },
-        'পিতার নাম ইংরেজিতে':   { id: 'father_name_en' },
-        'জন্মস্থান':            { id: 'bp_bn',  type: 'birthplace_bn' },
-        'জন্মস্থান (ইংরেজি)':   { id: 'bp_en',  type: 'birthplace_en' },
-        'জন্মস্থান (ইংরেজিতে)': { id: 'bp_en',  type: 'birthplace_en' },
-        'স্থায়ী ঠিকানা':       { id: 'addressx' },
-        'স্থায়ী ঠিকানা (ইংরেজি)':   { id: 'address' },
-        'স্থায়ী ঠিকানা (ইংরেজিতে)': { id: 'address' },
-    };
-
-    const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
-    let filled = 0;
-    for (let i = 0; i < lines.length; i++) {
-        const label = lines[i].replace(/\s+/g, ' ').trim();
-        const value = lines[i + 1] ? lines[i + 1].trim() : '';
-        if (!value) continue;
-        const fi = mapping[label];
-        if (!fi) continue;
-        const el = document.getElementById(fi.id);
-        if (!el) continue;
-
-        if (fi.type === 'date') {
-            const parts = value.split('/');
-            if (parts.length === 3) {
-                el.value = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
-                el.dispatchEvent(new Event('change'));
-                filled++;
-            }
-        } else if (fi.type === 'select') {
-            const v = value.toUpperCase();
-            el.value = (v === 'MALE' || v === 'পুরুষ') ? 'Male' : (v === 'FEMALE' || v === 'মহিলা') ? 'Female' : '';
-            el.dispatchEvent(new Event('change'));
-            filled++;
-        } else if (fi.type === 'birthplace_bn' || fi.type === 'birthplace_en') {
-            const parts = value.split(',').map(p => p.trim()).filter(p => p);
-            const country  = parts[parts.length - 1];
-            const district = parts[parts.length - 3];
-            el.value = (district && country) ? `${district}, ${country}` : value;
-            el.dispatchEvent(new Event('input'));
-            filled++;
-        } else {
-            el.value = value;
-            el.dispatchEvent(new Event('input'));
-            filled++;
-        }
-        i++;
-    }
-
-    const iss = document.getElementById('issuedate');
-    const giv = document.getElementById('givendate');
-    if (iss.value && !giv.value) giv.value = iss.value;
-
-    refreshAll();
-    updatePreview();
-    updateStepper();
-    filled > 0
-        ? showStatus('bulkFillStatus', `${filled}টি ফিল্ড সফলভাবে পূরণ হয়েছে!`, 'ok')
-        : showStatus('bulkFillStatus', 'কোনো ফিল্ড মেলেনি। ডাটা ফরম্যাট চেক করুন।', 'err');
-}
-
-/* ── PDF ── */
-function handlePdfSelect(input) {
-    const file = input.files[0];
-    if (!file) return;
-    document.getElementById('pdfFileName').textContent = file.name;
-    document.getElementById('pdfFillBtn').style.display = 'flex';
-}
-
-const dropZone = document.getElementById('pdfDropZone');
-if (dropZone) {
-    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-    dropZone.addEventListener('dragleave', ()=> dropZone.classList.remove('drag-over'));
-    dropZone.addEventListener('drop', e => {
-        e.preventDefault(); dropZone.classList.remove('drag-over');
-        const file = e.dataTransfer.files[0];
-        if (file && file.type === 'application/pdf') {
-            document.getElementById('pdfFileInput').files = e.dataTransfer.files;
-            document.getElementById('pdfFileName').textContent = file.name;
-            document.getElementById('pdfFillBtn').style.display = 'flex';
-        }
-    });
-}
-
-async function fillFormFromPdf() {
-    const input = document.getElementById('pdfFileInput');
-    if (!input.files[0]) { showStatus('pdfStatus','কোনো PDF সিলেক্ট করা হয়নি।','warn'); return; }
-    showStatus('pdfStatus', icon('i-spinner','spin') + ' PDF পড়া হচ্ছে…', 'ok', true);
-
-    try {
-        const arrayBuffer = await input.files[0].arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const tc   = await page.getTextContent();
-            fullText  += tc.items.map(it => it.str).join(' ') + '\n';
-        }
-
-        function fixBrokenBangla(str) {
-            return str
-                .replace(/\u09be\s+/g,'\u09be').replace(/\u09bf\s+/g,'\u09bf')
-                .replace(/\u09c0\s+/g,'\u09c0').replace(/\u09c1\s+/g,'\u09c1')
-                .replace(/\u09c2\s+/g,'\u09c2').replace(/\u09c7\s+/g,'\u09c7')
-                .replace(/\u09cb\s+/g,'\u09cb').replace(/\u09cd\s+/g,'\u09cd')
-                .replace(/\u09bc\s+/g,'\u09bc')
-                .replace(/([\u0980-\u09ff])\s+([\u0980-\u09ff])/g,'$1$2')
-                .replace(/([\u0980-\u09ff])\s+([\u0980-\u09ff])/g,'$1$2')
-                .trim();
-        }
-
-        const monthMap = {JANUARY:1,FEBRUARY:2,MARCH:3,APRIL:4,MAY:5,JUNE:6,JULY:7,AUGUST:8,SEPTEMBER:9,OCTOBER:10,NOVEMBER:11,DECEMBER:12};
-        function parseEngDate(str) {
-            const m = str.match(/(\d{1,2})\s+([A-Z]+)\s+(\d{4})/);
-            if (!m) return '';
-            const mon = monthMap[m[2]];
-            return mon ? `${m[3]}-${String(mon).padStart(2,'0')}-${m[1].padStart(2,'0')}` : '';
-        }
-
-        const t = fullText;
-        const regNoMatch   = t.match(/\b(\d{17})\b/);
-        const genderMatch  = t.match(/\b(MALE|FEMALE)\b/i);
-        const dateMatches  = [...t.matchAll(/(\d{1,2})\s+(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+(\d{4})/gi)];
-        const nameEnMatch  = t.match(/REGISTERED PERSON\s+NAME\s+([A-Z][A-Z\s]+?)(?=\s{2,}|\n|জন্ম)/i);
-        const motherEnMatch= t.match(/MOTHER'S NAME\s+([A-Z][A-Z\s]+?)(?=\s{2,}|\n|MOTHER'S\s+NAT)/i);
-        const fatherEnMatch= t.match(/FATHER'S NAME\s+([A-Z][A-Z\s]+?)(?=\s{2,}|\n|FATHER'S\s+NAT)/i);
-        const pobMatch     = t.match(/PLACE OF BIRTH\s+([A-Z]+)/i);
-        const nameBnMatch  = t.match(/নি[\s]*বন্ধি[\s]*ত[\s]*ব্য[\s\S]{0,10}না[\s]*ম\s+([\u0980-\u09ff\s]+?)(?=REGISTERED|\n.*REGISTERED)/i);
-        const motherBnMatch= t.match(/মা[\s]*তা[\s]*র[\s]+না[\s]*ম\s+([\u0980-\u09ff\s]+?)(?=MOTHER|\n.*MOTHER)/i);
-        const fatherBnMatch= t.match(/পি[\s]*তা[\s]*র[\s]+না[\s]*ম\s+([\u0980-\u09ff\s]+?)(?=FATHER|\n.*FATHER)/i);
-        const pobBnMatch   = t.match(/জন্ম[\s]*স্থা[\s]*ন\s+([\u0980-\u09ff]+)/i);
-
-        const districtEn  = pobMatch    ? pobMatch[1].trim() : '';
-        const districtBn  = pobBnMatch  ? fixBrokenBangla(pobBnMatch[1]) : '';
-
-        let filled = 0;
-        function setVal(id, val) {
-            if (!val) return;
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.value = val;
-            el.dispatchEvent(new Event('input'));
-            el.dispatchEvent(new Event('change'));
-            filled++;
-        }
-
-        setVal('birth_registration_number', regNoMatch ? regNoMatch[1] : '');
-        if (dateMatches[0]) { setVal('issuedate', parseEngDate(dateMatches[0][0])); }
-        if (dateMatches[1]) { setVal('givendate', parseEngDate(dateMatches[1][0])); }
-        if (dateMatches[2]) {
-            const el = document.getElementById('dob');
-            const v  = parseEngDate(dateMatches[2][0]);
-            if (v) { el.value = v; el.dispatchEvent(new Event('change')); filled++; }
-        }
-        if (genderMatch) {
-            const el = document.getElementById('gender');
-            el.value = genderMatch[1].toUpperCase() === 'MALE' ? 'Male' : 'Female';
-            el.dispatchEvent(new Event('change'));
-            filled++;
-        }
-        setVal('name_bn',        nameBnMatch   ? fixBrokenBangla(nameBnMatch[1])   : '');
-        setVal('name_en',        nameEnMatch   ? nameEnMatch[1].trim()             : '');
-        setVal('mother_name_bn', motherBnMatch ? fixBrokenBangla(motherBnMatch[1]) : '');
-        setVal('mother_name_en', motherEnMatch ? motherEnMatch[1].trim()           : '');
-        setVal('father_name_bn', fatherBnMatch ? fixBrokenBangla(fatherBnMatch[1]) : '');
-        setVal('father_name_en', fatherEnMatch ? fatherEnMatch[1].trim()           : '');
-        if (districtBn) { setVal('bp_bn',    `${districtBn}, বাংলাদেশ`);  setVal('addressx', `${districtBn}, বাংলাদেশ`); }
-        if (districtEn) { setVal('bp_en',    `${districtEn}, BANGLADESH`); setVal('address',  `${districtEn}, BANGLADESH`); }
-
-        refreshAll();
-        updatePreview();
-        updateStepper();
-        showStatus('pdfStatus', `${filled}টি ফিল্ড পূরণ হয়েছে!`, 'ok');
-    } catch(err) {
-        showStatus('pdfStatus', 'ত্রুটি: ' + err.message, 'err');
-    }
-}
-
-/* ── Status helper ── */
-function showStatus(id, msg, type, persist) {
-    const el = document.getElementById(id);
-    el.style.display = 'block';
-    el.style.color   = type === 'ok' ? 'var(--success)' : type === 'warn' ? 'var(--warning)' : 'var(--danger)';
-    el.innerHTML     = msg;
-    if (!persist) setTimeout(() => { el.style.display = 'none'; }, 5000);
-}
 
 /* ── DOB → text ── */
 function updateDobText() {
@@ -716,38 +629,6 @@ function updateDobText() {
 /* ── Direct Fetch ── */
 let fetchSessionActive = false;
 
-async function initDirectFetch(force = false) {
-    if (fetchSessionActive) return;
-    const statusEl = document.getElementById('fetchStatus');
-    statusEl.style.display = 'block';            statusEl.innerHTML = icon('i-spinner','spin') + ' CAPTCHA লোড হচ্ছে…';
-    statusEl.style.color = 'var(--text-muted)';
-
-    try {
-        // No force: the API reuses a still-valid portal session (instant).
-        // force=1 (manual refresh button only): always a brand-new captcha.
-        const resp = await fetch('api/fetch-birth-v2.php?action=init' + (force ? '&force=1' : ''));
-        const data = await resp.json();
-        if (!data.ok) {
-            statusEl.innerHTML = (data.error || 'Failed to load captcha');
-            statusEl.style.color = 'var(--danger)';
-            autoRetryCaptchaOnce(statusEl);
-            return;
-        }
-        document.getElementById('fetchCaptchaImg').src = 'data:' + (data.captcha_mime || 'image/png') + ';base64,' + data.captcha_base64;
-        document.getElementById('fetchCaptchaToken').value = data.captcha_token;
-        fetchSessionActive = true;
-        captchaAutoRetried = false;
-        statusEl.style.display = 'none';
-    } catch (err) {
-        statusEl.innerHTML = 'Network error: ' + err.message;
-        statusEl.style.color = 'var(--danger)';
-        autoRetryCaptchaOnce(statusEl);
-    }
-}
-
-/* V2 rule (per owner): if the captcha fails to load for any reason, bring a
-   fresh one automatically — one automatic retry per load cycle, so a down
-   upstream cannot spin the page in a loop. */
 let captchaAutoRetried = false;
 function autoRetryCaptchaOnce(statusEl) {
     if (captchaAutoRetried) return;
@@ -756,56 +637,127 @@ function autoRetryCaptchaOnce(statusEl) {
     setTimeout(() => { fetchSessionActive = false; initDirectFetch(); }, 2000);
 }
 
-async function refreshCaptcha(force = false) {
-    fetchSessionActive = false;
-    captchaAutoRetried = false;
+async function initDirectFetch(force = false, keepStatus = false) {
+    if (fetchSessionActive) return;
     const statusEl = document.getElementById('fetchStatus');
-    statusEl.style.display = 'block';
-    statusEl.innerHTML = icon('i-spinner','spin') + ' CAPTCHA Refresh হচ্ছে…';
-    statusEl.style.color = 'var(--text-muted)';
-    document.getElementById('fetchCaptchaInput').value = '';
-    await initDirectFetch(force);
+    genSetCaptchaReady(false);
+    if (!keepStatus) {
+        statusEl.style.display = 'block';
+        statusEl.innerHTML = icon('i-spinner','spin') + ' CAPTCHA লোড হচ্ছে…';
+        statusEl.style.color = 'var(--text-muted)';
+    }
+
+    try {
+        // No force: the API reuses a still-valid portal session (instant).
+        // force=1 (manual refresh button only): always a brand-new captcha.
+        const resp = await fetch('api/fetch-birth-v2.php?action=init' + (force ? '&force=1' : ''));
+        const data = await resp.json();
+        if (!data.ok) {
+            statusEl.style.display = 'block';
+            statusEl.innerHTML = genBnError(data.error || 'Failed to load captcha');
+            statusEl.style.color = 'var(--danger)';
+            autoRetryCaptchaOnce(statusEl);
+            return;
+        }
+        document.getElementById('fetchCaptchaImg').src = 'data:' + (data.captcha_mime || 'image/png') + ';base64,' + data.captcha_base64;
+        document.getElementById('fetchCaptchaToken').value = data.captcha_token;
+        fetchSessionActive = true;
+        captchaAutoRetried = false;
+        genSetCaptchaReady(true);
+        if (!keepStatus) statusEl.style.display = 'none';
+    } catch (err) {
+        statusEl.style.display = 'block';
+        statusEl.innerHTML = 'নেটওয়ার্ক সমস্যায় ক্যাপচা আনা যায়নি — সংযোগ যাচাই করুন।';
+        statusEl.style.color = 'var(--danger)';
+        autoRetryCaptchaOnce(statusEl);
+    }
 }
 
-function clearDirectFetch() {
-    document.getElementById('fetchUbrn').value = '';
-    document.getElementById('fetchDob').value = '';
-    document.getElementById('fetchCaptchaInput').value = '';
-    document.getElementById('fetchStatus').style.display = 'none';
-    // Verification cleared — wipe the form and lock it again
-    document.getElementById('birthForm').reset();
+async function refreshCaptcha(force = false, keepStatus = false, focusMode = false) {
+    fetchSessionActive = false;
+    captchaAutoRetried = false;
+    genSetCaptchaReady(false);
+    const statusEl = document.getElementById('fetchStatus');
+    if (!keepStatus) {
+        statusEl.style.display = 'block';
+        statusEl.innerHTML = icon('i-spinner','spin') + ' CAPTCHA Refresh হচ্ছে…';
+        statusEl.style.color = 'var(--text-muted)';
+    }
+    const cap = document.getElementById('fetchCaptchaInput');
+    cap.value = '';
+    genClearFieldError(cap);
+    await initDirectFetch(force, keepStatus);
+    /* Keyboard flow: a manual refresh always lands in the captcha
+       input; auto-refresh after a failed verify does too, but only
+       while the user is still in the verify card (or focus fell to
+       body when the verify button disabled) — never steal focus
+       from the certificate form or another field. */
+    if (genCaptchaReady && focusMode) {
+        const ae = document.activeElement;
+        const inVerify = !ae || ae === document.body ||
+            !!(ae.closest && ae.closest('section[aria-label="তথ্য যাচাই"]'));
+        if (focusMode === true || inVerify) cap.focus();
+    }
+}
+
+/* Clear the form before filling a freshly verified record, so no
+   previous person's draft values survive in fields the record
+   does not supply. */
+function genClearFormForRecord() {
+    const form = document.getElementById(GEN_FORM_ID);
+    form.reset();
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('issuedate').value = today;
     document.getElementById('givendate').value = today;
-    document.querySelectorAll('#birthForm input, #birthForm select').forEach(i => { i.classList.remove('invalid'); i.classList.remove('valid'); });
-    localStorage.removeItem('birthCertDraftV2');
+    document.querySelectorAll('#' + GEN_FORM_ID + ' input, #' + GEN_FORM_ID + ' select').forEach(i => {
+        i.classList.remove('invalid');
+        i.classList.remove('valid');
+        genClearFieldError(i);
+    });
+    const genderSel = document.getElementById('gender');
+    if (genderSel) genderSel.dispatchEvent(new Event('change'));
+    try { localStorage.removeItem(GEN_DRAFT_KEY); } catch (e) {}
     ssClearDraft();
-    refreshAll();
-    updateStepper();
-    setFormLocked(true);
+    window._genLastDraft = null;
 }
 
 async function doDirectFetch() {
-    const ubrn = document.getElementById('fetchUbrn').value.trim();
-    const dob = document.getElementById('fetchDob').value.trim();
-    const captcha = document.getElementById('fetchCaptchaInput').value.trim();
+    if (genVerifyBusy) return;
+    const ubrnEl = document.getElementById('fetchUbrn');
+    const dobEl = document.getElementById('fetchDob');
+    const capEl = document.getElementById('fetchCaptchaInput');
     const statusEl = document.getElementById('fetchStatus');
+    const ubrn = genBnToEn(ubrnEl.value).replace(/\D/g, '');
+    ubrnEl.value = ubrn;
+    const dob = dobEl.value.trim();
+    const captcha = genBnToEn(capEl.value).trim();
+    capEl.value = captcha;
 
-    if (!ubrn || !dob || !captcha) {
+    [ubrnEl, dobEl, capEl].forEach(genClearFieldError);
+    let firstBad = null;
+    if (!ubrn) { genFieldError(ubrnEl, 'জন্ম নিবন্ধন নম্বর দিন।'); firstBad = firstBad || ubrnEl; }
+    else if (!/^\d{17}$/.test(ubrn)) { genFieldError(ubrnEl, 'জন্ম নিবন্ধন নম্বর ১৭ অংকের হতে হবে।'); firstBad = firstBad || ubrnEl; }
+    if (!dob) { genFieldError(dobEl, 'জন্ম তারিখ দিন।'); firstBad = firstBad || dobEl; }
+    if (!captcha) { genFieldError(capEl, 'ক্যাপচার উত্তর লিখুন।'); firstBad = firstBad || capEl; }
+    if (firstBad) {
+        statusEl.style.display = 'none';
+        genFocusField(firstBad);
+        return;
+    }
+    if (!genCaptchaReady) {
         statusEl.style.display = 'block';
-        statusEl.innerHTML = 'অনুগ্রহ করে সব ফিল্ড পূরণ করুন।';
+        statusEl.innerHTML = 'ক্যাপচা এখনো তৈরি হয়নি — একটু অপেক্ষা করুন বা নতুন ক্যাপচা নিন।';
         statusEl.style.color = 'var(--warning)';
         return;
     }
-
-    if (!/^\d{17}$/.test(ubrn)) {
-        statusEl.style.display = 'block';
-        statusEl.innerHTML = 'জন্ম নিবন্ধন নম্বর ১৭ অংকের হতে হবে।';
-        statusEl.style.color = 'var(--warning)';
-        return;
+    if (formVerified) {
+        const okGo = await genConfirm('আবার যাচাই করলে বর্তমান ফর্মের তথ্য ও আপনার এডিট মুছে নতুন রেকর্ডের তথ্য বসবে। চালিয়ে যাবেন?', 'আবার যাচাই করুন');
+        if (!okGo) return;
     }
 
-    statusEl.style.display = 'block';        statusEl.innerHTML = icon('i-spinner','spin') + ' BDRIS থেকে ডাটা ফেচ করা হচ্ছে…';
+    genSetVerifyBusy(true);
+    statusEl.style.display = 'block';
+    statusEl.innerHTML = icon('i-spinner','spin') + ' BDRIS থেকে ডাটা ফেচ করা হচ্ছে…';
     statusEl.style.color = 'var(--text-muted)';
 
     const formData = new FormData();
@@ -821,17 +773,20 @@ async function doDirectFetch() {
         const data = await resp.json();
 
         if (!data.ok) {
-            const errMsg = data.errors ? data.errors.join('; ') : (data.error || 'Unknown error');
-            statusEl.innerHTML = errMsg;
+            const rawErr = data.errors ? data.errors.join('; ') : (data.error || '');
+            statusEl.innerHTML = genBnError(rawErr) + ' নতুন ক্যাপচা আনা হচ্ছে…';
             statusEl.style.color = 'var(--danger)';
-            // V2 rule (per owner): ANY failure loads a fresh captcha
-            // automatically — no manual refresh needed. Not forced: the
-            // search POST already stored a fresh session server-side.
-            setTimeout(() => refreshCaptcha(), 1200);
+            if (/captcha/i.test(rawErr) || data.captcha_expired) {
+                genFieldError(capEl, 'ক্যাপচা মেলেনি — নতুন ক্যাপচার উত্তর লিখুন।');
+            }
+            genSetCaptchaReady(false);
+            genSetVerifyBusy(false);
+            setTimeout(() => refreshCaptcha(false, true, 'auto'), 1200);
             return;
         }
 
         const r = data.record;
+        genClearFormForRecord();
         let filled = 0;
 
         function setVal(id, val) {
@@ -875,7 +830,7 @@ async function doDirectFetch() {
         if (r.sex) {
             const el = document.getElementById('gender');
             const v = r.sex.toUpperCase();
-            el.value = (v === 'MALE' || v === 'পুরুষ') ? 'Male' : (v === 'FEMALE' || v === 'মহিলা') ? 'Female' : '';
+            el.value = (v === 'MALE' || v === 'পুরুষ') ? 'Male' : (v === 'FEMALE' || v === 'মহিলা') ? 'Female' : (v.indexOf('THIRD') !== -1 || v.indexOf('তৃতীয়') !== -1) ? 'Third Gender' : '';
             el.dispatchEvent(new Event('change'));
             filled++;
         }
@@ -916,20 +871,27 @@ async function doDirectFetch() {
         if (giv.value && !iss.value) iss.value = giv.value;
 
         refreshAll();
-        updatePreview();
-        updateStepper();
-        statusEl.innerHTML = icon('i-check-circle') + ' ' + filled + 'টি ফিল্ড সফলভাবে পূরণ হয়েছে!';
+        const emptyLabels = genEmptyRequiredLabels();
+        let msg = icon('i-check-circle') + ' যাচাই সফল — ' + (r.name_bn || r.name_en || '') +
+            ' (' + genEnToBn(r.brn || ubrn) + ')। ' + filled + 'টি ফিল্ড পূরণ হয়েছে।';
+        if (emptyLabels.length) msg += ' খালি আছে: ' + emptyLabels.join(', ') + ' — হাতে পূরণ করুন।';
+        statusEl.innerHTML = msg;
         statusEl.style.color = 'var(--success)';
 
         // Verification succeeded — unlock the form for editing and submit
         setFormLocked(false);
+        genSetVerifyBusy(false);
+        // Fresh captcha for a possible second record
+        setTimeout(() => refreshCaptcha(false, true), 1200);
         setTimeout(() => {
-            document.getElementById('birthForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById(GEN_FORM_ID).scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 600);
     } catch (err) {
-        statusEl.innerHTML = 'Network error: ' + err.message;
+        statusEl.innerHTML = 'নেটওয়ার্ক সমস্যা — সংযোগ যাচাই করে আবার চেষ্টা করুন। নতুন ক্যাপচা আনা হচ্ছে…';
         statusEl.style.color = 'var(--danger)';
-        setTimeout(() => refreshCaptcha(), 1200);
+        genSetCaptchaReady(false);
+        genSetVerifyBusy(false);
+        setTimeout(() => refreshCaptcha(false, true, 'auto'), 1200);
     }
 }
 

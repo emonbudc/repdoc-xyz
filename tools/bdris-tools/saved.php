@@ -220,8 +220,9 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
         ? (trim((string)($svMe['fullname'] ?? '')) !== '' ? (string)$svMe['fullname'] : (string)($svMe['email'] ?? ''))
         : '';
     $svPhoto = ($svMe && function_exists('repdoc_profile_photo_url')) ? repdoc_profile_photo_url((int)($svMe['id'] ?? 0)) : '';
-    $svAvatar = $svPhoto !== '' ? $svPhoto : repdoc_url('src/assets/image/avatar-udc.svg?v=1');
+    $svAvatar = 'https://repdoc.xyz' . ($svPhoto !== '' ? $svPhoto : repdoc_url($svIsAdmin ? 'admin/assets/image/avatar.svg?v=2' : 'src/assets/image/avatar-udc.svg?v=2')); // absolute apex: tools-host /admin/* 301 chain broke the avatar on phones
     $svPanelHome = $svIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entrepreneur/panel/index.php');
+    $svProfile = $svIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
     $svRoleTag = $svIsAdmin ? 'Admin' : 'UDC Panel';
     $svLogout = repdoc_url('public/logout.php');
     $svSite = repdoc_url('');
@@ -239,7 +240,7 @@ function sv_page_open(string $title, string $layout = 'report', string $quickLin
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=18">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=27">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -279,6 +280,7 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <a class="bt-link is-active" href="saved.php" aria-current="page"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
     <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="find/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
+    ' . ($svIsAdmin ? '<a class="bt-link" href="find-v2/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a>' : '') . '
     <p class="bt-side-label">জেনারেটর</p>
     <a class="bt-link" href="/genaretor/birth/"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
     <a class="bt-link" href="/genaretor/birth-v2/"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
@@ -286,8 +288,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
   </nav>
 
   <div class="bt-side-user">
+    <a class="bt-side-profile" href="' . sv_h($svProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
     <img class="bt-avatar" src="' . sv_h($svAvatar) . '" alt="" aria-hidden="true">
     <span class="bt-who"><strong>' . sv_h($svName) . '</strong><span>' . sv_h($svRoleTag) . '</span></span>
+    </a>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="' . sv_h($svSite) . '" aria-label="সাইট দেখুন" title="সাইট দেখুন"><span class="mi" aria-hidden="true">open_in_new</span></a>
       <a class="bt-icon-btn" href="' . sv_h($svLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
@@ -309,10 +313,10 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <p class="bt-topbar-title">' . ($svIsAdmin ? '' : 'UDC<span class="bt-crumb-sep">/</span>') . '<span class="bt-crumb-cur" id="svHeroTitle">' . sv_h($title) . '</span></p>
     <div class="bt-topbar-right">
       <a class="bt-icon-btn" href="find/index.php" aria-label="জন্ম রেকর্ড অনুসন্ধান" title="জন্ম রেকর্ড অনুসন্ধান"><span class="mi" aria-hidden="true">search</span></a>
-      <span class="bt-topbar-user"' . ($svMe ? ' title="' . sv_h((string)($svMe['email'] ?? '')) . '"' : '') . '>
+      <a class="bt-topbar-user" href="' . sv_h($svProfile) . '" aria-label="আমার প্রোফাইল" title="আমার প্রোফাইল">
         <img class="bt-avatar" src="' . sv_h($svAvatar) . '" alt="" aria-hidden="true">
         <span class="bt-who"><strong>' . sv_h($svName) . '</strong></span>
-      </span>
+      </a>
       <a class="bt-icon-btn" href="' . sv_h($svLogout) . '" aria-label="লগআউট" title="লগআউট"><span class="mi" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -355,6 +359,65 @@ function sv_page_close(): void
     var bar = document.createElement('div');
     bar.className = 'sv-ajax-bar';
     document.body.appendChild(bar);
+
+    /* Error popup (preview errbox shell) with optional retry.
+       Error popups may be dismissed with Esc/backdrop/ঠিক আছে —
+       unlike confirm/failure popups, which are button-only. */
+    var lastFocus = null;
+    function closePopup() {
+        var ov = document.getElementById('svErrOverlay');
+        if (ov) {
+            ov.remove();
+        }
+        document.removeEventListener('keydown', popupKeys, true);
+        if (lastFocus && document.contains(lastFocus)) {
+            lastFocus.focus({ preventScroll: true });
+        }
+        lastFocus = null;
+    }
+    function popupKeys(event) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closePopup();
+        }
+    }
+    function showError(message, retry) {
+        closePopup();
+        lastFocus = document.activeElement;
+        var ov = document.createElement('div');
+        ov.className = 'bd-modal-overlay';
+        ov.id = 'svErrOverlay';
+        ov.innerHTML = '<div class="bd-modal" role="alertdialog" aria-modal="true" aria-label="ত্রুটি">'
+            + '<div class="bd-modal-icon"><span class="mi" aria-hidden="true">error</span></div>'
+            + '<p class="bd-modal-msg"></p>'
+            + '<div class="bd-modal-actions">'
+            + (retry ? '<button type="button" class="bd-btn bd-btn-ghost" data-sv-close>ঠিক আছে</button>'
+                + '<button type="button" class="bd-btn bd-btn-main" data-sv-retry><span class="mi" aria-hidden="true">refresh</span>আবার চেষ্টা করুন</button>'
+                : '<button type="button" class="bd-btn bd-btn-main" data-sv-close>ঠিক আছে</button>')
+            + '</div></div>';
+        ov.querySelector('.bd-modal-msg').textContent = message;
+        ov.addEventListener('click', function (event) {
+            if (event.target === ov || event.target.closest('[data-sv-close]')) {
+                closePopup();
+            } else if (event.target.closest('[data-sv-retry]')) {
+                closePopup();
+                if (retry) {
+                    retry();
+                }
+            }
+        });
+        document.body.appendChild(ov);
+        document.addEventListener('keydown', popupKeys, true);
+        var first = ov.querySelector('[data-sv-retry]') || ov.querySelector('[data-sv-close]');
+        if (first) {
+            first.focus();
+        }
+    }
+    /* Print helpers (print.js) report failures through here so the
+       user sees the same popup instead of a browser alert. */
+    window.svPrintError = function (message) {
+        showError(message || 'প্রিন্ট করা যায়নি। আবার চেষ্টা করুন।', null);
+    };
 
     function setBusy(on) {
         var main = document.getElementById('svMain');
@@ -452,10 +515,32 @@ function sv_page_close(): void
                 live.textContent = String(data.count).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) + 'টি আবেদন পাওয়া গেছে';
             }
         }
-        if (focusState && focusState.id) {
-            var target = document.getElementById(focusState.id === 'svQClear' ? 'svQ' : focusState.id);
+        if (focusState) {
+            var target = null;
+            if (focusState.id) {
+                target = document.getElementById(focusState.id === 'svQClear' ? 'svQ' : focusState.id);
+            }
+            if (!target && focusState.href) {
+                var scope = document.querySelectorAll('#svMain a[href], #svTypeLinks a[href]');
+                for (var fi = 0; fi < scope.length; fi++) {
+                    if (scope[fi].getAttribute('href') === focusState.href) {
+                        target = scope[fi];
+                        break;
+                    }
+                }
+            }
+            if (!target && focusState.inside) {
+                /* The focused control was replaced (e.g. the clicked
+                   pager number is now the current page) — land on the
+                   list/detail container instead of losing focus to
+                   <body>. */
+                target = document.getElementById('svListCard') || document.querySelector('.sv-detail');
+                if (target && !target.hasAttribute('tabindex')) {
+                    target.setAttribute('tabindex', '-1');
+                }
+            }
             if (target) {
-                target.focus();
+                target.focus({ preventScroll: true });
                 if (typeof focusState.start === 'number' && target.setSelectionRange) {
                     try { target.setSelectionRange(focusState.start, focusState.start); } catch (err) {}
                 }
@@ -483,10 +568,21 @@ function sv_page_close(): void
                 for (var k = 0; k < buttons.length; k++) {
                     buttons[k].disabled = false;
                 }
+                showError('প্রিন্টের প্রয়োজনীয় ফাইল লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', function () {
+                    printAssets().catch(function () {
+                        showError('প্রিন্টের প্রয়োজনীয় ফাইল এখনো লোড করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', null);
+                    });
+                });
             });
         }
-        if (scroll) {
+        if (scroll === 'top') {
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (scroll === 'list') {
+            var listCard = document.getElementById('svListCard');
+            if (listCard) {
+                var y = listCard.getBoundingClientRect().top + window.pageYOffset - 84;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            }
         }
     }
 
@@ -494,7 +590,15 @@ function sv_page_close(): void
         var target = plainUrl(url);
         var token = ++seq;
         var active = document.activeElement;
-        var focusState = active && active.id ? { id: active.id, start: typeof active.selectionStart === 'number' ? active.selectionStart : null } : null;
+        var focusState = null;
+        if (active && active !== document.body) {
+            focusState = {
+                id: active.id || '',
+                href: active.getAttribute ? (active.getAttribute('href') || '') : '',
+                inside: !!(active.closest && active.closest('#svMain, #svTypeLinks')),
+                start: typeof active.selectionStart === 'number' ? active.selectionStart : null
+            };
+        }
         setBusy(true);
         var request = new URL(target.href);
         request.searchParams.set('ajax', '1');
@@ -513,7 +617,11 @@ function sv_page_close(): void
             apply(data, target, push, scroll, focusState);
         }).catch(function () {
             if (token === seq) {
-                location.href = target.href;
+                /* No silent full-page reload: keep the current view
+                   and offer a retry in a popup. */
+                showError('তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', function () {
+                    load(target, push, scroll);
+                });
             }
         }).then(function () {
             if (token === seq) {
@@ -554,7 +662,11 @@ function sv_page_close(): void
                 for (var ci = 0; ci < chips.length; ci++) {
                     var on = chips[ci] === link;
                     chips[ci].classList.toggle('on', on);
-                    chips[ci].setAttribute('aria-pressed', on ? 'true' : 'false');
+                    if (on) {
+                        chips[ci].setAttribute('aria-current', 'true');
+                    } else {
+                        chips[ci].removeAttribute('aria-current');
+                    }
                 }
                 var from = document.getElementById('svFrom');
                 if (from) {
@@ -564,7 +676,9 @@ function sv_page_close(): void
             }
         }
         event.preventDefault();
-        load(url, true, !!link.closest('.row-link'));
+        /* Detail opens at the top; pager/filter/tab/back land on
+           the head of the list. */
+        load(url, true, url.searchParams.get('id') ? 'top' : 'list');
     });
 
     function rangeError(form) {
@@ -632,7 +746,7 @@ function sv_page_close(): void
                 url.searchParams.set(key, value);
             }
         });
-        load(url, true, false);
+        load(url, true, 'list');
     });
 
     var searchTimer = null;
@@ -687,9 +801,36 @@ function sv_page_close(): void
         var url = savedUrl(row.getAttribute('data-href') || '');
         if (url) {
             event.preventDefault();
-            load(url, true, true);
+            load(url, true, url.searchParams.get('id') ? 'top' : 'list');
         }
     });
+
+    /* Keyboard: line-rows are focusable (tabindex/role in markup);
+       Enter/Space opens the row like a tap. */
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+            return;
+        }
+        var row = event.target && event.target.closest ? event.target.closest('tr[data-href]') : null;
+        if (!row || event.target !== row) {
+            return;
+        }
+        var url = savedUrl(row.getAttribute('data-href') || '');
+        if (url) {
+            event.preventDefault();
+            load(url, true, url.searchParams.get('id') ? 'top' : 'list');
+        }
+    });
+
+    /* Full-page birth detail: print asset <script> tags report a
+       load failure through this flag (onerror in markup). */
+    if (window.__svPrintErr) {
+        showError('প্রিন্টের প্রয়োজনীয় ফাইল লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', function () {
+            printAssets().catch(function () {
+                showError('প্রিন্টের প্রয়োজনীয় ফাইল এখনো লোড করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', null);
+            });
+        });
+    }
 
     window.addEventListener('popstate', function () {
         var url = savedUrl(location.href);
@@ -730,7 +871,7 @@ function sv_page_close(): void
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); done(); } catch (e) {}
+            var ok=false; try { ok=document.execCommand('copy'); } catch (e) {} if(ok){done();}else if(txt){txt.textContent='কপি করা যায়নি';setTimeout(function(){txt.textContent='কপি করুন';},2600);}
             document.body.removeChild(ta);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -799,6 +940,7 @@ function sv_page_close(): void
   }
 })();
 </script>
+<script src="assets/bdris-shell.js?v=2"></script>
 </body>
 </html>
 HTML;
@@ -996,7 +1138,7 @@ $typeShortLabels = ['all' => 'সব', 'birth' => 'জন্ম', 'death' => '�
 $typeQuickLinks = '';
 foreach ($typeShortLabels as $typeKey => $typeShortLabel) {
     $active = $typeFilter === $typeKey;
-    $typeQuickLinks .= '<a class="sv-seg-link' . ($active ? ' on' : '') . '" aria-pressed="' . ($active ? 'true' : 'false') . '" href="' . sv_h($typeUrl($typeKey)) . '"><span class="mi chk" aria-hidden="true">check</span>' . $typeShortLabel . '</a>';
+    $typeQuickLinks .= '<a class="sv-seg-link' . ($active ? ' on' : '') . '"' . ($active ? ' aria-current="true"' : '') . ' href="' . sv_h($typeUrl($typeKey)) . '"><span class="mi chk" aria-hidden="true">check</span>' . $typeShortLabel . '</a>';
 }
 
 $viewId = isset($_GET['id']) ? trim((string)$_GET['id']) : '';
@@ -1006,7 +1148,12 @@ if ($viewId !== '') {
     if (!$app) {
         ob_start();
         ?>
-        <div id="svMain"><div class="panel-card"><div class="empty">সংরক্ষিত আবেদনটি পাওয়া যায়নি।</div><div class="sv-empty-actions"><a class="bd-btn bd-btn-main" href="<?php echo sv_h($typeUrl($typeFilter)); ?>">রিপোর্টে ফিরে যান</a></div></div><div id="svTypeLinks" hidden><?php echo $typeQuickLinks; ?></div></div>
+        <div id="svMain"><div class="panel-card"><div class="sv-empty-state">
+        <span class="sv-es-ic"><span class="mi" aria-hidden="true">search_off</span></span>
+        <span class="sv-es-title">সংরক্ষিত আবেদনটি পাওয়া যায়নি</span>
+        <span class="sv-es-sub">আবেদনটি মুছে ফেলা হয়ে থাকতে পারে, অথবা লিংকটি ভুল। রিপোর্টে ফিরে গিয়ে তালিকা থেকে আবার খুলুন।</span>
+        <span class="sv-es-actions"><a class="bd-btn bd-btn-main" href="<?php echo sv_h($pagerUrl($page)); ?>"><span class="mi" aria-hidden="true">arrow_back</span>রিপোর্টে ফিরে যান</a><a class="bd-btn bd-btn-ghost" href="form.php"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a></span>
+        </div></div><div id="svTypeLinks" hidden><?php echo $typeQuickLinks; ?></div></div>
         <?php
         $detailMain = ob_get_clean();
         if ($svAjax) {
@@ -1033,11 +1180,19 @@ if ($viewId !== '') {
         }
         echo '<div class="bd-cell' . ($full ? ' full' : '') . '"><span class="bd-cell-label"><span class="mi" aria-hidden="true">' . sv_h($icon) . '</span>' . sv_h($label) . '</span><span class="bd-cell-value">' . sv_h($value) . '</span></div>';
     };
-    $secOpen = function (string $icon, string $title): void {
-        echo '<section class="sv-sec"><h3><span class="mi" aria-hidden="true">' . sv_h($icon) . '</span>' . sv_h($title) . '</h3><div class="bd-review-grid">';
+    // Sections buffer their cells first: a section whose cells are
+    // all empty is not rendered at all (no hollow card left behind).
+    $secHead = '';
+    $secOpen = function (string $icon, string $title) use (&$secHead): void {
+        $secHead = '<section class="sv-sec"><h3><span class="mi" aria-hidden="true">' . sv_h($icon) . '</span>' . sv_h($title) . '</h3><div class="bd-review-grid">';
+        ob_start();
     };
-    $secClose = function (): void {
-        echo '</div></section>';
+    $secClose = function () use (&$secHead): void {
+        $cells = (string)ob_get_clean();
+        if (strpos($cells, 'bd-cell') !== false) {
+            echo $secHead . $cells . '</div></section>';
+        }
+        $secHead = '';
     };
     // Attachments list (preview .attach-list): one row per file,
     // type name — file name. Shared by all three record types.
@@ -1174,9 +1329,9 @@ if ($viewId !== '') {
     </div>
     <div class="sv-detail-actions">
     <a class="bd-btn bd-btn-main" href="<?php echo sv_h($copyUrl); ?>" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">description</span>আবেদন কপি প্রিন্ট</a>
-    <?php if ($kind === 'birth') { ?><button type="button" class="bd-btn bd-btn-ghost" id="bdrisPrintNowBtn">প্রিন্ট</button><button type="button" class="bd-btn bd-btn-ghost" id="bdrisPrintBtn">PDF ডাউনলোড</button><?php } else { ?><button type="button" class="bd-btn bd-btn-ghost" onclick="window.print()"><span class="mi" aria-hidden="true">print</span>প্রিন্ট / PDF</button><?php } ?>
+    <?php if ($kind === 'birth') { ?><button type="button" class="bd-btn bd-btn-ghost" id="bdrisPrintNowBtn"><span class="mi" aria-hidden="true">print</span>প্রিন্ট</button><button type="button" class="bd-btn bd-btn-ghost" id="bdrisPrintBtn"><span class="mi" aria-hidden="true">picture_as_pdf</span>PDF ডাউনলোড</button><?php } else { ?><button type="button" class="bd-btn bd-btn-ghost" onclick="window.print()"><span class="mi" aria-hidden="true">print</span>প্রিন্ট / PDF</button><?php } ?>
     <a class="bd-btn bd-btn-ghost" href="<?php echo sv_h($newUrl); ?>"><span class="mi" aria-hidden="true">add</span>নতুন আবেদন</a>
-    <a class="bd-btn bd-btn-ghost" href="<?php echo sv_h($typeUrl($typeFilter)); ?>"><span class="mi" aria-hidden="true">arrow_back</span>রিপোর্টে ফিরে যান</a>
+    <a class="bd-btn bd-btn-ghost" href="<?php echo sv_h($pagerUrl($page)); ?>"><span class="mi" aria-hidden="true">arrow_back</span>রিপোর্টে ফিরে যান</a>
     <?php if ($adminView) { ?><a class="bd-btn bd-btn-ghost" href="https://repdoc.xyz/admin/tool-manager.php?tool=bdris-tools&user=<?php echo (int)($app['user_id'] ?? 0); ?>"><span class="mi" aria-hidden="true">admin_panel_settings</span>Admin তালিকায় ফিরুন</a><?php } ?>
     </div>
     <?php if ($kind === 'death') { ?>
@@ -1211,8 +1366,16 @@ if ($viewId !== '') {
     <?php $secOpen('family_restroom', 'পিতা-মাতার তথ্য'); ?>
     <?php $cell('person', 'পিতার নাম (বাংলায়)', $val('father_bn')); $cell('language', 'পিতার নাম (ইংরেজিতে)', $val('father_en')); $cell('person', 'মাতার নাম (বাংলায়)', $val('mother_bn')); $cell('language', 'মাতার নাম (ইংরেজিতে)', $val('mother_en')); ?>
     <?php $secClose(); ?>
-    <section class="sv-sec"><h3><span class="mi" aria-hidden="true">edit_note</span>সংশোধনের অনুরোধ</h3>
     <?php $corrections = is_array($app['corrections'] ?? null) ? $app['corrections'] : []; ?>
+    <?php $hasCorrSection = (bool)$corrections;
+    foreach (['correction_type', 'corrected_name_bn', 'corrected_name_en', 'corrected_dob', 'corrected_father_bn', 'corrected_mother_bn', 'corrected_gender', 'address_correction', 'perm_present_correction', 'correction_details'] as $corrKey) {
+        if ($val($corrKey, '') !== '') {
+            $hasCorrSection = true;
+            break;
+        }
+    } ?>
+    <?php if ($hasCorrSection) { ?>
+    <section class="sv-sec"><h3><span class="mi" aria-hidden="true">edit_note</span>সংশোধনের অনুরোধ</h3>
     <?php if ($corrections) { ?>
     <div class="sv-corr-wrap"><table class="sv-corr-table">
     <thead><tr><th>সংশোধনের ধরন</th><th>বর্তমান তথ্য</th><th>সংশোধিত তথ্য</th><th>কারণ</th></tr></thead>
@@ -1231,7 +1394,7 @@ if ($viewId !== '') {
         if ($label === '') $label = $corrLabels[$cid] ?? $cid;
         $current = (string)($c['current'] ?? '');
         $reason = (string)($c['reason'] ?? '');
-        echo '<tr><th>' . sv_h($label) . '</th><td class="cur">' . ($current !== '' ? sv_h($current) : '—') . '</td><td>' . sv_h((string)($c['val'] ?? '')) . '</td><td>' . sv_h($reason !== '' ? $reason : 'ভুল লিপিবদ্ধ হয়েছিলো') . '</td></tr>';
+        echo '<tr><th>' . sv_h($label) . '</th><td class="cur" data-l="বর্তমান তথ্য">' . ($current !== '' ? sv_h($current) : '—') . '</td><td data-l="সংশোধিত তথ্য">' . sv_h((string)($c['val'] ?? '')) . '</td><td data-l="কারণ">' . sv_h($reason !== '' ? $reason : 'ভুল লিপিবদ্ধ হয়েছিলো') . '</td></tr>';
     } ?>
     </tbody></table></div>
     <?php } ?>
@@ -1260,6 +1423,7 @@ if ($viewId !== '') {
     ?>
     </div>
     </section>
+    <?php } ?>
     <?php $secOpen('badge', 'আবেদনকারী'); ?>
     <?php $cell('person', 'নাম', $val('applicant_name')); $cell('family_restroom', 'সম্পর্ক', $val('relation')); $cell('badge', 'জন্ম নিবন্ধন নম্বর', $val('applicant_brn')); $cell('calendar_month', 'জন্ম তারিখ', sv_en_num($val('applicant_dob'))); $cell('credit_card', 'জাতীয় পরিচয়পত্র নম্বর', $val('applicant_nid')); $cell('home', 'ঠিকানা', $val('applicant_address'), true); ?>
     <?php $secClose(); ?>
@@ -1307,7 +1471,7 @@ if ($viewId !== '') {
     sv_page_open($viewTitle, 'detail', $typeQuickLinks);
     echo $detailMain;
     if ($kind === 'birth') {
-        echo '<script src="assets/bdris-print/pdf-lib.min.js"></script><script src="assets/bdris-print/pdf.min.js"></script><script src="assets/bdris-print/print.js"></script>';
+        echo '<script src="assets/bdris-print/pdf-lib.min.js?v=2" onerror="window.__svPrintErr=1"></script><script src="assets/bdris-print/pdf.min.js?v=2" onerror="window.__svPrintErr=1"></script><script src="assets/bdris-print/print.js?v=2" onerror="window.__svPrintErr=1"></script>';
     }
     sv_page_close();
     exit;
@@ -1319,16 +1483,16 @@ ob_start();
 <div id="svMain">
 <?php if ($svIsAdmin) { ?>
 <div class="sv-seg sv-seg-big" role="group" aria-label="আবেদনের তালিকা নির্বাচন করুন">
-<a class="sv-seg-link<?php echo !$viewAll ? ' on' : ''; ?>" aria-pressed="<?php echo !$viewAll ? 'true' : 'false'; ?>" href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>"><span class="mi chk" aria-hidden="true">check</span>আমার আবেদন</a>
-<a class="sv-seg-link<?php echo $viewAll ? ' on' : ''; ?>" aria-pressed="<?php echo $viewAll ? 'true' : 'false'; ?>" href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>"><span class="mi chk" aria-hidden="true">check</span>সকল আবেদন (অ্যাডমিন)</a>
+<a class="sv-seg-link<?php echo !$viewAll ? ' on' : ''; ?>"<?php echo !$viewAll ? ' aria-current="true"' : ''; ?> href="saved.php?range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>"><span class="mi chk" aria-hidden="true">check</span>আমার আবেদন</a>
+<a class="sv-seg-link<?php echo $viewAll ? ' on' : ''; ?>"<?php echo $viewAll ? ' aria-current="true"' : ''; ?> href="saved.php?view=all&amp;range=<?php echo sv_h($mode); ?>&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $mode === 'date' ? '&amp;from=' . sv_h($fromInput) . '&amp;to=' . sv_h($toInput) : ''; ?><?php echo $searchQ !== '' ? '&amp;q=' . sv_h(rawurlencode($searchQ)) : ''; ?>"><span class="mi chk" aria-hidden="true">check</span>সকল আবেদন (অ্যাডমিন)</a>
 </div>
 <?php } ?>
 <div class="sv-period-row">
 <div class="sv-seg" role="group" aria-label="সময়কাল নির্বাচন করুন">
-<a class="sv-seg-link<?php echo $mode === 'today' ? ' on' : ''; ?>" data-range="today" aria-pressed="<?php echo $mode === 'today' ? 'true' : 'false'; ?>" href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>আজ</a>
-<a class="sv-seg-link<?php echo $mode === '7' ? ' on' : ''; ?>" data-range="7" aria-pressed="<?php echo $mode === '7' ? 'true' : 'false'; ?>" href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>শেষ ৭ দিন</a>
-<a class="sv-seg-link<?php echo $mode === '30' ? ' on' : ''; ?>" data-range="30" aria-pressed="<?php echo $mode === '30' ? 'true' : 'false'; ?>" href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>শেষ ৩০ দিন</a>
-<a class="sv-seg-link<?php echo $mode === 'date' ? ' on' : ''; ?>" data-range="date" aria-pressed="<?php echo $mode === 'date' ? 'true' : 'false'; ?>" href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>তারিখ অনুযায়ী</a>
+<a class="sv-seg-link<?php echo $mode === 'today' ? ' on' : ''; ?>" data-range="today"<?php echo $mode === 'today' ? ' aria-current="true"' : ''; ?> href="saved.php?range=today&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>আজ</a>
+<a class="sv-seg-link<?php echo $mode === '7' ? ' on' : ''; ?>" data-range="7"<?php echo $mode === '7' ? ' aria-current="true"' : ''; ?> href="saved.php?range=7&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>শেষ ৭ দিন</a>
+<a class="sv-seg-link<?php echo $mode === '30' ? ' on' : ''; ?>" data-range="30"<?php echo $mode === '30' ? ' aria-current="true"' : ''; ?> href="saved.php?range=30&amp;type=<?php echo sv_h($typeFilter); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>শেষ ৩০ দিন</a>
+<a class="sv-seg-link<?php echo $mode === 'date' ? ' on' : ''; ?>" data-range="date"<?php echo $mode === 'date' ? ' aria-current="true"' : ''; ?> href="saved.php?range=date&amp;type=<?php echo sv_h($typeFilter); ?>&amp;from=<?php echo sv_h($fromInput); ?>&amp;to=<?php echo sv_h($toInput); ?><?php echo $viewSuffix; ?>"><span class="mi chk" aria-hidden="true">check</span>তারিখ অনুযায়ী<?php echo $mode === 'date' ? ' (' . sv_num($start->format('d/m/Y')) . ' – ' . sv_num($end->format('d/m/Y')) . ')' : ''; ?></a>
 </div>
 <form method="get" class="dates sv-dates" id="svDates"<?php echo $mode === 'date' ? '' : ' hidden'; ?>>
 <input type="hidden" name="range" value="date">
@@ -1357,7 +1521,7 @@ ob_start();
 <thead><tr><th>ইউজার</th><th>মোট</th><th>জন্ম</th><th>মৃত্যু</th><th>সংশোধন</th><th></th></tr></thead>
 <tbody>
 <?php foreach ($ownerSummary as $ow) { $owName = $ow['name'] !== '' ? $ow['name'] : ('User #' . $ow['user_id']); $owActive = $userFilter !== null && $userFilter === $ow['user_id']; ?>
-<tr data-href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>"<?php echo $owActive ? ' class="sv-row-active"' : ''; ?>>
+<tr tabindex="0" role="link" aria-label="<?php echo sv_h($owName); ?>-এর আবেদন দেখুন" data-href="<?php echo sv_h($ownerUrl($ow['user_id'])); ?>"<?php echo $owActive ? ' class="sv-row-active"' : ''; ?>>
 <td class="name"><?php echo sv_h($owName); ?></td>
 <td data-l="মোট"><strong><?php echo sv_num($ow['total']); ?></strong></td>
 <td data-l="জন্ম"><?php echo sv_num($ow['birth']); ?></td>
@@ -1386,6 +1550,7 @@ ob_start();
 <?php if ($viewAll) { ?><input type="hidden" name="view" value="all"><?php if ($userFilter !== null) { ?><input type="hidden" name="user" value="<?php echo $userFilter; ?>"><?php } } ?>
 <label class="sv-search<?php echo $searchQ !== '' ? ' has-q' : ''; ?>" id="svSearchWrap"><span class="mi" aria-hidden="true">search</span><input type="search" id="svQ" name="q" value="<?php echo sv_h($searchQ); ?>" enterkeyhint="search" autocomplete="off" placeholder="আবেদন নম্বর, নাম বা মোবাইল দিয়ে খুঁজুন" aria-label="আবেদন নম্বর, নাম বা মোবাইল দিয়ে খুঁজুন"><span class="sv-search-spin" aria-hidden="true"></span><a class="sv-search-clear" id="svQClear" href="<?php echo sv_h(str_replace($qSuffix, '', $pagerUrl(1))); ?>" aria-label="খোঁজা পরিষ্কার করুন" title="খোঁজা পরিষ্কার করুন"><span class="mi" aria-hidden="true">close</span></a></label>
 </form>
+<p class="sv-search-scope"><span class="mi" aria-hidden="true">info</span>খোঁজা হবে বর্তমান সময়কাল<?php echo $typeFilter !== 'all' ? ' ও “' . sv_h($typeFilterLabel) . '” ধরনের' : ''; ?> আবেদনের মধ্যে<?php echo $searchQ !== '' ? ' — এখন খোঁজা হচ্ছে: “' . sv_h($searchQ) . '”' : ''; ?>।</p>
 <div class="panel-card" id="svListCard">
 <?php if (!$pageRows) { ?>
 <div class="sv-empty-state">
@@ -1400,7 +1565,7 @@ ob_start();
 <thead><tr><th>আবেদন নম্বর</th><th>জমার সময়</th><th>নাম (বাংলা)</th><th>জন্ম / মৃত্যু</th><th>মোবাইল</th><th>কার্যালয়</th><?php if ($viewAll) { ?><th>ইউজার</th><?php } ?><th></th></tr></thead>
 <tbody>
 <?php foreach ($pageRows as $it) { $key = (string)($it['key'] ?? ''); if ($key === '') { continue; } $kindRaw = (string)($it['kind'] ?? 'birth'); $kind = in_array($kindRaw, ['death', 'correction'], true) ? $kindRaw : 'birth'; $badge = $kind === 'death' ? 'মৃত্যু' : ($kind === 'correction' ? 'সংশোধন' : 'জন্ম'); $dateVal = $kind === 'death' ? ($it['dod'] ?? '—') : ($it['dob'] ?? '—'); ?>
-<tr data-type="<?php echo $kind === 'correction' ? 'corr' : $kind; ?>" data-href="<?php echo sv_h($detailUrl($key)); ?>">
+<tr tabindex="0" role="link" aria-label="<?php echo sv_h(trim((string)($it['name_bn'] ?? '')) !== '' ? (string)$it['name_bn'] : (string)($it['application'] ?? '')); ?> — বিস্তারিত দেখুন" data-type="<?php echo $kind === 'correction' ? 'corr' : $kind; ?>" data-href="<?php echo sv_h($detailUrl($key)); ?>">
 <td data-l="আবেদন নম্বর"><span class="sv-app-no"><?php echo sv_h((string)($it['application'] ?? '—')); ?></span><br><span class="badge <?php echo $kind; ?>"><?php echo $badge; ?></span></td>
 <td data-l="জমার সময়"><?php echo sv_h(sv_time_bn((string)($it['submitted_at'] ?? '')) ?: '—'); ?></td>
 <td class="name"><span class="nm"><?php echo sv_h((string)($it['name_bn'] ?? '')); ?></span><?php $en = trim((string)($it['name_en'] ?? '')); echo $en !== '' ? '<br><small class="muted">' . sv_h($en) . '</small>' : ''; ?></td>

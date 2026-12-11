@@ -591,19 +591,20 @@ function admin_page_start(string $title, string $active): void
     <link rel="manifest" href="../public/manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Anek+Bangla:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
-    <link rel="stylesheet" href="../src/assets/css/admin.css?v=15">
+    <link rel="stylesheet" href="../src/assets/css/admin.css?v=16">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-ads.css?v=3">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=8">
-    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=5">
+    <link rel="stylesheet" href="../src/assets/css/admin-atum.css?v=9">
+    <link rel="stylesheet" href="../src/assets/css/admin-content.css?v=6">
     <?php if ($active === 'index.php'): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-dashboard.css?v=3">
     <?php endif; ?>
-    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=16">
+    <link rel="stylesheet" href="../src/assets/css/admin-theme.css?v=17">
     <?php if (in_array($active, ['users.php', 'entrepreneur.php'], true)): ?>
         <link rel="stylesheet" href="../src/assets/css/admin-users.css?v=6">
     <?php endif; ?>
@@ -616,7 +617,6 @@ function admin_page_start(string $title, string $active): void
     <?php endif; ?>
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-admin-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body class="admin-body">
     <!-- Inline SVG sprite: outline icons only, decorative here. -->
@@ -653,6 +653,7 @@ function admin_page_start(string $title, string $active): void
         </defs>
     </svg>
 
+    <a class="admin-skip" href="#adminMain">মূল কন্টেন্টে যান</a>
     <div class="admin-shell">
         <div class="admin-scrim" id="adminScrim" hidden></div>
 
@@ -666,6 +667,7 @@ function admin_page_start(string $title, string $active): void
                 <input type="search" id="adminNavSearch" placeholder="মেনু খুঁজুন…" autocomplete="off" aria-label="মেনু খুঁজুন">
                 <kbd>/</kbd>
             </div>
+            <p class="admin-nav-empty" id="adminNavEmpty" role="status" aria-live="polite" hidden>কিছু পাওয়া যায়নি</p>
 
             <nav aria-label="অ্যাডমিন নেভিগেশন">
                 <?php foreach ($navSections as $navSection): ?>
@@ -716,7 +718,7 @@ function admin_page_start(string $title, string $active): void
                                             aria-controls="<?= e($groupId) ?>">
                                         <span class="material-icons admin-mi" aria-hidden="true"><?= e($item['icon']) ?></span>
                                         <span class="admin-link-label"><?= e($item['label']) ?></span>
-                                        <span class="admin-badge" data-live-badge="all"<?= $badgeSum > 0 ? '' : ' hidden' ?>><?= $badgeSum ?></span>
+                                        <span class="admin-badge" data-live-badge="all"<?= $badgeSum > 0 ? '' : ' hidden' ?>><?= $badgeSum ?></span><span class="admin-sr-only" data-live-badge-label="all"<?= $badgeSum > 0 ? '' : ' hidden' ?>>টি রিভিউয়ের অপেক্ষায়</span>
                                         <span class="material-icons admin-chevron" aria-hidden="true">expand_more</span>
                                     </button>
                                 <?php endif; ?>
@@ -745,7 +747,7 @@ function admin_page_start(string $title, string $active): void
                                                                 <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($sub['icon']) ?></span>
                                                                 <span><?= e($sub['label']) ?></span>
                                                                 <?php if (!empty($sub['dot'])): ?>
-                                                                    <span class="tool-dot is-<?= e($sub['dot']) ?>" title="<?= e($sub['dot_title'] ?? '') ?>" aria-label="<?= e($sub['dot_title'] ?? '') ?>"></span>
+                                                                    <span class="tool-dot is-<?= e($sub['dot']) ?>" title="<?= e($sub['dot_title'] ?? '') ?>" aria-hidden="true"></span><span class="admin-sr-only">(<?= e($sub['dot_title'] ?? '') ?>)</span>
                                                                 <?php endif; ?>
                                                                 <?php if (!empty($sub['tag'])): ?>
                                                                     <span class="admin-soon"><?= e($sub['tag']) ?></span>
@@ -766,13 +768,13 @@ function admin_page_start(string $title, string $active): void
                                                     <span class="material-icons admin-mi-sub" aria-hidden="true"><?= e($child['icon']) ?></span>
                                                     <span><?= e($child['label']) ?></span>
                                                     <?php if (!empty($child['dot'])): ?>
-                                                        <span class="tool-dot is-<?= e($child['dot']) ?>" title="<?= e($child['dot_title'] ?? '') ?>" aria-label="<?= e($child['dot_title'] ?? '') ?>"></span>
+                                                        <span class="tool-dot is-<?= e($child['dot']) ?>" title="<?= e($child['dot_title'] ?? '') ?>" aria-hidden="true"></span><span class="admin-sr-only">(<?= e($child['dot_title'] ?? '') ?>)</span>
                                                     <?php endif; ?>
                                                     <?php if (!empty($child['tag'])): ?>
                                                         <span class="admin-soon"><?= e($child['tag']) ?></span>
                                                     <?php endif; ?>
                                                     <?php if (!empty($child['badge'])): $childCount = (int) ($badges[$child['badge']] ?? 0); ?>
-                                                        <span class="admin-badge" data-live-badge="<?= e($child['badge']) ?>"<?= $childCount > 0 ? '' : ' hidden' ?>><?= $childCount ?></span>
+                                                        <span class="admin-badge" data-live-badge="<?= e($child['badge']) ?>"<?= $childCount > 0 ? '' : ' hidden' ?>><?= $childCount ?></span><span class="admin-sr-only" data-live-badge-label="<?= e($child['badge']) ?>"<?= $childCount > 0 ? '' : ' hidden' ?>>টি রিভিউয়ের অপেক্ষায়</span>
                                                     <?php endif; ?>
                                                 </a>
                                             </li>
@@ -791,7 +793,7 @@ function admin_page_start(string $title, string $active): void
                                     <span class="material-icons admin-mi" aria-hidden="true"><?= e($item['icon']) ?></span>
                                     <span class="admin-link-label"><?= e($item['label']) ?></span>
                                     <?php if (!empty($item['badge'])): $itemCount = (int) ($badges[$item['badge']] ?? 0); ?>
-                                        <span class="admin-badge" data-live-badge="<?= e($item['badge']) ?>"<?= $itemCount > 0 ? '' : ' hidden' ?>><?= $itemCount ?></span>
+                                        <span class="admin-badge" data-live-badge="<?= e($item['badge']) ?>"<?= $itemCount > 0 ? '' : ' hidden' ?>><?= $itemCount ?></span><span class="admin-sr-only" data-live-badge-label="<?= e($item['badge']) ?>"<?= $itemCount > 0 ? '' : ' hidden' ?>>টি রিভিউয়ের অপেক্ষায়</span>
                                     <?php endif; ?>
                                 </a>
                             </li>
@@ -839,7 +841,7 @@ function admin_page_start(string $title, string $active): void
                         <a class="pending-pill" href="users.php?status=pending" data-live-pending-pill
                            title="<?= (int) ($badges['users'] + $badges['entrepreneur']) ?>টি রিভিউয়ের অপেক্ষায়">
                             <span class="admin-badge" data-live-badge="all"><?= (int) ($badges['users'] + $badges['entrepreneur']) ?></span>
-                            <span>পেন্ডিং</span>
+                            <span>পেন্ডিং</span><span class="admin-sr-only">(রিভিউয়ের অপেক্ষায়)</span>
                         </a>
                     <?php endif; ?>
                     <span class="admin-topbar-user" title="<?= e($me['email']) ?>">
@@ -854,7 +856,7 @@ function admin_page_start(string $title, string $active): void
                 </div>
             </header>
 
-            <main class="admin-main">
+            <main class="admin-main" id="adminMain" tabindex="-1">
                 <div class="container">
     <?php
 }
@@ -896,24 +898,64 @@ function admin_page_end(): void
         var sidebar = document.getElementById('adminSidebar');
         var scrim = document.getElementById('adminScrim');
         if (!btn || !sidebar) return;
+        var content = document.querySelector('.admin-content');
+        var quickbar = document.querySelector('.admin-quickbar');
+        var mobile = window.matchMedia('(max-width: 1023px)');
 
-        function setOpen(open) {
+        function isOpen() { return sidebar.classList.contains('is-open'); }
+
+        /* Closed drawer on mobile must not be tabbable; open drawer
+           traps focus and makes the rest of the page inert. */
+        function syncInert() {
+            var open = isOpen() && mobile.matches;
+            if ('inert' in sidebar) sidebar.inert = mobile.matches && !open;
+            if (content && 'inert' in content) content.inert = open;
+            if (quickbar && 'inert' in quickbar) quickbar.inert = open;
+            document.body.classList.toggle('admin-drawer-open', open);
+        }
+
+        function setOpen(open, restoreFocus) {
+            var was = isOpen();
             sidebar.classList.toggle('is-open', open);
             if (scrim) scrim.hidden = !open;
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             btn.setAttribute('aria-label', open ? 'নেভিগেশন বন্ধ করুন' : 'নেভিগেশন খুলুন');
+            syncInert();
+            if (open && mobile.matches) {
+                var search = document.getElementById('adminNavSearch');
+                var first = search || sidebar.querySelector('a[href], button');
+                if (first) first.focus();
+            } else if (!open && was && restoreFocus !== false && mobile.matches) {
+                btn.focus();
+            }
         }
+        window.repdocAdminOpenDrawer = function () { setOpen(true); };
 
-        btn.addEventListener('click', function () {
-            setOpen(!sidebar.classList.contains('is-open'));
-        });
+        btn.addEventListener('click', function () { setOpen(!isOpen()); });
         if (scrim) scrim.addEventListener('click', function () { setOpen(false); });
         document.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Escape') setOpen(false);
+            if (!isOpen() || !mobile.matches) return;
+            if (ev.key === 'Escape') { setOpen(false); return; }
+            if (ev.key !== 'Tab') return;
+            var focusable = Array.prototype.filter.call(
+                sidebar.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'),
+                function (el) { return el.offsetParent !== null || el === document.activeElement; }
+            );
+            if (!focusable.length) return;
+            var first = focusable[0], last = focusable[focusable.length - 1];
+            if (ev.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+                ev.preventDefault(); last.focus();
+            } else if (!ev.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+                ev.preventDefault(); first.focus();
+            }
         });
+        if (mobile.addEventListener) mobile.addEventListener('change', function () {
+            if (!mobile.matches) setOpen(false, false); else syncInert();
+        });
+        syncInert();
 
-        // Collapsible nav groups (the Logs group). The group holding the
-        // current page starts open; toggling only changes this panel.
+        // Collapsible nav groups. The group holding the current page
+        // starts open; toggling only changes this panel.
         document.querySelectorAll('.admin-group-toggle').forEach(function (toggle) {
             var list = document.getElementById(toggle.getAttribute('aria-controls'));
             if (!list) return;
@@ -944,9 +986,6 @@ function admin_page_end(): void
                 toggle.classList.toggle('is-open', !open);
                 list.hidden = open;
             });
-        });
-        window.addEventListener('resize', function () {
-            if (window.innerWidth >= 1024) setOpen(false);
         });
     })();
 
@@ -1002,19 +1041,109 @@ function admin_page_end(): void
     <script>
     /* Persistent panel actions: a form marked data-live posts in the background
        and the row / counters / badges update in place, with a toast for the
-       result. The page fully reloads only when you switch sections. */
+       result. The page fully reloads only when you switch sections.
+       UX audit unit 1: busy-guard + spinner, no auto-reload on error
+       (input stays, popup offers retry), refresh ignored on ok:false,
+       warn toasts distinct + closeable, focus restored after replace. */
     (function () {
         var toasts = document.getElementById('adminToasts');
 
-        function toast(message, isError) {
+        function toast(message, kind) {
             if (!toasts || !message) return;
             var el = document.createElement('div');
-            el.className = 'admin-toast' + (isError ? ' is-error' : '');
-            el.setAttribute('role', isError ? 'alert' : 'status');
-            el.textContent = message;
+            el.className = 'admin-toast' + (kind === 'error' ? ' is-error' : kind === 'warn' ? ' is-warn' : '');
+            el.setAttribute('role', kind === 'ok' ? 'status' : 'alert');
+            var text = document.createElement('span');
+            text.className = 'admin-toast-text';
+            text.textContent = message;
+            el.appendChild(text);
+            var timer = null;
+            function dismiss() {
+                if (timer) clearTimeout(timer);
+                el.classList.add('is-out');
+                setTimeout(function () { el.remove(); }, 380);
+            }
+            if (kind !== 'ok') {
+                var close = document.createElement('button');
+                close.type = 'button';
+                close.className = 'admin-toast-close';
+                close.setAttribute('aria-label', 'বার্তা বন্ধ করুন');
+                close.innerHTML = '<span class="material-icons" aria-hidden="true">close</span>';
+                close.addEventListener('click', dismiss);
+                el.appendChild(close);
+            }
             toasts.appendChild(el);
-            setTimeout(function () { el.classList.add('is-out'); }, 3400);
-            setTimeout(function () { el.remove(); }, 4000);
+            /* Success auto-dismisses as before; warn stays longer,
+               error stays until closed. */
+            if (kind === 'ok') timer = setTimeout(dismiss, 3400);
+            else if (kind === 'warn') timer = setTimeout(dismiss, 9000);
+        }
+
+        /* Error popup: input is untouched; retry resubmits the same form. */
+        var popup = null, popupReturnFocus = null;
+        function closePopup() {
+            if (!popup) return;
+            popup.remove(); popup = null;
+            document.body.classList.remove('admin-drawer-open');
+            if (popupReturnFocus && document.contains(popupReturnFocus)) popupReturnFocus.focus();
+            popupReturnFocus = null;
+        }
+        function errorPopup(message, onRetry, loginUrl) {
+            closePopup();
+            popupReturnFocus = document.activeElement;
+            popup = document.createElement('div');
+            popup.className = 'admin-live-error-wrap';
+            var box = document.createElement('div');
+            box.className = 'admin-live-error';
+            box.setAttribute('role', 'alertdialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-label', 'ত্রুটি');
+            var icon = document.createElement('span');
+            icon.className = 'material-icons admin-live-error-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = 'error_outline';
+            var msg = document.createElement('p');
+            msg.textContent = message;
+            var actions = document.createElement('div');
+            actions.className = 'admin-live-error-actions';
+            var primary = null;
+            if (loginUrl) {
+                primary = document.createElement('a');
+                primary.className = 'btn btn-primary';
+                primary.href = loginUrl;
+                primary.target = '_blank';
+                primary.rel = 'noopener';
+                primary.textContent = 'আলাদা ট্যাবে লগইন করুন';
+            } else if (onRetry) {
+                primary = document.createElement('button');
+                primary.type = 'button';
+                primary.className = 'btn btn-primary';
+                primary.textContent = 'আবার চেষ্টা করুন';
+                primary.addEventListener('click', function () { closePopup(); onRetry(); });
+            }
+            var cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'btn';
+            cancel.textContent = 'বন্ধ করুন';
+            cancel.addEventListener('click', closePopup);
+            if (primary) actions.appendChild(primary);
+            actions.appendChild(cancel);
+            box.appendChild(icon); box.appendChild(msg); box.appendChild(actions);
+            popup.appendChild(box);
+            popup.addEventListener('click', function (ev) { if (ev.target === popup) closePopup(); });
+            popup.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape') { ev.preventDefault(); closePopup(); }
+                if (ev.key === 'Tab') {
+                    var f = box.querySelectorAll('a[href], button');
+                    if (!f.length) return;
+                    var first = f[0], last = f[f.length - 1];
+                    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+                    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+                }
+            });
+            document.body.appendChild(popup);
+            document.body.classList.add('admin-drawer-open');
+            (primary || cancel).focus();
         }
 
         function closeMenus() {
@@ -1025,12 +1154,55 @@ function admin_page_end(): void
             });
         }
 
+        var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
         function apply(res) {
+            /* An error result must never reload the page away from the
+               user's input: page listeners reload on res.refresh. */
+            if (res.ok === false) delete res.refresh;
+
             if (res.remove) document.querySelectorAll(res.remove).forEach(function (el) { el.remove(); });
 
             if (res.replace && res.replace.selector) {
                 var host = document.querySelector(res.replace.selector);
-                if (host) host.outerHTML = res.replace.html;
+                if (host) {
+                    /* Remember the focused control so focus can return to
+                       its equivalent in the swapped-in markup. */
+                    var active = document.activeElement;
+                    var focusKey = null;
+                    if (active && host.contains(active)) {
+                        var peers = Array.prototype.slice.call(host.querySelectorAll(FOCUSABLE));
+                        focusKey = {
+                            id: active.id || '',
+                            name: active.getAttribute('name') || '',
+                            value: active.getAttribute('value') || '',
+                            tag: active.tagName,
+                            type: active.getAttribute('type') || '',
+                            index: peers.indexOf(active)
+                        };
+                    }
+                    host.outerHTML = res.replace.html;
+                    if (focusKey) {
+                        var fresh = document.querySelector(res.replace.selector);
+                        var target = null;
+                        if (fresh) {
+                            if (focusKey.id) target = fresh.querySelector('#' + CSS.escape(focusKey.id));
+                            if (!target && focusKey.name) {
+                                var named = fresh.querySelectorAll('[name="' + CSS.escape(focusKey.name) + '"]');
+                                named.forEach(function (el) {
+                                    if (!target && (el.getAttribute('value') || '') === focusKey.value) target = el;
+                                });
+                                if (!target && named.length) target = named[0];
+                            }
+                            if (!target) {
+                                var list = fresh.querySelectorAll(FOCUSABLE);
+                                target = list[Math.min(focusKey.index, list.length - 1)] || list[0] || null;
+                            }
+                            if (!target && fresh.matches(FOCUSABLE)) target = fresh;
+                        }
+                        if (target) target.focus();
+                    }
+                }
             }
 
             if (res.prepend && res.prepend.selector) {
@@ -1038,7 +1210,7 @@ function admin_page_end(): void
                 if (list) list.insertAdjacentHTML('afterbegin', res.prepend.html);
             }
 
-            if (res.reset) {
+            if (res.reset && res.ok !== false) {
                 var form = document.querySelector(res.reset);
                 if (form) form.reset();
             }
@@ -1058,6 +1230,9 @@ function admin_page_end(): void
                         badge.textContent = value;
                         badge.hidden = value <= 0;
                     });
+                    document.querySelectorAll('[data-live-badge-label="' + key + '"]').forEach(function (label) {
+                        label.hidden = value <= 0;
+                    });
                 });
             }
 
@@ -1071,48 +1246,92 @@ function admin_page_end(): void
             document.dispatchEvent(new CustomEvent('repdoc:live-applied', { detail: res }));
         }
 
-        document.addEventListener('submit', function (ev) {
-            var form = ev.target;
-            if (!form.matches || !form.matches('form[data-live]') || ev.defaultPrevented) return;
-            ev.preventDefault();
+        function submitLive(form, submitter) {
+            if (form.dataset.liveBusy === '1') return;
+            form.dataset.liveBusy = '1';
 
             var data = new FormData(form);
-            var submitter = ev.submitter || null;
             if (submitter && submitter.name) data.set(submitter.name, submitter.value);
 
             var btn = submitter || form.querySelector('[type="submit"]');
-            if (btn) btn.disabled = true;
+            var disabledByUs = [];
+            form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(function (b) {
+                if (!b.disabled) { b.disabled = true; disabledByUs.push(b); }
+            });
             form.classList.add('is-busy');
+            form.setAttribute('aria-busy', 'true');
+            var spinner = null;
+            if (btn && btn.tagName === 'BUTTON') {
+                btn.setAttribute('aria-busy', 'true');
+                spinner = document.createElement('span');
+                spinner.className = 'admin-btn-spinner';
+                spinner.setAttribute('aria-hidden', 'true');
+                btn.insertBefore(spinner, btn.firstChild);
+            }
+
+            var controller = ('AbortController' in window) ? new AbortController() : null;
+            var timeoutMs = parseInt(form.getAttribute('data-live-timeout') || '30000', 10) || 30000;
+            var timedOut = false;
+            var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, timeoutMs) : null;
+
+            function retry() { submitLive(form, submitter && document.contains(submitter) ? submitter : null); }
 
             fetch(form.getAttribute('action') || location.pathname, {
                 method: 'POST',
                 body: data,
                 credentials: 'same-origin',
-                headers: { 'X-Repdoc-Live': '1', 'Accept': 'application/json' }
+                headers: { 'X-Repdoc-Live': '1', 'Accept': 'application/json' },
+                signal: controller ? controller.signal : undefined
             })
             .then(function (response) {
                 return response.text().then(function (text) {
                     var json = null;
                     try { json = JSON.parse(text); } catch (err) { json = null; }
-                    return json;
+                    return { response: response, json: json };
                 });
             })
-            .then(function (json) {
-                if (!json) {
-                    toast('সার্ভার থেকে অপ্রত্যাশিত উত্তর — পেজ রিলোড হচ্ছে।', true);
-                    setTimeout(function () { location.reload(); }, 1200);
+            .then(function (out) {
+                var response = out.response, json = out.json;
+                var loginRedirect = response.redirected && /login/i.test(response.url || '');
+                if (loginRedirect || response.status === 401) {
+                    errorPopup('সেশন শেষ হয়ে গেছে। আপনার লেখা তথ্য এই পেজেই আছে — আলাদা ট্যাবে আবার লগইন করে তারপর আবার চেষ্টা করুন।',
+                        null, response.url || '../public/login.php');
                     return;
                 }
+                if (!json) {
+                    errorPopup('সার্ভার থেকে অপ্রত্যাশিত উত্তর এসেছে (HTTP ' + response.status + ')। আপনার লেখা তথ্য মুছেনি — আবার চেষ্টা করুন, অথবা পেজ রিফ্রেশ করে যাচাই করুন কাজটি হয়েছে কিনা।', retry);
+                    return;
+                }
+                if (!response.ok && json.ok === undefined) json.ok = false;
                 apply(json);
-                toast(json.message || 'সংরক্ষণ হয়েছে।', json.ok === false);
+                var kind = (json.type === 'warn' || json.warn) ? 'warn'
+                    : (json.ok === false || json.type === 'error') ? 'error' : 'ok';
+                toast(json.message || (kind === 'ok' ? 'সংরক্ষণ হয়েছে।' : 'কাজটি সম্পন্ন করা যায়নি।'), kind);
             })
-            .catch(function () {
-                toast('সংযোগে সমস্যা — কিছুই বদলায়নি।', true);
+            .catch(function (err) {
+                if (timedOut || (err && err.name === 'AbortError')) {
+                    errorPopup('সময় শেষ — সার্ভার উত্তর দেয়নি। কাজটি সার্ভারে চলতেও পারে, তাই আবার চেষ্টার আগে পেজ রিফ্রেশ করে যাচাই করুন। আপনার লেখা তথ্য এই পেজেই আছে।', retry);
+                } else {
+                    errorPopup('সংযোগে সমস্যা হয়েছে — কিছুই বদলায়নি। আপনার লেখা তথ্য এই পেজেই আছে, আবার চেষ্টা করুন।', retry);
+                }
             })
             .finally(function () {
-                if (btn) btn.disabled = false;
+                if (timer) clearTimeout(timer);
+                disabledByUs.forEach(function (b) { if (document.contains(b)) b.disabled = false; });
+                if (spinner && spinner.parentNode) spinner.remove();
+                if (btn && document.contains(btn)) btn.removeAttribute('aria-busy');
                 form.classList.remove('is-busy');
+                form.removeAttribute('aria-busy');
+                delete form.dataset.liveBusy;
             });
+        }
+
+        document.addEventListener('submit', function (ev) {
+            var form = ev.target;
+            if (!form.matches || !form.matches('form[data-live]') || ev.defaultPrevented) return;
+            ev.preventDefault();
+            if (form.dataset.liveBusy === '1') return;
+            submitLive(form, ev.submitter || null);
         });
 
         /* Full-row action menu: one Actions button opens a popup with every
@@ -1182,6 +1401,8 @@ function admin_page_end(): void
     (function () {
         var input = document.getElementById('adminNavSearch');
         if (!input) return;
+        var empty = document.getElementById('adminNavEmpty');
+        var snapshot = null;
 
         function haystack(el) {
             var text = el.textContent;
@@ -1192,29 +1413,61 @@ function admin_page_end(): void
             return text.toLowerCase();
         }
 
+        /* Remember the pre-search group state so clearing the query
+           restores exactly what was open/closed before. */
+        function takeSnapshot() {
+            snapshot = [];
+            document.querySelectorAll('#adminSidebar nav [data-nav-list], #adminSidebar nav [data-nav-label], #adminSidebar nav li, #adminSidebar nav .admin-sublinks').forEach(function (el) {
+                snapshot.push({ el: el, hidden: el.hidden });
+            });
+            document.querySelectorAll('#adminSidebar .admin-group-toggle, #adminSidebar .admin-subtoggle').forEach(function (el) {
+                snapshot.push({ el: el, expanded: el.getAttribute('aria-expanded'), open: el.classList.contains('is-open') });
+            });
+        }
+        function restoreSnapshot() {
+            if (!snapshot) return;
+            snapshot.forEach(function (row) {
+                if ('hidden' in row) row.el.hidden = row.hidden;
+                if ('expanded' in row) {
+                    row.el.setAttribute('aria-expanded', row.expanded);
+                    row.el.classList.toggle('is-open', row.open);
+                }
+            });
+            snapshot = null;
+        }
+
         function filter() {
             var query = input.value.trim().toLowerCase();
+            if (query === '') {
+                restoreSnapshot();
+                if (empty) empty.hidden = true;
+                return;
+            }
+            if (!snapshot) takeSnapshot();
+            var anyVisible = false;
             document.querySelectorAll('#adminSidebar nav [data-nav-list]').forEach(function (list) {
                 var visible = 0;
                 list.querySelectorAll(':scope > li').forEach(function (item) {
-                    var match = query === '' || haystack(item).indexOf(query) !== -1;
+                    var match = haystack(item).indexOf(query) !== -1;
                     item.hidden = !match;
-                    if (match) visible++;
-                    if (match && query !== '') {
+                    if (match) {
+                        visible++;
                         item.querySelectorAll('.admin-sublinks').forEach(function (sub) { sub.hidden = false; });
-                        item.querySelectorAll('.admin-group-toggle').forEach(function (toggle) {
+                        item.querySelectorAll('.admin-group-toggle, .admin-subtoggle').forEach(function (toggle) {
                             toggle.setAttribute('aria-expanded', 'true');
                             toggle.classList.add('is-open');
                         });
                     }
                 });
                 list.querySelectorAll('.admin-sublinks > li').forEach(function (nested) {
-                    nested.hidden = query !== '' && haystack(nested).indexOf(query) === -1;
+                    nested.hidden = haystack(nested).indexOf(query) === -1;
                 });
-                list.hidden = query !== '' && visible === 0;
+                list.hidden = visible === 0;
+                if (visible > 0) anyVisible = true;
                 var label = list.previousElementSibling;
                 if (label && label.hasAttribute('data-nav-label')) label.hidden = list.hidden;
             });
+            if (empty) empty.hidden = anyVisible;
         }
 
         input.addEventListener('input', filter);
@@ -1224,6 +1477,12 @@ function admin_page_end(): void
             var target = ev.target;
             if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
             ev.preventDefault();
+            /* On mobile the search lives in the drawer: open it first. */
+            var sidebar = document.getElementById('adminSidebar');
+            if (window.innerWidth <= 1023 && sidebar && !sidebar.classList.contains('is-open')
+                && window.repdocAdminOpenDrawer) {
+                window.repdocAdminOpenDrawer();
+            }
             input.focus();
         });
     })();
@@ -1242,5 +1501,6 @@ function admin_notice(): void
 
     $map = ['ok' => 'alert-success', 'error' => 'alert-error', 'warn' => 'alert-warning'];
     $class = $map[$flash['type']] ?? 'alert-info';
-    echo '<div class="alert ' . $class . '" role="status">' . e((string) $flash['message']) . '</div>';
+    $role = ($flash['type'] ?? '') === 'error' ? 'alert' : 'status';
+    echo '<div class="alert ' . $class . '" role="' . $role . '">' . e((string) $flash['message']) . '</div>';
 }

@@ -8,8 +8,7 @@
    Rollback: remove this file's <link> from admin/includes/layout.php.
    ════════════════════════════════════════════════════════════════ */
 
-.admin-body,
-[data-theme="dark"] .admin-body {
+.admin-body {
     --font-sans: 'Anek Bangla', system-ui, -apple-system, sans-serif;
     --font-heading: 'Anek Bangla', system-ui, -apple-system, sans-serif;
     --font-mono: ui-monospace, 'Anek Bangla', monospace;
@@ -50,9 +49,9 @@
 
     --success: #1677FF;
     --success-bg: #E3ECFD;
-    --warning: #B45309;
+    --warning: #92400E;
     --warning-bg: #FFF4E0;
-    --danger: #DC2626;
+    --danger: #B91C1C;
     --danger-bg: #FDECEC;
 
     --shadow-sm: 0 1px 2px rgba(10, 37, 64, .05), 0 8px 22px -18px rgba(10, 37, 64, .35);
@@ -60,7 +59,7 @@
     --shadow-lg: 0 24px 60px -24px rgba(10, 37, 64, .45);
 
     --adm-grad: linear-gradient(150deg, #0A2540 0%, #05080F 100%);
-    --adm-grad-btn: linear-gradient(135deg, #1677FF 0%, #1E4FE0 100%);
+    --adm-grad-btn: linear-gradient(135deg, #0E63D8 0%, #1E4FE0 100%);
 }
 
 .admin-body {
@@ -210,7 +209,7 @@
     outline: none;
 }
 
-.admin-body .admin-nav-search input::placeholder { color: rgba(255, 255, 255, .45); }
+.admin-body .admin-nav-search input::placeholder { color: rgba(255, 255, 255, .72); }
 .admin-body .admin-nav-search input::-webkit-search-cancel-button { display: none; }
 
 .admin-body .admin-nav-search kbd {
@@ -445,7 +444,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: #D97706;
+    background: #B45309;
     color: #fff;
     font-family: inherit;
     font-size: .7rem;
@@ -2515,10 +2514,10 @@ html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi
     border-radius: 999px;
     white-space: nowrap;
 }
-.admin-body .admin-chip-status.is-approved { background: #E3ECFD; color: #1677FF; }
-.admin-body .admin-chip-status.is-pending { background: #FFF4E0; color: #B45309; }
-.admin-body .admin-chip-status.is-revoked { background: #FDECEC; color: #DC2626; }
-.admin-body .admin-chip-status.is-muted { background: #EDF1F7; color: #5B6B82; }
+.admin-body .admin-chip-status.is-approved { background: #E3ECFD; color: #1E4FE0; }
+.admin-body .admin-chip-status.is-pending { background: #FFF4E0; color: #92400E; }
+.admin-body .admin-chip-status.is-revoked { background: #FDECEC; color: #B91C1C; }
+.admin-body .admin-chip-status.is-muted { background: #EDF1F7; color: #475569; }
 
 /* Row actions: right-aligned cell; the menu itself is the shared
    .action-menu (already styled). Icon buttons stay ≥30px. */
@@ -2816,12 +2815,12 @@ html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi
     border-radius: 999px;
     white-space: nowrap;
 }
-.admin-body .admin-pill-ok { background: #E3ECFD; color: #1677FF; }
-.admin-body .admin-pill-warn { background: #FFF4E0; color: #B45309; }
-.admin-body .admin-pill-fail { background: #FDECEC; color: #DC2626; }
-.admin-body .admin-pill-muted { background: #EDF1F7; color: #5B6B82; }
+.admin-body .admin-pill-ok { background: #E3ECFD; color: #1E4FE0; }
+.admin-body .admin-pill-warn { background: #FFF4E0; color: #92400E; }
+.admin-body .admin-pill-fail { background: #FDECEC; color: #B91C1C; }
+.admin-body .admin-pill-muted { background: #EDF1F7; color: #475569; }
 .admin-body .admin-mono {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: .82rem;
     word-break: break-all;
 }
@@ -2890,4 +2889,161 @@ html:not(.admin-rail) .admin-body .admin-side-user .admin-side-actions .admin-mi
     .admin-body .admin-footer .af-brand { justify-content: center; margin-bottom: 10px; }
     .admin-body .admin-footer .af-nav { justify-content: center; margin: 10px 0; }
     .admin-body .admin-footer .af-tag { text-align: center; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   UX audit unit 1 (2026-12-11) — shared shell root fixes.
+   Group A only; desktop compact scale unchanged.
+   ════════════════════════════════════════════════════════════════ */
+
+/* Screen-reader-only text (status dots, badge explanations) */
+.admin-body .admin-sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+.admin-body .admin-sr-only[hidden] { display: none; }
+
+/* Skip link */
+.admin-body .admin-skip {
+    position: fixed;
+    top: -60px; inset-inline-start: 12px;
+    z-index: 500;
+    padding: 10px 16px;
+    border-radius: 0 0 10px 10px;
+    background: #0A2540;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: top .15s ease;
+}
+.admin-body .admin-skip:focus { top: 0; color: #fff; }
+.admin-body .admin-main:focus { outline: none; }
+
+/* Visible keyboard focus everywhere in the panel */
+.admin-body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0E63D8;
+    outline-offset: 2px;
+}
+.admin-body .admin-sidebar :is(a, button, input):focus-visible,
+.admin-body .admin-topbar :is(a, button):focus-visible,
+.admin-body .admin-quickbar a:focus-visible {
+    outline-color: #9CC2FF;
+}
+
+/* Placeholder contrast (≥4.5:1 on white) */
+.admin-body :is(input, textarea)::placeholder { color: #5B6B82; opacity: 1; }
+
+/* Contrast: muted/off chips + pending pill badge */
+.admin-body .adm-chip-role-user,
+.admin-body .adm-chip-sub-off { color: #475569; }
+.admin-body .pending-pill { color: #664D03; }
+.admin-body .pending-pill .admin-badge { background: #B45309; color: #fff; }
+
+/* Nav search empty state */
+.admin-body .admin-nav-empty {
+    margin: 4px 12px 10px;
+    padding: 10px 12px;
+    border: 1px dashed rgba(255, 255, 255, .35);
+    border-radius: 10px;
+    color: rgba(255, 255, 255, .85);
+    font-size: .85rem;
+    text-align: center;
+}
+.admin-body .admin-nav-empty[hidden] { display: none; }
+
+/* Drawer open / error popup: lock background scroll */
+body.admin-drawer-open { overflow: hidden; }
+
+/* Busy spinner inside the clicked submit button */
+.admin-body .admin-btn-spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    margin-inline-end: 7px;
+    vertical-align: -2px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: adminBtnSpin .7s linear infinite;
+}
+@keyframes adminBtnSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .admin-body .admin-btn-spinner { animation-duration: 2s; }
+}
+
+/* Toasts: warn distinct from success; error/warn closeable */
+.admin-body .admin-toast { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.admin-body .admin-toast-text { flex: 1 1 auto; }
+.admin-body .admin-toast.is-warn { background: #92400E; color: #fff; }
+.admin-body .admin-toast.is-error { background: #B91C1C; color: #fff; }
+.admin-body .admin-toast-close {
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    width: 32px; height: 32px;
+    margin: -6px -8px -6px 0;
+    padding: 0;
+    border: 0; border-radius: 8px;
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    cursor: pointer;
+}
+.admin-body .admin-toast-close .material-icons { font-size: 18px; }
+
+/* Live-action error popup (input preserved, retry offered) */
+.admin-live-error-wrap {
+    position: fixed; inset: 0; z-index: 450;
+    display: grid; place-items: center;
+    padding: 16px;
+    background: rgba(5, 8, 15, .55);
+}
+.admin-live-error {
+    width: min(420px, 100%);
+    padding: 20px;
+    border-radius: 16px;
+    background: #fff;
+    color: #0F1D33;
+    font-family: 'Anek Bangla', system-ui, sans-serif;
+    box-shadow: 0 30px 60px -24px rgba(5, 8, 15, .6);
+    text-align: center;
+}
+.admin-live-error-icon { font-size: 36px; color: #B91C1C; }
+.admin-live-error p { margin: 10px 0 16px; font-size: .95rem; line-height: 1.55; }
+.admin-live-error-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.admin-live-error-actions .btn { min-height: 44px; }
+
+/* Mobile drawer nav rows: ≥44px tap targets (drawer range) */
+@media (max-width: 1023px) {
+    .admin-body .admin-link,
+    .admin-body .admin-sublink,
+    .admin-body .admin-subtoggle,
+    .admin-body .admin-group-toggle { min-height: 44px; }
+    .admin-body .admin-caret { width: 44px; height: 44px; }
+    .admin-body .admin-nav-search input { min-height: 44px; font-size: 16px; }
+    .admin-body .admin-side-actions .icon-btn { width: 44px; height: 44px; }
+}
+
+/* Mobile (≤860px): ≥44px targets + 16px inputs (no iOS zoom);
+   toasts sit above the quick bar instead of covering it. */
+@media (max-width: 860px) {
+    .admin-body .btn,
+    .admin-body .btn-sm { min-height: 44px; }
+    .admin-body .icon-btn,
+    .admin-body .admin-topbar .icon-btn { width: 44px; height: 44px; }
+    .admin-body .pending-pill { min-height: 44px; }
+    .admin-body .admin-quick-item { min-height: 48px; justify-content: center; }
+    .admin-body .admin-toast-close { width: 44px; height: 44px; }
+    .admin-body :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]) {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    .admin-toasts {
+        inset-block-end: calc(78px + env(safe-area-inset-bottom, 0px));
+        inset-inline: 12px;
+        align-items: stretch;
+    }
+    .admin-body .admin-toast { max-width: none; }
 }

@@ -197,7 +197,7 @@ if (!function_exists('repdoc_acctsec_render')) {
         $bn = static fn ($n) => strtr((string) $n, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪',
                                                     '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
-<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<?php if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')): ?><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"><?php endif; ?>
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=6')) ?>">
 <div class="acctsec" id="acctsec"
      data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
@@ -540,7 +540,7 @@ if (!function_exists('repdoc_profile_section_tabs')) {
     function repdoc_profile_section_tabs(): void
     {
         ?>
-<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<?php if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')): ?><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"><?php endif; ?>
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=6')) ?>">
 <div class="profile-sections" role="tablist" aria-label="প্রোফাইল অংশ">
     <button type="button" role="tab" id="tab-personal" aria-selected="true"

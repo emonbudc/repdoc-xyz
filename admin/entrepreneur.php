@@ -749,7 +749,7 @@ function admin_apps_live_payload(?PDO $db, string $action, int $appId, int $newA
 {
     $flash = flash_get();
     $ok = ($flash['type'] ?? 'ok') !== 'error';
-    $payload = ['ok' => $ok, 'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'কাজটি সম্পন্ন করা যায়নি।'))];
+    $payload = ['ok' => $ok, 'type' => (string) ($flash['type'] ?? ''), 'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'কাজটি সম্পন্ন করা যায়নি।'))];
 
     if ($ok && $action === 'create_udc' && $newAppId > 0) {
         $fresh = admin_app_find($db, $newAppId);

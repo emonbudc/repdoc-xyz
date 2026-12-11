@@ -9,8 +9,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Token remap (admin scope only) ──────────────────────────── */
-.admin-body,
-[data-theme="dark"] .admin-body {
+.admin-body {
     --a-ink:        #232136;
     --a-ink-2:      #17152A;
     --a-ink-soft:   #6F6C86;

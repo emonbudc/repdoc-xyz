@@ -42,6 +42,7 @@ $turnstileFinish = static function (string $url): void {
         $type = (string) ($flash['type'] ?? '');
         admin_live_json([
             'ok'      => $flash !== null && $type !== 'error',
+            'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,

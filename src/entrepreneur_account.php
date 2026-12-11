@@ -87,7 +87,7 @@ if (!function_exists('repdoc_ent_complete_setup')) {
         if (($app['status'] ?? '') !== 'approved') {
             return ['ok' => false, 'user_id' => 0, 'error' => 'This application is not approved yet.'];
         }
-        if (strlen($password) < 6) {
+        if (strlen($password) < 8) {
             return ['ok' => false, 'user_id' => 0, 'error' => 'Password must be at least 6 characters.'];
         }
         $email = trim((string) ($app['email'] ?? ''));

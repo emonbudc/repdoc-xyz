@@ -57,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row !== null) {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
-    } elseif (strlen($password) < 6) {
-        $error = 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+    } elseif (strlen($password) < 8) {
+        $error = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
     } elseif ($password !== $confirm) {
         $error = 'দুটি পাসওয়ার্ড মিলছে না।';
     } else {
@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row !== null) {
     </svg>
 
     <?php repdoc_render_tool_header('login', 'নতুন পাসওয়ার্ড', 0, false); ?>
-    <?php repdoc_render_bdris_hero('নতুন পাসওয়ার্ড সেট করুন', 'একটি শক্ত পাসওয়ার্ড দিন — অন্তত ৬ অক্ষর।'); ?>
+    <?php repdoc_render_bdris_hero('নতুন পাসওয়ার্ড সেট করুন', 'একটি শক্ত পাসওয়ার্ড দিন — অন্তত ৮ অক্ষর।'); ?>
 
     <main class="bdris-auth-shell">
         <div class="bdris-auth-formcol">
@@ -171,12 +171,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row !== null) {
                             <div class="field">
                                 <label for="password">নতুন পাসওয়ার্ড</label>
                                 <input type="password" id="password" name="password"
-                                       autocomplete="new-password" minlength="6" required autofocus>
+                                       autocomplete="new-password" minlength="8" required autofocus>
                             </div>
                             <div class="field">
                                 <label for="confirm_password">পাসওয়ার্ড আবার লিখুন</label>
                                 <input type="password" id="confirm_password" name="confirm_password"
-                                       autocomplete="new-password" minlength="6" required>
+                                       autocomplete="new-password" minlength="8" required>
                             </div>
                             <button type="submit" class="btn btn-primary login-submit">
                                 পাসওয়ার্ড পরিবর্তন করুন

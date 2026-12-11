@@ -38,10 +38,10 @@ function tm_price_row(string $key, string $name, int $price, bool $active): stri
             <span class="cell-name"><?= e($name) ?></span>
             <span class="cell-sub"><?= e($key) ?></span>
         </div>
-        <form method="post" action="tool-manager.php" data-live class="tp-price-form">
+        <form method="post" action="tool-manager.php" data-live class="tp-price-form" data-price-name="<?= e($name) ?>" data-old-price="<?= $price ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="tool_key" value="<?= e($key) ?>">
-            <input type="number" name="price" min="0" step="1" value="<?= $price ?>"
+            <input type="number" name="price" min="0" required step="1" value="<?= $price ?>"
                    aria-label="<?= e($name) ?> — প্রতি ব্যবহারে ক্রেডিট">
             <label class="tp-price-active adm-switch" title="চালু / বন্ধ" aria-label="চালু / বন্ধ">
                 <input type="checkbox" name="active" value="1"<?= $active ? ' checked' : '' ?>>
@@ -144,13 +144,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $key    = (string) ($_POST['tool_key'] ?? '');
-    $price  = max(0, (int) ($_POST['price'] ?? 0));
+    $priceEmpty = !isset($_POST['price']) || trim((string) $_POST['price']) === '';
+    $price  = $priceEmpty ? -1 : max(0, (int) $_POST['price']);
     $active = isset($_POST['active']);
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — আবার চেষ্টা করুন।');
     } elseif (!isset($keyTool[$key])) {
         flash_set('error', 'অজানা মূল্য-কী।');
+    } elseif ($priceEmpty) {
+        flash_set('error', 'মূল্য খালি রাখা যাবে না — ফ্রি করতে 0 লিখুন।');
     } elseif ($db && set_tool_price($key, $price, $active)) {
         flash_set('ok', ($prices[$key]['name'] ?? $key) . ' — ' . number_format($price) . ' ক্রেডিট · ' . ($active ? 'চালু' : 'বন্ধ'));
     } else {
@@ -164,6 +167,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'ok'      => $ok,
             'message' => (string) ($flash['message'] ?? ($ok ? 'সেভ হয়েছে।' : 'সেভ হয়নি।')),
         ];
+        if (!$ok && $priceEmpty) $payload['field'] = 'price';
         if ($ok && $key !== '') {
             $fresh = tool_prices();
             $index = $keyTool[$key];
@@ -743,4 +747,23 @@ admin_notice();
 })();
 </script>
 
+<script>
+(function () {
+    /* G2-03: price change confirm showing old -> new. */
+    document.addEventListener('input', function (ev) {
+        var input = ev.target;
+        if (!input || input.name !== 'price') return;
+        var form = input.closest('form[data-old-price]');
+        if (!form) return;
+        var oldP = form.getAttribute('data-old-price');
+        var name = form.getAttribute('data-price-name') || '';
+        if (input.value !== '' && String(parseInt(input.value, 10)) !== String(parseInt(oldP, 10))) {
+            form.setAttribute('data-confirm', '“' + name + '”-এর দাম ' + oldP + ' ক্রেডিট থেকে ' + input.value + ' ক্রেডিট করবেন?');
+            form.setAttribute('data-confirm-ok', 'হ্যাঁ, দাম বদলান');
+        } else {
+            form.removeAttribute('data-confirm');
+        }
+    });
+})();
+</script>
 <?php admin_page_end(); ?>

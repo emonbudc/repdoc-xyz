@@ -132,7 +132,7 @@ function pm_fee_form(string $key, array $row, string $title): string
     $id = 'pm-fee-' . preg_replace('/[^a-z0-9_-]/i', '-', $key);
     ob_start();
     ?>
-    <form class="adm-price-form" id="<?= e($id) ?>" method="post" action="prottoyon-manager.php" data-live>
+    <form class="adm-price-form" id="<?= e($id) ?>" method="post" action="prottoyon-manager.php" data-live data-price-name="<?= e($title) ?>" data-old-price="<?= (int) ($row['price'] ?? 0) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="form" value="fee">
         <input type="hidden" name="tool_key" value="<?= e($key) ?>">
@@ -300,4 +300,23 @@ admin_notice();
     <?php endif; ?>
 </div>
 
+<script>
+(function () {
+    /* G2-03: price change confirm showing old -> new. */
+    document.addEventListener('input', function (ev) {
+        var input = ev.target;
+        if (!input || input.name !== 'price') return;
+        var form = input.closest('form[data-old-price]');
+        if (!form) return;
+        var oldP = form.getAttribute('data-old-price');
+        var name = form.getAttribute('data-price-name') || '';
+        if (input.value !== '' && String(parseInt(input.value, 10)) !== String(parseInt(oldP, 10))) {
+            form.setAttribute('data-confirm', '“' + name + '”-এর দাম ' + oldP + ' ক্রেডিট থেকে ' + input.value + ' ক্রেডিট করবেন?');
+            form.setAttribute('data-confirm-ok', 'হ্যাঁ, দাম বদলান');
+        } else {
+            form.removeAttribute('data-confirm');
+        }
+    });
+})();
+</script>
 <?php admin_page_end(); ?>

@@ -45,8 +45,8 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'সব ঘর পূরণ করুন।';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'ইমেইল ঠিকানাটি সঠিক নয়।';
-    } elseif (strlen($password) < 6) {
-        $error = 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+    } elseif (strlen($password) < 8) {
+        $error = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
     } elseif ($password !== $confirm) {
         $error = 'দুটি পাসওয়ার্ড মিলছে না।';
     } elseif (!$db) {
@@ -164,7 +164,7 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="field">
                         <label for="password">পাসওয়ার্ড</label>
                         <input type="password" id="password" name="password" autocomplete="new-password">
-                        <span class="hint">কমপক্ষে ৬ অক্ষর।</span>
+                        <span class="hint">কমপক্ষে ৮ অক্ষর।</span>
                     </div>
 
                     <div class="field">

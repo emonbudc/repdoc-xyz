@@ -329,7 +329,7 @@ admin_notice();
     <!-- ২) রোল ও অবস্থা -->
     <div class="ub-card">
         <div class="ub-card-head"><span class="material-icons" aria-hidden="true">admin_panel_settings</span>রোল ও অবস্থা</div>
-        <form class="ub-card-body" method="post" action="user-edit.php?id=<?= $uid ?>">
+        <form class="ub-card-body" method="post" action="user-edit.php?id=<?= $uid ?>" id="ueRoleForm" data-user-name="<?= e((string) ($user['fullname'] ?: $user['email'])) ?>" data-current-role="<?= e($roleKey) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="role_status">
             <div class="ub-field"><label for="ue-role">রোল</label>
@@ -650,4 +650,27 @@ admin_notice();
 })();
 </script>
 
+<script>
+(function () {
+    /* G2-05: admin role grant/remove confirm with name. */
+    var form = document.getElementById('ueRoleForm');
+    if (!form) return;
+    var sel = form.querySelector('[name="role_target"]');
+    var current = form.getAttribute('data-current-role');
+    var name = form.getAttribute('data-user-name') || '';
+    function sync() {
+        if ((sel.value === 'admin') !== (current === 'admin')) {
+            form.setAttribute('data-confirm', sel.value === 'admin'
+                ? '“' + name + '”-কে অ্যাডমিন রোল দেবেন? তিনি পুরো অ্যাডমিন প্যানেলে ঢুকতে পারবেন।'
+                : '“' + name + '”-এর অ্যাডমিন রোল সরিয়ে নেবেন?');
+            form.setAttribute('data-confirm-ok', 'হ্যাঁ, নিশ্চিত করুন');
+            if (sel.value !== 'admin') form.setAttribute('data-confirm-danger', '');
+            else form.removeAttribute('data-confirm-danger');
+        } else {
+            form.removeAttribute('data-confirm');
+        }
+    }
+    sel.addEventListener('change', sync); sync();
+})();
+</script>
 <?php admin_page_end(); ?>

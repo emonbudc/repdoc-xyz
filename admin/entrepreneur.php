@@ -78,8 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                     flash_set('error', 'ইমেইল ঠিকানা সঠিক নয়।');
                     break;
                 }
-                if (strlen($password) < 6) {
-                    flash_set('error', 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+                if (strlen($password) < 8) {
+                    flash_set('error', 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
                     break;
                 }
                 $st = $db->prepare('SELECT COUNT(*) FROM users WHERE email = ?');
@@ -341,8 +341,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
 
             case 'reset_pw':
                 $newPw = (string) ($_POST['new_password'] ?? '');
-                if (strlen($newPw) < 6) {
-                    flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+                if (strlen($newPw) < 8) {
+                    flash_set('error', 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।');
                     break;
                 }
                 $st = $db->prepare('SELECT * FROM entrepreneur_apps WHERE id = ?');
@@ -699,7 +699,7 @@ function admin_app_row(array $a, array $accountByEmail, string $q, string $statu
                                 <input type="hidden" name="return_q" value="<?= e($q) ?>">
                                 <input type="hidden" name="return_status" value="<?= e($status) ?>">
                         <input type="hidden" name="return_page" value="<?= (int) ($GLOBALS['page'] ?? 1) ?>">
-                                <input type="password" name="new_password" required minlength="6" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" aria-label="<?= e($email) ?>-এর নতুন পাসওয়ার্ড">
+                                <input type="password" name="new_password" required minlength="8" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" aria-label="<?= e($email) ?>-এর নতুন পাসওয়ার্ড">
                                 <button type="submit" class="btn btn-secondary btn-sm">পাসওয়ার্ড রিসেট করুন</button>
                             </form>
                         <?php else: ?>
@@ -1130,7 +1130,7 @@ admin_notice();
                     <div class="field"><label for="nu_fullname" id="nu_nameLabel">পূর্ণ নাম *</label><input id="nu_fullname" name="fullname" required maxlength="100"></div>
                     <div class="field"><label for="nu_mobile">মোবাইল *</label><input id="nu_mobile" name="mobile" type="tel" inputmode="tel" required maxlength="20"></div>
                     <div class="field"><label for="nu_email">ইমেইল (লগইন) *</label><input id="nu_email" type="email" name="email" required maxlength="100"></div>
-                    <div class="field"><label for="nu_password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *</label><input id="nu_password" type="password" name="password" required minlength="6" autocomplete="new-password"></div>
+                    <div class="field"><label for="nu_password">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর) *</label><input id="nu_password" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
                 </div>
             </section>
 

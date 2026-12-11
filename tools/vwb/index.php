@@ -78,6 +78,8 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 .btn-primary{background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;box-shadow:0 10px 20px -14px rgba(11,87,208,.9);width:100%}
 .btn-primary:disabled{background:#cbd5e1;color:#64748b;box-shadow:none;cursor:not-allowed}
 .btn-ghost{background:#fff;border:1px solid #d5e2f6;color:var(--blue);padding:10px 18px;font-size:14px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row2 .btn{flex:1 1 200px}
 .declare{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer}
 .declare input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;accent-color:var(--blue)}
 .otp-boxes{display:flex;gap:10px;justify-content:center;margin:14px 0}
@@ -171,6 +173,12 @@ input.invalid,select.invalid{border-color:var(--red);background:#fff}
 <p class="hint" id="submitHint" style="display:none">ঘোষণায় টিক দিলে OTP পাঠানোর অপশন পাবেন।</p>
 <button type="button" class="btn btn-primary" id="btnSendOtp"><span class="material-symbols-outlined">sms</span> OTP পাঠান</button>
 <div class="err" id="sendOtpError"></div>
+<div class="row2">
+<button type="button" class="btn btn-ghost" id="btnSaveDraft"><span class="material-symbols-outlined">save</span> খসড়া সংরক্ষণ করুন</button>
+<a class="btn btn-ghost" href="list.php"><span class="material-symbols-outlined">list_alt</span> আবেদনের তালিকা</a>
+</div>
+<div class="err" id="saveDraftError"></div>
+<p class="hint" style="margin-top:6px">খসড়া সংরক্ষণ করলে আবেদনটি Repdoc-এ জমা থাকবে — তালিকা থেকে পরে সরাসরি আবেদন করা যাবে। এতে কোনো ফি কাটবে না, সরকারি সার্ভারে কিছু যাবে না।</p>
 
 <div class="otp-panel" id="otpPanel" hidden style="margin-top:16px">
 <h3>OTP যাচাই করুন</h3>
@@ -1012,6 +1020,109 @@ $('btnPrintView').addEventListener('click', ()=>{
   if(!w){ setErr('printError','পপ-আপ বন্ধ আছে — ব্রাউজার সেটিংসে অনুমতি দিন।'); return; }
   w.document.write(html); w.document.close(); w.focus(); w.print();
 });
+
+// ---- খসড়া Repdoc-এ সংরক্ষণ (Phase 1 API: lib/vwb_applications.php) ----
+// ফরমের ঘর → API-র নাম (vwb_app_field_map + extension/govt-field-map.js —
+// কোনো নাম বানানো নয়)। OTP-র ঘর (applicationType/shopNumber) ও হিসাব করা
+// বয়স API-তে যায় না; OTP কোড / ক্যাপচা টোকেনও পাঠানো হয় না।
+// সফল হলে বিস্তারিত পাতায় (view.php?id=) যাবে, না হলে তালিকায়।
+const VWB_APPS_API = 'lib/vwb_applications.php';
+function collectApiFields(){
+  const val = id => { const el = $(id); return el ? el.value : ''; };
+  const chk = id => { const el = $(id); return el && el.checked ? '1' : '0'; };
+  const radio = name => { const c = document.querySelector('input[name="'+name+'"]:checked'); return c ? c.value : ''; };
+  const fields = {
+    applicationNumber: val('applicationNumber'),
+    applicantNameEn: val('applicantNameEn'),
+    applicationNid: val('applicationNid'),
+    applicationDob: val('applicationDob'),
+    declarationAccepted: chk('declarationAccepted'),
+    applicantNameBan: val('applicantNameBan'),
+    fatherName: val('fatherName'),
+    motherName: val('motherName'),
+    guardianType: radio('guardianType'),
+    parentsName: val('parentsName'),
+    religion: val('ddReligion'),
+    divisionIdPresent: val('ddDivisionPresent'),
+    districtIdPresent: val('ddDistrictPresent'),
+    upazilaIdPresent: val('ddUpazilaPresent'),
+    unionIdPresent: val('ddUnionPresent'),
+    ddWardPresent: val('ddWardPresent'),
+    ddVillagePresent: villageValue('Present'),
+    tbPresentPostalCode: val('tbPresentPostalCode'),
+    tbPresentAddress: val('tbPresentAddress'),
+    sameAsPresent: chk('sameAsPresent'),
+    divisionId: val('ddDivision'),
+    districtId: val('ddDistrict'),
+    upazilaId: val('ddUpazila'),
+    unionId: val('ddUnion'),
+    ddWard: val('ddWard'),
+    ddVillage: villageValue(''),
+    tbPermanentPostalCode: val('tbPermanentPostalCode'),
+    tbPermanentAddress: val('tbPermanentAddress'),
+    familyMember: val('ddFamilymember'),
+    familyOccupation: val('ddFamilyOccuption'),
+    homeWallType: val('ddHomeWallType'),
+    landSize: val('ddLandSize'),
+    maritalStatus: val('ddMaritalStatus'),
+    paymentTypeId: val('ddApplicantPaymentType') || '2',
+    mobileBankingProviderId: val('ddApplicantMbp'),
+    bankId: val('ddApplicantBank'),
+    branchId: val('ddApplicantBranch'),
+    accountNo: mobileDigits(val('accountNo')),
+    applicantAccountName: val('applicantAccountName'),
+    guarantee: chk('guarantee'),
+    agreement: chk('agreement'),
+  };
+  ['isAnyGovsubsidy','permanentIncome','hasToilet','hasElectricityInVill','hasElectricity','hasFan','hasTubewell','childGoToSchool','hasUnmarriedGirl','hasAbnormalChild','hasAcidSurvivor','isMigrantWoman'].forEach(n=>{ fields[n] = radio(n); });
+  return fields;
+}
+async function vwbAppsApiPost(action, body){
+  const res = await fetch(VWB_APPS_API + '?action=' + encodeURIComponent(action), {method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify(body || {})});
+  let j = null;
+  try{ j = await res.json(); }catch(e){ /* raw response */ }
+  if(j === null) throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি (HTTP '+res.status+')।');
+  return j;
+}
+let vwbSavedAppId = 0; // এই পাতায় একবার সংরক্ষণ হলে পরের সংরক্ষণ আপডেট হবে
+async function saveDraftToServer(){
+  // পরিচয়ের মূল ঘরগুলো আগে যাচাই (API-র নিয়মই — NID, জন্মতারিখ, মোবাইল, নাম)
+  let ok = true;
+  ok = checkMobileInput($('applicationNumber'),'applicationNumberError',true) && ok;
+  if(!$('applicantNameEn').value.trim() && !$('applicantNameBan').value.trim()){
+    setErr('applicantNameEnError','আবেদনকারীর নাম (বাংলা অথবা ইংরেজি) দিন।'); markInvalid($('applicantNameEn'), true); ok=false;
+  } else { setErr('applicantNameEnError',''); markInvalid($('applicantNameEn'), false); }
+  ok = checkNid() && ok;
+  ok = checkDob(true) && ok;
+  if(!ok){ document.querySelector('.err:not(:empty)')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  const btn = $('btnSaveDraft');
+  btn.disabled = true;
+  const oldHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="material-symbols-outlined">save</span> সংরক্ষণ হচ্ছে…';
+  setErr('saveDraftError', '');
+  try{
+    const metaRes = await fetch(VWB_APPS_API + '?action=meta', {credentials:'same-origin'});
+    const meta = await metaRes.json().catch(()=>null);
+    const csrf = meta && meta.csrf_token;
+    if(!csrf) throw new Error('নিরাপত্তা টোকেন পাওয়া যায়নি। পাতা রিফ্রেশ করে আবার চেষ্টা করুন।');
+    const body = {csrf_token: csrf, fields: collectApiFields()};
+    if(vwbSavedAppId > 0) body.id = vwbSavedAppId;
+    const j = await vwbAppsApiPost('save', body);
+    if(!j.ok) throw new Error(j.message || 'খসড়া সংরক্ষণ হয়নি।');
+    vwbSavedAppId = j.id;
+    vwbToast('খসড়া সংরক্ষণ হয়েছে — বিস্তারিত পাতায় যাচ্ছি…');
+    const target = (j.id > 0) ? ('view.php?id=' + j.id) : 'list.php';
+    setTimeout(()=>{ window.location.href = target; }, 900);
+  }catch(err){
+    // যাচাই ব্যর্থ হলে API-র বাংলা বার্তা দেখানো হয়, তথ্য যেমন ছিল তেমনই থাকে।
+    setErr('saveDraftError', err && err.message ? err.message : 'খসড়া সংরক্ষণ হয়নি। আবার চেষ্টা করুন।');
+    $('saveDraftError').scrollIntoView({behavior:'smooth', block:'center'});
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+$('btnSaveDraft').addEventListener('click', saveDraftToServer);
 
 // ---- ফরমের খসড়া অটো-সেভ (BDRIS-পদ্ধতি: localStorage; সবসময় চালু) ----
 // OTP কোড, ক্যাপচা টোকেন বা সার্ভার-ভরা লুকানো ঘর কখনো খসড়ায় যায় না।

@@ -182,6 +182,16 @@ function vwb_app_bengali_digits(string $s): string
     );
 }
 
+/** English digits → Bengali digits (for Bangla UI amounts, e.g. ৳৫). */
+function vwb_app_to_bengali_digits(string $s): string
+{
+    return str_replace(
+        ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+        $s
+    );
+}
+
 function vwb_app_clean_nid($v): string
 {
     return preg_replace('/\D+/', '', vwb_app_bengali_digits((string) $v));

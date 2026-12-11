@@ -10,6 +10,22 @@ declare(strict_types=1);
  * role links degrade gracefully.
  */
 
+/* Legacy URLs Google still knows (GSC crawled-not-indexed, Dec 2026):
+ * 301 them to their closest live equivalents instead of a bare 404.
+ * .htaccess cannot carry these — host FTP rejects .htaccess uploads. */
+$__legacyRedirects = [
+    '/jonmo-nibondhon-songsodhon/'          => '/blogs/jonmo-nibondhon-songshodhon-guide/',
+    '/namjari-khoroch/'                     => '/blogs/namjari-mutation-guide/',
+    '/dolil-likhon-shikkha/'                => '/blogs/sokol-doliler-format/',
+    '/land/'                                => '/fee-calculator/',
+    '/land/land-registration-fee-calculator/' => '/fee-calculator/',
+];
+$__reqPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+if (isset($__legacyRedirects[$__reqPath])) {
+    header('Location: https://repdoc.xyz' . $__legacyRedirects[$__reqPath], true, 301);
+    exit;
+}
+
 $status = (int) ($_SERVER['REDIRECT_STATUS'] ?? 404);
 if (!in_array($status, [403, 404], true)) $status = 404;
 http_response_code($status);

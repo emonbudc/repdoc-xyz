@@ -77,7 +77,9 @@ if ($tag) $basePath = 'blogs/tag/' . $tag['slug'] . '/';
 
 $pageQs = [];
 if ($page > 1) $pageQs['page'] = $page;
-if ($sort === 'popular') $pageQs['sort'] = 'popular';
+/* Canonical deliberately excludes sort=popular: the sorted view is the
+   same listing reordered, so it canonicalizes to the plain paginated
+   URL instead of competing as a duplicate (GSC crawled-not-indexed). */
 $selfUrl = repdoc_canonical($basePath) . ($pageQs ? '?' . http_build_query($pageQs) : '');
 
 if ($notFound) {

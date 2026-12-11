@@ -16,7 +16,7 @@ require_once dirname(__DIR__) . '/src/maps.php';
 $self = 'maps.php';
 
 if (repdoc_maps_district(0) === null) {
-    admin_page_start('Mouza Maps', $self);
+    admin_page_start('মৌজা ম্যাপ', $self);
     echo '<div class="alert alert-warning">ম্যানিফেস্ট পাওয়া যায়নি — maps/data/manifest.php নেই।</div>';
     admin_page_end();
     exit;
@@ -81,7 +81,7 @@ foreach ($mouzas as $mouza) {
 }
 $updatedAt = (string) (repdoc_maps_manifest()['updated_at'] ?? '');
 
-admin_page_start('Mouza Maps', $self);
+admin_page_start('মৌজা ম্যাপ', $self);
 ?>
 <?php /* Page styles live in admin-theme.css (.mp-* preview components). */ ?>
 
@@ -104,7 +104,7 @@ admin_page_start('Mouza Maps', $self);
     <form class="mp-toolbar" method="get" action="<?= e($self) ?>">
         <div class="mp-field">
             <label for="div">বিভাগ</label>
-            <select name="div" id="div" onchange="this.form.submit()">
+            <select name="div" id="div">
                 <?php foreach ($divisions as $i => $row): ?>
                     <option value="<?= (int) $i ?>"<?= $i === $divisionIdx ? ' selected' : '' ?>>
                         <?= e((string) $row['bn']) ?><?= $row['en'] !== '' ? ' — ' . e((string) $row['en']) : '' ?>
@@ -114,7 +114,7 @@ admin_page_start('Mouza Maps', $self);
         </div>
         <div class="mp-field">
             <label for="dist">জেলা</label>
-            <select name="dist" id="dist" onchange="this.form.submit()">
+            <select name="dist" id="dist">
                 <?php foreach ($division['districts'] as $row): ?>
                     <option value="<?= (int) $row['idx'] ?>"<?= (int) $row['idx'] === $districtIdx ? ' selected' : '' ?>>
                         <?= e((string) $row['bn']) ?><?= $row['en'] !== '' ? ' — ' . e((string) $row['en']) : '' ?>
@@ -141,7 +141,7 @@ admin_page_start('Mouza Maps', $self);
         <div class="mp-actions">
             <button type="submit" class="btn btn-primary">খুঁজুন</button>
             <?php if ($query !== ''): ?>
-                <a class="btn btn-secondary" href="<?= e($self . '?upazila=' . $upazilaIdx) ?>">রিসেট</a>
+                <a class="btn btn-secondary" href="<?= e($self . '?div=' . $divisionIdx . '&dist=' . $districtIdx . '&upazila=' . $upazilaIdx) ?>">রিসেট</a>
             <?php endif; ?>
         </div>
     </form>
@@ -182,6 +182,7 @@ admin_page_start('Mouza Maps', $self);
                             <a class="mp-sheet"
                                href="<?= e(repdoc_maps_download_url((string) $sheet['id'])) ?>"
                                target="_blank" rel="noopener"
+                               aria-label="<?= e((string) ($mouza['name'] ?? '')) ?> মৌজার শিট <?= e(repdoc_maps_bn_digits((int) ($sheet['sheet'] ?? 1))) ?> ডাউনলোড করুন (নতুন ট্যাবে খুলবে)"
                                title="<?= e((string) ($sheet['file'] ?? '')) ?>">
                                 শিট <?= e(repdoc_maps_bn_digits((int) ($sheet['sheet'] ?? 1))) ?>
                                 <?php if (!empty($sheet['rs'])): ?><span class="tag">RS</span><?php endif; ?>

@@ -54,7 +54,7 @@ if ($secFail > 0) {
     $alerts[] = ['fail', 'সিকিউরিটি সেন্টারে ' . portal_bn_num($secFail) . 'টি সমস্যা চিহ্নিত — বিস্তারিত সেখানে।'];
 }
 
-portal_page_start('Site Portal — ওভারভিউ', 'portal/index.php');
+portal_page_start('সাইট পোর্টাল — ওভারভিউ', 'portal/index.php');
 ?>
 
 <?php if ($alerts !== []): ?>

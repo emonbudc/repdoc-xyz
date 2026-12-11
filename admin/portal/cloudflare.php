@@ -21,7 +21,7 @@ require_once dirname(__DIR__, 2) . '/src/portal/domain_health.php';
 $zone = portal_cf_zone();
 $dns = portal_domain_dns_rows();
 
-portal_page_start('Site Portal — Cloudflare', 'portal/cloudflare.php');
+portal_page_start('সাইট পোর্টাল — Cloudflare', 'portal/cloudflare.php');
 ?>
 
 <?php if ($zone['state'] === 'not-configured'): ?>

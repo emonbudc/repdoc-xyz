@@ -23,7 +23,7 @@ $ssl = portal_domain_ssl();
 $email = portal_domain_email_dns('repdoc.xyz');
 $dns = portal_domain_dns_rows();
 
-portal_page_start('Site Portal — ডোমেইন ও হোস্টিং হেলথ', 'portal/domain.php');
+portal_page_start('সাইট পোর্টাল — ডোমেইন ও হোস্টিং হেলথ', 'portal/domain.php');
 ?>
 
 <div class="stat-grid stat-grid-3">

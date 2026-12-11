@@ -70,17 +70,20 @@ function navord_sanitize(array $posted, array $resolvedSections): array
  * The no-JS path keeps the existing flash + redirect. flash_get()
  * consumes the flash, so it is read only on the live path.
  */
-$navordFinish = static function (string $url): void {
+$navordFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -124,15 +127,15 @@ $navItems = admin_nav_items();
 $sections = admin_nav_sections_resolved($navItems);
 $savedExists = is_file(admin_nav_order_file());
 
-admin_page_start('Sidebar সাজান', 'nav-order.php');
+admin_page_start('সাইডবার সাজান', 'nav-order.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
         <p class="kicker">সিস্টেম ও পোর্টাল</p>
-        <h1 class="admin-title">Sidebar সাজান</h1>
-        <p class="admin-sub">সেকশন ও আইটেমের ক্রম বদলান — ড্র্যাগ করে অথবা ↑ ↓ বোতামে। সংরক্ষণ করলেই সব পেজের সাইডবারে নতুন ক্রম দেখা যাবে।</p>
+        <h1 class="admin-title">সাইডবার সাজান</h1>
+        <p class="admin-sub">সেকশন ও আইটেমের ক্রম বদলান — ড্র্যাগ করে, ↑ ↓ বোতামে, অথবা কীবোর্ডে হ্যান্ডলে ফোকাস করে অ্যারো কী চেপে। সংরক্ষণ করলেই সব পেজের সাইডবারে নতুন ক্রম দেখা যাবে।</p>
     </div>
 </div>
 
@@ -140,8 +143,8 @@ admin_notice();
     <div class="panel-body">
         <p><strong>কীভাবে কাজ করে</strong></p>
         <ul class="admin-sub">
-            <li>Dashboard সবসময় সবার উপরে থাকে — ওটা সরানো যায় না।</li>
-            <li>প্রতিটা সেকশনের পাশের চেভরন চাপলে ভেতরের আইটেমগুলো দেখা যাবে; আইটেমের ক্রমও একইভাবে বদলানো যায়। গ্রুপ আইটেম (যেমন My Union, Site Portal) একসঙ্গে সরবে।</li>
+            <li>ড্যাশবোর্ড সবসময় সবার উপরে থাকে — ওটা সরানো যায় না।</li>
+            <li>প্রতিটা সেকশনের পাশের চেভরন চাপলে ভেতরের আইটেমগুলো দেখা যাবে; আইটেমের ক্রমও একইভাবে বদলানো যায়। গ্রুপ আইটেম (যেমন আমার ইউনিয়ন, সাইট পোর্টাল) একসঙ্গে সরবে।</li>
             <li>টুলস ও জেনারেটর সেকশনের ভেতরের সাব-ক্যাটাগরি (NID, BDRIS ইত্যাদি) ও সেগুলোর টুলের ক্রম টুল রেজিস্ট্রি থেকে আসে — এই পেজে তা বদলানো যায় না।</li>
             <li>নতুন কোনো পেজ বা টুল যোগ হলে তা নিজের সেকশনের শেষে নিজে থেকেই এসে যাবে — হারিয়ে যাবে না।</li>
         </ul>
@@ -163,7 +166,7 @@ admin_notice();
             <?php
             $secKey = (string) $section['key'];
             $isTop = $secKey === 'top';
-            $secLabel = $isTop ? 'Dashboard' : (string) $section['label'];
+            $secLabel = $isTop ? 'ড্যাশবোর্ড' : (string) $section['label'];
             $secIcon = $isTop ? 'dashboard' : (string) ($section['icon'] ?? 'folder');
             ?>
             <li class="navord-section" data-section="<?= e($secKey) ?>">
@@ -171,7 +174,7 @@ admin_notice();
                     <?php if ($isTop): ?>
                         <span class="navord-handle" aria-hidden="true"><span class="material-icons">lock</span></span>
                     <?php else: ?>
-                        <button type="button" class="navord-handle" data-drag-handle aria-label="<?= e($secLabel) ?> — ড্র্যাগ করুন">
+                        <button type="button" class="navord-handle" data-drag-handle aria-label="<?= e($secLabel) ?> — ড্র্যাগ করুন, অথবা অ্যারো কী দিয়ে সরান">
                             <span class="material-icons" aria-hidden="true">drag_indicator</span>
                         </button>
                     <?php endif; ?>
@@ -202,7 +205,7 @@ admin_notice();
                                 ?>
                                 <li class="navord-item" data-item="<?= e((string) $itemKey) ?>">
                                     <div class="navord-row">
-                                        <button type="button" class="navord-handle" data-drag-handle aria-label="<?= e((string) $item['label']) ?> — ড্র্যাগ করুন">
+                                        <button type="button" class="navord-handle" data-drag-handle aria-label="<?= e((string) $item['label']) ?> — ড্র্যাগ করুন, অথবা অ্যারো কী দিয়ে সরান">
                                             <span class="material-icons" aria-hidden="true">drag_indicator</span>
                                         </button>
                                         <span class="material-icons navord-ic" aria-hidden="true"><?= e((string) ($item['icon'] ?? 'link')) ?></span>
@@ -274,20 +277,80 @@ admin_notice();
     /* ↑ / ↓ buttons — move the row inside its own list only. The locked
        Dashboard row is a plain <li> without move buttons, but it shares
        the sections list: moving the second row up must not pass it. */
+    var liveNote = document.createElement('p');
+    liveNote.className = 'admin-sr-only';
+    liveNote.setAttribute('aria-live', 'polite');
+    form.insertBefore(liveNote, form.firstChild);
+
+    function moveRow(row, dir, focusEl) {
+        if (!row) return false;
+        var moved = false;
+        if (dir === 'up') {
+            var prev = row.previousElementSibling;
+            if (prev && !prev.querySelector('.is-locked')) {
+                row.parentElement.insertBefore(row, prev);
+                moved = true;
+            }
+        } else {
+            var next = row.nextElementSibling;
+            if (next) {
+                row.parentElement.insertBefore(next, row);
+                moved = true;
+            }
+        }
+        refreshAll();
+        if (moved) {
+            var nameEl = row.querySelector('.navord-name');
+            var rows = row.parentElement.children;
+            liveNote.textContent = (nameEl ? nameEl.textContent : '') + ' এখন '
+                + (Array.prototype.indexOf.call(rows, row) + 1) + ' নম্বরে।';
+        }
+        /* Focus must survive the move: if the pressed button just became
+           disabled at the edge, hand focus to its pair (or the handle). */
+        if (focusEl) {
+            if (!focusEl.disabled) focusEl.focus();
+            else {
+                var pair = row.querySelector('[data-move="' + (dir === 'up' ? 'down' : 'up') + '"]')
+                    || row.querySelector('[data-drag-handle]');
+                if (pair) pair.focus();
+            }
+        }
+        return moved;
+    }
+
     document.querySelectorAll('[data-move]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            var row = btn.closest('.navord-section, .navord-item');
-            if (!row) return;
-            var dir = btn.getAttribute('data-move');
-            if (dir === 'up') {
-                var prev = row.previousElementSibling;
-                if (prev && !prev.querySelector('.is-locked')) row.parentElement.insertBefore(row, prev);
-            } else {
-                var next = row.nextElementSibling;
-                if (next) row.parentElement.insertBefore(next, row);
+            moveRow(btn.closest('.navord-section, .navord-item'), btn.getAttribute('data-move'), btn);
+        });
+    });
+
+    /* Keyboard: ArrowUp/ArrowDown on the drag handle or a move button
+       moves the row (the handle alone did nothing from the keyboard);
+       Home/End jump to the ends of the list. */
+    form.addEventListener('keydown', function (ev) {
+        if (['ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(ev.key) === -1) return;
+        var el = ev.target.closest ? ev.target.closest('[data-drag-handle], [data-move]') : null;
+        if (!el) return;
+        var row = el.closest('.navord-section, .navord-item');
+        if (!row) return;
+        ev.preventDefault();
+        if (ev.key === 'ArrowUp') moveRow(row, 'up', el);
+        else if (ev.key === 'ArrowDown') moveRow(row, 'down', el);
+        else {
+            var list = row.parentElement;
+            if (ev.key === 'Home') {
+                var first = list.firstElementChild;
+                if (first && first.querySelector('.is-locked')) first = first.nextElementSibling;
+                if (first && first !== row) list.insertBefore(row, first);
+            } else if (list.lastElementChild !== row) {
+                list.appendChild(row);
             }
             refreshAll();
-        });
+            var nameEl = row.querySelector('.navord-name');
+            liveNote.textContent = (nameEl ? nameEl.textContent : '') + ' এখন '
+                + (Array.prototype.indexOf.call(list.children, row) + 1) + ' নম্বরে।';
+            if (!el.disabled) el.focus();
+        }
     });
 
     /* Expand / collapse a section's item list. */

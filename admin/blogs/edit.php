@@ -65,6 +65,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($path !== '') $data['cover_image'] = $path;
             else { $notice = 'কভার ছবি আপলোড করা যায়নি (JPG/PNG/WebP, সর্বোচ্চ 5 MB)। বাকি তথ্য সংরক্ষণের চেষ্টা চলছে।'; $noticeOk = false; }
         }
+        if (trim($data['title']) === '') {
+            $notice = 'পোস্টের শিরোনাম দিন।';
+            $noticeOk = false;
+            if (admin_live_request()) {
+                admin_live_json(['ok' => false, 'message' => $notice, 'field' => 'title']);
+            }
+            $post = array_merge((array) $post, $data);
+        } else {
         $savedId = blog_admin_save_post($data, $id);
         if ($savedId > 0) {
             /* Live (Ajax) finish for data-live forms: JSON + page refresh,
@@ -85,6 +93,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($notice === '') { $notice = 'সংরক্ষণ করা যায়নি।'; $noticeOk = false; }
         $post = array_merge((array) $post, $data);
         $id = $savedId;
+        }
     }
     if (admin_live_request()) {
         admin_live_json(['ok' => false, 'message' => $notice !== '' ? $notice : 'সংরক্ষণ করা যায়নি।']);
@@ -105,12 +114,12 @@ if ($post) {
 $categories = blog_categories(false);
 $v = fn(string $k) => e((string) ($post[$k] ?? ''));
 
-admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — নতুন পোস্ট', 'blogs/edit.php');
+admin_page_start($post ? 'ব্লগ — পোস্ট এডিট' : 'ব্লগ — নতুন পোস্ট', 'blogs/edit.php');
 ?>
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Blog</p>
+        <p class="kicker">ব্লগ</p>
         <h1 class="admin-title"><?= $post ? 'পোস্ট এডিট' : 'নতুন পোস্ট' ?></h1>
         <p class="admin-sub">শিরোনাম, লেখা, কভার, ট্যাগ ও SEO — সব এক ফর্মে। কভার ছাড়া লেখার ভিতরে ছবি নয় (প্রচ্ছদই একমাত্র ছবি)।</p>
     </div>
@@ -191,7 +200,7 @@ admin_page_start($post ? 'Blog — পোস্ট এডিট' : 'Blog — ন
                     <div class="field" id="sched-wrap" hidden><label for="f-sched">প্রকাশের সময় (নির্ধারিত)</label>
                         <input type="datetime-local" id="f-sched" name="scheduled_at" value="<?= e(str_replace(' ', 'T', substr((string) ($post['published_at'] ?? ''), 0, 16))) ?>">
                     </div>
-                    <div class="field"><label for="f-slug">Slug (ইংরেজি, ছোট)</label>
+                    <div class="field"><label for="f-slug">স্লাগ (ইংরেজি, ছোট)</label>
                         <input type="text" name="slug" id="f-slug" value="<?= $v('slug') ?>" placeholder="খালি রাখলে শিরোনাম থেকে তৈরি হবে">
                     </div>
                     <div class="field"><label for="f-category">ক্যাটাগরি</label>
@@ -261,8 +270,13 @@ tinymce.init({
     ed.ui.registry.addButton('blogCallout', {
       text: 'কলআউট', tooltip: 'টিপস/সতর্কতা কলআউট বক্স যোগ করুন',
       onAction: function () {
-        var warn = confirm('সতর্কতা (হলুদ) কলআউট চান? OK = সতর্কতা, Cancel = টিপস (নীল)');
-        ed.insertContent('<div class="blog-callout' + (warn ? ' blog-callout-warn' : '') + '"><strong>' + (warn ? 'সতর্কতা:' : 'টিপস:') + '</strong> এখানে লিখুন</div><p></p>');
+        var insert = function (warn) {
+          ed.insertContent('<div class="blog-callout' + (warn ? ' blog-callout-warn' : '') + '"><strong>' + (warn ? 'সতর্কতা:' : 'টিপস:') + '</strong> এখানে লিখুন</div><p></p>');
+          ed.focus();
+        };
+        if (window.repdocConfirm) {
+          repdocConfirm('কোন ধরনের কলআউট যোগ করবেন?', { title: 'কলআউট বেছে নিন', okLabel: 'সতর্কতা (হলুদ)', cancelLabel: 'টিপস (নীল)' }).then(insert);
+        } else { insert(false); }
       }
     });
     ed.ui.registry.addButton('blogFaq', {
@@ -323,11 +337,22 @@ if (!postId) {
   var key = 'blog_draft_new';
   try {
     var saved = JSON.parse(localStorage.getItem(key) || 'null');
-    if (saved && confirm('আগের অসংরক্ষিত খসড়া পাওয়া গেছে — ফিরিয়ে আনবেন?')) {
-      document.getElementById('f-title').value = saved.title || '';
-      document.getElementById('f-excerpt').value = saved.excerpt || '';
-      if (window.tinymce) tinymce.get('f-content').setContent(saved.content || '');
-      seoPrev();
+    if (saved && (saved.title || saved.content)) {
+      /* Shell confirm is defined after this script — wait for DOM ready. */
+      document.addEventListener('DOMContentLoaded', function () {
+        var restore = function (yes) {
+          if (!yes) return;
+          document.getElementById('f-title').value = saved.title || '';
+          document.getElementById('f-excerpt').value = saved.excerpt || '';
+          var editor = window.tinymce ? tinymce.get('f-content') : null;
+          if (editor) editor.setContent(saved.content || '');
+          else document.getElementById('f-content').value = saved.content || '';
+          seoPrev();
+        };
+        if (window.repdocConfirm) {
+          repdocConfirm('আগের অসংরক্ষিত খসড়া পাওয়া গেছে — ফিরিয়ে আনবেন?', { okLabel: 'ফিরিয়ে আনুন', cancelLabel: 'না, নতুন করে লিখব' }).then(restore);
+        }
+      });
     }
   } catch (e) {}
   setInterval(function () {
@@ -340,7 +365,11 @@ if (!postId) {
       document.getElementById('autosave-note').textContent = 'খসড়া এই ব্রাউজারে অটো-সেভ হয়েছে: ' + new Date().toLocaleTimeString();
     } catch (e) {}
   }, 30000);
-  document.getElementById('blog-edit-form').addEventListener('submit', function(){ try { localStorage.removeItem(key); } catch(e){} });
+  /* Clear the autosaved draft only after a confirmed save — a failed
+     submit must not destroy the only copy. */
+  document.addEventListener('repdoc:live-applied', function (ev) {
+    if ((ev.detail || {}).ok) { try { localStorage.removeItem(key); } catch(e){} }
+  });
 }
 </script>
 

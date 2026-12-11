@@ -18,6 +18,7 @@ blog_ensure_tables();
 $db = repdoc_db();
 $notice = '';
 $noticeOk = true;
+$fieldErrors = [];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $db) {
     if (!csrf_verify((string) ($_POST['csrf_token'] ?? ''))) {
@@ -41,7 +42,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $db) {
                        ->execute([$slug, $name, $desc, $sort]);
                 }
                 $notice = 'ক্যাটাগরি সংরক্ষিত হয়েছে।';
-            } else { $notice = 'নাম ও slug দরকার।'; $noticeOk = false; }
+            } else {
+                $notice = 'নাম ও স্লাগ দরকার।'; $noticeOk = false;
+                if ($name === '') $fieldErrors['name_bn'] = 'ক্যাটাগরির নাম দিন।';
+                if ($slug === '') $fieldErrors['slug'] = 'স্লাগ দিন (ইংরেজি অক্ষরে)।';
+            }
         } elseif ($action === 'delete') {
             $cid = (int) ($_POST['id'] ?? 0);
             $used = (int) $db->query("SELECT COUNT(*) FROM blog_posts WHERE category_id = $cid")->fetchColumn();
@@ -61,12 +66,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $db) {
        the admin/subscriptions.php precedent. The no-JS path keeps the
        existing in-page notice. */
     if (admin_live_request()) {
-        admin_live_json([
-            'ok'      => $notice !== '' && $noticeOk,
+        $payload = [
+            'ok'      => $notice !== '' && $noticeOk && $fieldErrors === [],
             'message' => $notice !== '' ? $notice : 'কিছুই বদলায়নি — আবার চেষ্টা করুন।',
             'refresh' => true,
             'url'     => 'blogs/categories.php',
-        ]);
+        ];
+        if ($fieldErrors !== []) $payload['fields'] = $fieldErrors;
+        admin_live_json($payload);
     }
 }
 
@@ -77,12 +84,12 @@ if (isset($_GET['edit'])) {
     foreach ($categories as $c) if ((int) $c['id'] === (int) $_GET['edit']) $edit = $c;
 }
 
-admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'blogs/categories.php');
+admin_page_start('ব্লগ — ক্যাটাগরি ও ট্যাগ', 'blogs/categories.php');
 ?>
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Blog</p>
+        <p class="kicker">ব্লগ</p>
         <h1 class="admin-title">ক্যাটাগরি ও ট্যাগ</h1>
         <p class="admin-sub">ব্লগের ক্যাটাগরি ও ট্যাগ ব্যবস্থাপনা।</p>
     </div>
@@ -105,21 +112,21 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
         <?php else: ?>
         <div class="table-wrap">
         <table class="admin-table admin-table--cards">
-            <thead><tr><th>নাম</th><th>Slug</th><th>বর্ণনা</th><th class="num">পোস্ট</th><th>অ্যাকশন</th></tr></thead>
+            <thead><tr><th>নাম</th><th>স্লাগ</th><th>বর্ণনা</th><th class="num">পোস্ট</th><th>অ্যাকশন</th></tr></thead>
             <tbody>
             <?php foreach ($categories as $c): ?>
                 <tr>
                     <td class="admin-cell-title"><span class="cell-name"><?= e((string) $c['name_bn']) ?></span></td>
-                    <td data-label="Slug"><?= e((string) $c['slug']) ?></td>
+                    <td data-label="স্লাগ"><?= e((string) $c['slug']) ?></td>
                     <td class="wrap" data-label="বর্ণনা"><?= e(mb_strimwidth((string) $c['description'], 0, 120, '…')) ?></td>
                     <td class="num" data-label="পোস্ট"><?= (int) ($c['post_count'] ?? 0) ?></td>
                     <td class="admin-actions">
                         <span class="admin-row-actions">
-                            <a class="btn btn-ghost btn-sm" href="?edit=<?= (int) $c['id'] ?>">এডিট</a>
+                            <a class="btn btn-ghost btn-sm" href="blogs/categories.php?edit=<?= (int) $c['id'] ?>">এডিট</a>
                             <a class="btn btn-ghost btn-sm" href="../../blogs/category/<?= e((string) $c['slug']) ?>/" target="_blank" rel="noopener">দেখুন</a>
                             <form method="post" data-live>
                                 <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-                                <span class="admin-row-actions"><button type="submit" class="btn btn-danger btn-sm" data-confirm="ক্যাটাগরিটি মুছতে চান?" data-confirm-danger>মুছুন</button></span>
+                                <span class="admin-row-actions"><button type="submit" class="btn btn-danger btn-sm" data-confirm="«<?= e((string) $c['name_bn']) ?>» ক্যাটাগরিটি মুছতে চান?" data-confirm-danger>মুছুন</button></span>
                             </form>
                         </span>
                     </td>
@@ -138,9 +145,9 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
         <form method="post" id="blog-cat-form" data-live>
             <?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) ($edit['id'] ?? 0) ?>">
             <div class="field"><label for="c-name">নাম (বাংলা)</label><input type="text" id="c-name" name="name_bn" required value="<?= e((string) ($edit['name_bn'] ?? '')) ?>"></div>
-            <div class="field"><label for="c-slug">Slug (ইংরেজি)</label><input type="text" id="c-slug" name="slug" value="<?= e((string) ($edit['slug'] ?? '')) ?>"></div>
-            <div class="field"><label for="c-desc">Description (বাংলা — SEO)</label><textarea id="c-desc" name="description" rows="3"><?= e((string) ($edit['description'] ?? '')) ?></textarea></div>
-            <div class="field"><label for="c-sort">ক্রম (sort order)</label><input type="number" id="c-sort" name="sort_order" value="<?= (int) ($edit['sort_order'] ?? 0) ?>"></div>
+            <div class="field"><label for="c-slug">স্লাগ (ইংরেজি)</label><input type="text" id="c-slug" name="slug" value="<?= e((string) ($edit['slug'] ?? '')) ?>"></div>
+            <div class="field"><label for="c-desc">বর্ণনা (বাংলা — SEO)</label><textarea id="c-desc" name="description" rows="3"><?= e((string) ($edit['description'] ?? '')) ?></textarea></div>
+            <div class="field"><label for="c-sort">ক্রম</label><input type="number" id="c-sort" name="sort_order" value="<?= (int) ($edit['sort_order'] ?? 0) ?>"></div>
             <div class="field">
                 <button class="btn btn-primary" type="submit">সংরক্ষণ করুন</button>
                 <?php if ($edit): ?><a class="btn btn-ghost" href="blogs/categories.php">বাতিল</a><?php endif; ?>
@@ -163,7 +170,7 @@ admin_page_start('Blog — ক্যাটাগরি ও ট্যাগ', 'bl
         <div class="adm-stat-chips">
         <?php foreach ($tags as $t): ?>
             <span class="adm-chip adm-chip-cat">#<?= e((string) $t['name']) ?>
-            <form method="post" data-live><?= csrf_field() ?><input type="hidden" name="action" value="delete_tag"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>"><button type="submit" class="admin-icon-btn is-danger" data-confirm="ট্যাগটি মুছতে চান?" data-confirm-danger title="মুছুন" aria-label="ট্যাগ মুছুন: <?= e((string) $t['name']) ?>"><span class="material-icons" aria-hidden="true">close</span></button></form></span>
+            <form method="post" data-live><?= csrf_field() ?><input type="hidden" name="action" value="delete_tag"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>"><button type="submit" class="admin-icon-btn is-danger" data-confirm="«<?= e((string) $t['name']) ?>» ট্যাগটি মুছতে চান?" data-confirm-danger title="মুছুন" aria-label="ট্যাগ মুছুন: <?= e((string) $t['name']) ?>"><span class="material-icons" aria-hidden="true">close</span></button></form></span>
         <?php endforeach; ?>
         </div>
         <?php endif; ?>

@@ -19,17 +19,20 @@ require_once __DIR__ . '/includes/layout.php';
  * The no-JS path keeps the existing flash + redirect. flash_get()
  * consumes the flash, so it is read only on the live path.
  */
-$assignFinish = static function (string $url): void {
+$assignFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -55,7 +58,7 @@ if ($db) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
         $assignFinish('ad-assignments.php');
     }
 
@@ -73,18 +76,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         $end = trim((string) ($_POST['end_date'] ?? ''));
 
         if ($adId < 1 || $positionId < 1) {
-            flash_set('error', 'Select both an ad and a position.');
-            $assignFinish('ad-assignments.php');
+            $fieldErrors = [];
+            if ($adId < 1) $fieldErrors['ad_id'] = 'বিজ্ঞাপন বেছে নিন।';
+            if ($positionId < 1) $fieldErrors['position_id'] = 'প্লেসমেন্ট বেছে নিন।';
+            flash_set('error', 'বিজ্ঞাপন ও প্লেসমেন্ট দুটোই বেছে নিন।');
+            $assignFinish('ad-assignments.php', $fieldErrors);
         }
 
         if ($id > 0) {
             $st = $db->prepare('UPDATE ad_assignments SET ad_id = ?, position_id = ?, page_slug = ?, device_type = ?, is_enabled = ?, priority = ?, rotation_weight = ?, start_date = ?, end_date = ? WHERE id = ?');
             $st->execute([$adId, $positionId, $pageSlug, $deviceType, $enabled, $priority, $weight, $start !== '' ? $start : null, $end !== '' ? $end : null, $id]);
-            flash_set('ok', 'Assignment updated.');
+            flash_set('ok', 'অ্যাসাইনমেন্ট হালনাগাদ হয়েছে।');
         } else {
             $st = $db->prepare('INSERT INTO ad_assignments (ad_id, position_id, page_slug, device_type, is_enabled, priority, rotation_weight, start_date, end_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $st->execute([$adId, $positionId, $pageSlug, $deviceType, $enabled, $priority, $weight, $start !== '' ? $start : null, $end !== '' ? $end : null, date('Y-m-d H:i:s')]);
-            flash_set('ok', 'Assignment created.');
+            flash_set('ok', 'অ্যাসাইনমেন্ট তৈরি হয়েছে।');
         }
         $assignFinish('ad-assignments.php');
     }
@@ -94,48 +100,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         if ($id > 0) {
             $st = $db->prepare('DELETE FROM ad_assignments WHERE id = ?');
             $st->execute([$id]);
-            flash_set('ok', 'Assignment deleted.');
+            flash_set('ok', 'অ্যাসাইনমেন্ট মুছে ফেলা হয়েছে।');
         }
         $assignFinish('ad-assignments.php');
     }
 }
 
-admin_page_start('Ad Assignments', 'ad-assignments.php');
+admin_page_start('বিজ্ঞাপন অ্যাসাইনমেন্ট', 'ad-assignments.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Monetization</p>
-        <h1 class="admin-title">Ad Assignments</h1>
-        <p class="admin-sub">Link ads to slots and control where they show.</p>
+        <p class="kicker">বিজ্ঞাপন</p>
+        <h1 class="admin-title">বিজ্ঞাপন অ্যাসাইনমেন্ট</h1>
+        <p class="admin-sub">বিজ্ঞাপনকে প্লেসমেন্টের সঙ্গে যুক্ত করুন ও কোথায় দেখাবে তা নিয়ন্ত্রণ করুন।</p>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Database connection unavailable.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।</div>
 <?php else: ?>
 
 <form class="panel" id="assign-form" method="post" action="ad-assignments.php" data-live>
-    <div class="panel-head">Create assignment</div>
+    <div class="panel-head">নতুন অ্যাসাইনমেন্ট</div>
     <div class="panel-body">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="save-assignment">
 
         <div class="field-row">
             <div class="field">
-                <label for="ad-id">Ad</label>
+                <label for="ad-id">বিজ্ঞাপন</label>
                 <select id="ad-id" name="ad_id" required>
-                    <option value="">Choose an ad</option>
+                    <option value="">বিজ্ঞাপন বেছে নিন</option>
                     <?php foreach ($ads as $ad): ?>
                         <option value="<?= (int) $ad['id'] ?>"><?= e((string) $ad['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="field">
-                <label for="position-id">Position</label>
+                <label for="position-id">প্লেসমেন্ট</label>
                 <select id="position-id" name="position_id" required>
-                    <option value="">Choose a position</option>
+                    <option value="">প্লেসমেন্ট বেছে নিন</option>
                     <?php foreach ($positions as $pos): ?>
                         <option value="<?= (int) $pos['id'] ?>"><?= e((string) $pos['name']) ?></option>
                     <?php endforeach; ?>
@@ -145,89 +151,89 @@ admin_notice();
 
         <div class="field-row">
             <div class="field">
-                <label for="page-slug">Page slug</label>
-                <input id="page-slug" type="text" name="page_slug" value="all" placeholder="all or home">
+                <label for="page-slug">পেজ স্লাগ</label>
+                <input id="page-slug" type="text" name="page_slug" value="all" placeholder="all অথবা home">
             </div>
             <div class="field">
-                <label for="device-type">Device</label>
+                <label for="device-type">ডিভাইস</label>
                 <select id="device-type" name="device_type">
-                    <option value="all">All</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
+                    <option value="all">সব</option>
+                    <option value="desktop">ডেস্কটপ</option>
+                    <option value="mobile">মোবাইল</option>
                 </select>
             </div>
         </div>
 
         <div class="field-row">
             <div class="field">
-                <label for="priority">Priority</label>
+                <label for="priority">অগ্রাধিকার</label>
                 <input id="priority" type="number" name="priority" min="1" max="100" value="10">
             </div>
             <div class="field">
-                <label for="rotation-weight">Rotation weight</label>
+                <label for="rotation-weight">রোটেশন ওজন</label>
                 <input id="rotation-weight" type="number" name="rotation_weight" min="1" max="100" value="10">
             </div>
             <div class="field">
-                <label for="is-enabled">Enabled</label>
+                <label for="is-enabled">চালু</label>
                 <span class="adm-switch"><input id="is-enabled" type="checkbox" name="is_enabled" value="1" checked><span class="track" aria-hidden="true"></span></span>
             </div>
         </div>
 
         <div class="field-row">
             <div class="field">
-                <label for="start-date">Start date</label>
+                <label for="start-date">শুরুর তারিখ</label>
                 <input id="start-date" type="datetime-local" name="start_date">
             </div>
             <div class="field">
-                <label for="end-date">End date</label>
+                <label for="end-date">শেষের তারিখ</label>
                 <input id="end-date" type="datetime-local" name="end_date">
             </div>
         </div>
 
         <div class="ad-form-actions">
-            <button type="submit" class="btn btn-primary">Save assignment</button>
+            <button type="submit" class="btn btn-primary">অ্যাসাইনমেন্ট সেভ করুন</button>
         </div>
     </div>
 </form>
 
 <div class="panel">
-    <div class="panel-head">All assignments</div>
+    <div class="panel-head">সব অ্যাসাইনমেন্ট</div>
     <div class="panel-body">
         <?php if (empty($assignments)): ?>
             <div class="admin-empty">
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">link</span></div>
-                <div class="ae-title">No assignments yet</div>
-                <div class="ae-text">Link an ad to a placement with the form above.</div>
-                <a class="btn btn-primary btn-sm" href="#assign-form">Create your first assignment</a>
+                <div class="ae-title">এখনো কোনো অ্যাসাইনমেন্ট নেই</div>
+                <div class="ae-text">উপরের ফর্ম দিয়ে বিজ্ঞাপনকে প্লেসমেন্টের সঙ্গে যুক্ত করুন।</div>
+                <a class="btn btn-primary btn-sm" href="#assign-form">প্রথম অ্যাসাইনমেন্ট তৈরি করুন</a>
             </div>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
-                            <th>Ad</th>
-                            <th>Position</th>
-                            <th>Page</th>
-                            <th>Device</th>
-                            <th>Enabled</th>
-                            <th>Actions</th>
+                            <th>বিজ্ঞাপন</th>
+                            <th>প্লেসমেন্ট</th>
+                            <th>পেজ</th>
+                            <th>ডিভাইস</th>
+                            <th>অবস্থা</th>
+                            <th>অ্যাকশন</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($assignments as $row): ?>
                             <tr>
                                 <td class="admin-cell-title"><span class="cell-name"><?= e((string) ($row['ad_name'] ?? '—')) ?></span></td>
-                                <td data-label="Position"><span class="cell-sub"><?= e((string) ($row['position_name'] ?? $row['position_slug'] ?? '—')) ?></span></td>
-                                <td data-label="Page"><span class="admin-chip-status is-muted"><?= e((string) ($row['page_slug'] ?? 'all')) ?></span></td>
-                                <td data-label="Device"><span class="admin-chip-status is-muted"><?= e((string) ($row['device_type'] ?? 'all')) ?></span></td>
-                                <td data-label="Enabled"><span class="admin-chip-status <?= ((int) $row['is_enabled']) === 1 ? 'is-approved' : 'is-muted' ?>"><?= ((int) $row['is_enabled']) === 1 ? 'Enabled' : 'Disabled' ?></span></td>
+                                <td data-label="প্লেসমেন্ট"><span class="cell-sub"><?= e((string) ($row['position_name'] ?? $row['position_slug'] ?? '—')) ?></span></td>
+                                <td data-label="পেজ"><span class="admin-chip-status is-muted"><?= e(($row['page_slug'] ?? 'all') === 'all' ? 'সব পেজ' : (string) $row['page_slug']) ?></span></td>
+                                <td data-label="ডিভাইস"><span class="admin-chip-status is-muted"><?= e(['all' => 'সব ডিভাইস', 'desktop' => 'ডেস্কটপ', 'mobile' => 'মোবাইল'][(string) ($row['device_type'] ?? 'all')] ?? (string) $row['device_type']) ?></span></td>
+                                <td data-label="অবস্থা"><span class="admin-chip-status <?= ((int) $row['is_enabled']) === 1 ? 'is-approved' : 'is-muted' ?>"><?= ((int) $row['is_enabled']) === 1 ? 'চালু' : 'বন্ধ' ?></span></td>
                                 <td class="admin-actions">
                                     <span class="admin-row-actions">
-                                        <form method="post" action="ad-assignments.php" data-live data-confirm="এই অ্যাসাইনমেন্টটি মুছে ফেলবেন?" data-confirm-danger>
+                                        <form method="post" action="ad-assignments.php" data-live data-confirm="«<?= e((string) ($row['ad_name'] ?? '—')) ?>» বিজ্ঞাপনের এই অ্যাসাইনমেন্টটি মুছে ফেলবেন?" data-confirm-danger>
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="delete-assignment">
                                             <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                            <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
                                         </form>
                                     </span>
                                 </td>

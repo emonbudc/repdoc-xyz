@@ -60,62 +60,62 @@ if ($db) {
     }
 }
 
-admin_page_start('Sent Emails', 'emails.php');
+admin_page_start('পাঠানো ইমেইল', 'emails.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Logs</p>
-        <h1 class="admin-title">Sent Emails</h1>
+        <p class="kicker">লগ</p>
+        <h1 class="admin-title">পাঠানো ইমেইল</h1>
         <p class="admin-sub">সিস্টেমের পাঠানো সব ইমেইলের লগ — ডেলিভারি ও ব্যর্থতা একসাথে।</p>
     </div>
     <?php if ($view !== null): ?>
-        <a class="btn btn-secondary" href="emails.php">Back to all emails</a>
+        <a class="btn btn-secondary" href="emails.php">সব ইমেইলে ফিরুন</a>
     <?php endif; ?>
 </div>
 
 <div class="stat-grid">
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-mail"/></svg></span>
-        <span class="stat-text"><span class="k">Total sent</span><span class="v"><?= number_format($total) ?></span><span class="s"><?= number_format($todayCount) ?> today</span></span>
+        <span class="stat-text"><span class="k">মোট পাঠানো</span><span class="v"><?= number_format($total) ?></span><span class="s">আজ <?= number_format($todayCount) ?>টি</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
-        <span class="stat-text"><span class="k">Delivered to mailer</span><span class="v"><?= number_format($sentCount) ?></span><span class="s">accepted by the server</span></span>
+        <span class="stat-text"><span class="k">মেইলারে পৌঁছেছে</span><span class="v"><?= number_format($sentCount) ?></span><span class="s">সার্ভার গ্রহণ করেছে</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon is-bad" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-shield"/></svg></span>
-        <span class="stat-text"><span class="k">Failed</span><span class="v"><?= number_format($failedCount) ?></span><span class="s">check the error column</span></span>
+        <span class="stat-text"><span class="k">ব্যর্থ</span><span class="v"><?= number_format($failedCount) ?></span><span class="s">ত্রুটির কলাম দেখুন</span></span>
     </div>
 </div>
 
 <?php if ($view !== null): ?>
     <div class="panel">
-        <div class="panel-head">Email details <span class="count">#<?= (int) $view['id'] ?></span></div>
+        <div class="panel-head">ইমেইলের বিবরণ <span class="count">#<?= (int) $view['id'] ?></span></div>
         <div class="panel-body">
             <div class="adm-info-rows">
-                <div class="adm-info-row"><span class="k">To</span><span class="v"><?= e($view['to_email']) ?></span></div>
-                <div class="adm-info-row"><span class="k">Subject</span><span class="v"><?= e($view['subject']) ?></span></div>
-                <div class="adm-info-row"><span class="k">Status</span><span class="v"><span class="admin-chip-status <?= $view['status'] === 'sent' ? 'is-approved' : 'is-revoked' ?>"><?= e(ucfirst((string) $view['status'])) ?></span></span></div>
-                <div class="adm-info-row"><span class="k">Sent at</span><span class="v"><?= e(date('d M Y, h:i A', strtotime((string) $view['created_at']))) ?></span></div>
+                <div class="adm-info-row"><span class="k">প্রাপক</span><span class="v"><?= e($view['to_email']) ?></span></div>
+                <div class="adm-info-row"><span class="k">বিষয়</span><span class="v"><?= e($view['subject']) ?></span></div>
+                <div class="adm-info-row"><span class="k">স্ট্যাটাস</span><span class="v"><span class="admin-chip-status <?= $view['status'] === 'sent' ? 'is-approved' : 'is-revoked' ?>"><?= $view['status'] === 'sent' ? 'পাঠানো' : 'ব্যর্থ' ?></span></span></div>
+                <div class="adm-info-row"><span class="k">পাঠানোর সময়</span><span class="v"><?= e(date('d M Y, h:i A', strtotime((string) $view['created_at']))) ?></span></div>
                 <div class="adm-info-row"><span class="k">IP</span><span class="v"><?= e((string) ($view['ip'] ?? '—')) ?></span></div>
                 <?php if (($view['error'] ?? '') !== ''): ?>
-                    <div class="adm-info-row"><span class="k">Error</span><span class="v"><?= e((string) $view['error']) ?></span></div>
+                    <div class="adm-info-row"><span class="k">ত্রুটি</span><span class="v"><?= e((string) $view['error']) ?></span></div>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 
     <div class="panel">
-        <div class="panel-head">Rendered email</div>
+        <div class="panel-head">ইমেইলের রূপ</div>
         <div class="panel-body">
             <?php if (trim((string) ($view['body_html'] ?? '')) !== ''): ?>
-                <iframe width="100%" height="640" sandbox srcdoc="<?= e((string) $view['body_html']) ?>" title="Email preview"></iframe>
+                <iframe width="100%" height="640" sandbox srcdoc="<?= e((string) $view['body_html']) ?>" title="ইমেইল প্রিভিউ"></iframe>
             <?php else: ?>
                 <div class="admin-empty">
                     <div class="ae-icon"><span class="material-icons" aria-hidden="true">mail</span></div>
-                    <div class="ae-title">No stored body for this email</div>
+                    <div class="ae-title">এই ইমেইলের সংরক্ষিত বডি নেই</div>
                 </div>
             <?php endif; ?>
         </div>
@@ -123,44 +123,44 @@ admin_notice();
 <?php else: ?>
     <form class="filter-bar" method="get" action="emails.php">
         <div class="field">
-            <label for="q">Search</label>
-            <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Recipient or subject">
+            <label for="q">খুঁজুন</label>
+            <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="প্রাপক বা বিষয়">
         </div>
         <div class="field">
-            <label for="status">Status</label>
+            <label for="status">স্ট্যাটাস</label>
             <select id="status" name="status">
-                <option value="">All</option>
-                <option value="sent"<?= $status === 'sent' ? ' selected' : '' ?>>Sent</option>
-                <option value="failed"<?= $status === 'failed' ? ' selected' : '' ?>>Failed</option>
+                <option value="">সব</option>
+                <option value="sent"<?= $status === 'sent' ? ' selected' : '' ?>>পাঠানো</option>
+                <option value="failed"<?= $status === 'failed' ? ' selected' : '' ?>>ব্যর্থ</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        <a class="btn btn-secondary btn-sm" href="emails.php">Reset</a>
+        <button type="submit" class="btn btn-primary btn-sm">ফিল্টার</button>
+        <a class="btn btn-secondary btn-sm" href="emails.php">রিসেট</a>
     </form>
 
     <div class="panel">
-        <div class="panel-head">Email log <span class="count">Showing <?= number_format(count($rows)) ?></span></div>
+        <div class="panel-head">ইমেইল লগ <span class="count">দেখানো হচ্ছে <?= number_format(count($rows)) ?></span></div>
         <?php if (!$db): ?>
             <div class="admin-empty">
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">cloud_off</span></div>
-                <div class="ae-title">Database is not available right now</div>
-                <div class="ae-text">The email log cannot be read until the database is back.</div>
+                <div class="ae-title">ডাটাবেস এখন পাওয়া যাচ্ছে না</div>
+                <div class="ae-text">ডাটাবেস ফিরে না আসা পর্যন্ত ইমেইল লগ পড়া যাবে না।</div>
             </div>
         <?php elseif ($rows === []): ?>
             <div class="admin-empty">
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">mail</span></div>
-                <div class="ae-title">No emails have been sent yet</div>
-                <div class="ae-text">Emails sent by the system will appear here.</div>
+                <div class="ae-title">এখনো কোনো ইমেইল পাঠানো হয়নি</div>
+                <div class="ae-text">সিস্টেমের পাঠানো ইমেইল এখানে দেখা যাবে।</div>
             </div>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
-                            <th>Recipient</th>
-                            <th>Subject</th>
-                            <th>Status</th>
-                            <th>Sent at</th>
+                            <th>প্রাপক</th>
+                            <th>বিষয়</th>
+                            <th>স্ট্যাটাস</th>
+                            <th>পাঠানোর সময়</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -168,15 +168,15 @@ admin_notice();
                     <?php foreach ($rows as $row): ?>
                         <tr>
                             <td class="admin-cell-title"><span class="cell-name"><?= e($row['to_email']) ?></span></td>
-                            <td class="wrap" data-label="Subject"><?= e($row['subject']) ?></td>
-                            <td data-label="Status">
-                                <span class="admin-chip-status <?= $row['status'] === 'sent' ? 'is-approved' : 'is-revoked' ?>"><?= e(ucfirst((string) $row['status'])) ?></span>
+                            <td class="wrap" data-label="বিষয়"><?= e($row['subject']) ?></td>
+                            <td data-label="স্ট্যাটাস">
+                                <span class="admin-chip-status <?= $row['status'] === 'sent' ? 'is-approved' : 'is-revoked' ?>"><?= $row['status'] === 'sent' ? 'পাঠানো' : 'ব্যর্থ' ?></span>
                                 <?php if (($row['error'] ?? '') !== ''): ?>
                                     <span class="cell-sub"><?= e((string) $row['error']) ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td data-label="Sent at"><?= e(date('d M Y, h:i A', strtotime((string) $row['created_at']))) ?></td>
-                            <td class="admin-actions"><a class="btn btn-secondary btn-sm" href="emails.php?view=<?= (int) $row['id'] ?>">View</a></td>
+                            <td data-label="পাঠানোর সময়"><?= e(date('d M Y, h:i A', strtotime((string) $row['created_at']))) ?></td>
+                            <td class="admin-actions"><a class="btn btn-secondary btn-sm" href="emails.php?view=<?= (int) $row['id'] ?>">দেখুন</a></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

@@ -384,7 +384,8 @@ if (!function_exists('repdoc_todo_render_item')) {
         $task = e((string) $t['task']);
         $detail = $t['detail'] !== '' ? '<span class="cl-todo-detail">' . e((string) $t['detail']) . '</span>' : '';
         $doneClass = $t['status'] === 'done' ? ' is-done' : '';
-        $toggleLabel = $t['status'] === 'done' ? 'Undo' : 'Mark done';
+        $toggleLabel = $t['status'] === 'done' ? 'আবার খুলুন' : 'সম্পন্ন করুন';
+        $statusLabel = $t['status'] === 'done' ? 'সম্পন্ন' : 'বাকি';
         $csrf = e(csrf_token());
 
         $prog = repdoc_todo_progress($t);
@@ -393,19 +394,19 @@ if (!function_exists('repdoc_todo_render_item')) {
         $total = $prog['total'];
 
         $html = '<li class="cl-todo-item' . $doneClass . '" data-id="' . $id . '">';
-        $html .= '<span class="cl-todo-status cl-status-' . $status . '">' . $status . '</span>';
+        $html .= '<span class="cl-todo-status cl-status-' . $status . '">' . $statusLabel . '</span>';
         $html .= '<div class="cl-todo-body">';
         $html .= '<span class="cl-todo-task">' . $task . '</span>';
         $html .= $detail;
         // progress bar
         $html .= '<div class="cl-progress-wrap">';
-        $html .= '<div class="cl-progress-bar"><div class="cl-progress-fill" style="width:' . $pct . '%"></div></div>';
+        $html .= '<div class="cl-progress-bar" role="progressbar" aria-label="অগ্রগতি" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $pct . '"><div class="cl-progress-fill" style="width:' . $pct . '%"></div></div>';
         $html .= '<span class="cl-progress-text">' . $done . '/' . $total . ' (' . $pct . '%)</span>';
         $html .= '</div>';
         // subtasks toggle
         $subCount = count($t['subtasks'] ?? []);
         $html .= '<button type="button" class="cl-subtask-toggle-btn" data-parent="' . $id . '" aria-expanded="false">';
-        $html .= 'Sub-tasks (' . $subCount . ') ▸';
+        $html .= 'সাব-টাস্ক (' . $subCount . ') ▸';
         $html .= '</button>';
         // subtasks (hidden by default)
         $html .= '<div class="cl-subtask-wrap" data-parent="' . $id . '" hidden>';
@@ -421,7 +422,7 @@ if (!function_exists('repdoc_todo_render_item')) {
             $html .= '<input type="hidden" name="action" value="toggle_subtask">';
             $html .= '<input type="hidden" name="parent_id" value="' . $id . '">';
             $html .= '<input type="hidden" name="subtask_id" value="' . $sid . '">';
-            $html .= '<button type="submit" class="cl-subtask-check' . ($s['status'] === 'done' ? ' is-checked' : '') . '" aria-label="Toggle subtask">';
+            $html .= '<button type="submit" class="cl-subtask-check' . ($s['status'] === 'done' ? ' is-checked' : '') . '" aria-label="' . $stext . ' — সম্পন্ন/বাকি বদলান" aria-pressed="' . ($s['status'] === 'done' ? 'true' : 'false') . '">';
             $html .= $s['status'] === 'done' ? '✓' : '';
             $html .= '</button>';
             $html .= '</form>';
@@ -431,7 +432,7 @@ if (!function_exists('repdoc_todo_render_item')) {
             $html .= '<input type="hidden" name="action" value="delete_subtask">';
             $html .= '<input type="hidden" name="parent_id" value="' . $id . '">';
             $html .= '<input type="hidden" name="subtask_id" value="' . $sid . '">';
-            $html .= '<button type="submit" class="cl-subtask-del" aria-label="Delete subtask">×</button>';
+            $html .= '<button type="submit" class="cl-subtask-del" aria-label="' . $stext . ' সাব-টাস্ক মুছুন">×</button>';
             $html .= '</form>';
             $html .= '</li>';
         }
@@ -441,8 +442,8 @@ if (!function_exists('repdoc_todo_render_item')) {
         $html .= '<input type="hidden" name="csrf_token" value="' . $csrf . '">';
         $html .= '<input type="hidden" name="action" value="add_subtask">';
         $html .= '<input type="hidden" name="parent_id" value="' . $id . '">';
-        $html .= '<input type="text" name="subtask_text" maxlength="200" placeholder="Add sub-task…" class="todo-input cl-subtask-input">';
-        $html .= '<button type="submit" class="btn btn-secondary btn-sm">Add</button>';
+        $html .= '<input type="text" name="subtask_text" maxlength="200" placeholder="সাব-টাস্ক যোগ করুন…" aria-label="নতুন সাব-টাস্ক" class="todo-input cl-subtask-input">';
+        $html .= '<button type="submit" class="btn btn-secondary btn-sm">যোগ করুন</button>';
         $html .= '</form>';
         $html .= '</div>';
         $html .= '<div class="cl-todo-actions">';
@@ -456,9 +457,9 @@ if (!function_exists('repdoc_todo_render_item')) {
         $html .= '<input type="hidden" name="csrf_token" value="' . $csrf . '">';
         $html .= '<input type="hidden" name="action" value="delete">';
         $html .= '<input type="hidden" name="id" value="' . $id . '">';
-        $html .= '<button type="submit" class="btn btn-danger btn-sm" aria-label="Delete">';
+        $html .= '<button type="submit" class="btn btn-danger btn-sm" aria-label="' . $task . ' মুছুন">';
         $html .= '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-trash"/></svg>';
-        $html .= ' Delete';
+        $html .= ' মুছুন';
         $html .= '</button>';
         $html .= '</form>';
         $html .= '</div>';

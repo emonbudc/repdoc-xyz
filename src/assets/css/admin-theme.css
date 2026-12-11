@@ -3136,3 +3136,23 @@ body.admin-drawer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .admin-body .adm-upload-bar { transition: none; }
 }
+
+/* ── Unit B (ads/settings/seo/portal/blogs/misc, remaining Group A) ── */
+/* Mobile tap targets ≥44px: nav-order move/handle (were 30px),
+   mouza sheet links, changelog sub-task controls and plan links,
+   details summaries used as panel heads (G4-16 remainder) */
+@media (max-width: 860px) {
+    .admin-body .navord-row .navord-move,
+    .admin-body .navord-row .navord-handle { width: 44px; height: 44px; }
+    .admin-body .mp-sheet { min-height: 44px; padding: 8px 14px; }
+    .admin-body .cl-subtask-check,
+    .admin-body .cl-subtask-del {
+        min-width: 44px; min-height: 44px;
+        display: inline-grid; place-items: center;
+    }
+    .admin-body .cl-subtask-toggle-btn,
+    .admin-body .cl-link { min-height: 44px; display: inline-flex; align-items: center; }
+    .admin-body summary.panel-head { min-height: 44px; display: flex; align-items: center; }
+    .admin-body .quick-link { min-height: 44px; }
+    .admin-body .adm-seg { min-height: 44px; }
+}

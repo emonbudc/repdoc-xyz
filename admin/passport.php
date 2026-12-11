@@ -55,24 +55,27 @@ function admin_passport_streamable(string $name): bool
  * no-JS path keeps the existing flash + redirect. flash_get() consumes
  * the flash, so it is read only on the live path.
  */
-$ppFinish = static function (string $url): void {
+$ppFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Session expired — please try again.');
+        flash_set('error', 'সেশন শেষ হয়ে গেছে — আবার চেষ্টা করুন।');
         $ppFinish('passport.php');
     }
 
@@ -217,14 +220,14 @@ $aged = static function (int $mtime): string {
     return intdiv($diff, 86400) . ' দিন আগে';
 };
 
-admin_page_start('Passport Photo', 'passport.php');
+admin_page_start('পাসপোর্ট ছবি', 'passport.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <span class="kicker">Tools</span>
-        <h1 class="admin-title">Passport Photo</h1>
+        <span class="kicker">টুলস</span>
+        <h1 class="admin-title">পাসপোর্ট ছবি</h1>
         <p class="admin-sub">
             টুলের ডিফল্ট AI প্রম্পট, কে ব্যবহার করতে পারবে আর ফাইল কতক্ষণ রাখা হবে — সব এখান থেকে।
             নিচে ইউজারদের তৈরি করা ছবিগুলো দেখা, ডাউনলোড আর মুছে ফেলা যাবে।
@@ -366,13 +369,13 @@ admin_notice();
         <?php if ($shown === []): ?>
             <div class="admin-empty">
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">photo_camera</span></div>
-                <div class="ae-title">No photos here</div>
+                <div class="ae-title">এখানে কোনো ছবি নেই</div>
                 <div class="ae-text"><?= $files === [] ? 'এখনো কোনো ছবি তৈরি হয়নি — অথবা রিটেনশন সময় পেরিয়ে সব মুছে গেছে।' : 'এই ফিল্টারে কোনো ফাইল নেই।' ?></div>
             </div>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="admin-table admin-table--cards">
-                    <thead><tr><th>File</th><th>Owner</th><th>Size</th><th>Age</th><th></th></tr></thead>
+                    <thead><tr><th>ফাইল</th><th>মালিক</th><th>সাইজ</th><th>বয়স</th><th></th></tr></thead>
                     <tbody>
                     <?php foreach ($shown as $file): ?>
                         <?php
@@ -394,7 +397,7 @@ admin_notice();
                                     <?php endif; ?></span>
                                 </span>
                             </td>
-                            <td data-label="Owner">
+                            <td data-label="মালিক">
                                 <span class="cell-name">ইউজার #<?= (int) $file['user'] ?></span>
                                 <?php if ($owner): ?>
                                     <span class="cell-sub"><?= e((string) ($owner['fullname'] !== '' ? $owner['fullname'] : $owner['email'])) ?><?php if (!empty($owner['email'])): ?> (<?= e((string) $owner['email']) ?>)<?php endif; ?></span>
@@ -402,8 +405,8 @@ admin_notice();
                                     <span class="cell-sub">(ডেটাবেসে ইউজার নেই)</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="num" data-label="Size"><span class="cell-sub"><?= e($sizeLabel((int) $file['size'])) ?></span></td>
-                            <td data-label="Age"><span class="cell-sub"><?= e($aged((int) $file['mtime'])) ?> · <?= e(date('d M Y, H:i', (int) $file['mtime'])) ?></span></td>
+                            <td class="num" data-label="সাইজ"><span class="cell-sub"><?= e($sizeLabel((int) $file['size'])) ?></span></td>
+                            <td data-label="বয়স"><span class="cell-sub"><?= e($aged((int) $file['mtime'])) ?> · <?= e(date('d M Y, H:i', (int) $file['mtime'])) ?></span></td>
                             <td class="admin-actions">
                                 <span class="admin-row-actions">
                                     <?php if ($file['streamable']): ?>
@@ -414,7 +417,7 @@ admin_notice();
                                         <input type="hidden" name="action" value="delete_file">
                                         <input type="hidden" name="u" value="<?= (int) $file['user'] ?>">
                                         <input type="hidden" name="f" value="<?= e((string) $file['name']) ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm" data-confirm="এই ফাইলটি মুছে ফেলবেন?" data-confirm-danger>মুছুন</button>
+                                        <button type="submit" class="btn btn-danger btn-sm" data-confirm="«<?= e((string) $file['name']) ?>» ফাইলটি মুছে ফেলবেন?" data-confirm-danger>মুছুন</button>
                                     </form>
                                 </span>
                             </td>

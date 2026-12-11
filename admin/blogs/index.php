@@ -34,7 +34,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $pub = $status === 'published' && empty($p['published_at']) ? date('Y-m-d H:i:s') : $p['published_at'];
                 $db->prepare('UPDATE blog_posts SET status = ?, published_at = ?, updated_at = ? WHERE id = ?')
                    ->execute([$status, $pub, date('Y-m-d H:i:s'), $id]);
-                $notice = 'স্ট্যাটাস বদলানো হয়েছে: ' . $status;
+                $notice = 'স্ট্যাটাস বদলানো হয়েছে: ' . ['published' => 'প্রকাশিত', 'draft' => 'খসড়া', 'archived' => 'আর্কাইভ'][$status] . '।';
             }
         }
     }
@@ -56,7 +56,7 @@ $status = (string) ($_GET['status'] ?? '');
 $posts = blog_admin_posts($q, $status);
 $pendingComments = blog_pending_comment_count();
 
-admin_page_start('Blog — সব পোস্ট', 'blogs/index.php');
+admin_page_start('ব্লগ — সব পোস্ট', 'blogs/index.php');
 $allPosts = blog_admin_posts('', '');
 $statTotal = count($allPosts);
 $statPub = $statDraft = 0;
@@ -68,7 +68,7 @@ foreach ($allPosts as $ap) {
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Blog</p>
+        <p class="kicker">ব্লগ</p>
         <h1 class="admin-title">ব্লগ পোস্ট ম্যানেজ</h1>
         <p class="admin-sub">সব পোস্ট, স্ট্যাটাস ও কমেন্ট এক জায়গায়।</p>
     </div>
@@ -85,11 +85,11 @@ foreach ($allPosts as $ap) {
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
-        <span class="stat-text"><span class="k">Published</span><span class="v"><?= number_format($statPub) ?></span><span class="s">লাইভ পোস্ট</span></span>
+        <span class="stat-text"><span class="k">প্রকাশিত</span><span class="v"><?= number_format($statPub) ?></span><span class="s">লাইভ পোস্ট</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-layout"/></svg></span>
-        <span class="stat-text"><span class="k">Draft</span><span class="v"><?= number_format($statDraft) ?></span><span class="s">অপ্রকাশিত</span></span>
+        <span class="stat-text"><span class="k">খসড়া</span><span class="v"><?= number_format($statDraft) ?></span><span class="s">অপ্রকাশিত</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-mail"/></svg></span>
@@ -115,7 +115,7 @@ foreach ($allPosts as $ap) {
                 <label for="bstatus">স্ট্যাটাস</label>
                 <select id="bstatus" name="status">
                     <option value="">সব স্ট্যাটাস</option>
-                    <?php foreach (['published' => 'Published', 'draft' => 'Draft', 'scheduled' => 'Scheduled', 'archived' => 'Archived'] as $v => $l): ?>
+                    <?php foreach (['published' => 'প্রকাশিত', 'draft' => 'খসড়া', 'scheduled' => 'নির্ধারিত', 'archived' => 'আর্কাইভ'] as $v => $l): ?>
                     <option value="<?= $v ?>"<?= $status === $v ? ' selected' : '' ?>><?= $l ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -137,7 +137,7 @@ foreach ($allPosts as $ap) {
                 <th>শিরোনাম</th>
                 <th>ক্যাটাগরি</th>
                 <th>স্ট্যাটাস</th>
-                <th class="num">Views</th>
+                <th class="num">ভিউ</th>
                 <th class="num">কমেন্ট</th>
                 <th>আপডেট</th>
                 <th>অ্যাকশন</th>
@@ -155,11 +155,11 @@ foreach ($allPosts as $ap) {
                             <span class="adm-blog-thumb is-none"><span class="material-icons">image</span></span>
                         <?php endif; ?>
                     </td>
-                    <td class="admin-cell-title"><span class="cell-name adm-blog-title"><?= e((string) $p['title']) ?></span><span class="adm-blog-slug">/blogs/<?= e((string) $p['slug']) ?>/<?= !empty($p['featured']) ? ' · Featured' : '' ?></span></td>
+                    <td class="admin-cell-title"><span class="cell-name adm-blog-title"><?= e((string) $p['title']) ?></span><span class="adm-blog-slug">/blogs/<?= e((string) $p['slug']) ?>/<?= !empty($p['featured']) ? ' · ফিচার্ড' : '' ?></span></td>
                     <td data-label="ক্যাটাগরি"><?= e((string) ($p['cat_name'] ?? '—')) ?></td>
-                    <td data-label="স্ট্যাটাস"><span class="admin-chip-status <?= $stChip ?>"><?= e((string) $p['status']) ?></span><?php if ($p['status'] === 'scheduled' && !empty($p['published_at'])): ?><span class="cell-sub"><?= e((string) $p['published_at']) ?></span><?php endif; ?></td>
-                    <td class="num" data-label="Views"><?= (int) $p['views'] ?></td>
-                    <td class="num" data-label="কমেন্ট"><?= (int) $p['comment_total'] ?><?php if ((int) $p['comment_pending'] > 0): ?> <span class="admin-chip-status is-pending"><?= (int) $p['comment_pending'] ?> pending</span><?php endif; ?></td>
+                    <td data-label="স্ট্যাটাস"><span class="admin-chip-status <?= $stChip ?>"><?= e(['published' => 'প্রকাশিত', 'draft' => 'খসড়া', 'scheduled' => 'নির্ধারিত', 'archived' => 'আর্কাইভ'][(string) $p['status']] ?? (string) $p['status']) ?></span><?php if ($p['status'] === 'scheduled' && !empty($p['published_at'])): ?><span class="cell-sub"><?= e((string) $p['published_at']) ?></span><?php endif; ?></td>
+                    <td class="num" data-label="ভিউ"><?= (int) $p['views'] ?></td>
+                    <td class="num" data-label="কমেন্ট"><?= (int) $p['comment_total'] ?><?php if ((int) $p['comment_pending'] > 0): ?> <span class="admin-chip-status is-pending"><?= (int) $p['comment_pending'] ?>টি অপেক্ষমাণ</span><?php endif; ?></td>
                     <td data-label="আপডেট"><span class="cell-sub"><?= e(substr((string) $p['updated_at'], 0, 10)) ?></span></td>
                     <td class="admin-actions">
                         <span class="admin-row-actions">
@@ -170,9 +170,9 @@ foreach ($allPosts as $ap) {
                                 <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
                                 <input type="hidden" name="slug" value="<?= e((string) $p['slug']) ?>">
                                 <span class="admin-row-actions">
-                                    <?php if ($p['status'] !== 'published'): ?><button type="submit" name="action" value="publish" class="btn btn-secondary btn-sm">Publish</button><?php endif; ?>
-                                    <?php if ($p['status'] === 'published'): ?><button type="submit" name="action" value="draft" class="btn btn-secondary btn-sm">Draft</button><?php endif; ?>
-                                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm" data-confirm="পোস্টটি স্থায়ীভাবে মুছে ফেলতে চান?" data-confirm-danger>মুছুন</button>
+                                    <?php if ($p['status'] !== 'published'): ?><button type="submit" name="action" value="publish" class="btn btn-secondary btn-sm">প্রকাশ করুন</button><?php endif; ?>
+                                    <?php if ($p['status'] === 'published'): ?><button type="submit" name="action" value="draft" class="btn btn-secondary btn-sm">খসড়া করুন</button><?php endif; ?>
+                                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm" data-confirm="«<?= e((string) $p['title']) ?>» পোস্টটি স্থায়ীভাবে মুছে ফেলতে চান?" data-confirm-danger>মুছুন</button>
                                 </span>
                             </form>
                         </span>

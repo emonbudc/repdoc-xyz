@@ -36,17 +36,20 @@ if (is_file($file)) {
  * The no-JS path keeps the existing flash + redirect. flash_get()
  * consumes the flash, so it is read only on the live path.
  */
-$turnstileFinish = static function (string $url): void {
+$turnstileFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -84,15 +87,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $turnstileFinish('turnstile.php');
 }
 
-admin_page_start('Turnstile Captcha', 'turnstile.php');
+admin_page_start('Turnstile ক্যাপচা', 'turnstile.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">System &amp; Users</p>
-        <h1 class="admin-title">Turnstile Captcha</h1>
-        <p class="admin-sub">লগইন ও Entrepreneur Application পেইজের বট-প্রতিরোধ। দুটো কী থাকলেই ক্যাপচা সক্রিয় হয়।</p>
+        <p class="kicker">সিস্টেম ও ইউজার</p>
+        <h1 class="admin-title">Turnstile ক্যাপচা</h1>
+        <p class="admin-sub">লগইন ও উদ্যোক্তা আবেদন পেজের বট-প্রতিরোধ। দুটো কী থাকলেই ক্যাপচা সক্রিয় হয়।</p>
     </div>
 </div>
 
@@ -110,33 +113,33 @@ admin_notice();
 </div>
 
 <form class="panel" method="post" data-live action="turnstile.php">
-    <div class="panel-head">Widget কী</div>
+    <div class="panel-head">উইজেট কী</div>
     <div class="panel-body">
         <?= csrf_field() ?>
         <div class="field">
-            <label for="site_key">Site Key (পাবলিক)</label>
+            <label for="site_key">সাইট কী (পাবলিক)</label>
             <input type="text" id="site_key" name="site_key" autocomplete="off" spellcheck="false" class="admin-mono"
                    value="<?= e($keys['source'] === 'env' ? $keys['site'] : $stored['site_key']) ?>"
                    placeholder="0x4AAAAAAA...">
         </div>
         <div class="field">
-            <label for="secret_key">Secret Key (গোপন)</label>
+            <label for="secret_key">সিক্রেট কী (গোপন)</label>
             <input type="password" id="secret_key" name="secret_key" autocomplete="new-password" spellcheck="false"
-                   placeholder="<?= $stored['secret_key'] !== '' ? 'সংরক্ষিত আছে — বদলাতে চাইলে নতুনটা লিখুন' : 'Cloudflare ড্যাশবোর্ড থেকে Secret Key-টা বসান' ?>">
-            <p class="admin-sub">নিরাপত্তার জন্য সংরক্ষিত Secret Key কখনো দেখানো হয় না। খালি রাখলে আগেরটাই থাকবে।</p>
+                   placeholder="<?= $stored['secret_key'] !== '' ? 'সংরক্ষিত আছে — বদলাতে চাইলে নতুনটা লিখুন' : 'Cloudflare ড্যাশবোর্ড থেকে সিক্রেট কী-টা বসান' ?>">
+            <p class="admin-sub">নিরাপত্তার জন্য সংরক্ষিত সিক্রেট কী কখনো দেখানো হয় না। খালি রাখলে আগেরটাই থাকবে।</p>
         </div>
         <label class="field adm-switch-row">
-            <span class="adm-switch"><input type="checkbox" name="clear" value="1"><span class="track"></span></span>
+            <span class="adm-switch"><input type="checkbox" id="ts-clear" name="clear" value="1"><span class="track"></span></span>
             <span class="adm-switch-text">দুটো কী-ই মুছে ক্যাপচা বন্ধ করুন</span>
         </label>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary" <?= $keys['source'] === 'env' ? 'disabled' : '' ?>>সেভ করুন</button>
         </div>
         <p class="adm-note">
-            কী পাবেন: Cloudflare ড্যাশবোর্ড → Turnstile → <strong>Repdoc Login + Apply</strong> widget —
-            সেখানে Site Key ও Secret Key দুটোই দেওয়া আছে।
+            কী পাবেন: Cloudflare ড্যাশবোর্ড → Turnstile → <strong>Repdoc Login + Apply</strong> উইজেট —
+            সেখানে সাইট কী ও সিক্রেট কী দুটোই দেওয়া আছে।
         </p>
-        <div class="adm-code-row"><span>জানা Site Key</span><code>0x4AAAAAAGPvukJe0paK7s_Z</code></div>
+        <div class="adm-code-row"><span>জানা সাইট কী</span><code>0x4AAAAAAGPvukJe0paK7s_Z</code></div>
     </div>
 </form>
 
@@ -151,6 +154,25 @@ admin_notice();
             setTimeout(function () { location.reload(); }, 1200);
         }
     });
+
+    /* Clearing both keys disables the captcha site-wide: require the
+       shell's named confirm, but only when the clear switch is on —
+       an ordinary save stays one click. */
+    var clearBox = document.getElementById('ts-clear');
+    var form = clearBox ? clearBox.closest('form') : null;
+    if (clearBox && form) {
+        var syncConfirm = function () {
+            if (clearBox.checked) {
+                form.setAttribute('data-confirm', 'দুটো Turnstile কী-ই মুছে ক্যাপচা বন্ধ করে দেবেন? লগইন ও আবেদন পেজে বট-প্রতিরোধ থাকবে না।');
+                form.setAttribute('data-confirm-danger', '');
+            } else {
+                form.removeAttribute('data-confirm');
+                form.removeAttribute('data-confirm-danger');
+            }
+        };
+        clearBox.addEventListener('change', syncConfirm);
+        syncConfirm();
+    }
 })();
 </script>
 

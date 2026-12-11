@@ -255,12 +255,12 @@ if (!function_exists('repdoc_plan_render_item')) {
             $html .= '</ul>';
         }
         $html .= '<div class="cl-links">';
-        $html .= '<button type="button" class="cl-link plan-edit-btn" data-id="' . $id . '">Edit</button>';
+        $html .= '<button type="button" class="cl-link plan-edit-btn" data-id="' . $id . '" aria-label="' . $title . ' এডিট করুন">এডিট</button>';
         $html .= '<form method="post" action="changelog.php" style="margin:0;display:inline" class="plan-delete-form">';
         $html .= '<input type="hidden" name="csrf_token" value="' . $csrf . '">';
         $html .= '<input type="hidden" name="action" value="delete_plan">';
         $html .= '<input type="hidden" name="id" value="' . $id . '">';
-        $html .= '<button type="submit" class="cl-link is-danger">Delete</button>';
+        $html .= '<button type="submit" class="cl-link is-danger" aria-label="' . $title . ' মুছুন">মুছুন</button>';
         $html .= '</form>';
         $html .= '</div>';
         $html .= '</div>';
@@ -269,12 +269,12 @@ if (!function_exists('repdoc_plan_render_item')) {
         $html .= '<input type="hidden" name="csrf_token" value="' . $csrf . '">';
         $html .= '<input type="hidden" name="action" value="update_plan">';
         $html .= '<input type="hidden" name="id" value="' . $id . '">';
-        $html .= '<input type="text" name="title" required maxlength="200" value="' . $title . '" class="todo-input" placeholder="Title">';
-        $html .= '<input type="text" name="summary" maxlength="500" value="' . $summary . '" class="todo-input" placeholder="Summary (optional)">';
-        $html .= '<textarea name="details" rows="4" class="todo-input" placeholder="One detail per line">' . e($detailsText) . '</textarea>';
+        $html .= '<input type="text" name="title" required maxlength="200" value="' . $title . '" class="todo-input" placeholder="শিরোনাম" aria-label="পরিকল্পনার শিরোনাম">';
+        $html .= '<input type="text" name="summary" maxlength="500" value="' . $summary . '" class="todo-input" placeholder="সারসংক্ষেপ (ঐচ্ছিক)" aria-label="সারসংক্ষেপ (ঐচ্ছিক)">';
+        $html .= '<textarea name="details" rows="4" class="todo-input" placeholder="প্রতি লাইনে একটি বিবরণ" aria-label="বিবরণ, প্রতি লাইনে একটি">' . e($detailsText) . '</textarea>';
         $html .= '<div class="cl-links">';
-        $html .= '<button type="submit" class="btn btn-primary btn-sm">Save</button>';
-        $html .= '<button type="button" class="btn btn-secondary btn-sm plan-edit-cancel" data-id="' . $id . '">Cancel</button>';
+        $html .= '<button type="submit" class="btn btn-primary btn-sm">সেভ করুন</button>';
+        $html .= '<button type="button" class="btn btn-secondary btn-sm plan-edit-cancel" data-id="' . $id . '">বাতিল</button>';
         $html .= '</div>';
         $html .= '</form>';
         $html .= '</div>';

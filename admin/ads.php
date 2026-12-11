@@ -23,17 +23,20 @@ require_once __DIR__ . '/includes/ad-catalog.php';
  * The no-JS path keeps the existing flash + redirect. flash_get()
  * consumes the flash, so it is read only on the live path.
  */
-$adsFinish = static function (string $url): void {
+$adsFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -98,7 +101,7 @@ if ($positions) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
         $adsFinish('ads.php');
     }
 
@@ -115,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $save = $db->prepare('INSERT INTO ad_settings (setting_key, setting_value) VALUES (?, ?)');
             $save->execute(['ads_enabled', $enabled]);
         }
-        flash_set('ok', $enabled === '1' ? 'Site ads turned on.' : 'Site ads turned off.');
+        flash_set('ok', $enabled === '1' ? 'সাইটের বিজ্ঞাপন চালু হয়েছে।' : 'সাইটের বিজ্ঞাপন বন্ধ হয়েছে।');
         $adsFinish('ads.php');
     }
 
@@ -136,16 +139,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         $type = repdoc_ad_type_for_slug($positionSlug);
 
         if ($name === '' || $code === '' || $positionSlug === '') {
-            flash_set('error', 'Add a name, the ad code, and choose a placement.');
-            $adsFinish('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''));
+            $fieldErrors = [];
+            if ($positionSlug === '') $fieldErrors['position_slug'] = 'প্লেসমেন্ট বেছে নিন।';
+            if ($name === '') $fieldErrors['name'] = 'বিজ্ঞাপনের নাম দিন।';
+            if ($code === '') $fieldErrors['code'] = 'বিজ্ঞাপনের কোড বসান।';
+            flash_set('error', 'নাম ও বিজ্ঞাপনের কোড দিন এবং প্লেসমেন্ট বেছে নিন।');
+            $adsFinish('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''), $fieldErrors);
         }
 
         $posCheck = $db->prepare('SELECT id FROM ad_positions WHERE slug = ? LIMIT 1');
         $posCheck->execute([$positionSlug]);
         $positionId = $posCheck->fetchColumn();
         if ($positionId === false || $positionId === null || $positionId === '') {
-            flash_set('error', 'That placement no longer exists. Pick another one.');
-            $adsFinish('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''));
+            flash_set('error', 'ওই প্লেসমেন্টটি আর নেই — অন্য একটি বেছে নিন।');
+            $adsFinish('ads.php' . ($adId > 0 ? '?edit=' . $adId : ''), 'position_slug');
         }
 
         if ($adId > 0) {
@@ -173,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             $insAssign->execute([$targetId, (int) $positionId, $pageSlug, $deviceTarget, $priority, $rotationWeight, $startDate !== '' ? $startDate : null, $endDate !== '' ? $endDate : null, date('Y-m-d H:i:s')]);
         }
 
-        flash_set('ok', $adId > 0 ? 'Ad updated.' : 'Ad created and placed.');
+        flash_set('ok', $adId > 0 ? 'বিজ্ঞাপন হালনাগাদ হয়েছে।' : 'বিজ্ঞাপন তৈরি করে বসানো হয়েছে।');
         $adsFinish('ads.php');
     }
 
@@ -182,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         if ($adId > 0) {
             $st = $db->prepare('DELETE FROM ads WHERE id = ?');
             $st->execute([$adId]);
-            flash_set('ok', 'Ad removed.');
+            flash_set('ok', 'বিজ্ঞাপন সরানো হয়েছে।');
         }
         $adsFinish('ads.php');
     }
@@ -197,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
                 $isLive = (int) $row['is_active'] === 1 && (string) $row['status'] === 'active';
                 $upd = $db->prepare('UPDATE ads SET status = ?, is_active = 1, updated_at = ? WHERE id = ?');
                 $upd->execute([$isLive ? 'paused' : 'active', date('Y-m-d H:i:s'), $adId]);
-                flash_set('ok', $isLive ? 'Ad paused.' : 'Ad is live.');
+                flash_set('ok', $isLive ? 'বিজ্ঞাপন থামানো হয়েছে।' : 'বিজ্ঞাপন লাইভ হয়েছে।');
             }
         }
         $adsFinish('ads.php');
@@ -212,37 +219,37 @@ foreach ($ads as $adRow) {
 }
 
 $pageLabels = [
-    'all' => 'All pages',
-    'home' => 'Homepage',
-    'birth' => 'Birth form',
-    'death' => 'Death form',
-    'nid' => 'NID form',
-    'smartnid' => 'Smart NID form',
+    'all' => 'সব পেজ',
+    'home' => 'হোমপেজ',
+    'birth' => 'জন্ম ফর্ম',
+    'death' => 'মৃত্যু ফর্ম',
+    'nid' => 'NID ফর্ম',
+    'smartnid' => 'স্মার্ট NID ফর্ম',
 ];
-$deviceLabels = ['all' => 'All devices', 'desktop' => 'Desktop', 'mobile' => 'Mobile'];
+$deviceLabels = ['all' => 'সব ডিভাইস', 'desktop' => 'ডেস্কটপ', 'mobile' => 'মোবাইল'];
 $currentPage = (string) ($editAd['page_slug'] ?? 'all');
 if (!isset($pageLabels[$currentPage])) {
     $pageLabels[$currentPage] = $currentPage;
 }
 
-admin_page_start('Ad Manager', 'ads.php');
+admin_page_start('বিজ্ঞাপন ব্যবস্থাপনা', 'ads.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Monetization</p>
-        <h1 class="admin-title">Ad Manager</h1>
-        <p class="admin-sub">Pick a spot from the examples, paste your Adsterra code, and save. No slugs or setup needed.</p>
+        <p class="kicker">বিজ্ঞাপন</p>
+        <h1 class="admin-title">বিজ্ঞাপন ব্যবস্থাপনা</h1>
+        <p class="admin-sub">উদাহরণ থেকে জায়গা বেছে নিন, Adsterra কোড বসান, সেভ করুন। স্লাগ বা আলাদা সেটআপ লাগবে না।</p>
     </div>
     <div class="ad-head-actions">
-        <a class="btn btn-secondary btn-sm" href="ad-positions.php">Placement examples</a>
-        <a class="btn btn-secondary btn-sm" href="ad-logs.php">Logs</a>
+        <a class="btn btn-secondary btn-sm" href="ad-positions.php">প্লেসমেন্টের উদাহরণ</a>
+        <a class="btn btn-secondary btn-sm" href="ad-logs.php">লগ</a>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Could not connect to the database.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেসে সংযোগ করা যায়নি।</div>
 <?php else: ?>
 
 <form class="ad-global-bar" method="post" action="ads.php" data-live>
@@ -252,20 +259,20 @@ admin_notice();
         <input id="adsEnabled" type="checkbox" name="ads_enabled" value="1" <?= $globalEnabled ? 'checked' : '' ?>>
         <span class="ad-switch-track" aria-hidden="true"></span>
         <span class="ad-switch-copy">
-            <strong id="adsSwitchTitle"><?= $globalEnabled ? 'Site ads are on' : 'Site ads are off' ?></strong>
-            <small id="adsSwitchSub"><?= $globalEnabled ? 'Every live placement can show.' : 'Every placement is hidden until you turn this back on.' ?></small>
+            <strong id="adsSwitchTitle"><?= $globalEnabled ? 'সাইটের বিজ্ঞাপন চালু আছে' : 'সাইটের বিজ্ঞাপন বন্ধ আছে' ?></strong>
+            <small id="adsSwitchSub"><?= $globalEnabled ? 'প্রতিটি লাইভ প্লেসমেন্ট দেখাতে পারবে।' : 'আবার চালু না করা পর্যন্ত সব প্লেসমেন্ট লুকানো থাকবে।' ?></small>
         </span>
     </label>
     <div class="ad-global-actions">
-        <button class="btn btn-primary btn-sm" type="submit">Save switch</button>
-        <a href="ad-settings.php">More settings</a>
+        <button class="btn btn-primary btn-sm" type="submit">সুইচ সেভ করুন</button>
+        <a href="ad-settings.php">আরও সেটিংস</a>
     </div>
 </form>
 
 <form class="panel ad-builder" id="ad-builder" method="post" action="ads.php" data-live>
     <div class="panel-head">
-        <span><?= $editAd ? 'Edit ad' : 'Add an ad' ?></span>
-        <span class="count">2 quick steps</span>
+        <span><?= $editAd ? 'বিজ্ঞাপন এডিট করুন' : 'বিজ্ঞাপন যোগ করুন' ?></span>
+        <span class="count">২টি সহজ ধাপ</span>
     </div>
     <div class="panel-body">
         <?= csrf_field() ?>
@@ -278,13 +285,13 @@ admin_notice();
             <div class="ad-step-head">
                 <span class="ad-step-num">1</span>
                 <div>
-                    <h2>Choose a spot</h2>
-                    <p>Each card is a real example. Pick the one that matches the ad size you created in Adsterra.</p>
+                    <h2>জায়গা বেছে নিন</h2>
+                    <p>প্রতিটি কার্ড আসল উদাহরণ। Adsterra-তে তৈরি বিজ্ঞাপনের সাইজের সঙ্গে মেলে এমনটি বেছে নিন।</p>
                 </div>
             </div>
 
             <?php if (empty($positions)): ?>
-                <div class="alert alert-warning" role="status">No placements found. <a href="ad-positions.php">Create or restore a placement</a> first.</div>
+                <div class="alert alert-warning" role="status">কোনো প্লেসমেন্ট পাওয়া যায়নি। আগে <a href="ad-positions.php">প্লেসমেন্ট তৈরি বা ফিরিয়ে আনুন</a>।</div>
             <?php else: ?>
                 <div class="ad-spot-grid">
                     <?php foreach ($positions as $pos): ?>
@@ -314,32 +321,32 @@ admin_notice();
             <div class="ad-step-head">
                 <span class="ad-step-num">2</span>
                 <div>
-                    <h2>Paste the ad code</h2>
-                    <p>In Adsterra open the ad unit, choose “Get code”, then paste the full script here.</p>
+                    <h2>বিজ্ঞাপনের কোড বসান</h2>
+                    <p>Adsterra-তে বিজ্ঞাপন ইউনিট খুলে “Get code” বেছে নিন, তারপর পুরো স্ক্রিপ্টটি এখানে বসান।</p>
                 </div>
             </div>
 
             <div class="field-row">
                 <div class="field">
-                    <label for="ad-name">Ad name</label>
-                    <input id="ad-name" name="name" type="text" value="<?= e((string) ($editAd['name'] ?? '')) ?>" placeholder="Example: Homepage top banner" required>
+                    <label for="ad-name">বিজ্ঞাপনের নাম</label>
+                    <input id="ad-name" name="name" type="text" value="<?= e((string) ($editAd['name'] ?? '')) ?>" placeholder="যেমন: হোমপেজের উপরের ব্যানার" required>
                 </div>
                 <div class="field">
-                    <label for="device-target">Show on</label>
+                    <label for="device-target">কোথায় দেখাবে</label>
                     <select id="device-target" name="device_target">
-                        <option value="all" <?= (($editAd['device_target'] ?? 'all') === 'all') ? 'selected' : '' ?>>All devices</option>
-                        <option value="desktop" <?= (($editAd['device_target'] ?? 'all') === 'desktop') ? 'selected' : '' ?>>Desktop only</option>
-                        <option value="mobile" <?= (($editAd['device_target'] ?? 'all') === 'mobile') ? 'selected' : '' ?>>Mobile only</option>
+                        <option value="all" <?= (($editAd['device_target'] ?? 'all') === 'all') ? 'selected' : '' ?>>সব ডিভাইস</option>
+                        <option value="desktop" <?= (($editAd['device_target'] ?? 'all') === 'desktop') ? 'selected' : '' ?>>শুধু ডেস্কটপ</option>
+                        <option value="mobile" <?= (($editAd['device_target'] ?? 'all') === 'mobile') ? 'selected' : '' ?>>শুধু মোবাইল</option>
                     </select>
                 </div>
             </div>
 
             <div class="field">
-                <label for="ad-code">Ad code</label>
-                <textarea id="ad-code" name="code" rows="8" placeholder="Paste the full Adsterra code here, including the script tags." required><?= e((string) ($editAd['code'] ?? '')) ?></textarea>
-                <p class="ad-hint">Tip: copy everything Adsterra gives you. Do not paste only the URL.</p>
+                <label for="ad-code">বিজ্ঞাপনের কোড</label>
+                <textarea id="ad-code" name="code" rows="8" placeholder="স্ক্রিপ্ট ট্যাগসহ পুরো Adsterra কোডটি এখানে বসান।" required><?= e((string) ($editAd['code'] ?? '')) ?></textarea>
+                <p class="ad-hint">টিপস: Adsterra যা দেয় সবটাই কপি করুন। শুধু URL বসাবেন না।</p>
                 <details class="ad-help">
-                    <summary>Show an example of what to paste</summary>
+                    <summary>কী বসাবেন তার উদাহরণ দেখুন</summary>
                     <pre>&lt;script type="text/javascript"&gt;
   atOptions = {
     'key' : 'YOUR_ADSTERRA_KEY',
@@ -356,16 +363,16 @@ admin_notice();
             <label class="ad-live-toggle">
                 <span class="adm-switch"><input type="checkbox" name="is_live" value="1" <?= (!$editAd || (string) ($editAd['status'] ?? 'active') === 'active') ? 'checked' : '' ?>><span class="track" aria-hidden="true"></span></span>
                 <span>
-                    <strong>Start showing this ad</strong>
-                    <small>Uncheck to save it as paused.</small>
+                    <strong>এই বিজ্ঞাপনটি দেখানো শুরু করুন</strong>
+                    <small>থামানো অবস্থায় সেভ করতে টিক তুলে দিন।</small>
                 </span>
             </label>
 
             <details class="ad-advanced">
-                <summary>Advanced options</summary>
+                <summary>উন্নত অপশন</summary>
                 <div class="field-row">
                     <div class="field">
-                        <label for="page-slug">Show on page</label>
+                        <label for="page-slug">কোন পেজে দেখাবে</label>
                         <select id="page-slug" name="page_slug">
                             <?php foreach ($pageLabels as $value => $label): ?>
                                 <option value="<?= e($value) ?>" <?= (($editAd['page_slug'] ?? 'all') === $value) ? 'selected' : '' ?>><?= e($label) ?></option>
@@ -373,30 +380,30 @@ admin_notice();
                         </select>
                     </div>
                     <div class="field">
-                        <label for="priority">Priority</label>
+                        <label for="priority">অগ্রাধিকার</label>
                         <input id="priority" name="priority" type="number" min="1" max="100" value="<?= (int) ($editAd['priority'] ?? 10) ?>">
                     </div>
                     <div class="field">
-                        <label for="rotation-weight">Rotation weight</label>
+                        <label for="rotation-weight">রোটেশন ওজন</label>
                         <input id="rotation-weight" name="rotation_weight" type="number" min="1" max="100" value="<?= (int) ($editAd['rotation_weight'] ?? 10) ?>">
                     </div>
                 </div>
                 <div class="field-row">
                     <div class="field">
-                        <label for="start-date">Start date</label>
+                        <label for="start-date">শুরুর তারিখ</label>
                         <input id="start-date" name="start_date" type="datetime-local" value="<?= e(($editAd['start_date'] ?? '') !== '' ? date('Y-m-d\TH:i', strtotime((string) ($editAd['start_date'] ?? ''))) : '') ?>">
                     </div>
                     <div class="field">
-                        <label for="end-date">End date</label>
+                        <label for="end-date">শেষের তারিখ</label>
                         <input id="end-date" name="end_date" type="datetime-local" value="<?= e(($editAd['end_date'] ?? '') !== '' ? date('Y-m-d\TH:i', strtotime((string) ($editAd['end_date'] ?? ''))) : '') ?>">
                     </div>
                 </div>
             </details>
 
             <div class="ad-form-actions">
-                <button class="btn btn-primary" type="submit"><?= $editAd ? 'Update ad' : 'Save ad' ?></button>
+                <button class="btn btn-primary" type="submit"><?= $editAd ? 'বিজ্ঞাপন হালনাগাদ করুন' : 'বিজ্ঞাপন সেভ করুন' ?></button>
                 <?php if ($editAd): ?>
-                    <a class="btn btn-secondary" href="ads.php">Cancel edit</a>
+                    <a class="btn btn-secondary" href="ads.php">এডিট বাতিল</a>
                 <?php endif; ?>
             </div>
         </section>
@@ -405,47 +412,47 @@ admin_notice();
 
 <div class="panel ad-list-panel">
     <div class="panel-head">
-        <span>Your ads</span>
-        <span class="count"><?= count($ads) ?> total · <?= (int) $liveCount ?> live</span>
+        <span>আপনার বিজ্ঞাপন</span>
+        <span class="count">মোট <?= count($ads) ?>টি · <?= (int) $liveCount ?>টি লাইভ</span>
     </div>
     <div class="panel-body">
         <?php if (empty($ads)): ?>
             <div class="admin-empty">
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">ads_click</span></div>
-                <div class="ae-title">No ads yet</div>
-                <div class="ae-text">Use the form above to add your first Adsterra banner.</div>
-                <a class="btn btn-primary btn-sm" href="#ad-builder">Add your first ad</a>
+                <div class="ae-title">এখনো কোনো বিজ্ঞাপন নেই</div>
+                <div class="ae-text">উপরের ফর্ম দিয়ে প্রথম Adsterra ব্যানার যোগ করুন।</div>
+                <a class="btn btn-primary btn-sm" href="#ad-builder">প্রথম বিজ্ঞাপন যোগ করুন</a>
             </div>
         <?php else: ?>
             <div class="ad-live-grid">
                 <?php foreach ($ads as $row): ?>
                     <?php
                     $slug = (string) ($row['position_slug'] ?? '');
-                    $info = $slug !== '' ? repdoc_ad_example($slug, (string) ($row['position_name'] ?? '')) : ['label' => 'No placement', 'size' => '—'];
+                    $info = $slug !== '' ? repdoc_ad_example($slug, (string) ($row['position_name'] ?? '')) : ['label' => 'প্লেসমেন্ট নেই', 'size' => '—'];
                     $isLive = (int) $row['is_active'] === 1 && (string) $row['status'] === 'active';
                     $page = (string) ($row['page_slug'] ?? 'all');
                     $device = (string) ($row['device_type'] ?? 'all');
                     ?>
                     <article class="ad-live-card<?= $isLive ? '' : ' is-paused' ?>">
                         <div class="ad-live-top">
-                            <span class="admin-chip-status <?= $isLive ? 'is-approved' : 'is-pending' ?>"><?= $isLive ? 'Live' : 'Paused' ?></span>
+                            <span class="admin-chip-status <?= $isLive ? 'is-approved' : 'is-pending' ?>"><?= $isLive ? 'লাইভ' : 'থামানো' ?></span>
                             <span class="ad-live-size"><?= e((string) $info['size']) ?></span>
                         </div>
                         <h3><?= e((string) $row['name']) ?></h3>
                         <p><?= e((string) $info['label']) ?> · <?= e($pageLabels[$page] ?? $page) ?> · <?= e($deviceLabels[$device] ?? $device) ?></p>
                         <div class="ad-live-actions">
-                            <a class="btn btn-secondary btn-sm" href="ads.php?edit=<?= (int) $row['id'] ?>">Edit</a>
+                            <a class="btn btn-secondary btn-sm" href="ads.php?edit=<?= (int) $row['id'] ?>">এডিট</a>
                             <form method="post" action="ads.php" data-live>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="toggle-ad">
                                 <input type="hidden" name="ad_id" value="<?= (int) $row['id'] ?>">
-                                <button type="submit" class="btn btn-sm <?= $isLive ? 'btn-secondary' : 'btn-primary' ?>"><?= $isLive ? 'Pause' : 'Go live' ?></button>
+                                <button type="submit" class="btn btn-sm <?= $isLive ? 'btn-secondary' : 'btn-primary' ?>"><?= $isLive ? 'থামান' : 'লাইভ করুন' ?></button>
                             </form>
-                            <form method="post" action="ads.php" data-live data-confirm="এই বিজ্ঞাপনটি মুছে ফেলবেন?" data-confirm-danger>
+                            <form method="post" action="ads.php" data-live data-confirm="«<?= e((string) $row['name']) ?>» বিজ্ঞাপনটি মুছে ফেলবেন?" data-confirm-danger>
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete-ad">
                                 <input type="hidden" name="ad_id" value="<?= (int) $row['id'] ?>">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                <button type="submit" class="btn btn-danger btn-sm">মুছুন</button>
                             </form>
                         </div>
                     </article>
@@ -462,8 +469,8 @@ admin_notice();
     var sub = document.getElementById('adsSwitchSub');
     if (enabled && title && sub) {
         enabled.addEventListener('change', function () {
-            title.textContent = enabled.checked ? 'Site ads are on' : 'Site ads are off';
-            sub.textContent = enabled.checked ? 'Every live placement can show.' : 'Every placement is hidden until you turn this back on.';
+            title.textContent = enabled.checked ? 'সাইটের বিজ্ঞাপন চালু আছে' : 'সাইটের বিজ্ঞাপন বন্ধ আছে';
+            sub.textContent = enabled.checked ? 'প্রতিটি লাইভ প্লেসমেন্ট দেখাতে পারবে।' : 'আবার চালু না করা পর্যন্ত সব প্লেসমেন্ট লুকানো থাকবে।';
         });
     }
 

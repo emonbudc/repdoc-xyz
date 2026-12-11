@@ -30,33 +30,36 @@ $db = repdoc_db();
  * no-JS path keeps the existing flash + redirect. flash_get() consumes
  * the flash, so it is read only on the live path.
  */
-$brFinish = static function (string $url): void {
+$brFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
         $brFinish('bad-requests.php');
     }
 
     if ((string) ($_POST['action'] ?? '') === 'clear') {
         try {
             $db->exec('DELETE FROM bad_requests');
-            flash_set('ok', 'Bad request log cleared.');
+            flash_set('ok', 'ব্যাড-রিকোয়েস্ট লগ মোছা হয়েছে।');
         } catch (Throwable $e) {
-            flash_set('error', 'Could not clear the log.');
+            flash_set('error', 'লগ মোছা যায়নি।');
         }
         $brFinish('bad-requests.php');
     }
@@ -146,106 +149,106 @@ function badreq_pretty(?string $json): string
     return $out === false ? (string) $json : $out;
 }
 
-admin_page_start('Bad Requests', 'bad-requests.php');
+admin_page_start('ব্যাড রিকোয়েস্ট', 'bad-requests.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Security</p>
-        <h1 class="admin-title">Bad request tracker</h1>
-        <p class="admin-sub">Every blocked or missing URL with full request details — including debug probes like <code>/admin/login</code>, <code>/wp-login.php</code> and <code>/.env</code>. Click <strong>details</strong> on a row to expand.</p>
+        <p class="kicker">নিরাপত্তা</p>
+        <h1 class="admin-title">ব্যাড রিকোয়েস্ট ট্র্যাকার</h1>
+        <p class="admin-sub">ব্লক করা বা না-পাওয়া প্রতিটি URL পূর্ণ রিকোয়েস্ট বিবরণসহ — <code>/admin/login</code>, <code>/wp-login.php</code> ও <code>/.env</code>-এর মতো ডিবাগ প্রোবসহ। সারির <strong>বিবরণ</strong> চাপলে বিস্তারিত খুলবে।</p>
     </div>
     <?php if ($db && $stats['unique'] > 0): ?>
         <form method="post" action="bad-requests.php" data-live data-confirm="পুরো ব্যাড-রিকোয়েস্ট লগ মুছে ফেলবেন?" data-confirm-danger>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="clear">
-            <button type="submit" class="btn btn-danger btn-sm">Clear log</button>
+            <button type="submit" class="btn btn-danger btn-sm">লগ মুছুন</button>
         </form>
     <?php endif; ?>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Database connection unavailable.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।</div>
 <?php else: ?>
 
 <div class="stat-grid">
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-shield"/></svg></span>
-        <span class="stat-text"><span class="k">Total hits</span><span class="v"><?= number_format($stats['hits']) ?></span><span class="s">403 + 404</span></span>
+        <span class="stat-text"><span class="k">মোট হিট</span><span class="v"><?= number_format($stats['hits']) ?></span><span class="s">403 + 404</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-link"/></svg></span>
-        <span class="stat-text"><span class="k">Unique targets</span><span class="v"><?= number_format($stats['unique']) ?></span><span class="s">path + IP</span></span>
+        <span class="stat-text"><span class="k">আলাদা টার্গেট</span><span class="v"><?= number_format($stats['unique']) ?></span><span class="s">পাথ + IP</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-log"/></svg></span>
-        <span class="stat-text"><span class="k">Today</span><span class="v"><?= number_format($stats['today']) ?></span><span class="s">hits</span></span>
+        <span class="stat-text"><span class="k">আজ</span><span class="v"><?= number_format($stats['today']) ?></span><span class="s">হিট</span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-search"/></svg></span>
-        <span class="stat-text"><span class="k">Probes</span><span class="v"><?= number_format($stats['probes']) ?></span><span class="s">scan patterns</span></span>
+        <span class="stat-text"><span class="k">প্রোব</span><span class="v"><?= number_format($stats['probes']) ?></span><span class="s">স্ক্যান প্যাটার্ন</span></span>
     </div>
 </div>
 
 <form class="filter-bar" method="get" action="bad-requests.php">
     <div class="field">
-        <label for="q">Search</label>
-        <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="path, query, IP, UA, name or email">
+        <label for="q">খুঁজুন</label>
+        <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="পাথ, কোয়েরি, IP, UA, নাম বা ইমেইল">
     </div>
     <div class="field">
-        <label for="status">Status</label>
+        <label for="status">স্ট্যাটাস</label>
         <select id="status" name="status">
-            <option value="all"<?= $filterStatus === 'all' ? ' selected' : '' ?>>All</option>
+            <option value="all"<?= $filterStatus === 'all' ? ' selected' : '' ?>>সব</option>
             <option value="403"<?= $filterStatus === '403' ? ' selected' : '' ?>>403</option>
             <option value="404"<?= $filterStatus === '404' ? ' selected' : '' ?>>404</option>
         </select>
     </div>
     <div class="field">
-        <label for="days">Period</label>
+        <label for="days">সময়কাল</label>
         <select id="days" name="days">
-            <option value="1"<?= $filterDays === '1' ? ' selected' : '' ?>>Today</option>
-            <option value="7"<?= $filterDays === '7' ? ' selected' : '' ?>>7 days</option>
-            <option value="30"<?= $filterDays === '30' ? ' selected' : '' ?>>30 days</option>
-            <option value="all"<?= $filterDays === 'all' ? ' selected' : '' ?>>All time</option>
+            <option value="1"<?= $filterDays === '1' ? ' selected' : '' ?>>আজ</option>
+            <option value="7"<?= $filterDays === '7' ? ' selected' : '' ?>>৭ দিন</option>
+            <option value="30"<?= $filterDays === '30' ? ' selected' : '' ?>>৩০ দিন</option>
+            <option value="all"<?= $filterDays === 'all' ? ' selected' : '' ?>>সব সময়</option>
         </select>
     </div>
     <div class="field">
-        <label for="probe">Filter</label>
+        <label for="probe">ফিল্টার</label>
         <label class="adm-switch-row" for="probe">
             <span class="adm-switch"><input type="checkbox" id="probe" name="probe" value="1"<?= $probeOnly ? ' checked' : '' ?>><span class="track"></span></span>
-            <span class="adm-switch-text">Probes only</span>
+            <span class="adm-switch-text">শুধু প্রোব</span>
         </label>
     </div>
-    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-    <a class="btn btn-secondary btn-sm" href="bad-requests.php">Reset</a>
+    <button type="submit" class="btn btn-primary btn-sm">প্রয়োগ করুন</button>
+    <a class="btn btn-secondary btn-sm" href="bad-requests.php">রিসেট</a>
 </form>
 
 <div class="panel">
     <div class="panel-head">
-        Log
-        <span class="count"><?= number_format(count($rows)) ?> rows</span>
+        লগ
+        <span class="count"><?= number_format(count($rows)) ?>টি সারি</span>
     </div>
     <div class="panel-body">
         <?php if ($rows === []): ?>
             <div class="admin-empty">
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">search_off</span></div>
-                <div class="ae-title">No records for this filter</div>
-                <div class="ae-text">Nothing missing or blocked has been tracked yet — try a wider period.</div>
+                <div class="ae-title">এই ফিল্টারে কোনো রেকর্ড নেই</div>
+                <div class="ae-text">এখনো না-পাওয়া বা ব্লক করা কিছু ট্র্যাক হয়নি — বড় সময়কাল দিয়ে দেখুন।</div>
             </div>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
-                            <th>Status</th>
-                            <th>Path</th>
-                            <th>Hits</th>
+                            <th>স্ট্যাটাস</th>
+                            <th>পাথ</th>
+                            <th>হিট</th>
                             <th>IP</th>
-                            <th>Platform</th>
-                            <th>User</th>
-                            <th>Device</th>
-                            <th>Last seen</th>
+                            <th>প্ল্যাটফর্ম</th>
+                            <th>ইউজার</th>
+                            <th>ডিভাইস</th>
+                            <th>শেষ দেখা</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -274,59 +277,59 @@ admin_notice();
                                 <td class="adm-inline-cell">
                                     <span class="admin-chip-status <?= $statusClass ?>"><?= $status ?></span>
                                     <?php if ((int) $row['probe'] === 1): ?>
-                                        <span class="admin-chip-status is-pending" title="Probe / debug pattern">probe</span>
+                                        <span class="admin-chip-status is-pending" title="প্রোব / ডিবাগ প্যাটার্ন">প্রোব</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="wrap" data-label="Path">
+                                <td class="wrap" data-label="পাথ">
                                     <span class="cell-name adm-ellipsis admin-mono" title="<?= e($path . ($query !== '' ? '?' . $query : '')) ?>"><?= e($path) ?><?php if ($query !== ''): ?><span class="cell-sub">?<?= e($query) ?></span><?php endif; ?></span>
                                     <details class="br-details">
-                                        <summary class="adm-details-btn">details</summary>
+                                        <summary class="adm-details-btn">বিবরণ</summary>
                                         <div>
                                             <div class="adm-info-rows">
-                                                <div class="adm-info-row"><span class="k">Method</span><span class="v admin-mono"><?= e((string) $row['method']) ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Protocol</span><span class="v admin-mono"><?= e($proto !== '' ? $proto : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">মেথড</span><span class="v admin-mono"><?= e((string) $row['method']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">প্রোটোকল</span><span class="v admin-mono"><?= e($proto !== '' ? $proto : '—') ?></span></div>
                                                 <div class="adm-info-row"><span class="k">IP</span><span class="v admin-mono"><?= e((string) $row['ip']) ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Forwarded IPs</span><span class="v admin-mono"><?= e($ipFwd !== '' ? $ipFwd : '—') ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Hostname (rDNS)</span><span class="v admin-mono"><?= e($hostname !== '' ? $hostname : '—') ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Remote user</span><span class="v admin-mono"><?= e($remoteU !== '' ? $remoteU : '—') ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Auth header</span><span class="v admin-mono"><?= e($authH !== '' ? $authH : '—') ?></span></div>
-                                                <div class="adm-info-row"><span class="k">User agent</span><span class="v admin-mono"><?= e($ua) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">ফরওয়ার্ড করা IP</span><span class="v admin-mono"><?= e($ipFwd !== '' ? $ipFwd : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">হোস্টনেম (rDNS)</span><span class="v admin-mono"><?= e($hostname !== '' ? $hostname : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">রিমোট ইউজার</span><span class="v admin-mono"><?= e($remoteU !== '' ? $remoteU : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">অথ হেডার</span><span class="v admin-mono"><?= e($authH !== '' ? $authH : '—') ?></span></div>
+                                                <div class="adm-info-row"><span class="k">ইউজার এজেন্ট</span><span class="v admin-mono"><?= e($ua) ?></span></div>
                                                 <?php if ((string) ($row['referer'] ?? '') !== ''): ?>
                                                     <div class="adm-info-row"><span class="k">Referer</span><span class="v admin-mono"><?= e((string) $row['referer']) ?></span></div>
                                                 <?php endif; ?>
-                                                <div class="adm-info-row"><span class="k">First seen</span><span class="v admin-mono"><?= e((string) $row['first_seen']) ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Last seen</span><span class="v admin-mono"><?= e((string) $row['last_seen']) ?></span></div>
-                                                <div class="adm-info-row"><span class="k">Hits</span><span class="v admin-mono"><?= (int) $row['hits'] ?></span></div>
+                                                <div class="adm-info-row"><span class="k">প্রথম দেখা</span><span class="v admin-mono"><?= e((string) $row['first_seen']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">শেষ দেখা</span><span class="v admin-mono"><?= e((string) $row['last_seen']) ?></span></div>
+                                                <div class="adm-info-row"><span class="k">হিট</span><span class="v admin-mono"><?= (int) $row['hits'] ?></span></div>
                                             </div>
                                             <?php if ($cookies !== ''): ?>
-                                                <p class="cell-sub">Cookies</p>
+                                                <p class="cell-sub">কুকি</p>
                                                 <pre class="admin-mono"><?= e(badreq_pretty($cookies)) ?></pre>
                                             <?php endif; ?>
                                             <?php if ($headers !== ''): ?>
-                                                <p class="cell-sub">Request headers</p>
+                                                <p class="cell-sub">রিকোয়েস্ট হেডার</p>
                                                 <pre class="admin-mono"><?= e(badreq_pretty($headers)) ?></pre>
                                             <?php endif; ?>
                                             <?php if ($client !== ''): ?>
-                                                <p class="cell-sub">Client details (beacon)</p>
+                                                <p class="cell-sub">ক্লায়েন্ট বিবরণ (বিকন)</p>
                                                 <pre class="admin-mono"><?= e(badreq_pretty($client)) ?></pre>
                                             <?php endif; ?>
                                         </div>
                                     </details>
                                 </td>
-                                <td class="num" data-label="Hits"><?= (int) $row['hits'] ?></td>
+                                <td class="num" data-label="হিট"><?= (int) $row['hits'] ?></td>
                                 <td data-label="IP"><span class="cell-sub admin-mono"><?= e((string) $row['ip']) ?></span></td>
-                                <td data-label="Platform"><span class="cell-sub"><?= e($platform) ?></span></td>
-                                <td data-label="User">
+                                <td data-label="প্ল্যাটফর্ম"><span class="cell-sub"><?= e($platform) ?></span></td>
+                                <td data-label="ইউজার">
                                     <?php if ($fullname !== '' || $email !== ''): ?>
                                         <span class="cell-name"><?= e($fullname !== '' ? $fullname : '—') ?></span><?php if ($email !== ''): ?><span class="cell-sub admin-mono"><?= e($email) ?></span><?php endif; ?><?php if ($userId > 0): ?><span class="cell-sub">id <?= $userId ?></span><?php endif; ?>
                                     <?php else: ?>
                                         —
                                     <?php endif; ?>
                                 </td>
-                                <td data-label="Device" title="<?= e($ua) ?>">
+                                <td data-label="ডিভাইস" title="<?= e($ua) ?>">
                                     <span class="cell-sub"><?= e(badreq_device($ua)) ?><?php if ((string) $row['method'] !== 'GET'): ?> · <?= e((string) $row['method']) ?><?php endif; ?></span>
                                 </td>
-                                <td data-label="Last seen" title="first seen <?= e((string) $row['first_seen']) ?>"><span class="cell-sub"><?= e((string) $row['last_seen']) ?></span></td>
+                                <td data-label="শেষ দেখা" title="প্রথম দেখা <?= e((string) $row['first_seen']) ?>"><span class="cell-sub"><?= e((string) $row['last_seen']) ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

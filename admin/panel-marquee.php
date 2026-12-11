@@ -27,24 +27,27 @@ require_once dirname(__DIR__) . '/src/panel_marquee.php';
  * no-JS path keeps the existing flash + redirect. flash_get() consumes
  * the flash, so it is read only on the live path.
  */
-$mqFinish = static function (string $url): void {
+$mqFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Session expired — please try again.');
+        flash_set('error', 'সেশন শেষ হয়ে গেছে — আবার চেষ্টা করুন।');
         $mqFinish('panel-marquee.php');
     }
 
@@ -72,6 +75,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash_set('error', 'love/panel_marquee.json লেখা যায়নি — ফোল্ডারের অনুমতি দেখুন।');
     } elseif ($enabled && !$result['enabled']) {
         flash_set('warn', 'মেসেজ খালি থাকায় মার্কি চালু করা হয়নি — টেক্সট লিখে সেভ করুন।');
+        $mqFinish('panel-marquee.php', 'text');
     } else {
         flash_set('ok', 'প্যানেল মার্কি সেভ হয়েছে।');
     }
@@ -83,14 +87,14 @@ $preview  = repdoc_marquee_text((string) ($_POST['text'] ?? $settings['text']));
 $previewLink  = repdoc_marquee_url((string) ($_POST['link'] ?? $settings['link']));
 $previewLabel = repdoc_marquee_text((string) ($_POST['link_label'] ?? $settings['link_label']), 80);
 
-admin_page_start('Panel Marquee', 'panel-marquee.php');
+admin_page_start('প্যানেল মার্কি', 'panel-marquee.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <span class="kicker">Content</span>
-        <h1 class="admin-title">Panel Marquee</h1>
+        <span class="kicker">কনটেন্ট</span>
+        <h1 class="admin-title">প্যানেল মার্কি</h1>
         <p class="admin-sub">সব প্যানেলের ওপরে স্ক্রলিং নোটিশ বার — মেসেজ, লিংক ও গতি এখান থেকে বদলান।</p>
     </div>
     <span class="adm-chip <?= $settings['enabled'] ? 'adm-chip-ok' : 'adm-chip-amber' ?>"><?= $settings['enabled'] ? 'চালু আছে' : 'বন্ধ আছে' ?></span>
@@ -156,7 +160,7 @@ admin_notice();
             <?php if ($preview === ''): ?>
                 <div class="admin-empty">
                     <div class="ae-icon"><span class="material-icons" aria-hidden="true">campaign</span></div>
-                    <div class="ae-title">No message yet</div>
+                    <div class="ae-title">এখনো কোনো মেসেজ নেই</div>
                     <div class="ae-text">মেসেজ লিখলে এখানে প্রিভিউ দেখা যাবে।</div>
                 </div>
             <?php else: ?>

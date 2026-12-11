@@ -18,17 +18,20 @@ require_once __DIR__ . '/includes/layout.php';
  * 'url' => ...). The no-JS path keeps the existing flash + redirect.
  * flash_get() consumes the flash, so it is read only on the live path.
  */
-$settingsFinish = static function (string $url): void {
+$settingsFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -49,7 +52,7 @@ if ($db) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Security token mismatch.');
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
         $settingsFinish('ad-settings.php');
     }
 
@@ -70,55 +73,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
         }
     }
 
-    flash_set('ok', 'Ad settings updated.');
+    flash_set('ok', 'বিজ্ঞাপন সেটিংস হালনাগাদ হয়েছে।');
     $settingsFinish('ad-settings.php');
 }
 
-admin_page_start('Advanced Ad Settings', 'ad-settings.php');
+admin_page_start('উন্নত বিজ্ঞাপন সেটিংস', 'ad-settings.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Monetization</p>
-        <h1 class="admin-title">Advanced Ad Settings</h1>
-        <p class="admin-sub">Rotation and popunder rules. The site-wide on/off switch lives in Ad Manager.</p>
+        <p class="kicker">বিজ্ঞাপন</p>
+        <h1 class="admin-title">উন্নত বিজ্ঞাপন সেটিংস</h1>
+        <p class="admin-sub">রোটেশন ও পপআন্ডারের নিয়ম। সারা সাইটের চালু/বন্ধ সুইচ বিজ্ঞাপন ব্যবস্থাপনায় আছে।</p>
     </div>
     <div class="ad-head-actions">
-        <a class="btn btn-secondary btn-sm" href="ads.php">Back to Ad Manager</a>
+        <a class="btn btn-secondary btn-sm" href="ads.php">বিজ্ঞাপন ব্যবস্থাপনায় ফিরুন</a>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Database connection unavailable.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।</div>
 <?php else: ?>
 
 <form class="panel" method="post" action="ad-settings.php" data-live>
-    <div class="panel-head">Advanced configuration</div>
+    <div class="panel-head">উন্নত কনফিগারেশন</div>
     <div class="panel-body">
         <?= csrf_field() ?>
         <div class="field-row">
             <label class="field adm-switch-row">
                 <span class="adm-switch"><input type="checkbox" name="allow_popunder" value="1" <?= ((string) ($settings['allow_popunder'] ?? '0')) === '1' ? 'checked' : '' ?>><span class="track" aria-hidden="true"></span></span>
-                <span class="adm-switch-text">Allow popunder ads</span>
+                <span class="adm-switch-text">পপআন্ডার বিজ্ঞাপন অনুমোদন করুন</span>
             </label>
             <label class="field adm-switch-row">
                 <span class="adm-switch"><input type="checkbox" name="ads_debug_mode" value="1" <?= ((string) ($settings['ads_debug_mode'] ?? '0')) === '1' ? 'checked' : '' ?>><span class="track" aria-hidden="true"></span></span>
-                <span class="adm-switch-text">Debug mode active</span>
+                <span class="adm-switch-text">ডিবাগ মোড চালু</span>
             </label>
         </div>
 
         <div class="field">
-            <label for="default_rotation_mode">Default rotation mode</label>
+            <label for="default_rotation_mode">ডিফল্ট রোটেশন মোড</label>
             <select id="default_rotation_mode" name="default_rotation_mode">
-                <option value="weighted" <?= ((string) ($settings['default_rotation_mode'] ?? 'weighted')) === 'weighted' ? 'selected' : '' ?>>Weighted rotation</option>
-                <option value="priority" <?= ((string) ($settings['default_rotation_mode'] ?? 'weighted')) === 'priority' ? 'selected' : '' ?>>Priority order</option>
-                <option value="random" <?= ((string) ($settings['default_rotation_mode'] ?? 'weighted')) === 'random' ? 'selected' : '' ?>>Random</option>
+                <option value="weighted" <?= ((string) ($settings['default_rotation_mode'] ?? 'weighted')) === 'weighted' ? 'selected' : '' ?>>ওজনভিত্তিক রোটেশন</option>
+                <option value="priority" <?= ((string) ($settings['default_rotation_mode'] ?? 'weighted')) === 'priority' ? 'selected' : '' ?>>অগ্রাধিকার ক্রম</option>
+                <option value="random" <?= ((string) ($settings['default_rotation_mode'] ?? 'weighted')) === 'random' ? 'selected' : '' ?>>এলোমেলো</option>
             </select>
         </div>
 
         <div class="ad-form-actions">
-            <button type="submit" class="btn btn-primary">Save settings</button>
+            <button type="submit" class="btn btn-primary">সেটিংস সেভ করুন</button>
         </div>
     </div>
 </form>

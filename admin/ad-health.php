@@ -89,46 +89,46 @@ if ($db) {
     }
 }
 
-admin_page_start('Ad Health', 'ad-health.php');
+admin_page_start('বিজ্ঞাপনের অবস্থা', 'ad-health.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Monetization</p>
-        <h1 class="admin-title">Ad Health</h1>
-        <p class="admin-sub">Check whether homepage placements pass the live renderer filters.</p>
+        <p class="kicker">বিজ্ঞাপন</p>
+        <h1 class="admin-title">বিজ্ঞাপনের অবস্থা</h1>
+        <p class="admin-sub">হোমপেজের প্লেসমেন্টগুলো লাইভ রেন্ডারারের ফিল্টারে পাস করছে কিনা যাচাই করুন।</p>
     </div>
 </div>
 
 <?php if (!$db): ?>
-    <div class="alert alert-error" role="alert">Database connection unavailable.</div>
+    <div class="alert alert-error" role="alert">ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।</div>
 <?php else: ?>
     <div class="panel">
-        <div class="panel-head">Homepage eligibility</div>
+        <div class="panel-head">হোমপেজে দেখানোর যোগ্যতা</div>
         <div class="panel-body">
-            <p>Global ads: <span class="admin-chip-status <?= $globalEnabled ? 'is-approved' : 'is-muted' ?>"><?= $globalEnabled ? 'Enabled' : 'Disabled' ?></span> · Detected device: <span class="admin-chip-status is-muted"><?= e($detectedDevice) ?></span></p>
+            <p>সারা সাইটের বিজ্ঞাপন: <span class="admin-chip-status <?= $globalEnabled ? 'is-approved' : 'is-muted' ?>"><?= $globalEnabled ? 'চালু' : 'বন্ধ' ?></span> · শনাক্ত ডিভাইস: <span class="admin-chip-status is-muted"><?= e($detectedDevice) ?></span></p>
             <div class="table-wrap">
                 <table class="admin-table admin-table--cards">
                     <thead>
                         <tr>
-                            <th>Placement</th>
-                            <th>Test device</th>
-                            <th>Assignments</th>
-                            <th>Eligible ads</th>
-                            <th>Renderer bytes</th>
-                            <th>Filter details</th>
+                            <th>প্লেসমেন্ট</th>
+                            <th>পরীক্ষার ডিভাইস</th>
+                            <th>অ্যাসাইনমেন্ট</th>
+                            <th>যোগ্য বিজ্ঞাপন</th>
+                            <th>রেন্ডারার বাইট</th>
+                            <th>ফিল্টারের বিবরণ</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($reports as $report): ?>
                             <tr>
                                 <td class="admin-cell-title"><span class="cell-name"><?= e($report['label']) ?></span><span class="cell-sub"><?= e($report['slug']) ?></span></td>
-                                <td data-label="Test device"><span class="admin-chip-status is-muted"><?= e($report['device']) ?></span></td>
-                                <td class="num" data-label="Assignments"><?= (int) $report['candidate_count'] ?></td>
-                                <td data-label="Eligible ads"><?php if (count($report['eligible']) > 0): ?><span class="admin-chip-status is-approved"><?= count($report['eligible']) ?> live</span><?php else: ?><span class="admin-chip-status is-muted">None</span><?php endif; ?></td>
-                                <td class="num" data-label="Renderer bytes"><?= (int) $report['renderer_bytes'] ?></td>
-                                <td class="wrap" data-label="Filter details">
+                                <td data-label="পরীক্ষার ডিভাইস"><span class="admin-chip-status is-muted"><?= e($report['device']) ?></span></td>
+                                <td class="num" data-label="অ্যাসাইনমেন্ট"><?= (int) $report['candidate_count'] ?></td>
+                                <td data-label="যোগ্য বিজ্ঞাপন"><?php if (count($report['eligible']) > 0): ?><span class="admin-chip-status is-approved"><?= count($report['eligible']) ?>টি লাইভ</span><?php else: ?><span class="admin-chip-status is-muted">নেই</span><?php endif; ?></td>
+                                <td class="num" data-label="রেন্ডারার বাইট"><?= (int) $report['renderer_bytes'] ?></td>
+                                <td class="wrap" data-label="ফিল্টারের বিবরণ">
                                     <?php if ($report['eligible']): ?>
                                         <?= e(implode(', ', $report['eligible'])) ?>
                                     <?php elseif ($report['candidates']): ?>
@@ -142,7 +142,7 @@ admin_notice();
                                             dates=<?= e((string) ($candidate['start_date'] ?? '')) ?>…<?= e((string) ($candidate['end_date'] ?? '')) ?><br>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        No assignment found for this position.
+                                        এই প্লেসমেন্টের জন্য কোনো অ্যাসাইনমেন্ট পাওয়া যায়নি।
                                     <?php endif; ?>
                                 </td>
                             </tr>

@@ -33,14 +33,14 @@ function portal_page_start(string $title, string $active): void
     ?>
     <div class="admin-page-head">
         <div>
-            <p class="kicker">Site Portal</p>
+            <p class="kicker">সাইট পোর্টাল</p>
             <h1 class="admin-title"><?= e($title) ?></h1>
-            <p class="admin-sub">Repdoc Site Command Portal — Cloudflare, Search Console, নিরাপত্তা ও ডোমেইন হেলথ এক জায়গায়। এই ধাপ (ফেজ ১) সম্পূর্ণ read-only।</p>
+            <p class="admin-sub">Repdoc সাইট কমান্ড পোর্টাল — Cloudflare, Search Console, নিরাপত্তা ও ডোমেইন হেলথ এক জায়গায়। এই ধাপ (ফেজ ১) সম্পূর্ণ শুধু-পড়া।</p>
         </div>
     </div>
-    <nav class="admin-pill-tab" role="tablist" aria-label="Site Portal">
+    <nav class="admin-pill-tab" aria-label="সাইট পোর্টাল">
         <?php foreach ($tabs as $file => $label): ?>
-            <a href="<?= e($file) ?>" role="tab" aria-selected="<?= $file === $active ? 'true' : 'false' ?>"<?= $file === $active ? ' class="is-active" aria-current="page"' : '' ?>><?= e($label) ?></a>
+            <a href="<?= e($file) ?>"<?= $file === $active ? ' class="is-active" aria-current="page"' : '' ?>><?= e($label) ?></a>
         <?php endforeach; ?>
     </nav>
     <?php

@@ -27,17 +27,20 @@ require_once dirname(__DIR__) . '/src/backup.php';
  * no-JS path keeps the existing flash + redirect. flash_get() consumes
  * the flash, so it is read only on the live path.
  */
-$backupFinish = static function (string $url): void {
+$backupFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -106,14 +109,14 @@ $fmtBytes = static function (int $b): string {
 };
 $cronCommand = 'php -q ' . REPDOC_ROOT . '/scripts/backup.php';
 
-admin_page_start('Backup', 'backup.php');
+admin_page_start('ব্যাকআপ', 'backup.php');
 admin_notice();
 ?>
 
 <div class="admin-page-head">
     <div>
-        <p class="kicker">System &amp; Users</p>
-        <h1 class="admin-title">Backup</h1>
+        <p class="kicker">সিস্টেম ও ইউজার</p>
+        <h1 class="admin-title">ব্যাকআপ</h1>
         <p class="admin-sub">ডাটাবেস ও সেটিংসের ব্যাকআপ — Git-এর বাইরে, সার্ভারেই নিরাপদ ফোল্ডারে। সর্বশেষ <?= REPDOC_BACKUP_KEEP ?>টা সেট থাকে, পুরনো নিজে থেকে মুছে যায়।</p>
     </div>
 </div>
@@ -198,7 +201,7 @@ admin_notice();
                             <td class="admin-actions">
                                 <span class="admin-row-actions">
                                     <a class="btn btn-secondary btn-sm" href="backup.php?download=<?= e(urlencode($s['set'])) ?>"><span class="material-icons" aria-hidden="true">download</span> ডাউনলোড (ZIP)</a>
-                                    <form method="post" data-live action="backup.php" data-confirm="এই ব্যাকআপ সেটটি মুছে ফেলবেন?" data-confirm-danger>
+                                    <form method="post" data-live action="backup.php" data-confirm="«<?= e($s['set']) ?>» ব্যাকআপ সেটটি মুছে ফেলবেন?" data-confirm-danger>
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="set" value="<?= e($s['set']) ?>">
@@ -222,7 +225,7 @@ admin_notice();
     <div class="panel-head">স্বয়ংক্রিয় ব্যাকআপ (Cron)</div>
     <div class="panel-body">
         <p>FlyPanel → <strong>Cron Jobs</strong>-এ একটা job যোগ করুন — প্রতিদিন রাত ২:৩০ (Once Per Day) বেছে এই কমান্ডটা বসান:</p>
-        <div class="adm-code-row"><span>Cron command</span><code><?= e($cronCommand) ?></code></div>
+        <div class="adm-code-row"><span>Cron কমান্ড</span><code><?= e($cronCommand) ?></code></div>
         <p class="admin-sub">
             cron চালু হলে এই পেজের "Cron: চলছে" লেখাটা নিজে থেকে সবুজ হয়ে যাবে (শেষ চালানোর চিহ্ন থেকে বোঝা যায়)।
         </p>

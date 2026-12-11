@@ -28,7 +28,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $db) {
         $action = (string) ($_POST['action'] ?? '');
         if ($cid > 0 && in_array($action, ['approved', 'pending', 'deleted'], true)) {
             $db->prepare('UPDATE blog_comments SET status = ? WHERE id = ?')->execute([$action, $cid]);
-            $notice = 'কমেন্ট আপডেট হয়েছে: ' . $action;
+            $notice = 'কমেন্ট আপডেট হয়েছে: ' . ['approved' => 'অনুমোদিত', 'pending' => 'অপেক্ষমাণ', 'deleted' => 'মুছে ফেলা'][$action] . '।';
         }
     }
     /* Live (Ajax) finish for data-live forms: JSON + page refresh, following
@@ -78,12 +78,12 @@ $cmChip = [
     'deleted'  => ['is-revoked', 'মুছে ফেলা'],
 ];
 
-admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/comments.php');
+admin_page_start('ব্লগ — কমেন্ট মডারেশন', 'blogs/comments.php');
 ?>
 
 <div class="admin-page-head dash-head">
     <div>
-        <p class="kicker">Blog</p>
+        <p class="kicker">ব্লগ</p>
         <h1 class="admin-title">কমেন্ট মডারেশন</h1>
         <p class="admin-sub">অপেক্ষমাণ কমেন্ট: <?= (int) $pending ?>টি — অনুমোদন, হোল্ড বা মুছে ফেলা এখান থেকেই।</p>
     </div>
@@ -93,7 +93,7 @@ admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/com
 <div class="admin-filterbar">
     <div class="adm-segments" role="group" aria-label="কমেন্ট ছাঁকুন">
         <?php foreach (['pending' => 'অপেক্ষমাণ', 'approved' => 'অনুমোদিত', 'reported' => 'রিপোর্ট করা', 'all' => 'সব'] as $k => $l): ?>
-            <a class="adm-seg<?= $filter === $k ? ' is-active' : '' ?>" href="?filter=<?= $k ?>"><?= $l ?></a>
+            <a class="adm-seg<?= $filter === $k ? ' is-active' : '' ?>" href="blogs/comments.php?filter=<?= $k ?>"<?= $filter === $k ? ' aria-current="page"' : '' ?>><?= $l ?></a>
         <?php endforeach; ?>
     </div>
     <span class="spacer"></span>
@@ -111,7 +111,7 @@ admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/com
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">forum</span></div>
                 <div class="ae-title">এই ফিল্টারে কোনো কমেন্ট নেই</div>
                 <div class="ae-text">অন্য ফিল্টার বেছে দেখুন, অথবা সব কমেন্ট একসাথে দেখুন।</div>
-                <a class="btn btn-primary" href="?filter=all">সব কমেন্ট দেখুন</a>
+                <a class="btn btn-primary" href="blogs/comments.php?filter=all">সব কমেন্ট দেখুন</a>
             </div>
         <?php else: ?>
         <div class="table-wrap">
@@ -137,9 +137,9 @@ admin_page_start('Blog — কমেন্ট মডারেশন', 'blogs/com
                         <form method="post" data-live>
                             <?= csrf_field() ?><input type="hidden" name="comment_id" value="<?= (int) $c['id'] ?>">
                             <span class="admin-row-actions">
-                                <?php if ($c['status'] !== 'approved'): ?><button type="submit" name="action" value="approved" class="btn btn-secondary btn-sm">Approve</button><?php endif; ?>
-                                <?php if ($c['status'] === 'approved'): ?><button type="submit" name="action" value="pending" class="btn btn-secondary btn-sm">Hold</button><?php endif; ?>
-                                <button type="submit" name="action" value="deleted" class="btn btn-danger btn-sm" data-confirm="কমেন্টটি মুছে ফেলতে চান?" data-confirm-danger>মুছুন</button>
+                                <?php if ($c['status'] !== 'approved'): ?><button type="submit" name="action" value="approved" class="btn btn-secondary btn-sm">অনুমোদন</button><?php endif; ?>
+                                <?php if ($c['status'] === 'approved'): ?><button type="submit" name="action" value="pending" class="btn btn-secondary btn-sm">হোল্ড</button><?php endif; ?>
+                                <button type="submit" name="action" value="deleted" class="btn btn-danger btn-sm" data-confirm="<?= e((string) ($c['user_name'] ?? '')) ?>-এর কমেন্টটি মুছে ফেলতে চান?" data-confirm-danger>মুছুন</button>
                             </span>
                         </form>
                     </td>

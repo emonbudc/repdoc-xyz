@@ -26,17 +26,20 @@ require_once dirname(__DIR__, 2) . '/src/portal/security.php';
  * 'url' => ...). The no-JS path keeps the existing flash + redirect.
  * flash_get() consumes the flash, so it is read only on the live path.
  */
-$securityFinish = static function (string $url): void {
+$securityFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
@@ -62,7 +65,7 @@ $checklist = portal_security_checklist();
 $inventory = portal_security_token_inventory();
 $hash = portal_security_hash_check();
 
-portal_page_start('Site Portal — সিকিউরিটি সেন্টার', 'portal/security.php');
+portal_page_start('সাইট পোর্টাল — সিকিউরিটি সেন্টার', 'portal/security.php');
 ?>
 
 <div class="panel">

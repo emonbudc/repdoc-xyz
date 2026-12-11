@@ -21,24 +21,27 @@ require_once dirname(__DIR__) . '/src/links.php';
  * no-JS path keeps the existing flash + redirect. flash_get() consumes
  * the flash, so it is read only on the live path.
  */
-$linksFinish = static function (string $url): void {
+$linksFinish = static function (string $url, array|string|null $field = null): void {
     if (admin_live_request()) {
         $flash = flash_get();
         $type = (string) ($flash['type'] ?? '');
-        admin_live_json([
-            'ok'      => $flash !== null && $type !== 'error',
+        $payload = [
+            'ok'      => $flash !== null && $type !== 'error' && $field === null,
             'type'       => $type,
             'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
             'refresh' => true,
             'url'     => $url,
-        ]);
+        ];
+        if (is_array($field) && $field !== []) $payload['fields'] = $field;
+        elseif (is_string($field) && $field !== '') $payload['field'] = $field;
+        admin_live_json($payload);
     }
     redirect($url);
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash_set('error', 'Session expired — please try again.');
+        flash_set('error', 'সেশন শেষ হয়ে গেছে — আবার চেষ্টা করুন।');
         $linksFinish('important-links.php');
     }
 
@@ -57,6 +60,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     $rows = [];
     $removed = 0;
+    $fieldErrors = [];
     foreach ($titles as $key => $title) {
         $key = (string) $key;
         if (isset($removes[$key]) && (string) $removes[$key] !== '') {
@@ -75,30 +79,36 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             && repdoc_link_text($row['desc'], 400) === '') {
             continue;
         }
+        if (repdoc_link_text($row['title'], 120) === '') {
+            $fieldErrors['title[' . $key . ']'] = 'লিংকের শিরোনাম দিন।';
+        }
+        if (repdoc_link_normalize_url(repdoc_link_raw_url($row['url'])) === '') {
+            $fieldErrors['url[' . $key . ']'] = 'সঠিক https:// লিংক দিন।';
+        }
         $rows[] = $row;
     }
 
     if ($action === 'delete' && $removed === 0) {
-        flash_set('warn', 'Check at least one link to delete.');
+        flash_set('warn', 'মুছতে অন্তত একটি লিংক বেছে নিন।');
         $linksFinish('important-links.php');
     }
 
     $result = repdoc_links_save($rows);
     if (!$result['ok']) {
-        flash_set('error', 'Could not write love/important_links.json. Check that the folder is writable.');
+        flash_set('error', 'love/important_links.json লেখা যায়নি — ফোল্ডারের অনুমতি যাচাই করুন।');
         $linksFinish('important-links.php');
     }
 
     $parts = [];
     if ($removed > 0) {
-        $parts[] = 'Deleted ' . $removed . ' ' . ($removed === 1 ? 'link' : 'links') . '.';
+        $parts[] = $removed . 'টি লিংক মোছা হয়েছে।';
     }
-    $parts[] = 'Saved ' . $result['saved'] . ' ' . ($result['saved'] === 1 ? 'link' : 'links') . '.';
+    $parts[] = $result['saved'] . 'টি লিংক সেভ হয়েছে।';
     if ($result['invalid'] > 0) {
-        $parts[] = $result['invalid'] . ' ' . ($result['invalid'] === 1 ? 'entry needs' : 'entries need') . ' attention.';
+        $parts[] = $result['invalid'] . 'টি এন্ট্রি যাচাই করা দরকার — চিহ্নিত ঘরগুলো ঠিক করুন।';
     }
     flash_set($result['invalid'] > 0 ? 'warn' : 'ok', implode(' ', $parts));
-    $linksFinish('important-links.php');
+    $linksFinish('important-links.php', $fieldErrors !== [] ? $fieldErrors : null);
 }
 
 $links = repdoc_links_load();
@@ -112,34 +122,34 @@ $displayLinks = $links !== [] ? $links : [[
 ]];
 $lastUpdated = repdoc_links_last_updated();
 
-admin_page_start('Important Links', 'important-links.php');
+admin_page_start('গুরুত্বপূর্ণ লিংক', 'important-links.php');
 admin_notice();
 ?>
 <div class="admin-page-head">
     <div>
-        <p class="kicker">Publishing</p>
-        <h1 class="admin-title">Important Links</h1>
-        <p class="admin-sub">Add, edit, reorder and remove the links shown on the public directory.</p>
+        <p class="kicker">প্রকাশনা</p>
+        <h1 class="admin-title">গুরুত্বপূর্ণ লিংক</h1>
+        <p class="admin-sub">পাবলিক ডিরেক্টরিতে দেখানো লিংক যোগ, এডিট, সাজানো ও সরানো এখান থেকে।</p>
     </div>
     <div class="admin-row-actions">
         <a class="btn btn-secondary btn-sm" href="../importantlinks/" target="_blank" rel="noopener">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-external"/></svg>
-            View public page
+            পাবলিক পেজ দেখুন
         </a>
     </div>
 </div>
 
 <div class="stat-grid">
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-link"/></svg></span><span class="stat-text"><span class="k">Total rows</span><span class="v"><?= e(number_format(count($links))) ?></span><span class="s">সব লিংক এন্ট্রি</span></span></div>
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">Live on site</span><span class="v"><?= e(number_format($validCount)) ?></span><span class="s">সাইটে দেখা যাচ্ছে</span></span></div>
-    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">Needs attention</span><span class="v"><?= e(number_format($invalidCount)) ?></span><span class="s"><?= $invalidCount > 0 ? 'যাচাই করা দরকার' : 'সব ঠিক আছে' ?></span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-link"/></svg></span><span class="stat-text"><span class="k">মোট সারি</span><span class="v"><?= e(number_format(count($links))) ?></span><span class="s">সব লিংক এন্ট্রি</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span><span class="stat-text"><span class="k">সাইটে লাইভ</span><span class="v"><?= e(number_format($validCount)) ?></span><span class="s">সাইটে দেখা যাচ্ছে</span></span></div>
+    <div class="stat-card"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-pulse"/></svg></span><span class="stat-text"><span class="k">মনোযোগ দরকার</span><span class="v"><?= e(number_format($invalidCount)) ?></span><span class="s"><?= $invalidCount > 0 ? 'যাচাই করা দরকার' : 'সব ঠিক আছে' ?></span></span></div>
 </div>
 
 <div class="panel">
     <div class="panel-head">
-        Link directory
-        <span class="count"><?= e(number_format(count($links))) ?> rows</span>
-        <span class="count"><?= $lastUpdated > 0 ? 'Updated ' . e(date('d M Y, H:i', $lastUpdated)) : 'Not published yet' ?></span>
+        লিংক ডিরেক্টরি
+        <span class="count"><?= e(number_format(count($links))) ?>টি সারি</span>
+        <span class="count"><?= $lastUpdated > 0 ? 'হালনাগাদ ' . e(date('d M Y, H:i', $lastUpdated)) : 'এখনো প্রকাশিত হয়নি' ?></span>
     </div>
     <div class="panel-body">
         <form method="post" action="important-links.php" id="linksForm" data-live>
@@ -155,22 +165,23 @@ admin_notice();
                         <div class="panel-body">
                             <div class="field-row">
                                 <div class="field">
-                                    <label for="link-title-<?= e((string) $i) ?>">Title</label>
+                                    <label for="link-title-<?= e((string) $i) ?>">শিরোনাম</label>
                                     <input type="text" id="link-title-<?= e((string) $i) ?>" name="title[<?= e((string) $i) ?>]"
                                            value="<?= e((string) ($link['title'] ?? '')) ?>"
-                                           maxlength="120" placeholder="e.g. জাতীয় তথ্য বাতায়ন">
+                                           maxlength="120" placeholder="যেমন: জাতীয় তথ্য বাতায়ন">
                                 </div>
                                 <div class="field">
                                     <label for="link-url-<?= e((string) $i) ?>">URL</label>
                                     <input type="text" id="link-url-<?= e((string) $i) ?>" name="url[<?= e((string) $i) ?>]"
                                            value="<?= e((string) ($link['url'] ?? '')) ?>"
-                                           maxlength="1000" placeholder="https://example.gov.bd/">
+                                           maxlength="1000" placeholder="https://example.gov.bd/"
+                                           <?= $error !== '' ? 'aria-invalid="true" aria-describedby="link-err-' . e((string) $i) . '"' : '' ?>>
                                     <?php if ($error !== ''): ?>
-                                        <span class="field-error"><?= e($error) ?></span>
+                                        <span class="adm-field-error" id="link-err-<?= e((string) $i) ?>" role="alert"><?= e($error) ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="field">
-                                    <label for="link-cat-<?= e((string) $i) ?>">Category</label>
+                                    <label for="link-cat-<?= e((string) $i) ?>">ক্যাটাগরি</label>
                                     <select id="link-cat-<?= e((string) $i) ?>" name="category[<?= e((string) $i) ?>]">
                                         <?php foreach (repdoc_link_categories() as $key => $meta): ?>
                                             <option value="<?= e($key) ?>"<?= $category === $key ? ' selected' : '' ?>>
@@ -181,14 +192,14 @@ admin_notice();
                                 </div>
                             </div>
                             <div class="field">
-                                <label for="link-desc-<?= e((string) $i) ?>">Description</label>
+                                <label for="link-desc-<?= e((string) $i) ?>">বর্ণনা</label>
                                 <textarea id="link-desc-<?= e((string) $i) ?>" name="desc[<?= e((string) $i) ?>]" rows="2" maxlength="400"
-                                          placeholder="Short note shown under the link title (optional)"><?= e((string) ($link['desc'] ?? '')) ?></textarea>
+                                          placeholder="শিরোনামের নিচে দেখানো ছোট নোট (ঐচ্ছিক)"><?= e((string) ($link['desc'] ?? '')) ?></textarea>
                             </div>
                             <div class="admin-row-actions">
-                                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" data-confirm="এই লিংকটি সরিয়ে দেবেন?" data-confirm-danger>সরান</button>
-                                <button type="button" class="admin-icon-btn" data-move="up" aria-label="Move link up" title="Move up"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
-                                <button type="button" class="admin-icon-btn" data-move="down" aria-label="Move link down" title="Move down"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
+                                <button type="submit" class="btn btn-danger btn-sm" name="remove[<?= e((string) $i) ?>]" value="1" data-remove-row>সরান</button>
+                                <button type="button" class="admin-icon-btn" data-move="up" aria-label="«<?= e((string) ($link['title'] ?? '')) ?>» উপরে সরান" title="উপরে সরান"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
+                                <button type="button" class="admin-icon-btn" data-move="down" aria-label="«<?= e((string) ($link['title'] ?? '')) ?>» নিচে সরান" title="নিচে সরান"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
                             </div>
                         </div>
                     </div>
@@ -197,28 +208,26 @@ admin_notice();
 
             <div class="admin-empty" id="linksEmptyNote"<?= $links !== [] ? ' hidden' : '' ?>>
                 <div class="ae-icon"><span class="material-icons" aria-hidden="true">link</span></div>
-                <div class="ae-title">No links yet</div>
-                <div class="ae-text">Use “Add link” to create the first row.</div>
+                <div class="ae-title">এখনো কোনো লিংক নেই</div>
+                <div class="ae-text">“লিংক যোগ করুন” দিয়ে প্রথম সারিটি তৈরি করুন।</div>
             </div>
 
             <div class="admin-row-actions">
-                <button type="button" class="btn btn-secondary" id="linkAdd"><span class="material-icons" aria-hidden="true">add</span> Add link</button>
-                <button type="submit" class="btn btn-primary" name="action" value="save">Save links</button>
-                <button type="submit" class="btn btn-secondary" name="action" value="delete"
-                        data-confirm="বাছাই করা লিংকগুলো মুছে ফেলবেন?" data-confirm-danger>বাছাই করা মুছুন</button>
+                <button type="button" class="btn btn-secondary" id="linkAdd"><span class="material-icons" aria-hidden="true">add</span> লিংক যোগ করুন</button>
+                <button type="submit" class="btn btn-primary" name="action" value="save">লিংক সেভ করুন</button>
             </div>
         </form>
     </div>
 </div>
 
 <div class="panel">
-    <div class="panel-head">Link rules</div>
+    <div class="panel-head">লিংকের নিয়ম</div>
     <div class="panel-body">
         <ul>
-            <li>Use a full <code>https://</code> address for external sites; site-relative paths starting with <code>/</code> also work.</li>
-            <li>Only <code>http</code> and <code>https</code> links are accepted. Unsafe schemes are rejected.</li>
-            <li>Invalid rows stay visible and editable here, but they are not shown on the public page.</li>
-            <li>Use ↑ and ↓ to reorder rows — the public page keeps this order. Check “Remove” and save to delete.</li>
+            <li>বাইরের সাইটের জন্য পুরো <code>https://</code> ঠিকানা দিন; <code>/</code> দিয়ে শুরু সাইট-আপেক্ষিক পথও চলবে।</li>
+            <li>শুধু <code>http</code> ও <code>https</code> লিংক গ্রহণ করা হয়। অনিরাপদ স্কিম বাতিল হয়।</li>
+            <li>ভুল সারি এখানে দেখা ও এডিট করা যাবে, কিন্তু পাবলিক পেজে দেখাবে না।</li>
+            <li>↑ ও ↓ দিয়ে সারির ক্রম বদলান — পাবলিক পেজে এই ক্রমই থাকবে। “সরান” চাপলে সারিটি তালিকা থেকে সরে যাবে; শেষে “লিংক সেভ করুন” চাপলেই পরিবর্তন প্রকাশিত হবে।</li>
         </ul>
     </div>
 </div>
@@ -228,15 +237,15 @@ admin_notice();
         <div class="panel-body">
             <div class="field-row">
                 <div class="field">
-                    <label for="link-title-__key__">Title</label>
-                    <input type="text" id="link-title-__key__" name="title[__key__]" value="" maxlength="120" placeholder="e.g. জাতীয় তথ্য বাতায়ন">
+                    <label for="link-title-__key__">শিরোনাম</label>
+                    <input type="text" id="link-title-__key__" name="title[__key__]" value="" maxlength="120" placeholder="যেমন: জাতীয় তথ্য বাতায়ন">
                 </div>
                 <div class="field">
                     <label for="link-url-__key__">URL</label>
                     <input type="text" id="link-url-__key__" name="url[__key__]" value="" maxlength="1000" placeholder="https://example.gov.bd/">
                 </div>
                 <div class="field">
-                    <label for="link-cat-__key__">Category</label>
+                    <label for="link-cat-__key__">ক্যাটাগরি</label>
                     <select id="link-cat-__key__" name="category[__key__]">
                         <?php foreach (repdoc_link_categories() as $key => $meta): ?>
                             <option value="<?= e($key) ?>"<?= $key === 'other' ? ' selected' : '' ?>><?= e($meta['admin']) ?></option>
@@ -245,17 +254,14 @@ admin_notice();
                 </div>
             </div>
             <div class="field">
-                <label for="link-desc-__key__">Description</label>
+                <label for="link-desc-__key__">বর্ণনা</label>
                 <textarea id="link-desc-__key__" name="desc[__key__]" rows="2" maxlength="400"
-                          placeholder="Short note shown under the link title (optional)"></textarea>
+                          placeholder="শিরোনামের নিচে দেখানো ছোট নোট (ঐচ্ছিক)"></textarea>
             </div>
             <div class="admin-row-actions">
-                <label>
-                    <input type="checkbox" name="remove[__key__]" value="1">
-                    Remove
-                </label>
-                <button type="button" class="admin-icon-btn" data-move="up" aria-label="Move link up" title="Move up"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
-                <button type="button" class="admin-icon-btn" data-move="down" aria-label="Move link down" title="Move down"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
+                <button type="submit" class="btn btn-danger btn-sm" name="remove[__key__]" value="1" data-remove-row>সরান</button>
+                <button type="button" class="admin-icon-btn" data-move="up" aria-label="লিংক উপরে সরান" title="উপরে সরান"><span class="material-icons" aria-hidden="true">keyboard_arrow_up</span></button>
+                <button type="button" class="admin-icon-btn" data-move="down" aria-label="লিংক নিচে সরান" title="নিচে সরান"><span class="material-icons" aria-hidden="true">keyboard_arrow_down</span></button>
             </div>
         </div>
     </div>
@@ -273,8 +279,25 @@ admin_notice();
 
     if (!rows || !template || !addButton) return;
 
+    var liveNote = document.createElement('p');
+    liveNote.className = 'admin-sr-only';
+    liveNote.setAttribute('aria-live', 'polite');
+    rows.parentNode.insertBefore(liveNote, rows);
+
     function syncEmpty() {
         if (emptyNote) emptyNote.hidden = rows.querySelector('.link-row') !== null;
+        var all = rows.querySelectorAll('.link-row');
+        all.forEach(function (row, i) {
+            var up = row.querySelector('[data-move="up"]');
+            var down = row.querySelector('[data-move="down"]');
+            if (up) up.disabled = i === 0;
+            if (down) down.disabled = i === all.length - 1;
+        });
+    }
+
+    function rowTitle(row) {
+        var input = row.querySelector('input[name^="title"]');
+        return input && input.value.trim() !== '' ? input.value.trim() : 'নতুন লিংক';
     }
 
     addButton.addEventListener('click', function () {
@@ -291,6 +314,34 @@ admin_notice();
     });
 
     rows.addEventListener('click', function (event) {
+        /* Remove: one consistent pattern for saved and new rows alike.
+           With JS the row leaves the list only after a named confirm and
+           nothing is published until “লিংক সেভ করুন” — other rows'
+           unsaved edits are never silently saved. Without JS the same
+           button still submits remove[...] to the server as before. */
+        var removeBtn = event.target.closest('[data-remove-row]');
+        if (removeBtn) {
+            event.preventDefault();
+            var removeRow = removeBtn.closest('.link-row');
+            if (!removeRow) return;
+            var name = rowTitle(removeRow);
+            var doRemove = function (yes) {
+                if (!yes) return;
+                var next = removeRow.nextElementSibling || removeRow.previousElementSibling;
+                removeRow.remove();
+                syncEmpty();
+                liveNote.textContent = '«' + name + '» তালিকা থেকে সরানো হয়েছে। প্রকাশ করতে লিংক সেভ করুন চাপুন।';
+                if (window.repdocToast) repdocToast('«' + name + '» সরানো হয়েছে — প্রকাশ করতে “লিংক সেভ করুন” চাপুন।', 'warn');
+                var target = next ? next.querySelector('input[name^="title"]') : addButton;
+                if (target) target.focus();
+            };
+            if (window.repdocConfirm) {
+                repdocConfirm('«' + name + '» লিংকটি তালিকা থেকে সরিয়ে দেবেন? সেভ না করা পর্যন্ত প্রকাশিত তালিকা বদলাবে না।',
+                    { danger: true, okLabel: 'সরিয়ে দিন' }).then(doRemove);
+            } else { doRemove(true); }
+            return;
+        }
+
         var button = event.target.closest('[data-move]');
         if (!button) return;
 
@@ -301,11 +352,19 @@ admin_notice();
             rows.insertBefore(row, row.previousElementSibling);
         } else if (button.getAttribute('data-move') === 'down' && row.nextElementSibling) {
             rows.insertBefore(row.nextElementSibling, row);
+        } else {
+            return;
         }
         syncEmpty();
-
-        var firstInput = row.querySelector('input[name^="title"]');
-        if (firstInput) firstInput.focus();
+        var all = rows.querySelectorAll('.link-row');
+        liveNote.textContent = '«' + rowTitle(row) + '» এখন ' + (Array.prototype.indexOf.call(all, row) + 1) + ' নম্বরে।';
+        /* Keep keyboard focus on the move control; if it just became
+           disabled at the edge, hand focus to its pair. */
+        if (!button.disabled) button.focus();
+        else {
+            var pair = row.querySelector('[data-move="' + (button.getAttribute('data-move') === 'up' ? 'down' : 'up') + '"]');
+            if (pair) pair.focus();
+        }
     });
 
     syncEmpty();

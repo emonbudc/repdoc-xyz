@@ -197,7 +197,7 @@ body.home-ant .icon-box .material-icons{font-size:24px}
 body.home-ant .ib-blue{background:var(--ha-blue-soft);color:var(--ha-blue)}
 body.home-ant .ib-green{background:var(--ha-green-bg);color:var(--ha-green)}
 body.home-ant .ib-navy{background:var(--ha-navy);color:#fff}
-body.home-ant .mini h3{font-size:18px;font-weight:700}
+body.home-ant .mini h3,body.home-ant .mini .mini-h{font-size:18px;font-weight:700;margin:0}
 body.home-ant .mini p{margin:0;color:var(--ha-muted);font-size:14px;line-height:1.55;flex:1}
 body.home-ant .mini .link{color:var(--ha-blue);font-weight:600;font-size:14px;display:inline-flex;gap:4px;align-items:center;min-height:36px}
 body.home-ant .mini .link .material-icons{font-size:17px}

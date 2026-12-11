@@ -101,6 +101,7 @@ foreach ($ops as $slug => $op) {
     $c = (string) $p['content_html'];
     if (strpos($c, $op['marker']) !== false) { echo "SKIP $slug\n"; continue; }
     $anchor = '<h2>আরও পড়ুন</h2>';
+    if (substr_count($c, $anchor) !== 1) $anchor = '<h2>সাধারণ প্রশ্ন</h2>';
     if (substr_count($c, $anchor) !== 1) { echo "NO ANCHOR $slug count=" . substr_count($c, $anchor) . "\n"; continue; }
     $c = str_replace($anchor, $op['html'] . $anchor, $c);
     $d = $p; unset($d['cat_slug'], $d['cat_name']);

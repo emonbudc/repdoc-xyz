@@ -1,0 +1,51 @@
+{
+  "action": {
+    "default_title": "Repdoc VWB সহায়ক"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content-repdoc.js"
+      ],
+      "matches": [
+        "https://repdoc.xyz/tools/vwb/*",
+        "https://tools.repdoc.xyz/tools/vwb/*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "css": [
+        "helper.css"
+      ],
+      "js": [
+        "fill-helpers.js",
+        "govt-field-map.js",
+        "content-govt.js"
+      ],
+      "matches": [
+        "https://dwavwb.gov.bd/vwb/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "Repdoc-এ সংরক্ষিত VWB আবেদন সরকারি ফরমে (dwavwb.gov.bd) বসিয়ে দেয়। OTP ও ক্যাপচা অপারেটর নিজে দেন; এক্সটেনশন OTP/ক্যাপচা ছোঁয় না।",
+  "host_permissions": [
+    "https://repdoc.xyz/*",
+    "https://tools.repdoc.xyz/*",
+    "https://dwavwb.gov.bd/*"
+  ],
+  "icons": {
+    "128": "icons/icon-128.png",
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png"
+  },
+  "manifest_version": 3,
+  "name": "Repdoc VWB সহায়ক",
+  "permissions": [
+    "storage"
+  ],
+  "version": "1.0.0"
+}

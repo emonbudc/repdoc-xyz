@@ -31,6 +31,7 @@
     var API = 'lib/vwb_applications.php';
     var VERSION_TIMEOUT_MS = 15000; // plan §7 — same timeout EasyApp uses
     var RESULT_TIMEOUT_MS = 30000;
+    var completedIds = {}; // appId → true once its submission POST was attempted
 
     function nonce() {
         return Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -162,6 +163,42 @@
         } catch (e) {
             setStatus(el, 'error', 'সরাসরি আবেদন শুরু করা যায়নি — আবার চেষ্টা করুন।');
             return { ok: false, error: 'exception' };
+        }
+    }
+
+    /**
+     * Always-on completion listener: the extension forwards the govt result
+     * ({source:'repdoc-vwb-ext', type:'vwb:submitted'}) either on this page
+     * load (flow started here) or on a later load (stored fallback when the
+     * Repdoc tab was closed). This page then calls the submission endpoint
+     * itself (same-origin, fresh CSRF) — the only place the ৳5 fee moves.
+     * No timeout: the operator may take minutes on the govt page.
+     */
+    window.addEventListener('message', function (ev) {
+        var d = ev.data;
+        if (!d || d.source !== 'repdoc-vwb-ext' || d.type !== 'vwb:submitted') return;
+        var appId = parseInt(d.id, 10);
+        if (!appId || completedIds[appId]) return;
+        completedIds[appId] = true;
+        recordSubmission(appId, d.govt_application_no, document.getElementById('vwbStatus'), {});
+    });
+
+    async function recordSubmission(appId, govtNo, el, opts) {
+        setStatus(el, 'info', 'সরকারি জমা সফল — Repdoc-এ ফি কাটা হচ্ছে…');
+        try {
+            var meta = await apiGet({ action: 'meta' });
+            if (!meta || !meta.ok || !meta.csrf_token) throw new Error('meta');
+            var sub = await apiPost('submission', { id: appId, govt_application_no: govtNo, csrf_token: meta.csrf_token });
+            if (sub && sub.ok) {
+                setStatus(el, 'success', 'জমা সফল — ৳' + bnDigits(sub.fee_deducted) + ' কাটা হয়েছে। ব্যালেন্স ৳' + bnDigits(sub.balance) + '। সরকারি নম্বর: ' + govtNo);
+                if (typeof opts.onSubmitted === 'function') opts.onSubmitted(sub);
+            } else if (sub && sub.error === 'already_submitted') {
+                setStatus(el, 'success', 'জমা আগেই নিশ্চিত হয়েছে — ফি একবারই কাটা হয়েছে। সরকারি নম্বর: ' + govtNo);
+            } else {
+                setStatus(el, 'error', (sub && sub.message) || 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।');
+            }
+        } catch (e) {
+            setStatus(el, 'error', 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।');
         }
     }
 

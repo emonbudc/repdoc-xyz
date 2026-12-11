@@ -116,6 +116,8 @@ $gUpdated = strtr(
     <a class="bt-link is-active" href="<?php echo gen_h(repdoc_url('genaretor/birth/')); ?>" aria-current="page"><span class="mi" aria-hidden="true">badge</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি</span></a>
     <a class="bt-link" href="<?php echo gen_h(repdoc_url('genaretor/birth-v2/')); ?>"><span class="mi" aria-hidden="true">card_membership</span><span class="bt-link-label">জন্ম নিবন্ধন প্রতিলিপি V2</span></a>
     <a class="bt-link" href="<?php echo gen_h(repdoc_url('genaretor/death/')); ?>"><span class="mi" aria-hidden="true">approval</span><span class="bt-link-label">মৃত্যু নিবন্ধন প্রতিলিপি</span></a>
+    <p class="bt-side-label">টুলস</p>
+    <a class="bt-link" href="<?php echo gen_h(repdoc_url('tools/nid/')); ?>"><span class="mi" aria-hidden="true">face</span><span class="bt-link-label">এনআইডি ফেস ভেরিফিকেশন</span></a>
   </nav>
 
   <div class="bt-side-user">

@@ -33,10 +33,10 @@ ksort($groups);
 // Admin review pages that belong with the tools.
 $extras = [
     'Birth' => [
-        ['name' => 'Saved Applications (BDRIS)', 'url' => '../tools/bdris-tools/saved.php', 'icon' => 'a-file'],
+        ['name' => 'Saved Applications (BDRIS)', 'url' => '../tools/bdris-tools/saved.php', 'icon' => 'a-file', '_image' => 'saved-applications'],
     ],
     'Identity' => [
-        ['name' => 'Passport Reviews', 'url' => 'passport.php', 'icon' => 'a-camera'],
+        ['name' => 'Passport Reviews', 'url' => 'passport.php', 'icon' => 'a-camera', '_image' => 'passport-reviews'],
     ],
 ];
 foreach ($extras as $cat => $items) {
@@ -69,7 +69,8 @@ admin_notice();
                 (string) $tool['name'],
                 (string) $tool['url'],
                 $cat,
-                (string) ($tool['_icon'] ?? adm_catalogue_icon((string) ($tool['slug'] ?? '')))
+                (string) ($tool['_icon'] ?? adm_catalogue_icon((string) ($tool['slug'] ?? ''))),
+                adm_catalogue_image((string) ($tool['_image'] ?? $tool['slug'] ?? ''))
             ); ?>
         <?php endforeach; ?>
     </div>

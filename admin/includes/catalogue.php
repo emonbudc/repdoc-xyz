@@ -44,14 +44,28 @@ function adm_catalogue_icon(string $slug): string
     return $icons[$slug] ?? 'a-grid';
 }
 
+/** Slug → generated card image (admin/all-tools.php), or '' when none exists.
+ * Images live in src/assets/image/all-tools/<slug>.webp (4:3, same visual
+ * family as the dashboard My Union cards). Paths are relative to admin/. */
+function adm_catalogue_image(string $slug): string
+{
+    if ($slug === '') return '';
+    $rel = '../src/assets/image/all-tools/' . $slug . '.webp';
+    return is_file(__DIR__ . '/../../' . substr($rel, 3)) ? $rel : '';
+}
+
 /** One direct-access card. */
-function adm_catalogue_card(string $name, string $url, string $catLabel, string $icon): void
+function adm_catalogue_card(string $name, string $url, string $catLabel, string $icon, string $image = ''): void
 {
     ?>
     <a class="adm-tool-card" href="<?= e($url) ?>">
         <span class="adm-tool-visual" aria-hidden="true">
-            <svg class="wm" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg>
-            <span class="tv"><?= e($name) ?></span>
+            <?php if ($image !== ''): ?>
+                <img src="<?= e($image) ?>" alt="" loading="lazy">
+            <?php else: ?>
+                <svg class="wm" viewBox="0 0 24 24"><use href="#<?= e($icon) ?>"/></svg>
+                <span class="tv"><?= e($name) ?></span>
+            <?php endif; ?>
         </span>
         <span class="adm-tool-name"><?= e($name) ?></span>
         <span class="adm-tool-cat"><?= e($catLabel) ?></span>

@@ -21,7 +21,11 @@
  *
  * Fee rule (plan §10, locked): ৳5 per application, deducted ONLY on a
  * confirmed government submission, once only. Draft save / edit / failed
- * submission never deducts.
+ * submission never deducts. Admin users are exempt (Boss decision
+ * 2026-12-12, "অ্যাডমিন ছাড় পাবে"): their applicable fee is ৳0, no
+ * balance gate, no ledger debit. Every other granted user still pays ৳5
+ * from their own balance. The applicable fee is decided server-side
+ * (vwb_app_direct_fee()) — the UI never decides it.
  *
  * Fee implementation note (documented deviation from the plan's §5 wording
  * "via adjust_balance()"): adjust_balance() cannot set the ledger ref /
@@ -30,11 +34,14 @@
  * transaction with conditional UPDATEs:
  *   1. UPDATE vwb_applications ... WHERE id=? AND status='pending'
  *      AND fee_deducted=0   (rowCount 0 → already submitted/deducted)
- *   2. UPDATE users SET balance = balance - 5 WHERE id=? AND balance >= 5
- *      (rowCount 0 → insufficient balance)
- *   3. repdoc_ledger_insert(..., 'vwb', 'vwb_direct_fee',
+ *   2. (fee > 0 only) UPDATE users SET balance = balance - 5 WHERE id=?
+ *      AND balance >= 5   (rowCount 0 → insufficient balance)
+ *   3. (fee > 0 only) repdoc_ledger_insert(..., 'vwb', 'vwb_direct_fee',
  *      'vwb_application:<id>', ...) — the audit row carrying the
  *      application id.
+ * For admin (fee ৳0) steps 2–3 are skipped and the application row is
+ * recorded with fee_deducted=0, fee_amount=0.00; once-only is still
+ * enforced by the status flip to 'submitted'.
  * Same guarantees as the plan: below-zero blocked, once-only via the
  * fee_deducted=0 guard, auditable ledger row.
  */
@@ -52,7 +59,7 @@ define('VWB_APP_DIRECT_FEE', 5);
 define('VWB_APP_MIN_AGE', 20);
 define('VWB_APP_MAX_AGE', 49);
 define('VWB_APP_CYCLE', '২০২৭–২০২৯');
-define('VWB_APP_EXTENSION_REQUIRED_VERSION', '1.0.0');
+define('VWB_APP_EXTENSION_REQUIRED_VERSION', '1.0.1');
 
 /* ------------------------------------------------------------------ */
 /* Option maps — government option ids → Bangla labels.                */
@@ -273,6 +280,16 @@ function vwb_app_is_admin(): bool
     return function_exists('is_admin') && is_admin();
 }
 
+/**
+ * Applicable direct-apply fee for the ACTING user (server-side only —
+ * the UI never decides the fee). Admin users are exempt (Boss decision
+ * 2026-12-12, "অ্যাডমিন ছাড় পাবে"): ৳0. Every other granted user: ৳5.
+ */
+function vwb_app_direct_fee(): int
+{
+    return vwb_app_is_admin() ? 0 : VWB_APP_DIRECT_FEE;
+}
+
 /** Owner-or-admin check for one application row. */
 function vwb_app_can_touch(array $row): bool
 {
@@ -477,7 +494,7 @@ function vwb_app_action_meta(array $data): array
         'cycle' => VWB_APP_CYCLE,
         'min_age' => VWB_APP_MIN_AGE,
         'max_age' => VWB_APP_MAX_AGE,
-        'direct_fee' => VWB_APP_DIRECT_FEE,
+        'direct_fee' => vwb_app_direct_fee(),
         'fee' => 0,
         'balance' => $balance,
         'options' => vwb_app_options(),
@@ -503,10 +520,11 @@ function vwb_app_action_balance(array $data): array
     $u = vwb_app_current_user();
     $balance = $u !== null && function_exists('user_balance')
         ? (int) user_balance((int) $u['id']) : 0;
+    $fee = vwb_app_direct_fee();
     return vwb_app_ok([
         'balance' => $balance,
-        'direct_fee' => VWB_APP_DIRECT_FEE,
-        'can_afford' => $balance >= VWB_APP_DIRECT_FEE,
+        'direct_fee' => $fee,
+        'can_afford' => $balance >= $fee,
     ]);
 }
 
@@ -574,8 +592,9 @@ function vwb_app_action_get(array $data): array
     if (!empty($missing)) {
         $blockers[] = 'অসম্পূর্ণ ঘর আছে: ' . implode(', ', $missing) . '।';
     }
-    if ($balance < VWB_APP_DIRECT_FEE) {
-        $blockers[] = 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' . VWB_APP_DIRECT_FEE . ' লাগবে।';
+    $fee = vwb_app_direct_fee();
+    if ($balance < $fee) {
+        $blockers[] = 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' . $fee . ' লাগবে।';
     }
     $opts = vwb_app_options();
     return vwb_app_ok([
@@ -591,6 +610,7 @@ function vwb_app_action_get(array $data): array
             'payment_provider_id' => $opts['mfs_provider_ids'][$row['payment_provider']] ?? null,
             'guardian_type_id' => $opts['guardian_type_ids'][$row['guardian_type']] ?? '1',
             'balance' => $balance,
+            'direct_fee' => $fee,
             'can_direct_apply' => empty($blockers),
             'direct_apply_blockers' => $blockers,
             'missing_fields' => $missing,
@@ -714,11 +734,15 @@ function vwb_app_action_check(array $data): array
 }
 
 /**
- * Submission — the ONLY place the ৳5 fee moves. One transaction:
+ * Submission — the ONLY place the fee moves. One transaction:
  * conditional application UPDATE (pending + fee_deducted=0 guard) →
- * conditional balance UPDATE (balance >= 5 guard) → ledger row with
- * ref 'vwb_application:<id>'. Any failure rolls everything back, so a
- * double submission or a low-balance submission can never deduct twice.
+ * (fee > 0 only) conditional balance UPDATE (balance >= fee guard) →
+ * ledger row with ref 'vwb_application:<id>'. Any failure rolls
+ * everything back, so a double submission or a low-balance submission
+ * can never deduct twice. Admin users are exempt (fee ৳0): the balance
+ * and ledger steps are skipped and the row is recorded with
+ * fee_deducted=0, fee_amount=0.00; once-only is still enforced by the
+ * status flip to 'submitted'.
  */
 function vwb_app_action_submission(array $data): array
 {
@@ -729,6 +753,7 @@ function vwb_app_action_submission(array $data): array
     if ($u === null) {
         return vwb_app_err('auth', 'লগইন প্রয়োজন।', 401);
     }
+    $fee = vwb_app_direct_fee(); // acting user: admin ৳0, others ৳5
     $id = (int) ($data['id'] ?? 0);
     $govtNo = trim((string) ($data['govt_application_no'] ?? ''));
     $govtNo = preg_replace('/[\x00-\x1F\x7F]+/', '', $govtNo);
@@ -749,7 +774,7 @@ function vwb_app_action_submission(array $data): array
         return vwb_app_err('forbidden', 'এই আবেদনের ফি কাটার অনুমতি নেই।', 403);
     }
     if ($row['status'] !== 'pending' || (int) $row['fee_deducted'] !== 0) {
-        return vwb_app_err('already_submitted', 'এই আবেদনের ফি ইতিমধ্যে কাটা হয়েছে।', 409);
+        return vwb_app_err('already_submitted', $fee > 0 ? 'এই আবেদনের ফি ইতিমধ্যে কাটা হয়েছে।' : 'এই আবেদন ইতিমধ্যে জমা দেওয়া হয়েছে।', 409);
     }
     $missing = vwb_app_is_complete($row);
     if (!empty($missing)) {
@@ -757,30 +782,35 @@ function vwb_app_action_submission(array $data): array
     }
     $userId = (int) $row['user_id'];
     $balance = function_exists('user_balance') ? (int) user_balance($userId) : 0;
-    if ($balance < VWB_APP_DIRECT_FEE) {
-        return vwb_app_err('insufficient_balance', 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' . VWB_APP_DIRECT_FEE . ' লাগবে।', 402);
+    if ($fee > 0 && $balance < $fee) {
+        return vwb_app_err('insufficient_balance', 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' . $fee . ' লাগবে।', 402);
     }
     $mysql = function_exists('repdoc_uses_mysql') && repdoc_uses_mysql();
     $nowExpr = $mysql ? 'NOW()' : "datetime('now')";
     try {
         $db->beginTransaction();
+        $deductedFlag = $fee > 0 ? 1 : 0;
+        $amount = $fee > 0 ? (float) VWB_APP_DIRECT_FEE : 0.00;
         $st = $db->prepare(
             "UPDATE vwb_applications SET status = 'submitted', govt_application_no = ?, " .
-            "fee_deducted = 1, fee_amount = 5.00, submitted_at = $nowExpr, updated_at = $nowExpr " .
+            "fee_deducted = ?, fee_amount = ?, submitted_at = $nowExpr, updated_at = $nowExpr " .
             "WHERE id = ? AND status = 'pending' AND fee_deducted = 0"
         );
-        $st->execute([$govtNo, $id]);
+        $st->execute([$govtNo, $deductedFlag, $amount, $id]);
         if ($st->rowCount() !== 1) {
             throw new RuntimeException('already_submitted');
         }
-        $st = $db->prepare('UPDATE users SET balance = balance - 5 WHERE id = ? AND balance >= 5');
-        $st->execute([$userId]);
-        if ($st->rowCount() !== 1) {
-            throw new RuntimeException('insufficient_balance');
-        }
-        $after = (int) $db->query('SELECT balance FROM users WHERE id = ' . $userId)->fetchColumn();
-        if (function_exists('repdoc_ledger_insert')) {
-            repdoc_ledger_insert($db, $userId, -VWB_APP_DIRECT_FEE, $after, 'vwb', 'vwb_direct_fee', 'vwb_application:' . $id, (int) $u['id']);
+        $after = function_exists('user_balance') ? (int) user_balance($userId) : 0;
+        if ($fee > 0) {
+            $st = $db->prepare('UPDATE users SET balance = balance - ? WHERE id = ? AND balance >= ?');
+            $st->execute([$fee, $userId, $fee]);
+            if ($st->rowCount() !== 1) {
+                throw new RuntimeException('insufficient_balance');
+            }
+            $after = (int) $db->query('SELECT balance FROM users WHERE id = ' . $userId)->fetchColumn();
+            if (function_exists('repdoc_ledger_insert')) {
+                repdoc_ledger_insert($db, $userId, -$fee, $after, 'vwb', 'vwb_direct_fee', 'vwb_application:' . $id, (int) $u['id']);
+            }
         }
         $db->commit();
     } catch (Throwable $e) {
@@ -788,17 +818,17 @@ function vwb_app_action_submission(array $data): array
             $db->rollBack();
         }
         if ($e->getMessage() === 'already_submitted') {
-            return vwb_app_err('already_submitted', 'এই আবেদনের ফি ইতিমধ্যে কাটা হয়েছে।', 409);
+            return vwb_app_err('already_submitted', $fee > 0 ? 'এই আবেদনের ফি ইতিমধ্যে কাটা হয়েছে।' : 'এই আবেদন ইতিমধ্যে জমা দেওয়া হয়েছে।', 409);
         }
         if ($e->getMessage() === 'insufficient_balance') {
-            return vwb_app_err('insufficient_balance', 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' . VWB_APP_DIRECT_FEE . ' লাগবে।', 402);
+            return vwb_app_err('insufficient_balance', 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' . $fee . ' লাগবে।', 402);
         }
-        return vwb_app_err('submission_failed', 'ফি কাটা যায়নি — আবার চেষ্টা করুন।', 500);
+        return vwb_app_err('submission_failed', $fee > 0 ? 'ফি কাটা যায়নি — আবার চেষ্টা করুন।' : 'নিশ্চিত করা যায়নি — আবার চেষ্টা করুন।', 500);
     }
     return vwb_app_ok([
         'id' => $id,
         'govt_application_no' => $govtNo,
-        'fee_deducted' => VWB_APP_DIRECT_FEE,
+        'fee_deducted' => $fee,
         'balance' => $after,
     ]);
 }

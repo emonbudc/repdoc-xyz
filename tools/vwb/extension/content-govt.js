@@ -21,7 +21,12 @@
     'use strict';
 
     var PENDING_KEY = 'vwb_pending_direct_apply';
-    var FEE_TEXT = '৳৫';
+    // Applicable fee for the acting user, carried in the pending handoff
+    // (content-repdoc.js, from the get API). 5 by default; 0 = admin
+    // exempt (Boss decision 2026-12-12). Resolved in showConfirm().
+    function feeAmount(pending) {
+        return (pending && typeof pending.fee === 'number') ? pending.fee : 5;
+    }
 
     function maskNid(nid) {
         nid = String(nid || '');
@@ -222,12 +227,17 @@
     }
 
     function showConfirm(pending) {
+        var fee = feeAmount(pending);
+        var confirmBtnText = fee > 0 ? 'নিশ্চিত করুন — ৳৫ ফি কাটা হবে' : 'নিশ্চিত করুন — কোনো ফি নেই';
+        var confirmIntro = fee > 0
+            ? 'সফলতার পাতায় আবেদন নম্বর দেখানো হয় না। প্রিন্ট ভিউ থেকে নম্বরটি দেখে এখানে বসিয়ে নিশ্চিত করুন — তারপরই Repdoc থেকে ৳৫ ফি কাটা হবে।'
+            : 'সফলতার পাতায় আবেদন নম্বর দেখানো হয় না। প্রিন্ট ভিউ থেকে নম্বরটি দেখে এখানে বসিয়ে নিশ্চিত করুন — অ্যাডমিনের জন্য কোনো ফি নেই।';
         panelHtml(
             '<p><b>সরকারি ফরমে জমা সফল হয়েছে!</b></p>' +
-            '<p>সফলতার পাতায় আবেদন নম্বর দেখানো হয় না। প্রিন্ট ভিউ থেকে নম্বরটি দেখে এখানে বসিয়ে নিশ্চিত করুন — তারপরই Repdoc থেকে ' + FEE_TEXT + ' ফি কাটা হবে।</p>' +
+            '<p>' + confirmIntro + '</p>' +
             '<label class="vwb-ext-label" for="vwb-ext-govt-no">সরকারি আবেদন নম্বর</label>' +
             '<input id="vwb-ext-govt-no" class="vwb-ext-input" type="text" placeholder="প্রিন্ট ভিউতে দেখা নম্বরটি বসান" autocomplete="off">' +
-            '<button type="button" id="vwb-ext-confirm" class="vwb-ext-btn">নিশ্চিত করুন — ' + FEE_TEXT + ' ফি কাটা হবে</button>' +
+            '<button type="button" id="vwb-ext-confirm" class="vwb-ext-btn">' + confirmBtnText + '</button>' +
             '<p class="vwb-ext-note">নম্বর না মিললে ফি কাটা হবে না; আবেদন খসড়াই থাকবে।</p>'
         );
         var btn = panel.querySelector('#vwb-ext-confirm');
@@ -244,15 +254,19 @@
             chrome.runtime.sendMessage({ type: 'vwb:submit-result', id: pending.id, govt_application_no: no }, function (res) {
                 if (chrome.runtime.lastError || !res || !res.ok) {
                     btn.disabled = false;
-                    btn.textContent = 'নিশ্চিত করুন — ' + FEE_TEXT + ' ফি কাটা হবে';
+                    btn.textContent = confirmBtnText;
                     if (res && res.error === 'repdoc_tab_unreachable') {
-                        panelHtml('<p><b>নম্বরটি সংরক্ষণ করা হয়েছে।</b></p><p>Repdoc ট্যাব খোলা নেই, তাই ফি এখনো কাটা হয়নি। Repdoc VWB তালিকা খুললেই ফি কাটা হবে। এই ট্যাব বন্ধ করে দিন।</p>');
+                        panelHtml(fee > 0
+                            ? '<p><b>নম্বরটি সংরক্ষণ করা হয়েছে।</b></p><p>Repdoc ট্যাব খোলা নেই, তাই ফি এখনো কাটা হয়নি। Repdoc VWB তালিকা খুললেই ফি কাটা হবে। এই ট্যাব বন্ধ করে দিন।</p>'
+                            : '<p><b>নম্বরটি সংরক্ষণ করা হয়েছে।</b></p><p>Repdoc ট্যাব খোলা নেই, তাই এখনো নিশ্চিত হয়নি। Repdoc VWB তালিকা খুললেই নিশ্চিত হবে। এই ট্যাব বন্ধ করে দিন।</p>');
                     } else {
                         panelHtml('<p><b>Repdoc-এ পাঠানো যায়নি।</b></p><p>আবার চেষ্টা করুন, অথবা Repdoc তালিকা থেকে আবেদনটি দেখে নিন — ফি কাটা হয়নি।</p>');
                     }
                     return;
                 }
-                panelHtml('<p><b>Repdoc-এ পাঠানো হয়েছে।</b></p><p>Repdoc তালিকায় আবেদনটি “জমা দেওয়া” দেখাবে এবং ' + FEE_TEXT + ' ফি কাটা হবে। প্রিন্ট ভিউ থেকে আবেদনপত্রের কপি রেখে দিন।</p>');
+                panelHtml(fee > 0
+                    ? '<p><b>Repdoc-এ পাঠানো হয়েছে।</b></p><p>Repdoc তালিকায় আবেদনটি “জমা দেওয়া” দেখাবে এবং ৳৫ ফি কাটা হবে। প্রিন্ট ভিউ থেকে আবেদনপত্রের কপি রেখে দিন।</p>'
+                    : '<p><b>Repdoc-এ পাঠানো হয়েছে।</b></p><p>Repdoc তালিকায় আবেদনটি “জমা দেওয়া” দেখাবে এবং কোনো ফি কাটা হবে না (অ্যাডমিন ছাড়)। প্রিন্ট ভিউ থেকে আবেদনপত্রের কপি রেখে দিন।</p>');
             });
         });
     }

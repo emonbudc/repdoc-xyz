@@ -7,8 +7,8 @@
  *
  * Runtime messages (from content scripts):
  *   {type:'vwb:get-version'} → {version}
- *   {type:'vwb:open-govt-form', id, repdocOrigin, application}
- *       → stores {id, repdocOrigin, application, tabId, startedAt} in
+ *   {type:'vwb:open-govt-form', id, repdocOrigin, application, fee}
+ *       → stores {id, repdocOrigin, application, fee, tabId, startedAt} in
  *         chrome.storage.session, opens the govt form tab.
  *         → {ok:true, tabId} / {ok:false, error}
  *   {type:'vwb:submit-result', id, govt_application_no}
@@ -72,6 +72,8 @@
                     repdocTabId: sender.tab ? sender.tab.id : null,
                     govtTabId: tab.id,
                     application: msg.application,
+                    // Applicable fee for the acting user (0 = admin exempt).
+                    fee: (typeof msg.fee === 'number') ? msg.fee : 5,
                     startedAt: Date.now(),
                 };
                 var obj = {};

@@ -83,6 +83,10 @@
                     id: id,
                     repdocOrigin: window.location.origin,
                     application: got.application,
+                    // Applicable direct-apply fee for the acting user
+                    // (0 = admin exempt, Boss decision 2026-12-12), so the
+                    // govt-side confirm panel shows the right wording.
+                    fee: (got.meta && typeof got.meta.direct_fee === 'number') ? got.meta.direct_fee : 5,
                 }, function (r) {
                     if (chrome.runtime.lastError) resolve({ ok: false, error: 'এক্সটেনশনের সাথে যোগাযোগ করা যায়নি।' });
                     else resolve(r || { ok: false, error: 'এক্সটেনশনের সাথে যোগাযোগ করা যায়নি।' });

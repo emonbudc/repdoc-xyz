@@ -39,7 +39,7 @@ if ($shell) { require_once dirname(__DIR__) . '/Entrepreneur/panel/includes/layo
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/fonts/fonts.css')) ?>">
 <style>
 :root{--blue:#1E4FE0;--blue-dark:#173FAF;--blue-soft:#E7EEFE;--navy:#0B1424;--ink:#16233C;--muted:#5B6B87;--line:#DCE5F5;--bg:#F3F6FD;--green:#0E9F6E;--green-soft:#E3F6EE;--amber:#B7791F;--amber-soft:#FEF3DC;--red:#D64545;--red-soft:#FDECEC;--yellow:#FFC531;--radius:16px;--shadow:0 1px 2px rgba(11,20,36,.05),0 8px 24px -12px rgba(11,20,36,.14);color-scheme:light}
-*{box-sizing:border-box}.pdfpro{margin:0;font-family:'Anek Bangla',sans-serif;background:var(--bg);color:var(--ink)}
+.pdfpro,.pdfpro *{box-sizing:border-box}.pdfpro{margin:0;font-family:'Anek Bangla',sans-serif;background:var(--bg);color:var(--ink)}
 .admin-main .wrap{max-width:none;padding:0}.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
 .pdfpro-head{background:#fff;border-bottom:1px solid var(--line)}
 .hbar{display:flex;align-items:center;gap:14px;padding:14px 0}
@@ -59,7 +59,7 @@ if ($shell) { require_once dirname(__DIR__) . '/Entrepreneur/panel/includes/layo
 .tag-free{background:var(--amber-soft);color:var(--amber)}.tag-pro{background:var(--green-soft);color:#087A53}
 .hero{padding-top:30px}
 .eyebrow{display:inline-flex;gap:6px;align-items:center;background:var(--blue-soft);color:var(--blue-dark);font-size:13.5px;font-weight:700;padding:5px 13px;border-radius:99px}
-h1{font-size:30px;font-weight:800;color:var(--navy);line-height:1.3;margin:14px 0 8px}h1 span{color:var(--blue)}
+.pdfpro h1{font-size:30px;font-weight:800;color:var(--navy);line-height:1.3;margin:14px 0 8px}.pdfpro h1 span{color:var(--blue)}
 .lead{font-size:16.5px;color:var(--muted);line-height:1.65;max-width:640px;margin:0}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .fact{display:inline-flex;gap:7px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:600}
@@ -149,7 +149,7 @@ button.card.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .foot a{display:block;color:#B9C6E4;text-decoration:none;font-size:14.5px;padding:5px 0}.foot a:hover{color:#fff}
 .fbot{border-top:1px solid rgba(255,255,255,.12);margin-top:26px;padding:18px 0 30px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:13.5px}
 .fbot b{color:#fff;font-size:13.5px}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pdfpro a:focus-visible,.pdfpro button:focus-visible,.pdfpro input:focus-visible,.pdfpro select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .ferr{display:none;background:var(--red-soft);color:#9B2C2C;border:1px solid #F3C2C2;border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;margin-top:14px}
 .ferr.show{display:block}
 .move{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
@@ -161,7 +161,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);opacity:0;background:var(--navy);color:#fff;padding:13px 20px;border-radius:14px;font-size:14.5px;font-weight:600;max-width:min(92vw,480px);transition:.3s;z-index:9;box-shadow:var(--shadow)}
 #toast.show{transform:translate(-50%,0);opacity:1}
 @media(max-width:820px){.grid{grid-template-columns:repeat(3,1fr)}.plans{grid-template-columns:1fr;max-width:440px;margin:0 auto}.plan.feat{order:-1}.pdfpro-head nav a{display:none}}
-@media(max-width:600px){h1{font-size:24px}.hero{padding-top:22px}.lead{font-size:15.5px}.grid{grid-template-columns:repeat(2,1fr);gap:11px}.card{padding:15px 13px}.card h3{font-size:15.5px}.card p{font-size:12.5px}.cta{padding:19px}.cta h2{font-size:18px}.cta-btns{width:100%}.cta-btns .btn{flex:1}.upload{padding:19px 16px}.expiry{text-align:left}.brand small{display:none}.pill .pname2{display:none}.btn-y{width:100%;margin-left:0}}
+@media(max-width:600px){.pdfpro h1{font-size:24px}.hero{padding-top:22px}.lead{font-size:15.5px}.grid{grid-template-columns:repeat(2,1fr);gap:11px}.card{padding:15px 13px}.card h3{font-size:15.5px}.card p{font-size:12.5px}.cta{padding:19px}.cta h2{font-size:18px}.cta-btns{width:100%}.cta-btns .btn{flex:1}.upload{padding:19px 16px}.expiry{text-align:left}.brand small{display:none}.pill .pname2{display:none}.btn-y{width:100%;margin-left:0}}
+
+/* Sidebar icons: keep entrepreneur-panel colors (page CSS must not whiten them) */
+.admin-body .admin-sidebar .admin-link .icon{box-sizing:content-box;fill:none;stroke:currentColor;color:rgba(255,255,255,.82)}
+.admin-body .admin-sidebar .admin-link:hover .icon{color:#fff;background:rgba(255,255,255,.12)}
+.admin-body .admin-sidebar .admin-link.is-active .icon{background:#fff;color:var(--a-rose-deep)}
+.admin-body .admin-sidebar .admin-navgroup.is-current>.admin-group-toggle .icon{background:rgba(255,255,255,.14);color:#fff}
+.admin-body .admin-sidebar .admin-sublink .icon-sub{fill:none;stroke:currentColor;color:inherit}
+.admin-body .admin-sidebar .admin-sublink.is-active .icon-sub{color:var(--a-ink)}
+.admin-body .admin-sidebar .icon-btn .icon{fill:none;stroke:currentColor}
 </style>
 <div class="pdfpro">
 <?php if (!$shell): ?><header class="pdfpro-head"><div class="wrap hbar">

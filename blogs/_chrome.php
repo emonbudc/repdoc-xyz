@@ -30,6 +30,7 @@ function blog_topbar(): string
     <span class="blog-top-sec">ব্লগ</span>
     <nav class="blog-topnav" aria-label="প্রধান">
       <a href="{$home}">হোম</a>
+      <a href="https://tools.repdoc.xyz/tools/bdris-tools/" style="color:#C21807;font-weight:800">BDRIS Tools <span class="hp-hot-badge hp-pulse" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 9px 2.5px 6px;border-radius:999px;line-height:1.4;position:relative;flex:none"><span class="material-icons" aria-hidden="true" style="font-size:14px">bolt</span>HOT</span></a>
       <a href="{$lib}">টেমপ্লেট লাইব্রেরি</a>
       <a href="{$hub}">দলিল ফরম্যাট</a>
       <a class="blog-topnav-all" href="{$blog}" aria-current="page">সব পোস্ট</a>

@@ -301,3 +301,13 @@
 
 /* Icon size hard guard (v5): never let theme rules inflate header icons */
 .site-head-v2 svg.hd-ico{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex:none!important}
+
+/* BDRIS Tools HOT highlight (2026-12-12) — shared headers/footers */
+.site-head-v2 .hp-hot-link,.site-footer-v2 .hp-hot-link{color:#C21807 !important;font-weight:800}
+.site-footer-v2 .hp-hot-link{color:#FFB08A !important}
+.hp-hot-badge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 9px 2.5px 6px;border-radius:999px;line-height:1.4;position:relative;flex:none;vertical-align:middle}
+.hp-hot-badge .material-icons{font-family:'Material Icons';font-size:14px;line-height:1;overflow:visible}
+.hp-hot-badge.hp-pulse{margin:4px 3px}
+.hp-hot-badge.hp-pulse::before{content:"";position:absolute;inset:-3px;border-radius:999px;border:2px solid rgba(194,24,7,.55);animation:hp-pulse 1.8s ease-out infinite;pointer-events:none}
+@keyframes hp-pulse{0%{transform:scale(.94);opacity:1}70%{transform:scale(1.1);opacity:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hp-hot-badge.hp-pulse::before{animation:none}}

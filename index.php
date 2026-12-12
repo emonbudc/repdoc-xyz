@@ -29,7 +29,7 @@ if ($__homeGuestCache && !headers_sent()) {
 // Homepage FAQ — rendered in the FAQ section AND emitted as FAQPage JSON-LD
 // in <head>; both come from this one array so they can never drift apart.
 $__homeFaq = [
-    ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'মাসিক ৳৩০০, ছয় মাস ৳৭০০, বার্ষিক ৳১,০০০। প্ল্যান বেছে bKash-এ পেমেন্ট পাঠান — যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে।'],
+    ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'মাসিক ৳৪৯৯, ছয় মাস ৳৮৯৯, বার্ষিক ৳১,২৯৯। প্ল্যান বেছে বিকাশ (bKash) বা নগদ (Nagad)-এ পেমেন্ট পাঠান — ম্যানুয়াল যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে। এক সাবস্ক্রিপশনেই BDRIS Tools, আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি।'],
     ['টেমপ্লেট ডাউনলোড কি সত্যিই ফ্রি?', 'হ্যাঁ, সম্পূর্ণ ফ্রি। ১৫ সেকেন্ডের গেটের পর ডাউনলোড শুরু হয়, আর লগইন ছাড়াই দিনে ৫টি পর্যন্ত ফাইল ডাউনলোড করা যায়। সাবস্ক্রাইবার ও অ্যাডমিনদের জন্য গেট ও দৈনিক সীমা নেই।'],
     ['Pdf Tools ও Temp Mail কি ফ্রি?', 'হ্যাঁ — দুটোই সম্পূর্ণ ফ্রি, ব্যবহার করতে লগইনও লাগে না।'],
     ['Android অ্যাপ কোথায় পাব?', 'এই সাইটের /app/ পেজ থেকে ফ্রি ডাউনলোড করা যায়। অ্যাপটি হালকা — সাইজ মাত্র ২.৮ MB।'],
@@ -90,8 +90,8 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
       <div class="hero-layout">
         <div class="hero-main">
           <span class="hero-badge"><span class="material-icons">verified</span> কম্পিউটার শপ ও ইউনিয়ন পরিষদ অপারেটরদের জন্য</span>
-          <h1>ফ্রি ডকুমেন্ট টেমপ্লেট ও সব ডকুমেন্টের কাজ — এক জায়গায়, দ্রুত আর নির্ভুল</h1>
-          <p>প্রত্যয়ন ও সনদ, CV, ক্যাশ মেমো, সরকারি ফরম আর তৈরি টেমপ্লেট — প্রতিদিনের ডকুমেন্টের কাজ Repdoc-এ করুন মিনিটে, ভুল ছাড়া।</p>
+          <h1><span class="hp-accent">১ মিনিটে</span> জন্ম ও মৃত্যু নিবন্ধনের আবেদন</h1>
+          <p class="hp-lead">BDRIS Tools-এ জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন আর সার্চ — সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি। পাশাপাশি প্রত্যয়ন ও সনদ, CV, সরকারি ফরম আর তৈরি টেমপ্লেটও একই জায়গায়।</p>
           <form class="search" id="searchForm" role="search">
             <input id="searchInput" type="search" placeholder="টুল বা টেমপ্লেট খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন">
             <button class="btn btn-primary" type="submit"><span class="material-icons" style="font-size:18px">search</span> খুঁজুন</button>
@@ -110,8 +110,9 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
             <span class="chip"><span class="material-icons">mail</span> Temp Mail — ফ্রি</span>
           </div>
           <div class="hero-acts">
-            <a class="btn btn-primary" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
-            <a class="btn btn-navy-ghost" href="#tools">সব টুলস দেখুন</a>
+            <a class="btn hp-btn-hot" href="https://tools.repdoc.xyz/tools/bdris-tools/"><span class="material-icons" aria-hidden="true">bolt</span> BDRIS Tools — জন্ম ও মৃত্যু নিবন্ধন</a>
+            <a class="btn btn-navy-ghost" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+            <span class="hp-hero-free-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</span>
           </div>
   <?php
   require_once __DIR__ . '/src/blog.php';
@@ -217,6 +218,283 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
       </div>
     </section>
   </div>
+
+  <!-- BDRIS Tools প্রধান সেকশন -->
+  <section class="hp-bdris-sec" id="bdris-tools" aria-labelledby="bdrisH">
+    <div class="hp-sec-head">
+      <div>
+        <h2 id="bdrisH">BDRIS Tools <span class="hp-hot-badge hp-pulse"><span class="material-icons" aria-hidden="true">bolt</span>HOT</span> <span class="hp-free-badge"><span class="material-icons" aria-hidden="true">workspace_premium</span>মাসে মাত্র ৳৪৯৯</span></h2>
+        <p>জন্ম ও মৃত্যু নিবন্ধনের সব কাজ এক জায়গায় — আবেদন, সংশোধন, সার্চ আর সংরক্ষিত আবেদন। সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি।</p>
+      </div>
+      <a class="hp-sec-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">ড্যাশবোর্ড খুলুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
+    </div>
+    <div class="hp-bdris-grid">
+      <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/form.php">
+        <span class="hp-ic"><span class="material-icons" aria-hidden="true">person_add</span></span>
+        <h3>জন্ম নিবন্ধন আবেদন</h3>
+        <p>নতুন জন্ম নিবন্ধনের আবেদন করুন — পিতা-মাতার তথ্য অটোফিলসহ।</p>
+        <span class="hp-go">আবেদন করুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+      </a>
+      <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/correction.php">
+        <span class="hp-ic"><span class="material-icons" aria-hidden="true">edit_note</span></span>
+        <h3>সংশোধন আবেদন</h3>
+        <span class="hp-bcard-tag"><span class="material-icons" aria-hidden="true">folder_open</span> পুরাতন তথ্য পাশাপাশি দেখা যায়</span>
+        <p>আবেদনের সময় পুরাতন রেকর্ডের তথ্য পাশাপাশি দেখে মিলিয়ে নাম, জন্মতারিখসহ যেকোনো তথ্য সংশোধন করুন।</p>
+        <span class="hp-go">সংশোধন করুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+      </a>
+      <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/death.php">
+        <span class="hp-ic"><span class="material-icons" aria-hidden="true">article</span></span>
+        <h3>মৃত্যু নিবন্ধন আবেদন</h3>
+        <p>মৃত্যু নিবন্ধনের আবেদন করুন সহজ ফরমে, ধাপে ধাপে।</p>
+        <span class="hp-go">আবেদন করুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+      </a>
+      <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/find/index.php">
+        <span class="hp-ic"><span class="material-icons" aria-hidden="true">search</span></span>
+        <h3>জন্ম সার্চ</h3>
+        <p>জন্ম নিবন্ধন রেকর্ড খুঁজুন — নম্বর ও তথ্য দিয়ে যাচাই করুন।</p>
+        <span class="hp-go">সার্চ করুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+      </a>
+      <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/saved.php">
+        <span class="hp-ic"><span class="material-icons" aria-hidden="true">folder_open</span></span>
+        <h3>সংরক্ষিত আবেদন</h3>
+        <p>আপনার করা সব আবেদন এক জায়গায় — অবস্থা দেখুন যেকোনো সময়।</p>
+        <span class="hp-go">আবেদন দেখুন <span class="material-icons" aria-hidden="true">arrow_forward</span></span>
+      </a>
+    </div>
+    <!-- সংশোধনে পুরাতন তথ্য পাশাপাশি -->
+    <figure class="hp-compare" aria-labelledby="cmpH">
+      <div class="hp-cmp-top">
+        <div class="hp-grow">
+          <h3 id="cmpH"><span class="material-icons" aria-hidden="true">edit_note</span> সংশোধনের সময় পুরাতন তথ্য পাশাপাশি দেখুন</h3>
+          <p>রেকর্ড লোড হলেই বর্তমান তথ্য ফর্মের পাশাপাশি থাকে — মিলিয়ে দেখে শুধু ভুলটুকু বদলান, বাকি তথ্য আগের মতোই থেকে যায়।</p>
+        </div>
+        <a class="hp-btn hp-btn-hot hp-cmp-cta" href="https://tools.repdoc.xyz/tools/bdris-tools/correction.php">সংশোধন আবেদন করুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
+      </div>
+      <div class="hp-cmp-head">
+        <span class="hp-cmp-field"><span class="hp-sr-only">তথ্যের নাম</span></span>
+        <span class="hp-cmp-col-h hp-old"><span class="material-icons" aria-hidden="true">folder_open</span> পুরাতন তথ্য</span>
+        <span aria-hidden="true"></span>
+        <span class="hp-cmp-col-h hp-newc"><span class="material-icons" aria-hidden="true">edit_note</span> সংশোধিত তথ্য</span>
+      </div>
+      <div class="hp-cmp-rows">
+        <div class="hp-cmp-row">
+          <span class="hp-cmp-field">নাম</span>
+          <span class="hp-cmp-cell hp-old hp-changed"><span class="hp-sr-only">পুরাতন তথ্য: </span>রহিম উদ্দিন</span>
+          <span class="hp-cmp-arrow" aria-hidden="true"><span class="material-icons">arrow_forward</span></span>
+          <span class="hp-cmp-cell hp-newc hp-changed"><span class="hp-sr-only">সংশোধিত তথ্য: </span>মোঃ রহিম উদ্দিন <span class="hp-st"><span class="material-icons" aria-hidden="true">check_circle</span>সংশোধিত</span></span>
+        </div>
+        <div class="hp-cmp-row">
+          <span class="hp-cmp-field">জন্ম তারিখ</span>
+          <span class="hp-cmp-cell hp-old hp-changed"><span class="hp-sr-only">পুরাতন তথ্য: </span>১২/০৪/২০১৬</span>
+          <span class="hp-cmp-arrow" aria-hidden="true"><span class="material-icons">arrow_forward</span></span>
+          <span class="hp-cmp-cell hp-newc hp-changed"><span class="hp-sr-only">সংশোধিত তথ্য: </span>২১/০৪/২০১৬ <span class="hp-st"><span class="material-icons" aria-hidden="true">check_circle</span>সংশোধিত</span></span>
+        </div>
+        <div class="hp-cmp-row">
+          <span class="hp-cmp-field">পিতার নাম</span>
+          <span class="hp-cmp-cell hp-old hp-changed"><span class="hp-sr-only">পুরাতন তথ্য: </span>আব্দুল করিম</span>
+          <span class="hp-cmp-arrow" aria-hidden="true"><span class="material-icons">arrow_forward</span></span>
+          <span class="hp-cmp-cell hp-newc hp-changed"><span class="hp-sr-only">সংশোধিত তথ্য: </span>মোঃ আব্দুল করিম <span class="hp-st"><span class="material-icons" aria-hidden="true">check_circle</span>সংশোধিত</span></span>
+        </div>
+        <div class="hp-cmp-row">
+          <span class="hp-cmp-field">মাতার নাম</span>
+          <span class="hp-cmp-cell hp-old"><span class="hp-sr-only">পুরাতন তথ্য: </span>ফাতেমা বেগম</span>
+          <span class="hp-cmp-arrow" aria-hidden="true"><span class="material-icons">arrow_forward</span></span>
+          <span class="hp-cmp-cell hp-newc"><span class="hp-sr-only">সংশোধিত তথ্য: </span>ফাতেমা বেগম <span class="hp-st hp-same">অপরিবর্তিত</span></span>
+        </div>
+      </div>
+      <figcaption class="hp-cmp-note">নমুনা তথ্য দিয়ে দেখানো হয়েছে। যেই তথ্য বদলাবেন না, সেটি আগের মতোই থাকবে।</figcaption>
+    </figure>
+
+    <!-- মোবাইল UI + সরাসরি ছবি আপলোড -->
+    <div class="hp-mobile-show">
+      <div>
+        <div class="hp-ms-feat">
+          <h3><span class="material-icons" aria-hidden="true">smartphone</span> সুন্দর মোবাইল UI — পুরো কাজ মোবাইলেই</h3>
+          <p>কম্পিউটার না থাকলেও সমস্যা নেই। মোবাইলের জন্য আলাদা করে সাজানো ফর্মে জন্ম, সংশোধন আর মৃত্যু নিবন্ধনের আবেদন সরাসরি ফোন থেকেই করা যায়।</p>
+          <ul class="hp-ms-list">
+            <li><span class="material-icons" aria-hidden="true">check_circle</span> নিচে বটম নেভিগেশন — ড্যাশবোর্ড, জন্ম, সংশোধন, মৃত্যু আর সংরক্ষিত, এক ট্যাপেই যেকোনো অংশে যাওয়া যায়</li>
+            <li><span class="material-icons" aria-hidden="true">check_circle</span> টাচ-বান্ধব বড় ইনপুট ও বাটন — ছোট স্ক্রিনেও ভুল ট্যাপের ঝামেলা নেই</li>
+            <li><span class="material-icons" aria-hidden="true">check_circle</span> আবেদনকারীর তথ্য, ঠিকানা, পিতা-মাতার তথ্য — সব আলাদা কার্ডে গুছানো</li>
+            <li><span class="material-icons" aria-hidden="true">check_circle</span> লিঙ্গ বাছাই পিল বাটনে — পুরুষ, মহিলা বা তৃতীয় লিঙ্গ, এক ট্যাপেই সিলেক্ট</li>
+          </ul>
+        </div>
+        <div class="hp-ms-feat">
+          <h3><span class="material-icons" aria-hidden="true">photo_camera</span> সরাসরি মোবাইল থেকে ছবি আপলোড</h3>
+          <p>কম্পিউটারে বসে আবেদন করছেন, কিন্তু ডকুমেন্টের ছবি ফোনে? QR কোড স্ক্যান করলেই ফোন থেকে সরাসরি ছবি পাঠানো যায় — কেবল বা পেনড্রাইভের দরকার নেই।</p>
+          <div class="hp-upload-flow">
+            <div class="hp-uf-step">
+              <span class="hp-ic"><span class="material-icons" aria-hidden="true">qr_code_scanner</span></span>
+              <div><b>QR স্ক্যান করুন</b><span>আপলোডের জায়গায় দেখানো QR কোড ফোন দিয়ে স্ক্যান করুন</span></div>
+            </div>
+            <span class="hp-uf-arrow" aria-hidden="true"><span class="material-icons">arrow_forward</span></span>
+            <div class="hp-uf-step">
+              <span class="hp-ic"><span class="material-icons" aria-hidden="true">photo_camera</span></span>
+              <div><b>ছবি তুলুন বা বাছুন</b><span>ফোনের ক্যামেরায় ডকুমেন্টের ছবি তুলুন, অথবা গ্যালারি থেকে বাছুন</span></div>
+            </div>
+            <span class="hp-uf-arrow" aria-hidden="true"><span class="material-icons">arrow_forward</span></span>
+            <div class="hp-uf-step">
+              <span class="hp-ic"><span class="material-icons" aria-hidden="true">image</span></span>
+              <div><b>ক্রপ করে জমা দিন</b><span>দরকারি অংশটুকু ক্রপ করে পাঠালেই ছবি আবেদনে যুক্ত হয়ে যাবে</span></div>
+            </div>
+          </div>
+          <p class="hp-ms-note">মোবাইল থেকেই আবেদন করলে ছবি সরাসরি ফোনের ক্যামেরা বা গ্যালারি থেকেই আপলোড করা যায়।</p>
+        </div>
+      </div>
+      <figure class="hp-phone-wrap">
+        <div class="hp-phone" role="img" aria-label="মোবাইলে জন্ম নিবন্ধন ফর্মের নমুনা: আবেদনকারীর তথ্যের কার্ড, লিঙ্গ বাছাইয়ের পিল বাটন আর নিচে ড্যাশবোর্ড, জন্ম, সংশোধন, মৃত্যু ও সংরক্ষিতের বটম নেভিগেশন">
+        <div class="hp-phone-scr" aria-hidden="true">
+          <div class="hp-ph-top">
+            <span class="material-icons">menu</span>
+            <span class="hp-ph-logo"><img src="/public/icon-192.webp" alt="">Repdoc</span>
+            <span class="hp-sp"></span>
+            <span class="material-icons">search</span>
+            <span class="hp-ph-ava"><span class="material-icons">person</span></span>
+            <span class="material-icons">logout</span>
+          </div>
+          <div class="hp-ph-body">
+            <div class="hp-ph-card">
+              <p class="hp-ph-card-h"><span class="material-icons">person</span> আবেদনকারীর তথ্য</p>
+              <p class="hp-ph-in">পুরো নাম (বাংলায়) *</p>
+              <p class="hp-ph-in">পুরো নাম (ইংরেজিতে) *</p>
+              <p class="hp-ph-in">জন্ম তারিখ — DD/MM/YYYY *</p>
+              <div class="hp-ph-gender"><span class="hp-on">পুরুষ</span><span>মহিলা</span><span>তৃতীয় লিঙ্গ</span></div>
+              <p class="hp-ph-label">সন্তান সংখ্যা *</p>
+              <p class="hp-ph-in hp-dark">সন্তান সংখ্যা * <span class="material-icons">expand_more</span></p>
+              <p class="hp-ph-in" style="margin-bottom:0">জাতীয় পরিচয়পত্র নম্বর (ঐচ্ছিক)</p>
+            </div>
+            <div class="hp-ph-card">
+              <p class="hp-ph-card-h"><span class="material-icons">home</span> জন্মস্থানের ঠিকানা</p>
+              <p class="hp-ph-in hp-dark">ওয়ার্ড - 5 <span class="material-icons">expand_more</span></p>
+              <p class="hp-ph-in" style="margin-bottom:0">এলাকা নির্বাচন করুন <span class="material-icons">expand_more</span></p>
+            </div>
+          </div>
+          <div class="hp-ph-nav">
+            <span><span class="material-icons">grid_view</span>ড্যাশবোর্ড</span>
+            <span class="hp-on"><span class="material-icons">person_add</span>জন্ম</span>
+            <span><span class="material-icons">edit_note</span>সংশোধন</span>
+            <span><span class="material-icons">article</span>মৃত্যু</span>
+            <span><span class="material-icons">folder_open</span>সংরক্ষিত</span>
+          </div>
+        </div>
+        </div>
+        <figcaption>মোবাইলে জন্ম নিবন্ধন ফর্ম — খালি নমুনা তথ্য দিয়ে দেখানো হয়েছে।</figcaption>
+      </figure>
+    </div>
+
+    <div class="hp-bdris-foot">
+      <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</span>
+      <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> ইউনিয়ন পরিষদ অপারেটরদের প্রতিদিনের কাজের জন্য তৈরি</span>
+    </div>
+
+    <!-- এটি কিভাবে কাজ করে -->
+    <div class="hp-how-faq">
+      <h3 class="hp-sub-h"><span class="material-icons" aria-hidden="true">checklist</span> এটি কিভাবে কাজ করে</h3>
+      <p class="hp-sub-p">লগইন থেকে আবেদন জমা পর্যন্ত পুরো কাজটাই অনলাইনে — ধাপগুলো এমন:</p>
+      <ol class="hp-steps">
+        <li class="hp-step">
+          <span class="hp-num" aria-hidden="true">১</span>
+          <h4>লগইন করুন</h4>
+          <p>Repdoc অ্যাকাউন্টে প্রবেশ করে BDRIS Tools খুলুন। নিজের ডিফল্ট অফিস ও আবেদনকারীর তথ্য সেট করা থাকলে প্রতিবার নতুন করে লিখতে হয় না।</p>
+        </li>
+        <li class="hp-step">
+          <span class="hp-num" aria-hidden="true">২</span>
+          <h4>ফর্মে তথ্য বসান</h4>
+          <p>জন্ম, মৃত্যু বা সংশোধন — যেটা দরকার সেই ফর্মে তথ্য দিন। অটোফিলে জানা তথ্য নিজে থেকেই বসে যায়, আর অসম্পূর্ণ কাজ সেভড ড্রাফট হিসেবে থেকে যায়, পরে সেখান থেকেই চালিয়ে যেতে পারবেন।</p>
+        </li>
+        <li class="hp-step">
+          <span class="hp-num" aria-hidden="true">৩</span>
+          <h4>OTP যাচাই করুন</h4>
+          <p>আবেদনকারীর মোবাইলে যাওয়া OTP কোড বসিয়ে যাচাই করুন। অফিস বা আবেদনকারী বদলে গেলে নিরাপত্তার জন্য আবার OTP যাচাই করতে হয়।</p>
+        </li>
+        <li class="hp-step">
+          <span class="hp-num" aria-hidden="true">৪</span>
+          <h4>আবেদন জমা দিন</h4>
+          <p>সব তথ্য একবার মিলিয়ে দেখে আবেদন জমা দিন। জমা হয়ে গেলে আবেদনটি আপনার অ্যাকাউন্টেই সংরক্ষিত থাকে।</p>
+        </li>
+        <li class="hp-step">
+          <span class="hp-num" aria-hidden="true">৫</span>
+          <h4>কপি ও স্ট্যাটাস দেখুন</h4>
+          <p><a href="https://tools.repdoc.xyz/tools/bdris-tools/saved.php" style="color:var(--hp-hot1);font-weight:800;text-decoration:underline;text-underline-offset:3px">সংরক্ষিত আবেদন</a> পেজে আপনার সব আবেদন একসাথে থাকে — সেখান থেকে যেকোনো সময় কপি নিন আর আবেদনের অবস্থা দেখুন।</p>
+        </li>
+      </ol>
+      <div class="hp-how-note">
+        <span class="hp-ic"><span class="material-icons" aria-hidden="true">edit_note</span></span>
+        <p><b>সংশোধনের ক্ষেত্রে:</b> রেকর্ড লোড হলেই পুরাতন তথ্য ফর্মের পাশাপাশি দেখা যায়। তাই অনুমান করে লিখতে হয় না — বর্তমান তথ্যের সঙ্গে মিলিয়ে দেখে শুধু যেটুকু ভুল, সেটুকুই বদলে <a href="https://tools.repdoc.xyz/tools/bdris-tools/correction.php">সংশোধনের আবেদন</a> জমা দেওয়া যায়।</p>
+      </div>
+
+      <!-- FAQ -->
+      <div class="hp-faq-wrap">
+        <h3 class="hp-sub-h"><span class="material-icons" aria-hidden="true">edit_note</span> সাধারণ জিজ্ঞাসা</h3>
+        <p class="hp-sub-p">BDRIS Tools নিয়ে সবচেয়ে বেশি জিজ্ঞেস করা প্রশ্নগুলোর উত্তর:</p>
+        <div class="hp-faq-grid">
+          <details class="hp-faq-item" open>
+            <summary><span class="hp-q">BDRIS Tools ব্যবহারে কি সাবস্ক্রিপশন লাগে?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">হ্যাঁ, BDRIS Tools ব্যবহারে সাবস্ক্রিপশন লাগবে — মাসে মাত্র ৳৪৯৯। এই এক সাবস্ক্রিপশনেই জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, জন্ম সার্চ আর সংরক্ষিত আবেদনসহ BDRIS Tools-এর সব সুবিধা, আর সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি।</p>
+          </details>
+          <details class="hp-faq-item">
+            <summary><span class="hp-q">OTP কার মোবাইলে যাবে?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">OTP যাবে আবেদনকারীর মোবাইলে। ফর্মে আবেদনকারীর তথ্য ঠিকমতো সেট করা থাকলে কোডটি তাঁর নম্বরেই পাঠানো হয়; কোড বসিয়ে যাচাই করলেই আবেদন জমা দেওয়া যায়। অফিস বা আবেদনকারী বদলালে আবার নতুন OTP যাচাই করতে হয়।</p>
+          </details>
+          <details class="hp-faq-item">
+            <summary><span class="hp-q">কোন ইউনিয়ন বা অফিসের আবেদন করা যাবে?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">আবেদন জমা হয় আপনার অ্যাকাউন্টে সেট করা ডিফল্ট অফিসের নামে। তাই শুরুতেই নিজের অফিসটি ঠিকমতো সেট করে নিন, আর জমা দেওয়ার আগে ফর্মে অফিসের নাম মিলিয়ে দেখুন — অফিস বদলালে OTP আবার যাচাই করতে হয়।</p>
+          </details>
+          <details class="hp-faq-item">
+            <summary><span class="hp-q">আবেদন কি সেভ থাকে?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">হ্যাঁ। অসম্পূর্ণ কাজ সেভড ড্রাফট হিসেবে থেকে যায়, পরে সেখান থেকেই আবার শুরু করা যায়। আর জমা দেওয়া প্রতিটি আবেদন <a href="https://tools.repdoc.xyz/tools/bdris-tools/saved.php">সংরক্ষিত আবেদন</a> পেজে থাকে — সেখান থেকে কপি নেওয়া ও আবেদনের অবস্থা দেখা যায় যেকোনো সময়।</p>
+          </details>
+          <details class="hp-faq-item">
+            <summary><span class="hp-q">তথ্যে ভুল থাকলে সংশোধন করা যায় কি?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">হ্যাঁ, আলাদা <a href="https://tools.repdoc.xyz/tools/bdris-tools/correction.php">সংশোধন ফর্ম</a> আছে। বর্তমান রেকর্ডটি লোড করে পুরাতন তথ্য পাশাপাশি দেখে শুধু যেই তথ্য বদলাতে হবে সেটুকু বসালেই সংশোধনের আবেদন তৈরি হয়; জমার আগে OTP যাচাই লাগে।</p>
+          </details>
+          <details class="hp-faq-item">
+            <summary><span class="hp-q">সংশোধনের সময় পুরাতন তথ্য দেখা যাবে কি?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">হ্যাঁ। <a href="https://tools.repdoc.xyz/tools/bdris-tools/correction.php">সংশোধন ফর্মে</a> রেকর্ড লোড হলেই পুরাতন/বর্তমান তথ্য পাশাপাশি দেখা যায়, তাই মিলিয়ে দেখে নিশ্চিত হয়ে শুধু ভুল তথ্যটুকু বদলানো যায়। যেই তথ্য বদলাবেন না, সেটি আগের মতোই থেকে যায়।</p>
+          </details>
+          <details class="hp-faq-item">
+            <summary><span class="hp-q">ডকুমেন্টের ছবি মোবাইল থেকে সরাসরি আপলোড করা যাবে কি?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
+            <p class="hp-ans">হ্যাঁ। কম্পিউটারে আবেদন করার সময় ছবি আপলোডের জায়গায় একটি QR কোড দেখানো হয় — ফোন দিয়ে স্ক্যান করে ক্যামেরায় ডকুমেন্টের ছবি তুলুন বা গ্যালারি থেকে বাছুন, দরকারি অংশটুকু ক্রপ করে পাঠালেই ছবি সরাসরি আবেদনে যুক্ত হয়ে যাবে। মোবাইল থেকেই আবেদন করলে ছবি ফোনের ক্যামেরা বা গ্যালারি থেকেই আপলোড করা যায়।</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- সাবস্ক্রিপশন প্ল্যান (হোম) -->
+  <section class="hp-block" id="pricing" aria-labelledby="plansH">
+    <div class="hp-sec-head">
+      <div>
+        <h2 id="plansH">সাবস্ক্রিপশন প্ল্যান</h2>
+        <p>এক সাবস্ক্রিপশনেই BDRIS Tools, আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি। মেয়াদ যত লম্বা, মাসিক খরচ তত কম।</p>
+      </div>
+      <a class="hp-sec-link" href="/public/subscribe/">সব প্ল্যান দেখুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
+    </div>
+    <div class="hp-plans" >
+      <div class="hp-plan">
+        <h3>মাসিক</h3><div class="hp-price">৳৪৯৯</div><p class="hp-per">১ মাস</p>
+        <p class="hp-equiv">মাসিক খরচ ৳৪৯৯</p>
+        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
+        <a class="hp-btn hp-btn-ghost" style="border-color:var(--hp-brand);color:var(--hp-brand)" href="/public/subscribe/?plan_key=monthly">সাবস্ক্রিপশন নিন</a>
+      </div>
+      <div class="hp-plan">
+        <span class="hp-tag">জনপ্রিয়</span>
+        <h3>ছয় মাস</h3><div class="hp-price">৳৮৯৯</div><p class="hp-per">৬ মাস</p>
+        <p class="hp-equiv">মাসে মাত্র ৳১৫০-এর মতো</p>
+        <span class="hp-save"><span class="material-icons" aria-hidden="true">check_circle</span> মাসিক প্ল্যানের তুলনায় ৳২,০৯৫ সাশ্রয় (৭০%)</span>
+        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
+        <a class="hp-btn hp-btn-ghost" style="border-color:var(--hp-brand);color:var(--hp-brand)" href="/public/subscribe/?plan_key=half">সাবস্ক্রিপশন নিন</a>
+      </div>
+      <div class="hp-plan hp-pop">
+        <span class="hp-tag hp-best">সবচেয়ে সাশ্রয়ী</span>
+        <h3>বার্ষিক</h3><div class="hp-price">৳১,২৯৯</div><p class="hp-per">১ বছর</p>
+        <p class="hp-equiv">মাসে মাত্র ৳১০৮-এর মতো</p>
+        <span class="hp-save"><span class="material-icons" aria-hidden="true">check_circle</span> মাসিক প্ল্যানের তুলনায় ৳৪,৬৮৯ সাশ্রয় (৭৮%)</span>
+        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
+        <a class="hp-btn hp-btn-primary" href="/public/subscribe/?plan_key=yearly">সাবস্ক্রিপশন নিন</a>
+      </div>
+    </div>
+    <p class="hp-pay-note"><span class="material-icons" aria-hidden="true">payments</span> পেমেন্ট <b>বিকাশ (bKash)</b> বা <b>নগদ (Nagad)</b> — দুটোতেই করা যাবে। পেমেন্ট ম্যানুয়াল যাচাইয়ের পর সাবস্ক্রিপশন সক্রিয় হয়।</p>
+  </section>
 
   <!-- TRUST STRIP (about / why) -->
   <div class="sec-head" id="about">
@@ -457,41 +735,6 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
     </section>
   </div>
 
-  <!-- SUBSCRIPTION -->
-<!-- TODO: Add confirmed plan details / features for each subscription tier when supplied by owner. Do not invent billing period or features. -->
-  <div class="sec-head" id="pricing">
-    <div><h2>সাবস্ক্রিপশন</h2><p>টেমপ্লেট ডাউনলোড সবসময় ফ্রি। জেনারেটরের জন্য নামমাত্র সাবস্ক্রিপশন — মেয়াদজুড়ে সব জেনারেটর আনলিমিটেড, আর টেমপ্লেট ডাউনলোডেও বিজ্ঞাপন দেখতে হয় না। পেমেন্ট bKash-এ, ম্যানুয়াল যাচাইয়ে সক্রিয় হয়।</p></div>
-  </div>
-  <div class="bento">
-    <article class="card price-card">
-      <h3>মাসিক</h3>
-      <div class="amount">৳৩০০ <small>/ মাস</small></div>
-      <ul><li><span class="material-icons">check_circle</span> সব জেনারেটর টুল আনলিমিটেড</li><li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li><li><span class="material-icons">check_circle</span> দৈনিক ডাউনলোড ক্যাপ নেই</li></ul>
-      <a class="btn btn-outline" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
-    </article>
-    <article class="card price-card">
-      <h3>৬ মাস</h3>
-      <div class="amount">৳৭০০ <small>/ ৬ মাস</small></div>
-      <span class="tag tag-free save-tag"><span class="material-icons" style="font-size:14px">savings</span> মাসিকের তুলনায় ৳১,১০০ সাশ্রয়</span>
-      <ul><li><span class="material-icons">check_circle</span> সব জেনারেটর টুল আনলিমিটেড</li><li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li><li><span class="material-icons">check_circle</span> মাসপ্রতি মাত্র ≈ ১১৭৳</li></ul>
-      <a class="btn btn-primary" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
-    </article>
-    <article class="card price-card popular">
-      <span class="pop-badge best-badge"><span class="material-icons">star</span> সেরা অফার</span>
-      <h3>বার্ষিক</h3>
-      <div class="amount">৳১,০০০ <small>/ বছর</small></div>
-      <span class="tag tag-free save-tag"><span class="material-icons" style="font-size:14px">savings</span> মাসিকের তুলনায় ৳২,৬০০ সাশ্রয়</span>
-      <ul><li><span class="material-icons">check_circle</span> সব জেনারেটর টুল আনলিমিটেড</li><li><span class="material-icons">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li><li><span class="material-icons">check_circle</span> মাসপ্রতি মাত্র ≈ ৮৩৳ — সবচেয়ে সাশ্রয়ী</li></ul>
-      <a class="btn btn-outline" style="width:100%" href="/public/subscribe/">সাবস্ক্রিপশন কিনুন</a>
-    </article>
-    <article class="card info-navy">
-      <span class="icon-box" style="background:rgba(255,255,255,.1);color:#fff"><span class="material-icons">payments</span></span>
-      <h3>কীভাবে সাবস্ক্রাইব করবেন?</h3>
-      <p>প্ল্যান বেছে bKash-এ পেমেন্ট পাঠান — যাচাই শেষে অ্যাকাউন্টে সাবস্ক্রিপশন সক্রিয় হয়ে যাবে। টেমপ্লেট ডাউনলোড সবসময় ফ্রি থাকে।</p>
-      <div class="bkash"><span class="material-icons">phone_iphone</span><span>পেমেন্ট মাধ্যম: <b>bKash</b> (ম্যানুয়াল যাচাই)</span></div>
-    </article>
-  </div>
-
   <!-- FAQ -->
   <div class="sec-head" id="faq">
     <div><h2>সাধারণ জিজ্ঞাসা</h2><p>দাম, পেমেন্ট আর ফ্রি সুবিধা নিয়ে সবচেয়ে বেশি করা প্রশ্নগুলোর উত্তর।</p></div>
@@ -545,7 +788,7 @@ echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED
         <p class="brand-p">ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p>
         <p class="brand-addr">বগুড়া, বাংলাদেশ<br><span class="lat">Bogura, Bangladesh</span></p>
       </div>
-      <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/blogs/">ব্লগ — গাইড ও টিপস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
+      <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a class="hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge"><span class="material-icons" aria-hidden="true">bolt</span>HOT</span></a></li><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/blogs/">ব্লগ — গাইড ও টিপস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
       <div><p class="ftr-h">সনদ গাইড</p><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই গাইড</a></li></ul></div>
       <div><p class="ftr-h">সহায়তা</p><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
       <div><p class="ftr-h">যোগাযোগ</p><ul class="contact-list"><li><a class="js-mail" href="#" data-u="support" data-d="repdoc.xyz">support [at] repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.68 5.39-5.24 1.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a></div></div>

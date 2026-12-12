@@ -86,6 +86,14 @@ foreach ($plans as $i => $p) {
         $monthlyRate = (int) $p['price'];
     }
 }
+/* Homepage plan cards link here with ?plan_key=monthly|half|yearly
+   (the checkout endpoint's param name) — preselect that plan. The
+   'best value' badge stays on $bestIdx; only selection moves. */
+$selIdx = $bestIdx;
+$__reqPlan = (string) ($_GET['plan_key'] ?? '');
+foreach ($plans as $i => $p) {
+    if ($__reqPlan !== '' && (string) $p['key'] === $__reqPlan) { $selIdx = $i; break; }
+}
 $daysLeft = $active && $until ? max(0, (int) ceil(((int) strtotime((string) $until) - time()) / 86400)) : 0;
 
 $priceOf = static function (int $months) use ($plans): int {
@@ -233,8 +241,8 @@ $SUB_FAQS = [
             <?php foreach ($plans as $i => $p): ?>
                 <?php $save = ($monthlyRate !== null && (int) $p['months'] > 1) ? $monthlyRate * (int) $p['months'] - (int) $p['price'] : 0; ?>
                 <?php $perMonth = (int) round($p['price'] / max(1, (int) $p['months'])); ?>
-                <div class="plan <?= $i === $bestIdx ? 'best is-selected' : '' ?>" role="radio" tabindex="0"
-                     aria-checked="<?= $i === $bestIdx ? 'true' : 'false' ?>"
+                <div class="plan <?= ($i === $bestIdx ? 'best ' : '') . ($i === $selIdx ? 'is-selected' : '') ?>" role="radio" tabindex="0"
+                     aria-checked="<?= $i === $selIdx ? 'true' : 'false' ?>"
                      data-plan-card data-key="<?= e($p['key']) ?>" data-label="<?= e($p['label']) ?>"
                      data-price="<?= (int) $p['price'] ?>" data-per="<?= $bn((int) $p['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn($perMonth) ?>"
                      data-reveal="plans">
@@ -255,7 +263,7 @@ $SUB_FAQS = [
             <?php endforeach; ?>
         </div>
 
-        <?php $selPlan = $plans[$bestIdx] ?? $plans[0]; ?>
+        <?php $selPlan = $plans[$selIdx] ?? $plans[0]; ?>
         <?php $selPer = (int) round($selPlan['price'] / max(1, (int) $selPlan['months'])); ?>
         <div class="sumbar" id="sumBar">
             <div class="sum-info">
@@ -344,7 +352,7 @@ $SUB_FAQS = [
                         <div role="radiogroup" aria-labelledby="planLabel">
                             <?php foreach ($plans as $i => $p): ?>
                                 <label class="planpick">
-                                    <input type="radio" name="plan_key" value="<?= e($p['key']) ?>" required <?= $i === $bestIdx ? 'checked' : '' ?>>
+                                    <input type="radio" name="plan_key" value="<?= e($p['key']) ?>" required <?= $i === $selIdx ? 'checked' : '' ?>>
                                     <span class="dot" aria-hidden="true"></span>
                                     <span><?= e($p['label']) ?><br><span class="pp-per"><?= $bn((int) $p['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn((int) round($p['price'] / max(1, $p['months']))) ?></span></span>
                                     <span class="pp-price">৳<?= $bn((int) $p['price']) ?></span>

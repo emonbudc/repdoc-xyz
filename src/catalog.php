@@ -278,6 +278,7 @@ if (!function_exists('repdoc_catalog_header')) {
 
                 <nav class="site-nav" id="siteNav" aria-label="প্রধান নেভিগেশন">
                     <a class="nav-link" href="<?= e($home) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-home"/></svg>হোম</a>
+                    <a class="nav-link hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge hp-pulse" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 9px 2.5px 6px;border-radius:999px;line-height:1.4;position:relative;flex:none"><span class="material-icons" aria-hidden="true" style="font-size:14px">bolt</span>HOT</span></a>
                     <?php foreach ($flatItems as $it): ?>
                         <a class="nav-link" href="<?= e($it['href']) ?>"<?= $it['key'] !== '' ? $current($it['key']) : '' ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($it['icon']) ?>"/></svg><?= e($it['label']) ?></a>
                     <?php endforeach; ?>
@@ -365,6 +366,7 @@ if (!function_exists('repdoc_catalog_footer')) {
                     </h3>
                     <ul>
                         <li><a href="<?= e($home) ?>">হোম পেজ</a></li>
+                        <li><a class="hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge hp-pulse" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 9px 2.5px 6px;border-radius:999px;line-height:1.4;position:relative;flex:none"><span class="material-icons" aria-hidden="true" style="font-size:14px">bolt</span>HOT</span></a></li>
                         <li><a href="<?= e(repdoc_url('showcase/')) ?>">টেমপ্লেট শোকেস</a></li>
                         <li><a href="<?= e(repdoc_url('officefiles/')) ?>">MS Office ফাইল</a></li>
                         <li><a href="<?= e(repdoc_url('offlinefiles/')) ?>">PSD / AI / PLP ফাইল</a></li>

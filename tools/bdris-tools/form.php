@@ -2234,7 +2234,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=30">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=31">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2760,7 +2760,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <span id="draftTime">—</span></span><span class="bd-draft-bar-note">সার্ভারের খসড়া মুছতে খসড়া পেজে যান</span></span><button type="button" class="btn btn-ghost btn-sm" id="discardDraftBtn"><span class="mi" aria-hidden="true">delete</span>ব্রাউজার খসড়া মুছুন</button></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
-<div class="claude-banner hidden" id="claudeBanner" role="status"><span class="mi" aria-hidden="true">auto_awesome</span><span id="claudeBannerText">Muse থেকে তথ্য এসেছে</span></div>
+<div class="claude-banner hidden" id="claudeBanner" role="status"><span class="mi" aria-hidden="true">auto_awesome</span><span id="claudeBannerText">Muse থেকে তথ্য এসেছে</span><button type="button" class="x" id="claudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
 <div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="autofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="bdDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button><?php } ?><span class="bd-autofill-hint">NID / জন্ম সনদের তথ্য পেস্ট করে দ্রুত ফর্ম ভরুন</span></div>
 
 <?php echo bd_popup_html(); ?>
@@ -2860,7 +2860,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
 <div id="typeHint" class="notice hidden"></div>
-<div class="claude-pending hidden" id="claudePending">
+<div class="claude-pending hidden" id="claudePending" role="status" aria-live="polite">
 <p class="claude-pending-head"><span class="mi" aria-hidden="true">photo_library</span>Muse থেকে ছবি এসেছে — নিশ্চিত করুন</p>
 <p class="claude-pending-note">থাম্বনেইল দেখে নিন ছবি ঠিক ঘরে আছে কি না। ভুল থাকলে ওই ছবি বাদ দিন। নিশ্চিত করলে ছবি সংযুক্তি হিসেবে উঠবে।</p>
 <div class="claude-thumbs" id="claudeThumbs"></div>
@@ -3066,7 +3066,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 </div>
 
 <script src="assets/bdris-drafts.js?v=2"></script>
-<script src="assets/claude-draft.js?v=1"></script>
+<script src="assets/claude-draft.js?v=2"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -3918,7 +3918,10 @@ if(window.ClaudeDraft){
    const img=document.createElement('img');
    img.src='drafts.php?action=claude_thumb&id='+encodeURIComponent(String(f.id));
    img.alt=f.label||'ছবি';img.loading='lazy';
-   wrap.appendChild(img);
+   const big=document.createElement('a');
+   big.href=img.src;big.target='_blank';big.rel='noopener';
+   big.setAttribute('aria-label',(f.label||'ছবি')+' বড় করে দেখুন');
+   big.appendChild(img);wrap.appendChild(big);
    const cap=document.createElement('div');cap.className='cap';
    cap.innerHTML='<span class="mi" aria-hidden="true">image</span>';
    const nm=document.createElement('span');nm.textContent=f.label||'ছবি';cap.appendChild(nm);
@@ -3993,6 +3996,25 @@ if(window.ClaudeDraft){
   onCancelled:function(){toast('লিংক বাতিল করা হয়েছে')},
   onExpire:function(){if(window.BdDrafts)BdDrafts.refreshCount()}
  });
+ const cdBannerX=document.getElementById('claudeBannerX');
+ if(cdBannerX)cdBannerX.addEventListener('click',function(){
+  document.getElementById('claudeBanner').classList.add('hidden');
+ });
+ /* UX-001: the link always creates a NEW draft and binds the form
+    to it — warn first when the form already holds typed data, so
+    work is never silently moved away from its draft. */
+ const cdSendBtn=document.getElementById('claudeSendBtn');
+ if(cdSendBtn)cdSendBtn.addEventListener('click',function(e){
+  const f={};draftFields.forEach(function(id){const el=document.getElementById(id);if(el)f[id]=el.value});
+  if(!draftHasData({fields:f}))return;
+  e.stopPropagation();e.preventDefault();
+  openActionConfirm({
+   title:'নতুন খসড়া তৈরি হবে',
+   message:'Muse-কে পাঠান চাপলে নতুন একটি খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
+   goLabel:'নতুন খসড়া তৈরি করুন',goIcon:'auto_awesome',icon:'auto_awesome',
+   returnFocus:cdSendBtn
+  },function(){ClaudeDraft.create()});
+ },true);
  const cdConfirmBtn=document.getElementById('claudeConfirmBtn');
  if(cdConfirmBtn)cdConfirmBtn.addEventListener('click',async function(){
   if(cdConfirmBtn.disabled)return;

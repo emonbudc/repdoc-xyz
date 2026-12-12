@@ -57,7 +57,11 @@
     if (copyBtn) setTimeout(function () { try { copyBtn.focus(); } catch (e) {} }, 60);
   }
   function closeModal() {
-    stopTimers();
+    /* UX-002: closing the modal must not stop listening — Muse may
+       still send while the owner works in the form. Polling runs
+       until the link expires or is cancelled; only the countdown
+       display stops. */
+    if (countTimer) { clearInterval(countTimer); countTimer = 0; }
     modal.classList.add('hidden');
     document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
@@ -96,6 +100,7 @@
         stopTimers();
         if (!receivedOnce) setStatus('লিংকটি আর চালু নেই — নতুন লিংক তৈরি করুন', 'relay-expired');
       }
+      if (Date.now() > deadline && pollTimer) { clearInterval(pollTimer); pollTimer = 0; }
     }).catch(function () { busy = false; });
   }
 
@@ -216,12 +221,23 @@
     document.addEventListener('keydown', function (e) {
       if (modal.classList.contains('hidden')) return;
       if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
-      else if (e.key === 'Tab' && typeof window.trapTab === 'function') window.trapTab(modal, e);
+      else if (e.key === 'Tab') {
+        if (typeof window.trapTab === 'function') { window.trapTab(modal, e); return; }
+        /* Focus trap fallback (drafts page has no trapTab). */
+        var focusables = modal.querySelectorAll('button:not([disabled]),a[href]');
+        if (!focusables.length) return;
+        var first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
   }
 
   window.ClaudeDraft = {
     init: init,
+    create: function () {
+      create(cfg && cfg.buttonId ? document.getElementById(cfg.buttonId) : null);
+    },
     status: function (id) {
       return api('claude_status', { draft_id: String(id) });
     },

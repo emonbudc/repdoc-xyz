@@ -1278,8 +1278,12 @@ html.bt-rail .bt-draft-badge{display:none}
 .claude-thumb .cap{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:#141a26}
 .claude-thumb .cap .mi{font-size:16px;color:#1677ff;flex:0 0 auto}
 .claude-thumb .cap span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.claude-thumb .rej{flex:0 0 auto;min-height:36px;padding:0 10px;border:1px solid #e4e8f0;border-radius:8px;background:#fff;color:#dc2626;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.claude-thumb .rej{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 10px;border:1px solid #e4e8f0;border-radius:8px;background:#fff;color:#dc2626;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .claude-thumb .rej:hover{background:#fdecec}
 .claude-thumb .rej[disabled]{opacity:.55;cursor:not-allowed}
 .claude-confirm{width:100%;min-height:44px}
 @media(max-width:520px){.claude-thumb img{height:104px}}
+.claude-banner .x{margin-left:auto;flex:0 0 auto;width:36px;height:36px;min-width:36px;border:0;border-radius:50%;background:transparent;color:#0d6e32;display:grid;place-items:center;cursor:pointer;padding:0}
+.claude-banner .x .mi{font-size:18px}
+.claude-thumb a{display:block;border-radius:8px}
+.claude-thumb a:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}

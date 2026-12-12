@@ -167,6 +167,8 @@ $SUB_FAQS = [
             $SUB_FAQS
         ),
     ]);
+    // Product/Offer schema from the same live plan settings as the cards.
+    repdoc_jsonld_subscription_product();
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">

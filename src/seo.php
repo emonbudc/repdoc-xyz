@@ -300,3 +300,43 @@ if (!function_exists('repdoc_jsonld')) {
             . '</script>' . "\n";
     }
 }
+
+if (!function_exists('repdoc_jsonld_subscription_product')) {
+    /**
+     * Product + Offer JSON-LD for the Repdoc subscription, built from the
+     * live plan settings so schema prices can never drift from the
+     * visible plan cards. Emitted on the homepage and subscribe page,
+     * where the plans are shown.
+     */
+    function repdoc_jsonld_subscription_product(): void
+    {
+        if (!function_exists('repdoc_subscription_settings')) return;
+        $plans = repdoc_subscription_settings()['plans'] ?? [];
+        if ($plans === []) return;
+        $offers = [];
+        foreach ($plans as $p) {
+            $months = max(1, (int) ($p['months'] ?? 1));
+            $offers[] = [
+                '@type'         => 'Offer',
+                'name'          => 'Repdoc সাবস্ক্রিপশন — ' . (string) ($p['label'] ?? ''),
+                'url'           => repdoc_canonical('public/subscribe/') . '?plan_key=' . rawurlencode((string) ($p['key'] ?? '')),
+                'price'         => (string) (int) ($p['price'] ?? 0),
+                'priceCurrency' => 'BDT',
+                'availability'  => 'https://schema.org/InStock',
+                'eligibleDuration' => [
+                    '@type'    => 'QuantitativeValue',
+                    'value'    => $months,
+                    'unitCode' => 'MON',
+                ],
+            ];
+        }
+        repdoc_jsonld([
+            '@type'       => 'Product',
+            '@id'         => repdoc_canonical('public/subscribe/') . '#subscription',
+            'name'        => 'Repdoc সাবস্ক্রিপশন (BDRIS Tools ও সব টুলস)',
+            'description' => 'এক সাবস্ক্রিপশনে BDRIS Tools (জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ), সব জেনারেটর ও রিসোর্স আনলিমিটেড। বিকাশ বা নগদে পেমেন্ট।',
+            'brand'       => ['@type' => 'Brand', 'name' => 'Repdoc'],
+            'offers'      => $offers,
+        ]);
+    }
+}

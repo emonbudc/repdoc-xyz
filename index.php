@@ -74,6 +74,8 @@ $__faqLd = [
     ], $__homeFaq),
 ];
 echo '<script type="application/ld+json">', json_encode($__faqLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), '</script>', "\n";
+// Product/Offer schema for the subscription plans shown on this page.
+repdoc_jsonld_subscription_product();
 ?>
 </head>
 <body class="home-v2 home-ant">

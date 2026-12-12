@@ -19,13 +19,13 @@ if (isset($_GET['reset'])) {
 tcb_page_head('TCB কার্ড অ্যাক্টিভেশন', 1);
 
 if (isset($_GET['err']) && $_GET['err'] === 'session_expired') {
-    echo '<div class="alert">সার্ভার সেশন শেষ করেছে (419)। আবার শুরু করুন।</div>';
+    echo '<div class="alert" role="alert" tabindex="-1" id="tcb_alert">সার্ভার সেশন শেষ করেছে (419)। আবার শুরু করুন।</div>';
 }
 tcb_show_flash();
 ?>
 <div class="card">
   <p><strong>গুরুত্বপূর্ণ তথ্য</strong> — এই পাতা দিয়ে আপনার TCB কার্ডটি নিজে নিজে
-     অ্যাক্টিভ করতে পারবেন। অ্যাপের মতোই ৫টি ধাপ: ক্যাপচা → কার্ডের ছবি →
+     অ্যাক্টিভ করতে পারবেন। অ্যাপের মতোই ৬টি ধাপ: স্বাগতম → ক্যাপচা → কার্ডের ছবি →
      OTP → মুখের ছবি → সম্পন্ন।</p>
   <p>যা যা লাগবে:</p>
   <ul class="need-list">

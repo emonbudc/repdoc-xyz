@@ -85,6 +85,7 @@ if ($error !== null) {
     <img class="captcha-img" alt="ক্যাপচা ছবি"
          src="data:<?= h($_SESSION['captcha_img_mime'] ?? 'image/png') ?>;base64,<?= h($_SESSION['captcha_img']) ?>">
   <?php endif; ?>
+  <?php if (!empty($_SESSION['captcha_img'])): ?>
   <form method="post" action="captcha.php" autocomplete="off">
     <label for="captcha">যোগফল</label>
     <input type="text" id="captcha" name="captcha" inputmode="numeric"
@@ -93,6 +94,9 @@ if ($error !== null) {
     <button class="btn" type="submit">পরের ধাপ →</button>
     <a class="btn secondary" href="captcha.php?refresh=1">নতুন ক্যাপচা</a>
   </form>
+  <?php else: ?>
+  <p><a class="btn" href="captcha.php?refresh=1">নতুন ক্যাপচা নিন</a></p>
+  <?php endif; ?>
 </div>
 <?php
 tcb_page_foot(2);

@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Business model (owner decision, 2026-11-24): template files are free
  * behind a short ad gate; the form-based generators run on a
- * subscription — monthly ৳300, 6 months ৳700, 1 year ৳1000 by default.
+ * subscription — monthly ৳499, 6 months ৳899, 1 year ৳1299 by default.
  * Payment is manual bKash: the user submits the transaction ID on
  * public/subscribe/, the request lands here, and approving it grants
  * the months (src/subscription.php, subscription_grants ledger).
@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/includes/user-admin.php';
+require_once dirname(__DIR__) . '/src/smpg.php';
 
 $settings = repdoc_subscription_settings();
 $adminId = (int) (current_user()['id'] ?? 0);
@@ -73,6 +74,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'plans'             => $check['plans'],
         ]);
         flash_set($saved ? 'ok' : 'error', $saved ? 'সাবস্ক্রিপশন সেটিংস সেভ হয়েছে।' : 'সেটিংস সেভ করা যায়নি — love/ ফোল্ডারের অনুমতি দেখুন।');
+        $subFinish('subscriptions.php');
+    }
+
+    if ($action === 'smpg') {
+        // Owner pastes SMPG_URL (bot /stores); stored only in
+        // love/smpg-config.php, never echoed back.
+        $res = repdoc_smpg_save_config((string) ($_POST['smpg_url'] ?? ''));
+        flash_set($res['ok'] ? 'ok' : 'error', $res['message']);
         $subFinish('subscriptions.php');
     }
 
@@ -268,6 +277,20 @@ admin_notice();
         <div class="field">
             <button type="submit" class="btn btn-primary">সেভ করুন</button>
         </div>
+    </div>
+</form>
+
+<form class="panel" method="post" data-live action="subscriptions.php">
+    <div class="panel-head">SMPG পেমেন্ট গেটওয়ে (বিকাশ + নগদ)</div>
+    <div class="panel-body">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="smpg">
+        <div class="field">
+            <label for="smpg_url">SMPG_URL (Telegram বটে /stores থেকে কপি করুন)</label>
+            <input type="password" id="smpg_url" name="smpg_url" value="" placeholder="<?= repdoc_smpg_enabled() ? 'সেট করা আছে — বদলাতে নতুনটা বসান, বন্ধ করতে খালি রেখে সেভ করুন' : 'smpg://…@….workers.dev' ?>" autocomplete="off">
+            <p class="admin-sub">অবস্থা: <?= repdoc_smpg_enabled() ? '<strong>চালু</strong> — চেকআউটে বিকাশ+নগদ নম্বর SMPG থেকে আসবে, অনুমোদন Telegram বটে।' : 'বন্ধ — ম্যানুয়াল বিকাশ যাচাই চলছে।' ?> মানটা কখনো পেজে দেখানো হয় না।</p>
+        </div>
+        <div class="field"><button type="submit" class="btn btn-primary">SMPG সেভ করুন</button></div>
     </div>
 </form>
 

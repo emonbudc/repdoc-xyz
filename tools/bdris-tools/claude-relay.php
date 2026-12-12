@@ -13,7 +13,8 @@ declare(strict_types=1);
  *   POST ?action=data   JSON {token, person?, father?, mother?}
  *                       each person: {nameBn, nameEn, number, dob,
  *                       fatherBn, fatherEn, motherBn, motherEn,
- *                       villageBn, villageEn, villageForce?}
+ *                       villageBn, villageEn, villageForce?;
+ *                       person also thChild (1-11) + phone}
  *                       (the autofill box shape; dob DD/MM/YYYY).
  *                       Village: father's first, then mother's;
  *                       response `village.status` unmatched means

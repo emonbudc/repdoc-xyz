@@ -376,8 +376,39 @@ if (!function_exists('md_sanitize_person')) {
            villageForce — that second post may carry ONLY the
            village, so it must count as supplied data. */
         $out['villageForce'] = !empty($in['villageForce']);
+        /* Owner /birth flow (2026-12-12): after the applicant photo
+           Muse asks which-number child, and the mobile number
+           before asking for the link — both land in the draft via
+           person.thChild / person.phone. An invalid value drops
+           only that field (note), never the whole payload. */
+        $bnDigits = ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9'];
+        $out['thChild'] = '';
+        $out['thChildInvalid'] = false;
+        if (isset($in['thChild']) && $in['thChild'] !== '' && $in['thChild'] !== null) {
+            $tc = strtr(trim((string) $in['thChild']), $bnDigits);
+            if (preg_match('/^\d{1,2}$/', $tc) && (int) $tc >= 1 && (int) $tc <= 11) {
+                $out['thChild'] = (string) (int) $tc;
+            } else {
+                $out['thChildInvalid'] = true;
+            }
+        }
+        $out['phone'] = '';
+        $out['phoneInvalid'] = false;
+        if (isset($in['phone']) && trim((string) $in['phone']) !== '') {
+            $ph = preg_replace('/\D+/', '', strtr((string) $in['phone'], $bnDigits)) ?? '';
+            if (str_starts_with($ph, '880') && strlen($ph) === 13) {
+                $ph = substr($ph, 2);
+            }
+            if (preg_match('/^01\d{9}$/', $ph)) {
+                $out['phone'] = $ph;
+            } else {
+                $out['phoneInvalid'] = true;
+            }
+        }
         $has = $out['nameBn'] !== '' || $out['nameEn'] !== '' || $number !== '' || $dob !== ''
-            || $out['villageBn'] !== '' || $out['villageEn'] !== '';
+            || $out['villageBn'] !== '' || $out['villageEn'] !== ''
+            || $out['thChild'] !== '' || $out['phone'] !== ''
+            || $out['thChildInvalid'] || $out['phoneInvalid'];
         return $has ? $out : null;
     }
 }
@@ -647,6 +678,14 @@ if (!function_exists('md_build_fields')) {
             $put('personLastEn', (string) $person['nameEn']);
             $put('nid', (string) $person['number']);
             $put('dob', (string) $person['dob']);
+            $put('thChild', (string) ($person['thChild'] ?? ''));
+            if (!empty($person['thChildInvalid'])) {
+                $notes[] = 'সন্তান সংখ্যা সঠিক নয় (১–১১) — বসানো হয়নি';
+            }
+            $put('phone', (string) ($person['phone'] ?? ''));
+            if (!empty($person['phoneInvalid'])) {
+                $notes[] = 'মোবাইল নম্বর সঠিক নয় — বসানো হয়নি';
+            }
             $childDob = (string) ($person['dob'] !== '' ? $person['dob'] : $formDob);
             $childYear = preg_match('/\/(\d{4})$/', $childDob, $m) ? (int) $m[1] : 0;
             if ($childYear >= 2013) {

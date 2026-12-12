@@ -85,7 +85,7 @@ if (!function_exists('repdoc_page_registry')) {
             ['path' => 'privacy/', 'file' => 'privacy/index.php', 'label' => 'Privacy', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'yearly', 'priority' => '0.3', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'genaretor/certificate/', 'file' => 'genaretor/certificate/index.php', 'label' => 'Certificate Generator', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],
             ['path' => 'public/subscribe/', 'file' => 'public/subscribe/index.php', 'label' => 'Subscription', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'monthly', 'priority' => '0.6', 'image' => 'src/assets/image/hero.webp', 'images' => [
-                ['path' => 'src/assets/image/og-subscribe.png', 'title' => 'সব টুল, এক সাবস্ক্রিপশনে — Repdoc', 'caption' => 'মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা — সব জেনারেটর টুল এক সাবস্ক্রিপশনে।'],
+                ['path' => 'src/assets/image/og-subscribe.png', 'title' => 'সব টুল, এক সাবস্ক্রিপশনে — Repdoc', 'caption' => 'মাসিক ৪৯৯ টাকা, ৬ মাস ৮৯৯ টাকা, ১ বছর ১২৯৯ টাকা — BDRIS Tools ও সব জেনারেটর টুল এক সাবস্ক্রিপশনে।'],
                 ['path' => 'src/assets/image/hero.webp', 'title' => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম', 'caption' => 'ফরম পূরণ করে যেকোনো ডকুমেন্ট তৈরি করুন — Word, Excel, PDF, PSD, AI ও PLP।'],
             ]],
             ['path' => 'pdf-tools/', 'file' => 'pdf-tools/index.php', 'label' => 'Pdf Tools', 'indexable' => true, 'sitemap' => true, 'changefreq' => 'weekly', 'priority' => '0.8', 'image' => 'src/assets/image/hero.webp'],

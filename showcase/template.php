@@ -551,7 +551,7 @@ $related = array_slice($related, 0, 4);
             <section class="tpl-substrip" aria-label="সাবস্ক্রিপশন">
                 <span class="material-icons" aria-hidden="true">workspace_premium</span>
                 <p><strong>সাবস্ক্রাইবার হলে অপেক্ষা ছাড়াই সরাসরি ডাউনলোড</strong>
-                   <span>মাসিক মাত্র ৳৩০০ থেকে — গেটও নেই, দৈনিক সীমাও নেই।</span></p>
+                   <span>মাসিক মাত্র ৳৪৯৯ থেকে — গেটও নেই, দৈনিক সীমাও নেই।</span></p>
                 <a class="tpl-sub-btn" href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রাইব করুন</a>
             </section>
             <?php endif; ?>

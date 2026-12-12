@@ -140,7 +140,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .photo-empty { height: 97.5pt; line-height: 97.5pt; color: #777; font-size: 10pt; }
 .schedule { position: absolute; top: 176pt; left: 58.1pt; width: 479.1pt; height: 17.2pt; background: transparent; }
 .schedule span { position: absolute; left: 4.1pt; top: 3.4pt; font-size: 7.5pt; line-height: 9pt; }
-.form { position: absolute; top: 193.2pt; left: 58.1pt; width: 479.1pt; height: 427.8pt; background: transparent; overflow: hidden; }
+.form { position: absolute; top: 193.2pt; left: 58.1pt; width: 479.1pt; background: transparent; }
 .fields { width: 468pt; margin-left: 9.9pt; border-collapse: collapse; table-layout: fixed; }
 .fields td { font-size: 9pt; line-height: 10.6pt; vertical-align: bottom; padding: 0 0 1.8pt 0; white-space: normal; }
 body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-right td { font-size: 8.2pt; line-height: 9.8pt; }
@@ -199,7 +199,7 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .fee tr.r3 td, .fee tr.r4 td, .fee tr.r5 td { height: 10.8pt; }
 .fee tr.r6 td { height: 11.55pt; }
 .fee td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
-.expiry { position: absolute; left: 19.5pt; right: 15pt; bottom: 4.5pt; font-size: 12pt; line-height: 14pt; text-align: justify; white-space: nowrap; }
+.expiry { margin: 10pt 15pt 0 19.5pt; font-size: 12pt; line-height: 14pt; text-align: justify; }
 .sig-left { position: absolute; top: 738.2pt; left: 60pt; width: 82pt; border-top: 1pt solid #000; padding-top: 2pt; font-size: 9.2pt; line-height: 11pt; text-align: center; }
 .sig-right { position: absolute; top: 738.2pt; right: 56.3pt; width: 84pt; border-top: 1pt solid #000; padding-top: 2pt; font-size: 9.2pt; line-height: 11pt; text-align: right; }
 .sig-right .name { font-size: 10.4pt; }

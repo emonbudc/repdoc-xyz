@@ -123,7 +123,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .frame-inner { position: absolute; top: 34pt; left: 34pt; width: 527.28pt; height: 773.89pt; border: 0.6pt solid #000; }
 .watermark { position: absolute; top: 279.2pt; left: 155.9pt; width: 283.5pt; height: 283.5pt; opacity: 0.2; z-index: 0; }
 .layer { position: relative; z-index: 1; }
-.h-left, .h-mid, .h-right { position: absolute; top: 35.6pt; height: 139.6pt; border: 0.6pt solid #000; background: #fff; }
+.h-left, .h-mid, .h-right { position: absolute; top: 35.6pt; height: 139.6pt; background: #fff; }
 .h-left { left: 61.875pt; width: 115.875pt; }
 .h-mid { left: 178.5pt; width: 238.28pt; }
 .h-right { left: 417.53pt; width: 115.875pt; }
@@ -135,7 +135,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .seal img { width: 60pt; height: 60pt; }
 .doc-title { position: absolute; top: 109pt; left: 0; right: 0; text-align: center; font-size: 11pt; line-height: 13pt; }
 .license { position: absolute; top: 121.5pt; left: 0; right: 0; text-align: center; font-size: 8.2pt; line-height: 10pt; }
-.photo-frame { position: absolute; top: 28.6pt; left: 21.8pt; width: 92.25pt; height: 97.5pt; border: 0.6pt solid #000; text-align: center; overflow: hidden; }
+.photo-frame { position: absolute; top: 28.6pt; left: 21.8pt; width: 92.25pt; height: 97.5pt; text-align: center; overflow: hidden; }
 .photo-frame img { width: 90pt; height: 95.2pt; display: block; margin: 1.1pt auto 0; object-fit: cover; }
 .photo-empty { height: 97.5pt; line-height: 97.5pt; color: #777; font-size: 10pt; }
 .schedule { position: absolute; top: 176pt; left: 58.1pt; width: 479.1pt; height: 17.2pt; background: transparent; }

@@ -459,7 +459,7 @@ OTP পাতার কপি সংরক্ষণ করা হয়েছে
 <label class="declare" style="margin-top:10px"><input type="checkbox" id="agreement" name="agreement" value="1" checked> আমি ভিডব্লিউবি আবেদন প্রক্রিয়ার উদ্দেশ্যে সংগৃহীত আমার ব্যক্তিগত তথ্য প্রক্রিয়াকরণে সম্মতি দিচ্ছি, এই তথ্য ভিডব্লিউবি কার্যক্রমে ব্যবহারের জন্য প্রযোজ্য। <span class="req">*</span></label>
 <div class="err" id="consentError"></div>
 <div class="err" id="submitError"></div>
-<button type="submit" class="btn btn-primary" id="btnSave" style="margin-top:16px"><span class="material-symbols-outlined">send</span> আবেদন জমা দিন</button>
+<button type="submit" class="btn btn-primary" id="btnSave" disabled style="margin-top:16px"><span class="material-symbols-outlined">send</span> আবেদন জমা দিন</button>
 </fieldset>
 </section>
 
@@ -508,6 +508,9 @@ const $ = id => document.getElementById(id);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 // UX-002: ?draft=<id> — সংরক্ষিত আবেদন সম্পাদনা (সার্ভার থেকে লোড)।
 const EDIT_DRAFT_ID = <?php echo (int) $editDraftId; ?>;
+// OTP যাচাইয়ের স্পষ্ট অবস্থা — জমার গেট এটাই দেখে (fieldset.disabled
+// নয়: এডিট মোডে ধাপ ২–৩ সম্পাদনার জন্য খোলা থাকে, তবু জমা OTP-গেটেড)।
+let otpVerified = false;
 
 // ---- PayStation ক্যাপচা (BDRIS-পদ্ধতি: টোকেন ব্রাউজারে মিন্ট হয়,
 // প্রক্সি শুধু ফরওয়ার্ড করে; টোকেন ছাড়া কোনো জমা হবে না) ----
@@ -882,6 +885,8 @@ $('btnDownloadOtpPage').addEventListener('click', ()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
 });
 function unlockStep2(){
+  otpVerified = true; // জমার গেটের স্পষ্ট অবস্থা — শুধু সফল OTP যাচাইয়ে true
+  $('btnSave').disabled = false; // এডিট মোডে বোতাম নিজে বন্ধ ছিল; যাচাই হলে খুলবে
   $('sec2').classList.remove('locked');
   $('sec2Fields').disabled = false;
   $('sec2Lock').style.display='none';
@@ -1019,7 +1024,7 @@ function validateStep2Field(el){
 // ---- জমা ----
 $('vwbOnePage').addEventListener('submit', async e=>{
   e.preventDefault();
-  if($('sec2Fields').disabled){ alert('আগে OTP যাচাই করুন।'); return; }
+  if(!otpVerified){ alert('আগে OTP যাচাই করুন।'); return; }
   // বয়স গেট (২০–৪৯) — নেটিভ applicationSubmit()-এর প্রথম চেক
   const ageNow = calcAge($('applicationDob').value);
   if(isNaN(ageNow) || ageNow < 20 || ageNow >= 50){
@@ -1371,9 +1376,10 @@ function applyDraft(d){
 // ---- সংরক্ষিত আবেদন সম্পাদনা (?draft=<id>, UX-002) ----
 // API-র get অ্যাকশন থেকে আবেদন এনে ফরমের সব ঘরে বসানো হয় — geo চেইন
 // (বিভাগ > জেলা > উপজেলা > ইউনিয়ন > ওয়ার্ড > গ্রাম), রেডিও, পেমেন্টসহ।
-// OTP গেট এতে বাইপাস হয় না: ধাপ ২–৩ বন্ধই থাকে, OTP যাচাই হলে খুলবে;
-// জমা দিতে এখনো যাচাই করা OTP লাগবে। প্রথম সংরক্ষণেই একই রেকর্ড
-// আপডেট হবে (vwbSavedAppId বসানো হয়), নতুন খসড়া তৈরি হবে না।
+// এডিট মোডে ধাপ ২–৩ সম্পাদনার জন্য খোলা থাকে (enableEditMode), কিন্তু
+// জমার গেট OTP-তেই থাকে: otpVerified না হলে জমা বোতাম বন্ধ থাকে আর
+// submit হ্যান্ডলার আটকায়। প্রথম সংরক্ষণেই একই রেকর্ড আপডেট হবে
+// (vwbSavedAppId বসানো হয়), নতুন খসড়া তৈরি হবে না।
 function setVillageFromName(pfx, name){
   if(!name) return;
   const vilSel = $('ddVillage'+pfx), custom = $('tbVillage'+pfx+'Custom');
@@ -1453,6 +1459,18 @@ function applySavedApplication(app){
   setChk('agreement', app.agreement);
   checkDob(false); // জন্মতারিখ থেকে বয়স আবার হিসাব
 }
+// এডিট মোডে ধাপ ২–৩ সম্পাদনার জন্য খোলা হয় — শুধু ?draft= থাকলে।
+// জমার গেট এতে খোলে না: btnSave বন্ধই থাকে, OTP যাচাই হলে (unlockStep2)
+// খুলবে; submit হ্যান্ডলারও otpVerified দেখে আটকায়।
+function enableEditMode(){
+  $('sec2').classList.remove('locked');
+  $('sec3').classList.remove('locked');
+  $('sec2Fields').disabled = false;
+  $('sec3Fields').disabled = false;
+  $('sec2Lock').style.display='none';
+  $('sec3Lock').style.display='none';
+  $('btnSave').disabled = true; // জমা OTP-গেটেড — যাচাই না হওয়া পর্যন্ত বন্ধ
+}
 async function loadEditDraft(){
   const id = EDIT_DRAFT_ID;
   if(!id) return false;
@@ -1467,8 +1485,9 @@ async function loadEditDraft(){
     }
     applySavedApplication(j.application);
     vwbSavedAppId = id; // প্রথম সংরক্ষণেই একই রেকর্ড আপডেট হবে
+    enableEditMode(); // এডিট মোড: ধাপ ২–৩ সম্পাদনার জন্য খোলা, জমা OTP-গেটেড
     const bt = $('draftBarText');
-    if(bt) bt.textContent = 'সংরক্ষিত আবেদন সম্পাদনা করছেন — সংশোধন শেষে "খসড়া সংরক্ষণ করুন" চাপুন।';
+    if(bt) bt.textContent = 'সংরক্ষিত আবেদন সম্পাদনা করছেন — ধাপ ২–৩-ও সম্পাদনা করা যাবে। সংশোধন শেষে "খসড়া সংরক্ষণ করুন" চাপুন; জমা দিতে OTP যাচাই লাগবে।';
     const w = $('draftTimeWrap'); if(w) w.hidden = true;
     const b = $('draftBar'); if(b) b.hidden = false;
     vwbToast('সংরক্ষিত আবেদন খুলেছে');

@@ -14,6 +14,7 @@
   }
 
   var cfg = null, villages = [], loadedOffice = 0, busy = false;
+  var lastAppliedId = 0, pendingAutoWard = 0;
 
   function toast(m, e) { if (cfg && cfg.toast) cfg.toast(m, !!e); }
   function el(id) { return document.getElementById(id); }
@@ -42,19 +43,72 @@
     });
   }
 
-  function paint() {
+  function wardNo() { return cfg.getWardNo ? Number(cfg.getWardNo()) || 0 : 0; }
+  function wardVillages() {
+    var w = wardNo();
+    return w ? villages.filter(function (v) { return Number(v.ward_no) === w; }) : [];
+  }
+
+  /* Ward drives the village list (owner, 2026-12-12): picking a ward
+     filters the dropdown to that ward's saved villages and, when the
+     ward has exactly one, selects + fills it automatically. */
+  function paint(auto) {
     var sel = el(cfg.selectId);
     if (!sel) return;
+    var w = wardNo();
+    var list = wardVillages();
     var cur = sel.value;
-    sel.innerHTML = '<option value="">সংরক্ষিত গ্রাম নির্বাচন করুন</option>';
-    villages.forEach(function (v) {
+    var placeholder;
+    if (!w) placeholder = 'আগে ওয়ার্ড নির্বাচন করুন';
+    else if (!list.length) placeholder = 'ওয়ার্ড ' + bn(w) + '-এ সংরক্ষিত গ্রাম নেই — ⚙ থেকে যোগ করুন';
+    else placeholder = 'ওয়ার্ড ' + bn(w) + '-এর গ্রাম নির্বাচন করুন';
+    sel.innerHTML = '<option value="">' + esc(placeholder) + '</option>';
+    list.forEach(function (v) {
       var o = document.createElement('option');
       o.value = String(v.id);
-      o.textContent = v.village_bn + ' (ওয়ার্ড ' + bn(v.ward_no) + ')';
+      o.textContent = v.village_bn;
       sel.appendChild(o);
     });
-    if (cur && villages.some(function (v) { return String(v.id) === cur; })) sel.value = cur;
+    sel.disabled = !list.length;
+    if (cur && list.some(function (v) { return String(v.id) === cur; })) {
+      sel.value = cur;
+    } else {
+      // Draft restore / hand-filled fields: reflect a matching village
+      // in the dropdown without overwriting anything.
+      var bnField = cfg.fields && el(cfg.fields.villageBn);
+      var match = bnField && bnField.value
+        ? list.filter(function (v) { return v.village_bn === bnField.value.trim(); })[0]
+        : null;
+      if (match) sel.value = String(match.id);
+    }
     syncButtons();
+    if (auto && w && list.length === 1) {
+      sel.value = String(list[0].id);
+      applySelected();
+    } else if (auto && w && !villages.length && loadedOffice) {
+      pendingAutoWard = w; // list still loading; auto-apply on arrival
+    }
+  }
+
+  function clearStaleFill() {
+    // Ward changed away from the village that auto-filled the fields:
+    // clear them so a wrong-ward village is never submitted. Hand-typed
+    // values that match no saved village are left alone.
+    var bnField = cfg.fields && el(cfg.fields.villageBn);
+    if (!bnField || !bnField.value.trim()) return;
+    var v = villages.filter(function (x) { return x.village_bn === bnField.value.trim(); })[0];
+    if (!v || Number(v.ward_no) === wardNo()) return;
+    lastAppliedId = 0;
+    [cfg.fields.villageBn, cfg.fields.villageEn, cfg.fields.postBn, cfg.fields.postEn, cfg.fields.postCode]
+      .forEach(function (id) { if (id) setField(id, ''); });
+    if (cfg.onFill) cfg.onFill(null);
+  }
+
+  function onWardChange() {
+    var mount = el(cfg.mountId);
+    if (!mount || mount.style.display === 'none') return;
+    clearStaleFill();
+    paint(true);
   }
 
   function selected() {
@@ -82,7 +136,9 @@
     loadedOffice = office;
     api('list', { office_id: String(office) }).then(function (j) {
       villages = j.villages || [];
-      paint();
+      var auto = pendingAutoWard && pendingAutoWard === wardNo();
+      pendingAutoWard = 0;
+      paint(auto);
     }).catch(function (e) { toast(e.message, true); });
   }
 
@@ -90,7 +146,9 @@
     var v = selected();
     syncButtons();
     if (!v) return;
-    if (cfg.setWard) cfg.setWard(v.ward_no);
+    if (Number(v.id) === lastAppliedId && Number(v.ward_no) === wardNo()) return;
+    lastAppliedId = Number(v.id);
+    if (cfg.setWard && Number(v.ward_no) !== wardNo()) cfg.setWard(v.ward_no);
     setField(cfg.fields.villageBn, v.village_bn);
     setField(cfg.fields.villageEn, v.village_en);
     if (cfg.fields.postCode) {
@@ -164,7 +222,13 @@
         refresh(true);
         setTimeout(function () {
           var sel = el(cfg.selectId);
-          if (sel && j.village) { sel.value = String(j.village.id); applySelected(); }
+          if (sel && j.village) {
+            if (cfg.setWard) cfg.setWard(j.village.ward_no);
+            lastAppliedId = 0;
+            paint(false);
+            sel.value = String(j.village.id);
+            applySelected();
+          }
         }, 350);
       }).catch(function (e) {
         busy = false;
@@ -216,7 +280,8 @@
           busy = false;
           toast(j.message || 'গ্রাম মুছে ফেলা হয়েছে');
           villages = villages.filter(function (x) { return x.id !== v.id; });
-          paint();
+          if (lastAppliedId === Number(v.id)) lastAppliedId = 0;
+          paint(false);
           openManager();
         }).catch(function (e) { busy = false; toast(e.message, true); });
       });
@@ -231,7 +296,7 @@
       mount.innerHTML =
         '<div class="uv-bar">' +
         '<label class="field uv-select"><span class="bd-sr-only">সংরক্ষিত গ্রাম</span>' +
-        '<select id="' + cfg.selectId + '" aria-label="সংরক্ষিত গ্রাম"><option value="">সংরক্ষিত গ্রাম নির্বাচন করুন</option></select></label>' +
+        '<select id="' + cfg.selectId + '" aria-label="সংরক্ষিত গ্রাম" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select></label>' +
         '<button type="button" class="uv-settings-btn" id="uvSettingsBtn" aria-label="গ্রাম সেটিংস — গ্রাম যোগ, সম্পাদনা ও মুছুন" title="গ্রাম সেটিংস"><span class="mi" aria-hidden="true">settings</span></button>' +
         '</div>';
       var style = document.createElement('style');
@@ -251,8 +316,12 @@
         '.uv-icon-btn:focus-visible{outline:3px solid var(--bd-blue,#1e4fe0);outline-offset:2px}' +
         '.uv-danger{color:#b3261e}';
       document.head.appendChild(style);
-      el(cfg.selectId).addEventListener('change', applySelected);
+      el(cfg.selectId).addEventListener('change', function () { lastAppliedId = 0; applySelected(); });
       el('uvSettingsBtn').addEventListener('click', openManager);
+      if (cfg.wardWatchId) {
+        var wardEl = el(cfg.wardWatchId);
+        if (wardEl) wardEl.addEventListener('change', function () { setTimeout(onWardChange, 0); });
+      }
       (cfg.watchIds || []).forEach(function (id) {
         var e = el(id);
         if (e) e.addEventListener('change', function () { setTimeout(function () { refresh(false); }, 0); });

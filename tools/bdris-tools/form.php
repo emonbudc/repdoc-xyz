@@ -2965,7 +2965,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 </div>
 
 <script src="assets/bdris-drafts.js?v=1"></script>
-<script src="assets/user-villages.js?v=2"></script>
+<script src="assets/user-villages.js?v=3"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
 const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
@@ -3802,7 +3802,7 @@ if(window.UserVillages){
   setWard:function(no){const s=$('#birthPlaceWardInPaurasavaOrUnion');if(!s)return;for(const o of s.options){if(Number(o.dataset.ward||0)===Number(no)){if(s.value!==o.value){s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))}break}}},
   fields:{villageBn:'manualVillageBn',villageEn:'manualVillageEn',postBn:'manualPostBn',postEn:'manualPostEn'},
   onFill:function(){syncManualAddress();updateReview();scheduleDraft()},
-  watchIds:['officeSelect']
+  watchIds:['officeSelect'],wardWatchId:'birthPlaceWardInPaurasavaOrUnion'
  });
 }
 </script>

@@ -3119,7 +3119,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 .err-pop-btn{width:100%}
 </style>
 <script src="assets/bdris-drafts.js?v=1"></script>
-<script src="assets/user-villages.js?v=2"></script>
+<script src="assets/user-villages.js?v=3"></script>
 <script>
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
@@ -4617,7 +4617,7 @@ function cpAfBuildFields(p,currents){
             setWard: function (no) { var s = document.getElementById('birthPlaceWard'); if (!s) return; for (var i = 0; i < s.options.length; i++) { if (Number(s.options[i].dataset.no || 0) === Number(no)) { if (s.value !== s.options[i].value) { s.value = s.options[i].value; s.dispatchEvent(new Event('change', { bubbles: true })); } break; } } },
             fields: { villageBn: 'addrVillageBn', villageEn: 'addrVillageEn', postBn: 'addrPostBn', postEn: 'addrPostEn', postCode: 'addrPostCode' },
             onFill: function () { scheduleSave(); },
-            watchIds: ['cpOfficeSelect']
+            watchIds: ['cpOfficeSelect'], wardWatchId: 'birthPlaceWard'
         });
     }
 

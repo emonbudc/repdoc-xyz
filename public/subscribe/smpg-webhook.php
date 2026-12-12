@@ -65,36 +65,40 @@ try {
             echo json_encode(['ok' => true, 'ignored' => 'already_' . $req['status']]);
             exit;
         }
-        // Amount must match the plan price we recorded at checkout.
-        if ($amount !== (int) $req['price']) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'amount_mismatch']);
+        // payment.paid means the owner approved in Telegram, having
+        // seen the claimed amount. A wrong amount is NOT rejected
+        // (owner policy 2026-12-12): exact = full plan, less =
+        // monthly-rate floor days, more = selected-plan-rate days.
+        if ($amount <= 0) $amount = (int) ($req['received_amount'] ?? 0);
+        if ($amount <= 0) $amount = (int) $req['price'];
+        $upd = $db->prepare("UPDATE subscription_requests SET status = 'approved', decided_at = ?, decided_by = 0 WHERE id = ? AND status = 'pending'");
+        $upd->execute([date('Y-m-d H:i:s'), $requestId]);
+        if ($upd->rowCount() === 0) {
+            echo json_encode(['ok' => true, 'duplicate' => true]);
             exit;
         }
-        $db->prepare("UPDATE subscription_requests SET status = 'approved', decided_at = ?, decided_by = 0 WHERE id = ? AND status = 'pending'")
-           ->execute([date('Y-m-d H:i:s'), $requestId]);
-        $expires = repdoc_subscription_grant(
-            (int) $req['user_id'],
-            (int) $req['months'],
-            (int) $req['price'],
-            'smpg',
-            (string) $req['trx_id'],
-            0
-        );
-        if ($expires === null) {
-            // Let SMPG retry; admin can also grant manually.
+        $grant = repdoc_subscription_apply_payment($req, $amount, 'smpg', 0);
+        if ($grant['expires'] === null) {
+            // Let SMPG retry; admin can also grant manually. Roll the
+            // status back so the retry is not seen as a duplicate.
+            try {
+                $db->prepare("UPDATE subscription_requests SET status = 'pending', decided_at = NULL WHERE id = ?")
+                   ->execute([$requestId]);
+            } catch (Throwable $e) {}
             http_response_code(500);
             echo json_encode(['ok' => false, 'error' => 'grant_failed']);
             exit;
         }
-        echo json_encode(['ok' => true, 'expires_at' => $expires]);
+        repdoc_subscription_notify($req, true, $grant);
+        echo json_encode(['ok' => true, 'expires_at' => $grant['expires'], 'days' => $grant['days']]);
         exit;
     }
 
     if ($type === 'payment.rejected' || $type === 'payment.cancelled' || $type === 'payment.expired') {
         if ((string) $req['status'] === 'pending') {
-            $db->prepare("UPDATE subscription_requests SET status = 'rejected', decided_at = ? WHERE id = ? AND status = 'pending'")
-               ->execute([date('Y-m-d H:i:s'), $requestId]);
+            $upd = $db->prepare("UPDATE subscription_requests SET status = 'rejected', decided_at = ? WHERE id = ? AND status = 'pending'");
+            $upd->execute([date('Y-m-d H:i:s'), $requestId]);
+            if ($upd->rowCount() > 0) repdoc_subscription_notify($req, false);
         }
         echo json_encode(['ok' => true]);
         exit;

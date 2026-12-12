@@ -42,27 +42,6 @@ $pendingReq = $user ? repdoc_subscription_user_pending_request((int) $user['id']
 
 $error = '';
 $success = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$user) {
-        $error = 'সাবস্ক্রিপশন কিনতে আগে লগইন করুন।';
-    } elseif (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
-    } else {
-        $res = repdoc_subscription_request_create(
-            (int) $user['id'],
-            (string) ($_POST['plan_key'] ?? ''),
-            (string) ($_POST['trx_id'] ?? ''),
-            (string) ($_POST['sender_phone'] ?? ''),
-            (string) ($_POST['method'] ?? 'bkash')
-        );
-        if ($res['ok']) {
-            $success = $res['message'];
-            $pendingReq = repdoc_subscription_user_pending_request((int) $user['id']);
-        } else {
-            $error = $res['message'];
-        }
-    }
-}
 
 /* Presentation helpers (display only — pricing logic stays in the settings). */
 $fmtDay = static function ($value): string {
@@ -111,7 +90,7 @@ $CANON     = repdoc_canonical('public/subscribe/');
 $SUB_FAQS = [
     [
         'q' => 'সাবস্ক্রিপশন চালু হতে কতক্ষণ লাগে?',
-        'a' => 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয় — সাধারণত কয়েক ঘণ্টার মধ্যে চালু হয়ে যায়। চালু হলে আপনার প্রোফাইল পেজে মেয়াদ দেখতে পাবেন, আর সব জেনারেটর সঙ্গে সঙ্গে ব্যবহার করা যাবে।',
+        'a' => 'পেমেন্ট যাচাই সর্বোচ্চ ৫ মিনিটের মধ্যে করা হয়। অনুমোদন হলে খবর ইমেইলে পাবেন, প্রোফাইল পেজে মেয়াদ দেখতে পাবেন, আর সব জেনারেটর সঙ্গে সঙ্গে ব্যবহার করা যাবে।',
     ],
     [
         'q' => 'মেয়াদ থাকতেই আবার কিনলে কী হবে?',
@@ -122,9 +101,17 @@ $SUB_FAQS = [
         'a' => 'হ্যাঁ — সব টেমপ্লেট ফাইল ফ্রি ডাউনলোড করা যায়, শুধু ১৫ সেকেন্ডের অ্যাড দেখতে হয় আর দিনে সর্বোচ্চ ৫টি ডাউনলোড করা যায়। সাবস্ক্রাইবারদের জন্য অ্যাডও নেই, লিমিটও নেই।',
     ],
     [
+        'q' => 'পেমেন্ট কীভাবে করব, চার্জ কার?',
+        'a' => 'প্ল্যান বেছে পেমেন্ট পেজে যান, বিকাশ বা নগদে Send Money করে TrxID জমা দিন। Send Money চার্জ আপনার — ঠিক প্ল্যানের পরিমাণটাই পাঠান, চার্জ আলাদা যোগ হবে। Repdoc কখনো আপনার PIN বা OTP চাইবে না।',
+    ],
+    [
+        'q' => 'ভুল পরিমাণ পাঠালে কী হবে?',
+        'a' => 'কম পাঠালে মাসিক প্ল্যানের হিসাবে, বেশি পাঠালে বাছা প্ল্যানের হিসাবে দিন যোগ হবে (ভগ্নাংশ বাদ; যেমন ৩০০ টাকা = ১৮ দিন)। তবে ভুল পরিমাণের অর্ডার বাতিলও হতে পারে — এ বিষয়ে Repdoc-এর সিদ্ধান্তই চূড়ান্ত। তাই ঠিক পরিমাণটাই পাঠান।',
+    ],
+    [
         'q' => 'ভুল ট্রান্সাকশন আইডি জমা দিলে কী হবে?',
-        'a' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন: support@repdoc.xyz',
-        'a_html' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a>',
+        'a' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা WhatsApp-এ যোগাযোগ করুন: 01336710020, ইমেইল: support@repdoc.xyz',
+        'a_html' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা <a href="https://wa.me/8801336710020" target="_blank" rel="noopener">WhatsApp 01336710020</a> / <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a>-এ যোগাযোগ করুন।',
     ],
 ];
 ?>
@@ -184,8 +171,8 @@ $SUB_FAQS = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=2')) ?>">
-    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=2')) ?>" defer></script>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=3')) ?>">
+    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=3')) ?>" defer></script>
 </head>
 <body class="apply-body bdris-auth sub-ant">
     <?php repdoc_render_tool_header('subscribe', 'সাবস্ক্রিপশন', $user ? user_balance((int) $user['id']) : 0, $user ? is_admin() : false); ?>
@@ -211,7 +198,7 @@ $SUB_FAQS = [
                         আপনার কোনো সাবস্ক্রিপশন নেই। BDRIS Tools ও জেনারেটর ব্যবহারে নিচের যেকোনো প্ল্যান কিনুন।
                     <?php endif; ?>
                     <?php if ($pendingReq): ?>
-                        <br><span class="pend">⏳ একটি পেমেন্ট অনুরোধ যাচাইয়ের অপেক্ষায় আছে — ট্রান্সাকশন: <code><?= e((string) $pendingReq['trx_id']) ?></code></span>
+                        <br><span class="pend">⏳ একটি পেমেন্ট অনুরোধ যাচাইয়ের অপেক্ষায় আছে — ট্রান্সাকশন: <code><?= e((string) $pendingReq['trx_id']) ?></code> · <a href="<?= e(repdoc_url('public/payment/?plan=' . e((string) $pendingReq['plan_key']))) ?>">অবস্থা দেখুন</a></span>
                     <?php endif; ?>
                 </div>
             </div>
@@ -273,114 +260,17 @@ $SUB_FAQS = [
                 <span class="sum-per" id="sumPer"><?= $bn((int) $selPlan['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn($selPer) ?></span>
             </div>
             <span class="sum-price"><small>৳</small><span id="sumPrice" data-price="<?= (int) $selPlan['price'] ?>"><?= $bn((int) $selPlan['price']) ?></span></span>
-            <?php if (!$user): ?>
-                <a class="sum-cta" href="<?= e(repdoc_url('public/login/?next=/public/subscribe/')) ?>">লগইন করে কিনুন</a>
-            <?php elseif ($bkash !== ''): ?>
-                <a class="sum-cta" href="#payment">পেমেন্ট ফর্মে যান</a>
-            <?php endif; ?>
+            <a class="sum-cta" id="sumCta" href="<?= e(repdoc_url('public/payment/?plan=' . $selPlan['key'])) ?>">পেমেন্ট পেজে যান</a>
         </div>
 
-        <?php if (!$user): ?>
-            <div class="cta-card" style="margin-top:26px">
-                <p>সাবস্ক্রিপশন কিনতে আপনার Repdoc অ্যাকাউন্টে লগইন করুন। অ্যাকাউন্ট না থাকলে উদ্যোক্তা হিসেবে আবেদন করে অ্যাকাউন্ট তৈরি করুন।</p>
-                <a class="cta-btn" href="<?= e(repdoc_url('public/login/?next=/public/subscribe/')) ?>">লগইন করুন</a>
-            </div>
-        <?php elseif ($bkash === '' && !repdoc_smpg_enabled()): ?>
-            <div class="cta-card" style="margin-top:26px">
-                <p style="margin:0">অনলাইন পেমেন্টের নম্বর শীঘ্রই এখানে যোগ হচ্ছে। জরুরি প্রয়োজনে সাপোর্টে যোগাযোগ করুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>
-            </div>
-        <?php else: ?>
-            <h2 class="sub-h">পেমেন্ট করুন</h2>
-            <p class="sub-lede">বিকাশ বা নগদে Send Money করে ট্রান্সাকশন আইডিটা জমা দিন — যাচাই শেষে সাবস্ক্রিপশন চালু হয়ে যাবে।</p>
-
-            <div class="pay-grid">
-                <div class="pay-card" data-reveal="pay">
-                    <h3>কীভাবে পেমেন্ট করবেন</h3>
-                    <ol class="steps">
-                        <li>
-                            <span class="n">১</span>
-                            <div>
-                                বিকাশ অ্যাপ বা USSD থেকে নিচের নম্বরে <strong>Send Money</strong> করুন:
-                                <div class="bkash-num">
-                                    <span class="brand">bKash</span>
-                                    <span class="num"><?= e($bkash) ?></span>
-                                    <button type="button" class="copy-btn" id="copyBkash" data-copy="<?= e($bkash) ?>">কপি করুন</button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <span class="n">২</span>
-                            <div>পেমেন্টের পর পাওয়া <strong>ট্রান্সাকশন আইডি (TrxID)</strong> আর যে নম্বর থেকে টাকা পাঠিয়েছেন, তা পাশের ফরমে জমা দিন।</div>
-                        </li>
-                        <li>
-                            <span class="n">৩</span>
-                            <div>আমরা যাচাই করে (সাধারণত কয়েক ঘণ্টার মধ্যে) আপনার সাবস্ক্রিপশন চালু করে দেব — প্রোফাইল পেজেই মেয়াদ দেখতে পাবেন।</div>
-                        </li>
-                    </ol>
-
-                    <?php /* Device-adaptive illustration: phone mockup on narrow
-                           screens, browser-window mockup on wide screens — both
-                           live in the DOM and CSS picks one (see subscribe.css).
-                           Content is generic (Send Money + TrxID), decorative. */ ?>
-                    <div class="pay-illus" aria-hidden="true">
-                        <div class="mock mock-phone">
-                            <div class="mk-notch"></div>
-                            <div class="mk-head">Send Money</div>
-                            <div class="mk-field"><span>প্রাপক নম্বর</span><i>01•• •••• •••</i></div>
-                            <div class="mk-field"><span>পরিমাণ</span><i>৳ •••</i></div>
-                            <div class="mk-btn">Send Money</div>
-                            <div class="mk-trx"><span class="material-icons">receipt_long</span><b>TrxID</b><i>••••••••••</i><span class="material-icons">content_copy</span></div>
-                        </div>
-                        <div class="mock mock-desktop">
-                            <div class="mk-bar"><span class="mk-dots"><i></i><i></i><i></i></span><span class="mk-url">Send Money</span></div>
-                            <div class="mk-body">
-                                <div class="mk-cols">
-                                    <div class="mk-field"><span>প্রাপক নম্বর</span><i>01•• •••• •••</i></div>
-                                    <div class="mk-field"><span>পরিমাণ</span><i>৳ •••</i></div>
-                                </div>
-                                <div class="mk-btn">Send Money</div>
-                                <div class="mk-trx"><span class="material-icons">receipt_long</span><b>TrxID</b><i>••••••••••</i><span class="material-icons">content_copy</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <form class="pay-card sub-form" id="payment" data-reveal="pay" method="post" action="<?= e(repdoc_url('public/subscribe/')) ?>" data-checkout="<?= e(repdoc_url('public/subscribe/checkout.php')) ?>">
-                    <h3>পেমেন্টের তথ্য জমা দিন</h3>
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="wallet_id" id="wallet_id" value="">
-                    <div class="field">
-                        <span class="flabel" id="planLabel">প্ল্যান বেছে নিন</span>
-                        <div role="radiogroup" aria-labelledby="planLabel">
-                            <?php foreach ($plans as $i => $p): ?>
-                                <label class="planpick">
-                                    <input type="radio" name="plan_key" value="<?= e($p['key']) ?>" required <?= $i === $selIdx ? 'checked' : '' ?>>
-                                    <span class="dot" aria-hidden="true"></span>
-                                    <span><?= e($p['label']) ?><br><span class="pp-per"><?= $bn((int) $p['months']) ?> মাস · মাসপ্রতি ≈ ৳<?= $bn((int) round($p['price'] / max(1, $p['months']))) ?></span></span>
-                                    <span class="pp-price">৳<?= $bn((int) $p['price']) ?></span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <span class="flabel">পেমেন্ট মাধ্যম</span>
-                        <label class="planpick"><input type="radio" name="method" value="bkash" checked><span class="dot" aria-hidden="true"></span><span>বিকাশ (Send Money)</span></label>
-                        <label class="planpick"><input type="radio" name="method" value="nagad"><span class="dot" aria-hidden="true"></span><span>নগদ (Send Money)</span></label>
-                        <p class="form-note" id="walletNote">নম্বর লোড হচ্ছে…</p>
-                    </div>
-                    <div class="field">
-                        <label class="flabel" for="trx_id">ট্রান্সাকশন আইডি (TrxID)</label>
-                        <input type="text" id="trx_id" name="trx_id" required autocomplete="off" placeholder="যেমন: 9HX7ABC123" style="text-transform:uppercase">
-                    </div>
-                    <div class="field">
-                        <label class="flabel" for="sender_phone">যে নম্বর থেকে টাকা পাঠিয়েছেন</label>
-                        <input type="text" id="sender_phone" name="sender_phone" required autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX">
-                    </div>
-                    <button type="submit" class="submit-btn">পেমেন্ট অনুরোধ পাঠান</button>
-                    <p class="form-note">ভুল TrxID দিলে যাচাইয়ে দেরি হতে পারে — পাঠানোর আগে মিলিয়ে নিন।</p>
-                </form>
-            </div>
-        <?php endif; ?>
+        <div class="cta-card" style="margin-top:26px">
+            <?php if (!$user): ?>
+                <p>সাবস্ক্রিপশন কিনতে আপনার Repdoc অ্যাকাউন্টে লগইন করুন — লগইনের পর বাছা প্ল্যানসহ পেমেন্ট পেজেই ফিরবেন। অ্যাকাউন্ট না থাকলে উদ্যোক্তা হিসেবে আবেদন করে অ্যাকাউন্ট তৈরি করুন।</p>
+            <?php else: ?>
+                <p>বিকাশ বা নগদে Send Money করে TrxID জমা দিন — যাচাই সর্বোচ্চ ৫ মিনিট, খবর ইমেইলেও পাবেন। Send Money চার্জ আপনার; ঠিক প্ল্যানের পরিমাণটাই পাঠান।</p>
+            <?php endif; ?>
+            <a class="cta-btn" id="payCta" href="<?= e(repdoc_url('public/payment/?plan=' . $selPlan['key'])) ?>">পেমেন্ট করুন</a>
+        </div>
 
         <h2 class="sub-h">সাধারণ জিজ্ঞাসা</h2>
         <div class="faq-list">
@@ -392,7 +282,7 @@ $SUB_FAQS = [
             <?php endforeach; ?>
         </div>
 
-        <p class="support-line">যেকোনো সাহায্যে লিখুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>
+        <p class="support-line">যেকোনো সাহায্যে: <a href="https://wa.me/8801336710020" target="_blank" rel="noopener">WhatsApp 01336710020</a> · <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>

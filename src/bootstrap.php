@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-4');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-5');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -860,13 +860,16 @@ function repdoc_ensure_schema(PDO $db): void
         decided_at DATETIME NULL,
         decided_by INT NOT NULL DEFAULT 0,
         payment_method VARCHAR(16) NOT NULL DEFAULT 'bkash',
-        smpg_payment_id VARCHAR(64) NOT NULL DEFAULT ''
+        smpg_payment_id VARCHAR(64) NOT NULL DEFAULT '',
+        received_amount INT NOT NULL DEFAULT 0,
+        granted_days INT NOT NULL DEFAULT 0
     )$suffix");
 
     $db->exec("CREATE TABLE IF NOT EXISTS subscription_grants (
         id $id,
         user_id INT NOT NULL,
         months INT NOT NULL DEFAULT 0,
+        days INT NOT NULL DEFAULT 0,
         price INT NOT NULL DEFAULT 0,
         source VARCHAR(32) NOT NULL DEFAULT 'purchase',
         ref VARCHAR(64) NOT NULL DEFAULT '',
@@ -1216,6 +1219,9 @@ function repdoc_ensure_schema(PDO $db): void
         ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
         ['subscription_requests', 'payment_method', "ALTER TABLE subscription_requests ADD COLUMN payment_method VARCHAR(16) NOT NULL DEFAULT 'bkash'"],
         ['subscription_requests', 'smpg_payment_id', "ALTER TABLE subscription_requests ADD COLUMN smpg_payment_id VARCHAR(64) NOT NULL DEFAULT ''"],
+        ['subscription_requests', 'received_amount', "ALTER TABLE subscription_requests ADD COLUMN received_amount INT NOT NULL DEFAULT 0"],
+        ['subscription_requests', 'granted_days', "ALTER TABLE subscription_requests ADD COLUMN granted_days INT NOT NULL DEFAULT 0"],
+        ['subscription_grants', 'days', "ALTER TABLE subscription_grants ADD COLUMN days INT NOT NULL DEFAULT 0"],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {
         try {

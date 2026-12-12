@@ -53,6 +53,10 @@
         if (sumPer) sumPer.textContent = card.getAttribute('data-per') || '';
         countPriceTo(parseInt(card.getAttribute('data-price') || '0', 10));
         var key = card.getAttribute('data-key');
+        ['sumCta', 'payCta'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = a.href.replace(/([?&]plan=)[^&]*/, '$1' + encodeURIComponent(key));
+        });
         radios.forEach(function (r) {
             if (r.value === key && !r.checked) {
                 r.checked = true;
@@ -126,60 +130,4 @@
         });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
     revealEls.forEach(function (el) { io.observe(el); });
-})();
-
-/* SMPG checkout: wallet numbers + Ajax submit with loading state.
-   Falls back to the plain form POST when fetch fails. */
-(function () {
-    'use strict';
-    var form = document.getElementById('payment');
-    if (!form || !window.fetch) return;
-    var url = form.getAttribute('data-checkout');
-    var note = document.getElementById('walletNote');
-    var walletId = document.getElementById('wallet_id');
-    function planKey() {
-        var r = form.querySelector('input[name="plan_key"]:checked');
-        return r ? r.value : '';
-    }
-    function method() {
-        var r = form.querySelector('input[name="method"]:checked');
-        return r ? r.value : 'bkash';
-    }
-    function loadWallets() {
-        if (!note) return;
-        fetch(url + '?action=wallets&plan_key=' + encodeURIComponent(planKey()), { credentials: 'same-origin' })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                var wallets = [];
-                if (d.store && Array.isArray(d.store.wallets)) wallets = d.store.wallets;
-                else if (Array.isArray(d.wallets)) wallets = d.wallets;
-                var w = wallets.filter(function (x) { return (x.method || x.type) === method(); })[0] || wallets[0];
-                if (w) {
-                    if (walletId) walletId.value = w.id || w.wallet_id || '';
-                    note.textContent = (method() === 'nagad' ? 'নগদ' : 'বিকাশ') + ' নম্বর: ' + (w.number || w.phone || '') + ' — এই নম্বরে Send Money করুন।';
-                } else {
-                    note.textContent = 'পেমেন্ট নম্বর পাওয়া যাচ্ছে না — সাপোর্টে যোগাযোগ করুন।';
-                }
-            })
-            .catch(function () { if (note) note.textContent = ''; });
-    }
-    form.addEventListener('change', function (e) {
-        if (e.target.name === 'plan_key' || e.target.name === 'method') loadWallets();
-    });
-    loadWallets();
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var btn = form.querySelector('.submit-btn');
-        if (btn) { btn.disabled = true; btn.textContent = 'জমা হচ্ছে…'; }
-        var fd = new FormData(form);
-        fd.append('action', 'submit');
-        fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (btn) { btn.disabled = false; btn.textContent = 'পেমেন্ট অনুরোধ পাঠান'; }
-                alert(d.message || (d.ok ? 'জমা হয়েছে।' : 'সমস্যা হয়েছে — আবার চেষ্টা করুন।'));
-                if (d.ok) window.location.reload();
-            })
-            .catch(function () { form.submit(); });
-    });
 })();

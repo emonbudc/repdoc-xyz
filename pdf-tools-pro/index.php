@@ -111,7 +111,7 @@ button.card.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .up-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
 .up-head .ic{width:50px;height:50px;border-radius:14px;margin:0}
 .up-head h3{font-size:19px;font-weight:800;color:var(--navy);margin:0}.up-head p{font-size:14px;color:var(--muted);margin:0}
-.close{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);cursor:pointer;font-size:18px}
+.close{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);cursor:pointer;font-size:18px}
 .drop{border:2px dashed #B9CCF5;border-radius:16px;background:#F8FAFF;padding:34px 20px;text-align:center;cursor:pointer;width:100%;font:inherit}
 .drop:hover,.drop.drag{border-color:var(--blue);background:var(--blue-soft)}
 .drop-ic{width:58px;height:58px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;margin:0 auto 12px}
@@ -121,7 +121,7 @@ button.card.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .frow .fic{width:40px;height:40px;border-radius:10px;background:var(--red-soft);color:var(--red);display:grid;place-items:center;flex:none}
 .frow b{color:var(--navy);font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
 .frow small{color:var(--muted);font-size:13px}
-.trash{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.trash{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
 .trash:hover{background:#fff;color:var(--red)}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opts label{font-size:14px;font-weight:600;color:var(--navy)}
@@ -145,15 +145,24 @@ footer{background:var(--navy);color:#B9C6E4;margin-top:8px}
 .foot a{display:block;color:#B9C6E4;text-decoration:none;font-size:14.5px;padding:5px 0}.foot a:hover{color:#fff}
 .fbot{border-top:1px solid rgba(255,255,255,.12);margin-top:26px;padding:18px 0 30px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:13.5px}
 .fbot b{color:#fff;font-size:13.5px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ferr{display:none;background:var(--red-soft);color:#9B2C2C;border:1px solid #F3C2C2;border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;margin-top:14px}
+.ferr.show{display:block}
+.move{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.move:hover:not(:disabled){background:#fff;color:var(--blue)}.move:disabled{opacity:.3;cursor:not-allowed}
+.frow .acts{margin-left:auto;display:flex;align-items:center;flex:none}
+.limitbar{display:none;background:var(--amber-soft);color:#7A5510;border:1px solid #F0D9A8;border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;margin-bottom:16px}
+.limitbar.show{display:block}
+.logo img{width:38px;height:38px;border-radius:11px;object-fit:cover}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);opacity:0;background:var(--navy);color:#fff;padding:13px 20px;border-radius:14px;font-size:14.5px;font-weight:600;max-width:min(92vw,480px);transition:.3s;z-index:9;box-shadow:var(--shadow)}
 #toast.show{transform:translate(-50%,0);opacity:1}
 @media(max-width:820px){.grid{grid-template-columns:repeat(3,1fr)}.plans{grid-template-columns:1fr;max-width:440px;margin:0 auto}.plan.feat{order:-1}nav a{display:none}}
 @media(max-width:600px){h1{font-size:24px}.hero{padding-top:22px}.lead{font-size:15.5px}.grid{grid-template-columns:repeat(2,1fr);gap:11px}.card{padding:15px 13px}.card h3{font-size:15.5px}.card p{font-size:12.5px}.cta{padding:19px}.cta h2{font-size:18px}.cta-btns{width:100%}.cta-btns .btn{flex:1}.upload{padding:19px 16px}.expiry{text-align:left}.brand small{display:none}.pill .pname2{display:none}.btn-y{width:100%;margin-left:0}}
 </style></head><body>
 <header><div class="wrap hbar">
-<div class="logo"><span class="material-icons">description</span></div>
+<a class="logo" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc হোম"><img src="<?= e(repdoc_url('public/icon-192.webp')) ?>" alt="Repdoc লোগো" width="38" height="38"></a>
 <div class="brand"><b>Rep<span>doc</span></b><small>ডকুমেন্ট টুলস ও টেমপ্লেট</small></div>
-<nav><a href="<?= e(repdoc_url('/')) ?>">হোম</a><a class="cur" href="<?= e(repdoc_url('pdf-tools-pro/')) ?>">PDF টুলস</a><a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন</a>
+<nav><a href="<?= e(repdoc_url('/')) ?>">হোম</a><?php if($user): ?><a href="<?= e(repdoc_url('tools/dashboard.php')) ?>">ড্যাশবোর্ড</a><?php endif; ?><a class="cur" href="<?= e(repdoc_url('pdf-tools-pro/')) ?>">PDF টুলস</a><a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন</a>
 <?php if(!$user): ?><a class="btn btn-p" style="margin-left:8px" href="<?= e(repdoc_url('public/login/?next=%2Fpdf-tools-pro%2F')) ?>">লগইন</a>
 <?php else: ?><span class="pill"><span class="avatar"><?= e(mb_substr($first,0,1)) ?></span><span class="pname2"><?= e($first) ?></span><span class="tag <?= $sub?'tag-pro':'tag-free' ?>"><?= $sub?'প্রো':'ফ্রি' ?></span></span><?php endif; ?>
 </nav></div></header>
@@ -163,7 +172,7 @@ footer{background:var(--navy);color:#B9C6E4;margin-top:8px}
 <h1>PDF Tools <span>Pro</span> — সব PDF কাজ এক জায়গায়</h1>
 <p class="lead">মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, OCR — প্রতিদিনের PDF কাজগুলো ব্রাউজার থেকেই করুন। ফাইল আপলোড করুন, কাজ শেষ হলে ডাউনলোড করুন; আপনার ফাইল আমাদের সার্ভারে জমা থাকে না।</p>
 <div class="facts">
-<span class="fact"><span class="material-icons">download</span>সর্বোচ্চ 50 MB ফাইল</span>
+<span class="fact"><span class="material-icons">download</span>সর্বোচ্চ ৫০ MB ফাইল</span>
 <span class="fact"><span class="material-icons">schedule</span>ঘণ্টায় ৩০টি কাজ</span>
 <span class="fact"><span class="material-icons">verified_user</span>কাজ শেষে ফাইল মুছে যায়</span>
 <span class="fact"><span class="material-icons">document_scanner</span>বাংলা + ইংরেজি OCR</span>
@@ -202,7 +211,7 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <?php if($feat): ?><span class="pop">সবচেয়ে জনপ্রিয়</span><?php endif; ?>
 <span class="pname"><?= $n ?></span><span><span class="price"><?= $amt ?></span> <span class="per">/ <?= $per ?></span></span>
 <span class="monthly"><?= $mon ?></span>
-<ul class="feats"><li><span class="material-icons">check_circle</span>সব ১১টি PDF টুল</li><li><span class="material-icons">check_circle</span>সর্বোচ্চ 50 MB ফাইল</li><li><span class="material-icons">check_circle</span>ঘণ্টায় ৩০টি কাজ</li><li><span class="material-icons">check_circle</span>বাংলা + ইংরেজি OCR</li><?php if($feat): ?><li><span class="material-icons">check_circle</span>নতুন টুল এলে সবার আগে</li><?php endif; ?></ul>
+<ul class="feats"><li><span class="material-icons">check_circle</span>সব ১১টি PDF টুল</li><li><span class="material-icons">check_circle</span>সর্বোচ্চ ৫০ MB ফাইল</li><li><span class="material-icons">check_circle</span>ঘণ্টায় ৩০টি কাজ</li><li><span class="material-icons">check_circle</span>বাংলা + ইংরেজি OCR</li><?php if($feat): ?><li><span class="material-icons">check_circle</span>নতুন টুল এলে সবার আগে</li><?php endif; ?></ul>
 <span class="pick">এই প্ল্যানটি নিন</span></button>
 <?php endforeach; ?></div>
 <div class="subbar"><div><b id="subTitle">১ বছরের প্ল্যান — ৳১,২৯৯</b><span id="subSub">মাসে মাত্র ৳১০৮ — সবচেয়ে সাশ্রয়ী। পেমেন্টের পরপরই টুলগুলো চালু হয়ে যাবে।</span></div>
@@ -218,6 +227,7 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <div class="track"><div class="fill" id="usageFill" style="width:<?= min(100,round($usage/30*100)) ?>%"></div></div></div>
 <?php if($until): ?><div class="expiry"><b>মেয়াদ বাকি <?= $bn($daysLeft) ?> দিন</b><small>শেষ হবে <?= $bn(date('d',strtotime($until))) ?> <?= e(['','জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'][(int)date('n',strtotime($until))]) ?> <?= $bn(date('Y',strtotime($until))) ?></small></div><?php endif; ?>
 </div>
+<div class="limitbar" id="limitBar" role="alert">এই ঘণ্টার ৩০টি কাজ শেষ — কিছুক্ষণ পরে আবার চেষ্টা করুন।</div>
 <label class="search"><span class="material-icons">search</span><input id="toolSearch" type="search" placeholder="টুল খুঁজুন — যেমন: মার্জ, OCR, পাসওয়ার্ড"></label>
 <?php $grid(true); ?>
 <div class="noresult" id="noResult">এই নামে কোনো টুল পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজে দেখুন।</div>
@@ -231,13 +241,13 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <span class="drop-ic"><span class="material-icons" style="font-size:30px">upload_file</span></span>
 <b>ফাইল এখানে টেনে ছাড়ুন, অথবা ট্যাপ করে বেছে নিন</b>
 <span id="dropHint"></span>
-<span class="facts"><span class="fact">সর্বোচ্চ 50 MB</span><span class="fact" id="dropCount"></span></span>
+<span class="facts"><span class="fact">সর্বোচ্চ ৫০ MB</span><span class="fact" id="dropCount"></span></span>
 </button>
 <input type="file" id="fileInput" hidden>
 <div id="fileList"></div>
 <div class="opts" id="opts"></div>
-<div class="actions"><button type="button" class="btn btn-g" id="sampleBtn">নমুনা ফাইল দিয়ে দেখুন</button>
-<button type="button" class="btn btn-p" id="runBtn" disabled>কাজ শুরু করুন</button></div>
+<div class="ferr" id="formErr" role="alert"></div>
+<div class="actions"><button type="button" class="btn btn-p" id="runBtn" disabled>কাজ শুরু করুন</button></div>
 <p class="privacy"><span class="material-icons">verified_user</span>আপনার ফাইল শুধু এই কাজের জন্যই ব্যবহার হবে। কাজ শেষ হলে সার্ভার থেকে ফাইলটি মুছে ফেলা হয়।</p>
 </div>
 <div id="upState" style="display:none"></div>
@@ -251,7 +261,7 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <div><h4>সাহায্য</h4><a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন প্ল্যান</a><a href="mailto:support@repdoc.xyz">যোগাযোগ</a><a href="<?= e(repdoc_url('privacy/')) ?>">গোপনীয়তা নীতি</a></div></div>
 <div class="fbot"><span>© ২০২৬ <b>Repdoc</b> — সর্বস্বত্ব সংরক্ষিত</span><span>সর্বশেষ হালনাগাদ: <b>১৩ ডিসেম্বর ২০২৬</b></span></div>
 </div></footer>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 const TOOLS=<?= json_encode(array_map(fn($t)=>['key'=>$t[0],'title'=>$t[1],'desc'=>$t[2],'color'=>$t[3],'bg'=>$t[4],'icon'=>$t[5],'accept'=>$t[6],'multi'=>(bool)$t[7],'hint'=>$t[8]],$tools),JSON_UNESCAPED_UNICODE) ?>;
 let csrf=<?= json_encode($user?csrf_token():'') ?>, usage=<?= (int)$usage ?>;
@@ -273,7 +283,11 @@ function optsHtml(k){
  if(k==='password')return `<div class="seg" id="pwSeg"><button type="button" class="sel" data-v="password">পাসওয়ার্ড দিন</button><button type="button" data-v="unlock">পাসওয়ার্ড খুলুন</button></div><label>পাসওয়ার্ড<input type="password" id="optPassword" placeholder="পাসওয়ার্ড লিখুন"></label>`;
  if(k==='watermark')return `<label>ওয়াটারমার্ক লেখা<input type="text" id="optWatermark" placeholder="ওয়াটারমার্ক লেখা লিখুন"></label>`;
  if(k==='rotate')return `<label>কত ডিগ্রি ঘোরাবেন<select id="optAngle"><option value="90">৯০°</option><option value="180">১৮০°</option><option value="270">২৭০°</option></select></label>`;
- if(k==='ocr')return `<label>ভাষা<select id="optLang"><option value="ben">বাংলা</option><option value="eng">English</option></select></label>`;
+ if(k==='ocr')return `<label>ভাষা<select id="optLang"><option value="ben+eng">বাংলা + English</option><option value="ben">বাংলা</option><option value="eng">English</option></select></label>`;
+ if(k==='split')return `<label>পেজ রেঞ্জ (খালি রাখলে সব পেজ)<input type="text" id="optPages" placeholder="যেমন: 1-3,5"></label>`;
+ if(k==='compress')return `<label>কমপ্রেসের মাত্রা<select id="optLevel"><option value="1">হালকা (মান ভালো)</option><option value="3" selected>মাঝারি</option><option value="5">বেশি (সাইজ সবচেয়ে কম)</option></select></label>`;
+ if(k==='pdf-img')return `<label>ছবির ফরম্যাট<select id="optFmt"><option value="png">PNG</option><option value="jpg">JPG</option></select></label><label>রেজোলিউশন (DPI)<select id="optDpi"><option value="72">৭২ (ছোট)</option><option value="150" selected>১৫০ (মাঝারি)</option><option value="300">৩০০ (পরিষ্কার)</option></select></label>`;
+ if(k==='page-numbers')return `<label>নম্বরের অবস্থান<select id="optPos"><option value="6" selected>নিচে মাঝখানে</option><option value="4">নিচে বামে</option><option value="5">নিচে ডানে</option><option value="1">উপরে বামে</option><option value="2">উপরে মাঝখানে</option><option value="3">উপরে ডানে</option></select></label>`;
  return '';}
 document.querySelectorAll('.tool-card').forEach(c=>c.onclick=()=>{
  document.querySelectorAll('.tool-card').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
@@ -281,7 +295,7 @@ document.querySelectorAll('.tool-card').forEach(c=>c.onclick=()=>{
  document.getElementById('upTitle').textContent=cur.title;document.getElementById('upDesc').textContent=cur.desc;
  const ic=document.getElementById('upIc');ic.style.color=cur.color;ic.style.background=cur.bg;
  document.getElementById('upIcon').textContent=cur.icon;
- document.getElementById('dropHint').textContent=cur.hint+' · সর্বোচ্চ 50 MB';
+ document.getElementById('dropHint').textContent=cur.hint+' · সর্বোচ্চ ৫০ MB';
  document.getElementById('dropCount').textContent=cur.multi?'একাধিক ফাইল':'একটি ফাইল';
  fi.accept=cur.accept;fi.multiple=cur.multi;
  document.getElementById('opts').innerHTML=optsHtml(cur.key);
@@ -293,12 +307,17 @@ if(closeBtn)closeBtn.onclick=()=>{panel.style.display='none';document.querySelec
 function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
 function renderFiles(){
  const list=document.getElementById('fileList');if(!list)return;
- list.innerHTML=files.map((f,i)=>`<div class="frow"><span class="fic"><span class="material-icons">description</span></span><span><b>${f.name.replace(/</g,'&lt;')}</b><small>${fmtSize(f.size)}</small></span><button type="button" class="trash" data-i="${i}" aria-label="মুছুন"><span class="material-icons">delete</span></button></div>`).join('');
+ const multi=cur&&cur.multi;
+ list.innerHTML=files.map((f,i)=>`<div class="frow"><span class="fic"><span class="material-icons">description</span></span><span><b>${multi?bn(i+1)+'. ':''}${f.name.replace(/</g,'&lt;')}</b><small>${fmtSize(f.size)}</small></span><span class="acts">${multi?`<button type="button" class="move" data-m="-1" data-i="${i}" ${i===0?'disabled':''} aria-label="উপরে নিন"><span class="material-icons">arrow_upward</span></button><button type="button" class="move" data-m="1" data-i="${i}" ${i===files.length-1?'disabled':''} aria-label="নিচে নিন"><span class="material-icons">arrow_downward</span></button>`:''}<button type="button" class="trash" data-i="${i}" aria-label="মুছুন"><span class="material-icons">delete</span></button></span></div>`).join('');
  list.querySelectorAll('.trash').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.i,1);renderFiles()});
- runBtn.disabled=!files.length;
+ list.querySelectorAll('.move').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.m;[files[i],files[j]]=[files[j],files[i]];renderFiles()});
+ runBtn.disabled=!files.length||usage>=30;
+ const lb=document.getElementById('limitBar');if(lb)lb.classList.toggle('show',usage>=30);
  runBtn.textContent=files.length&&cur?cur.title+' শুরু করুন':'কাজ শুরু করুন';}
-function addFiles(fl){
- for(const f of fl){if(f.size>50*1024*1024){toast(`ফাইলটি 50 MB-এর চেয়ে বড় (${fmtSize(f.size)})। ছোট ফাইল দিন, অথবা আগে কমপ্রেস করে নিন।`);continue}
+function showErr(m){const e=document.getElementById('formErr');if(e){e.textContent=m;e.classList.add('show')}toast(m)}
+function clearErr(){const e=document.getElementById('formErr');if(e)e.classList.remove('show')}
+function addFiles(fl){clearErr();
+ for(const f of fl){if(f.size>50*1024*1024){showErr(`ফাইলটি ৫০ MB-এর চেয়ে বড় (${fmtSize(f.size)})। ছোট ফাইল দিন, অথবা আগে কমপ্রেস করে নিন।`);continue}
   if(cur.multi)files.push(f);else files=[f];}
  renderFiles();}
 const drop=document.getElementById('drop');
@@ -306,26 +325,25 @@ if(drop){drop.onclick=()=>fi.click();fi.onchange=()=>{addFiles(fi.files);fi.valu
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
 drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));}
-const sample=document.getElementById('sampleBtn');
-if(sample)sample.onclick=()=>toast('নমুনা ফাইল শীঘ্রই আসছে — নিজের ফাইল দিয়ে চেষ্টা করুন');
-if(runBtn)runBtn.onclick=async()=>{
+if(runBtn)runBtn.onclick=async()=>{clearErr();
  let tool=cur.key;
  if(tool==='password')tool=document.querySelector('#pwSeg .sel').dataset.v;
  const fd=new FormData();
  files.forEach(f=>fd.append('fileInput',f));
- const pw=document.getElementById('optPassword');if(pw){if(!pw.value){toast('পাসওয়ার্ড লিখুন');return}fd.append('password',pw.value)}
- const wm=document.getElementById('optWatermark');if(wm)fd.append('watermarkText',wm.value||'Repdoc');
+ const pw=document.getElementById('optPassword');if(pw){if(!pw.value){showErr('পাসওয়ার্ড লিখুন');pw.focus();return}fd.append('password',pw.value)}
+ const wm=document.getElementById('optWatermark');if(wm){if(!wm.value.trim()){showErr('ওয়াটারমার্ক লেখা লিখুন');wm.focus();return}fd.append('watermarkText',wm.value.trim())}
  const an=document.getElementById('optAngle');if(an)fd.append('angle',an.value);
  const lg=document.getElementById('optLang');if(lg)fd.append('languages',lg.value);
+ const pg=document.getElementById('optPages');if(pg&&pg.value.trim())fd.append('pageNumbers',pg.value.trim());
+ const lv=document.getElementById('optLevel');if(lv)fd.append('optimizeLevel',lv.value);
+ const fm=document.getElementById('optFmt');if(fm)fd.append('imageFormat',fm.value);
+ const dp=document.getElementById('optDpi');if(dp)fd.append('dpi',dp.value);
+ const ps=document.getElementById('optPos');if(ps)fd.append('position',ps.value);
  const body=document.getElementById('upBody'),st=document.getElementById('upState');
  body.style.display='none';st.style.display='';
- const steps=['ফাইল পাঠানো হচ্ছে','সার্ভারে কাজ চলছে','প্রায় শেষের দিকে','ডাউনলোডের জন্য তৈরি করা হচ্ছে'];
- let pct=0;
- st.innerHTML=`<div class="center"><div class="spinner"></div><b style="font-size:17px;color:var(--navy)">কাজ চলছে…</b><p id="stepTxt" style="color:var(--muted);font-size:14.5px">${steps[0]}</p><div class="track" style="max-width:420px;margin:16px auto"><div class="fill" id="progFill" style="width:0%"></div></div><b id="progPct" style="color:var(--blue)">০%</b></div>`;
- const timer=setInterval(()=>{pct=Math.min(92,pct+Math.random()*9);
-  document.getElementById('progFill').style.width=pct+'%';
-  document.getElementById('progPct').textContent=bn(Math.round(pct))+'%';
-  document.getElementById('stepTxt').textContent=steps[Math.min(3,Math.floor(pct/28))];},450);
+ const t0=Date.now();
+ st.innerHTML=`<div class="center" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><b style="font-size:17px;color:var(--navy)">কাজ চলছে…</b><p style="color:var(--muted);font-size:14.5px">সার্ভারে প্রসেস হচ্ছে — বড় ফাইলে একটু সময় লাগতে পারে। পেজ বন্ধ করবেন না।</p><b id="elapsed" style="color:var(--blue)">০ সেকেন্ড</b></div>`;
+ const timer=setInterval(()=>{const e=document.getElementById('elapsed');if(e)e.textContent=bn(Math.floor((Date.now()-t0)/1000))+' সেকেন্ড';},1000);
  try{
   let r=await fetch('api.php?tool='+tool,{method:'POST',headers:{'X-CSRF-Token':csrf},body:fd});
   if(r.headers.get('X-CSRF-Token'))csrf=r.headers.get('X-CSRF-Token');
@@ -337,8 +355,9 @@ if(runBtn)runBtn.onclick=async()=>{
   const uf=document.getElementById('usageFill');if(uf)uf.style.width=Math.min(100,usage/30*100)+'%';
   st.innerHTML=`<div class="center"><div class="done-ic"><span class="material-icons" style="font-size:32px">check</span></div><b style="font-size:18px;color:var(--navy)">কাজ শেষ হয়েছে</b><p style="color:var(--muted);font-size:14.5px">${fname} তৈরি — এই ঘণ্টায় ${bn(usage)}/৩০টি কাজ ব্যবহার হয়েছে।</p><div class="actions" style="justify-content:center"><button type="button" class="btn btn-green" id="dlBtn"><span class="material-icons">download</span>ডাউনলোড করুন</button><button type="button" class="btn btn-g" id="againBtn">আরেকটি ফাইল</button></div></div>`;
   const url=URL.createObjectURL(blob);
-  document.getElementById('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=fname;a.click()};
+  const doDl=()=>{const a=document.createElement('a');a.href=url;a.download=fname;a.click()};
+  document.getElementById('dlBtn').onclick=doDl;doDl();renderFiles();
   document.getElementById('againBtn').onclick=()=>{files=[];renderFiles();st.style.display='none';body.style.display=''};
- }catch(err){clearInterval(timer);st.style.display='none';body.style.display='';toast(err.message)}
+ }catch(err){clearInterval(timer);st.style.display='none';body.style.display='';showErr(err.message)}
 };
 </script></body></html>

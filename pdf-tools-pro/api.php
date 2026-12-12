@@ -41,7 +41,7 @@ foreach ($names as $i => $name) {
     $size = is_array($f['size']) ? (int)$f['size'][$i] : (int)$f['size'];
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($tmp)) jerr(400, 'ফাইল আপলোড ব্যর্থ');
     $total += $size;
-    if ($size > 50*1024*1024) jerr(413, 'ফাইল সর্বোচ্চ 50 MB');
+    if ($size > 50*1024*1024) jerr(413, 'ফাইল সর্বোচ্চ ৫০ MB');
     $files[] = [$tmp, basename((string)$name), mime_content_type($tmp) ?: 'application/octet-stream'];
 }
 
@@ -88,17 +88,17 @@ foreach ($files as $i => [$tmp,$name,$mime]) {
 }
 // Tool params (whitelist)
 $params = [
- 'split' => ['pageNumbers' => $_POST['pageNumbers'] ?? 'all'],
- 'compress' => ['optimizeLevel' => $_POST['optimizeLevel'] ?? '3'],
- 'pdf-img' => ['imageFormat' => $_POST['imageFormat'] ?? 'png', 'singleOrMultiple' => 'multiple', 'pageNumbers' => 'all', 'colorType' => 'color', 'dpi' => '150'],
+ 'split' => ['pageNumbers' => preg_match('/^[0-9,\- ]+$/',(string)($_POST['pageNumbers']??''))?trim($_POST['pageNumbers']):'all'],
+ 'compress' => ['optimizeLevel' => in_array($_POST['optimizeLevel']??'',['1','3','5'],true)?$_POST['optimizeLevel']:'3'],
+ 'pdf-img' => ['imageFormat' => in_array($_POST['imageFormat']??'',['png','jpg'],true)?$_POST['imageFormat']:'png', 'singleOrMultiple' => 'multiple', 'pageNumbers' => 'all', 'colorType' => 'color', 'dpi' => in_array($_POST['dpi']??'',['72','150','300'],true)?$_POST['dpi']:'150'],
  'img-pdf' => ['fitOption' => 'fitPageToImage', 'colorType' => 'color', 'autoRotate' => 'true'],
  'pdf-word' => ['outputFormat' => 'docx'],
  'password' => ['password' => $_POST['password'] ?? '', 'ownerPassword' => $_POST['password'] ?? '', 'keyLength' => '256', 'canPrint' => 'true'],
  'unlock' => ['password' => $_POST['password'] ?? ''],
- 'watermark' => ['watermarkType' => 'text', 'watermarkText' => $_POST['watermarkText'] ?? 'Repdoc', 'fontSize' => '30', 'rotation' => '0', 'opacity' => '0.5', 'widthSpacer' => '50', 'heightSpacer' => '50', 'alphabet' => 'roman'],
- 'page-numbers' => ['pageNumbers' => 'all', 'pagesToNumber' => 'all', 'startingNumber' => '1', 'position' => '6', 'fontSize' => '12', 'fontType' => 'Times', 'fontColor' => '#000000', 'customText' => '{n}'],
+ 'watermark' => ['watermarkType' => 'text', 'watermarkText' => trim((string)($_POST['watermarkText'] ?? '')), 'fontSize' => '30', 'rotation' => '0', 'opacity' => '0.5', 'widthSpacer' => '50', 'heightSpacer' => '50', 'alphabet' => 'roman'],
+ 'page-numbers' => ['pageNumbers' => 'all', 'pagesToNumber' => 'all', 'startingNumber' => '1', 'position' => in_array($_POST['position']??'',['1','2','3','4','5','6'],true)?$_POST['position']:'6', 'fontSize' => '12', 'fontType' => 'Times', 'fontColor' => '#000000', 'customText' => '{n}'],
  'rotate' => ['angle' => $_POST['angle'] ?? '90'],
- 'ocr' => ['languages' => $_POST['languages'] ?? 'ben', 'ocrType' => 'force-ocr', 'ocrRenderType' => 'sandwich'],
+ 'ocr' => ['languages' => in_array($_POST['languages']??'',['ben','eng','ben+eng'],true)?$_POST['languages']:'ben+eng', 'ocrType' => 'force-ocr', 'ocrRenderType' => 'sandwich'],
  'merge' => ['sortType' => 'orderProvided', 'removeCertSign' => 'false'],
 ];
 foreach (($params[$tool] ?? []) as $k=>$v) $post[$k] = (string)$v;

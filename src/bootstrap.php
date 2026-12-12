@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-7');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-13-1');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1387,6 +1387,15 @@ function repdoc_ensure_schema(PDO $db): void
         updated_at DATETIME NULL
     )$suffix");
     try { $db->exec('CREATE INDEX uv_user_office ON user_villages (user_id, office_id)'); } catch (Throwable $e) {}
+
+    $db->exec("CREATE TABLE IF NOT EXISTS pdf_pro_usage (
+        id $id,
+        user_id INT NOT NULL DEFAULT 0,
+        tool VARCHAR(32) NOT NULL DEFAULT '',
+        file_size INT NOT NULL DEFAULT 0,
+        created_at DATETIME NULL
+    )$suffix");
+    try { $db->exec('CREATE INDEX ppu_user_time ON pdf_pro_usage (user_id, created_at)'); } catch (Throwable $e) {}
 
     // Unauthorized / broken requests (403 + 404), aggregated per path+IP.
     $db->exec("CREATE TABLE IF NOT EXISTS bad_requests (

@@ -28,11 +28,11 @@ tcb_show_flash();
      অ্যাক্টিভ করতে পারবেন। অ্যাপের মতোই ৫টি ধাপ: ক্যাপচা → কার্ডের ছবি →
      OTP → মুখের ছবি → সম্পন্ন।</p>
   <p>যা যা লাগবে:</p>
-  <ul>
-    <li>আপনার TCB কার্ডটি (ছবি তুলতে হবে)</li>
-    <li>কার্ডের QR-এ থাকা NID নম্বর (QR না পড়লে হাতে লিখতে পারবেন)</li>
-    <li>উপকারভোগীর মোবাইলে আসা OTP (সার্ভার SMS পাঠায়)</li>
-    <li>মুখের একটি পরিষ্কার ছবি (হাসিমুখ, চোখ খোলা, মুখ কাছে রেখে)</li>
+  <ul class="need-list">
+    <li><span class="material-icons">credit_card</span><div><strong>আপনার TCB কার্ডটি</strong><span>ছবি তুলতে হবে</span></div></li>
+    <li><span class="material-icons">qr_code_2</span><div><strong>কার্ডের QR-এ থাকা NID নম্বর</strong><span>QR না পড়লে হাতে লিখতে পারবেন</span></div></li>
+    <li><span class="material-icons">sms</span><div><strong>উপকারভোগীর মোবাইলে আসা OTP</strong><span>সার্ভার SMS পাঠায়</span></div></li>
+    <li><span class="material-icons">face</span><div><strong>মুখের একটি পরিষ্কার ছবি</strong><span>হাসিমুখ, চোখ খোলা, মুখ কাছে রেখে</span></div></li>
   </ul>
   <div class="note">লক্ষ্য করুন: কার্ড ও মুখের ছবি শুধু যাচাইয়ের জন্য সার্ভারে
     পাঠানো হয়; এই সাইটে সেগুলো স্থায়ীভাবে রাখা হয় না — ফ্লো শেষে মুছে ফেলা হয়।</div>

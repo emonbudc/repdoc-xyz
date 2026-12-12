@@ -6,11 +6,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/tcb_api.php';
 
-// --- Repdoc integration (2026-12-01): Admin-only + session isolation ---
+// --- Repdoc integration (2026-12-01, খোলা হলো উদ্যোক্তাদের জন্য 2026-12-12) ---
 // This tool lives inside Repdoc (tools/tcb-card/). The Repdoc login
-// session is checked for an admin; it is then closed so the TCB flow
-// keeps its own separate session — tcb_reset_flow() must never wipe
-// the Repdoc login session.
+// session is checked for an admin OR an approved entrepreneur
+// (is_udc(): entrepreneur_apps-এ status='approved' থাকা ইমেইল);
+// it is then closed so the TCB flow keeps its own separate session —
+// tcb_reset_flow() must never wipe the Repdoc login session.
 (function (): void {
     $root = dirname(__DIR__, 3);
     if (!function_exists('is_admin') && is_file($root . '/src/bootstrap.php')) {
@@ -19,13 +20,25 @@ require_once __DIR__ . '/tcb_api.php';
         }
         require_once $root . '/src/bootstrap.php';
     }
-    if (!function_exists('is_admin') || !is_admin()) {
+    $isAdmin = function_exists('is_admin') && is_admin();
+    $isUdc = function_exists('is_udc') && is_udc();
+    if (!$isAdmin && !$isUdc) {
         http_response_code(403);
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>403 — Admin Only</title></head>'
-            . '<body style="font-family:sans-serif;text-align:center;padding:60px 20px">'
-            . '<h1>শুধুমাত্র Admin-এর জন্য</h1><p>এই টুলটি শুধু Admin ব্যবহার করতে পারবেন।</p>'
-            . '<p><a href="https://repdoc.xyz/public/login/">লগইন করুন</a></p></body></html>';
+        $loggedIn = function_exists('is_logged_in') && is_logged_in();
+        $homeUrl = function_exists('repdoc_url') ? repdoc_url('/') : 'https://repdoc.xyz/';
+        $loginUrl = 'https://repdoc.xyz/public/login/?next=' . rawurlencode('https://' . (string) ($_SERVER['HTTP_HOST'] ?? 'tools.repdoc.xyz') . (string) ($_SERVER['REQUEST_URI'] ?? '/tools/tcb-card/'));
+        $cta = $loggedIn
+            ? '<a class="btn" href="' . $homeUrl . '">হোমে ফিরুন</a>'
+            : '<a class="btn" href="' . $loginUrl . '">লগইন করুন</a>';
+        $msg = $loggedIn
+            ? 'এই টুলটি শুধু Admin ও অনুমোদিত উদ্যোক্তারা ব্যবহার করতে পারবেন — আপনার অ্যাকাউন্টে অ্যাক্সেস নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।'
+            : 'এই টুলটি শুধু Admin ও অনুমোদিত উদ্যোক্তারা ব্যবহার করতে পারবেন। ব্যবহার করতে লগইন করুন।';
+        echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>অ্যাক্সেস নেই — TCB কার্ড অ্যাক্টিভেশন</title>'
+            . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">'
+            . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">'
+            . '<style>body{margin:0;background:#f4f7fc;color:#12233f;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#0b57d0}h1{font-size:21px;margin:8px 0}p{color:#66758c;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}</style></head>'
+            . '<body><main><div class="card"><span class="material-icons">lock</span><h1>এই টুলের অ্যাক্সেস নেই</h1><p>' . $msg . '</p>' . $cta . '</div></main></body></html>';
         exit;
     }
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -149,48 +162,94 @@ function tcb_steps(): array
 function tcb_page_head(string $title, int $step = 0): void
 {
     $steps = tcb_steps();
+    $me = function_exists('current_user') ? current_user() : null;
+    $meName = trim((string) ($me['fullname'] ?? ''));
+    if ($meName === '') $meName = trim((string) ($me['email'] ?? ''));
+    if ($meName === '') $meName = 'অপারেটর';
+    $isAdmin = function_exists('is_admin') && is_admin();
+    $roleLabel = $isAdmin ? 'অ্যাডমিন' : 'উদ্যোক্তা';
+    $panelUrl = function_exists('repdoc_url')
+        ? repdoc_url($isAdmin ? 'admin/' : 'Entrepreneur/panel/')
+        : ($isAdmin ? 'https://repdoc.xyz/admin/' : 'https://repdoc.xyz/Entrepreneur/panel/');
+    $panelLabel = $isAdmin ? 'অ্যাডমিন প্যানেল' : 'UDC প্যানেল';
+    $logoUrl = function_exists('repdoc_url')
+        ? repdoc_url('src/assets/image/logo.png')
+        : 'https://repdoc.xyz/src/assets/image/logo.png';
+    $totalSteps = count($steps);
     ?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b57d0">
 <title><?= h($title) ?> — TCB কার্ড অ্যাক্টিভেশন</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261205-1">
+<link rel="stylesheet" href="assets/style.css?v=20261212-1">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body>
 <header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="index.php">TCB কার্ড অ্যাক্টিভেশন</a>
-    <span class="brand-sub">TCB Card Sheba — পাবলিক কার্ড অ্যাক্টিভেশন (ওয়েব)</span>
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.php">
+      <img src="<?= h($logoUrl) ?>" alt="Repdoc" height="30">
+      <span class="brand-text">TCB কার্ড অ্যাক্টিভেশন<small>TCB Card Sheba — পাবলিক কার্ড অ্যাক্টিভেশন (ওয়েব)</small></span>
+    </a>
+    <span class="topbar-user">
+      <span class="who"><strong><?= h($meName) ?></strong><span><?= h($roleLabel) ?></span></span>
+      <a class="panel-link" href="<?= h($panelUrl) ?>"><span class="material-icons">arrow_back</span><?= h($panelLabel) ?></a>
+    </span>
   </div>
 </header>
+<section class="hero">
+  <div class="wrap">
+    <h1><?= h($title) ?></h1>
+    <p>কার্ডটি অ্যাক্টিভ করুন ধাপে ধাপে — ক্যাপচা থেকে মুখ যাচাই পর্যন্ত।</p>
+    <?php if ($step > 0): ?>
+    <p class="step-count">ধাপ <?= (int) $step ?> / <?= (int) $totalSteps ?></p>
+    <?php endif; ?>
+  </div>
+</section>
 <main class="wrap" id="tcb_main">
 <?php if ($step > 0): ?>
-  <ol class="steps">
+  <ol class="steps" aria-label="অগ্রগতি">
     <?php foreach ($steps as $i => $label): $n = $i + 1; ?>
-      <li class="<?= $n < $step ? 'done' : ($n === $step ? 'current' : '') ?>">
+      <li class="<?= $n < $step ? 'done' : ($n === $step ? 'current' : '') ?>"<?= $n === $step ? ' aria-current="step"' : '' ?>>
         <span class="num"><?= $n ?></span> <?= h($label) ?>
       </li>
     <?php endforeach; ?>
   </ol>
 <?php endif; ?>
-  <h1><?= h($title) ?></h1>
 <?php
 }
 
 /** পাতার পা (footer)। */
 function tcb_page_foot(): void
 {
+    $isAdmin = function_exists('is_admin') && is_admin();
+    $panelUrl = function_exists('repdoc_url')
+        ? repdoc_url($isAdmin ? 'admin/' : 'Entrepreneur/panel/')
+        : ($isAdmin ? 'https://repdoc.xyz/admin/' : 'https://repdoc.xyz/Entrepreneur/panel/');
+    $logoUrl = function_exists('repdoc_url')
+        ? repdoc_url('src/assets/image/logo.png')
+        : 'https://repdoc.xyz/src/assets/image/logo.png';
     ?>
 </main>
-<footer class="footer">
-  <div class="wrap">
-    <p><a href="index.php?reset=1">আবার শুরু করুন</a></p>
+<footer class="bd-footer">
+  <div class="bd-footer-inner">
+    <div class="bd-footer-brand">
+      <img src="<?= h($logoUrl) ?>" alt="Repdoc" height="38" loading="lazy">
+      <div><strong>Repdoc</strong><small>টিসিবি কার্ড অ্যাক্টিভেশন</small></div>
+    </div>
+    <nav class="bd-footer-nav" aria-label="ফুটার মেনু">
+      <a href="<?= h(function_exists('repdoc_url') ? repdoc_url('/') : 'https://repdoc.xyz/') ?>">হোম</a>
+      <a href="index.php">TCB কার্ড</a>
+      <a href="<?= h($panelUrl) ?>">প্যানেল</a>
+      <a href="index.php?reset=1">আবার শুরু করুন</a>
+    </nav>
+    <div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div>
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>

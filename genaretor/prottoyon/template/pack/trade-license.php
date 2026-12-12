@@ -138,39 +138,39 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .photo-frame { position: absolute; top: 28.6pt; left: 21.8pt; width: 92.25pt; height: 97.5pt; border: 0.6pt solid #000; text-align: center; overflow: hidden; }
 .photo-frame img { width: 90pt; height: 95.2pt; display: block; margin: 1.1pt auto 0; object-fit: cover; }
 .photo-empty { height: 97.5pt; line-height: 97.5pt; color: #777; font-size: 10pt; }
-.schedule { position: absolute; top: 176pt; left: 58.1pt; width: 479.1pt; height: 17.2pt; border: 0.6pt solid #000; background: #fff; }
+.schedule { position: absolute; top: 176pt; left: 58.1pt; width: 479.1pt; height: 17.2pt; background: transparent; }
 .schedule span { position: absolute; left: 4.1pt; top: 3.4pt; font-size: 7.5pt; line-height: 9pt; }
-.form { position: absolute; top: 193.2pt; left: 58.1pt; width: 479.1pt; height: 427.8pt; border-left: 0.6pt solid #000; border-right: 0.6pt solid #000; border-bottom: 0.6pt solid #000; background: transparent; overflow: hidden; }
+.form { position: absolute; top: 193.2pt; left: 58.1pt; width: 479.1pt; height: 427.8pt; background: transparent; overflow: hidden; }
 .fields { width: 468pt; margin-left: 9.9pt; border-collapse: collapse; table-layout: fixed; }
 .fields td { font-size: 9pt; line-height: 10.6pt; vertical-align: bottom; padding: 0 0 1.8pt 0; white-space: normal; }
 body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-right td { font-size: 8.2pt; line-height: 9.8pt; }
 .fields td.num { width: 14.5pt; padding-left: 0; white-space: nowrap; }
-.fields td.lab { width: 134pt; border-bottom: 0.5pt solid #000; }
+.fields td.lab { width: 134pt; }
 .fields td.gap { width: 0.8pt; padding: 0; }
-.fields td.colon { width: 10.6pt; border-bottom: 0.5pt solid #000; text-align: center; }
+.fields td.colon { width: 10.6pt; text-align: center; }
 .fields td.gap2 { width: 0.4pt; padding: 0; }
 .fields td.val { width: 307.7pt; }
 .fields td.lg { font-size: 12pt; line-height: 13pt; }
 .fields td.val u, .mini td.val u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
 .fields tr.lg td { font-size: 12pt; line-height: 13pt; }
 .fields tr.h13 td, .fields tr.h14 td { border-bottom: 0; }
-.fields tr.h13 td.lab { border-bottom: 0.5pt solid #000; }
+.fields tr.h13 td.lab { }
 .fields .noborder { border-bottom: 0; }
 .split { width: 468pt; margin-left: 9.9pt; border-collapse: collapse; table-layout: fixed; }
 .split td { font-size: 9pt; line-height: 10.6pt; vertical-align: bottom; padding: 0 0 1.8pt 0; }
 .split td.num { width: 14.5pt; white-space: nowrap; }
-.split td.lab-l { width: 130.9pt; border-bottom: 0.5pt solid #000; }
+.split td.lab-l { width: 130.9pt; }
 .split td.gap { width: 0.8pt; padding: 0; }
-.split td.colon { width: 10.6pt; border-bottom: 0.5pt solid #000; text-align: center; }
+.split td.colon { width: 10.6pt; text-align: center; }
 .split td.gap2 { width: 0.4pt; padding: 0; }
 .split td.val-l { width: 96.3pt; }
-.split td.lab-r { width: 110pt; border-bottom: 0.5pt solid #000; }
+.split td.lab-r { width: 110pt; }
 .split td.val-r { width: 92.7pt; }
-.split td.lab-r-wide { width: 131.7pt; border-bottom: 0.5pt solid #000; }
+.split td.lab-r-wide { width: 131.7pt; }
 .split td.val-r-wide { width: 71pt; }
 .split td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
 .split tr.row11 td { font-size: 9pt; }
-.addr-head { width: 458.4pt; margin-left: 19.5pt; border-top: 0.6pt solid #000; border-bottom: 0.6pt solid #000; height: 13.3pt; position: relative; font-size: 9pt; line-height: 13.3pt; }
+.addr-head { width: 458.4pt; margin-left: 19.5pt; height: 13.3pt; position: relative; font-size: 9pt; line-height: 13.3pt; }
 .addr-head .l { position: absolute; left: 0.9pt; top: 0; }
 .addr-head .r { position: absolute; left: 234.5pt; top: 0; }
 .addr-wrap { width: 458.4pt; margin-left: 19.5pt; border-collapse: collapse; table-layout: fixed; }
@@ -179,9 +179,9 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .addr-right { width: 223.9pt; border-collapse: collapse; table-layout: fixed; }
 .addr-gap { width: 4.1pt; }
 .addr-left td, .addr-right td { font-size: 9pt; line-height: 9.5pt; vertical-align: bottom; padding: 0 0 0.8pt 0; height: 10.8pt; }
-.addr-left td.lab, .addr-right td.lab { border-bottom: 0.5pt solid #000; }
+.addr-left td.lab, .addr-right td.lab { }
 .addr-left td.gap, .addr-right td.gap { width: 0.6pt; padding: 0; }
-.addr-left td.colon, .addr-right td.colon { border-bottom: 0.5pt solid #000; text-align: center; }
+.addr-left td.colon, .addr-right td.colon { text-align: center; }
 .addr-left td.gap2, .addr-right td.gap2 { width: 0.4pt; padding: 0; }
 .addr-left td.lab { width: 80.6pt; }
 .addr-left td.colon { width: 10.6pt; }
@@ -190,11 +190,11 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .addr-right td.colon { width: 10.6pt; }
 .addr-right td.val { width: 135pt; }
 .addr-left td u, .addr-right td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
-.fee { width: 366.465pt; margin-left: 19.15pt; border-left: 0.6pt solid #000; border-right: 0.6pt solid #000; border-collapse: collapse; table-layout: fixed; box-sizing: border-box; }
+.fee { width: 366.465pt; margin-left: 19.15pt; border-collapse: collapse; table-layout: fixed; box-sizing: border-box; }
 .fee td { font-size: 9pt; line-height: 10.8pt; vertical-align: middle; padding: 0; }
-.fee td.lab { border-bottom: 0.5pt solid #000; }
+.fee td.lab { }
 .fee td.gap { padding: 0; }
-.fee td.colon { border-bottom: 0.5pt solid #000; }
+.fee td.colon { }
 .fee tr.r1 td, .fee tr.r2 td { height: 21.6pt; }
 .fee tr.r3 td, .fee tr.r4 td, .fee tr.r5 td { height: 10.8pt; }
 .fee tr.r6 td { height: 11.55pt; }

@@ -28,6 +28,7 @@ function udc_tools(): array
         ['key' => 'votersearch', 'name' => 'Voter List Search', 'nav' => 'ভোটার সার্চ', 'cat' => 'Voter', 'icon' => 'a-users', 'url' => 'tools/votersearch/', 'check' => 'tools/votersearch/index.php'],
         ['key' => 'votersearch-v2', 'name' => 'Voter Search V2', 'nav' => 'ভোটার সার্চ V2', 'cat' => 'Voter', 'icon' => 'a-users', 'url' => 'tools/votersearch-V2/find/', 'check' => 'tools/votersearch-V2/find/index.php', 'price_key' => 'voter_search', 'admin_only' => true],
         ['key' => 'pdf-tools', 'name' => 'Pdf Tools', 'nav' => 'Pdf Tools', 'cat' => 'PDF', 'icon' => 'a-file', 'url' => 'tools/pdf-tools/', 'check' => 'tools/pdf-tools/index.php'],
+        ['key' => 'pdf-tools-pro', 'name' => 'PDF Tools Pro', 'nav' => 'PDF Tools Pro', 'cat' => 'PDF', 'icon' => 'a-file', 'url' => 'pdf-tools-pro/', 'check' => 'pdf-tools-pro/index.php', 'hot' => true],
         ['key' => 'pdf-voter', 'name' => 'Voter List Converter (PDF)', 'nav' => 'ভোটার লিস্ট কনভার্টার', 'cat' => 'PDF', 'icon' => 'a-file', 'url' => 'tools/pdf-tools/voter-list/', 'check' => 'tools/pdf-tools/voter-list/index.php'],
         ['key' => 'pdf-birth', 'name' => 'Birth Book Converter (PDF)', 'nav' => 'জন্ম বই কনভার্টার', 'cat' => 'PDF', 'icon' => 'a-file', 'url' => 'tools/pdf-tools/birth-book/', 'check' => 'tools/pdf-tools/birth-book/index.php'],
         ['key' => 'nid',        'name' => 'National ID Card (NID)', 'nav' => 'জাতীয় পরিচয়পত্র (NID)', 'cat' => 'Identity', 'icon' => 'a-id', 'url' => 'genaretor/nid/', 'check' => 'genaretor/nid/index.php'],
@@ -83,6 +84,7 @@ function udc_nav_items(): array
     $folders = [
         'genaretor'    => ['label' => 'জেনারেটর',      'icon' => 'a-layout'],
         'tools'        => ['label' => 'টুলস',          'icon' => 'a-grid'],
+        'pdf-tools-pro' => ['label' => 'PDF Tools Pro', 'icon' => 'a-file'],
         'showcase'     => ['label' => 'শোকেস',         'icon' => 'a-layout'],
         'offlinefiles' => ['label' => 'টেমপ্লেট ফাইল', 'icon' => 'a-file'],
         'officefiles'  => ['label' => 'অফিস ফাইল',     'icon' => 'a-file'],
@@ -92,7 +94,7 @@ function udc_nav_items(): array
     foreach (udc_tools() as $t) {
         $folder = strstr($t['url'], '/', true);
         if ($folder === false || !isset($folders[$folder])) continue;
-        $children[$folder]['tool:' . $t['key']] = ['label' => $t['nav'], 'icon' => $t['icon'], 'url' => $t['url']];
+        $children[$folder]['tool:' . $t['key']] = ['label' => $t['nav'], 'icon' => $t['icon'], 'url' => $t['url'], 'hot' => !empty($t['hot'])];
     }
 
     foreach ($folders as $folder => $meta) {
@@ -117,6 +119,7 @@ function udc_nav_items(): array
                 'label' => (string) ($child['label'] ?? $item['label']),
                 'icon'  => (string) ($child['icon'] ?? $item['icon']),
                 'url'   => (string) ($child['url'] ?? ''),
+                'hot'   => !empty($child['hot']),
             ];
             continue;
         }
@@ -252,6 +255,7 @@ function udc_page_start(string $title, string $active): void
                                    href="<?= e(repdoc_url($item['url'])) ?>" title="<?= e($item['label']) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
                                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($item['icon']) ?>"/></svg>
                                     <span class="admin-link-label"><?= e($item['label']) ?></span>
+                                    <?php if (!empty($item['hot'])): ?><span style="background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:999px;line-height:1.4">HOT</span><?php endif; ?>
                                 </a>
                             </li>
                         <?php endif; ?>

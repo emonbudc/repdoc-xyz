@@ -81,6 +81,7 @@ $toolShort = [
     'votersearch' => 'ভোটার সার্চ',
     'votersearch-v2' => 'ভোটার সার্চ V2',
     'pdf-tools' => 'Pdf Tools',
+    'pdf-tools-pro' => 'PDF Tools Pro',
     'pdf-voter' => 'ভোটার লিস্ট',
     'pdf-birth' => 'জন্ম বই',
     'nid' => 'NID',
@@ -258,7 +259,7 @@ udc_notice();
                         <span class="tv"><?= e($toolShort[$t['key']] ?? $t['nav']) ?></span>
                     <?php endif; ?>
                 </span>
-                <span class="udc-tool-name"><?= e($t['name']) ?></span>
+                <span class="udc-tool-name"><?= e($t['name']) ?><?php if (!empty($t['hot'])): ?> <span style="background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:999px">HOT</span><?php endif; ?></span>
             </a>
         <?php endforeach; ?>
     </div>

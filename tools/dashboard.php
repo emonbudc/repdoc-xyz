@@ -34,6 +34,7 @@ $tools = [
     ['nav' => 'ভোটার সার্চ',             'name' => 'Voter List Search',              'cat' => 'Voter',     'url' => 'tools/votersearch/',        'check' => 'tools/votersearch/index.php'],
     ['nav' => 'ভোটার সার্চ V2',          'name' => 'Voter Search V2',                'cat' => 'Voter',     'url' => 'tools/votersearch-V2/find/', 'check' => 'tools/votersearch-V2/find/index.php', 'admin_only' => true],
     ['nav' => 'Pdf Tools হাব',           'name' => 'Pdf Tools (Converters)',         'cat' => 'PDF',       'url' => 'tools/pdf-tools/',          'check' => 'tools/pdf-tools/index.php'],
+    ['nav' => 'PDF Tools Pro',           'name' => 'PDF Tools Pro (Subscriber)',     'cat' => 'PDF',       'url' => 'https://repdoc.xyz/pdf-tools-pro/', 'check' => 'pdf-tools-pro/index.php', 'hot' => true],
     ['nav' => 'ভোটার লিস্ট কনভার্টার',    'name' => 'Voter List Converter (PDF)',     'cat' => 'PDF',       'url' => 'tools/pdf-tools/voter-list/', 'check' => 'tools/pdf-tools/voter-list/index.php'],
     ['nav' => 'জন্ম বই কনভার্টার',       'name' => 'Birth Book Converter (PDF)',     'cat' => 'PDF',       'url' => 'tools/pdf-tools/birth-book/', 'check' => 'tools/pdf-tools/birth-book/index.php'],
     ['nav' => 'ফ্রি Pdf Tools',          'name' => 'Free Public Pdf Tools',          'cat' => 'PDF',       'url' => 'https://repdoc.xyz/pdf-tools/', 'check' => 'pdf-tools/index.php'],
@@ -136,7 +137,7 @@ $untilBn = $subUntil ? repdoc_bn_digits(date('d M Y', (int) strtotime($subUntil)
                     <?php $href = str_starts_with($t['url'], 'http') ? $t['url'] : repdoc_url($t['url']); ?>
                     <a class="td-card" href="<?= e($href) ?>" data-search="<?= e(mb_strtolower($t['nav'] . ' ' . $t['name'] . ' ' . $catLabel)) ?>">
                         <span class="td-card-body">
-                            <strong><?= e($t['nav']) ?></strong>
+                            <strong><?= e($t['nav']) ?><?php if (!empty($t['hot'])): ?> <span style="background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:999px">HOT</span><?php endif; ?></strong>
                             <span><?= e($t['name']) ?></span>
                         </span>
                         <span class="td-card-arrow" aria-hidden="true">→</span>

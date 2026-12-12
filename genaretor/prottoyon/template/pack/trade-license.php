@@ -130,12 +130,12 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .h-right { left: 417.53pt; width: 115.875pt; }
 .qr { position: absolute; top: 31.5pt; left: 1.5pt; width: 63.75pt; height: 63.75pt; }
 .issue { position: absolute; left: 1.5pt; bottom: 2.5pt; font-size: 8.2pt; line-height: 10pt; white-space: nowrap; }
-.office { position: absolute; top: 21pt; left: 0; right: 0; text-align: center; font-size: 14.2pt; line-height: 16pt; }
-.office-address { position: absolute; top: 37pt; left: 0; right: 0; text-align: center; font-size: 9.8pt; line-height: 12pt; }
-.seal { position: absolute; top: 49.6pt; left: 0; right: 0; text-align: center; }
-.seal img { width: 60pt; height: 60pt; }
-.doc-title { position: absolute; top: 109pt; left: 0; right: 0; text-align: center; font-size: 11pt; line-height: 13pt; }
-.license { position: absolute; top: 121.5pt; left: 0; right: 0; text-align: center; font-size: 8.2pt; line-height: 10pt; }
+.office { position: absolute; top: 18pt; left: 0; right: 0; text-align: center; font-size: 14.2pt; line-height: 16pt; }
+.office-address { position: absolute; top: 35pt; left: 0; right: 0; text-align: center; font-size: 9.8pt; line-height: 12pt; }
+.seal { position: absolute; top: 48pt; left: 0; right: 0; text-align: center; }
+.seal img { width: 56pt; height: 56pt; object-fit: contain; display: block; margin: 0 auto; }
+.doc-title { position: absolute; top: 108pt; left: 0; right: 0; text-align: center; font-size: 11pt; line-height: 13pt; }
+.license { position: absolute; top: 121pt; left: 0; right: 0; text-align: center; font-size: 8.2pt; line-height: 10pt; }
 .photo-frame { position: absolute; top: 28.6pt; left: 21.8pt; width: 92.25pt; height: 97.5pt; border: 0.6pt solid #000; text-align: center; overflow: hidden; }
 .photo-frame img { width: 90pt; height: 95.2pt; display: block; margin: 1.1pt auto 0; object-fit: cover; }
 .photo-empty { height: 97.5pt; line-height: 97.5pt; color: #777; font-size: 10pt; }

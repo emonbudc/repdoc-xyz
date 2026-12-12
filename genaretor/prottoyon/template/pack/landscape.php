@@ -29,10 +29,10 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .frame-inner { position: absolute; top: 34pt; left: 34pt; width: 773.89pt; height: 527.28pt; border: 0.6pt solid #000; }
 .watermark { position: absolute; top: 212.7pt; left: 336pt; width: 170pt; height: 170pt; opacity: 0.1; z-index: 0; }
 .layer { position: relative; z-index: 1; }
-.seal { position: absolute; top: 40.7pt; left: 383.3pt; width: 75.3pt; height: 75.3pt; }
+.seal { position: absolute; top: 36pt; left: 386.95pt; width: 68pt; height: 68pt; }
 .seal img, .watermark img { width: 100%; height: 100%; object-fit: contain; }
-.office-name { position: absolute; top: 111pt; left: 0; right: 0; text-align: center; font-size: 14pt; line-height: 20pt; }
-.office-address { position: absolute; top: 128.3pt; left: 0; right: 0; text-align: center; font-size: 10pt; line-height: 13pt; }
+.office-name { position: absolute; top: 110pt; left: 0; right: 0; text-align: center; font-size: 14pt; line-height: 20pt; }
+.office-address { position: absolute; top: 126.5pt; left: 0; right: 0; text-align: center; font-size: 10pt; line-height: 13pt; }
 .doc-title { position: absolute; top: 139.7pt; left: 0; right: 0; text-align: center; font-size: 14pt; line-height: 20pt; }
 body.en .office-name, body.en .doc-title, body.en .meta { font-weight: 700; }
 .meta { position: absolute; top: 162.3pt; left: 60.4pt; right: 60.4pt; font-size: 11.33pt; line-height: 16pt; }

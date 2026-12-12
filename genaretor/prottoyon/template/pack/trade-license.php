@@ -121,7 +121,8 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .page:last-child { page-break-after: auto; }
 .frame { position: absolute; top: 30.6pt; left: 30.6pt; width: 534.08pt; height: 780.69pt; border: 0.6pt solid #000; }
 .frame-inner { position: absolute; top: 34pt; left: 34pt; width: 527.28pt; height: 773.89pt; border: 0.6pt solid #000; }
-.watermark { position: absolute; top: 279.2pt; left: 155.9pt; width: 283.5pt; height: 283.5pt; opacity: 0.2; z-index: 0; }
+.watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 283.5pt; height: 283.5pt; opacity: 0.2; z-index: 0; }
+.watermark img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .layer { position: relative; z-index: 1; }
 .h-left, .h-mid, .h-right { position: absolute; top: 35.6pt; height: 139.6pt; background: #fff; }
 .h-left { left: 61.875pt; width: 115.875pt; }

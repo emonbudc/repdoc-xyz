@@ -57,6 +57,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .heirs th, .heirs td { border: 0.6pt solid #000; padding: 0; height: 13.9pt; vertical-align: middle; text-align: center; }
 .heirs th { height: 13.8pt; font-weight: normal; }
 .heirs td.name { text-align: left; padding-left: 6.4pt; }
+.heirs th.dob, .heirs td.dob { white-space: nowrap; }
 .closing { margin: 10.3pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .wish { margin: 13.1pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .note { margin: 11.6pt 0 0 0; font-size: 10.5pt; line-height: 16.8pt; text-align: justify; }
@@ -103,13 +104,13 @@ body.en .sig-right .name { font-weight: 700; }
 
 <table class="heirs">
 <colgroup>
-<col style="width:38pt"><col style="width:175pt"><col style="width:58pt"><col style="width:33.7pt"><col style="width:85pt"><col style="width:89.4pt">
+<col style="width:38pt"><col style="width:161pt"><col style="width:72pt"><col style="width:33.7pt"><col style="width:85pt"><col style="width:89.4pt">
 </colgroup>
 <thead>
 <tr>
 <th><?= $isEn ? 'No.' : 'ক্রমিক নং' ?></th>
 <th><?= $isEn ? 'Name' : 'নাম' ?></th>
-<th><?= $isEn ? 'Date of birth' : 'জন্ম তারিখ' ?></th>
+<th class="dob"><?= $isEn ? 'Date of birth' : 'জন্ম তারিখ' ?></th>
 <th><?= $isEn ? 'Age' : 'বয়স' ?></th>
 <th><?= $isEn ? 'Relation' : 'সম্পর্ক' ?></th>
 <th><?= $isEn ? 'Share' : 'অংশ' ?></th>
@@ -120,7 +121,7 @@ body.en .sig-right .name { font-weight: 700; }
 <tr>
 <td><?= $e($isEn ? (string) ($i + 1) : prottoyon_bn_digits((string) ($i + 1))) ?></td>
 <td class="name"><?= $e($isEn ? $member['name_en'] : $member['name']) ?></td>
-<td><?= $e($member['dob']) ?></td>
+<td class="dob"><?= $e($member['dob']) ?></td>
 <td><?= $e($member['age']) ?></td>
 <td><?= $e($member['relation']) ?></td>
 <td><?= $e($member['share']) ?></td>

@@ -144,12 +144,12 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .fields { width: 468pt; margin-left: 9.9pt; border-collapse: collapse; table-layout: fixed; }
 .fields td { font-size: 9pt; line-height: 10.6pt; vertical-align: bottom; padding: 0 0 1.8pt 0; white-space: normal; }
 body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-right td { font-size: 8.2pt; line-height: 9.8pt; }
-.fields td.num { width: 9.6pt; padding-left: 0; }
-.fields td.lab { width: 130.9pt; border-bottom: 0.5pt solid #000; }
+.fields td.num { width: 14.5pt; padding-left: 0; white-space: nowrap; }
+.fields td.lab { width: 134pt; border-bottom: 0.5pt solid #000; }
 .fields td.gap { width: 0.8pt; padding: 0; }
 .fields td.colon { width: 10.6pt; border-bottom: 0.5pt solid #000; text-align: center; }
 .fields td.gap2 { width: 0.4pt; padding: 0; }
-.fields td.val { width: 315.7pt; }
+.fields td.val { width: 307.7pt; }
 .fields td.lg { font-size: 12pt; line-height: 13pt; }
 .fields td.val u, .mini td.val u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
 .fields tr.lg td { font-size: 12pt; line-height: 13pt; }
@@ -158,16 +158,16 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .fields .noborder { border-bottom: 0; }
 .split { width: 468pt; margin-left: 9.9pt; border-collapse: collapse; table-layout: fixed; }
 .split td { font-size: 9pt; line-height: 10.6pt; vertical-align: bottom; padding: 0 0 1.8pt 0; }
-.split td.num { width: 9.6pt; }
+.split td.num { width: 14.5pt; white-space: nowrap; }
 .split td.lab-l { width: 130.9pt; border-bottom: 0.5pt solid #000; }
 .split td.gap { width: 0.8pt; padding: 0; }
 .split td.colon { width: 10.6pt; border-bottom: 0.5pt solid #000; text-align: center; }
 .split td.gap2 { width: 0.4pt; padding: 0; }
 .split td.val-l { width: 96.3pt; }
 .split td.lab-r { width: 110pt; border-bottom: 0.5pt solid #000; }
-.split td.val-r { width: 97.6pt; }
+.split td.val-r { width: 92.7pt; }
 .split td.lab-r-wide { width: 131.7pt; border-bottom: 0.5pt solid #000; }
-.split td.val-r-wide { width: 75.9pt; }
+.split td.val-r-wide { width: 71pt; }
 .split td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
 .split tr.row11 td { font-size: 9pt; }
 .addr-head { width: 458.4pt; margin-left: 19.5pt; border-top: 0.6pt solid #000; border-bottom: 0.6pt solid #000; height: 13.3pt; position: relative; font-size: 9pt; line-height: 13.3pt; }

@@ -4,12 +4,12 @@
  *
  * Admin-only + admin-granted (lib/guard.php). সংরক্ষিত খসড়া থেকে সরকারি
  * ফরমে তথ্য বসিয়ে দেওয়া এক্সটেনশনের ZIP ডাউনলোড + ইনস্টল নির্দেশনা।
- * সংস্করণ manifest.json (tools/vwb/extension/manifest.json) থেকে নেওয়া: 1.0.0।
+ * সংস্করণ manifest.json (tools/vwb/extension/manifest.json) থেকে নেওয়া: 1.0.1।
  */
 declare(strict_types=1);
 require_once __DIR__ . '/lib/guard.php';
 
-$extVersion = '1.0.0';
+$extVersion = '1.0.1';
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -107,7 +107,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
 <div class="card">
   <h2>Repdoc VWB সহায়ক</h2>
   <p class="lede">সংরক্ষিত খসড়া থেকে সরকারি ফরমে তথ্য বসিয়ে দেয়। dwavwb.gov.bd-র ভেতরে চলে বলে ক্যাপচা কাজ করে; OTP ও ক্যাপচা ছোঁয় না, সরকারি ফরমে জমা বোতাম অপারেটর নিজে চাপেন।</p>
-  <a class="btn btn-primary btn-download" href="extension.zip" download="repdoc-vwb-extension-v1.0.0.zip"><span class="material-symbols-outlined" aria-hidden="true">download</span> এক্সটেনশন ডাউনলোড করুন (ZIP, v<?php echo htmlspecialchars($extVersion, ENT_QUOTES, 'UTF-8'); ?>)</a>
+  <a class="btn btn-primary btn-download" href="extension.zip" download="repdoc-vwb-extension-v1.0.1.zip"><span class="material-symbols-outlined" aria-hidden="true">download</span> এক্সটেনশন ডাউনলোড করুন (ZIP, v<?php echo htmlspecialchars($extVersion, ENT_QUOTES, 'UTF-8'); ?>)</a>
   <p class="dl-secondary"><a href="https://github.com/emonbudc/repdoc-xyz/tree/main/tools/vwb/extension" target="_blank" rel="noopener">GitHub ফোল্ডার দেখুন</a></p>
 </div>
 

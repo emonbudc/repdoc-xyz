@@ -20,7 +20,11 @@ $isAdmin = is_admin();
 $balance = (int) ($meta['balance'] ?? 0);
 $directFee = (int) ($meta['direct_fee'] ?? VWB_APP_DIRECT_FEE);
 $feeBn = vwb_app_to_bengali_digits((string) $directFee);
-$feeNotice = 'সরাসরি আবেদনে সফল জমা হলে ব্যালেন্স থেকে ৳' . $feeBn . ' কাটা হবে। খসড়া সংরক্ষণে কোনো ফি নেই।';
+// Admin is exempt (Boss decision 2026-12-12): meta already returns the
+// applicable fee (0 for admin), so the notice follows the role.
+$feeNotice = $directFee > 0
+    ? 'সরাসরি আবেদনে সফল জমা হলে ব্যালেন্স থেকে ৳' . $feeBn . ' কাটা হবে। খসড়া সংরক্ষণে কোনো ফি নেই।'
+    : 'অ্যাডমিনের জন্য কোনো ফি নেই — সরাসরি আবেদনে সফল জমা হলে ব্যালেন্স থেকে কিছু কাটা হবে না। খসড়া সংরক্ষণে কোনো ফি নেই।';
 
 function vwb_list_status_badge(string $status): string
 {
@@ -188,7 +192,7 @@ table.apps tr:last-child td{border-bottom:0}
           <a class="btn btn-ghost btn-sm" href="view.php?id=<?php echo (int) $a['id']; ?>">দেখুন</a>
           <?php if ($a['status'] === 'pending'): ?>
             <button type="button" class="btn btn-primary btn-sm vwb-direct-btn" data-app-id="<?php echo (int) $a['id']; ?>">সরাসরি আবেদন</button>
-            <span class="fee-cap">সফল জমা হলে ৳<?php echo $feeBn; ?> কাটা হবে।</span>
+            <span class="fee-cap"><?php echo $directFee > 0 ? 'সফল জমা হলে ৳' . $feeBn . ' কাটা হবে।' : 'অ্যাডমিন — কোনো ফি নেই।'; ?></span>
             <button type="button" class="btn btn-danger vwb-delete-btn" data-app-id="<?php echo (int) $a['id']; ?>">মুছুন</button>
           <?php endif; ?>
         </div></td>

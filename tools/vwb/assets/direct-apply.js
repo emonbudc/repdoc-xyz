@@ -3,7 +3,9 @@
  *
  * Shared by tools/vwb/list.php and tools/vwb/view.php.
  * Handshake (plan §7, exact):
- *   1. Page checks balance >= ৳5 (meta API), application still pending (get API).
+ *   1. Page checks balance >= applicable fee (meta API: ৳5, or ৳0 for
+ *      admin — Boss decision 2026-12-12, "অ্যাডমিন ছাড় পাবে"),
+ *      application still pending (get API).
  *   2. Page checks the extension: posts
  *      {source:'repdoc', type:'vwb:version-check', nonce}
  *      and waits up to 15s for
@@ -110,8 +112,12 @@
             setStatus(el, 'info', 'যাচাই করা হচ্ছে…');
             var meta = await apiGet({ action: 'meta' });
             if (!meta || !meta.ok) throw new Error('meta');
-            if ((meta.balance || 0) < (meta.direct_fee || 5)) {
-                var msg = 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' + bnDigits(meta.direct_fee || 5) + ' লাগবে। রিচার্জ করুন।';
+            // Applicable fee for the acting user (0 for admin). NOTE: do not
+            // use `meta.direct_fee || 5` — 0 is falsy and would wrongly gate
+            // an exempt admin behind the ৳5 balance check.
+            var fee = (typeof meta.direct_fee === 'number') ? meta.direct_fee : 5;
+            if ((meta.balance || 0) < fee) {
+                var msg = 'ব্যালেন্স কম — সরাসরি আবেদনে ৳' + bnDigits(fee) + ' লাগবে। রিচার্জ করুন।';
                 setStatus(el, 'error', msg);
                 return { ok: false, error: 'insufficient_balance' };
             }
@@ -171,7 +177,8 @@
      * ({source:'repdoc-vwb-ext', type:'vwb:submitted'}) either on this page
      * load (flow started here) or on a later load (stored fallback when the
      * Repdoc tab was closed). This page then calls the submission endpoint
-     * itself (same-origin, fresh CSRF) — the only place the ৳5 fee moves.
+     * itself (same-origin, fresh CSRF) — the only place the fee moves
+     * (৳5, or ৳0 for admin).
      * No timeout: the operator may take minutes on the govt page.
      */
     window.addEventListener('message', function (ev) {
@@ -184,21 +191,38 @@
     });
 
     async function recordSubmission(appId, govtNo, el, opts) {
-        setStatus(el, 'info', 'সরকারি জমা সফল — Repdoc-এ ফি কাটা হচ্ছে…');
+        var fee = 5; // applicable fee for the acting user (meta.direct_fee)
         try {
             var meta = await apiGet({ action: 'meta' });
             if (!meta || !meta.ok || !meta.csrf_token) throw new Error('meta');
+            if (typeof meta.direct_fee === 'number') fee = meta.direct_fee;
+        } catch (e) {
+            setStatus(el, 'error', 'Repdoc-এ নিশ্চিত করা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, Repdoc-এ এখনো নিশ্চিত হয়নি।');
+            return;
+        }
+        setStatus(el, 'info', fee > 0 ? 'সরকারি জমা সফল — Repdoc-এ ফি কাটা হচ্ছে…' : 'সরকারি জমা সফল — Repdoc-এ নিশ্চিত করা হচ্ছে…');
+        try {
             var sub = await apiPost('submission', { id: appId, govt_application_no: govtNo, csrf_token: meta.csrf_token });
             if (sub && sub.ok) {
-                setStatus(el, 'success', 'জমা সফল — ৳' + bnDigits(sub.fee_deducted) + ' কাটা হয়েছে। ব্যালেন্স ৳' + bnDigits(sub.balance) + '। সরকারি নম্বর: ' + govtNo);
+                if (sub.fee_deducted > 0) {
+                    setStatus(el, 'success', 'জমা সফল — ৳' + bnDigits(sub.fee_deducted) + ' কাটা হয়েছে। ব্যালেন্স ৳' + bnDigits(sub.balance) + '। সরকারি নম্বর: ' + govtNo);
+                } else {
+                    setStatus(el, 'success', 'জমা সফল — কোনো ফি কাটা হয়নি (অ্যাডমিন ছাড়)। ব্যালেন্স ৳' + bnDigits(sub.balance) + '। সরকারি নম্বর: ' + govtNo);
+                }
                 if (typeof opts.onSubmitted === 'function') opts.onSubmitted(sub);
             } else if (sub && sub.error === 'already_submitted') {
-                setStatus(el, 'success', 'জমা আগেই নিশ্চিত হয়েছে — ফি একবারই কাটা হয়েছে। সরকারি নম্বর: ' + govtNo);
+                setStatus(el, 'success', fee > 0
+                    ? 'জমা আগেই নিশ্চিত হয়েছে — ফি একবারই কাটা হয়েছে। সরকারি নম্বর: ' + govtNo
+                    : 'জমা আগেই নিশ্চিত হয়েছে — কোনো ফি কাটা হয়নি (অ্যাডমিন ছাড়)। সরকারি নম্বর: ' + govtNo);
             } else {
-                setStatus(el, 'error', (sub && sub.message) || 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।');
+                setStatus(el, 'error', fee > 0
+                    ? (sub && sub.message) || 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।'
+                    : 'Repdoc-এ নিশ্চিত করা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, Repdoc-এ এখনো নিশ্চিত হয়নি।');
             }
         } catch (e) {
-            setStatus(el, 'error', 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।');
+            setStatus(el, 'error', fee > 0
+                ? 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।'
+                : 'Repdoc-এ নিশ্চিত করা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, Repdoc-এ এখনো নিশ্চিত হয়নি।');
         }
     }
 

@@ -22,7 +22,11 @@ $questions = $meta['questions'] ?? vwb_app_questions();
 $declarations = $meta['declarations'] ?? [];
 $directFee = (int) ($meta['direct_fee'] ?? VWB_APP_DIRECT_FEE);
 $feeBn = vwb_app_to_bengali_digits((string) $directFee);
-$feeNotice = 'সরাসরি আবেদনে সফল জমা হলে ব্যালেন্স থেকে ৳' . $feeBn . ' কাটা হবে। খসড়া সংরক্ষণে কোনো ফি নেই।';
+// Admin is exempt (Boss decision 2026-12-12): meta already returns the
+// applicable fee (0 for admin), so the notice follows the role.
+$feeNotice = $directFee > 0
+    ? 'সরাসরি আবেদনে সফল জমা হলে ব্যালেন্স থেকে ৳' . $feeBn . ' কাটা হবে। খসড়া সংরক্ষণে কোনো ফি নেই।'
+    : 'অ্যাডমিনের জন্য কোনো ফি নেই — সরাসরি আবেদনে সফল জমা হলে ব্যালেন্স থেকে কিছু কাটা হবে না। খসড়া সংরক্ষণে কোনো ফি নেই।';
 
 $getRes = $id > 0 ? vwb_app_dispatch('get', ['id' => $id], 'GET') : ['http' => 404, 'body' => ['ok' => false]];
 $app = ($getRes['body']['application'] ?? null);

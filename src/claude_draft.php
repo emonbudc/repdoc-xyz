@@ -34,8 +34,12 @@ declare(strict_types=1);
  * dir through $GLOBALS['MD_DIR'] (same pattern as photo_relay).
  */
 
+/* Link life: 15 minutes (owner-approved 2026-12-12, Group B-3).
+   This constant is the ONE place to change it — the create
+   response carries it to the client as `ttl`, and the modal
+   countdown renders from it, so nothing else hardcodes 15. */
 if (!defined('MD_LINK_TTL')) {
-    define('MD_LINK_TTL', 900); // 15 minutes
+    define('MD_LINK_TTL', 15 * 60);
 }
 
 if (!function_exists('md_db')) {
@@ -753,7 +757,16 @@ if (!function_exists('md_status_for_draft')) {
             'data_received_at' => '', 'supplied' => [], 'verify' => [],
             'files' => md_files_for_draft($userId, $draftId),
             'pending_files' => 0,
+            // Drafts-page received banner names the draft (Group B-1).
+            'draft_title' => '', 'draft_kind' => 'birth',
         ];
+        if (function_exists('bd_get') && $userId > 0 && $draftId > 0) {
+            $meta = bd_get($userId, $draftId);
+            if (is_array($meta)) {
+                $out['draft_title'] = (string) ($meta['title'] ?? '');
+                $out['draft_kind'] = (string) ($meta['kind'] ?? 'birth');
+            }
+        }
         foreach ($out['files'] as $f) {
             if ($f['status'] === 'pending') {
                 $out['pending_files']++;
@@ -866,7 +879,9 @@ if (!function_exists('md_modal_html')) {
      */
     function md_modal_html(): string
     {
-        return <<<'HTML'
+        $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        $mins = strtr((string) intdiv(MD_LINK_TTL, 60), array_combine(range(0, 9), $bn));
+        return str_replace('__MD_MINS__', $mins, <<<'HTML'
 <div class="relay-modal hidden" id="claudeModal" role="dialog" aria-modal="true" aria-labelledby="claudeModalTitle">
 <div class="relay-box wide">
 <div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">auto_awesome</span></span><h3 id="claudeModalTitle">Muse-কে পাঠান</h3><button type="button" class="relay-x" id="claudeModalX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
@@ -874,7 +889,7 @@ if (!function_exists('md_modal_html')) {
 <p class="claude-note">নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও পিতা-মাতার ছবি এই খসড়ায় পাঠিয়ে দেবে। ব্যক্তির ছবি শুধু তথ্যের জন্য, সংযুক্তি হবে পিতা ও মাতার ছবি।</p>
 <div class="relay-qrcard">
 <div class="relay-qr" id="claudeQr"></div>
-<div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="claudeCount">১৫:০০</b></div>
+<div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="claudeCount">__MD_MINS__:০০</b></div>
 </div>
 <div class="relay-linkrow hidden" id="claudeLinkRow">
 <span class="relay-linktext" id="claudeLinkText"></span>
@@ -888,6 +903,6 @@ if (!function_exists('md_modal_html')) {
 </div>
 </div>
 </div>
-HTML;
+HTML);
     }
 }

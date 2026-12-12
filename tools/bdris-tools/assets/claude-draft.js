@@ -119,7 +119,9 @@
       }
       draftId = Number(j.draft_id) || 0;
       url = String(j.url || '');
-      deadline = Date.now() + (Number(j.ttl) || 900) * 1000;
+      /* Link life comes from the server (MD_LINK_TTL, 15 minutes);
+         no client-side copy of the number to drift out of sync. */
+      deadline = Date.now() + Math.max(0, Number(j.ttl) || 0) * 1000;
       if (qrEl) qrEl.innerHTML = j.qr_svg || '';
       if (linkText) linkText.textContent = url;
       if (linkRow) linkRow.classList.toggle('hidden', !url);
@@ -233,8 +235,43 @@
     });
   }
 
+  /* Deterministic attachment-type pick for a father/mother slot
+     (Group B-2): score every loaded type by name, never "first
+     match wins". Priority: birth registration/certificate >
+     national ID > any other father/mother type. Ties break by
+     shorter name, then lower id — same list, same answer, always.
+     options: [{id, name}] from the form's loaded type list. */
+  function pickType(options, slot) {
+    var word = slot === 'father' ? 'পিতা' : 'মাতা';
+    var other = slot === 'father' ? 'মাতা' : 'পিতা';
+    var enWord = slot === 'father' ? 'father' : 'mother';
+    var best = null;
+    (options || []).forEach(function (o) {
+      var id = Number(o && o.id) || 0;
+      var name = String((o && o.name) || '').trim();
+      if (!id || !name) return;
+      var low = name.toLowerCase();
+      if (name.indexOf(word) === -1 && low.indexOf(enWord) === -1) return;
+      var score = 10;
+      if (name.indexOf('জন্ম নিবন্ধন') !== -1 || name.indexOf('জন্ম সনদ') !== -1
+        || name.indexOf('জন্মনিবন্ধন') !== -1 || low.indexOf('birth') !== -1) score += 100;
+      else if (name.indexOf('জাতীয় পরিচয়') !== -1 || name.indexOf('পরিচয়পত্র') !== -1
+        || name.indexOf('এনআইডি') !== -1 || low.indexOf('nid') !== -1
+        || low.indexOf('national id') !== -1) score += 60;
+      if (name.indexOf(other) !== -1) score -= 50;
+      var cand = { id: id, name: name, score: score };
+      if (!best || cand.score > best.score
+        || (cand.score === best.score && cand.name.length < best.name.length)
+        || (cand.score === best.score && cand.name.length === best.name.length && cand.id < best.id)) {
+        best = cand;
+      }
+    });
+    return best;
+  }
+
   window.ClaudeDraft = {
     init: init,
+    pickType: pickType,
     create: function () {
       create(cfg && cfg.buttonId ? document.getElementById(cfg.buttonId) : null);
     },

@@ -182,7 +182,7 @@ $drUpdated = bd_bn($drUpdatedDt->format('j') . ' ' . $drBnMonths[(int) $drUpdate
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=31">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=32">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -278,6 +278,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         <span class="card-sub">জন্ম ও সংশোধন মিলিয়ে সর্বোচ্চ <?php echo bd_bn(BD_DRAFT_LIMIT); ?>টি · মেয়াদ শেষ সেভের পর ১ মাস</span>
       </div>
       <div class="card-body">
+        <div class="claude-banner hidden" id="drClaudeBanner" role="status" aria-live="polite"><span class="mi" aria-hidden="true">auto_awesome</span><span id="drClaudeBannerText">Muse থেকে তথ্য এসেছে</span><a class="btn btn-main btn-sm claude-banner-open" id="drClaudeOpen" href="form.php"><span class="mi" aria-hidden="true">folder_open</span>খসড়া খুলুন</a><button type="button" class="x" id="drClaudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
         <div class="bd-drafts-page-tools">
           <label class="bd-draft-search"><span class="mi" aria-hidden="true">search</span><input type="search" id="drSearch" placeholder="নাম দিয়ে খুঁজুন" autocomplete="off" aria-label="খসড়া খুঁজুন"></label>
           <div class="bd-drafts-filters" role="group" aria-label="খসড়ার ধরন">
@@ -377,7 +378,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 })();
 </script>
 <script src="assets/bdris-shell.js?v=2"></script>
-<script src="assets/claude-draft.js?v=2"></script>
+<script src="assets/claude-draft.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -395,7 +396,7 @@ function toast(msg,isErr){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){toastEl.classList.remove('show')},3600);
 }
-var drafts=[],count=0,limit=<?php echo (int) BD_DRAFT_LIMIT; ?>,filter='',pendingDelete=null;
+var drafts=[],count=0,limit=<?php echo (int) BD_DRAFT_LIMIT; ?>,filter='',pendingDelete=null,receivedId=0;
 function api(action,data){
   var fd=new FormData();fd.set('csrf_token',CSRF);
   Object.keys(data||{}).forEach(function(k){fd.set(k,data[k])});
@@ -418,7 +419,7 @@ function cardHtml(d){
   if(d.office)meta.push(esc(d.office));
   meta.push('শেষ সেভ: '+esc(stamp(d.updated_ts)));
   meta.push('<span class="bd-draft-days'+(d.warn?' is-warn':'')+'">মেয়াদ বাকি '+bn(d.days_left)+' দিন</span>');
-  return '<div class="bd-draft-card"><div class="bd-draft-main"><div class="bd-draft-name">'
+  return '<div class="bd-draft-card" data-dr-card="'+d.id+'"><div class="bd-draft-main"><div class="bd-draft-name">'
     +'<span class="bd-draft-kind is-'+esc(d.kind)+'">'+kindLabel+'</span>'+esc(d.title||'নামহীন খসড়া')
     +'</div><div class="bd-draft-meta">'+meta.join(' · ')+'</div></div>'
     +'<div class="bd-draft-actions">'
@@ -437,6 +438,10 @@ function render(){
     return;
   }
   box.innerHTML=rows.map(cardHtml).join('');
+  if(receivedId){
+    var hit=box.querySelector('[data-dr-card="'+receivedId+'"]');
+    if(hit)hit.classList.add('is-claude-received');
+  }
   box.querySelectorAll('[data-dr-delete]').forEach(function(b){
     b.addEventListener('click',function(){
       var id=Number(b.getAttribute('data-dr-delete'));
@@ -482,13 +487,34 @@ document.getElementById('drConfirmGo').addEventListener('click',function(){
   });
 });
 load();
+/* Group B-1: data arriving while on the drafts page shows a
+   banner with the draft name + one-tap open (not just a toast),
+   and highlights the card. Polling continues with the modal
+   closed, so this fires either way. */
+function showReceivedBanner(j){
+  receivedId=Number(j&&j.draft_id)||receivedId;
+  var banner=document.getElementById('drClaudeBanner');
+  var text=document.getElementById('drClaudeBannerText');
+  var open=document.getElementById('drClaudeOpen');
+  if(!banner||!receivedId)return;
+  var name=(j&&j.draft_title)||'';
+  var pending=Number(j&&j.pending_files||0);
+  text.textContent='Muse থেকে তথ্য এসেছে'+(name?' — '+name:'')
+    +(pending>0?' ('+bn(pending)+'টি ছবি নিশ্চিতের অপেক্ষায়)':'');
+  open.href=((j&&j.draft_kind)==='correction'?'correction.php':'form.php')+'?draft='+receivedId;
+  banner.classList.remove('hidden');
+  render();
+}
+document.getElementById('drClaudeBannerX').addEventListener('click',function(){
+  document.getElementById('drClaudeBanner').classList.add('hidden');
+});
 if(window.ClaudeDraft){
   ClaudeDraft.init({
     csrf:CSRF, buttonId:'claudeSendBtn', toast:toast,
     onCreated:function(){ load(); },
     onReceived:function(j,first){
       load();
-      if(first) toast('Muse থেকে তথ্য এসেছে — খসড়াটি খুলে দেখুন');
+      showReceivedBanner(j);
     },
     onCancelled:function(){ load(); },
     onExpire:function(){ load(); }

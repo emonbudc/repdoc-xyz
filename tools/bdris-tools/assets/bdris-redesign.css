@@ -1287,3 +1287,8 @@ html.bt-rail .bt-draft-badge{display:none}
 .claude-banner .x .mi{font-size:18px}
 .claude-thumb a{display:block;border-radius:8px}
 .claude-thumb a:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
+.claude-banner .claude-banner-open{margin-left:auto;flex:0 0 auto;min-height:44px}
+.claude-banner .claude-banner-open + .x{margin-left:0}
+.claude-thumb-type{margin-top:6px;font-size:12px;font-weight:700;line-height:1.5;color:#5b6579;overflow-wrap:anywhere}
+.bd-draft-card.is-claude-received{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+@media(max-width:520px){.claude-banner{flex-wrap:wrap}.claude-banner .claude-banner-open{margin-left:0}}

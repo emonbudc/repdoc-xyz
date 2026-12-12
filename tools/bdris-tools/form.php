@@ -2234,7 +2234,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=31">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=32">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -3066,7 +3066,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 </div>
 
 <script src="assets/bdris-drafts.js?v=2"></script>
-<script src="assets/claude-draft.js?v=2"></script>
+<script src="assets/claude-draft.js?v=3"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -3168,6 +3168,7 @@ async function loadTypes(){
   toast(e.message,true);
  }finally{
   if(seq===typesSeq){
+   document.dispatchEvent(new CustomEvent('bd:types-loaded'));
    sel.disabled=false;sel.removeAttribute('aria-busy');
    if(wrap)wrap.classList.remove('is-loading');
    if(typesLockedUp&&upBtn){upBtn.disabled=false;typesLockedUp=false}
@@ -3907,6 +3908,11 @@ if(window.ClaudeDraft){
   const b=document.getElementById('claudeBanner'),t=document.getElementById('claudeBannerText');
   if(!b)return; if(t&&msg)t.textContent=msg; b.classList.remove('hidden');
  }
+ function cdTypeOptions(){
+  const sel=document.getElementById('attachmentType');
+  return sel?Array.from(sel.options).filter(function(o){return o.value})
+   .map(function(o){return{id:Number(o.value),name:o.textContent.trim()}}):[];
+ }
  function cdRenderPending(){
   const card=document.getElementById('claudePending'),box=document.getElementById('claudeThumbs');
   const pending=cdFiles.filter(function(f){return f.status==='pending'});
@@ -3936,7 +3942,13 @@ if(window.ClaudeDraft){
      cdRenderPending();toast('ছবিটি বাদ দেওয়া হয়েছে');
     }catch(e){setBusy(rej,false);toast(e.message||'বাদ দেওয়া যায়নি',true)}
    });
-   cap.appendChild(rej);wrap.appendChild(cap);box.appendChild(wrap);
+   cap.appendChild(rej);wrap.appendChild(cap);
+   /* Group B-2: show which attachment type this photo will be
+      confirmed as, so the owner sees it before confirming. */
+   const picked=ClaudeDraft.pickType(cdTypeOptions(),f.slot);
+   const typeLine=document.createElement('div');typeLine.className='claude-thumb-type';
+   typeLine.textContent=picked?('ধরন: '+picked.name):'ধরন: জন্ম তারিখ দিলে আসবে';
+   wrap.appendChild(typeLine);box.appendChild(wrap);
   });
   const ct=document.getElementById('claudeConfirmText');
   if(ct)ct.textContent='সব ছবি নিশ্চিত করুন ('+cdBn(pending.length)+'টি)';
@@ -4019,10 +4031,8 @@ if(window.ClaudeDraft){
  if(cdConfirmBtn)cdConfirmBtn.addEventListener('click',async function(){
   if(cdConfirmBtn.disabled)return;
   if(!cdDraftId&&window.BdDrafts)cdDraftId=BdDrafts.currentId();
-  const sel=document.getElementById('attachmentType');
-  const opts=sel?Array.from(sel.options).filter(function(o){return o.value}):[];
-  const findType=function(word){const o=opts.find(function(x){return x.textContent.indexOf(word)>=0});return o?{id:Number(o.value),name:o.textContent.trim()}:null};
-  const father=findType('পিতা'),mother=findType('মাতা');
+  const opts=cdTypeOptions();
+  const father=ClaudeDraft.pickType(opts,'father'),mother=ClaudeDraft.pickType(opts,'mother');
   const pending=cdFiles.filter(function(f){return f.status==='pending'});
   if(!pending.length){toast('নিশ্চিত করার মতো ছবি নেই',true);return}
   if((pending.some(function(f){return f.slot==='father'})&&!father)
@@ -4053,6 +4063,7 @@ if(window.ClaudeDraft){
  });
  /* Opened a Muse draft (or reloaded mid-flow): surface pending
     files / unacknowledged data once. */
+ document.addEventListener('bd:types-loaded',function(){cdRenderPending()});
  setTimeout(function(){
   const id=window.BdDrafts?BdDrafts.currentId():0;
   if(id>0){cdDraftId=id;ClaudeDraft.status(id).then(function(st){cdHandleStatus(st,false)}).catch(function(){})}

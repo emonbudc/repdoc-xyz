@@ -8,7 +8,7 @@ declare(strict_types=1);
  *  - Template files (PSD / AI / Word / Excel) download free behind a
  *    short ad gate — see the download endpoints.
  *  - Generators are paid: a time-based subscription (default plans:
- *    1 month ৳300, 6 months ৳700, 1 year ৳1000). Payment is manual
+ *    1 month ৳499, 6 months ৳899, 1 year ৳1299). Payment is manual
  *    bKash: the user sends money, submits the transaction ID on
  *    public/subscribe/, and an admin approves it in
  *    admin/subscriptions.php, which grants the months.
@@ -35,9 +35,9 @@ if (!function_exists('repdoc_subscription_default_plans')) {
     function repdoc_subscription_default_plans(): array
     {
         return [
-            ['key' => 'monthly', 'label' => 'মাসিক',   'months' => 1,  'price' => 500],
-            ['key' => 'half',    'label' => '৬ মাস',   'months' => 6,  'price' => 950],
-            ['key' => 'yearly',  'label' => '১ বছর',   'months' => 12, 'price' => 1450],
+            ['key' => 'monthly', 'label' => 'মাসিক',   'months' => 1,  'price' => 499],
+            ['key' => 'half',    'label' => '৬ মাস',   'months' => 6,  'price' => 899],
+            ['key' => 'yearly',  'label' => '১ বছর',   'months' => 12, 'price' => 1299],
         ];
     }
 }
@@ -85,14 +85,16 @@ if (!function_exists('repdoc_subscription_settings')) {
                             $defaults['plans'] = repdoc_subscription_default_plans();
                             repdoc_subscription_save_settings($defaults);
                         }
-                        // Price change (owner, 2026-12-12): stored legacy
-                        // 300/700/1000 duration plans move to 500/950/1450.
-                        // Only the exact legacy set migrates; admin-custom
-                        // prices are left untouched. Existing grants keep
-                        // their expiry.
+                        // Price changes (owner, 2026-12-12): stored legacy
+                        // 300/700/1000 and short-lived 500/950/1450 sets
+                        // move to 499/899/1299. Only exact known sets
+                        // migrate; admin-custom prices are left untouched.
+                        // Existing grants keep their expiry.
                         $byKey = [];
                         foreach ($plans as $pl) $byKey[(string) $pl['key']] = (int) $pl['price'];
-                        if (($byKey['monthly'] ?? null) === 300 && ($byKey['half'] ?? null) === 700 && ($byKey['yearly'] ?? null) === 1000 && count($plans) === 3) {
+                        $knownSets = [[300, 700, 1000], [500, 950, 1450]];
+                        $currentSet = [$byKey['monthly'] ?? null, $byKey['half'] ?? null, $byKey['yearly'] ?? null];
+                        if (count($plans) === 3 && in_array($currentSet, $knownSets, true)) {
                             $defaults['plans'] = repdoc_subscription_default_plans();
                             repdoc_subscription_save_settings($defaults);
                         }

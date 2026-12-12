@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * Repdoc — generator subscription: plans, manual-bKash payment, status.
  *
- * The form-based generators run on a subscription (monthly ৳500,
- * 6 months ৳950, 1 year ৳1450 by default — admin/subscriptions.php owns
+ * The form-based generators run on a subscription (monthly ৳499,
+ * 6 months ৳899, 1 year ৳1299 by default — admin/subscriptions.php owns
  * the prices). The user sends money to the bKash number shown here,
  * submits the transaction ID, and an admin approves it; approval
  * grants the months (src/subscription.php). Template downloads stay

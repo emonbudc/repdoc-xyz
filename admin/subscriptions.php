@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Business model (owner decision, 2026-11-24): template files are free
  * behind a short ad gate; the form-based generators run on a
- * subscription — monthly ৳300, 6 months ৳700, 1 year ৳1000 by default.
+ * subscription — monthly ৳499, 6 months ৳899, 1 year ৳1299 by default.
  * Payment is manual bKash: the user submits the transaction ID on
  * public/subscribe/, the request lands here, and approving it grants
  * the months (src/subscription.php, subscription_grants ledger).

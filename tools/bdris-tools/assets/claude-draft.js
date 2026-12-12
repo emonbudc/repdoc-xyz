@@ -23,7 +23,13 @@
 
   function toast(msg, isErr) { if (cfg && cfg.toast) cfg.toast(msg, !!isErr); }
 
+  /* Token comes from the shared BdCsrf store at call time — never
+     a page-load copy. Autosave/polling rotate the single-use
+     token, so a frozen copy dies after two rotations and the
+     button reported "নিরাপত্তা টোকেন মেলেনি". BdCsrf.post also
+     retries a CSRF failure once with a fresh token, silently. */
   function api(action, data) {
+    if (window.BdCsrf) return window.BdCsrf.post(action, data);
     var fd = new FormData();
     fd.set('csrf_token', cfg.csrf);
     Object.keys(data || {}).forEach(function (k) { fd.set(k, data[k]); });
@@ -113,8 +119,15 @@
       creating = false;
       setBusy(btn, false);
       if (!j || !j.ok) {
-        toast((j && j.message) || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন', true);
         if (cfg && cfg.onCount && j && typeof j.count === 'number') cfg.onCount(j.count, j.limit);
+        /* A CSRF failure already retried silently inside BdCsrf;
+           reaching here means it truly failed — offer a retry in
+           a popup, not just a toast that is easy to miss. Limit /
+           disabled answers are final, no retry button for those. */
+        var msg = (j && j.message) || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন';
+        var finalCode = j && (j.code === 'limit' || j.code === 'disabled');
+        if (!finalCode && cfg && cfg.onError) cfg.onError(msg, function () { create(btn); });
+        else toast(msg, true);
         return;
       }
       draftId = Number(j.draft_id) || 0;
@@ -138,7 +151,9 @@
     }).catch(function (e) {
       creating = false;
       setBusy(btn, false);
-      toast(e.message || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন', true);
+      var msg = e.message || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন';
+      if (cfg && cfg.onError) cfg.onError(msg, function () { create(btn); });
+      else toast(msg, true);
     });
   }
 
@@ -184,6 +199,7 @@
 
   function init(config) {
     cfg = config || {};
+    if (window.BdCsrf && cfg.csrf) window.BdCsrf.init(cfg.csrf);
     modal = document.getElementById('claudeModal');
     if (!modal) return;
     qrEl = document.getElementById('claudeQr');

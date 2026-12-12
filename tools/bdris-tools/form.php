@@ -3065,8 +3065,9 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
     </div>
 </div>
 
-<script src="assets/bdris-drafts.js?v=2"></script>
-<script src="assets/claude-draft.js?v=3"></script>
+<script src="assets/bd-csrf.js?v=1"></script>
+<script src="assets/bdris-drafts.js?v=3"></script>
+<script src="assets/claude-draft.js?v=4"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -3957,9 +3958,9 @@ if(window.ClaudeDraft){
  async function cdApplyData(st){
   if(cdApplying||!cdDraftId)return;cdApplying=true;
   try{
-   const fd=new FormData();fd.set('csrf_token',CD_CSRF);fd.set('id',String(cdDraftId));
-   const r=await fetch('drafts.php?action=get',{method:'POST',headers:{'Accept':'application/json'},body:fd});
-   const j=await r.json().catch(function(){return null});
+   /* Shared token store + silent CSRF retry — the frozen
+      page-load token died after two autosave/poll rotations. */
+   const j=window.BdCsrf?await BdCsrf.post('get',{id:String(cdDraftId)}).catch(function(){return null}):null;
    if(j&&j.ok&&j.draft){
     const before={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e)before[id]=e.value});
     applyDraft({fields:j.draft.fields||{},at:(j.draft.updated_ts||0)*1000});
@@ -4002,6 +4003,13 @@ if(window.ClaudeDraft){
  ClaudeDraft.init({
   csrf:CD_CSRF,buttonId:'claudeSendBtn',
   toast:function(m,e){toast(m,e)},
+  onError:function(msg,retry){
+   openActionConfirm({
+    title:'লিংক তৈরি করা যায়নি',message:msg,
+    goLabel:'আবার চেষ্টা করুন',goIcon:'refresh',icon:'error',
+    returnFocus:document.getElementById('claudeSendBtn')
+   },function(){retry()});
+  },
   onCreated:function(id){cdDraftId=id;cdFiles=[];cdRenderPending();
    if(window.BdDrafts)BdDrafts.setCurrent(id,Math.floor(Date.now()/1000));},
   onReceived:function(st,first){cdDraftId=Number(st.draft_id)||cdDraftId;cdHandleStatus(st,first)},

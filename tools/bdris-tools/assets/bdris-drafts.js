@@ -51,15 +51,36 @@
     }
   }
 
+  /* Token from the shared BdCsrf store at call time (see
+     bd-csrf.js): a page-load copy goes stale after two rotations
+     from autosave/polling and every later call failed CSRF.
+     BdCsrf.post adopts each fresh token and retries a CSRF
+     failure once, silently — autosave stays silent. Pages that
+     do not load bd-csrf.js fall back to adopting into cfg.csrf. */
   function api(action, data) {
-    var fd = new FormData();
-    fd.set('csrf_token', cfg.csrf);
-    Object.keys(data || {}).forEach(function (k) { fd.set(k, data[k]); });
-    return fetch('drafts.php?action=' + encodeURIComponent(action), {
-      method: 'POST', headers: { 'Accept': 'application/json' }, body: fd
-    }).then(function (r) {
-      return r.json().catch(function () { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); })
-        .then(function (j) { return j; });
+    if (window.BdCsrf) return window.BdCsrf.post(action, data);
+    var attempt = function () {
+      var fd = new FormData();
+      fd.set('csrf_token', (window.BdCsrf && window.BdCsrf.get()) || cfg.csrf);
+      Object.keys(data || {}).forEach(function (k) { fd.set(k, data[k]); });
+      return fetch('drafts.php?action=' + encodeURIComponent(action), {
+        method: 'POST', headers: { 'Accept': 'application/json' }, body: fd
+      }).then(function (r) {
+        var fresh = r.headers.get('X-CSRF-Token');
+        if (fresh) cfg.csrf = fresh;
+        return r.json().catch(function () { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); });
+      });
+    };
+    return attempt().then(function (j) {
+      if (j && j.code === 'csrf') {
+        return fetch('drafts.php?action=csrf', { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (t) {
+            if (t && t.csrf_token) cfg.csrf = t.csrf_token;
+            return attempt();
+          });
+      }
+      return j;
     });
   }
 
@@ -125,7 +146,7 @@
     if (currentId === 0 && limitHit) return;
     try {
       var fd = new FormData();
-      fd.set('csrf_token', cfg.csrf);
+      fd.set('csrf_token', (window.BdCsrf && window.BdCsrf.get()) || cfg.csrf);
       fd.set('kind', cfg.kind);
       fd.set('id', String(currentId));
       fd.set('base_ts', String(currentTs));
@@ -268,6 +289,7 @@
 
   function init(config) {
     cfg = config;
+    if (window.BdCsrf && cfg.csrf) window.BdCsrf.init(cfg.csrf);
     readCurrent();
     if (cfg.initialId) {
       currentId = Number(cfg.initialId) || 0;

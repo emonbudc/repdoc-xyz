@@ -53,9 +53,16 @@ if ($drAction === 'claude_thumb') {
     exit;
 }
 
+if ($drAction === 'csrf') {
+    // Fresh-token fetch for the silent CSRF retry (generator
+    // pattern): login guard above already ran; returning the
+    // session's own current token, no rotation.
+    dr_json(['ok' => true, 'csrf_token' => csrf_token()]);
+}
+
 if ($drAction !== '') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify_request()) {
-        dr_json(['ok' => false, 'code' => 'csrf', 'message' => 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'], 403);
+        dr_json(['ok' => false, 'code' => 'csrf', 'message' => 'নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।'], 403);
     }
     if ($drAction === 'list') {
         $kind = (string) ($_POST['kind'] ?? '');
@@ -322,6 +329,17 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     </div>
   </div>
 </div>
+<div class="bd-modal-overlay" id="drErrPop" hidden>
+  <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="drErrTitle">
+    <span class="err-pop-icon" aria-hidden="true"><span class="mi">error</span></span>
+    <h3 class="bd-modal-title" id="drErrTitle">লিংক তৈরি করা যায়নি</h3>
+    <p class="bd-modal-msg" id="drErrMsg"></p>
+    <div class="bd-modal-actions">
+      <button type="button" class="btn btn-ghost" id="drErrBack">বাতিল</button>
+      <button type="button" class="btn btn-main" id="drErrGo"><span class="mi" aria-hidden="true">refresh</span>আবার চেষ্টা করুন</button>
+    </div>
+  </div>
+</div>
 <style>
 .err-pop-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fdecec;color:#dc2626;margin:0 auto 12px}
 .err-pop-icon .mi{font-size:28px}
@@ -378,7 +396,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 })();
 </script>
 <script src="assets/bdris-shell.js?v=2"></script>
-<script src="assets/claude-draft.js?v=3"></script>
+<script src="assets/bd-csrf.js?v=1"></script>
+<script src="assets/claude-draft.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -397,7 +416,11 @@ function toast(msg,isErr){
   toastTimer=setTimeout(function(){toastEl.classList.remove('show')},3600);
 }
 var drafts=[],count=0,limit=<?php echo (int) BD_DRAFT_LIMIT; ?>,filter='',pendingDelete=null,receivedId=0;
+if(window.BdCsrf)BdCsrf.init(CSRF);
 function api(action,data){
+  /* Shared token store: adopts every fresh token, retries a
+     CSRF failure once silently (see assets/bd-csrf.js). */
+  if(window.BdCsrf)return BdCsrf.post(action,data);
   var fd=new FormData();fd.set('csrf_token',CSRF);
   Object.keys(data||{}).forEach(function(k){fd.set(k,data[k])});
   return fetch('drafts.php?action='+encodeURIComponent(action),{method:'POST',headers:{'Accept':'application/json'},body:fd})
@@ -508,9 +531,23 @@ function showReceivedBanner(j){
 document.getElementById('drClaudeBannerX').addEventListener('click',function(){
   document.getElementById('drClaudeBanner').classList.add('hidden');
 });
+var drErrRetry=null;
+document.getElementById('drErrBack').addEventListener('click',function(){
+  document.getElementById('drErrPop').hidden=true;drErrRetry=null;
+});
+document.getElementById('drErrGo').addEventListener('click',function(){
+  document.getElementById('drErrPop').hidden=true;
+  var fn=drErrRetry;drErrRetry=null;if(fn)fn();
+});
 if(window.ClaudeDraft){
   ClaudeDraft.init({
     csrf:CSRF, buttonId:'claudeSendBtn', toast:toast,
+    onError:function(msg,retry){
+      document.getElementById('drErrMsg').textContent=msg;
+      drErrRetry=retry;
+      document.getElementById('drErrPop').hidden=false;
+      document.getElementById('drErrGo').focus();
+    },
     onCreated:function(){ load(); },
     onReceived:function(j,first){
       load();

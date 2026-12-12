@@ -378,7 +378,7 @@ if (!function_exists('bd_sidebar_link')) {
      * find/ and find-v2/. Rendered next to "সংরক্ষিত আবেদন" on every
      * BDRIS Tools page.
      */
-    function bd_sidebar_link(string $prefix = '', bool $active = false): string
+    function bd_sidebar_link(string $prefix = '', bool $active = false, bool $villageActive = false): string
     {
         $uid = function_exists('bt_my_user_id') ? bt_my_user_id() : 0;
         if ($uid <= 0 && function_exists('current_user')) {
@@ -389,7 +389,10 @@ if (!function_exists('bd_sidebar_link')) {
         $badge = '<span class="bt-draft-badge" data-bd-count>' . bd_bn($count) . '/' . bd_bn(BD_DRAFT_LIMIT) . '</span>';
         return '<a class="bt-link' . ($active ? ' is-active' : '') . '" href="' . $prefix . 'drafts.php"'
             . ($active ? ' aria-current="page"' : '')
-            . '><span class="mi" aria-hidden="true">drafts</span><span class="bt-link-label">খসড়া</span>' . $badge . '</a>';
+            . '><span class="mi" aria-hidden="true">drafts</span><span class="bt-link-label">খসড়া</span>' . $badge . '</a>'
+            . '<a class="bt-link' . ($villageActive ? ' is-active' : '') . '" href="' . $prefix . 'village-settings.php"'
+            . ($villageActive ? ' aria-current="page"' : '')
+            . '><span class="mi" aria-hidden="true">settings</span><span class="bt-link-label">গ্রাম সেটিংস</span></a>';
     }
 }
 

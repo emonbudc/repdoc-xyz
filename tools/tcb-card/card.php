@@ -13,6 +13,8 @@ tcb_require(['captcha_key', 'captcha_answer'], 'captcha.php');
 
 $error = null;
 $searchDebug = null;
+$qrNid = '';
+$benId = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $qrNid = trim((string) ($_POST['qr_nid_number'] ?? ''));
@@ -68,12 +70,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
 
-            // ব্যর্থ — ছবি মুছে ক্যাপচা আবার নিতে বলা (অ্যাপও সার্চের পর ক্যাপচা রিফ্রেশ করে)
+            // ব্যর্থ — ছবি মুছে ফেলা হয় (আপলোড .htaccess-এ বন্ধ থাকে),
+            // কিন্তু ক্যাপচা বাঁচিয়ে রাখা হয় (P1-৪): সার্চের ভুল বেশিরভাগ
+            // সময় NID/Beneficiary ID-তে হয়, ক্যাপচায় নয় — তাই আবার
+            // চেষ্টায় ক্যাপচা নতুন করে নিতে হয় না। সার্ভার key একবার
+            // ব্যবহারের পর বাতিল করলে পরের চেষ্টা ক্যাপচা-ভুল দেখাবে,
+            // তখন "ক্যাপচা আবার নিন" (refresh) থেকে নতুন ক্যাপচা নিতে হবে।
+            // টাইপ করা মানগুলোও ফিরিয়ে বসানো হয় (P1-৫) — নিচে দেখুন।
             @unlink($cardPath);
             if ($sendPath !== $cardPath) {
                 @unlink($sendPath);
             }
-            unset($_SESSION['captcha_key'], $_SESSION['captcha_img'], $_SESSION['captcha_img_mime'], $_SESSION['captcha_answer']);
             $searchDebug = ['http' => (int) ($result['http'] ?? 0), 'raw' => (string) ($result['raw'] ?? '')];
             $error = tcb_server_message($result, 'কার্ড খুঁজে পাওয়া যায়নি। তথ্য মিলিয়ে আবার চেষ্টা করুন।');
             if (!empty($result['error'])) {
@@ -86,8 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 tcb_page_head('কার্ডের ছবি ও তথ্য', 3);
 tcb_show_flash();
 if ($error !== null) {
-    echo '<div class="alert">' . h($error) . '</div>';
-    echo '<p><a class="btn secondary" href="captcha.php">ক্যাপচা আবার নিন →</a></p>';
+    echo '<div class="alert" role="alert" tabindex="-1" id="tcb_alert">' . h($error) . '</div>';
+    echo '<p><a class="btn secondary" href="captcha.php?refresh=1">ক্যাপচা আবার নিন →</a></p>';
     if ($searchDebug !== null) {
         echo '<details class="card"><summary>সার্ভারের আসল উত্তর (HTTP ' . $searchDebug['http'] . ')</summary>'
             . '<pre style="white-space:pre-wrap;word-break:break-all;font-size:12px">'
@@ -97,25 +104,30 @@ if ($error !== null) {
 ?>
 <div class="card">
   <form method="post" action="card.php" enctype="multipart/form-data">
-    <label>কার্ডের ছবি</label>
+    <label for="card_image">কার্ডের ছবি</label>
     <div class="btn-row">
-      <button class="btn" type="button" data-file-target="card_image" data-file-mode="capture"><span class="material-icons">photo_camera</span> ক্যামেরায় ছবি তোলো</button>
-      <button class="btn secondary" type="button" data-file-target="card_image" data-file-mode="upload"><span class="material-icons">upload_file</span> গ্যালারি থেকে আপলোড করো</button>
+      <button class="btn" type="button" data-file-target="card_image" data-file-mode="capture"><span class="material-icons" aria-hidden="true">photo_camera</span> ক্যামেরায় ছবি তোলো</button>
+      <button class="btn secondary" type="button" data-file-target="card_image" data-file-mode="upload"><span class="material-icons" aria-hidden="true">upload_file</span> গ্যালারি থেকে আপলোড করো</button>
     </div>
     <input type="file" id="card_image" name="card_image" accept="image/*" class="file-hidden" required>
     <p class="hint">দুটোভাবেই দিতে পারবেন — ক্যামেরায় তুলে, বা গ্যালারি/ফাইল থেকে। কার্ডটি পরিষ্কারভাবে, আলোতে তুলুন। JPG/PNG, সর্বোচ্চ ৫ MB।</p>
     <p class="file-name" id="card_file_name"></p>
     <img id="card_preview" class="preview" alt="কার্ডের ছবির প্রিভিউ">
-    <p class="hint" id="qr_note">ছবি দিলেই QR ও বারকোড পড়ে কার্ড স্বয়ংক্রিয়ভাবে খুঁজে পরের ধাপে নিয়ে যাওয়া হবে — কিছু লিখতে হবে না।</p>
+    <p class="hint" id="qr_note">ছবি দিলে QR ও বারকোড পড়ে তথ্য ভরে দেওয়া হবে — মিলিয়ে দেখে 'কার্ড খুঁজুন' চাপুন।</p>
 
-    <div id="manual_fields" style="display:none">
+    <?php
+    // সার্চ/যাচাই ব্যর্থ হলে হাতে-লেখার ঘর খোলা থাকে, আগের মানসহ (P1-৫)।
+    $showManual = $error !== null || $qrNid !== '' || $benId !== '';
+    $errAttrs = $error !== null ? ' aria-invalid="true" aria-describedby="tcb_alert"' : '';
+    ?>
+    <div id="manual_fields"<?= $showManual ? '' : ' style="display:none"' ?>>
       <label for="qr_nid_number">QR-এর লেখা (পুরো স্ট্রিং)</label>
       <input type="text" id="qr_nid_number" name="qr_nid_number"
-             placeholder="QR-এর পুরো লেখা, কমাসহ">
+             placeholder="QR-এর পুরো লেখা, কমাসহ" value="<?= h($qrNid) ?>"<?= $errAttrs ?>>
 
       <label for="beneficiary_id">Beneficiary ID</label>
       <input type="text" id="beneficiary_id" name="beneficiary_id"
-             placeholder="কার্ডের নিচের বারকোডের নম্বর">
+             placeholder="কার্ডের নিচের বারকোডের নম্বর" value="<?= h($benId) ?>"<?= $errAttrs ?>>
       <p class="hint">কার্ডের নিচের 1D বারকোড (কালো দাগের স্ট্রিপ) থেকে আসে — ছাপা ফ্যামিলি কার্ড নম্বর নয়।</p>
 
       <button class="btn" type="submit">কার্ড খুঁজুন →</button>
@@ -123,4 +135,4 @@ if ($error !== null) {
   </form>
 </div>
 <?php
-tcb_page_foot();
+tcb_page_foot(3);

@@ -3,8 +3,9 @@
  *
  * কাজ: ছবির প্রিভিউ, ক্যামেরা/আপলোড বোতাম, কার্ডের ছবি বাছলে QR
  * পড়া (jsQR, CDN থেকে) ও কার্ডের নিচের Code 128 বারকোড থেকে
- * Beneficiary ID পড়া (ZXing, CDN থেকে) — দুটো মিললে ফর্ম নিজে
- * থেকেই সাবমিট হয়।
+ * Beneficiary ID পড়া (ZXing, CDN থেকে) — দুটো মিললে মানগুলো
+ * হাতে-লেখার ঘরে ভরে দেখানো হয়, ব্যবহারকারী মিলিয়ে নিজে সাবমিট
+ * করে (আগে নিজে থেকেই সাবমিট হতো — P1-৬-এ বদলানো হয়েছে)।
  * সব লিসেনার document-এ delegation দিয়ে বাঁধা, যাতে AJAX-এ
  * (flow.js) ধাপের HTML বদলে গেলেও হ্যান্ডলারগুলো কাজ করে।
  * কোনো গোপন কোড বা সার্ভার-কল এখানে নেই — সব API কল PHP দিয়ে হয়।
@@ -192,13 +193,19 @@
         benFilled = true;
       }
 
-      // দুটোই পাওয়া গেলে নিজে থেকেই সাবমিট — পরের ধাপে চলে যাবে
+      // দুটোই পাওয়া গেলে হাতে-লেখার ঘর খুলে মানগুলো দেখানো হয় —
+      // ব্যবহারকারী মিলিয়ে দেখে নিজে "কার্ড খুঁজুন" চাপবে (P1-৬)।
+      // আগে এখানে নিজে থেকেই সাবমিট হতো — একটা সংখ্যা ভুল পড়লে
+      // ব্যবহারকারী দেখতেই পেত না, সার্চ ব্যর্থ হয়ে পুরো ফ্লো
+      // আবার শুরু করতে হতো।
       if (qrFilled && benFilled) {
-        if (qrNote) qrNote.textContent = 'কার্ড পাওয়া গেছে — যাচাই করে পরের ধাপে নেওয়া হচ্ছে…';
-        var form = qrInput.form;
-        if (form) {
-          if (form.requestSubmit) form.requestSubmit();
-          else form.submit();
+        if (qrNote) qrNote.textContent = 'QR ও বারকোড পড়া হয়েছে — নিচের তথ্য মিলিয়ে দেখে "কার্ড খুঁজুন" চাপুন।';
+        var manual = document.getElementById('manual_fields');
+        if (manual) {
+          manual.style.display = '';
+          var submitBtn = manual.querySelector('button[type="submit"]');
+          if (submitBtn) submitBtn.focus();
+          manual.scrollIntoView({ block: 'nearest' });
         }
         return;
       }

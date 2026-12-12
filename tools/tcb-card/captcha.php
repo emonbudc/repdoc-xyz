@@ -76,7 +76,7 @@ if (empty($_SESSION['captcha_key']) || empty($_SESSION['captcha_img'])) {
 tcb_page_head('ক্যাপচা যাচাই', 2);
 tcb_show_flash();
 if ($error !== null) {
-    echo '<div class="alert">' . h($error) . '</div>';
+    echo '<div class="alert" role="alert" tabindex="-1" id="tcb_alert">' . h($error) . '</div>';
 }
 ?>
 <div class="card">
@@ -88,11 +88,11 @@ if ($error !== null) {
   <form method="post" action="captcha.php" autocomplete="off">
     <label for="captcha">যোগফল</label>
     <input type="text" id="captcha" name="captcha" inputmode="numeric"
-           placeholder="যেমন: ১২" required autofocus>
+           placeholder="যেমন: ১২" required autofocus<?= $error !== null ? ' aria-invalid="true" aria-describedby="tcb_alert"' : '' ?>>
     <p class="hint">ছবিটি পরিষ্কার না হলে নতুন ক্যাপচা নিন।</p>
     <button class="btn" type="submit">পরের ধাপ →</button>
     <a class="btn secondary" href="captcha.php?refresh=1">নতুন ক্যাপচা</a>
   </form>
 </div>
 <?php
-tcb_page_foot();
+tcb_page_foot(2);

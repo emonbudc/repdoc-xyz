@@ -41,6 +41,20 @@
     if (!next || !cur) return false;
     cur.innerHTML = next.innerHTML;
     if (doc.title) document.title = doc.title;
+    // হিরো (H1 + "ধাপ X / ৬") #tcb_main-এর বাইরে থাকে, তাই সোয়াপে
+    // সেটা বদলাত না — ধাপ বদলালে হিরো আগের ধাপেরটাই দেখাত (P1-১)।
+    // নতুন পাতার হিরো থেকে শিরোনাম আর কাউন্টার এখানে মিলিয়ে নেওয়া হয়।
+    var nextTitle = doc.querySelector('.hero h1');
+    var curTitle = document.querySelector('.hero h1');
+    if (nextTitle && curTitle) curTitle.textContent = nextTitle.textContent;
+    var nextCount = doc.querySelector('.hero .step-count');
+    var curCount = document.querySelector('.hero .step-count');
+    if (nextCount && curCount) curCount.textContent = nextCount.textContent;
+    else if (!nextCount && curCount) curCount.remove();
+    // ভুলের বার্তা থাকলে স্ক্রিন রিডারে ঘোষণা হয় (role="alert") আর
+    // ফোকাস সেখানে যায়, যাতে ব্যবহারকারী ওপরে না খুঁজে (P1-২)।
+    var alertEl = cur.querySelector('.alert');
+    if (alertEl) alertEl.focus();
     window.scrollTo(0, 0);
     return true;
   }
@@ -94,4 +108,9 @@
       window.location.href = url.href;
     });
   });
+
+  // পুরো পাতা লোডে ভুলের বার্তা থাকলে ফোকাস সেখানে (P1-২)।
+  // (AJAX সোয়াপের পরের ফোকাস swap()-এ হয়।)
+  var firstAlert = document.querySelector('.alert');
+  if (firstAlert) firstAlert.focus();
 })();

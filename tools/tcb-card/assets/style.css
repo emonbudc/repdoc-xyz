@@ -194,3 +194,46 @@ input:focus { outline: none; background: #fff; border-color: #8db4ea; box-shadow
 .material-icons { vertical-align: middle; }
 .btn .material-icons { font-size: 19px; margin-right: 5px; }
 .success-icon .material-icons { font-size: 56px; }
+
+/* --- রিডিজাইন 2026-12-12: হিরো + টপবার + ফুটার (BDRIS/VWB শেলের ভাষায়) --- */
+.topbar { padding: 10px 0; }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.topbar .brand { display: flex; align-items: center; gap: 10px; }
+.topbar .brand img { height: 30px; width: auto; display: block; }
+.brand-text { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+.brand-text small { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); }
+.topbar-user { display: flex; align-items: center; gap: 12px; }
+.topbar-user .who { text-align: right; line-height: 1.25; }
+.topbar-user .who strong { display: block; font-size: .9rem; }
+.topbar-user .who span { font-size: .78rem; color: var(--muted); }
+.panel-link { display: inline-flex; align-items: center; gap: 4px; font-size: .88rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.panel-link .material-icons { font-size: 18px; }
+.hero { background: linear-gradient(112deg, #083ea9 0%, #0b57d0 55%, #1d7ae6 100%); color: #fff; padding: 26px 0 22px; }
+.hero h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.35; color: #fff; letter-spacing: 0; }
+.hero p { margin: 0; opacity: .92; font-size: 14.5px; max-width: 640px; }
+.hero .step-count { margin-top: 10px; display: inline-block; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; font-weight: 700; opacity: 1; }
+.steps { margin: 16px 0 4px; }
+/* স্বাগতম পাতা — যা যা লাগবে (আইকন সারি) */
+.need-list { list-style: none; margin: 14px 0 4px; padding: 0; }
+.need-list li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); }
+.need-list li:first-child { border-top: 0; }
+.need-list .material-icons { color: var(--blue); font-size: 24px; flex: 0 0 auto; margin-top: 2px; }
+.need-list strong { display: block; }
+.need-list span { color: var(--muted); font-size: .92rem; }
+/* নেভি ফুটার — /tools/nid/ ডিজাইন */
+.bd-footer { background: linear-gradient(150deg, #0A2540, #05080F); color: #eaf2ff; padding: 28px 0; margin-top: 36px; font-size: 12px; }
+.bd-footer-inner { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.bd-footer-brand { display: flex; align-items: center; gap: 12px; }
+.bd-footer-brand img { height: 38px; width: auto; filter: brightness(0) invert(1); opacity: .96; }
+.bd-footer-brand strong { display: block; font-size: 15px; color: #fff; }
+.bd-footer-brand small { display: block; font-size: 11px; color: #9db4d6; }
+.bd-footer-nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.bd-footer-nav a { color: #c6d6ee; text-decoration: none; }
+.bd-footer-nav a:hover { color: #fff; text-decoration: underline; }
+.bd-footer-tag { color: #9db4d6; text-align: right; line-height: 1.6; }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 21px; }
+  .topbar-user .who { display: none; }
+  .bd-footer-inner { flex-direction: column; align-items: flex-start; }
+  .bd-footer-tag { text-align: left; }
+}

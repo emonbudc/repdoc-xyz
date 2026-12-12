@@ -262,6 +262,55 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 .bd-modal-msg{margin:8px 0 16px;font-size:14px;font-weight:600;line-height:1.55;color:#3d4659}
 .bd-modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 </style>
+<script>
+(function () {
+  var sidebar = document.getElementById('btSidebar');
+  var scrim = document.getElementById('btScrim');
+  var menuBtn = document.getElementById('btMenuBtn');
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-open', open);
+    if (scrim) scrim.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () {
+    setDrawer(!sidebar.classList.contains('is-open'));
+  });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+  function setRail(on) {
+    document.documentElement.classList.toggle('bt-rail', on);
+    try { localStorage.setItem('bdris-tools-rail', on ? '1' : '0'); } catch (e) {}
+    var rb = document.getElementById('btRailBtn');
+    if (rb) rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var cb = document.getElementById('btCollapse');
+    if (cb) cb.innerHTML = '<span class="mi" aria-hidden="true">' + (on ? 'chevron_right' : 'chevron_left') + '</span>';
+  }
+  var railBtn = document.getElementById('btRailBtn');
+  if (railBtn) railBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  var collapseBtn = document.getElementById('btCollapse');
+  if (collapseBtn) collapseBtn.addEventListener('click', function () {
+    setRail(!document.documentElement.classList.contains('bt-rail'));
+  });
+  if (document.documentElement.classList.contains('bt-rail')) setRail(true);
+  var search = document.getElementById('btNavSearch');
+  if (search) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-link'));
+    var labels = Array.prototype.slice.call(document.querySelectorAll('.bt-nav .bt-side-label'));
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      links.forEach(function (a) {
+        a.style.display = q === '' || a.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+      });
+      labels.forEach(function (p) { p.style.display = q === '' ? '' : 'none'; });
+    });
+  }
+})();
+</script>
 <script src="assets/bdris-shell.js?v=2"></script>
 <script>
 (function(){

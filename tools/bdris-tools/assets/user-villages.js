@@ -112,7 +112,7 @@
     if (p) p.remove();
   }
 
-  function openPopup(v) {
+  function openPopup(v, backToManager) {
     closePopup();
     var ward = v ? v.ward_no : (cfg.getWardNo ? Number(cfg.getWardNo()) || '' : '');
     var wrap = document.createElement('div');
@@ -132,12 +132,12 @@
       '</div>' +
       '<p class="bd-modal-note">একবার সংরক্ষণ করলে এই কার্যালয়ের প্রতিটি আবেদনে ড্রপডাউন থেকে গ্রাম বাছতে পারবেন।</p>' +
       '<div class="bd-modal-actions">' +
-      '<button type="button" class="bd-btn bd-btn-ghost" id="uvCancel">বাতিল</button>' +
+      '<button type="button" class="bd-btn bd-btn-ghost" id="uvCancel">' + (backToManager ? 'ফিরে যান' : 'বাতিল') + '</button>' +
       '<button type="button" class="bd-btn bd-btn-main" id="uvSave"><span class="mi" aria-hidden="true">save</span>সংরক্ষণ করুন</button>' +
       '</div></div>';
     document.body.appendChild(wrap);
     el('uvClose').addEventListener('click', closePopup);
-    el('uvCancel').addEventListener('click', closePopup);
+    el('uvCancel').addEventListener('click', function () { if (backToManager) openManager(); else closePopup(); });
     wrap.addEventListener('click', function (e) { if (e.target === wrap) closePopup(); });
     var first = el('uvVillageBn');
     if (first) first.focus();
@@ -159,6 +159,7 @@
         busy = false;
         closePopup();
         toast(j.message || 'গ্রাম সংরক্ষিত হয়েছে');
+        if (backToManager) setTimeout(openManager, 400);
         loadedOffice = 0;
         refresh(true);
         setTimeout(function () {
@@ -173,37 +174,85 @@
     });
   }
 
+
+  function openManager() {
+    closePopup();
+    var wrap = document.createElement('div');
+    wrap.id = 'uvPopup';
+    wrap.className = 'bd-modal-overlay';
+    var rows = villages.length ? villages.map(function (v) {
+      return '<div class="uv-row"><div class="uv-row-main"><strong>' + esc(v.village_bn) + '</strong>' +
+        '<span>' + esc(v.village_en) + ' · ওয়ার্ড ' + bn(v.ward_no) + ' · ডাকঘর: ' + esc(v.post_bn) + (v.post_code ? ' ' + bn(v.post_code) : '') + '</span></div>' +
+        '<button type="button" class="uv-icon-btn" data-uv-edit="' + v.id + '" aria-label="সম্পাদনা: ' + esc(v.village_bn) + '"><span class="mi" aria-hidden="true">edit</span></button>' +
+        '<button type="button" class="uv-icon-btn uv-danger" data-uv-del="' + v.id + '" aria-label="মুছুন: ' + esc(v.village_bn) + '"><span class="mi" aria-hidden="true">delete</span></button></div>';
+    }).join('') : '<p class="bd-modal-note">এই কার্যালয়ের জন্য এখনো কোনো গ্রাম সংরক্ষণ করা হয়নি। নিচের বাটনে প্রথম গ্রামটি যোগ করুন।</p>';
+    wrap.innerHTML =
+      '<div class="bd-modal" role="dialog" aria-modal="true" aria-label="গ্রাম সেটিংস">' +
+      '<div class="bd-modal-head"><h3 class="bd-modal-title">গ্রাম সেটিংস</h3>' +
+      '<button type="button" class="bd-modal-x" id="uvClose" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>' +
+      '<div class="uv-list">' + rows + '</div>' +
+      '<div class="bd-modal-actions">' +
+      '<button type="button" class="bd-btn bd-btn-ghost" id="uvMgrClose">বন্ধ করুন</button>' +
+      '<button type="button" class="bd-btn bd-btn-main" id="uvMgrAdd"><span class="mi" aria-hidden="true">add_location_alt</span>নতুন গ্রাম যোগ করুন</button>' +
+      '</div></div>';
+    document.body.appendChild(wrap);
+    el('uvClose').addEventListener('click', closePopup);
+    el('uvMgrClose').addEventListener('click', closePopup);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) closePopup(); });
+    el('uvMgrAdd').addEventListener('click', function () { openPopup(null, true); });
+    wrap.querySelectorAll('[data-uv-edit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = villages.filter(function (x) { return String(x.id) === b.getAttribute('data-uv-edit'); })[0];
+        if (v) openPopup(v, true);
+      });
+    });
+    wrap.querySelectorAll('[data-uv-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = villages.filter(function (x) { return String(x.id) === b.getAttribute('data-uv-del'); })[0];
+        if (!v || busy) return;
+        if (!window.confirm('"' + v.village_bn + '" গ্রামটি মুছে ফেলবেন?')) return;
+        busy = true;
+        api('delete', { id: String(v.id) }).then(function (j) {
+          busy = false;
+          toast(j.message || 'গ্রাম মুছে ফেলা হয়েছে');
+          villages = villages.filter(function (x) { return x.id !== v.id; });
+          paint();
+          openManager();
+        }).catch(function (e) { busy = false; toast(e.message, true); });
+      });
+    });
+  }
+
   window.UserVillages = {
     init: function (config) {
       cfg = config;
       var mount = el(cfg.mountId);
       if (!mount) return;
       mount.innerHTML =
-        '<label class="field"><span class="bd-sr-only">সংরক্ষিত গ্রাম</span>' +
+        '<div class="uv-bar">' +
+        '<label class="field uv-select"><span class="bd-sr-only">সংরক্ষিত গ্রাম</span>' +
         '<select id="' + cfg.selectId + '" aria-label="সংরক্ষিত গ্রাম"><option value="">সংরক্ষিত গ্রাম নির্বাচন করুন</option></select></label>' +
-        '<div class="uv-actions">' +
-        '<button type="button" class="bd-btn bd-btn-ghost" id="uvAddBtn"><span class="mi" aria-hidden="true">add_location_alt</span>নতুন গ্রাম যোগ করুন</button>' +
-        '<button type="button" class="bd-btn bd-btn-ghost" id="uvEditBtn" disabled><span class="mi" aria-hidden="true">edit</span>সম্পাদনা</button>' +
-        '<button type="button" class="bd-btn bd-btn-ghost" id="uvDeleteBtn" disabled><span class="mi" aria-hidden="true">delete</span>মুছুন</button>' +
+        '<button type="button" class="uv-settings-btn" id="uvSettingsBtn" aria-label="গ্রাম সেটিংস — গ্রাম যোগ, সম্পাদনা ও মুছুন" title="গ্রাম সেটিংস"><span class="mi" aria-hidden="true">settings</span></button>' +
         '</div>';
       var style = document.createElement('style');
-      style.textContent = '.uv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.uv-actions .bd-btn{min-height:44px}';
+      style.textContent =
+        '.uv-bar{display:flex;gap:8px;align-items:stretch}' +
+        '.uv-select{flex:1;min-width:0}' +
+        '.uv-settings-btn{flex:0 0 auto;width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bd-line,#d7deea);border-radius:12px;background:var(--bd-surface,#fff);color:var(--bd-ink,#0b2a5b);cursor:pointer}' +
+        '.uv-settings-btn:hover{background:#eef3fb}' +
+        '.uv-settings-btn:focus-visible{outline:3px solid var(--bd-blue,#1e4fe0);outline-offset:2px}' +
+        '.uv-settings-btn .mi{font-size:24px}' +
+        '.uv-list{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto}' +
+        '.uv-row{display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid var(--bd-line,#d7deea);border-radius:12px}' +
+        '.uv-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}' +
+        '.uv-row-main span{font-size:13px;color:var(--bd-muted,#5b6b82);overflow-wrap:anywhere}' +
+        '.uv-icon-btn{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:var(--bd-ink,#0b2a5b);cursor:pointer}' +
+        '.uv-icon-btn:hover{background:#eef3fb}' +
+        '.uv-icon-btn:focus-visible{outline:3px solid var(--bd-blue,#1e4fe0);outline-offset:2px}' +
+        '.uv-danger{color:#b3261e}';
       document.head.appendChild(style);
       el(cfg.selectId).addEventListener('change', applySelected);
-      el('uvAddBtn').addEventListener('click', function () { openPopup(null); });
-      el('uvEditBtn').addEventListener('click', function () { var v = selected(); if (v) openPopup(v); });
-      el('uvDeleteBtn').addEventListener('click', function () {
-        var v = selected();
-        if (!v || busy) return;
-        if (!window.confirm('"' + v.village_bn + '" গ্রামটি মুছে ফেলবেন?')) return;
-        busy = true; syncButtons();
-        api('delete', { id: String(v.id) }).then(function (j) {
-          busy = false;
-          toast(j.message || 'গ্রাম মুছে ফেলা হয়েছে');
-          loadedOffice = 0;
-          refresh(true);
-        }).catch(function (e) { busy = false; syncButtons(); toast(e.message, true); });
-      });
+      el('uvSettingsBtn').addEventListener('click', openManager);
       (cfg.watchIds || []).forEach(function (id) {
         var e = el(id);
         if (e) e.addEventListener('change', function () { setTimeout(function () { refresh(false); }, 0); });

@@ -56,6 +56,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .heirs th { height: 13.8pt; font-weight: normal; }
 .heirs td.name { text-align: left; padding-left: 6.4pt; }
 .heirs th.dob, .heirs td.dob { white-space: nowrap; }
+.heirs td.dob { font-size: 9pt; }
 .closing { margin: 10.3pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .wish { margin: 13.1pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .note { margin: 11.6pt 0 0 0; font-size: 10.5pt; line-height: 16.8pt; text-align: justify; }
@@ -102,7 +103,7 @@ body.en .sig-right .name { font-weight: 700; }
 
 <table class="heirs">
 <colgroup>
-<col style="width:38pt"><col style="width:161pt"><col style="width:72pt"><col style="width:33.7pt"><col style="width:85pt"><col style="width:89.4pt">
+<col style="width:34pt"><col style="width:150pt"><col style="width:88pt"><col style="width:32pt"><col style="width:80pt"><col style="width:95.1pt">
 </colgroup>
 <thead>
 <tr>

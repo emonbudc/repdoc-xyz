@@ -53,6 +53,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .members th { height: 13.8pt; font-weight: normal; }
 .members td.name { text-align: left; padding-left: 6.4pt; }
 .members th.dob, .members td.dob { white-space: nowrap; }
+.members td.dob { font-size: 9pt; }
 .closing { margin: 10.3pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .wish { margin: 13.1pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .sig-right { position: absolute; top: 688pt; right: 57.1pt; width: 170pt; text-align: center; font-size: 10.5pt; line-height: 13.5pt; }
@@ -98,7 +99,7 @@ body.en .sig-right .name { font-weight: 700; }
 
 <table class="members">
 <colgroup>
-<col style="width:38pt"><col style="width:166pt"><col style="width:72pt"><col style="width:33.7pt"><col style="width:90pt"><col style="width:79.4pt">
+<col style="width:34pt"><col style="width:152pt"><col style="width:88pt"><col style="width:32pt"><col style="width:84pt"><col style="width:89.1pt">
 </colgroup>
 <thead>
 <tr>

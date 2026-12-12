@@ -91,12 +91,40 @@
         return res.json();
     }
 
-    function setStatus(el, kind, msg) {
+    function setStatus(el, kind, msg, opts) {
         if (!el) return;
+        opts = opts || {};
         el.hidden = false;
         el.className = 'vwb-status vwb-status-' + kind;
-        el.textContent = msg;
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // UX-103: ভুল assertive ঘোষণা হয়, বাকি সব polite।
+        el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+        el.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
+        while (el.firstChild) el.removeChild(el.firstChild);
+        if (opts.spinner) {
+            var sp = document.createElement('span');
+            sp.className = 'material-symbols-outlined';
+            sp.setAttribute('aria-hidden', 'true');
+            sp.style.cssText = 'animation:vwbSpin 1s linear infinite;vertical-align:-5px;margin-right:6px';
+            sp.textContent = 'sync';
+            el.appendChild(sp);
+        }
+        el.appendChild(document.createTextNode(msg));
+        if (opts.scroll !== false) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /**
+     * UX-109: দীর্ঘ অপেক্ষার সময় স্পিনার + সেকেন্ড গোনা অগ্রগতি।
+     * প্রতি সেকেন্ডে লেখা বদলায়, কিন্তু পাতা স্ক্রল হয় না।
+     * Returns the interval id (caller clears it).
+     */
+    function startProgress(el, baseMsg) {
+        var start = Date.now();
+        function tick() {
+            var s = Math.floor((Date.now() - start) / 1000);
+            setStatus(el, 'info', baseMsg + ' (' + bnDigits(s) + ' সেকেন্ড)', { spinner: true, scroll: false });
+        }
+        tick();
+        return setInterval(tick, 1000);
     }
 
     /**
@@ -135,11 +163,15 @@
                 return { ok: false, error: 'incomplete' };
             }
 
-            // Extension version check (15s).
+            // Extension version check (15s) — UX-109: স্পিনার + লাইভ
+            // অগ্রগতি (সেকেন্ড গোনা), যাতে অপেক্ষার সময় পাতা আটকে
+            // আছে মনে না হয়। সময় শেষ হলে নিচের স্পষ্ট বার্তা আসবে।
             var vNonce = nonce();
             var vPromise = waitForReply('vwb:version', vNonce, VERSION_TIMEOUT_MS);
             window.postMessage({ source: 'repdoc', type: 'vwb:version-check', nonce: vNonce }, '*');
+            var vProgress = startProgress(el, 'এক্সটেনশন যাচাই চলছে…');
             var vReply = await vPromise;
+            clearInterval(vProgress);
             var required = (meta.extension && meta.extension.required_version) || '1.0.0';
             if (!vReply || !vReply.version) {
                 setStatus(el, 'error', 'এক্সটেনশন ইনস্টল করা নেই। “Repdoc VWB সহায়ক” এক্সটেনশন ইনস্টল করুন (chrome://extensions → Developer mode → Load unpacked → tools/vwb/extension), তারপর আবার চেষ্টা করুন।');
@@ -154,7 +186,9 @@
             var rNonce = nonce();
             var rPromise = waitForReply('vwb:direct-result', rNonce, RESULT_TIMEOUT_MS);
             window.postMessage({ source: 'repdoc', type: 'vwb:direct-apply', id: appId, sendOtp: false, nonce: rNonce }, '*');
+            var rProgress = startProgress(el, 'এক্সটেনশনের সাড়ার অপেক্ষা চলছে…');
             var result = await rPromise;
+            clearInterval(rProgress);
             if (!result) {
                 setStatus(el, 'error', 'এক্সটেনশন থেকে সাড়া পাওয়া যায়নি — এক্সটেনশন চালু আছে কি না দেখুন, তারপর আবার চেষ্টা করুন।');
                 return { ok: false, error: 'extension_no_reply' };
@@ -210,10 +244,15 @@
                     setStatus(el, 'success', 'জমা সফল — কোনো ফি কাটা হয়নি (অ্যাডমিন ছাড়)। ব্যালেন্স ৳' + bnDigits(sub.balance) + '। সরকারি নম্বর: ' + govtNo);
                 }
                 if (typeof opts.onSubmitted === 'function') opts.onSubmitted(sub);
+                // UX-109: সফল জমার পর সারি হালনাগাদ করুন — নইলে "খসড়া"
+                // + সরাসরি-আবেদন বোতাম থেকে যাবে। বার্তাটা পড়ার জন্য
+                // ১.৫ সেকেন্ড অপেক্ষা করে পাতা রিফ্রেশ।
+                setTimeout(function () { window.location.reload(); }, 1500);
             } else if (sub && sub.error === 'already_submitted') {
                 setStatus(el, 'success', fee > 0
                     ? 'জমা আগেই নিশ্চিত হয়েছে — ফি একবারই কাটা হয়েছে। সরকারি নম্বর: ' + govtNo
                     : 'জমা আগেই নিশ্চিত হয়েছে — কোনো ফি কাটা হয়নি (অ্যাডমিন ছাড়)। সরকারি নম্বর: ' + govtNo);
+                setTimeout(function () { window.location.reload(); }, 1500);
             } else {
                 setStatus(el, 'error', fee > 0
                     ? (sub && sub.message) || 'Repdoc-এ ফি কাটা যায়নি — পাতা রিফ্রেশ করে আবার চেষ্টা করুন। সরকারি জমা হয়ে গেছে, ফি এখনো কাটা হয়নি।'

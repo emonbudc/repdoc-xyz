@@ -4,15 +4,23 @@
  *
  * Admin-only + admin-granted (lib/guard.php). Read-only summary of one
  * application from the Phase 1 API (get) + সরাসরি আবেদন button (shared
- * assets/direct-apply.js) + fee notice. NID is shown masked (last 4 only).
- * Edit (list action in plan §6) is NOT wired yet: it needs a draft-load
- * branch in the one-page form (index.php?draft=<id>), which touches a
- * file the other agent may be editing — pending a clean main fetch.
- * No Edit button is rendered until that lands (no dead buttons).
+ * assets/direct-apply.js). Edit opens index.php?draft=<id> (UX-002):
+ * the form loads the saved record pre-filled and saving updates it.
  */
 declare(strict_types=1);
 require_once __DIR__ . '/lib/guard.php';
 require_once __DIR__ . '/lib/vwb_applications.php';
+
+// UX-111: লগইন করা ব্যবহারকারীর আসল নাম + ভূমিকা (হার্ডকোড করা "Admin" নয়)।
+$vwbUser = function_exists('current_user') ? current_user() : null;
+$vwbUserName = trim((string) ($vwbUser['fullname'] ?? ''));
+if ($vwbUserName === '') {
+    $vwbUserName = trim((string) ($vwbUser['email'] ?? ''));
+}
+if ($vwbUserName === '') {
+    $vwbUserName = 'অপারেটর';
+}
+$vwbUserRoleLabel = (function_exists('is_admin') && is_admin()) ? 'অ্যাডমিন' : 'অপারেটর';
 
 $id = (int) ($_GET['id'] ?? 0);
 $metaRes = vwb_app_dispatch('meta', [], 'GET');
@@ -77,18 +85,18 @@ function vwb_view_status_badge(string $status): string
 <title>ভিডব্লিউবি আবেদন — বিস্তারিত — Repdoc</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="assets/vwb-shell.css?v=2">
+<link rel="stylesheet" href="assets/vwb-shell.css?v=3">
 <script>try{if(localStorage.getItem('vwb-rail')==='1')document.documentElement.classList.add('bt-rail');}catch(e){}</script>
 <style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#15803d;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;vertical-align:-5px;font-size:21px}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 22px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 22px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px}
 .btn-primary{background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;box-shadow:0 10px 20px -14px rgba(11,87,208,.9)}
-.btn-ghost{background:#fff;border:1px solid #d5e2f6;color:var(--blue);padding:9px 16px;font-size:14px}
-.btn-danger{background:#fff;border:1px solid #fecaca;color:var(--red);padding:9px 16px;font-size:14px}
+.btn-ghost{background:#fff;border:1px solid #d5e2f6;color:var(--blue);padding:9px 16px;font-size:14px;min-height:44px}
+.btn-danger{background:#fff;border:1px solid #fecaca;color:var(--red);padding:9px 16px;font-size:14px;min-height:44px}
 .btn:disabled{background:#cbd5e1;color:#64748b;box-shadow:none;cursor:not-allowed}
 .notice{background:#fff7ed;border:1px solid #fdba74;border-left:6px solid #c2410c;color:#9a3412;font-weight:600;border-radius:10px;padding:12px 14px;margin:18px 0 0;font-size:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:18px 0}
@@ -121,7 +129,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   <div class="bt-brand-row">
     <a class="bt-brand" href="/" aria-label="Repdoc — হোম">
       <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
-      <span class="bt-brand-tag">Admin</span>
+      <span class="bt-brand-tag"><?php echo vwb_view_e($vwbUserRoleLabel); ?></span>
     </a>
     <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
       <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
@@ -135,7 +143,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   </nav>
   <div class="bt-side-user">
     <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
-    <span class="bt-who"><strong>Admin</strong></span>
+    <span class="bt-who"><strong><?php echo vwb_view_e($vwbUserName); ?></strong><span><?php echo vwb_view_e($vwbUserRoleLabel); ?></span></span>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </span>
@@ -154,7 +162,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
     </a>
     <p class="bt-topbar-title"><span class="bt-crumb-cur" id="btCrumbCur">আবেদনের বিস্তারিত</span></p>
     <div class="bt-topbar-right">
-      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong>Admin</strong></span></span>
+      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong><?php echo vwb_view_e($vwbUserName); ?></strong><span><?php echo vwb_view_e($vwbUserRoleLabel); ?></span></span></span>
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -182,11 +190,39 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
     $payMethod = (($a['paymentTypeId'] ?? '2') === '1') ? 'ব্যাংক' : 'মোবাইল ব্যাংকিং';
     $payProvider = $opts['mfs_providers'][(string) ($a['mobileBankingProviderId'] ?? '')] ?? ($a['mobileBankingProviderId'] ?? '');
     $guardianType = (($a['guardianType'] ?? '1') === '2') ? 'অভিভাবক' : 'স্বামী';
+    // UX-113: ব্যাংক/শাখা নাম দিয়ে দেখানো (সরকারি তালিকা থেকে; না পেলে
+    // আগের মতো সংখ্যা-পরিচয় দেখানো হবে)। শুধু ব্যাংক পেমেন্টের ক্ষেত্রেই
+    // তালিকা আনা হয় — মোবাইল ব্যাংকিংয়ে এই সারি দেখানোই হয় না।
+    $bankLabel = (string) ($a['bankId'] ?? '');
+    $branchLabel = (string) ($a['branchId'] ?? '');
+    if ($payMethod === 'ব্যাংক') {
+        $bankIdNum = (int) ($a['bankId'] ?? 0);
+        $branchIdNum = (int) ($a['branchId'] ?? 0);
+        if ($bankIdNum > 0) {
+            $banksRes = vwb_app_dispatch('banks', [], 'GET');
+            foreach (($banksRes['body']['items']['returnObject'] ?? []) as $bItem) {
+                if ((int) ($bItem['id'] ?? 0) === $bankIdNum) {
+                    $bankLabel = (string) ($bItem['nameInBangla'] ?? $bItem['nameInEnglish'] ?? '');
+                    break;
+                }
+            }
+        }
+        if ($branchIdNum > 0 && $bankIdNum > 0) {
+            $branchesRes = vwb_app_dispatch('branches', ['bank' => $bankIdNum, 'district' => (int) ($a['districtId'] ?? 0)], 'GET');
+            foreach (($branchesRes['body']['items']['returnObject'] ?? []) as $brItem) {
+                if ((int) ($brItem['id'] ?? 0) === $branchIdNum) {
+                    $branchLabel = (string) ($brItem['nameInBangla'] ?? $brItem['nameInEnglish'] ?? '');
+                    break;
+                }
+            }
+        }
+    }
   ?>
   <div class="top-actions">
     <span class="balance-chip"><span class="material-symbols-outlined">account_balance</span> ব্যালেন্স ৳<?php echo number_format((int) ($m['balance'] ?? 0)); ?></span>
     <a class="btn btn-ghost" href="list.php">← তালিকা</a>
     <?php if ($isPending): ?>
+      <a class="btn btn-ghost" href="index.php?draft=<?php echo (int) $m['id']; ?>">সম্পাদনা</a>
       <button type="button" class="btn btn-primary vwb-direct-btn" data-app-id="<?php echo (int) $m['id']; ?>">সরাসরি আবেদন</button>
       <span class="fee-cap"><?php echo vwb_view_e($feeNotice); ?></span>
       <button type="button" class="btn btn-danger vwb-delete-btn" data-app-id="<?php echo (int) $m['id']; ?>">মুছুন</button>
@@ -194,7 +230,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   </div>
 
   <div class="notice"><?php echo vwb_view_e($feeNotice); ?></div>
-  <div id="vwbStatus" class="vwb-status vwb-status-info" hidden></div>
+  <div id="vwbStatus" class="vwb-status vwb-status-info" role="status" aria-live="polite" hidden></div>
 
   <div class="card">
     <h2><span class="material-symbols-outlined">person</span> পরিচয়</h2>
@@ -248,8 +284,8 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
     <div class="kv">
       <div><span>মাধ্যম</span><span><?php echo vwb_view_e($payMethod); ?><?php echo $payMethod === 'মোবাইল ব্যাংকিং' ? ' (' . vwb_view_e((string) $payProvider) . ')' : ''; ?></span></div>
       <?php if ($payMethod === 'ব্যাংক'): ?>
-      <div><span>ব্যাংক</span><span><?php echo vwb_view_e((string) ($a['bankId'] ?? '')); ?></span></div>
-      <div><span>শাখা</span><span><?php echo vwb_view_e((string) ($a['branchId'] ?? '')); ?></span></div>
+      <div><span>ব্যাংক</span><span><?php echo vwb_view_e($bankLabel); ?></span></div>
+      <div><span>শাখা</span><span><?php echo vwb_view_e($branchLabel); ?></span></div>
       <?php endif; ?>
       <div><span>অ্যাকাউন্ট নম্বর</span><span><?php echo vwb_view_e((string) ($a['accountNo'] ?? '')); ?></span></div>
       <div><span>অ্যাকাউন্টধারীর নাম</span><span><?php echo vwb_view_e((string) ($a['applicantAccountName'] ?? '')); ?></span></div>

@@ -18,6 +18,16 @@ $listRes = vwb_app_dispatch('list', [], 'GET');
 $apps = ($listRes['body']['applications'] ?? []);
 $isAdmin = is_admin();
 $balance = (int) ($meta['balance'] ?? 0);
+// UX-111: লগইন করা ব্যবহারকারীর আসল নাম + ভূমিকা (হার্ডকোড করা "Admin" নয়)।
+$vwbUser = function_exists('current_user') ? current_user() : null;
+$vwbUserName = trim((string) ($vwbUser['fullname'] ?? ''));
+if ($vwbUserName === '') {
+    $vwbUserName = trim((string) ($vwbUser['email'] ?? ''));
+}
+if ($vwbUserName === '') {
+    $vwbUserName = 'অপারেটর';
+}
+$vwbUserRoleLabel = $isAdmin ? 'অ্যাডমিন' : 'অপারেটর';
 $directFee = (int) ($meta['direct_fee'] ?? VWB_APP_DIRECT_FEE);
 $feeBn = vwb_app_to_bengali_digits((string) $directFee);
 // Admin is exempt (Boss decision 2026-12-12): meta already returns the
@@ -51,10 +61,10 @@ function vwb_list_e(string $v): string
 <title>ভিডব্লিউবি আবেদনসমূহ — Repdoc</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="assets/vwb-shell.css?v=2">
+<link rel="stylesheet" href="assets/vwb-shell.css?v=3">
 <script>try{if(localStorage.getItem('vwb-rail')==='1')document.documentElement.classList.add('bt-rail');}catch(e){}</script>
 <style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#15803d;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;vertical-align:-5px;font-size:21px}
@@ -110,7 +120,7 @@ table.apps tr:last-child td{border-bottom:0}
   <div class="bt-brand-row">
     <a class="bt-brand" href="/" aria-label="Repdoc — হোম">
       <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
-      <span class="bt-brand-tag">Admin</span>
+      <span class="bt-brand-tag"><?php echo vwb_list_e($vwbUserRoleLabel); ?></span>
     </a>
     <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
       <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
@@ -124,7 +134,7 @@ table.apps tr:last-child td{border-bottom:0}
   </nav>
   <div class="bt-side-user">
     <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
-    <span class="bt-who"><strong>Admin</strong></span>
+    <span class="bt-who"><strong><?php echo vwb_list_e($vwbUserName); ?></strong><span><?php echo vwb_list_e($vwbUserRoleLabel); ?></span></span>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </span>
@@ -143,7 +153,7 @@ table.apps tr:last-child td{border-bottom:0}
     </a>
     <p class="bt-topbar-title"><span class="bt-crumb-cur" id="btCrumbCur">আবেদনের তালিকা</span></p>
     <div class="bt-topbar-right">
-      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong>Admin</strong></span></span>
+      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong><?php echo vwb_list_e($vwbUserName); ?></strong><span><?php echo vwb_list_e($vwbUserRoleLabel); ?></span></span></span>
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -156,7 +166,7 @@ table.apps tr:last-child td{border-bottom:0}
 </div>
 
 <div class="notice"><?php echo vwb_list_e($feeNotice); ?></div>
-<div id="vwbStatus" class="vwb-status vwb-status-info" hidden></div>
+<div id="vwbStatus" class="vwb-status vwb-status-info" role="status" aria-live="polite" hidden></div>
 
 <div class="card">
 <?php if (empty($apps)): ?>
@@ -191,6 +201,7 @@ table.apps tr:last-child td{border-bottom:0}
         <td class="actions-cell"><div class="actions">
           <a class="btn btn-ghost btn-sm" href="view.php?id=<?php echo (int) $a['id']; ?>">দেখুন</a>
           <?php if ($a['status'] === 'pending'): ?>
+            <a class="btn btn-ghost btn-sm" href="index.php?draft=<?php echo (int) $a['id']; ?>">সম্পাদনা</a>
             <button type="button" class="btn btn-primary btn-sm vwb-direct-btn" data-app-id="<?php echo (int) $a['id']; ?>">সরাসরি আবেদন</button>
             <span class="fee-cap"><?php echo $directFee > 0 ? 'সফল জমা হলে ৳' . $feeBn . ' কাটা হবে।' : 'অ্যাডমিন — কোনো ফি নেই।'; ?></span>
             <button type="button" class="btn btn-danger vwb-delete-btn" data-app-id="<?php echo (int) $a['id']; ?>">মুছুন</button>

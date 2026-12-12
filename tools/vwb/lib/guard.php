@@ -27,8 +27,20 @@ declare(strict_types=1);
         $host = (string) ($_SERVER['HTTP_HOST'] ?? 'tools.repdoc.xyz');
         $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/tools/vwb/');
         $loginUrl = 'https://repdoc.xyz/public/login/?next=' . rawurlencode('https://' . $host . $uri);
+        // UX-112: লগইন করা কিন্তু অ্যাক্সেস না-পাওয়া ব্যবহারকারীকে লগইন
+        // বোতামে ঘুরিয়ে একই 403-এ ফেরত পাঠানো যাবে না — তাদের জন্য
+        // আলাদা বার্তা + ড্যাশবোর্ডের লিংক।
+        $loggedIn = function_exists('is_logged_in') && is_logged_in();
+        $guardTitle = $loggedIn ? 'এই টুলের অ্যাক্সেস নেই — Repdoc' : 'শুধুমাত্র Admin-এর জন্য — Repdoc';
+        $guardHeading = $loggedIn ? 'এই টুলের অ্যাক্সেস নেই' : 'শুধুমাত্র Admin-এর জন্য';
+        $guardText = $loggedIn
+            ? 'এই টুলের অ্যাক্সেস আপনার অ্যাকাউন্টে নেই — অ্যাডমিনের সঙ্গে যোগাযোগ করুন।'
+            : 'এই টুলটি শুধু Admin অথবা Admin অনুমোদিত ব্যবহারকারী ব্যবহার করতে পারবেন।';
+        $guardCta = $loggedIn
+            ? '<a class="btn" href="/">ড্যাশবোর্ডে ফিরুন</a>'
+            : '<a class="btn" href="' . $loginUrl . '">লগইন করুন</a>';
         echo <<<HTML
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b57d0"><title>শুধুমাত্র Admin-এর জন্য — Repdoc</title>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b57d0"><title>{$guardTitle}</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <style>
@@ -49,9 +61,9 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
 <header class="hero"><div class="wrap"><h1>ভিডব্লিউবি আবেদন</h1><p>২০২৭–২০২৯ চক্রের সংরক্ষিত আবেদন — খসড়া থেকে সরাসরি সরকারি ফরমে পাঠান।</p></div></header>
 <main class="wrap"><div class="card">
 <span class="material-symbols-outlined">lock</span>
-<h2>শুধুমাত্র Admin-এর জন্য</h2>
-<p>এই টুলটি শুধু Admin অথবা Admin অনুমোদিত ব্যবহারকারী ব্যবহার করতে পারবেন।</p>
-<a class="btn" href="{$loginUrl}">লগইন করুন</a>
+<h2>{$guardHeading}</h2>
+<p>{$guardText}</p>
+{$guardCta}
 </div><p class="footer">VWB আবেদন · Repdoc</p></main>
 </body></html>
 HTML;

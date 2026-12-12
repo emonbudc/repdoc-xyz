@@ -10,6 +10,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/lib/guard.php';
 
 $extVersion = '1.0.1';
+// UX-111: লগইন করা ব্যবহারকারীর আসল নাম + ভূমিকা (হার্ডকোড করা "Admin" নয়)।
+$vwbUser = function_exists('current_user') ? current_user() : null;
+$vwbUserName = trim((string) ($vwbUser['fullname'] ?? ''));
+if ($vwbUserName === '') {
+    $vwbUserName = trim((string) ($vwbUser['email'] ?? ''));
+}
+if ($vwbUserName === '') {
+    $vwbUserName = 'অপারেটর';
+}
+$vwbUserRoleLabel = (function_exists('is_admin') && is_admin()) ? 'অ্যাডমিন' : 'অপারেটর';
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -20,10 +30,10 @@ $extVersion = '1.0.1';
 <title>এক্সটেনশন — Repdoc VWB সহায়ক — Repdoc</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="assets/vwb-shell.css?v=2">
+<link rel="stylesheet" href="assets/vwb-shell.css?v=3">
 <script>try{if(localStorage.getItem('vwb-rail')==='1')document.documentElement.classList.add('bt-rail');}catch(e){}</script>
 <style>
-:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#12a065;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{--blue:#0b57d0;--blue-dark:#093b9c;--blue-deep:#061c54;--blue-soft:#eef4ff;--ink:#12233f;--muted:#66758c;--line:#dfe7f2;--surface:#fff;--page:#f4f7fc;--green:#15803d;--orange:#d38212;--red:#b91c1c;--radius:16px;--shadow:0 12px 32px -24px rgba(16,48,110,.35);--font-bn:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif;--font-en:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;vertical-align:-5px;font-size:21px}
@@ -63,7 +73,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   <div class="bt-brand-row">
     <a class="bt-brand" href="/" aria-label="Repdoc — হোম">
       <img src="assets/repdoc/logo.png" alt="Repdoc" height="30">
-      <span class="bt-brand-tag">Admin</span>
+      <span class="bt-brand-tag"><?php echo htmlspecialchars($vwbUserRoleLabel, ENT_QUOTES, 'UTF-8'); ?></span>
     </a>
     <button type="button" class="bt-icon-btn bt-collapse" id="btCollapse" aria-label="সাইডবার ছোট করুন" title="সাইডবার ছোট করুন">
       <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
@@ -77,7 +87,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   </nav>
   <div class="bt-side-user">
     <span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
-    <span class="bt-who"><strong>Admin</strong></span>
+    <span class="bt-who"><strong><?php echo htmlspecialchars($vwbUserName, ENT_QUOTES, 'UTF-8'); ?></strong><span><?php echo htmlspecialchars($vwbUserRoleLabel, ENT_QUOTES, 'UTF-8'); ?></span></span>
     <span class="bt-side-actions">
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </span>
@@ -96,7 +106,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
     </a>
     <p class="bt-topbar-title"><span class="bt-crumb-cur" id="btCrumbCur">এক্সটেনশন</span></p>
     <div class="bt-topbar-right">
-      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong>Admin</strong></span></span>
+      <span class="bt-topbar-user"><span class="bt-avatar" aria-hidden="true"><span class="material-symbols-outlined">person</span></span><span class="bt-who"><strong><?php echo htmlspecialchars($vwbUserName, ENT_QUOTES, 'UTF-8'); ?></strong><span><?php echo htmlspecialchars($vwbUserRoleLabel, ENT_QUOTES, 'UTF-8'); ?></span></span></span>
       <a class="bt-icon-btn" href="/public/logout.php" aria-label="লগআউট" title="লগআউট"><span class="material-symbols-outlined" aria-hidden="true">logout</span></a>
     </div>
   </header>
@@ -115,8 +125,8 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-bn)
   <h3><span class="material-symbols-outlined" aria-hidden="true">checklist</span> যা লাগবে</h3>
   <ul class="check">
     <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Google Chrome ব্রাউজার</li>
-    <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Repdoc অ্যাডমিন লগইন</li>
-    <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> সফল সরাসরি আবেদনে ৳৫ ব্যালেন্স</li>
+    <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Repdoc লগইন (অ্যাডমিন, অথবা অ্যাডমিনের দেওয়া অ্যাক্সেস)</li>
+    <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> সফল সরাসরি আবেদনে ৳৫ কাটবে — অ্যাডমিনের ক্ষেত্রে ৳০</li>
   </ul>
 </div>
 

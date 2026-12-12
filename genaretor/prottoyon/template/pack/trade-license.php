@@ -135,7 +135,7 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .seal img { width: 60pt; height: 60pt; }
 .doc-title { position: absolute; top: 109pt; left: 0; right: 0; text-align: center; font-size: 11pt; line-height: 13pt; }
 .license { position: absolute; top: 121.5pt; left: 0; right: 0; text-align: center; font-size: 8.2pt; line-height: 10pt; }
-.photo-frame { position: absolute; top: 28.6pt; left: 21.8pt; width: 92.25pt; height: 97.5pt; text-align: center; overflow: hidden; }
+.photo-frame { position: absolute; top: 28.6pt; left: 21.8pt; width: 92.25pt; height: 97.5pt; border: 0.6pt solid #000; text-align: center; overflow: hidden; }
 .photo-frame img { width: 90pt; height: 95.2pt; display: block; margin: 1.1pt auto 0; object-fit: cover; }
 .photo-empty { height: 97.5pt; line-height: 97.5pt; color: #777; font-size: 10pt; }
 .schedule { position: absolute; top: 176pt; left: 58.1pt; width: 479.1pt; height: 17.2pt; background: transparent; }
@@ -151,7 +151,7 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .fields td.gap2 { width: 0.4pt; padding: 0; }
 .fields td.val { width: 307.7pt; }
 .fields td.lg { font-size: 12pt; line-height: 13pt; }
-.fields td.val u, .mini td.val u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
+.fields td.val u, .mini td.val u { text-decoration: none; }
 .fields tr.lg td { font-size: 12pt; line-height: 13pt; }
 .fields tr.h13 td, .fields tr.h14 td { border-bottom: 0; }
 .fields tr.h13 td.lab { }
@@ -168,7 +168,7 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .split td.val-r { width: 92.7pt; }
 .split td.lab-r-wide { width: 131.7pt; }
 .split td.val-r-wide { width: 71pt; }
-.split td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
+.split td u { text-decoration: none; }
 .split tr.row11 td { font-size: 9pt; }
 .addr-head { width: 458.4pt; margin-left: 19.5pt; height: 13.3pt; position: relative; font-size: 9pt; line-height: 13.3pt; }
 .addr-head .l { position: absolute; left: 0.9pt; top: 0; }
@@ -189,7 +189,7 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .addr-right td.lab { width: 77.3pt; }
 .addr-right td.colon { width: 10.6pt; }
 .addr-right td.val { width: 135pt; }
-.addr-left td u, .addr-right td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
+.addr-left td u, .addr-right td u { text-decoration: none; }
 .fee { width: 366.465pt; margin-left: 19.15pt; border-collapse: collapse; table-layout: fixed; box-sizing: border-box; }
 .fee td { font-size: 9pt; line-height: 10.8pt; vertical-align: middle; padding: 0; }
 .fee td.lab { }
@@ -198,7 +198,7 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .fee tr.r1 td, .fee tr.r2 td { height: 21.6pt; }
 .fee tr.r3 td, .fee tr.r4 td, .fee tr.r5 td { height: 10.8pt; }
 .fee tr.r6 td { height: 11.55pt; }
-.fee td u { text-decoration: underline; text-decoration-thickness: 0.5pt; }
+.fee td u { text-decoration: none; }
 .expiry { margin: 10pt 15pt 0 19.5pt; font-size: 12pt; line-height: 14pt; text-align: justify; }
 .sig-left { position: absolute; top: 738.2pt; left: 60pt; width: 82pt; border-top: 1pt solid #000; padding-top: 2pt; font-size: 9.2pt; line-height: 11pt; text-align: center; }
 .sig-right { position: absolute; top: 738.2pt; right: 56.3pt; width: 84pt; border-top: 1pt solid #000; padding-top: 2pt; font-size: 9.2pt; line-height: 11pt; text-align: right; }

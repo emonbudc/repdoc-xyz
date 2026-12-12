@@ -313,7 +313,7 @@ if (!function_exists('repdoc_acctsec_render')) {
                                                     '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
         ?>
 <?php if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')): ?><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"><?php endif; ?>
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=7')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=8')) ?>">
 <div class="acctsec" id="acctsec"
      data-state="<?= e(json_encode($state, JSON_UNESCAPED_UNICODE)) ?>"
      data-reset-url="<?= e(repdoc_url('public/2fa-reset/')) ?>">
@@ -664,7 +664,7 @@ if (!function_exists('repdoc_profile_section_tabs')) {
     {
         ?>
 <?php if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')): ?><link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"><?php endif; ?>
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=7')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/account-security.css?v=8')) ?>">
 <div class="profile-sections" role="tablist" aria-label="প্রোফাইল অংশ">
     <button type="button" role="tab" id="tab-personal" aria-selected="true"
             aria-controls="section-personal" data-profile-tab="personal">

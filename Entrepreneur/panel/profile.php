@@ -143,6 +143,8 @@ if ($gdb) {
     } catch (Throwable $e) {}
 }
 $daysLeft = $hasSub ? max(0, (int) ceil(((int) strtotime((string) $subUntil) - time()) / 86400)) : 0;
+/* Far-future grants (e.g. admin) would show tens of thousands of days — cap the label. */
+$daysLeftLabel = $daysLeft > 1825 ? 'দীর্ঘমেয়াদি' : prottoyon_bn_digits((string) $daysLeft) . ' দিন বাকি';
 $pendingPlanLabel = '';
 if ($pendingReq) {
     $pp = repdoc_subscription_plan((string) ($pendingReq['plan_key'] ?? ''));
@@ -197,7 +199,7 @@ udc_notice();
         </div>
         <div class="udc-bstat">
             <span class="k">সাবস্ক্রিপশন</span>
-            <span class="v"><?= $hasSub ? 'চলমান · ' . e(prottoyon_bn_digits((string) $daysLeft)) . ' দিন বাকি' : 'নেই' ?></span>
+            <span class="v"><?= $hasSub ? 'চলমান · ' . e($daysLeftLabel) : 'নেই' ?></span>
         </div>
         <div class="udc-bstat">
             <span class="k">সদস্য হয়েছেন</span>
@@ -245,7 +247,7 @@ repdoc_profile_section_tabs();
                     </span>
                 <?php endif; ?>
                 <div>
-                    <div class="sc-days"><?= e(prottoyon_bn_digits((string) $daysLeft)) ?> দিন বাকি</div>
+                    <div class="sc-days"><?= e($daysLeftLabel) ?></div>
                     <div class="sc-meta">মেয়াদ শেষ: <?= e($fmtDate($subUntil)) ?></div>
                 </div>
             </div>

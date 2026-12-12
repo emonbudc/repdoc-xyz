@@ -410,6 +410,11 @@
 @media (max-width: 860px) {
     .profile-edit-card input[type="text"] { font-size: 16px; }
 }
+@media (max-width: 640px) {
+    /* Reserve a row for the absolute edit button so a long name never runs under it. */
+    .adm-profile-banner, .udc-profile-banner { padding-top: 62px; }
+    .profile-edit-pen { top: 12px; right: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
     .profile-edit-pen { transition: none; }
 }

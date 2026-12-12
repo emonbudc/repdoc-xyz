@@ -41,6 +41,7 @@ if ($ip === '') $ip = '—';
 $subUntil = user_subscription_until((int) $me['id']);
 $hasSub = $subUntil !== null && strtotime((string) $subUntil) >= time();
 $daysLeft = $hasSub ? max(0, (int) ceil(((int) strtotime((string) $subUntil) - time()) / 86400)) : 0;
+$daysLeftLabel = $daysLeft > 1825 ? 'দীর্ঘমেয়াদি' : 'আরও ' . prottoyon_bn_digits((string) $daysLeft) . ' দিন বাকি';
 $latestGrant = null;
 if ($db) {
     try {
@@ -178,7 +179,7 @@ udc_notice();
                 <?php if ($hasSub): ?>
                     <span class="sp-name"><?= e($subPlanLabel) ?> <span class="udc-pill-live">চলমান</span></span>
                     <div class="sp-meta">মেয়াদ শেষ: <?= e($subUntilBn) ?></div>
-                    <div class="sp-days">আরও <?= e(prottoyon_bn_digits((string) $daysLeft)) ?> দিন বাকি</div>
+                    <div class="sp-days"><?= e($daysLeftLabel) ?></div>
                 <?php else: ?>
                     <span class="sp-name">সাবস্ক্রিপশন</span>
                     <div class="sp-meta">কোনো সক্রিয় সাবস্ক্রিপশন নেই</div>
@@ -227,7 +228,7 @@ udc_notice();
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-check"/></svg></span>
-        <span class="stat-text"><span class="k">সাবস্ক্রিপশন</span><span class="v"><?= $hasSub ? 'চলমান' : 'নেই' ?></span><span class="s"><?= $hasSub ? 'আরও ' . e(prottoyon_bn_digits((string) $daysLeft)) . ' দিন বাকি' : 'সক্রিয় নয়' ?></span></span>
+        <span class="stat-text"><span class="k">সাবস্ক্রিপশন</span><span class="v"><?= $hasSub ? 'চলমান' : 'নেই' ?></span><span class="s"><?= $hasSub ? e($daysLeftLabel) : 'সক্রিয় নয়' ?></span></span>
     </div>
     <div class="stat-card">
         <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#a-clock"/></svg></span>

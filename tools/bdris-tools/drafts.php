@@ -397,7 +397,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 </script>
 <script src="assets/bdris-shell.js?v=2"></script>
 <script src="assets/bd-csrf.js?v=1"></script>
-<script src="assets/claude-draft.js?v=4"></script>
+<script src="assets/claude-draft.js?v=5"></script>
 <script>
 (function(){
 'use strict';

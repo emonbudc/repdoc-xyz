@@ -1,6 +1,6 @@
 /* BDRIS Tools — "Muse-কে পাঠান" client (2026-12-12).
    Shared by the birth form and the drafts page. Creating a link
-   creates a NEW server draft; Muse posts data + the two attachment
+   creates a NEW server draft; Muse posts data + the three attachment
    files through the link; this client polls the draft status and
    hands the result to the page callback. The modal markup comes
    from md_modal_html() (src/claude_draft.php) and reuses the phone
@@ -251,11 +251,15 @@
     });
   }
 
-  /* Deterministic attachment-type pick for a father/mother slot
-     (Group B-2): score every loaded type by name, never "first
-     match wins". Priority: birth registration/certificate >
-     national ID > any other father/mother type. Ties break by
-     shorter name, then lower id — same list, same answer, always.
+  /* Deterministic attachment-type pick for a person/father/mother
+     slot (Group B-2): score every loaded type by name, never
+     "first match wins". Father/mother priority: birth
+     registration/certificate > national ID > any other
+     father/mother type. Person (applicant's paper, e.g. vaccine
+     card) goes to the doctor-certificate type — owner order
+     2026-12-12: "চিকিৎসক কর্তৃক…" type wins, then vaccine/
+     hospital paper types. Ties break by shorter name, then
+     lower id — same list, same answer, always.
      options: [{id, name}] from the form's loaded type list. */
   function pickType(options, slot) {
     var word = slot === 'father' ? 'পিতা' : 'মাতা';
@@ -267,14 +271,22 @@
       var name = String((o && o.name) || '').trim();
       if (!id || !name) return;
       var low = name.toLowerCase();
-      if (name.indexOf(word) === -1 && low.indexOf(enWord) === -1) return;
       var score = 10;
-      if (name.indexOf('জন্ম নিবন্ধন') !== -1 || name.indexOf('জন্ম সনদ') !== -1
-        || name.indexOf('জন্মনিবন্ধন') !== -1 || low.indexOf('birth') !== -1) score += 100;
-      else if (name.indexOf('জাতীয় পরিচয়') !== -1 || name.indexOf('পরিচয়পত্র') !== -1
-        || name.indexOf('এনআইডি') !== -1 || low.indexOf('nid') !== -1
-        || low.indexOf('national id') !== -1) score += 60;
-      if (name.indexOf(other) !== -1) score -= 50;
+      if (slot === 'person') {
+        if (name.indexOf('চিকিৎসক') !== -1 || low.indexOf('doctor') !== -1
+          || low.indexOf('physician') !== -1) score += 100;
+        else if (name.indexOf('টিকা') !== -1 || name.indexOf('হাসপাতাল') !== -1
+          || low.indexOf('vaccine') !== -1 || low.indexOf('hospital') !== -1) score += 60;
+        else return;
+      } else {
+        if (name.indexOf(word) === -1 && low.indexOf(enWord) === -1) return;
+        if (name.indexOf('জন্ম নিবন্ধন') !== -1 || name.indexOf('জন্ম সনদ') !== -1
+          || name.indexOf('জন্মনিবন্ধন') !== -1 || low.indexOf('birth') !== -1) score += 100;
+        else if (name.indexOf('জাতীয় পরিচয়') !== -1 || name.indexOf('পরিচয়পত্র') !== -1
+          || name.indexOf('এনআইডি') !== -1 || low.indexOf('nid') !== -1
+          || low.indexOf('national id') !== -1) score += 60;
+        if (name.indexOf(other) !== -1) score -= 50;
+      }
       var cand = { id: id, name: name, score: score };
       if (!best || cand.score > best.score
         || (cand.score === best.score && cand.name.length < best.name.length)

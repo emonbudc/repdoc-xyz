@@ -14,7 +14,7 @@ declare(strict_types=1);
  *                       each person: {nameBn, nameEn, number, dob,
  *                       fatherBn, fatherEn, motherBn, motherEn}
  *                       (the autofill box shape; dob DD/MM/YYYY).
- *   POST ?action=file   multipart {token, slot: father|mother, file}
+ *   POST ?action=file   multipart {token, slot: person|father|mother, file}
  *                       JPG/PNG; processed server-side, waits as a
  *                       pending thumbnail for the owner's confirm.
  *   GET  ?t=<token>     plain status page (no draft data shown).
@@ -76,7 +76,7 @@ function cr_fail(string $code): void
         'disabled' => [403, 'এই সুবিধাটি এখন বন্ধ আছে'],
         'invalid' => [422, 'তথ্য সঠিক আকারে পাঠান'],
         'invalid_person' => [422, 'ব্যক্তির নম্বর বা জন্ম তারিখ সঠিক নয়'],
-        'invalid_slot' => [422, 'সংযুক্তির ঘর সঠিক নয় — father বা mother দিন'],
+        'invalid_slot' => [422, 'সংযুক্তির ঘর সঠিক নয় — person, father বা mother দিন'],
         'invalid_type' => [422, 'শুধু JPG বা PNG ছবি দিন'],
         'too_large' => [422, 'ছবির আকার বেশি বড়'],
         'unavailable' => [500, 'এখন পাঠানো যাচ্ছে না — আবার চেষ্টা করুন'],
@@ -148,7 +148,7 @@ if ($crAction !== '') {
 $crToken = trim((string) ($_GET['t'] ?? ''));
 $crLive = $crToken !== '' ? md_link_live($crToken) : ['link' => null, 'code' => 'not_found'];
 $crTitle = 'Muse থেকে খসড়ায়';
-$crMsg = 'এই লিংকটি Muse-কে WhatsApp-এ পাঠান। ছবি আগে পাঠানো থাকলে Muse তথ্য ও পিতা-মাতার ছবি খসড়ায় পাঠিয়ে দেবে।';
+$crMsg = 'এই লিংকটি Muse-কে WhatsApp-এ পাঠান। ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি খসড়ায় পাঠিয়ে দেবে।';
 if ($crLive['code'] === 'expired') {
     $crMsg = 'লিংকটির মেয়াদ শেষ হয়ে গেছে — ফর্ম থেকে নতুন লিংক নিন।';
 } elseif ($crLive['code'] === 'cancelled') {

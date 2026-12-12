@@ -584,9 +584,11 @@ if (!function_exists('md_process_image')) {
 if (!function_exists('md_receive_file')) {
     /**
      * Token-authenticated attachment intake for one slot
-     * ('father' | 'mother' — birth has exactly these two; the
-     * person's photo is never an attachment). A repeat upload for
-     * the same slot replaces the pending file.
+     * ('person' | 'father' | 'mother' — birth has these three;
+     * the applicant's paper, e.g. vaccine card, goes to the
+     * doctor-certificate attachment type, owner order
+     * 2026-12-12). A repeat upload for the same slot replaces
+     * the pending file.
      */
     function md_receive_file(string $rawToken, string $slot, string $tmp, int $size): array
     {
@@ -594,7 +596,7 @@ if (!function_exists('md_receive_file')) {
         if ($live['link'] === null) {
             return ['ok' => false, 'code' => $live['code']];
         }
-        if (!in_array($slot, ['father', 'mother'], true)) {
+        if (!in_array($slot, ['person', 'father', 'mother'], true)) {
             return ['ok' => false, 'code' => 'invalid_slot'];
         }
         $cap = function_exists('pr_upload_cap') ? pr_upload_cap() : 5 * 1024 * 1024;
@@ -628,7 +630,7 @@ if (!function_exists('md_receive_file')) {
                 $del = $db->prepare('DELETE FROM bdris_draft_files WHERE id = ?');
                 $del->execute([(int) $old['id']]);
             }
-            $label = $slot === 'father' ? 'পিতার জন্ম সনদ / NID' : 'মাতার জন্ম সনদ / NID';
+            $label = $slot === 'person' ? 'আবেদনকারীর কাগজ' : ($slot === 'father' ? 'পিতার জন্ম সনদ / NID' : 'মাতার জন্ম সনদ / NID');
             $ins = $db->prepare("INSERT INTO bdris_draft_files (draft_id, user_id, slot, attachment_name, file_path, mime, size, status, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'muse', ?, ?)");
             $ins->execute([
                 (int) $link['draft_id'], (int) $link['user_id'], $slot, $label,
@@ -665,7 +667,7 @@ if (!function_exists('md_file_meta')) {
 }
 
 if (!function_exists('md_files_for_draft')) {
-    /** Own draft's files (pending/confirmed/attached), father first. */
+    /** Own draft's files (pending/confirmed/attached), person first. */
     function md_files_for_draft(int $userId, int $draftId): array
     {
         $db = md_db();
@@ -673,7 +675,7 @@ if (!function_exists('md_files_for_draft')) {
             return [];
         }
         try {
-            $st = $db->prepare("SELECT * FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND status IN ('pending','confirmed','attached') ORDER BY CASE slot WHEN 'father' THEN 0 ELSE 1 END, id ASC");
+            $st = $db->prepare("SELECT * FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND status IN ('pending','confirmed','attached') ORDER BY CASE slot WHEN 'person' THEN 0 WHEN 'father' THEN 1 ELSE 2 END, id ASC");
             $st->execute([$draftId, $userId]);
             return array_map('md_file_meta', $st->fetchAll(PDO::FETCH_ASSOC) ?: []);
         } catch (Throwable $e) {
@@ -886,7 +888,7 @@ if (!function_exists('md_modal_html')) {
 <div class="relay-box wide">
 <div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">auto_awesome</span></span><h3 id="claudeModalTitle">Muse-কে পাঠান</h3><button type="button" class="relay-x" id="claudeModalX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
 <div class="relay-body">
-<p class="claude-note">নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও পিতা-মাতার ছবি এই খসড়ায় পাঠিয়ে দেবে। ব্যক্তির ছবি শুধু তথ্যের জন্য, সংযুক্তি হবে পিতা ও মাতার ছবি।</p>
+<p class="claude-note">নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি এই খসড়ায় পাঠিয়ে দেবে। সংযুক্তি হবে আবেদনকারীর কাগজ (চিকিৎসক কর্তৃক ধরনে), পিতা ও মাতার ছবি।</p>
 <div class="relay-qrcard">
 <div class="relay-qr" id="claudeQr"></div>
 <div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="claudeCount">__MD_MINS__:০০</b></div>

@@ -1295,8 +1295,8 @@ function ff_relay_attach_photo(string $sid, array $state, array $row): array
 }
 
 /**
- * "Muse থেকে খসড়ায়" confirm: upload the draft's pending father /
- * mother files through the same ff_remote_upload path as a manual
+ * "Muse থেকে খসড়ায়" confirm: upload the draft's pending person /
+ * father / mother files through the same ff_remote_upload path as a manual
  * or phone-relay upload, under the operator's BDRIS session. The
  * attachment type for each slot comes from the form's loaded
  * attachment-types list (validated against required_types when the
@@ -1325,7 +1325,7 @@ function ff_action_claude_confirm(string $sid, array $state): array
         $slot = (string) ($file['slot'] ?? '');
         $type = (int) ff_val($in, $slot . '_type');
         $typeName = trim((string) ff_val($in, $slot . '_type_name'));
-        $label = $slot === 'father' ? 'পিতার' : 'মাতার';
+        $label = $slot === 'person' ? 'আবেদনকারীর' : ($slot === 'father' ? 'পিতার' : 'মাতার');
         if ($type <= 0 || ($required !== [] && !in_array($type, $required, true))) {
             $errors[] = $label . ' সংযুক্তির ধরন মেলেনি — জন্ম তারিখ দিয়ে আবার চেষ্টা করুন';
             continue;
@@ -3067,7 +3067,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 
 <script src="assets/bd-csrf.js?v=1"></script>
 <script src="assets/bdris-drafts.js?v=3"></script>
-<script src="assets/claude-draft.js?v=4"></script>
+<script src="assets/claude-draft.js?v=5"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -3897,7 +3897,7 @@ if(window.BdDrafts){
  if(!new URLSearchParams(location.search).get('draft'))BdDrafts.syncOnLoad(autoDraft&&autoDraft.at?autoDraft.at:0);
 }
 /* "Muse থেকে খসড়ায়" (2026-12-12): link creates a new server
-   draft; Muse posts data + father/mother files; data fills with
+   draft; Muse posts data + person/father/mother files; data fills with
    the autofill rules (already applied server-side), parents
    auto-verify for 2013+, files wait as thumbnails for one confirm. */
 if(window.ClaudeDraft){
@@ -4040,10 +4040,11 @@ if(window.ClaudeDraft){
   if(cdConfirmBtn.disabled)return;
   if(!cdDraftId&&window.BdDrafts)cdDraftId=BdDrafts.currentId();
   const opts=cdTypeOptions();
-  const father=ClaudeDraft.pickType(opts,'father'),mother=ClaudeDraft.pickType(opts,'mother');
+  const person=ClaudeDraft.pickType(opts,'person'),father=ClaudeDraft.pickType(opts,'father'),mother=ClaudeDraft.pickType(opts,'mother');
   const pending=cdFiles.filter(function(f){return f.status==='pending'});
   if(!pending.length){toast('নিশ্চিত করার মতো ছবি নেই',true);return}
-  if((pending.some(function(f){return f.slot==='father'})&&!father)
+  if((pending.some(function(f){return f.slot==='person'})&&!person)
+   ||(pending.some(function(f){return f.slot==='father'})&&!father)
    ||(pending.some(function(f){return f.slot==='mother'})&&!mother)){
    fieldError('dob','আগে শিশুর জন্ম তারিখ দিন — সংযুক্তির ধরন সেখান থেকে আসে');
    showFormError('আগে শিশুর জন্ম তারিখ দিন, তারপর ছবি নিশ্চিত করুন');
@@ -4053,6 +4054,7 @@ if(window.ClaudeDraft){
   try{
    const j=await post('claude_confirm',{
     draft_id:cdDraftId,
+    person_type:person?person.id:0,person_type_name:person?person.name:'',
     father_type:father?father.id:0,father_type_name:father?father.name:'',
     mother_type:mother?mother.id:0,mother_type_name:mother?mother.name:''
    });

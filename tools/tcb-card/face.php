@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 tcb_page_head('মুখের ছবি', 5);
 tcb_show_flash();
 if ($error !== null) {
-    echo '<div class="alert">' . h($error) . '</div>';
+    echo '<div class="alert" role="alert" tabindex="-1" id="tcb_alert">' . h($error) . '</div>';
 }
 ?>
 <div class="card">
@@ -71,10 +71,10 @@ if ($error !== null) {
     <li>আলো মুখের ওপর পড়তে হবে, পেছনে অন্ধকার নয়</li>
   </ul>
   <form method="post" action="face.php" enctype="multipart/form-data">
-    <label>মুখের ছবি</label>
+    <label for="face_image">মুখের ছবি</label>
     <div class="btn-row">
-      <button class="btn" type="button" data-file-target="face_image" data-file-mode="capture"><span class="material-icons">photo_camera</span> ক্যামেরায় ছবি তোলো</button>
-      <button class="btn secondary" type="button" data-file-target="face_image" data-file-mode="upload"><span class="material-icons">upload_file</span> গ্যালারি থেকে আপলোড করো</button>
+      <button class="btn" type="button" data-file-target="face_image" data-file-mode="capture"><span class="material-icons" aria-hidden="true">photo_camera</span> ক্যামেরায় ছবি তোলো</button>
+      <button class="btn secondary" type="button" data-file-target="face_image" data-file-mode="upload"><span class="material-icons" aria-hidden="true">upload_file</span> গ্যালারি থেকে আপলোড করো</button>
     </div>
     <input type="file" id="face_image" name="face_image" accept="image/*" class="file-hidden" required>
     <p class="hint">দুটোভাবেই দিতে পারবেন — ক্যামেরায় তুলে, বা গ্যালারি/ফাইল থেকে। JPG/PNG, সর্বোচ্চ ৫ MB।</p>
@@ -85,4 +85,4 @@ if ($error !== null) {
 </div>
 
 <?php
-tcb_page_foot();
+tcb_page_foot(5);

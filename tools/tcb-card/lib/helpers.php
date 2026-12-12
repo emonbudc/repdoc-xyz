@@ -39,8 +39,8 @@ require_once __DIR__ . '/tcb_api.php';
         echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>অ্যাক্সেস নেই — TCB কার্ড অ্যাক্টিভেশন</title>'
             . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">'
             . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">'
-            . '<style>body{margin:0;background:#f4f7fc;color:#12233f;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#0b57d0}h1{font-size:21px;margin:8px 0}p{color:#66758c;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}</style></head>'
-            . '<body><main><div class="card"><span class="material-icons">lock</span><h1>এই টুলের অ্যাক্সেস নেই</h1><p>' . $msg . '</p>' . $cta . '</div></main></body></html>';
+            . '<style>body{margin:0;background:#f2f4f8;color:#141a26;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#1E4FE0}h1{font-size:21px;margin:8px 0}p{color:#5b6579;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1677FF,#1E4FE0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}</style></head>'
+            . '<body><main><div class="card"><span class="material-icons" aria-hidden="true">lock</span><h1>এই টুলের অ্যাক্সেস নেই</h1><p>' . $msg . '</p>' . $cta . '</div></main></body></html>';
         exit;
     }
     // Subscription (owner, 2026-12-12): entrepreneurs need an active
@@ -72,8 +72,8 @@ require_once __DIR__ . '/tcb_api.php';
             echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>সাবস্ক্রিপশন প্রয়োজন — TCB কার্ড অ্যাক্টিভেশন</title>'
                 . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">'
                 . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">'
-                . '<style>body{margin:0;background:#f4f7fc;color:#12233f;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#0b57d0}h1{font-size:21px;margin:8px 0}p{color:#66758c;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}.back{display:block;margin-top:16px;font-size:14px}</style></head>'
-                . '<body><main><div class="card"><span class="material-icons">card_membership</span><h1>সাবস্ক্রিপশন প্রয়োজন</h1><p>' . $msg . '</p>' . $cta . '<a class="back" href="' . $panelUrl . '">প্যানেলে ফিরুন</a></div></main></body></html>';
+                . '<style>body{margin:0;background:#f2f4f8;color:#141a26;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#1E4FE0}h1{font-size:21px;margin:8px 0}p{color:#5b6579;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1677FF,#1E4FE0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}.back{display:block;margin-top:16px;font-size:14px}</style></head>'
+                . '<body><main><div class="card"><span class="material-icons" aria-hidden="true">card_membership</span><h1>সাবস্ক্রিপশন প্রয়োজন</h1><p>' . $msg . '</p>' . $cta . '<a class="back" href="' . $panelUrl . '">প্যানেলে ফিরুন</a></div></main></body></html>';
             exit;
         }
     }
@@ -218,12 +218,12 @@ function tcb_page_head(string $title, int $step = 0): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b57d0">
+<meta name="theme-color" content="#1E4FE0">
 <title><?= h($title) ?> — TCB কার্ড অ্যাক্টিভেশন</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261212-1">
+<link rel="stylesheet" href="assets/style.css?v=20261212-2">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body>
@@ -235,7 +235,7 @@ function tcb_page_head(string $title, int $step = 0): void
     </a>
     <span class="topbar-user">
       <span class="who"><strong><?= h($meName) ?></strong><span><?= h($roleLabel) ?></span></span>
-      <a class="panel-link" href="<?= h($panelUrl) ?>"><span class="material-icons">arrow_back</span><?= h($panelLabel) ?></a>
+      <a class="panel-link" href="<?= h($panelUrl) ?>"><span class="material-icons" aria-hidden="true">arrow_back</span><?= h($panelLabel) ?></a>
     </span>
   </div>
 </header>
@@ -261,8 +261,10 @@ function tcb_page_head(string $title, int $step = 0): void
 <?php
 }
 
-/** পাতার পা (footer)। */
-function tcb_page_foot(): void
+/** পাতার পা (footer)। $step: বর্তমান ধাপ — "আবার শুরু করুন" শুধু
+ * স্বাগতম (১) ও সাফল্য (৬) পাতায় দেখানো হয়; মাঝ-ফ্লোতে (২–৫) ভুল
+ * ট্যাপে পুরো অগ্রগতি মুছে যেত বলে সেখানে লিংক রাখা হয় না (P1-১০)। */
+function tcb_page_foot(int $step = 0): void
 {
     $isAdmin = function_exists('is_admin') && is_admin();
     $panelUrl = function_exists('repdoc_url')
@@ -283,25 +285,28 @@ function tcb_page_foot(): void
       <a href="<?= h(function_exists('repdoc_url') ? repdoc_url('/') : 'https://repdoc.xyz/') ?>">হোম</a>
       <a href="index.php">TCB কার্ড</a>
       <a href="<?= h($panelUrl) ?>">প্যানেল</a>
+      <?php if ($step === 1 || $step === 6): ?>
       <a href="index.php?reset=1">আবার শুরু করুন</a>
+      <?php endif; ?>
     </nav>
     <div class="bd-footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div>
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script src="assets/app.js?v=20261201-6"></script>
-<script src="assets/flow.js?v=20261201-6"></script>
+<script src="assets/app.js?v=20261212-1"></script>
+<script src="assets/flow.js?v=20261212-1"></script>
 </body>
 </html>
 <?php
 }
 
-/** flash বার্তা থাকলে দেখানো। */
+/** flash বার্তা থাকলে দেখানো। role="alert" + tabindex দিয়ে স্ক্রিন
+ * রিডারে ঘোষণা হয় ও flow.js সোয়াপের পর ফোকাস নিতে পারে (P1-২)। */
 function tcb_show_flash(): void
 {
     $msg = tcb_flash();
     if ($msg !== null && $msg !== '') {
-        echo '<div class="alert">' . h($msg) . '</div>';
+        echo '<div class="alert" role="alert" tabindex="-1" id="tcb_alert">' . h($msg) . '</div>';
     }
 }

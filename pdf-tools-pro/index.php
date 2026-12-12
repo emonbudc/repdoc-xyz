@@ -29,22 +29,26 @@ if ($name==='') $name = $user ? (string)$user['email'] : '';
 $first = $name!=='' ? explode(' ', $name)[0] : '';
 $daysLeft = $until ? max(0,(int)ceil((strtotime($until)-time())/86400)) : null;
 $bn = fn($s)=>repdoc_bn_digits((string)$s);
-?><!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+$shell = $user && (is_udc() || is_admin());
+if ($shell) { require_once dirname(__DIR__) . '/Entrepreneur/panel/includes/layout.php'; udc_page_start('PDF Tools Pro', 'tool:pdf-tools-pro'); }
+?><?php if (!$shell): ?><!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDF Tools Pro | Repdoc</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/fonts/fonts.css')) ?>">
+</head><body><?php endif; ?>
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/fonts/fonts.css')) ?>">
 <style>
 :root{--blue:#1E4FE0;--blue-dark:#173FAF;--blue-soft:#E7EEFE;--navy:#0B1424;--ink:#16233C;--muted:#5B6B87;--line:#DCE5F5;--bg:#F3F6FD;--green:#0E9F6E;--green-soft:#E3F6EE;--amber:#B7791F;--amber-soft:#FEF3DC;--red:#D64545;--red-soft:#FDECEC;--yellow:#FFC531;--radius:16px;--shadow:0 1px 2px rgba(11,20,36,.05),0 8px 24px -12px rgba(11,20,36,.14);color-scheme:light}
-*{box-sizing:border-box}body{margin:0;font-family:'Anek Bangla',sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header{background:#fff;border-bottom:1px solid var(--line)}
+*{box-sizing:border-box}.pdfpro{margin:0;font-family:'Anek Bangla',sans-serif;background:var(--bg);color:var(--ink)}
+.admin-main .wrap{max-width:none;padding:0}.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.pdfpro-head{background:#fff;border-bottom:1px solid var(--line)}
 .hbar{display:flex;align-items:center;gap:14px;padding:14px 0}
 .logo{width:38px;height:38px;border-radius:11px;background:var(--blue);display:grid;place-items:center;color:#fff}
 .brand b{font-size:21px;font-weight:800;color:var(--navy)}.brand b span{color:var(--blue)}
 .brand small{display:block;font-size:11.5px;color:var(--muted)}
-nav{margin-left:auto;display:flex;align-items:center}
-nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:8px 12px;border-radius:10px}
-nav a:hover{background:var(--blue-soft)}nav a.cur{color:var(--blue)}
+.pdfpro-head nav{margin-left:auto;display:flex;align-items:center}
+.pdfpro-head nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:8px 12px;border-radius:10px}
+.pdfpro-head nav a:hover{background:var(--blue-soft)}.pdfpro-head nav a.cur{color:var(--blue)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:none;border-radius:12px;padding:10px 20px;font-size:15px;min-height:44px}
 .btn-p{background:var(--blue);color:#fff;box-shadow:0 8px 20px -8px rgba(30,79,224,.6)}.btn-p:hover{background:var(--blue-dark)}
 .btn-p:disabled{opacity:.45;cursor:not-allowed}
@@ -137,7 +141,7 @@ button.card.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .done-ic{width:62px;height:62px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 14px}
 .btn-green{background:var(--green);color:#fff}
-footer{background:var(--navy);color:#B9C6E4;margin-top:8px}
+.pdfpro-foot{background:var(--navy);color:#B9C6E4;margin-top:8px}
 .foot{padding:34px 0 30px;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between}
 .foot b{color:#fff;font-size:20px}.foot b span{color:#7FA6FF}
 .foot p{font-size:14px;max-width:330px}
@@ -156,16 +160,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .logo img{width:38px;height:38px;border-radius:11px;object-fit:cover}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);opacity:0;background:var(--navy);color:#fff;padding:13px 20px;border-radius:14px;font-size:14.5px;font-weight:600;max-width:min(92vw,480px);transition:.3s;z-index:9;box-shadow:var(--shadow)}
 #toast.show{transform:translate(-50%,0);opacity:1}
-@media(max-width:820px){.grid{grid-template-columns:repeat(3,1fr)}.plans{grid-template-columns:1fr;max-width:440px;margin:0 auto}.plan.feat{order:-1}nav a{display:none}}
+@media(max-width:820px){.grid{grid-template-columns:repeat(3,1fr)}.plans{grid-template-columns:1fr;max-width:440px;margin:0 auto}.plan.feat{order:-1}.pdfpro-head nav a{display:none}}
 @media(max-width:600px){h1{font-size:24px}.hero{padding-top:22px}.lead{font-size:15.5px}.grid{grid-template-columns:repeat(2,1fr);gap:11px}.card{padding:15px 13px}.card h3{font-size:15.5px}.card p{font-size:12.5px}.cta{padding:19px}.cta h2{font-size:18px}.cta-btns{width:100%}.cta-btns .btn{flex:1}.upload{padding:19px 16px}.expiry{text-align:left}.brand small{display:none}.pill .pname2{display:none}.btn-y{width:100%;margin-left:0}}
-</style></head><body>
-<header><div class="wrap hbar">
+</style>
+<div class="pdfpro">
+<?php if (!$shell): ?><header class="pdfpro-head"><div class="wrap hbar">
 <a class="logo" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc হোম"><img src="<?= e(repdoc_url('public/icon-192.webp')) ?>" alt="Repdoc লোগো" width="38" height="38"></a>
 <div class="brand"><b>Rep<span>doc</span></b><small>ডকুমেন্ট টুলস ও টেমপ্লেট</small></div>
 <nav><a href="<?= e(repdoc_url('/')) ?>">হোম</a><?php if($user): ?><a href="<?= e(repdoc_url('tools/dashboard.php')) ?>">ড্যাশবোর্ড</a><?php endif; ?><a class="cur" href="<?= e(repdoc_url('pdf-tools-pro/')) ?>">PDF টুলস</a><a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন</a>
 <?php if(!$user): ?><a class="btn btn-p" style="margin-left:8px" href="<?= e(repdoc_url('public/login/?next=%2Fpdf-tools-pro%2F')) ?>">লগইন</a>
 <?php else: ?><span class="pill"><span class="avatar"><?= e(mb_substr($first,0,1)) ?></span><span class="pname2"><?= e($first) ?></span><span class="tag <?= $sub?'tag-pro':'tag-free' ?>"><?= $sub?'প্রো':'ফ্রি' ?></span></span><?php endif; ?>
-</nav></div></header>
+</nav></div></header><?php endif; ?>
 <main class="wrap">
 <section class="hero">
 <span class="eyebrow"><span class="material-icons" style="font-size:16px">star</span>শুধু সাবস্ক্রাইবারদের জন্য</span>
@@ -255,12 +260,12 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <?php endif; ?>
 </section>
 </main>
-<footer><div class="wrap">
+<?php if (!$shell): ?><footer class="pdfpro-foot"><div class="wrap">
 <div class="foot"><div><b>Rep<span>doc</span></b><p>বাংলাদেশের অফিস ও কম্পিউটার দোকানের জন্য ডকুমেন্ট টেমপ্লেট, ফরম ও PDF টুলস — সহজ বাংলায়।</p></div>
 <div><h4>টুলস</h4><a href="<?= e(repdoc_url('pdf-tools-pro/')) ?>">PDF Tools Pro</a><a href="<?= e(repdoc_url('pdf-tools/')) ?>">ফ্রি PDF টুলস</a><a href="<?= e(repdoc_url('showcase/')) ?>">টেমপ্লেট</a></div>
 <div><h4>সাহায্য</h4><a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন প্ল্যান</a><a href="mailto:support@repdoc.xyz">যোগাযোগ</a><a href="<?= e(repdoc_url('privacy/')) ?>">গোপনীয়তা নীতি</a></div></div>
 <div class="fbot"><span>© ২০২৬ <b>Repdoc</b> — সর্বস্বত্ব সংরক্ষিত</span><span>সর্বশেষ হালনাগাদ: <b>১৩ ডিসেম্বর ২০২৬</b></span></div>
-</div></footer>
+</div></footer><?php endif; ?>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const TOOLS=<?= json_encode(array_map(fn($t)=>['key'=>$t[0],'title'=>$t[1],'desc'=>$t[2],'color'=>$t[3],'bg'=>$t[4],'icon'=>$t[5],'accept'=>$t[6],'multi'=>(bool)$t[7],'hint'=>$t[8]],$tools),JSON_UNESCAPED_UNICODE) ?>;
@@ -360,4 +365,4 @@ if(runBtn)runBtn.onclick=async()=>{clearErr();
   document.getElementById('againBtn').onclick=()=>{files=[];renderFiles();st.style.display='none';body.style.display=''};
  }catch(err){clearInterval(timer);st.style.display='none';body.style.display='';showErr(err.message)}
 };
-</script></body></html>
+</script></div><?php if ($shell) { udc_page_end(); } else { echo "</body></html>"; } ?>

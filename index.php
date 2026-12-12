@@ -94,9 +94,10 @@ repdoc_jsonld_subscription_product();
           <span class="hero-badge"><span class="material-icons">verified</span> কম্পিউটার শপ ও ইউনিয়ন পরিষদ অপারেটরদের জন্য</span>
           <h1><span class="hp-accent">১ মিনিটে</span> জন্ম ও মৃত্যু নিবন্ধনের আবেদন</h1>
           <p class="hp-lead">BDRIS Tools-এ জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন আর সার্চ — সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি। পাশাপাশি প্রত্যয়ন ও সনদ, CV, সরকারি ফরম আর তৈরি টেমপ্লেটও একই জায়গায়।</p>
-          <form class="search" id="searchForm" role="search">
+          <form class="search" id="searchForm" role="search" style="position:relative">
             <input id="searchInput" type="search" placeholder="টুল বা টেমপ্লেট খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন">
             <button class="btn btn-primary" type="submit"><span class="material-icons" style="font-size:18px">search</span> খুঁজুন</button>
+          <div id="meiliResults" role="listbox" aria-live="polite" style="display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid #dbe3f0;border-radius:14px;box-shadow:0 18px 40px rgba(11,20,36,.18);z-index:60;overflow:hidden;text-align:left"></div>
           </form>
           <div class="quick-row">
             <span class="quick-label">জনপ্রিয়:</span>
@@ -807,5 +808,17 @@ repdoc_jsonld_subscription_product();
   <a class="btn btn-primary" href="#pricing"><span class="material-icons" style="font-size:18px">workspace_premium</span> সাবস্ক্রাইব</a>
 </div>
 
+<script>
+(function(){var inp=document.getElementById('searchInput'),box=document.getElementById('meiliResults'),t;
+if(!inp||!box)return;
+inp.addEventListener('input',function(){clearTimeout(t);var q=inp.value.trim();
+if(q.length<2){box.style.display='none';return;}
+t=setTimeout(function(){fetch('/search/api.php?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){
+if(!d.hits||!d.hits.length){box.innerHTML='<div style="padding:14px 16px;color:#5b6b82">কিছু পাওয়া যায়নি</div>';box.style.display='block';return;}
+box.innerHTML=d.hits.map(function(h){return '<a href="'+h.url+'" style="display:block;padding:12px 16px;border-bottom:1px solid #eef2f8;color:#0b1424;text-decoration:none"><b style="display:block;font-size:15px">'+h.title.replace(/</g,'&lt;')+'</b><span style="font-size:13px;color:#5b6b82">'+(h.category||'')+' '+(h.description||'').slice(0,90).replace(/</g,'&lt;')+'</span></a>'}).join('');
+box.style.display='block';}).catch(function(){box.style.display='none'});},250);});
+document.addEventListener('click',function(e){if(!box.contains(e.target)&&e.target!==inp)box.style.display='none';});
+})();
+</script>
 </body>
 </html>

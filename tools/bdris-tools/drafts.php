@@ -34,6 +34,25 @@ function dr_json(array $data, int $code = 200): void
 $drUid = bt_my_user_id();
 $drAction = (string) ($_GET['action'] ?? '');
 
+// Pending Muse file thumbnail (own file only, login guard above).
+if ($drAction === 'claude_thumb') {
+    $row = function_exists('md_file_row') ? md_file_row($drUid, (int) ($_GET['id'] ?? 0)) : null;
+    $path = is_array($row) ? (string) ($row['file_path'] ?? '') : '';
+    if ($row === null || $path === '' || !is_file($path)
+        || !in_array((string) ($row['status'] ?? ''), ['pending', 'confirmed', 'attached'], true)) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'ছবি পাওয়া যায়নি';
+        exit;
+    }
+    header('Content-Type: ' . ((string) ($row['mime'] ?? '') !== '' ? (string) $row['mime'] : 'image/jpeg'));
+    header('Content-Length: ' . filesize($path));
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    readfile($path);
+    exit;
+}
+
 if ($drAction !== '') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify_request()) {
         dr_json(['ok' => false, 'code' => 'csrf', 'message' => 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'], 403);
@@ -76,6 +95,48 @@ if ($drAction !== '') {
             'count' => bd_count($drUid),
             'limit' => BD_DRAFT_LIMIT,
         ], $ok ? 200 : 404);
+    }
+    if ($drAction === 'claude_create') {
+        // New empty draft + one-draft Muse link (15 minutes).
+        $res = function_exists('md_create_link') ? md_create_link($drUid) : ['ok' => false, 'code' => 'unavailable'];
+        if (empty($res['ok'])) {
+            $msg = match ((string) ($res['code'] ?? '')) {
+                'limit' => '৫০টি খসড়া পূর্ণ — নতুন খসড়ার আগে পুরনো একটি মুছুন।',
+                'disabled' => 'এই সুবিধাটি এখন বন্ধ আছে।',
+                default => 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন।',
+            };
+            dr_json(['ok' => false, 'code' => (string) ($res['code'] ?? 'unavailable'), 'message' => $msg,
+                'count' => $res['count'] ?? bd_count($drUid), 'limit' => BD_DRAFT_LIMIT], 409);
+        }
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+            || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'tools.repdoc.xyz');
+        $dir = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/tools/bdris-tools/drafts.php'))), '/');
+        $url = ($https ? 'https' : 'http') . '://' . $host . $dir . '/claude-relay.php?t=' . $res['raw'];
+        dr_json([
+            'ok' => true, 'draft_id' => (int) $res['draft_id'], 'url' => $url,
+            'qr_svg' => function_exists('pr_qr_svg') ? pr_qr_svg($url) : '',
+            'expires_at' => (string) $res['expires_at'], 'ttl' => MD_LINK_TTL,
+            'count' => (int) $res['count'], 'limit' => BD_DRAFT_LIMIT,
+        ]);
+    }
+    if ($drAction === 'claude_status') {
+        $status = function_exists('md_status_for_draft')
+            ? md_status_for_draft($drUid, (int) ($_POST['draft_id'] ?? 0))
+            : ['ok' => false];
+        $status['count'] = bd_count($drUid);
+        $status['limit'] = BD_DRAFT_LIMIT;
+        dr_json($status);
+    }
+    if ($drAction === 'claude_cancel') {
+        $ok = function_exists('md_cancel_link') && md_cancel_link($drUid, (int) ($_POST['draft_id'] ?? 0));
+        dr_json(['ok' => $ok, 'message' => $ok ? 'লিংক বাতিল করা হয়েছে' : 'বাতিল করার মতো লিংক পাওয়া যায়নি',
+            'count' => bd_count($drUid), 'limit' => BD_DRAFT_LIMIT], $ok ? 200 : 404);
+    }
+    if ($drAction === 'claude_reject') {
+        $ok = function_exists('md_reject_file') && md_reject_file($drUid, (int) ($_POST['file_id'] ?? 0));
+        dr_json(['ok' => $ok, 'message' => $ok ? 'ছবিটি বাদ দেওয়া হয়েছে' : 'ছবিটি পাওয়া যায়নি'], $ok ? 200 : 404);
     }
     dr_json(['ok' => false, 'code' => 'unknown', 'message' => 'অজানা অনুরোধ।'], 400);
 }
@@ -121,7 +182,7 @@ $drUpdated = bd_bn($drUpdatedDt->format('j') . ' ' . $drBnMonths[(int) $drUpdate
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=29">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=30">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -224,6 +285,9 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             <button type="button" class="bd-drafts-filter" data-dr-filter="birth">জন্ম</button>
             <button type="button" class="bd-drafts-filter" data-dr-filter="correction">সংশোধন</button>
           </div>
+          <?php if (function_exists('md_enabled') && md_enabled()): ?>
+          <button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান</span></button>
+          <?php endif; ?>
         </div>
         <div class="bd-draft-limit-note" id="drLimitNote" hidden></div>
         <div class="bd-drafts-grid" id="drList" aria-live="polite">
@@ -245,6 +309,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<?php if (function_exists('md_modal_html')) { echo md_modal_html(); } ?>
 <div class="bd-modal-overlay" id="drConfirmPop" hidden>
   <div class="bd-modal" role="alertdialog" aria-modal="true" aria-labelledby="drConfirmTitle">
     <span class="err-pop-icon" aria-hidden="true"><span class="mi">delete</span></span>
@@ -312,6 +377,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 })();
 </script>
 <script src="assets/bdris-shell.js?v=2"></script>
+<script src="assets/claude-draft.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -416,6 +482,18 @@ document.getElementById('drConfirmGo').addEventListener('click',function(){
   });
 });
 load();
+if(window.ClaudeDraft){
+  ClaudeDraft.init({
+    csrf:CSRF, buttonId:'claudeSendBtn', toast:toast,
+    onCreated:function(){ load(); },
+    onReceived:function(j,first){
+      load();
+      if(first) toast('Muse থেকে তথ্য এসেছে — খসড়াটি খুলে দেখুন');
+    },
+    onCancelled:function(){ load(); },
+    onExpire:function(){ load(); }
+  });
+}
 })();
 </script>
 </body>

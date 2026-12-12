@@ -309,6 +309,14 @@
       currentId = 0; currentTs = 0; conflicted = false; limitHit = false;
       if (cfg) storeCurrent();
     },
+    /* Bind the form to an existing server draft (Muse link flow:
+       the link created the draft before any field was typed). */
+    setCurrent: function (id, ts) {
+      currentId = Number(id) || 0;
+      if (ts) currentTs = Number(ts) || currentTs;
+      conflicted = false; limitHit = false;
+      if (cfg) storeCurrent();
+    },
     refreshCount: refreshCount,
     /* On load, whichever copy is newer wins: a newer server draft
        (edited on another device) is applied; a newer local draft

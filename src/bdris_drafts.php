@@ -124,6 +124,14 @@ if (!function_exists('bd_cleanup')) {
             if (!$db instanceof PDO) {
                 return;
             }
+            // Expired drafts take their Muse files/links with them.
+            if (function_exists('md_delete_draft_assets')) {
+                $q = $db->prepare('SELECT id FROM bdris_drafts WHERE updated_at IS NOT NULL AND updated_at < ?');
+                $q->execute([bd_cutoff()]);
+                foreach ($q->fetchAll(PDO::FETCH_COLUMN) ?: [] as $expiredId) {
+                    md_delete_draft_assets((int) $expiredId);
+                }
+            }
             $st = $db->prepare('DELETE FROM bdris_drafts WHERE updated_at IS NOT NULL AND updated_at < ?');
             $st->execute([bd_cutoff()]);
         } catch (Throwable $e) {
@@ -364,7 +372,11 @@ if (!function_exists('bd_delete')) {
             }
             $st = $db->prepare('DELETE FROM bdris_drafts WHERE id = ? AND user_id = ?');
             $st->execute([$id, $userId]);
-            return $st->rowCount() > 0;
+            $gone = $st->rowCount() > 0;
+            if ($gone && function_exists('md_delete_draft_assets')) {
+                md_delete_draft_assets($id);
+            }
+            return $gone;
         } catch (Throwable $e) {
             return false;
         }

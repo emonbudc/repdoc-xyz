@@ -1,0 +1,233 @@
+/* BDRIS Tools — "Muse-কে পাঠান" client (2026-12-12).
+   Shared by the birth form and the drafts page. Creating a link
+   creates a NEW server draft; Muse posts data + the two attachment
+   files through the link; this client polls the draft status and
+   hands the result to the page callback. The modal markup comes
+   from md_modal_html() (src/claude_draft.php) and reuses the phone
+   relay modal's language/classes. */
+(function () {
+  'use strict';
+  var BN = '০১২৩৪৫৬৭৮৯';
+  function bn(v) { return String(v).replace(/\d/g, function (d) { return BN.charAt(Number(d)); }); }
+  function fmtLeft(ms) {
+    if (ms < 0) ms = 0;
+    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60), r = s % 60;
+    return bn(m) + ':' + bn((r < 10 ? '0' : '') + r);
+  }
+
+  var cfg = null;
+  var modal, qrEl, countEl, statusEl, linkRow, linkText, copyBtn, cancelBtn, closeBtn, xBtn;
+  var draftId = 0, url = '', deadline = 0;
+  var pollTimer = 0, countTimer = 0, busy = false, creating = false, lastFocus = null;
+  var receivedOnce = false;
+
+  function toast(msg, isErr) { if (cfg && cfg.toast) cfg.toast(msg, !!isErr); }
+
+  function api(action, data) {
+    var fd = new FormData();
+    fd.set('csrf_token', cfg.csrf);
+    Object.keys(data || {}).forEach(function (k) { fd.set(k, data[k]); });
+    return fetch('drafts.php?action=' + encodeURIComponent(action), {
+      method: 'POST', headers: { 'Accept': 'application/json' }, body: fd
+    }).then(function (r) {
+      return r.json().catch(function () { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); });
+    });
+  }
+
+  function setStatus(msg, kind) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.classList.remove('relay-ok', 'relay-expired');
+    if (kind) statusEl.classList.add(kind);
+  }
+  function setBusy(btn, on) {
+    if (!btn) return;
+    btn.disabled = !!on;
+    btn.classList.toggle('btn-busy', !!on);
+    if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+  }
+  function stopTimers() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; }
+    if (countTimer) { clearInterval(countTimer); countTimer = 0; }
+  }
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (copyBtn) setTimeout(function () { try { copyBtn.focus(); } catch (e) {} }, 60);
+  }
+  function closeModal() {
+    stopTimers();
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  function tickCount() {
+    if (countEl) countEl.textContent = fmtLeft(deadline - Date.now());
+    if (Date.now() > deadline) expire();
+  }
+  function expire() {
+    stopTimers();
+    if (countEl) countEl.textContent = '০:০০';
+    var wrap = countEl ? countEl.closest('.relay-count') : null;
+    if (wrap) wrap.classList.add('relay-expired');
+    setStatus(receivedOnce
+      ? 'লিংকের মেয়াদ শেষ — যা এসেছে তা খসড়ায় আছে'
+      : 'লিংকের মেয়াদ শেষ হয়েছে — কিছু না এলে খালি খসড়াটি নিজে থেকে মুছে যাবে', 'relay-expired');
+    if (cfg && cfg.onExpire) cfg.onExpire(draftId);
+  }
+
+  function poll() {
+    if (!draftId || busy) return;
+    busy = true;
+    api('claude_status', { draft_id: String(draftId) }).then(function (j) {
+      busy = false;
+      if (!j || !j.ok) return;
+      if (cfg && cfg.onCount && typeof j.count === 'number') cfg.onCount(j.count, j.limit);
+      var hasData = !!j.data_received_at;
+      var pending = Number(j.pending_files || 0);
+      if (hasData || pending > 0) {
+        var first = !receivedOnce;
+        receivedOnce = true;
+        setStatus('Muse থেকে তথ্য এসেছে' + (pending > 0 ? ' — ' + bn(pending) + 'টি ছবি নিশ্চিতের অপেক্ষায়' : ''), 'relay-ok');
+        if (cfg && cfg.onReceived) cfg.onReceived(j, first);
+      }
+      if (j.link_status === 'expired' || j.link_status === 'cancelled') {
+        stopTimers();
+        if (!receivedOnce) setStatus('লিংকটি আর চালু নেই — নতুন লিংক তৈরি করুন', 'relay-expired');
+      }
+    }).catch(function () { busy = false; });
+  }
+
+  function create(btn) {
+    if (creating) return;
+    creating = true;
+    setBusy(btn, true);
+    receivedOnce = false;
+    api('claude_create', {}).then(function (j) {
+      creating = false;
+      setBusy(btn, false);
+      if (!j || !j.ok) {
+        toast((j && j.message) || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন', true);
+        if (cfg && cfg.onCount && j && typeof j.count === 'number') cfg.onCount(j.count, j.limit);
+        return;
+      }
+      draftId = Number(j.draft_id) || 0;
+      url = String(j.url || '');
+      deadline = Date.now() + (Number(j.ttl) || 900) * 1000;
+      if (qrEl) qrEl.innerHTML = j.qr_svg || '';
+      if (linkText) linkText.textContent = url;
+      if (linkRow) linkRow.classList.toggle('hidden', !url);
+      var wrap = countEl ? countEl.closest('.relay-count') : null;
+      if (wrap) wrap.classList.remove('relay-expired');
+      setStatus('Muse-এর পাঠানোর অপেক্ষায়… লিংকটি WhatsApp-এ পাঠান');
+      if (cfg && cfg.onCount && typeof j.count === 'number') cfg.onCount(j.count, j.limit);
+      if (cfg && cfg.onCreated) cfg.onCreated(draftId, j);
+      openModal();
+      stopTimers();
+      tickCount();
+      countTimer = setInterval(tickCount, 1000);
+      pollTimer = setInterval(poll, 3000);
+    }).catch(function (e) {
+      creating = false;
+      setBusy(btn, false);
+      toast(e.message || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন', true);
+    });
+  }
+
+  function wireCopy() {
+    if (!copyBtn) return;
+    var orig = copyBtn.innerHTML, lock = false;
+    copyBtn.addEventListener('click', function () {
+      if (!url || lock || copyBtn.disabled) return;
+      lock = true; setBusy(copyBtn, true);
+      var done = function (ok) {
+        if (ok) {
+          copyBtn.innerHTML = '<span class="mi" aria-hidden="true">check</span><span>কপি হয়েছে</span>';
+          copyBtn.classList.add('copied');
+          setTimeout(function () {
+            copyBtn.innerHTML = orig; copyBtn.classList.remove('copied');
+            setBusy(copyBtn, false); lock = false;
+          }, 2500);
+        } else {
+          lock = false; setBusy(copyBtn, false);
+          setStatus('কপি করা যায়নি — লিংকটি চেপে ধরে সিলেক্ট করে কপি করুন', 'relay-expired');
+          toast('কপি করা যায়নি — লিংকটি চেপে ধরে সিলেক্ট করে কপি করুন', true);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(fallback()); });
+      } else {
+        done(fallback());
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = url;
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) { return false; }
+      }
+    });
+  }
+
+  function init(config) {
+    cfg = config || {};
+    modal = document.getElementById('claudeModal');
+    if (!modal) return;
+    qrEl = document.getElementById('claudeQr');
+    countEl = document.getElementById('claudeCount');
+    statusEl = document.getElementById('claudeStatus');
+    linkRow = document.getElementById('claudeLinkRow');
+    linkText = document.getElementById('claudeLinkText');
+    copyBtn = document.getElementById('claudeCopyBtn');
+    cancelBtn = document.getElementById('claudeCancelBtn');
+    closeBtn = document.getElementById('claudeCloseBtn');
+    xBtn = document.getElementById('claudeModalX');
+    wireCopy();
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (cfg.buttonId && t.closest && t.closest('#' + cfg.buttonId)) {
+        create(document.getElementById(cfg.buttonId));
+        return;
+      }
+      if (t === modal) closeModal();
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (xBtn) xBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', function () {
+      if (!draftId) { closeModal(); return; }
+      setBusy(cancelBtn, true);
+      api('claude_cancel', { draft_id: String(draftId) }).then(function (j) {
+        setBusy(cancelBtn, false);
+        stopTimers();
+        setStatus((j && j.message) || 'লিংক বাতিল করা হয়েছে', j && j.ok ? '' : 'relay-expired');
+        toast((j && j.message) || 'লিংক বাতিল করা হয়েছে', !(j && j.ok));
+        if (cfg && cfg.onCancelled) cfg.onCancelled(draftId);
+      }).catch(function () {
+        setBusy(cancelBtn, false);
+        toast('লিংক বাতিল করা যায়নি। আবার চেষ্টা করুন।', true);
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
+      else if (e.key === 'Tab' && typeof window.trapTab === 'function') window.trapTab(modal, e);
+    });
+  }
+
+  window.ClaudeDraft = {
+    init: init,
+    status: function (id) {
+      return api('claude_status', { draft_id: String(id) });
+    },
+    reject: function (fileId) {
+      return api('claude_reject', { file_id: String(fileId) });
+    },
+    draftId: function () { return draftId; }
+  };
+})();

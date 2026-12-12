@@ -1217,3 +1217,69 @@ html.bt-rail .bt-draft-badge{display:none}
   .bd-draft-actions .btn{flex:1}
 }
 .bd-draft-loading .bd-spinner{border-color:rgba(22,119,255,.25);border-top-color:#1677ff}
+
+/* Muse থেকে খসড়ায় (2026-12-12) — relay modal language reused verbatim */
+.relay-modal{position:fixed;inset:0;z-index:1200;background:rgba(8,15,30,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.relay-modal.hidden{display:none}
+.relay-box{background:#fff;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 24px 60px rgba(2,8,23,.35),0 4px 16px rgba(2,8,23,.18);max-width:420px;width:100%;min-width:0;max-height:calc(100dvh - 32px);overflow-y:auto;text-align:left}
+.relay-head{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid #e4e8f0;position:sticky;top:0;background:#fff;z-index:1}
+.relay-head h3{margin:0;font-size:15px;font-weight:700;color:#141a26}
+.relay-hicon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:#e6f0ff;color:#1677ff}
+.relay-hicon .mi{font-size:19px}
+.relay-x{margin-left:auto;border:0;background:#f7f8fb;border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;display:grid;place-items:center;color:#5b6579;cursor:pointer;padding:0}
+.relay-x:hover{background:#e4e8f0;color:#141a26}
+.relay-x .mi{font-size:19px}
+.relay-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.relay-qrcard{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.relay-qr{display:grid;place-items:center;line-height:0}
+.relay-qr svg{width:164px;height:164px;max-width:70vw;display:block}
+.relay-count{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#3c465c;background:#eef1f6;border-radius:99px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.relay-count .mi{font-size:15px;color:#5b6579}
+.relay-count b{font-weight:700}
+.relay-status{margin:0;font-size:13.5px;font-weight:600;color:#5b6579;text-align:center}
+.relay-status.relay-ok{color:#16a34a}
+.relay-status.relay-expired{color:#dc2626}
+.relay-count.relay-expired{background:#fdecec;color:#dc2626}
+.relay-count.relay-expired .mi{color:#dc2626}
+.relay-copybtn[disabled]{opacity:.6;cursor:not-allowed}
+.relay-foot{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.relay-foot .btn{width:100%;min-height:44px}
+.relay-linkrow{display:flex;gap:8px;align-items:stretch}
+.relay-linkrow.hidden{display:none}
+.relay-linktext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f7f8fb;border:1px solid #e4e8f0;border-radius:9px;padding:0 11px;height:44px;min-height:44px;font-size:12.5px;color:#5b6579;display:flex;align-items:center;text-align:left}
+.relay-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-height:44px;min-width:44px;padding:0 16px;border:1px solid #e4e8f0;border-radius:9px;background:#fff;color:#141a26;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.relay-copybtn .mi{font-size:18px}
+.relay-copybtn:hover{background:#f7f8fb}
+.relay-copybtn:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}
+.relay-copybtn.copied{background:#16a34a;border-color:transparent;color:#fff}
+.relay-slots{display:flex;flex-direction:column;min-width:0;max-height:min(248px,36dvh);overflow-y:auto}
+.relay-slots:empty{display:none}
+.relay-slot{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #e4e8f0;font-size:13.5px;background:#fff;min-width:0}
+.relay-slot:last-child{border-bottom:0;padding-bottom:2px}
+.relay-slot:first-child{padding-top:2px}
+.relay-slot .nm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45;font-weight:600;color:#141a26}
+.relay-slot .st{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f7f8fb;color:#5b6579;white-space:nowrap}
+.relay-slot .st .mi{font-size:14px}
+.relay-slot.is-received .st{background:#fdf3e3;color:#d97706}
+.relay-slot.is-done .st{background:#e8f7ee;color:#16a34a}
+@media(max-width:520px){.relay-modal{padding:12px}.relay-body{padding:14px}.relay-foot{padding:0 14px 14px}.relay-qrcard{padding:16px 12px 14px}.relay-qr svg{width:156px;height:156px}}
+.claude-note{margin:0;font-size:13.5px;font-weight:600;line-height:1.65;color:#3d4659}
+.claude-banner{display:flex;align-items:center;gap:9px;background:#e8f7ee;border:1px solid #b9e4c7;color:#0d6e32;border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:13.5px;font-weight:700}
+.claude-banner.hidden{display:none}
+.claude-banner .mi{font-size:19px;flex:0 0 auto}
+.claude-pending{border:1px solid #f2d492;background:#fdf7e7;border-radius:14px;padding:13px;margin:0 0 12px}
+.claude-pending.hidden{display:none}
+.claude-pending-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#7a5200;margin:0 0 4px}
+.claude-pending-head .mi{font-size:18px}
+.claude-pending-note{margin:0 0 11px;font-size:12.5px;font-weight:600;line-height:1.6;color:#7a5200}
+.claude-thumbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 11px}
+.claude-thumb{background:#fff;border:1px solid #e4e8f0;border-radius:12px;padding:8px;min-width:0}
+.claude-thumb img{width:100%;height:128px;object-fit:cover;border-radius:8px;display:block;background:#f7f8fb}
+.claude-thumb .cap{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:#141a26}
+.claude-thumb .cap .mi{font-size:16px;color:#1677ff;flex:0 0 auto}
+.claude-thumb .cap span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.claude-thumb .rej{flex:0 0 auto;min-height:36px;padding:0 10px;border:1px solid #e4e8f0;border-radius:8px;background:#fff;color:#dc2626;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.claude-thumb .rej:hover{background:#fdecec}
+.claude-thumb .rej[disabled]{opacity:.55;cursor:not-allowed}
+.claude-confirm{width:100%;min-height:44px}
+@media(max-width:520px){.claude-thumb img{height:104px}}

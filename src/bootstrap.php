@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-6');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-7');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1332,6 +1332,43 @@ function repdoc_ensure_schema(PDO $db): void
         updated_at DATETIME NULL
     )$suffix");
     try { $db->exec('CREATE INDEX bd_user_updated ON bdris_drafts (user_id, updated_at)'); } catch (Throwable $e) {}
+
+    // "Muse থেকে খসড়ায়" (src/claude_draft.php): one-draft relay
+    // links + pending attachment files bound to a server draft.
+    $db->exec("CREATE TABLE IF NOT EXISTS bdris_claude_links (
+        id $id,
+        token_hash VARCHAR(64) NOT NULL UNIQUE,
+        user_id INT NOT NULL DEFAULT 0,
+        draft_id INT NOT NULL DEFAULT 0,
+        status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        supplied VARCHAR(32) NOT NULL DEFAULT '',
+        data_received_at DATETIME NULL,
+        audit TEXT NULL,
+        created_at DATETIME NULL,
+        expires_at DATETIME NULL
+    )$suffix");
+    $db->exec("CREATE TABLE IF NOT EXISTS bdris_draft_files (
+        id $id,
+        draft_id INT NOT NULL DEFAULT 0,
+        user_id INT NOT NULL DEFAULT 0,
+        slot VARCHAR(16) NOT NULL DEFAULT '',
+        attachment_type INT NOT NULL DEFAULT 0,
+        attachment_name $text NOT NULL DEFAULT '',
+        file_path $text NOT NULL DEFAULT '',
+        mime VARCHAR(64) NOT NULL DEFAULT '',
+        size INT NOT NULL DEFAULT 0,
+        status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        source VARCHAR(16) NOT NULL DEFAULT 'muse',
+        created_at DATETIME NULL,
+        updated_at DATETIME NULL
+    )$suffix");
+    foreach ([
+        'CREATE INDEX md_link_draft ON bdris_claude_links (draft_id)',
+        'CREATE INDEX md_link_status_exp ON bdris_claude_links (status, expires_at)',
+        'CREATE INDEX md_file_draft ON bdris_draft_files (draft_id, status)',
+    ] as $mdIdx) {
+        try { $db->exec($mdIdx); } catch (Throwable $e) {}
+    }
 
     // Per-user saved villages (src/user_villages.php): non-Balua BDRIS
     // users save their own village + post office per office; Balua's

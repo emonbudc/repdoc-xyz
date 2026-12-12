@@ -18,6 +18,7 @@ require_once REPDOC_ROOT . '/src/bdris_tools.php';
 require_once REPDOC_ROOT . '/src/bdris_apps.php';
 require_once REPDOC_ROOT . '/src/bdris_client.php';
 require_once REPDOC_ROOT . '/src/photo_relay.php';
+require_once REPDOC_ROOT . '/src/bdris_drafts.php';
 
 /**
  * Per-user saved applications (2026-11-30): every saved application is

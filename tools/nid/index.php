@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/src/bdris_drafts.php';
 require_login();
 if (!is_admin() && !is_udc()) {
     redirect(repdoc_url('Entrepreneur/apply/'));
@@ -340,7 +341,7 @@ foreach (($result['mqtt'] ?? []) as $entry) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=7')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=8')) ?>">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 <script src="assets/jsQR.js?v=1" defer></script>
@@ -382,6 +383,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <a class="bt-link" href="<?= h($gTools . 'correction.php') ?>"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
     <p class="bt-side-label">রেকর্ড</p>
     <a class="bt-link" href="<?= h($gTools . 'saved.php') ?>"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <?php echo bd_sidebar_link($gTools); ?>
     <a class="bt-link" href="<?= h($gTools . 'merge.php') ?>"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="<?= h($gTools . 'find/index.php') ?>"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
     <?php if ($isAdmin): ?><a class="bt-link" href="<?= h($gTools . 'find-v2/index.php') ?>"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a><?php endif; ?>

@@ -1143,3 +1143,7 @@ body.bt-nidface .nf-again-link:hover{text-decoration:underline}
 @media print{
   body.bt-nidface .nf-skip,body.bt-nidface .nf-status-row{display:none!important}
 }
+
+.bt-draft-badge{margin-left:auto;font-size:11px;font-weight:700;line-height:1.5;color:#b9cdec;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.bt-link.is-active .bt-draft-badge{color:#0B1F3A;background:rgba(11,31,58,.08);border-color:rgba(11,31,58,.16)}
+html.bt-rail .bt-draft-badge{display:none}

@@ -629,6 +629,7 @@ if (!defined('REPDOC_ROOT')) {
     define('REPDOC_ROOT', dirname(__DIR__, 3));
 }
 require_once REPDOC_ROOT . '/src/bootstrap.php';
+require_once REPDOC_ROOT . '/src/bdris_drafts.php';
 require_once __DIR__ . '/../house-ad.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
@@ -777,7 +778,7 @@ $fxUpdated = strtr(
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="../assets/bdris-redesign.css?v=28">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=29">
 <style>
 /* জন্ম নিবন্ধন সার্চ V2 — page-local styles on top of bt-find.
    Kept here so assets/bdris-redesign.css stays untouched. */
@@ -867,6 +868,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <a class="bt-link" href="../correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
     <p class="bt-side-label">রেকর্ড</p>
     <a class="bt-link" href="../saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    <?php echo bd_sidebar_link('../'); ?>
     <a class="bt-link" href="../merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="../find/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
     <a class="bt-link is-active" href="index.php" aria-current="page"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a>

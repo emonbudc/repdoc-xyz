@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-2');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-3');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1307,6 +1307,21 @@ function repdoc_ensure_schema(PDO $db): void
         views INTEGER NOT NULL DEFAULT 0,
         updated_at DATETIME NULL
     )" . $suffix);
+
+    // BDRIS Tools server drafts (src/bdris_drafts.php): birth +
+    // correction combined, max 50 per user, 1-month expiry.
+    $db->exec("CREATE TABLE IF NOT EXISTS bdris_drafts (
+        id $id,
+        user_id INT NOT NULL DEFAULT 0,
+        form_kind VARCHAR(16) NOT NULL DEFAULT 'birth',
+        title $text NOT NULL DEFAULT '',
+        dob VARCHAR(16) NOT NULL DEFAULT '',
+        office $text NOT NULL DEFAULT '',
+        payload TEXT NULL,
+        created_at DATETIME NULL,
+        updated_at DATETIME NULL
+    )$suffix");
+    try { $db->exec('CREATE INDEX bd_user_updated ON bdris_drafts (user_id, updated_at)'); } catch (Throwable $e) {}
 
     // Unauthorized / broken requests (403 + 404), aggregated per path+IP.
     $db->exec("CREATE TABLE IF NOT EXISTS bad_requests (

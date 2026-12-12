@@ -2148,6 +2148,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Clean slate for this record — nothing from a previous
             // record (corrected values/attachments/phone/OTP) survives.
             cp_reset_for_new_search($st, $f);
+            // A server draft opened from the drafts page waits in the
+            // session; searching its record restores the corrected
+            // fields into the fresh state (attachments/OTP never
+            // carry over — they are re-done for this record).
+            $cpPending = $_SESSION['cp_pending_draft'] ?? null;
+            if (is_array($cpPending) && (string)($cpPending['brn'] ?? '') === (string)$f['brn']) {
+                $st['form'] = cp_form_state(array_merge($st['form'], is_array($cpPending['fields'] ?? null) ? $cpPending['fields'] : []));
+                $_SESSION['cp_draft_id'] = (int)($cpPending['id'] ?? 0);
+                unset($_SESSION['cp_pending_draft']);
+            }
             cp_state_save($cpSid, $st);
             $message = 'জন্ম তথ্য পাওয়া গেছে। এখন সংশোধনের তথ্য ও সংযুক্তি দিন।';
             if (!$cpAjax) {
@@ -2314,6 +2324,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['completed'] = true;
             $st['verified'] = true;
             cp_state_save($cpSid, $st);
+            // Successful submit removes its own server draft (the one
+            // exception to drafts-page-only deletion).
+            $cpDraftId = (int)($_SESSION['cp_draft_id'] ?? 0);
+            if ($cpDraftId <= 0) {
+                $cpDraftId = (int)cp_post('serverDraftId');
+            }
+            if ($cpDraftId > 0 && function_exists('bd_delete')) {
+                bd_delete(bt_my_user_id(), $cpDraftId);
+            }
+            unset($_SESSION['cp_draft_id'], $_SESSION['cp_pending_draft']);
             // The application has moved on: no relay photo may still
             // arrive for this form state — cancel every open token.
             if (function_exists('pr_cancel_for_state')) {
@@ -2390,7 +2410,7 @@ function cp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=28">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=29">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2428,6 +2448,7 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <a class="bt-link is-active" href="correction.php" aria-current="page"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
     <p class="bt-side-label">রেকর্ড</p>
     <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    ' . bd_sidebar_link('') . '
     <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="find/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
     ' . ($cpIsAdmin ? '<a class="bt-link" href="find-v2/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a>' : '') . '
@@ -2568,6 +2589,7 @@ function cp_row(string $label, string $value): void
 
 if (isset($_GET['restart'])) {
     cp_state_reset($cpSid);
+    unset($_SESSION['cp_draft_id'], $_SESSION['cp_pending_draft']);
     if ($cpAjax) {
         cp_json(['ok' => true, 'refresh' => true, 'url' => $cpSelf, 'restart' => true]);
     }
@@ -2575,6 +2597,30 @@ if (isset($_GET['restart'])) {
 }
 
 $st = cp_state_load($cpSid);
+
+// Open a server draft (from drafts.php): stash its corrected fields
+// as pending and prefill the search identity; the fields land in
+// the form after that record is searched again.
+if (isset($_GET['draft']) && ctype_digit((string)$_GET['draft'])) {
+    $cpOpenDraft = function_exists('bd_get') ? bd_get(bt_my_user_id(), (int)$_GET['draft']) : null;
+    if (is_array($cpOpenDraft) && ($cpOpenDraft['kind'] ?? '') === 'correction') {
+        $cpOpenFields = is_array($cpOpenDraft['fields'] ?? null) ? $cpOpenDraft['fields'] : [];
+        $_SESSION['cp_pending_draft'] = [
+            'id' => (int)$cpOpenDraft['id'],
+            'brn' => (string)($cpOpenFields['brn'] ?? ''),
+            'fields' => $cpOpenFields,
+        ];
+        $st['form'] = cp_form_state(array_merge(is_array($st['form'] ?? null) ? $st['form'] : [], [
+            'brn' => (string)($cpOpenFields['brn'] ?? ''),
+            'dob' => (string)($cpOpenFields['dob'] ?? ''),
+        ]));
+        cp_state_save($cpSid, $st);
+        cp_flash('success', 'খসড়া খোলা হয়েছে — ক্যাপচা দিয়ে সার্চ করলেই সংশোধিত তথ্য বসে যাবে।');
+    } else {
+        cp_flash('error', 'খসড়াটি পাওয়া যায়নি — মেয়াদ শেষ হয়ে থাকতে পারে।');
+    }
+    cp_redirect($cpSelf);
+}
 
 if (isset($_GET['done'])) {
     if (!is_array($st['result'] ?? null)) {
@@ -2778,7 +2824,7 @@ if (empty($st['completed'])) {
     }
 }
 if ($cpDraftData) { ?>
-<div class="cp-draft-wrap"><div class="alert ok bd-draft-bar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<?php if (!empty($st['draft_saved_at'])) { ?><span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <?php echo cp_h(date('d/m/Y, h:i A', (int)$st['draft_saved_at'])); ?></span><?php } ?></span><button type="button" class="btn btn-ghost btn-sm" data-cp-restart><span class="mi" aria-hidden="true">delete</span>খসড়া মুছুন</button></div></div>
+<div class="cp-draft-wrap"><div class="alert ok bd-draft-bar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<?php if (!empty($st['draft_saved_at'])) { ?><span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <?php echo cp_h(date('d/m/Y, h:i A', (int)$st['draft_saved_at'])); ?></span><?php } ?><span class="bd-draft-bar-note">সার্ভারের খসড়া মুছতে খসড়া পেজে যান</span></span><button type="button" class="btn btn-ghost btn-sm" data-cp-restart><span class="mi" aria-hidden="true">delete</span>ব্রাউজার খসড়া মুছুন</button></div></div>
 <?php } ?>
 <form method="post" action="<?php echo cp_h($cpSelf); ?>" enctype="multipart/form-data" novalidate id="cpForm" data-otp-sent="<?php echo $otpSent ? '1' : '0'; ?>" data-otp-phone="<?php echo cp_h(preg_replace('/\D+/', '', (string)($st['otp_phone'] ?? '')) ?? ''); ?>">
 <div id="cpAlert"></div>
@@ -2807,7 +2853,8 @@ if ($cpDraftData) { ?>
 
 <div class="cp-record-strip"><span class="cp-rs-ic"><span class="mi" aria-hidden="true">person</span></span><span class="cp-rs-txt"><strong><?php echo cp_h(trim((string)($row['personNameBn'] ?? '')) !== '' ? (string)$row['personNameBn'] : (string)($row['personNameEn'] ?? '')); ?></strong><span> · জন্ম তারিখ: <?php echo cp_h((string)$form['dob']); ?></span></span><button type="button" class="btn btn-ghost btn-sm" id="cpReSearchBtn"><span class="mi" aria-hidden="true">search</span>অন্য রেকর্ড সার্চ করুন</button></div>
 
-<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><span class="bd-autofill-hint">সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন</span></div>
+<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="cpDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><span class="bd-autofill-hint">সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন</span></div>
+<?php echo bd_popup_html(); ?>
 
 <section class="card">
 <div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">edit_note</span></span><h2>সংশোধনের তথ্য</h2><span class="bd-save-chip" id="cpSaveState2"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon2" aria-hidden="true">cloud_done</span></span><span id="cpSaveText2">অটো-সেভ চালু</span></span></div>
@@ -3070,6 +3117,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 .err-pop-msg{margin:0 0 16px;font-size:14.5px;font-weight:600;line-height:1.55;color:#141a26}
 .err-pop-btn{width:100%}
 </style>
+<script src="assets/bdris-drafts.js?v=1"></script>
 <script>
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
@@ -3739,8 +3787,8 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
                     a.setAttribute('aria-busy', 'true');
                     restartApp();
                 }, {
-                    title: 'খসড়া মুছে ফেলবেন?',
-                    body: 'খসড়া/সার্চ করা রেকর্ডসহ সব তথ্য মুছে নতুন ফর্ম খুলবে। এগিয়ে যাবেন?',
+                    title: 'ব্রাউজার খসড়া মুছবেন?',
+                    body: 'এই ব্রাউজারের খসড়া ও সার্চ করা রেকর্ড মুছে নতুন ফর্ম খুলবে। সার্ভারের খসড়া মুছবে না — সেটি মুছতে খসড়া পেজে যান। এগিয়ে যাবেন?',
                     goLabel: 'হ্যাঁ, মুছে ফেলুন'
                 });
             });
@@ -4118,6 +4166,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
         if (busy) { pendingSave = true; return; }
         if (saveTimer) clearTimeout(saveTimer);
         saveTimer = setTimeout(saveDraft, 900);
+        if (window.BdDrafts) BdDrafts.saveSoon();
     }
 
     function bindResultActions() {
@@ -4507,6 +4556,53 @@ function cpAfBuildFields(p,currents){
             });
         });
         if (typeof window.cpInitRelay === 'function') window.cpInitRelay();
+    }
+
+
+    /* Server drafts (2026-12-12): mirror corrected fields to the
+       server beside the existing session autosave. Opening a draft
+       for another record goes through ?draft=ID (pending restore
+       after search); the same record applies in place. */
+    if (window.BdDrafts) {
+        var CP_DRAFT_FIELDS = ['brn','dob','correctedNameBn','correctedNameEn','correctedDob','correctedGender','correctedFatherBn','correctedFatherEn','correctedMotherBn','correctedMotherEn','correctedThChild','correctedNationality','correctedNid','correctedPassport','correctedFatherNationality','correctedMotherNationality','correctionDetails','relation','office','phone','email','applicantNid','attachmentType','addrVillageBn','addrVillageEn','addrPostBn','addrPostEn','addrPostCode','birthPlaceWard','birthPlaceVillage','birthPlaceVillageBn','birthPlaceVillageEn','permWard','permVillage','permVillageBn','permVillageEn'];
+        BdDrafts.init({
+            kind: 'correction', buttonId: 'cpDraftBtn', storageKey: 'bdrisCorrectionServerDraft',
+            handleParam: false,
+            initialId: <?php echo (int)($_SESSION['cp_draft_id'] ?? 0); ?>,
+            csrf: <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
+            toast: function (m, e) { cpToast(m, e); },
+            chip: function (st) { if (st === 'saved') setSave('saved', 'ব্রাউজার+সার্ভারে সেভ হয়েছে'); },
+            canSave: function () { return hasSearch && cpDigits(cpVal('brn')).length === 17; },
+            collect: function () {
+                var f = {}, has = false;
+                CP_DRAFT_FIELDS.forEach(function (name) {
+                    var e = cpFieldEl(name);
+                    f[name] = e ? String(e.value || '') : '';
+                    if (name.indexOf('corrected') === 0 && f[name].trim() !== '') has = true;
+                });
+                var strip = document.querySelector('.cp-record-strip strong');
+                f.recordNameBn = strip ? strip.textContent.trim() : '';
+                var officeEl = document.getElementById('cpOfficeSelect');
+                var office = officeEl && officeEl.selectedOptions.length ? officeEl.selectedOptions[0].textContent.trim() : '';
+                return { fields: f, office: office, hasData: has };
+            },
+            apply: function (fields, d) {
+                if (!hasSearch || cpDigits(cpVal('brn')) !== cpDigits(fields.brn || '')) {
+                    location.href = pageUrl + '?draft=' + d.id;
+                    return;
+                }
+                CP_DRAFT_FIELDS.forEach(function (name) {
+                    if (name === 'brn' || name === 'dob' || !(name in fields)) return;
+                    var e = cpFieldEl(name);
+                    if (!e) return;
+                    e.value = fields[name];
+                    e.dispatchEvent(new Event('input', { bubbles: true }));
+                    e.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                scheduleSave();
+            },
+            onNew: function () { restartApp(); }
+        });
     }
 
     init();

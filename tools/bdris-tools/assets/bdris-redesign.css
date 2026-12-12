@@ -1173,3 +1173,47 @@ body.bt-form .file-row .cp-remove-btn .mi{font-size:16px}
   .sv-corr-table td[data-l]::before{content:attr(data-l) " — ";font-weight:600;color:var(--faint)}
 }
 @media print{.sv-search-scope{display:none!important}}
+
+/* ── Server drafts (2026-12-12) ────────────────────────────────
+   Sidebar count badge, form list popup, dedicated drafts page. */
+.bt-draft-badge{margin-left:auto;font-size:11px;font-weight:700;line-height:1.5;color:#b9cdec;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.bt-link.is-active .bt-draft-badge{color:#0B1F3A;background:rgba(11,31,58,.08);border-color:rgba(11,31,58,.16)}
+html.bt-rail .bt-draft-badge{display:none}
+.bd-draft-modal{max-width:520px;text-align:left}
+.bd-draft-modal .bd-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bd-draft-count{font-size:13px;font-weight:700;color:var(--muted)}
+.bd-draft-tools{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.bd-draft-search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 11px;background:#fff;min-height:40px}
+.bd-draft-search .mi{font-size:18px;color:var(--faint)}
+.bd-draft-search input{flex:1;min-width:0;border:0;outline:none;font-family:inherit;font-size:14px;background:transparent;height:38px}
+.bd-draft-limit-note{background:#fdecec;border:1px solid #f5c6c6;color:#b42318;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.5;margin-bottom:10px}
+.bd-draft-list{display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto}
+.bd-draft-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.bd-draft-card.is-current{border-color:#1677ff;background:#eef5ff}
+.bd-draft-main{flex:1;min-width:0}
+.bd-draft-name{font-size:14.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.bd-draft-meta{font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.55;margin-top:2px;overflow-wrap:anywhere}
+.bd-draft-kind{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.bd-draft-kind.is-birth{background:var(--blue-soft);color:#0f66d0}
+.bd-draft-kind.is-correction{background:var(--violet-bg);color:var(--violet)}
+.bd-draft-current-tag{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 8px;background:var(--green-bg);color:var(--green);margin-left:6px;vertical-align:1px}
+.bd-draft-days{font-weight:700}
+.bd-draft-days.is-warn{color:#b42318}
+.bd-draft-actions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.bd-draft-empty{text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;padding:26px 12px;line-height:1.6}
+.bd-draft-loading{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--muted);font-size:13.5px;font-weight:600;padding:26px 12px}
+.bd-draft-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.bd-draft-foot-note{font-size:12.5px;font-weight:600;color:var(--muted)}
+.bd-draft-bar-note{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:1px}
+.bd-drafts-page-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
+.bd-drafts-filters{display:flex;gap:6px;flex-wrap:wrap}
+.bd-drafts-filter{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+.bd-drafts-filter.is-active{background:#1677ff;border-color:#1677ff;color:#fff}
+.bd-drafts-grid{display:flex;flex-direction:column;gap:8px}
+@media(max-width:560px){
+  .bd-draft-tools{flex-direction:column}
+  .bd-draft-actions{flex-direction:row}
+  .bd-draft-card{flex-direction:column}
+  .bd-draft-actions .btn{flex:1}
+}
+.bd-draft-loading .bd-spinner{border-color:rgba(22,119,255,.25);border-top-color:#1677ff}

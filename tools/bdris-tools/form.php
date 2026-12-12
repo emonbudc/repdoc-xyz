@@ -2056,6 +2056,12 @@ function ff_action_submit(string $sid, array $state): array
             'attachments' => $attachmentSummary,
         ];
         ff_app_save($details);
+        // Successful submit removes its own server draft (the one
+        // exception to drafts-page-only deletion).
+        $ffDraftId = (int) ff_post('serverDraftId');
+        if ($ffDraftId > 0 && function_exists('bd_delete')) {
+            bd_delete(bt_my_user_id(), $ffDraftId);
+        }
         foreach ($state['attachments'] as $a) {
             if (is_array($a)) {
                 ff_file_drop($sid, $a);
@@ -2138,7 +2144,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=28">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=29">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2176,6 +2182,7 @@ try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documen
     <a class="bt-link" href="correction.php"><span class="mi" aria-hidden="true">edit_note</span><span class="bt-link-label">সংশোধন আবেদন</span></a>
     <p class="bt-side-label">রেকর্ড</p>
     <a class="bt-link" href="saved.php"><span class="mi" aria-hidden="true">folder_open</span><span class="bt-link-label">সংরক্ষিত আবেদন</span></a>
+    ' . bd_sidebar_link('') . '
     <a class="bt-link" href="merge.php"><span class="mi" aria-hidden="true">merge</span><span class="bt-link-label">রেকর্ড মার্জ</span></a>
     <a class="bt-link" href="find/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ</span></a>
     ' . ($ffIsAdmin ? '<a class="bt-link" href="find-v2/index.php"><span class="mi" aria-hidden="true">search</span><span class="bt-link-label">জন্ম সার্চ V2</span></a>' : '') . '
@@ -2657,11 +2664,12 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <?php if ($ffBootError !== '') { ?>
 <script>window.__ffBootError=<?php echo json_encode('BDRIS সেশনে সংযোগ করা যায়নি: ' . $ffBootError . ' — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', JSON_UNESCAPED_UNICODE); ?>;</script>
 <?php } ?>
-<div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <span id="draftTime">—</span></span></span><button type="button" class="btn btn-ghost btn-sm" id="discardDraftBtn"><span class="mi" aria-hidden="true">delete</span>খসড়া মুছুন</button></div>
+<div class="alert ok hidden bd-draft-bar" id="draftBar" role="status"><span class="bd-draft-ic" aria-hidden="true"><span class="mi">drafts</span></span><span class="bd-draft-txt">খসড়া থেকে তথ্য পুনরুদ্ধার করা হয়েছে<span class="bd-draft-time">সর্বশেষ সংরক্ষণ: <span id="draftTime">—</span></span><span class="bd-draft-bar-note">সার্ভারের খসড়া মুছতে খসড়া পেজে যান</span></span><button type="button" class="btn btn-ghost btn-sm" id="discardDraftBtn"><span class="mi" aria-hidden="true">delete</span>ব্রাউজার খসড়া মুছুন</button></div>
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
-<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="autofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><span class="bd-autofill-hint">NID / জন্ম সনদের তথ্য পেস্ট করে দ্রুত ফর্ম ভরুন</span></div>
+<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="autofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="bdDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><span class="bd-autofill-hint">NID / জন্ম সনদের তথ্য পেস্ট করে দ্রুত ফর্ম ভরুন</span></div>
 
+<?php echo bd_popup_html(); ?>
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">apartment</span></span><h2>নিবন্ধন কার্যালয়</h2><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><span class="mi" aria-hidden="true">cloud_done</span></span><span id="autosaveChipText">অটো-সেভ চালু</span></span><span class="card-sub">জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</span></div><div class="card-body">
 <div class="office"><span class="ic"><span class="mi" aria-hidden="true">apartment</span></span><div style="flex:1;min-width:220px"><strong id="officeTitle"><?php echo ff_h(ff_office_label($ffDefaultOffice)); ?></strong><small><span id="officeSub"><?php echo ff_h($ffDefaultOffice['bn']); ?>, সোনাতলা, বগুড়া, রাজশাহী</span> · ডিফল্ট কার্যালয়</small></div></div>
 <label class="field" style="margin-top:12px"><span class="bd-sr-only">কার্যালয় নির্বাচন করুন</span><select id="officeSelect" style="width:100%" aria-label="কার্যালয় নির্বাচন করুন"><?php foreach ($ffOffices as $ffOff) { echo '<option value="' . (int)$ffOff['id'] . '"' . ((int)$ffOff['id'] === (int)$ffDefaultOffice['id'] ? ' selected' : '') . '>' . ff_h(ff_office_label($ffOff)) . '</option>'; } ?></select></label>
@@ -2955,6 +2963,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
     </div>
 </div>
 
+<script src="assets/bdris-drafts.js?v=1"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
 const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
@@ -3642,7 +3651,7 @@ appForm.addEventListener('submit',function(e){
  const b=$('#submitBtn');setBusy(b,true);b.classList.add('btn-busy');
  let netTries=0;
  const send=function(){
-  const fd=new FormData(appForm);fd.set('submitKey',submitKey);
+  const fd=new FormData(appForm);fd.set('submitKey',submitKey);if(window.BdDrafts&&BdDrafts.currentId())fd.set('serverDraftId',String(BdDrafts.currentId()));
   fetch(api('submit'),{method:'POST',headers:{'Accept':'application/json'},body:fd})
   .then(function(r){return r.json().catch(function(){if(isSessionExpired(r)){const se=new Error(SESSION_EXPIRED_MSG);se.server=true;se.sessionExpired=true;throw se}throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')}).then(function(j){if(!r.ok||!j||!j.ok){const err=new Error((j&&(j.message||j.error))||'আবেদন জমা হয়নি');err.payload=j;err.server=true;throw err}return j})})
   .then(function(j){
@@ -3650,6 +3659,7 @@ appForm.addEventListener('submit',function(e){
    closeBdConfirm(false);
    setBusy(b,false);b.classList.remove('btn-busy');
    draftOff=true;draftDirty=false;dropDraft();hideDraftBar();updateDraftAffordance();
+   if(window.BdDrafts)BdDrafts.clearCurrent();
    newSubmitKey();
    showSubmitSuccess(j);
    b.disabled=true;const sh=$('#submitHint');if(sh)sh.textContent='আবেদন জমা হয়েছে';
@@ -3688,11 +3698,11 @@ function bdSaveChip(state){
  chip.classList.remove('is-saving','is-saved');
  clearTimeout(bdChipTimer);
  if(state==='saving'){chip.classList.add('is-saving');if(ic)ic.innerHTML=BD_CHIP_SYNC;if(tx)tx.textContent='সেভ হচ্ছে…'}
- else if(state==='saved'){chip.classList.add('is-saved');if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='অটো-সেভ হয়েছে';bdChipTimer=setTimeout(function(){bdSaveChip('idle')},4000)}
+ else if(state==='saved'){chip.classList.add('is-saved');if(ic)ic.innerHTML=BD_CHIP_CHECK;if(tx)tx.textContent='ব্রাউজার+সার্ভারে সেভ হয়েছে';bdChipTimer=setTimeout(function(){bdSaveChip('idle')},4000)}
  else{if(ic)ic.innerHTML=BD_CHIP_IDLE;if(tx)tx.textContent='অটো-সেভ চালু'}
 }
 function saveDraft(){if(draftOff)return;try{const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});const d={v:1,at:Date.now(),fields:f};if(draftHasData(d)){bdSaveChip('saving');localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setTimeout(function(){bdSaveChip('saved')},450)}else{dropDraft();bdSaveChip('idle')}updateDraftAffordance()}catch(e){}}
-function scheduleDraft(){draftDirty=true;updateDraftAffordance()}
+function scheduleDraft(){draftDirty=true;updateDraftAffordance();if(window.BdDrafts)BdDrafts.saveSoon()}
 setInterval(function(){if(draftDirty&&!draftOff){draftDirty=false;saveDraft()}},1000);
 window.addEventListener('pagehide',function(){if(draftDirty&&!draftOff)saveDraft()});
 function hideDraftBar(){const b=$('#draftBar');if(b)b.classList.add('hidden')}
@@ -3736,14 +3746,15 @@ function applyDraft(d){
 function clearDraft(ask,btn){
  const doClear=async function(){
   draftOff=true;draftDirty=false;dropDraft();hideDraftBar();updateDraftAffordance();
-  toast('খসড়া মুছে ফেলা হয়েছে');
+  if(window.BdDrafts)BdDrafts.clearCurrent();
+  toast('ব্রাউজার খসড়া মুছে ফেলা হয়েছে');
   await new Promise(function(r){setTimeout(r,450)});
   location.href=location.pathname;
  };
  if(!ask){doClear();return}
  openActionConfirm({
-  title:'খসড়া রিসেট করবেন?',
-  message:'শুধু এই ব্রাউজারে সংরক্ষিত খসড়ার লেখা মুছে ফর্ম নতুন হবে। আপলোড করা সংযুক্তি, ওটিপি যাচাই এবং সংরক্ষিত কার্যালয়/আবেদনকারীর তথ্য মুছবে না।',
+  title:'ব্রাউজার খসড়া মুছবেন?',
+  message:'শুধু এই ব্রাউজারে সংরক্ষিত খসড়ার লেখা মুছে ফর্ম নতুন হবে। সার্ভারের খসড়া মুছবে না — সেটি মুছতে খসড়া পেজে যান। আপলোড করা সংযুক্তি, ওটিপি যাচাই এবং সংরক্ষিত কার্যালয়/আবেদনকারীর তথ্য মুছবে না।',
   goLabel:'খসড়া মুছুন',goIcon:'delete',icon:'restart_alt',
   returnFocus:btn||document.activeElement
  },doClear);
@@ -3763,6 +3774,22 @@ if(val('dob'))loadTypes();
 const autoDraft=readDraft();
 if(draftHasData(autoDraft))applyDraft(autoDraft);
 updateDraftAffordance();
+if(window.BdDrafts){
+ BdDrafts.init({
+  kind:'birth',buttonId:'bdDraftBtn',storageKey:'bdrisBirthServerDraft',
+  csrf:<?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
+  toast:function(m,e){toast(m,e)},
+  chip:function(st){bdSaveChip(st)},
+  collect:function(){
+   const f={};draftFields.forEach(function(id){const e=document.getElementById(id);if(e&&!e.disabled)f[id]=e.value});
+   const ot=document.getElementById('officeTitle');
+   return {fields:f,office:ot?ot.textContent.trim():'',hasData:draftHasData({fields:f})};
+  },
+  apply:function(fields,d){applyDraft({fields:fields,at:(d.updated_ts||0)*1000});saveDraft()},
+  onNew:function(){draftOff=true;draftDirty=false;dropDraft();location.href=location.pathname}
+ });
+ if(!new URLSearchParams(location.search).get('draft'))BdDrafts.syncOnLoad(autoDraft&&autoDraft.at?autoDraft.at:0);
+}
 </script>
 
 <script>

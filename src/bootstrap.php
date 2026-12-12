@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-5');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-6');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1332,6 +1332,24 @@ function repdoc_ensure_schema(PDO $db): void
         updated_at DATETIME NULL
     )$suffix");
     try { $db->exec('CREATE INDEX bd_user_updated ON bdris_drafts (user_id, updated_at)'); } catch (Throwable $e) {}
+
+    // Per-user saved villages (src/user_villages.php): non-Balua BDRIS
+    // users save their own village + post office per office; Balua's
+    // hardcoded list is unchanged.
+    $db->exec("CREATE TABLE IF NOT EXISTS user_villages (
+        id $id,
+        user_id INT NOT NULL DEFAULT 0,
+        office_id INT NOT NULL DEFAULT 0,
+        ward_no INT NOT NULL DEFAULT 0,
+        village_bn VARCHAR(120) NOT NULL DEFAULT '',
+        village_en VARCHAR(120) NOT NULL DEFAULT '',
+        post_bn VARCHAR(120) NOT NULL DEFAULT '',
+        post_en VARCHAR(120) NOT NULL DEFAULT '',
+        post_code VARCHAR(8) NOT NULL DEFAULT '',
+        created_at DATETIME NULL,
+        updated_at DATETIME NULL
+    )$suffix");
+    try { $db->exec('CREATE INDEX uv_user_office ON user_villages (user_id, office_id)'); } catch (Throwable $e) {}
 
     // Unauthorized / broken requests (403 + 404), aggregated per path+IP.
     $db->exec("CREATE TABLE IF NOT EXISTS bad_requests (

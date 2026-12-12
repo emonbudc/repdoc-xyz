@@ -2724,6 +2724,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <label class="field hidden"><span>গ্রাম/পাড়া/মহল্লা <b>*</b></span><input id="birthPlaceVilAreaTownBn" value="ডাকঘরঃ" disabled><input type="hidden" name="birthPlaceVilAreaTownBn" value="ডাকঘরঃ"></label>
 <label class="field hidden"><span>গ্রাম/পাড়া/মহল্লা (ইংরেজি) <b>*</b></span><input id="birthPlaceVilAreaTownEn" value="Post:" disabled><input type="hidden" name="birthPlaceVilAreaTownEn" value="Post:"></label>
 <label class="field" id="voterAreaRow"><span class="bd-sr-only">গ্রাম/এলাকা নির্বাচন</span><select id="voterArea" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select></label>
+<div class="field span2" id="userVillagesMount" style="display:none"></div>
 <label class="field hidden" id="manualVillageBnRow"><span class="bd-sr-only">গ্রাম (বাংলায়) *</span><input name="manualVillageBn" id="manualVillageBn" autocomplete="off" placeholder="গ্রাম (বাংলায়)"></label>
 <label class="field hidden" id="manualVillageEnRow"><span class="bd-sr-only">Village (English) *</span><input name="manualVillageEn" id="manualVillageEn" autocomplete="off" placeholder="Village (English)"></label>
 <label class="field hidden" id="manualPostBnRow"><span class="bd-sr-only">ডাকঘর (বাংলায়) *</span><input name="manualPostBn" id="manualPostBn" autocomplete="off" placeholder="ডাকঘর (বাংলায়) — যেমন: সোনাতলা ৫৮২০"></label>
@@ -2964,6 +2965,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 </div>
 
 <script src="assets/bdris-drafts.js?v=1"></script>
+<script src="assets/user-villages.js?v=1"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
 const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
@@ -3789,6 +3791,19 @@ if(window.BdDrafts){
   onNew:function(){draftOff=true;draftDirty=false;dropDraft();location.href=location.pathname}
  });
  if(!new URLSearchParams(location.search).get('draft'))BdDrafts.syncOnLoad(autoDraft&&autoDraft.at?autoDraft.at:0);
+}
+if(window.UserVillages){
+ UserVillages.init({
+  mountId:'userVillagesMount',selectId:'userVillageSelect',
+  csrf:<?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
+  toast:function(m,e){toast(m,e)},
+  getOffice:function(){return Number(val('geoUnion'))||1356},
+  getWardNo:function(){return selectedWardNo()},
+  setWard:function(no){const s=$('#birthPlaceWardInPaurasavaOrUnion');if(!s)return;for(const o of s.options){if(Number(o.dataset.ward||0)===Number(no)){if(s.value!==o.value){s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))}break}}},
+  fields:{villageBn:'manualVillageBn',villageEn:'manualVillageEn',postBn:'manualPostBn',postEn:'manualPostEn'},
+  onFill:function(){syncManualAddress();updateReview();scheduleDraft()},
+  watchIds:['officeSelect']
+ });
 }
 </script>
 

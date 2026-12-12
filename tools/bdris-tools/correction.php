@@ -2889,6 +2889,7 @@ if ($cpDraftData) { ?>
 <label class="field span2"><span class="bd-sr-only">কার্যালয় (ইউনিয়ন/পৌরসভা)</span><select name="office" id="cpOfficeSelect" aria-label="কার্যালয় (ইউনিয়ন/পৌরসভা)"><?php foreach ($cpOffices as $cpOff) { echo '<option value="' . (int)$cpOff['id'] . '"' . ((int)$cpOff['id'] === $cpSelOfficeId ? ' selected' : '') . '>' . cp_h(cp_office_label($cpOff)) . '</option>'; } ?></select></label>
 <label class="field"><span class="bd-sr-only">ঠিকানার ওয়ার্ড</span><select name="birthPlaceWard" id="birthPlaceWard" aria-label="ঠিকানার ওয়ার্ড"><option value="">ওয়ার্ড নির্বাচন করুন</option><?php foreach ($cpSelOffice['wards'] as $ward) { $wardId = (string)$ward['id']; echo '<option value="' . cp_h($wardId) . '" data-no="' . (int)$ward['no'] . '"' . ((string)$form['birthPlaceWard'] === $wardId ? ' selected' : '') . '>ওয়ার্ড ' . cp_h(cp_num($ward['no'])) . '</option>'; } ?></select></label>
 <label class="field" id="cpVillageRow"<?php echo $cpIsBaluaOffice ? '' : ' style="display:none"'; ?>><span class="bd-sr-only">ঠিকানার গ্রাম/এলাকা</span><select name="birthPlaceVillage" id="birthPlaceVillage" aria-label="ঠিকানার গ্রাম/এলাকা"><option value="">আগে ওয়ার্ড নির্বাচন করুন</option><?php $cpAddrWardNo = 0; foreach ($cpSelOffice['wards'] as $ward) { if ((string)$ward['id'] === (string)$form['birthPlaceWard']) { $cpAddrWardNo = (int)$ward['no']; break; } } foreach ($cpVoterAreas as $areaId => $area) { if (!$cpIsBaluaOffice) { break; } if ($cpAddrWardNo > 0 && (int)$area['ward'] !== $cpAddrWardNo) { continue; } echo '<option value="' . cp_h($areaId) . '"' . ((string)$form['birthPlaceVillage'] === (string)$areaId ? ' selected' : '') . '>' . cp_h($area['bn']) . '</option>'; } ?></select></label>
+<div class="field span2" id="userVillagesMount" style="display:none"></div>
 <label class="field" id="cpAddrVillageBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">গ্রাম (বাংলা) *</span><input name="addrVillageBn" id="addrVillageBn" value="<?php echo $v('addrVillageBn'); ?>" autocomplete="off" placeholder="গ্রাম (বাংলায়) *"></label>
 <label class="field" id="cpAddrVillageEnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">গ্রাম (English) *</span><input name="addrVillageEn" id="addrVillageEn" value="<?php echo $v('addrVillageEn'); ?>" autocomplete="off" placeholder="Village (English) *"></label>
 <label class="field" id="cpAddrPostBnRow"<?php echo $cpIsBaluaOffice ? ' style="display:none"' : ''; ?>><span class="bd-sr-only">ডাকঘর (বাংলা) *</span><input name="addrPostBn" id="addrPostBn" value="<?php echo $v('addrPostBn'); ?>" autocomplete="off" placeholder="ডাকঘর (বাংলায়) *"></label>
@@ -3118,6 +3119,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 .err-pop-btn{width:100%}
 </style>
 <script src="assets/bdris-drafts.js?v=1"></script>
+<script src="assets/user-villages.js?v=1"></script>
 <script>
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
@@ -4602,6 +4604,20 @@ function cpAfBuildFields(p,currents){
                 scheduleSave();
             },
             onNew: function () { restartApp(); }
+        });
+    }
+
+    if (window.UserVillages) {
+        UserVillages.init({
+            mountId: 'userVillagesMount', selectId: 'userVillageSelect',
+            csrf: <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
+            toast: function (m, e) { cpToast(m, e); },
+            getOffice: function () { var s = document.getElementById('cpOfficeSelect'); return s ? Number(s.value) || 1356 : 1356; },
+            getWardNo: function () { var s = document.getElementById('birthPlaceWard'); var o = s && s.options[s.selectedIndex]; return o ? Number(o.dataset.no || 0) : 0; },
+            setWard: function (no) { var s = document.getElementById('birthPlaceWard'); if (!s) return; for (var i = 0; i < s.options.length; i++) { if (Number(s.options[i].dataset.no || 0) === Number(no)) { if (s.value !== s.options[i].value) { s.value = s.options[i].value; s.dispatchEvent(new Event('change', { bubbles: true })); } break; } } },
+            fields: { villageBn: 'addrVillageBn', villageEn: 'addrVillageEn', postBn: 'addrPostBn', postEn: 'addrPostEn', postCode: 'addrPostCode' },
+            onFill: function () { scheduleSave(); },
+            watchIds: ['cpOfficeSelect']
         });
     }
 

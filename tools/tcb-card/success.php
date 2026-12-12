@@ -30,11 +30,15 @@ tcb_page_head($delivered ? 'কার্ড ইতিমধ্যে ডেল�
   <?php if ($delivered): ?>
     <p>এই কার্ডটি <strong>ইতিমধ্যে ডেলিভারি হয়ে গেছে</strong>, তাই নতুন করে
        অ্যাক্টিভ করার দরকার নেই।</p>
-    <?php if ($deliveryBy !== ''): ?>
-      <p class="kv"><b>ডেলিভারি দিয়েছেন:</b> <?= h($deliveryBy) ?></p>
-    <?php endif; ?>
-    <?php if ($deliveryTime !== ''): ?>
-      <p class="kv"><b>ডেলিভারির সময়:</b> <?= h($deliveryTime) ?></p>
+    <?php if ($deliveryBy !== '' || $deliveryTime !== ''): ?>
+      <?php if ($deliveryBy !== ''): ?>
+        <p class="kv"><b>ডেলিভারি দিয়েছেন:</b> <?= h($deliveryBy) ?></p>
+      <?php endif; ?>
+      <?php if ($deliveryTime !== ''): ?>
+        <p class="kv"><b>ডেলিভারির সময়:</b> <?= h($deliveryTime) ?></p>
+      <?php endif; ?>
+    <?php else: ?>
+      <p class="hint">ডেলিভারির বিস্তারিত পাওয়া যায়নি।</p>
     <?php endif; ?>
   <?php else: ?>
     <p><strong>অভিনন্দন!</strong> আপনার TCB কার্ডের অ্যাক্টিভেশন সম্পন্ন হয়েছে।</p>

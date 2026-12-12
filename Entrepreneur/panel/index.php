@@ -92,6 +92,7 @@ $toolShort = [
     'cvmaker' => 'সিভি মেকার',
     'land' => 'খতিয়ান',
     'dwamcbp' => 'DWAMCBP',
+    'tcb-card' => 'টিসিবি কার্ড',
     'showcase' => 'শোকেস',
     'offlinefiles' => 'PSD / AI / PLP',
     'officefiles' => 'Word / Excel',
@@ -119,6 +120,7 @@ $toolImages = [
     'cvmaker' => 'all-generators/cv-maker.webp',
     'land' => 'dashboard/land-records.webp',
     'dwamcbp' => 'all-generators/dwamcbp.webp',
+    'tcb-card' => 'dashboard/tcb-card.webp',
     'showcase' => 'dashboard/template-showcase.webp',
     'offlinefiles' => 'dashboard/psd-ai-files.webp',
     'officefiles' => 'dashboard/word-excel-files.webp',
@@ -271,6 +273,7 @@ udc_notice();
             <a class="quick-link" href="<?= e(repdoc_url('tools/bdris-tools/saved.php')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-log"/></svg>সংরক্ষিত আবেদন</a>
         <?php endif; ?>
         <a class="quick-link" href="<?= e(repdoc_url('Entrepreneur/panel/prottoyons.php')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-award"/></svg>প্রত্যয়নসমূহ</a>
+        <a class="quick-link" href="<?= e(repdoc_url('tools/tcb-card/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-id"/></svg>TCB কার্ড অ্যাক্টিভেশন</a>
         <a class="quick-link" href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-file"/></svg>নতুন প্রত্যয়ন</a>
         <a class="quick-link" href="<?= e(repdoc_url('Entrepreneur/panel/office.php')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#a-lock"/></svg>অফিস সেটিংস</a>
         <?php if (has_archive_access()): ?>

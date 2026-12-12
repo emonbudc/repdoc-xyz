@@ -14,6 +14,25 @@ require_once __DIR__ . '/tcb_api.php';
 // 2026-12-12) — admins never need one. The session is then closed
 // so the TCB flow keeps its own separate session — tcb_reset_flow()
 // must never wipe the Repdoc login session.
+
+/** ব্লকড পাতা (403) নতুন শেলেই রেন্ডার করা (P2-৩): আলাদা মিনিমাল
+ * পাতা নয় — হিরো/টপবার/ফুটারসহ একই লেআউট, দুই পাতার CTA-ও এক
+ * ধরনের (প্রধান .btn + গৌণ টেক্সট লিংক)। */
+function tcb_blocked_page(string $title, string $icon, string $msg, string $cta, string $extra = ''): void
+{
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    tcb_page_head($title, 0);
+    echo '<div class="card card-center">'
+        . '<span class="material-icons" aria-hidden="true">' . h($icon) . '</span>'
+        . '<p>' . $msg . '</p>'
+        . '<p>' . $cta . '</p>'
+        . ($extra !== '' ? '<p>' . $extra . '</p>' : '')
+        . '</div>';
+    tcb_page_foot(0);
+    exit;
+}
+
 (function (): void {
     $root = dirname(__DIR__, 3);
     if (!function_exists('is_admin') && is_file($root . '/src/bootstrap.php')) {
@@ -25,23 +44,19 @@ require_once __DIR__ . '/tcb_api.php';
     $isAdmin = function_exists('is_admin') && is_admin();
     $isUdc = function_exists('is_udc') && is_udc();
     if (!$isAdmin && !$isUdc) {
-        http_response_code(403);
-        header('Content-Type: text/html; charset=utf-8');
         $loggedIn = function_exists('is_logged_in') && is_logged_in();
         $homeUrl = function_exists('repdoc_url') ? repdoc_url('/') : 'https://repdoc.xyz/';
         $loginUrl = 'https://repdoc.xyz/public/login/?next=' . rawurlencode('https://' . (string) ($_SERVER['HTTP_HOST'] ?? 'tools.repdoc.xyz') . (string) ($_SERVER['REQUEST_URI'] ?? '/tools/tcb-card/'));
         $cta = $loggedIn
             ? '<a class="btn" href="' . $homeUrl . '">হোমে ফিরুন</a>'
             : '<a class="btn" href="' . $loginUrl . '">লগইন করুন</a>';
+        // P2-৪: লগইন করা ব্যবহারকারীকে উদ্যোক্তা আবেদনের পথ দেখানো হয়।
+        $applyUrl = function_exists('repdoc_url') ? repdoc_url('Entrepreneur/apply/') : 'https://repdoc.xyz/Entrepreneur/apply/';
+        $extra = $loggedIn ? '<a href="' . $applyUrl . '">উদ্যোক্তা হিসেবে আবেদন করুন</a>' : '';
         $msg = $loggedIn
-            ? 'এই টুলটি শুধু Admin ও অনুমোদিত উদ্যোক্তারা ব্যবহার করতে পারবেন — আপনার অ্যাকাউন্টে অ্যাক্সেস নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।'
+            ? 'এই টুলটি শুধু Admin ও অনুমোদিত উদ্যোক্তারা ব্যবহার করতে পারবেন — আপনার অ্যাকাউন্টে অ্যাক্সেস নেই।'
             : 'এই টুলটি শুধু Admin ও অনুমোদিত উদ্যোক্তারা ব্যবহার করতে পারবেন। ব্যবহার করতে লগইন করুন।';
-        echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>অ্যাক্সেস নেই — TCB কার্ড অ্যাক্টিভেশন</title>'
-            . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">'
-            . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">'
-            . '<style>body{margin:0;background:#f2f4f8;color:#141a26;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#1E4FE0}h1{font-size:21px;margin:8px 0}p{color:#5b6579;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1677FF,#1E4FE0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}</style></head>'
-            . '<body><main><div class="card"><span class="material-icons" aria-hidden="true">lock</span><h1>এই টুলের অ্যাক্সেস নেই</h1><p>' . $msg . '</p>' . $cta . '</div></main></body></html>';
-        exit;
+        tcb_blocked_page('এই টুলের অ্যাক্সেস নেই', 'lock', $msg, $cta, $extra);
     }
     // Subscription (owner, 2026-12-12): entrepreneurs need an active
     // subscription; admins never need one. Runs on every page load
@@ -56,8 +71,6 @@ require_once __DIR__ . '/tcb_api.php';
             && function_exists('user_has_active_subscription')
             && user_has_active_subscription($tcbUid);
         if (!$tcbHasSub) {
-            http_response_code(403);
-            header('Content-Type: text/html; charset=utf-8');
             $subUrl = function_exists('repdoc_url') ? repdoc_url('public/subscribe/') : 'https://repdoc.xyz/public/subscribe/';
             $panelUrl = function_exists('repdoc_url') ? repdoc_url('Entrepreneur/panel/') : 'https://repdoc.xyz/Entrepreneur/panel/';
             $pending = $tcbUid > 0
@@ -69,12 +82,7 @@ require_once __DIR__ . '/tcb_api.php';
             $cta = $pending
                 ? '<a class="btn" href="' . $subUrl . '">সাবস্ক্রিপশন দেখুন</a>'
                 : '<a class="btn" href="' . $subUrl . '">সাবস্ক্রিপশন কিনুন</a>';
-            echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>সাবস্ক্রিপশন প্রয়োজন — TCB কার্ড অ্যাক্টিভেশন</title>'
-                . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">'
-                . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">'
-                . '<style>body{margin:0;background:#f2f4f8;color:#141a26;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #e4e8f0;border-radius:14px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#1E4FE0}h1{font-size:21px;margin:8px 0}p{color:#5b6579;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1677FF,#1E4FE0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}.back{display:block;margin-top:16px;font-size:14px}</style></head>'
-                . '<body><main><div class="card"><span class="material-icons" aria-hidden="true">card_membership</span><h1>সাবস্ক্রিপশন প্রয়োজন</h1><p>' . $msg . '</p>' . $cta . '<a class="back" href="' . $panelUrl . '">প্যানেলে ফিরুন</a></div></main></body></html>';
-            exit;
+            tcb_blocked_page('সাবস্ক্রিপশন প্রয়োজন', 'card_membership', $msg, $cta, '<a href="' . $panelUrl . '">প্যানেলে ফিরুন</a>');
         }
     }
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -223,7 +231,7 @@ function tcb_page_head(string $title, int $step = 0): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261212-2">
+<link rel="stylesheet" href="assets/style.css?v=20261212-3">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body>
@@ -233,10 +241,12 @@ function tcb_page_head(string $title, int $step = 0): void
       <img src="<?= h($logoUrl) ?>" alt="Repdoc" height="30">
       <span class="brand-text">TCB কার্ড অ্যাক্টিভেশন<small>TCB Card Sheba — পাবলিক কার্ড অ্যাক্টিভেশন (ওয়েব)</small></span>
     </a>
+    <?php if ($me !== null): ?>
     <span class="topbar-user">
       <span class="who"><strong><?= h($meName) ?></strong><span><?= h($roleLabel) ?></span></span>
       <a class="panel-link" href="<?= h($panelUrl) ?>"><span class="material-icons" aria-hidden="true">arrow_back</span><?= h($panelLabel) ?></a>
     </span>
+    <?php endif; ?>
   </div>
 </header>
 <section class="hero">
@@ -253,7 +263,7 @@ function tcb_page_head(string $title, int $step = 0): void
   <ol class="steps" aria-label="অগ্রগতি">
     <?php foreach ($steps as $i => $label): $n = $i + 1; ?>
       <li class="<?= $n < $step ? 'done' : ($n === $step ? 'current' : '') ?>"<?= $n === $step ? ' aria-current="step"' : '' ?>>
-        <span class="num"><?= $n ?></span> <?= h($label) ?>
+        <span class="num"><?= $n ?></span><?php if ($n < $step): ?><span class="visually-hidden">সম্পন্ন: </span><?php endif; ?> <?= h($label) ?>
       </li>
     <?php endforeach; ?>
   </ol>

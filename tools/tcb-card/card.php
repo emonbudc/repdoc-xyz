@@ -126,7 +126,7 @@ if ($error !== null) {
              placeholder="QR-এর পুরো লেখা, কমাসহ" value="<?= h($qrNid) ?>"<?= $errAttrs ?>>
 
       <label for="beneficiary_id">Beneficiary ID</label>
-      <input type="text" id="beneficiary_id" name="beneficiary_id"
+      <input type="text" id="beneficiary_id" name="beneficiary_id" inputmode="numeric"
              placeholder="কার্ডের নিচের বারকোডের নম্বর" value="<?= h($benId) ?>"<?= $errAttrs ?>>
       <p class="hint">কার্ডের নিচের 1D বারকোড (কালো দাগের স্ট্রিপ) থেকে আসে — ছাপা ফ্যামিলি কার্ড নম্বর নয়।</p>
 

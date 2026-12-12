@@ -10,8 +10,10 @@ require_once __DIR__ . '/tcb_api.php';
 // This tool lives inside Repdoc (tools/tcb-card/). The Repdoc login
 // session is checked for an admin OR an approved entrepreneur
 // (is_udc(): entrepreneur_apps-এ status='approved' থাকা ইমেইল);
-// it is then closed so the TCB flow keeps its own separate session —
-// tcb_reset_flow() must never wipe the Repdoc login session.
+// entrepreneurs additionally need an active subscription (owner,
+// 2026-12-12) — admins never need one. The session is then closed
+// so the TCB flow keeps its own separate session — tcb_reset_flow()
+// must never wipe the Repdoc login session.
 (function (): void {
     $root = dirname(__DIR__, 3);
     if (!function_exists('is_admin') && is_file($root . '/src/bootstrap.php')) {
@@ -40,6 +42,40 @@ require_once __DIR__ . '/tcb_api.php';
             . '<style>body{margin:0;background:#f4f7fc;color:#12233f;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#0b57d0}h1{font-size:21px;margin:8px 0}p{color:#66758c;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}</style></head>'
             . '<body><main><div class="card"><span class="material-icons">lock</span><h1>এই টুলের অ্যাক্সেস নেই</h1><p>' . $msg . '</p>' . $cta . '</div></main></body></html>';
         exit;
+    }
+    // Subscription (owner, 2026-12-12): entrepreneurs need an active
+    // subscription; admins never need one. Runs on every page load
+    // (all 6 pages require this file), so a subscription expiring
+    // mid-flow blocks the next step too. Note: the AJAX flow
+    // (assets/flow.js) swaps #tcb_main — this page has no #tcb_main,
+    // so it falls back to a full navigation to this page.
+    if (!$isAdmin) {
+        $tcbUser = function_exists('current_user') ? current_user() : null;
+        $tcbUid = $tcbUser ? (int) ($tcbUser['id'] ?? 0) : 0;
+        $tcbHasSub = $tcbUid > 0
+            && function_exists('user_has_active_subscription')
+            && user_has_active_subscription($tcbUid);
+        if (!$tcbHasSub) {
+            http_response_code(403);
+            header('Content-Type: text/html; charset=utf-8');
+            $subUrl = function_exists('repdoc_url') ? repdoc_url('public/subscribe/') : 'https://repdoc.xyz/public/subscribe/';
+            $panelUrl = function_exists('repdoc_url') ? repdoc_url('Entrepreneur/panel/') : 'https://repdoc.xyz/Entrepreneur/panel/';
+            $pending = $tcbUid > 0
+                && function_exists('repdoc_subscription_user_pending_request')
+                && repdoc_subscription_user_pending_request($tcbUid) !== null;
+            $msg = $pending
+                ? 'আপনার পেমেন্ট যাচাইয়ের অপেক্ষায় আছে — অ্যাডমিন অনুমোদন দিলেই TCB কার্ড অ্যাক্টিভেশন চালু হবে।'
+                : 'TCB কার্ড অ্যাক্টিভেশন ব্যবহার করতে সক্রিয় সাবস্ক্রিপশন লাগবে। প্ল্যান বেছে পেমেন্ট করুন — অ্যাডমিন অনুমোদন দিলেই চালু হবে।';
+            $cta = $pending
+                ? '<a class="btn" href="' . $subUrl . '">সাবস্ক্রিপশন দেখুন</a>'
+                : '<a class="btn" href="' . $subUrl . '">সাবস্ক্রিপশন কিনুন</a>';
+            echo '<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>সাবস্ক্রিপশন প্রয়োজন — TCB কার্ড অ্যাক্টিভেশন</title>'
+                . '<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">'
+                . '<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">'
+                . '<style>body{margin:0;background:#f4f7fc;color:#12233f;font-family:\'Anek Bangla\',system-ui,sans-serif;font-size:15px;line-height:1.6}main{max-width:560px;margin:48px auto;padding:0 16px}.card{background:#fff;border:1px solid #dfe7f2;border-radius:16px;box-shadow:0 12px 32px -24px rgba(16,48,110,.35);padding:36px 28px;text-align:center}.material-icons{font-size:46px;color:#0b57d0}h1{font-size:21px;margin:8px 0}p{color:#66758c;margin:0 0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a73e8,#0b57d0);color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none}.back{display:block;margin-top:16px;font-size:14px}</style></head>'
+                . '<body><main><div class="card"><span class="material-icons">card_membership</span><h1>সাবস্ক্রিপশন প্রয়োজন</h1><p>' . $msg . '</p>' . $cta . '<a class="back" href="' . $panelUrl . '">প্যানেলে ফিরুন</a></div></main></body></html>';
+            exit;
+        }
     }
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_write_close();

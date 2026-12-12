@@ -54,7 +54,11 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .members td.name { text-align: left; padding-left: 6.4pt; }
 .closing { margin: 10.3pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
 .wish { margin: 13.1pt 0 0 0; font-size: 11.6pt; line-height: 18.5pt; text-align: justify; }
-.sig-right { position: absolute; top: 713.3pt; right: 57.1pt; width: 76.9pt; border-top: 1pt solid #000; padding-top: 1.4pt; text-align: right; font-size: 11.4pt; line-height: 13.7pt; }
+.sig-right { position: absolute; top: 688pt; right: 57.1pt; width: 170pt; text-align: center; font-size: 10.5pt; line-height: 13.5pt; }
+.sig-right .sig-space { height: 36pt; }
+.sig-right .sig-line { border-top: 0.8pt solid #000; padding-top: 3pt; }
+.sig-right .name { font-size: 12pt; line-height: 15pt; }
+body.en .sig-right .name { font-weight: 700; }
 .qr { position: absolute; top: 714.82pt; left: 55.1pt; width: 67.5pt; height: 67.5pt; }
 .verify { position: absolute; left: 58.1pt; width: 479.1pt; top: 792.1pt; text-align: center; font-size: 9pt; line-height: 10pt; color: #575656; }
 .pack-actions { max-width: 595.28pt; margin: 14px auto; padding: 0 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-family: system-ui, sans-serif; }
@@ -124,7 +128,8 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 </div>
 
 <div class="sig-right">
-<div><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
+<div class="sig-space"></div>
+<div class="sig-line name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
 <div><?= $e($isEn ? $c['signer_role_en'] : $c['signer_role']) ?></div>
 <div><?= $e($isEn ? $c['signer_office_en'] : $c['signer_office']) ?></div>
 <div><?= $e($signAddress) ?></div>

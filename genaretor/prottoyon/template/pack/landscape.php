@@ -41,7 +41,10 @@ body.en .office-name, body.en .doc-title, body.en .meta { font-weight: 700; }
 .body { position: absolute; top: 195.6pt; left: 58pt; width: 726.7pt; font-size: 12.7pt; line-height: 20.7pt; text-align: justify; }
 .body p { margin: 0; }
 .qr { position: absolute; top: 468pt; left: 55.3pt; width: 67.3pt; height: 67.3pt; }
-.sign { position: absolute; top: 456pt; right: 57pt; width: 90pt; border-top: 0.5pt solid #000; padding-top: 8pt; text-align: center; font-size: 12.7pt; line-height: 16pt; }
+.sign { position: absolute; top: 438pt; right: 57pt; width: 170pt; text-align: center; font-size: 10.5pt; line-height: 13.5pt; }
+.sign .sig-space { height: 30pt; }
+.sign .sig-line { border-top: 0.8pt solid #000; padding-top: 3pt; }
+.sign .name { font-size: 12pt; line-height: 15pt; }
 .sign .name { font-weight: normal; }
 body.en .sign .name { font-weight: 700; }
 .verify { position: absolute; top: 542.5pt; left: 0; right: 0; text-align: center; color: #575656; font-size: 9.33pt; line-height: 12.6pt; }
@@ -72,7 +75,8 @@ body.en .sign .name { font-weight: 700; }
         <div class="body"><?= $bodyHtml ?></div>
         <img class="qr" src="<?= $e($c['qr_url']) ?>" alt="">
         <div class="sign">
-            <div class="name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
+            <div class="sig-space"></div>
+            <div class="sig-line name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
             <div><?= $e($isEn ? $c['signer_role_en'] : $c['signer_role']) ?></div>
             <div><?= $e($isEn ? $c['signer_office_en'] : $c['signer_office']) ?></div>
             <div><?= $e($signAddress) ?></div>

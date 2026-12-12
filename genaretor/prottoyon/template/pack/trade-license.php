@@ -201,9 +201,13 @@ body.en .fields td, body.en .split td, body.en .addr-left td, body.en .addr-righ
 .fee tr.r6 td { height: 11.55pt; }
 .fee td u { text-decoration: none; }
 .expiry { margin: 10pt 15pt 0 19.5pt; font-size: 12pt; line-height: 14pt; text-align: justify; }
-.sig-left { position: absolute; top: 738.2pt; left: 60pt; width: 82pt; border-top: 1pt solid #000; padding-top: 2pt; font-size: 9.2pt; line-height: 11pt; text-align: center; }
-.sig-right { position: absolute; top: 738.2pt; right: 56.3pt; width: 84pt; border-top: 1pt solid #000; padding-top: 2pt; font-size: 9.2pt; line-height: 11pt; text-align: right; }
-.sig-right .name { font-size: 10.4pt; }
+.sig-left { position: absolute; top: 660pt; left: 60pt; width: 170pt; text-align: center; font-size: 10.5pt; line-height: 13.5pt; }
+.sig-left .sig-space { height: 36pt; }
+.sig-left .sig-line { border-top: 0.8pt solid #000; padding-top: 3pt; }
+.sig-right { position: absolute; top: 660pt; right: 56.3pt; width: 170pt; text-align: center; font-size: 10.5pt; line-height: 13.5pt; }
+.sig-right .sig-space { height: 36pt; }
+.sig-right .sig-line { border-top: 0.8pt solid #000; padding-top: 3pt; }
+.sig-right .name { font-size: 12pt; line-height: 15pt; }
 body.en .sig-right .name { font-weight: 700; }
 .verify { position: absolute; left: 58.1pt; width: 479.1pt; top: 792pt; text-align: center; font-size: 8.6pt; line-height: 10pt; }
 .pack-actions { max-width: 595.28pt; margin: 14px auto; padding: 0 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-family: system-ui, sans-serif; }
@@ -341,9 +345,10 @@ body.en .sig-right .name { font-weight: 700; }
 <div class="expiry"><?= $e($expiryText) ?></div>
 </div>
 
-<div class="sig-left"><?= $e($isEn ? 'Licensing authority' : 'লাইসেন্সিং কর্তৃপক্ষ') ?></div>
+<div class="sig-left"><div class="sig-space"></div><div class="sig-line"><?= $e($isEn ? 'Licensing authority' : 'লাইসেন্সিং কর্তৃপক্ষ') ?></div></div>
 <div class="sig-right">
-<div class="name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
+<div class="sig-space"></div>
+<div class="sig-line name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
 <div><?= $e($isEn ? $c['signer_role_en'] : $c['signer_role']) ?></div>
 <div><?= $e($isEn ? $c['signer_office_en'] : $c['signer_office']) ?></div>
 <div><?= $e($signAddress) ?></div>

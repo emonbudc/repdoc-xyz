@@ -100,10 +100,13 @@ body.en { font-family: 'NotoSerif', 'Kalpurush', serif; }
 .qr { position: absolute; top: 702.4pt; left: 44.8pt; width: 67.5pt; height: 67.5pt; }
 .verify-label { position: absolute; top: 762.9pt; left: 105.3pt; width: 358.5pt; text-align: center; font-size: 9pt; line-height: 10pt; color: #575656; }
 .verify-url { position: absolute; top: 772.4pt; left: 99.7pt; width: 369.6pt; text-align: center; font-size: 9pt; line-height: 10pt; color: #066295; text-decoration: underline; }
-.sig { position: absolute; top: 737.8pt; right: 71pt; width: 96pt; text-align: center; font-size: 10.5pt; line-height: 15.1pt; }
+.sig { position: absolute; top: 668pt; right: 57.1pt; width: 170pt; text-align: center; font-size: 10.5pt; line-height: 13.5pt; }
+.sig .sig-space { height: 32pt; }
+.sig .sig-line { border-top: 0.8pt solid #000; padding-top: 3pt; }
+.sig .name { font-size: 12pt; line-height: 15pt; }
 .sig .name { font-weight: normal; }
 body.en .sig .name { font-weight: 700; }
-.sig .line { margin-top: 2pt; border-top: 0.5pt solid #000; padding-top: 2.3pt; }
+
 .pack-actions { max-width: 595.3pt; margin: 14px auto; padding: 0 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-family: system-ui, sans-serif; }
 .pack-actions button, .pack-actions a { font-size: 15px; font-weight: 600; cursor: pointer; padding: 11px 22px; min-height: 44px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #111827; text-decoration: none; display: inline-flex; align-items: center; }
 .pack-actions .primary { background: #0B57D0; border-color: #0B57D0; color: #fff; }
@@ -168,9 +171,10 @@ body.en .sig .name { font-weight: 700; }
 <div class="verify-url"><?= $e($c['verify_url']) ?></div>
 
 <div class="sig">
-<div class="name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
+<div class="sig-space"></div>
+<div class="sig-line name"><?= $e($isEn ? $c['signer_name_en'] : $c['signer_name']) ?></div>
 <div><?= $e($isEn ? $c['signer_role_en'] : $c['signer_role']) ?></div>
-<div class="line"><?= $e($isEn ? $c['signer_office_en'] : $c['signer_office']) ?></div>
+<div><?= $e($isEn ? $c['signer_office_en'] : $c['signer_office']) ?></div>
 <div><?= $e($signAddress) ?></div>
 </div>
 

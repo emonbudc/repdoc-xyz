@@ -45,9 +45,9 @@ foreach ($names as $i => $name) {
     $files[] = [$tmp, basename((string)$name), mime_content_type($tmp) ?: 'application/octet-stream'];
 }
 
-// Rate limit 30/hr + log
+// Rate limit 30/hr (admin unlimited) + log
 $db = repdoc_db();
-if ($db) {
+if ($db && !is_admin()) {
     try {
         $st = $db->prepare("SELECT COUNT(*) FROM pdf_pro_usage WHERE user_id=? AND created_at > datetime('now','-1 hour')");
         // MySQL datetime() differs; fallback below

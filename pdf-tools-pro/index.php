@@ -29,6 +29,7 @@ if ($name==='') $name = $user ? (string)$user['email'] : '';
 $first = $name!=='' ? explode(' ', $name)[0] : '';
 $daysLeft = $until ? max(0,(int)ceil((strtotime($until)-time())/86400)) : null;
 $bn = fn($s)=>repdoc_bn_digits((string)$s);
+$admin = $user && is_admin();
 $shell = $user && (is_udc() || is_admin());
 if ($shell) { require_once dirname(__DIR__) . '/Entrepreneur/panel/includes/layout.php'; udc_page_start('PDF Tools Pro', 'tool:pdf-tools-pro'); }
 ?><?php if (!$shell): ?><!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
@@ -237,7 +238,7 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <?php else: ?>
 <div class="sub-bar">
 <div class="who"><span class="avatar"><?= e(mb_substr($first,0,1)) ?></span><span><b>স্বাগতম, <?= e($first) ?></b><small>সাবস্ক্রিপশন সক্রিয় আছে</small></span></div>
-<div class="usage"><div class="usage-top"><span>এই ঘণ্টার ব্যবহার</span><span><b id="usageNum"><?= $bn($usage) ?></b> / ৩০টি কাজ</span></div>
+<div class="usage"><div class="usage-top"><span>এই ঘণ্টার ব্যবহার</span><span><b id="usageNum"><?= $bn($usage) ?></b><?= $admin ? 'টি কাজ (অ্যাডমিন — আনলিমিটেড)' : ' / ৩০টি কাজ' ?></span></div>
 <div class="track"><div class="fill" id="usageFill" style="width:<?= min(100,round($usage/30*100)) ?>%"></div></div></div>
 <?php if($until): ?><div class="expiry"><b>মেয়াদ বাকি <?= $bn($daysLeft) ?> দিন</b><small>শেষ হবে <?= $bn(date('d',strtotime($until))) ?> <?= e(['','জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'][(int)date('n',strtotime($until))]) ?> <?= $bn(date('Y',strtotime($until))) ?></small></div><?php endif; ?>
 </div>
@@ -278,7 +279,7 @@ foreach($plans as [$k,$n,$amt,$per,$mon,$bt,$bs,$feat]): ?>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const TOOLS=<?= json_encode(array_map(fn($t)=>['key'=>$t[0],'title'=>$t[1],'desc'=>$t[2],'color'=>$t[3],'bg'=>$t[4],'icon'=>$t[5],'accept'=>$t[6],'multi'=>(bool)$t[7],'hint'=>$t[8]],$tools),JSON_UNESCAPED_UNICODE) ?>;
-let csrf=<?= json_encode($user?csrf_token():'') ?>, usage=<?= (int)$usage ?>;
+let csrf=<?= json_encode($user?csrf_token():'') ?>, usage=<?= (int)$usage ?>, unlimited=<?= $admin?'true':'false' ?>;
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3400)};
 // plans
@@ -325,8 +326,8 @@ function renderFiles(){
  list.innerHTML=files.map((f,i)=>`<div class="frow"><span class="fic"><span class="material-icons">description</span></span><span><b>${multi?bn(i+1)+'. ':''}${f.name.replace(/</g,'&lt;')}</b><small>${fmtSize(f.size)}</small></span><span class="acts">${multi?`<button type="button" class="move" data-m="-1" data-i="${i}" ${i===0?'disabled':''} aria-label="উপরে নিন"><span class="material-icons">arrow_upward</span></button><button type="button" class="move" data-m="1" data-i="${i}" ${i===files.length-1?'disabled':''} aria-label="নিচে নিন"><span class="material-icons">arrow_downward</span></button>`:''}<button type="button" class="trash" data-i="${i}" aria-label="মুছুন"><span class="material-icons">delete</span></button></span></div>`).join('');
  list.querySelectorAll('.trash').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.i,1);renderFiles()});
  list.querySelectorAll('.move').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.m;[files[i],files[j]]=[files[j],files[i]];renderFiles()});
- runBtn.disabled=!files.length||usage>=30;
- const lb=document.getElementById('limitBar');if(lb)lb.classList.toggle('show',usage>=30);
+ runBtn.disabled=!files.length||(!unlimited&&usage>=30);
+ const lb=document.getElementById('limitBar');if(lb)lb.classList.toggle('show',!unlimited&&usage>=30);
  runBtn.textContent=files.length&&cur?cur.title+' শুরু করুন':'কাজ শুরু করুন';}
 function showErr(m){const e=document.getElementById('formErr');if(e){e.textContent=m;e.classList.add('show')}toast(m)}
 function clearErr(){const e=document.getElementById('formErr');if(e)e.classList.remove('show')}
@@ -367,7 +368,7 @@ if(runBtn)runBtn.onclick=async()=>{clearErr();
   clearInterval(timer);usage++;
   const un=document.getElementById('usageNum');if(un)un.textContent=bn(usage);
   const uf=document.getElementById('usageFill');if(uf)uf.style.width=Math.min(100,usage/30*100)+'%';
-  st.innerHTML=`<div class="center"><div class="done-ic"><span class="material-icons" style="font-size:32px">check</span></div><b style="font-size:18px;color:var(--navy)">কাজ শেষ হয়েছে</b><p style="color:var(--muted);font-size:14.5px">${fname} তৈরি — এই ঘণ্টায় ${bn(usage)}/৩০টি কাজ ব্যবহার হয়েছে।</p><div class="actions" style="justify-content:center"><button type="button" class="btn btn-green" id="dlBtn"><span class="material-icons">download</span>ডাউনলোড করুন</button><button type="button" class="btn btn-g" id="againBtn">আরেকটি ফাইল</button></div></div>`;
+  st.innerHTML=`<div class="center"><div class="done-ic"><span class="material-icons" style="font-size:32px">check</span></div><b style="font-size:18px;color:var(--navy)">কাজ শেষ হয়েছে</b><p style="color:var(--muted);font-size:14.5px">${fname} তৈরি — ${unlimited?'অ্যাডমিন — আনলিমিটেড ব্যবহার।':`এই ঘণ্টায় ${bn(usage)}/৩০টি কাজ ব্যবহার হয়েছে।`}</p><div class="actions" style="justify-content:center"><button type="button" class="btn btn-green" id="dlBtn"><span class="material-icons">download</span>ডাউনলোড করুন</button><button type="button" class="btn btn-g" id="againBtn">আরেকটি ফাইল</button></div></div>`;
   const url=URL.createObjectURL(blob);
   const doDl=()=>{const a=document.createElement('a');a.href=url;a.download=fname;a.click()};
   document.getElementById('dlBtn').onclick=doDl;doDl();renderFiles();

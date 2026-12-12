@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-12-3');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-12-4');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -858,7 +858,9 @@ function repdoc_ensure_schema(PDO $db): void
         status VARCHAR(16) NOT NULL DEFAULT 'pending',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         decided_at DATETIME NULL,
-        decided_by INT NOT NULL DEFAULT 0
+        decided_by INT NOT NULL DEFAULT 0,
+        payment_method VARCHAR(16) NOT NULL DEFAULT 'bkash',
+        smpg_payment_id VARCHAR(64) NOT NULL DEFAULT ''
     )$suffix");
 
     $db->exec("CREATE TABLE IF NOT EXISTS subscription_grants (
@@ -1212,6 +1214,8 @@ function repdoc_ensure_schema(PDO $db): void
         ['users', 'photo', "ALTER TABLE users ADD COLUMN photo VARCHAR(255) NOT NULL DEFAULT ''"],
         ['users', 'vwb_access', 'ALTER TABLE users ADD COLUMN vwb_access INT NOT NULL DEFAULT 0'],
         ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
+        ['subscription_requests', 'payment_method', "ALTER TABLE subscription_requests ADD COLUMN payment_method VARCHAR(16) NOT NULL DEFAULT 'bkash'"],
+        ['subscription_requests', 'smpg_payment_id', "ALTER TABLE subscription_requests ADD COLUMN smpg_payment_id VARCHAR(64) NOT NULL DEFAULT ''"],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {
         try {

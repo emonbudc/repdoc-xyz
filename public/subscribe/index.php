@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * Repdoc — generator subscription: plans, manual-bKash payment, status.
  *
- * The form-based generators run on a subscription (monthly ৳300,
- * 6 months ৳700, 1 year ৳1000 by default — admin/subscriptions.php owns
+ * The form-based generators run on a subscription (monthly ৳500,
+ * 6 months ৳950, 1 year ৳1450 by default — admin/subscriptions.php owns
  * the prices). The user sends money to the bKash number shown here,
  * submits the transaction ID, and an admin approves it; approval
  * grants the months (src/subscription.php). Template downloads stay
@@ -26,6 +26,7 @@ if ($__subGuestCache) {
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/nav.php';
+require_once dirname(__DIR__, 2) . '/src/smpg.php';
 repdoc_security_headers();
 if ($__subGuestCache && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !headers_sent()) {
     header('Cache-Control: public, max-age=0, s-maxage=3600');
@@ -51,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             (int) $user['id'],
             (string) ($_POST['plan_key'] ?? ''),
             (string) ($_POST['trx_id'] ?? ''),
-            (string) ($_POST['sender_phone'] ?? '')
+            (string) ($_POST['sender_phone'] ?? ''),
+            (string) ($_POST['method'] ?? 'bkash')
         );
         if ($res['ok']) {
             $success = $res['message'];
@@ -86,8 +88,12 @@ foreach ($plans as $i => $p) {
 }
 $daysLeft = $active && $until ? max(0, (int) ceil(((int) strtotime((string) $until) - time()) / 86400)) : 0;
 
-$SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — সব জেনারেটর মাসিক ৩০০ টাকা থেকে';
-$SEO_DESC  = 'Repdoc-এর ফরম-ভিত্তিক ডকুমেন্ট জেনারেটরের সাবস্ক্রিপশন প্ল্যান: মাসিক ৩০০ টাকা, ৬ মাস ৭০০ টাকা, ১ বছর ১০০০ টাকা। মেয়াদে সব জেনারেটর আনলিমিটেড।';
+$priceOf = static function (int $months) use ($plans): int {
+    foreach ($plans as $pl) if ((int) $pl['months'] === $months) return (int) $pl['price'];
+    return 0;
+};
+$SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — BDRIS Tools ও সব জেনারেটর মাসিক ' . $bn($priceOf(1)) . ' টাকা থেকে';
+$SEO_DESC  = 'Repdoc সাবস্ক্রিপশন প্ল্যান: মাসিক ' . $bn($priceOf(1)) . ' টাকা, ৬ মাস ' . $bn($priceOf(6)) . ' টাকা, ১ বছর ' . $bn($priceOf(12)) . ' টাকা। মেয়াদে BDRIS Tools, সব জেনারেটর ও রিসোর্স আনলিমিটেড।';
 $CANON     = repdoc_canonical('public/subscribe/');
 
 /* The page's visible FAQ section and its FAQPage JSON-LD share this one
@@ -169,11 +175,11 @@ $SUB_FAQS = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=2')) ?>">
-    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=1')) ?>" defer></script>
+    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=2')) ?>" defer></script>
 </head>
 <body class="apply-body bdris-auth sub-ant">
     <?php repdoc_render_tool_header('subscribe', 'সাবস্ক্রিপশন', $user ? user_balance((int) $user['id']) : 0, $user ? is_admin() : false); ?>
-    <?php repdoc_render_bdris_hero('জেনারেটর সাবস্ক্রিপশন', 'একবার কিনলেই মেয়াদজুড়ে সব ফরম-ভিত্তিক জেনারেটর আনলিমিটেড। টেমপ্লেট ডাউনলোড সবসময় ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
+    <?php repdoc_render_bdris_hero('সাবস্ক্রিপশন', 'একবার কিনলেই মেয়াদজুড়ে BDRIS Tools, সব জেনারেটর ও রিসোর্স আনলিমিটেড। টেমপ্লেট ডাউনলোড সবসময় ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
 
     <main class="sub-wrap">
         <?php if ($error !== ''): ?>
@@ -192,7 +198,7 @@ $SUB_FAQS = [
                     <?php elseif ($until): ?>
                         আপনার সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে (<strong><?= e($fmtDay($until)) ?></strong>)। নবায়ন করতে নিচের যেকোনো প্ল্যান কিনুন।
                     <?php else: ?>
-                        আপনার কোনো সাবস্ক্রিপশন নেই। জেনারেটর ব্যবহারে নিচের যেকোনো প্ল্যান কিনুন।
+                        আপনার কোনো সাবস্ক্রিপশন নেই। BDRIS Tools ও জেনারেটর ব্যবহারে নিচের যেকোনো প্ল্যান কিনুন।
                     <?php endif; ?>
                     <?php if ($pendingReq): ?>
                         <br><span class="pend">⏳ একটি পেমেন্ট অনুরোধ যাচাইয়ের অপেক্ষায় আছে — ট্রান্সাকশন: <code><?= e((string) $pendingReq['trx_id']) ?></code></span>
@@ -204,7 +210,7 @@ $SUB_FAQS = [
         <div class="benefits">
             <div class="benefit" data-reveal="benefits">
                 <span class="bic" aria-hidden="true"><span class="material-icons">all_inclusive</span></span>
-                <div><strong>সব জেনারেটর আনলিমিটেড</strong><span>মেয়াদজুড়ে প্রতিটি ফরম-ভিত্তিক জেনারেটর যতবার খুশি ব্যবহার করুন।</span></div>
+                <div><strong>BDRIS Tools + সব জেনারেটর আনলিমিটেড</strong><span>জন্ম/মৃত্যু আবেদন, সংশোধন, সার্চসহ সব টুল ও জেনারেটর যতবার খুশি ব্যবহার করুন।</span></div>
             </div>
             <div class="benefit" data-reveal="benefits">
                 <span class="bic" aria-hidden="true"><span class="material-icons">download_done</span></span>
@@ -269,13 +275,13 @@ $SUB_FAQS = [
                 <p>সাবস্ক্রিপশন কিনতে আপনার Repdoc অ্যাকাউন্টে লগইন করুন। অ্যাকাউন্ট না থাকলে উদ্যোক্তা হিসেবে আবেদন করে অ্যাকাউন্ট তৈরি করুন।</p>
                 <a class="cta-btn" href="<?= e(repdoc_url('public/login/?next=/public/subscribe/')) ?>">লগইন করুন</a>
             </div>
-        <?php elseif ($bkash === ''): ?>
+        <?php elseif ($bkash === '' && !repdoc_smpg_enabled()): ?>
             <div class="cta-card" style="margin-top:26px">
                 <p style="margin:0">অনলাইন পেমেন্টের নম্বর শীঘ্রই এখানে যোগ হচ্ছে। জরুরি প্রয়োজনে সাপোর্টে যোগাযোগ করুন: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>
             </div>
         <?php else: ?>
             <h2 class="sub-h">পেমেন্ট করুন</h2>
-            <p class="sub-lede">বিকাশে টাকা পাঠিয়ে ট্রান্সাকশন আইডিটা জমা দিন — যাচাই শেষে সাবস্ক্রিপশন চালু হয়ে যাবে।</p>
+            <p class="sub-lede">বিকাশ বা নগদে Send Money করে ট্রান্সাকশন আইডিটা জমা দিন — যাচাই শেষে সাবস্ক্রিপশন চালু হয়ে যাবে।</p>
 
             <div class="pay-grid">
                 <div class="pay-card" data-reveal="pay">
@@ -329,9 +335,10 @@ $SUB_FAQS = [
                     </div>
                 </div>
 
-                <form class="pay-card sub-form" id="payment" data-reveal="pay" method="post" action="<?= e(repdoc_url('public/subscribe/')) ?>">
+                <form class="pay-card sub-form" id="payment" data-reveal="pay" method="post" action="<?= e(repdoc_url('public/subscribe/')) ?>" data-checkout="<?= e(repdoc_url('public/subscribe/checkout.php')) ?>">
                     <h3>পেমেন্টের তথ্য জমা দিন</h3>
                     <?= csrf_field() ?>
+                    <input type="hidden" name="wallet_id" id="wallet_id" value="">
                     <div class="field">
                         <span class="flabel" id="planLabel">প্ল্যান বেছে নিন</span>
                         <div role="radiogroup" aria-labelledby="planLabel">
@@ -346,7 +353,13 @@ $SUB_FAQS = [
                         </div>
                     </div>
                     <div class="field">
-                        <label class="flabel" for="trx_id">বিকাশ ট্রান্সাকশন আইডি</label>
+                        <span class="flabel">পেমেন্ট মাধ্যম</span>
+                        <label class="planpick"><input type="radio" name="method" value="bkash" checked><span class="dot" aria-hidden="true"></span><span>বিকাশ (Send Money)</span></label>
+                        <label class="planpick"><input type="radio" name="method" value="nagad"><span class="dot" aria-hidden="true"></span><span>নগদ (Send Money)</span></label>
+                        <p class="form-note" id="walletNote">নম্বর লোড হচ্ছে…</p>
+                    </div>
+                    <div class="field">
+                        <label class="flabel" for="trx_id">ট্রান্সাকশন আইডি (TrxID)</label>
                         <input type="text" id="trx_id" name="trx_id" required autocomplete="off" placeholder="যেমন: 9HX7ABC123" style="text-transform:uppercase">
                     </div>
                     <div class="field">

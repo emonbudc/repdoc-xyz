@@ -103,7 +103,33 @@ if (is_logged_in()) {
     }
 }
 
-if (is_admin() || has_birth_search_access()) {
+// Subscription model (owner, 2026-12-12): BDRIS Tools requires an
+// active subscription; admins always pass. Existing subscribers keep
+// their current expiry. 7-day grace: accounts created before
+// 2026-12-12 keep access until 2026-12-19 23:59:59 Asia/Dhaka, with
+// a banner on HTML pages; newer accounts need a subscription now.
+// Server-side: every BDRIS page/endpoint that includes this guard
+// is covered, not only the UI.
+$btUser = current_user();
+$btUid = $btUser ? (int) ($btUser['id'] ?? 0) : 0;
+$btSubscribed = $btUid > 0 && user_has_active_subscription($btUid);
+$btGraceUntil = (!$btSubscribed && $btUid > 0) ? repdoc_bdris_grace_until($btUid) : null;
+if (is_admin() || $btSubscribed) {
+    return;
+}
+if ($btGraceUntil !== null) {
+    // Grace-only user: banner injected right after <body...> on
+    // HTML responses; JSON/Ajax responses pass through untouched.
+    $btGraceBanner = '<div role="status" style="position:relative;z-index:60;background:#FFF4E0;color:#7A4A00;'
+        . 'border-bottom:1px solid #F0D9A8;padding:10px 16px;font:600 14px/1.5 \'Anek Bangla\',sans-serif;text-align:center">'
+        . 'BDRIS Tools এখন সাবস্ক্রিপশন-ভিত্তিক — আপনার ফ্রি গ্রেস চলবে <b>১৯ ডিসেম্বর ২০২৬</b> পর্যন্ত। '
+        . '<a href="' . htmlspecialchars(repdoc_url('public/subscribe/'), ENT_QUOTES, 'UTF-8') . '" style="color:#1E4FE0;font-weight:800">এখনই সাবস্ক্রাইব করুন</a></div>';
+    ob_start(static function (string $html) use ($btGraceBanner): string {
+        if (stripos($html, '<body') === false || stripos($html, '<!doctype') === false) {
+            return $html;
+        }
+        return preg_replace('/<body\b[^>]*>/i', '$0' . $btGraceBanner, $html, 1) ?? $html;
+    });
     return;
 }
 
@@ -120,14 +146,15 @@ if ($wantsJson) {
     echo json_encode([
         'ok' => false,
         'error' => 'forbidden',
-        'message' => 'BDRIS Tools access not granted.',
+        'message' => 'BDRIS Tools ব্যবহারে সক্রিয় সাবস্ক্রিপশন প্রয়োজন।',
+        'subscribe_url' => repdoc_url('public/subscribe/'),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
 if (is_logged_in()) {
-    flash_set('error', 'বিডিআরআইএস টুলস ব্যবহারের জন্য অ্যাডমিনের অনুমোদন প্রয়োজন।');
-    redirect(repdoc_url(is_udc() ? 'Entrepreneur/panel/' : ''));
+    flash_set('error', 'বিডিআরআইএস টুলস ব্যবহারে সক্রিয় সাবস্ক্রিপশন প্রয়োজন — প্ল্যান বেছে পেমেন্ট করুন।');
+    redirect(repdoc_url('public/subscribe/'));
 }
 
 require_login();

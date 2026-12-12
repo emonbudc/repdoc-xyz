@@ -241,7 +241,7 @@ $relayAction = isset($_GET['action']) ? trim((string) $_GET['action']) : '';
 
 /* ── Create (logged-in laptop/desktop browser) ───────────────────── */
 if ($relayAction === 'create') {
-    if (!is_logged_in() || !(is_admin() || has_birth_search_access())) {
+    if (!is_logged_in() || !(is_admin() || repdoc_bdris_access((int) (current_user()['id'] ?? 0)))) {
         relay_json(['ok' => false, 'message' => 'অনুমতি নেই — আগে লগইন করুন'], 403);
     }
     if (!pr_enabled()) {
@@ -289,7 +289,7 @@ if ($relayAction === 'create') {
 
 /* ── Create session (logged-in laptop/desktop browser) ─────────── */
 if ($relayAction === 'create_session') {
-    if (!is_logged_in() || !(is_admin() || has_birth_search_access())) {
+    if (!is_logged_in() || !(is_admin() || repdoc_bdris_access((int) (current_user()['id'] ?? 0)))) {
         relay_json(['ok' => false, 'message' => 'অনুমতি নেই — আগে লগইন করুন'], 403);
     }
     if (!pr_enabled()) {

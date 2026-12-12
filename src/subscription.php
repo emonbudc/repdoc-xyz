@@ -35,9 +35,9 @@ if (!function_exists('repdoc_subscription_default_plans')) {
     function repdoc_subscription_default_plans(): array
     {
         return [
-            ['key' => 'monthly', 'label' => 'মাসিক',   'months' => 1,  'price' => 300],
-            ['key' => 'half',    'label' => '৬ মাস',   'months' => 6,  'price' => 700],
-            ['key' => 'yearly',  'label' => '১ বছর',   'months' => 12, 'price' => 1000],
+            ['key' => 'monthly', 'label' => 'মাসিক',   'months' => 1,  'price' => 500],
+            ['key' => 'half',    'label' => '৬ মাস',   'months' => 6,  'price' => 950],
+            ['key' => 'yearly',  'label' => '১ বছর',   'months' => 12, 'price' => 1450],
         ];
     }
 }
@@ -82,6 +82,17 @@ if (!function_exists('repdoc_subscription_settings')) {
                         $keys = array_map(static fn(array $p): string => (string) $p['key'], $plans);
                         sort($keys);
                         if ($keys === ['heavy', 'max', 'pro']) {
+                            $defaults['plans'] = repdoc_subscription_default_plans();
+                            repdoc_subscription_save_settings($defaults);
+                        }
+                        // Price change (owner, 2026-12-12): stored legacy
+                        // 300/700/1000 duration plans move to 500/950/1450.
+                        // Only the exact legacy set migrates; admin-custom
+                        // prices are left untouched. Existing grants keep
+                        // their expiry.
+                        $byKey = [];
+                        foreach ($plans as $pl) $byKey[(string) $pl['key']] = (int) $pl['price'];
+                        if (($byKey['monthly'] ?? null) === 300 && ($byKey['half'] ?? null) === 700 && ($byKey['yearly'] ?? null) === 1000 && count($plans) === 3) {
                             $defaults['plans'] = repdoc_subscription_default_plans();
                             repdoc_subscription_save_settings($defaults);
                         }
@@ -153,6 +164,39 @@ if (!function_exists('user_has_active_subscription')) {
     }
 }
 
+if (!function_exists('repdoc_bdris_grace_until')) {
+    /**
+     * 7-day grace (owner, 2026-12-12): accounts created before the
+     * subscription model launched keep BDRIS Tools access until
+     * 2026-12-19 23:59:59 Asia/Dhaka. Accounts created on/after
+     * 2026-12-12 need a subscription immediately. Returns the grace
+     * expiry for an eligible user, or null.
+     */
+    function repdoc_bdris_grace_until(int $userId): ?string
+    {
+        $graceEnd = '2026-12-19 23:59:59';
+        if ($userId <= 0 || date('Y-m-d H:i:s') > $graceEnd) return null;
+        $db = repdoc_db();
+        if (!$db) return null;
+        try {
+            $st = $db->prepare('SELECT created_at FROM users WHERE id = ?');
+            $st->execute([$userId]);
+            $created = $st->fetchColumn();
+            if ($created === false || $created === null || $created === '') return null;
+            return ((string) $created < '2026-12-12 00:00:00') ? $graceEnd : null;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
+    /** BDRIS access: active subscription OR inside the grace window. */
+    function repdoc_bdris_access(int $userId): bool
+    {
+        return user_has_active_subscription($userId)
+            || repdoc_bdris_grace_until($userId) !== null;
+    }
+}
+
 if (!function_exists('repdoc_subscription_grant')) {
     /**
      * Grant months to a user, stacking on the current expiry when one
@@ -184,7 +228,7 @@ if (!function_exists('repdoc_subscription_grant')) {
 }
 
 if (!function_exists('repdoc_subscription_request_create')) {
-    function repdoc_subscription_request_create(int $userId, string $planKey, string $trxId, string $senderPhone): array
+    function repdoc_subscription_request_create(int $userId, string $planKey, string $trxId, string $senderPhone, string $method = 'bkash', string $smpgPaymentId = ''): array
     {
         $plan = repdoc_subscription_plan($planKey);
         if ($plan === null) return ['ok' => false, 'message' => 'প্ল্যানটি পাওয়া যায়নি।'];
@@ -200,9 +244,16 @@ if (!function_exists('repdoc_subscription_request_create')) {
             if ((int) $st->fetchColumn() > 0) {
                 return ['ok' => false, 'message' => 'আপনার একটি অনুরোধ ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে।'];
             }
-            $st = $db->prepare('INSERT INTO subscription_requests (user_id, plan_key, months, price, trx_id, sender_phone) VALUES (?, ?, ?, ?, ?, ?)');
-            $st->execute([$userId, $plan['key'], (int) $plan['months'], (int) $plan['price'], $trxId, substr(trim($senderPhone), 0, 32)]);
-            return ['ok' => true, 'message' => 'অনুরোধ পাঠানো হয়েছে। যাচাই শেষে সাবস্ক্রিপশন চালু হলে এখানেই দেখতে পাবেন।'];
+            $method = $method === 'nagad' ? 'nagad' : 'bkash';
+            try {
+                $st = $db->prepare('INSERT INTO subscription_requests (user_id, plan_key, months, price, trx_id, sender_phone, payment_method, smpg_payment_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+                $st->execute([$userId, $plan['key'], (int) $plan['months'], (int) $plan['price'], $trxId, substr(trim($senderPhone), 0, 32), $method, substr($smpgPaymentId, 0, 64)]);
+            } catch (Throwable $e) {
+                // Pre-migration DB without the SMPG columns.
+                $st = $db->prepare('INSERT INTO subscription_requests (user_id, plan_key, months, price, trx_id, sender_phone) VALUES (?, ?, ?, ?, ?, ?)');
+                $st->execute([$userId, $plan['key'], (int) $plan['months'], (int) $plan['price'], $trxId, substr(trim($senderPhone), 0, 32)]);
+            }
+            return ['ok' => true, 'id' => (int) $db->lastInsertId(), 'price' => (int) $plan['price'], 'message' => 'অনুরোধ পাঠানো হয়েছে। যাচাই শেষে সাবস্ক্রিপশন চালু হলে এখানেই দেখতে পাবেন।'];
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => 'অনুরোধ সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'];
         }

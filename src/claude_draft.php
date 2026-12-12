@@ -352,7 +352,7 @@ if (!function_exists('md_sanitize_person')) {
             return null;
         }
         $out = [];
-        foreach (['nameBn', 'nameEn', 'fatherBn', 'fatherEn', 'motherBn', 'motherEn'] as $k) {
+        foreach (['nameBn', 'nameEn', 'fatherBn', 'fatherEn', 'motherBn', 'motherEn', 'villageBn', 'villageEn'] as $k) {
             $v = $in[$k] ?? '';
             $out[$k] = is_scalar($v) ? mb_substr(trim((string) $v), 0, 200) : '';
         }
@@ -369,8 +369,258 @@ if (!function_exists('md_sanitize_person')) {
             }
         }
         $out['dob'] = $dob;
-        $has = $out['nameBn'] !== '' || $out['nameEn'] !== '' || $number !== '' || $dob !== '';
+        /* Owner village rule (2026-12-12): village comes from the
+           father's NID/birth record first, then the mother's; when
+           neither matches the Balua list Muse asks on WhatsApp and
+           re-sends the chosen village as person.villageBn/En with
+           villageForce — that second post may carry ONLY the
+           village, so it must count as supplied data. */
+        $out['villageForce'] = !empty($in['villageForce']);
+        $has = $out['nameBn'] !== '' || $out['nameEn'] !== '' || $number !== '' || $dob !== ''
+            || $out['villageBn'] !== '' || $out['villageEn'] !== '';
         return $has ? $out : null;
+    }
+}
+
+if (!function_exists('md_balua_villages')) {
+    /**
+     * Balua voter-area villages (id/bn/en/ward) — the ONE list.
+     * The birth form renders its voterAreas JS array from this,
+     * and the village matcher below checks against it, so the
+     * form options and the Muse village rule can never drift.
+     */
+    function md_balua_villages(): array
+    {
+        return [
+            ['id' => '101866', 'bn' => 'বাগবাড়ী', 'en' => 'Bagbari', 'ward' => 1],
+            ['id' => '101867', 'bn' => 'কুশারঘোপ', 'en' => 'Kusharghop', 'ward' => 1],
+            ['id' => '101868', 'bn' => 'চক সৈয়দপুর', 'en' => 'Chak Sayedpur', 'ward' => 1],
+            ['id' => '101869', 'bn' => 'জনার্দনপুর', 'en' => 'Jonardanpur', 'ward' => 1],
+            ['id' => '101871', 'bn' => 'মোকন্দপুর', 'en' => 'Mokondopur', 'ward' => 1],
+            ['id' => '101872', 'bn' => 'রাখালগাছী', 'en' => 'Rakhalgachi', 'ward' => 1],
+            ['id' => '101873', 'bn' => 'গবারপাড়া', 'en' => 'Gobarpara', 'ward' => 3],
+            ['id' => '101874', 'bn' => 'ছোট বালুয়া', 'en' => 'Choto Balua', 'ward' => 3],
+            ['id' => '101875', 'bn' => 'দীঘিরপাড়া', 'en' => 'Dighirpara', 'ward' => 2],
+            ['id' => '101893', 'bn' => 'দাউদপুর', 'en' => 'Daudpur', 'ward' => 2],
+            ['id' => '101894', 'bn' => 'আগাবরগাছা', 'en' => 'Agaborgacha', 'ward' => 2],
+            ['id' => '101895', 'bn' => 'কর্ণীপাড়া', 'en' => 'Kornipara', 'ward' => 2],
+            ['id' => '101870', 'bn' => 'পুরকায়েত', 'en' => 'Purkayet', 'ward' => 2],
+            ['id' => '101877', 'bn' => 'উত্তর আটকরিয়া', 'en' => 'Uttor Atkoria', 'ward' => 4],
+            ['id' => '101878', 'bn' => 'ঝিনারপাড়া', 'en' => 'Jhinarpara', 'ward' => 4],
+            ['id' => '101879', 'bn' => 'দক্ষিণ আটকরিয়া', 'en' => 'Dokkhin Atkoria', 'ward' => 5],
+            ['id' => '101880', 'bn' => 'বামুনিয়া', 'en' => 'Bamunia', 'ward' => 5],
+            ['id' => '101881', 'bn' => 'উত্তর দিঘলকান্দি', 'en' => 'Uttor Digholkandi', 'ward' => 6],
+            ['id' => '101882', 'bn' => 'বালুয়াপাড়া', 'en' => 'Baluapara', 'ward' => 6],
+            ['id' => '101883', 'bn' => 'হাড়িয়াকান্দি', 'en' => 'Hariakandi', 'ward' => 6],
+            ['id' => '101884', 'bn' => 'পাতিলাকুড়া', 'en' => 'Patilakura', 'ward' => 7],
+            ['id' => '101885', 'bn' => 'রশিদপুর', 'en' => 'Roshidpur', 'ward' => 7],
+            ['id' => '101886', 'bn' => 'রশিনাবাড়ী', 'en' => 'Roshinabari', 'ward' => 7],
+            ['id' => '101887', 'bn' => 'ধর্মকুল', 'en' => 'Dhormokul', 'ward' => 8],
+            ['id' => '101888', 'bn' => 'পুগলিয়া', 'en' => 'Puglia', 'ward' => 8],
+            ['id' => '101889', 'bn' => 'মহিষাবাড়ী', 'en' => 'Mohishabari', 'ward' => 8],
+            ['id' => '101890', 'bn' => 'নগরপাড়া', 'en' => 'Nogorpara', 'ward' => 9],
+            ['id' => '101891', 'bn' => 'বড় বালুয়া', 'en' => 'Boro Balua', 'ward' => 9],
+            ['id' => '101892', 'bn' => 'সমজাতাইড়', 'en' => 'Somjatair', 'ward' => 9],
+        ];
+    }
+}
+
+if (!function_exists('md_norm_village')) {
+    /** Village compare key: prefix, spaces and punctuation ignored. */
+    function md_norm_village(string $v): string
+    {
+        $v = trim($v);
+        $v = preg_replace('/^(গ্রাম|village)\s*[:ঃ\-]?\s*/iu', '', $v) ?? $v;
+        $v = preg_replace('/[\s\-_,.।:ঃ\/()\[\]]+/u', '', $v) ?? $v;
+        return mb_strtolower($v);
+    }
+}
+
+if (!function_exists('md_match_village')) {
+    /** Match a village name against every Balua ward's options. */
+    function md_match_village(string $bn, string $en): ?array
+    {
+        $nBn = md_norm_village($bn);
+        $nEn = md_norm_village($en);
+        if ($nBn === '' && $nEn === '') {
+            return null;
+        }
+        foreach (md_balua_villages() as $a) {
+            if (($nBn !== '' && $nBn === md_norm_village((string) $a['bn']))
+                || ($nEn !== '' && $nEn === md_norm_village((string) $a['en']))) {
+                return $a;
+            }
+        }
+        return null;
+    }
+}
+
+if (!function_exists('md_sonatola_offices')) {
+    /** Sonatola offices + ward geo ids (same file the form reads). */
+    function md_sonatola_offices(): array
+    {
+        static $offices = null;
+        if (is_array($offices)) {
+            return $offices;
+        }
+        $offices = [];
+        $root = defined('REPDOC_ROOT') ? REPDOC_ROOT : dirname(__DIR__);
+        $raw = @file_get_contents($root . '/tools/bdris-tools/sonatola-offices.json');
+        $j = $raw !== false ? json_decode((string) $raw, true) : null;
+        if (is_array($j) && !empty($j['offices']) && is_array($j['offices'])) {
+            foreach ($j['offices'] as $o) {
+                if (!is_array($o) || empty($o['id'])) {
+                    continue;
+                }
+                $wards = [];
+                foreach ((array) ($o['wards'] ?? []) as $w) {
+                    if (is_array($w) && !empty($w['id'])) {
+                        $wards[(int) ($w['no'] ?? 0)] = (int) $w['id'];
+                    }
+                }
+                if ($wards !== []) {
+                    $offices[(int) $o['id']] = $wards;
+                }
+            }
+        }
+        if ($offices === []) {
+            $wards = [];
+            for ($i = 1; $i <= 9; $i++) {
+                $wards[$i] = 30470 + $i;
+            }
+            $offices = [1356 => $wards];
+        }
+        return $offices;
+    }
+}
+
+if (!function_exists('md_default_office_id')) {
+    /** Owner's saved default office (user_settings), else Balua. */
+    function md_default_office_id(int $uid): int
+    {
+        $offices = md_sonatola_offices();
+        if ($uid > 0) {
+            $db = md_db();
+            if ($db !== null) {
+                try {
+                    $st = $db->prepare('SELECT setting_value FROM user_settings WHERE user_id = ? AND setting_key = ?');
+                    $st->execute([$uid, 'bdris_default_office']);
+                    $v = (int) ($st->fetchColumn() ?: 0);
+                    if ($v > 0 && isset($offices[$v])) {
+                        return $v;
+                    }
+                } catch (Throwable $e) {
+                    // Table may not exist (tests) — Balua default.
+                }
+            }
+        }
+        return 1356;
+    }
+}
+
+if (!function_exists('md_resolve_village')) {
+    /**
+     * Owner village rule (2026-12-12): father's village first,
+     * then mother's; Balua matches set ward + voterArea, a
+     * non-Balua office takes the manual village fields, and when
+     * neither matches the village stays blank with a
+     * village_unmatched signal so Muse can offer WhatsApp
+     * options. A forced village (the owner's WhatsApp choice)
+     * matches the list when it can, else lands as the __other
+     * custom village. Mutates $fields/$notes by reference.
+     *
+     * @return array{status:string,source:string,villageBn:string,villageEn:string,ward:int,fatherVillageBn:string,motherVillageBn:string}
+     */
+    function md_resolve_village(?array $person, ?array $father, ?array $mother, int $officeId, array $existing, array &$fields, array &$notes): array
+    {
+        $info = [
+            'status' => 'none', 'source' => '', 'villageBn' => '', 'villageEn' => '',
+            'ward' => 0,
+            'fatherVillageBn' => trim((string) ($father['villageBn'] ?? '')),
+            'motherVillageBn' => trim((string) ($mother['villageBn'] ?? '')),
+        ];
+        $forced = $person !== null && !empty($person['villageForce'])
+            && (trim((string) $person['villageBn']) !== '' || trim((string) $person['villageEn']) !== '');
+        $candidates = [];
+        if ($forced) {
+            $candidates[] = ['person', trim((string) $person['villageBn']), trim((string) $person['villageEn'])];
+        } else {
+            foreach ([['father', $father], ['mother', $mother]] as [$src, $p]) {
+                if ($p !== null && (trim((string) $p['villageBn']) !== '' || trim((string) $p['villageEn']) !== '')) {
+                    $candidates[] = [$src, trim((string) $p['villageBn']), trim((string) $p['villageEn'])];
+                }
+            }
+        }
+        if ($candidates === []) {
+            return $info;
+        }
+        $balua = $officeId === 1356;
+        $fields['officeSelect'] = (string) $officeId;
+        if (!$balua) {
+            [$src, $bn, $en] = $candidates[0];
+            $fields['manualVillageBn'] = $bn !== '' ? $bn : $en;
+            $fields['manualVillageEn'] = $en !== '' ? $en : $bn;
+            $fields['claudeVillageUnmatched'] = '';
+            $info['status'] = $forced ? 'forced_manual' : 'manual';
+            $info['source'] = $src;
+            $info['villageBn'] = $fields['manualVillageBn'];
+            $info['villageEn'] = $fields['manualVillageEn'];
+            return $info;
+        }
+        foreach ($candidates as [$src, $bn, $en]) {
+            $area = md_match_village($bn, $en);
+            if ($area === null) {
+                continue;
+            }
+            $wardId = md_sonatola_offices()[1356][(int) $area['ward']] ?? (30470 + (int) $area['ward']);
+            $fields['birthPlaceWardInPaurasavaOrUnion'] = (string) $wardId;
+            $fields['voterArea'] = (string) $area['id'];
+            $fields['birthPlaceVilAreaTownBn'] = '';
+            $fields['birthPlaceVilAreaTownEn'] = '';
+            $fields['claudeVillageUnmatched'] = '';
+            $info['status'] = $forced ? 'forced_matched' : 'matched';
+            $info['source'] = $src;
+            $info['villageBn'] = (string) $area['bn'];
+            $info['villageEn'] = (string) $area['en'];
+            $info['ward'] = (int) $area['ward'];
+            $notes[] = 'গ্রাম বসেছে: ' . $area['bn'] . ' ('
+                . ($src === 'father' ? 'পিতার তথ্য থেকে' : ($src === 'mother' ? 'মাতার তথ্য থেকে' : 'বেছে নেওয়া')) . ')';
+            return $info;
+        }
+        if ($forced) {
+            [, $bn, $en] = $candidates[0];
+            $fields['voterArea'] = '__other';
+            $fields['birthPlaceVilAreaTownBn'] = $bn !== '' ? $bn : $en;
+            $fields['birthPlaceVilAreaTownEn'] = $en !== '' ? $en : $bn;
+            $fields['claudeVillageUnmatched'] = '';
+            $info['status'] = 'forced_custom';
+            $info['source'] = 'person';
+            $info['villageBn'] = $fields['birthPlaceVilAreaTownBn'];
+            $info['villageEn'] = $fields['birthPlaceVilAreaTownEn'];
+            $notes[] = 'গ্রাম বসেছে (নিজে লেখা): ' . $info['villageBn'];
+            return $info;
+        }
+        /* Neither parent's village is on the Balua list. Keep any
+           village the draft already holds; otherwise leave blank
+           and signal Muse to offer options on WhatsApp. */
+        $hasVillage = trim((string) ($existing['voterArea'] ?? '')) !== ''
+            || trim((string) ($existing['manualVillageBn'] ?? '')) !== '';
+        if ($hasVillage) {
+            $info['status'] = 'kept_existing';
+            return $info;
+        }
+        $parts = [];
+        if ($info['fatherVillageBn'] !== '') {
+            $parts[] = 'পিতার গ্রাম "' . $info['fatherVillageBn'] . '"';
+        }
+        if ($info['motherVillageBn'] !== '') {
+            $parts[] = 'মাতার গ্রাম "' . $info['motherVillageBn'] . '"';
+        }
+        $fields['claudeVillageUnmatched'] = implode(', ', $parts);
+        $info['status'] = 'unmatched';
+        $notes[] = 'village_unmatched: ' . implode(', ', $parts)
+            . ' — বালুয়ার গ্রামের তালিকায় মেলেনি, গ্রাম ফাঁকা রাখা হয়েছে। WhatsApp-এ অপশন দিয়ে বেছে নেওয়া গ্রাম person.villageBn/villageEn + villageForce:true পাঠান';
+        return $info;
     }
 }
 
@@ -381,9 +631,9 @@ if (!function_exists('md_build_fields')) {
      * person box when the child was born in 2013 or later; the
      * parents' own data still fills BRN + DOB + name for যাচাই).
      *
-     * @return array{fields:array<string,string>,notes:array<int,string>}
+     * @return array{fields:array<string,string>,notes:array<int,string>,village:array}
      */
-    function md_build_fields(?array $person, ?array $father, ?array $mother, string $formDob = ''): array
+    function md_build_fields(?array $person, ?array $father, ?array $mother, string $formDob = '', int $officeId = 1356, array $existing = []): array
     {
         $fields = [];
         $notes = [];
@@ -433,7 +683,8 @@ if (!function_exists('md_build_fields')) {
             }
             $put($type . 'Dob', (string) $p['dob']);
         }
-        return ['fields' => $fields, 'notes' => $notes];
+        $village = md_resolve_village($person, $father, $mother, $officeId, $existing, $fields, $notes);
+        return ['fields' => $fields, 'notes' => $notes, 'village' => $village];
     }
 }
 
@@ -457,6 +708,9 @@ if (!function_exists('md_receive_data')) {
             return ['ok' => false, 'code' => 'invalid'];
         }
         $person = array_key_exists('person', $payload) ? md_sanitize_person($payload['person']) : null;
+        if ($person !== null && !empty($payload['villageForce'])) {
+            $person['villageForce'] = true;
+        }
         $father = array_key_exists('father', $payload) ? md_sanitize_person($payload['father']) : null;
         $mother = array_key_exists('mother', $payload) ? md_sanitize_person($payload['mother']) : null;
         if (($payload['person'] ?? null) !== null && $person === null && !empty($payload['person'])) {
@@ -472,21 +726,27 @@ if (!function_exists('md_receive_data')) {
         if ($draft === null) {
             return ['ok' => false, 'code' => 'not_found'];
         }
-        $built = md_build_fields($person, $father, $mother, (string) ($draft['fields']['dob'] ?? ''));
-        $merged = array_merge(is_array($draft['fields'] ?? null) ? $draft['fields'] : [], $built['fields']);
+        $existing = is_array($draft['fields'] ?? null) ? $draft['fields'] : [];
+        /* Village matching needs the office: the draft's own
+           selection first, then the owner's saved default. */
+        $officeId = (int) ($existing['officeSelect'] ?? 0);
+        if ($officeId <= 0 || !isset(md_sonatola_offices()[$officeId])) {
+            $officeId = md_default_office_id($uid);
+        }
+        $built = md_build_fields($person, $father, $mother, (string) ($existing['dob'] ?? ''), $officeId, $existing);
+        $merged = array_merge($existing, $built['fields']);
         $saved = bd_save($uid, 'birth', $draftId, $merged, (string) ($draft['office'] ?? ''), (int) ($draft['updated_ts'] ?? 0));
         if (empty($saved['ok'])) {
             return ['ok' => false, 'code' => (string) ($saved['code'] ?? 'unavailable')];
         }
-        $supplied = [];
-        if ($person !== null) {
-            $supplied[] = 'person';
-        }
-        if ($father !== null) {
-            $supplied[] = 'father';
-        }
-        if ($mother !== null) {
-            $supplied[] = 'mother';
+        /* Merge with what earlier posts on this link supplied —
+           a village-only second post must not erase the father/
+           mother auto-verify candidates from the first. */
+        $supplied = array_values(array_filter(explode(',', (string) ($link['supplied'] ?? ''))));
+        foreach (['person' => $person, 'father' => $father, 'mother' => $mother] as $k => $v) {
+            if ($v !== null && !in_array($k, $supplied, true)) {
+                $supplied[] = $k;
+            }
         }
         $db = md_db();
         if ($db !== null) {
@@ -500,7 +760,7 @@ if (!function_exists('md_receive_data')) {
         return [
             'ok' => true, 'code' => 'received', 'draft_id' => $draftId,
             'fields_filled' => count($built['fields']), 'notes' => $built['notes'],
-            'supplied' => $supplied,
+            'supplied' => $supplied, 'village' => $built['village'],
         ];
     }
 }

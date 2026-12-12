@@ -162,7 +162,11 @@ if (!function_exists('bd_field_whitelist')) {
             'thChild', 'nid', 'fatherUbrn', 'fatherDob', 'fatherNameBn', 'fatherNameEn',
             'motherUbrn', 'motherDob', 'motherNameBn', 'motherNameEn', 'officeSelect',
             'birthPlaceWardInPaurasavaOrUnion', 'voterArea',
+            'birthPlaceVilAreaTownBn', 'birthPlaceVilAreaTownEn',
             'manualVillageBn', 'manualVillageEn', 'manualPostBn', 'manualPostEn', 'phone',
+            // One-shot Muse village note (form toasts it, then its
+            // own autosave drops it — not a form field).
+            'claudeVillageUnmatched',
         ];
     }
 }

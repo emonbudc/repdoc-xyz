@@ -12,8 +12,13 @@ declare(strict_types=1);
  * Paths:
  *   POST ?action=data   JSON {token, person?, father?, mother?}
  *                       each person: {nameBn, nameEn, number, dob,
- *                       fatherBn, fatherEn, motherBn, motherEn}
+ *                       fatherBn, fatherEn, motherBn, motherEn,
+ *                       villageBn, villageEn, villageForce?}
  *                       (the autofill box shape; dob DD/MM/YYYY).
+ *                       Village: father's first, then mother's;
+ *                       response `village.status` unmatched means
+ *                       offer options and re-post the choice as
+ *                       person village + villageForce:true.
  *   POST ?action=file   multipart {token, slot: person|father|mother, file}
  *                       JPG/PNG; processed server-side, waits as a
  *                       pending thumbnail for the owner's confirm.
@@ -115,6 +120,11 @@ if ($crAction === 'data') {
         'message' => 'তথ্য খসড়ায় পৌঁছেছে',
         'fields_filled' => (int) ($res['fields_filled'] ?? 0),
         'notes' => $res['notes'] ?? [],
+        // Village outcome: status unmatched means neither parent's
+        // village is on the Balua list — offer WhatsApp options,
+        // then re-post the choice as person.villageBn/villageEn
+        // with villageForce:true on this same link.
+        'village' => $res['village'] ?? null,
     ]);
 }
 

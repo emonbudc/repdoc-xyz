@@ -3196,37 +3196,9 @@ async function onDistrict(){const v=Number(val('birthPlaceDist'));setHidden('dis
 async function onCity(){const el=$('#birthPlaceCityCorpCantOrUpazila');const v=Number(val('birthPlaceCityCorpCantOrUpazila'));const lvl=selectedLevel(el);setHidden('city',v);setHidden('cityLevel',lvl);setHidden('union',0);setHidden('ward',0);setHidden('area',0);setHidden('locationId',0);const unionRow=document.querySelector('.geo-union-row');const wardRow=document.querySelector('.geo-ward-row');clearSelect($('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন');clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v<=0)return;if(lvl===3){unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');$('#birthPlacePaurasavaOrUnion').disabled=false;await loadGeo(v,4,5,false,$('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন')}else if(lvl===4||lvl===5){unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');const opt=el.options[el.selectedIndex];const u=$('#birthPlacePaurasavaOrUnion');u.innerHTML='';const o=document.createElement('option');o.value=String(v);o.textContent=opt.textContent;o.dataset.nameEn=opt.dataset.nameEn||'';u.appendChild(o);setHidden('union',v);setHidden('locationId',v);await loadGeo(v,4,lvl,true,$('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন')}else if(lvl===7){unionRow.classList.add('hidden');wardRow.classList.add('hidden');setHidden('wardKind','city');setHidden('locationId',v)}else if(lvl===8){unionRow.classList.add('hidden');wardRow.classList.add('hidden');setHidden('wardKind','city');setHidden('locationId',v)}else{unionRow.classList.remove('hidden');wardRow.classList.remove('hidden');setHidden('wardKind','union');await loadGeo(v,4,5,false,$('#birthPlacePaurasavaOrUnion'),'ইউনিয়ন / পৌরসভা নির্বাচন করুন')}}
 async function onUnion(){const v=Number(val('birthPlacePaurasavaOrUnion'));setHidden('union',v);setHidden('locationId',v);setHidden('ward',0);clearSelect($('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন');if(v>0){const lvl=Number(val('geoCityLevel'))||3;await loadGeo(v,4,lvl===4?4:5,true,$('#birthPlaceWardInPaurasavaOrUnion'),'ওয়ার্ড নির্বাচন করুন')}}
 const officesData=<?php echo $ffOfficesJson !== false ? $ffOfficesJson : '[]'; ?>;
-const voterAreas=[
-{id:'101866',bn:'বাগবাড়ী',en:'Bagbari',ward:1},
-{id:'101867',bn:'কুশারঘোপ',en:'Kusharghop',ward:1},
-{id:'101868',bn:'চক সৈয়দপুর',en:'Chak Sayedpur',ward:1},
-{id:'101869',bn:'জনার্দনপুর',en:'Jonardanpur',ward:1},
-{id:'101871',bn:'মোকন্দপুর',en:'Mokondopur',ward:1},
-{id:'101872',bn:'রাখালগাছী',en:'Rakhalgachi',ward:1},
-{id:'101873',bn:'গবারপাড়া',en:'Gobarpara',ward:3},
-{id:'101874',bn:'ছোট বালুয়া',en:'Choto Balua',ward:3},
-{id:'101875',bn:'দীঘিরপাড়া',en:'Dighirpara',ward:2},
-{id:'101893',bn:'দাউদপুর',en:'Daudpur',ward:2},
-{id:'101894',bn:'আগাবরগাছা',en:'Agaborgacha',ward:2},
-{id:'101895',bn:'কর্ণীপাড়া',en:'Kornipara',ward:2},
-{id:'101870',bn:'পুরকায়েত',en:'Purkayet',ward:2},
-{id:'101877',bn:'উত্তর আটকরিয়া',en:'Uttor Atkoria',ward:4},
-{id:'101878',bn:'ঝিনারপাড়া',en:'Jhinarpara',ward:4},
-{id:'101879',bn:'দক্ষিণ আটকরিয়া',en:'Dokkhin Atkoria',ward:5},
-{id:'101880',bn:'বামুনিয়া',en:'Bamunia',ward:5},
-{id:'101881',bn:'উত্তর দিঘলকান্দি',en:'Uttor Digholkandi',ward:6},
-{id:'101882',bn:'বালুয়াপাড়া',en:'Baluapara',ward:6},
-{id:'101883',bn:'হাড়িয়াকান্দি',en:'Hariakandi',ward:6},
-{id:'101884',bn:'পাতিলাকুড়া',en:'Patilakura',ward:7},
-{id:'101885',bn:'রশিদপুর',en:'Roshidpur',ward:7},
-{id:'101886',bn:'রশিনাবাড়ী',en:'Roshinabari',ward:7},
-{id:'101887',bn:'ধর্মকুল',en:'Dhormokul',ward:8},
-{id:'101888',bn:'পুগলিয়া',en:'Puglia',ward:8},
-{id:'101889',bn:'মহিষাবাড়ী',en:'Mohishabari',ward:8},
-{id:'101890',bn:'নগরপাড়া',en:'Nogorpara',ward:9},
-{id:'101891',bn:'বড় বালুয়া',en:'Boro Balua',ward:9},
-{id:'101892',bn:'সমজাতাইড়',en:'Somjatair',ward:9}
-];
+/* Balua villages: rendered from md_balua_villages() (src/claude_draft.php)
+   so the form options and the Muse village matcher share one list. */
+const voterAreas=<?php echo json_encode(function_exists('md_balua_villages') ? md_balua_villages() : [], JSON_UNESCAPED_UNICODE); ?>;
 function selectedWardNo(){const s=$('#birthPlaceWardInPaurasavaOrUnion');const o=s&&s.options[s.selectedIndex];return o&&o.value?Number(o.dataset.ward||0):0}
 function officeById(id){return officesData.find(function(o){return Number(o.id)===Number(id)})||null}
 function currentOffice(){return officeById(val('geoUnion'))||officeById(1356)||officesData[0]||null}
@@ -3351,8 +3323,11 @@ function markApplicantChanged(){applicantDirty=true;applicantChip('dirty');reset
 function setCustomVillage(on,clear){const bn=$('#birthPlaceVilAreaTownBn');const en=$('#birthPlaceVilAreaTownEn');if(!bn||!en)return;const hb=document.querySelector('input[name="birthPlaceVilAreaTownBn"]');const he=document.querySelector('input[name="birthPlaceVilAreaTownEn"]');const lb=bn.closest('label');const le=en.closest('label');if(on){if(lb)lb.classList.remove('hidden');if(le)le.classList.remove('hidden');bn.disabled=false;en.disabled=false;if(clear){bn.value='';en.value='';if(hb)hb.value='';if(he)he.value='';bn.placeholder='গ্রাম/পাড়া/মহল্লার নাম (বাংলা)';en.placeholder='Village/area name (English)'}}else{if(lb)lb.classList.add('hidden');if(le)le.classList.add('hidden');bn.disabled=true;en.disabled=true;bn.value='ডাকঘরঃ';en.value='Post:';if(hb)hb.value='ডাকঘরঃ';if(he)he.value='Post:'}}
 function resetVoterAreaFields(){const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ ';if(en)en.value='Village: ';setCustomVillage(false);const s=$('#voterArea');if(s)s.dataset.applied=''}
 function fillVoterAreas(){const s=$('#voterArea');if(!s)return;if(!isBaluaOffice()){s.disabled=true;return}const w=selectedWardNo();clearSelect(s,w?'এলাকা নির্বাচন করুন':'আগে ওয়ার্ড নির্বাচন করুন');s.disabled=!w;if(!w)return;voterAreas.filter(function(a){return a.ward===w}).forEach(function(a){const o=document.createElement('option');o.value=a.id;o.textContent=a.bn;o.dataset.bn=a.bn;o.dataset.en=a.en;s.appendChild(o)});const o=document.createElement('option');o.value='__other';o.textContent='অন্যান্য (নিজে লিখুন)';s.appendChild(o)}
-function onWardVoterChange(){if(!isBaluaOffice()){syncManualAddress();return}const s=$('#voterArea');if(s&&s.dataset.applied==='1')resetVoterAreaFields();fillVoterAreas()}
-function applyVoterArea(){const s=$('#voterArea');const o=s&&s.options[s.selectedIndex];if(!o||!o.value){if(s&&s.dataset.applied==='1')resetVoterAreaFields();return}if(o.value==='__other'){const hb=$('#birthPlaceHouseRoadBn');const he=$('#birthPlaceHouseRoadEn');if(hb)hb.value='গ্রামঃ ';if(he)he.value='Village: ';setCustomVillage(true,true);s.dataset.applied='1';const inp=$('#birthPlaceVilAreaTownBn');if(inp)try{inp.focus({preventScroll:true})}catch(e){}return}setCustomVillage(false);const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ '+o.dataset.bn;if(en)en.value='Village: '+o.dataset.en;s.dataset.applied='1'}
+function customVillageValue(id){const e=document.getElementById(id);const v=e?String(e.value||'').trim():'';return(v&&v!=='ডাকঘরঃ'&&v!=='Post:')?v:''}
+function hasCustomVillage(){return!!(customVillageValue('birthPlaceVilAreaTownBn')||customVillageValue('birthPlaceVilAreaTownEn'))}
+function showCustomVillage(){const bn=customVillageValue('birthPlaceVilAreaTownBn'),en=customVillageValue('birthPlaceVilAreaTownEn');setCustomVillage(true,false);const b=$('#birthPlaceVilAreaTownBn'),e=$('#birthPlaceVilAreaTownEn');if(b)b.value=bn;if(e)e.value=en;const hb=document.querySelector('input[name="birthPlaceVilAreaTownBn"]'),he=document.querySelector('input[name="birthPlaceVilAreaTownEn"]');if(hb)hb.value=bn;if(he)he.value=en;const hbn=$('#birthPlaceHouseRoadBn'),hen=$('#birthPlaceHouseRoadEn');if(hbn)hbn.value='গ্রামঃ '+bn;if(hen)hen.value='Village: '+en;const s=$('#voterArea');if(s)s.dataset.applied='1'}
+function onWardVoterChange(){if(!isBaluaOffice()){syncManualAddress();return}const s=$('#voterArea');const keep=hasCustomVillage();if(s&&s.dataset.applied==='1'&&!keep)resetVoterAreaFields();fillVoterAreas();if(keep&&s){s.value='__other';if(s.value==='__other')showCustomVillage()}}
+function applyVoterArea(){const s=$('#voterArea');const o=s&&s.options[s.selectedIndex];if(!o||!o.value){if(s&&s.dataset.applied==='1'&&!hasCustomVillage())resetVoterAreaFields();return}if(o.value==='__other'){if(hasCustomVillage()){showCustomVillage();return}const hb=$('#birthPlaceHouseRoadBn');const he=$('#birthPlaceHouseRoadEn');if(hb)hb.value='গ্রামঃ ';if(he)he.value='Village: ';setCustomVillage(true,true);s.dataset.applied='1';const inp=$('#birthPlaceVilAreaTownBn');if(inp)try{inp.focus({preventScroll:true})}catch(e){}return}setCustomVillage(false);const bn=$('#birthPlaceHouseRoadBn');const en=$('#birthPlaceHouseRoadEn');if(bn)bn.value='গ্রামঃ '+o.dataset.bn;if(en)en.value='Village: '+o.dataset.en;s.dataset.applied='1'}
 $('#birthPlaceDiv').addEventListener('change',onDivision);
 $('#birthPlaceDist').addEventListener('change',onDistrict);
 $('#birthPlaceCityCorpCantOrUpazila').addEventListener('change',onCity);
@@ -3789,7 +3764,7 @@ appForm.addEventListener('submit',function(e){
 });
 
 const DRAFT_KEY='bdrisBirthDraftV1';
-const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','officeSelect','birthPlaceWardInPaurasavaOrUnion','voterArea','manualVillageBn','manualVillageEn','manualPostBn','manualPostEn','phone'];
+const draftFields=['personFirstBn','personLastBn','personFirstEn','personLastEn','dob','gender','thChild','nid','fatherUbrn','fatherDob','fatherNameBn','fatherNameEn','motherUbrn','motherDob','motherNameBn','motherNameEn','officeSelect','birthPlaceWardInPaurasavaOrUnion','voterArea','birthPlaceVilAreaTownBn','birthPlaceVilAreaTownEn','manualVillageBn','manualVillageEn','manualPostBn','manualPostEn','phone'];
 let draftDirty=false;let draftOff=false;
 function draftHasData(d){return !!(d&&d.fields&&Object.keys(d.fields).some(function(k){return k!=='officeSelect'&&String(d.fields[k]||'').trim()!==''}))}
 function readDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.fields?d:null}catch(e){return null}}
@@ -3832,11 +3807,17 @@ function applyDraft(d){
  const os=$('#officeSelect');
  if(os&&f['officeSelect']){os.value=f['officeSelect'];if(os.value===String(f['officeSelect']))applyOffice()}
  ['manualVillageBn','manualVillageEn','manualPostBn','manualPostEn'].forEach(function(id){const e=document.getElementById(id);if(e&&(id in f))e.value=f[id]});
+ /* Custom village is part of the draft now; an old draft without
+    the keys must not inherit whatever is typed in the form. */
+ ['birthPlaceVilAreaTownBn','birthPlaceVilAreaTownEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.value=f[id]||''});
  syncManualAddress();
  const ws=$('#birthPlaceWardInPaurasavaOrUnion');const w=f['birthPlaceWardInPaurasavaOrUnion']||'';
  if(ws&&w){ws.value=w;if(ws.value===w)ws.dispatchEvent(new Event('change'));else fillVoterAreas()}else{fillVoterAreas()}
  const vs=$('#voterArea');const va=f['voterArea']||'';
  if(vs&&va){vs.value=va;if(vs.value===va)vs.dispatchEvent(new Event('change'))}
+ /* Muse forced custom village (__other) may arrive before a ward
+    is chosen — keep it visible instead of losing it. */
+ if(isBaluaOffice()&&hasCustomVillage()&&(!vs||vs.value!=='__other'))showCustomVillage();
  toggleVerifyButtons();updateNames();updateReview();showDraftBar(d);
  // A restored draft can carry a different phone/office than the one
  // OTP was verified for — revalidate before trusting the old state.
@@ -3972,6 +3953,8 @@ if(window.ClaudeDraft){
     setTimeout(function(){filled.forEach(function(id){const e=document.getElementById(id);if(e)e.classList.remove('bd-af-filled')})},6000);
     if(window.BdDrafts)BdDrafts.setCurrent(cdDraftId,j.draft.updated_ts||0);
     saveDraft();updateReview();scheduleDraft();
+    const villageNote=String((j.draft.fields||{}).claudeVillageUnmatched||'').trim();
+    if(villageNote)toast('গ্রাম তালিকায় মেলেনি ('+villageNote+') — গ্রাম নিজে নির্বাচন করুন',true);
    }
    cdBanner('Muse থেকে তথ্য এসেছে — মিলিয়ে দেখে ওটিপি দিয়ে জমা দিন');
    try{localStorage.setItem(cdAckKey(st),'1')}catch(e){}
@@ -4339,6 +4322,20 @@ function afParseDate(line){
 function afParse(text,label){
  var lines=afCleanLines(text);
  if(!lines.length)return null;
+ /* Optional village line (owner village rule): "গ্রাম: দাউদপুর",
+    "Village: Daudpur" or "গ্রাম: দাউদপুর / Daudpur". */
+ var villageBn='',villageEn='';
+ lines=lines.filter(function(line){
+  var m=line.match(/^(গ্রাম|village)\s*[:ঃ]\s*(.+)$/i);
+  if(!m)return true;
+  m[2].split('/').forEach(function(part){
+   part=part.trim();if(!part)return;
+   if(/[\u0980-\u09FF]/.test(part)){if(!villageBn)villageBn=part}
+   else if(!villageEn)villageEn=part;
+  });
+  return false;
+ });
+ if(!lines.length)return null;
  var dob='',number='',dobIdx=-1,numIdx=-1,i,line,digits;
  for(i=0;i<lines.length;i++){
   line=lines[i];
@@ -4371,7 +4368,39 @@ function afParse(text,label){
  var father=splitPair(rest.slice(0,2));
  var mother=splitPair(rest.slice(2,4));
  return{nameBn:name.bn,nameEn:name.en,number:number,dob:dob,
-  fatherBn:father.bn,fatherEn:father.en,motherBn:mother.bn,motherEn:mother.en};
+  fatherBn:father.bn,fatherEn:father.en,motherBn:mother.bn,motherEn:mother.en,
+  villageBn:villageBn,villageEn:villageEn};
+}
+/* Village matching (owner rule): father's village first, then
+   mother's, against every ward's options; prefix/spaces/
+   punctuation ignored. Pure — areas = voterAreas shape. */
+function afNormVillage(v){
+ return String(v||'').trim().replace(/^(গ্রাম|village)\s*[:ঃ-]?\s*/i,'')
+  .replace(/[\s\-_,.।:ঃ\/()\[\]]+/g,'').toLowerCase();
+}
+function afMatchVillage(bn,en,areas){
+ var nBn=afNormVillage(bn),nEn=afNormVillage(en);
+ if(!nBn&&!nEn)return null;
+ var found=null;
+ (areas||[]).forEach(function(a){
+  if(found)return;
+  if((nBn&&nBn===afNormVillage(a.bn))||(nEn&&nEn===afNormVillage(a.en)))found=a;
+ });
+ return found;
+}
+function afResolveVillage(father,mother,areas){
+ var cands=[];
+ [['father',father],['mother',mother]].forEach(function(pair){
+  if(pair[1]&&(pair[1].villageBn||pair[1].villageEn))
+   cands.push({source:pair[0],bn:pair[1].villageBn||'',en:pair[1].villageEn||''});
+ });
+ if(!cands.length)return{status:'none'};
+ for(var i=0;i<cands.length;i++){
+  var area=afMatchVillage(cands[i].bn,cands[i].en,areas);
+  if(area)return{status:'matched',source:cands[i].source,area:area,bn:cands[i].bn,en:cands[i].en};
+ }
+ return{status:'unmatched',fatherBn:father?(father.villageBn||''):'',
+  motherBn:mother?(mother.villageBn||''):''};
 }
 function afBuildFields(person,father,mother,formDob){
  var fields={},notes=[];
@@ -4406,7 +4435,9 @@ function afBuildFields(person,father,mother,formDob){
   else if(mother.number)notes.push('মাতার NID নম্বর বসানো হয়নি');
   put('motherDob',mother.dob);
  }
- return{fields:fields,notes:notes};
+ return{fields:fields,notes:notes,
+  village:{fatherBn:father?(father.villageBn||''):'',fatherEn:father?(father.villageEn||''):'',
+   motherBn:mother?(mother.villageBn||''):'',motherEn:mother?(mother.villageEn||''):''}};
 }
 /* Which parents to auto-verify after autofill: only a parent whose own
    paste box was filled in this autofill, child born 2013 or later, and
@@ -4500,6 +4531,43 @@ function afAutoVerifyList(father,mother,vals){
    el.dispatchEvent(new Event('input',{bubbles:true}));
    el.dispatchEvent(new Event('change',{bubbles:true}));
   });
+  /* Village rule: father's village first, then mother's. Balua
+     matches set ward + village; non-Balua fills the manual
+     village; unmatched leaves it blank with a note. */
+  var villageNote='';
+  try{
+   var vg=built.village||{};
+   var hasVillage=vg.fatherBn||vg.fatherEn||vg.motherBn||vg.motherEn;
+   if(hasVillage&&typeof isBaluaOffice==='function'&&!isBaluaOffice()){
+    var srcBn=vg.fatherBn||vg.motherBn,srcEn=vg.fatherEn||vg.motherEn;
+    [['manualVillageBn',srcBn||srcEn],['manualVillageEn',srcEn||srcBn]].forEach(function(pair){
+     var el=document.getElementById(pair[0]);
+     if(el&&pair[1]){el.value=pair[1];el.classList.add('bd-af-filled');
+      el.dispatchEvent(new Event('input',{bubbles:true}));ids.push(pair[0])}
+    });
+    if(typeof syncManualAddress==='function')syncManualAddress();
+   }else if(hasVillage&&typeof voterAreas!=='undefined'){
+    var res=afResolveVillage(
+     {villageBn:vg.fatherBn,villageEn:vg.fatherEn},
+     {villageBn:vg.motherBn,villageEn:vg.motherEn},voterAreas);
+    if(res.status==='matched'){
+     var ws=document.getElementById('birthPlaceWardInPaurasavaOrUnion');
+     if(ws){Array.prototype.forEach.call(ws.options,function(o){
+      if(Number(o.dataset.ward||0)===Number(res.area.ward))ws.value=o.value;
+     });ws.dispatchEvent(new Event('change',{bubbles:true}))}
+     var vs=document.getElementById('voterArea');
+     if(vs){vs.value=String(res.area.id);
+      if(vs.value===String(res.area.id)){
+       vs.dispatchEvent(new Event('change',{bubbles:true}));
+       vs.classList.add('bd-af-filled');ids.push('voterArea');
+       if(ws){ws.classList.add('bd-af-filled');ids.push('birthPlaceWardInPaurasavaOrUnion')}
+      }}
+     villageNote='গ্রাম বসেছে: '+res.area.bn;
+    }else if(res.status==='unmatched'){
+     villageNote='গ্রাম তালিকায় মেলেনি — নিজে নির্বাচন করুন';
+    }
+   }
+  }catch(e){/* village is best-effort; the rest already filled */}
   if(typeof toggleVerifyButtons==='function')toggleVerifyButtons();
   if(typeof updateNames==='function')updateNames();
   if(typeof updateReview==='function')updateReview();
@@ -4510,7 +4578,8 @@ function afAutoVerifyList(father,mother,vals){
    ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('bd-af-filled')});
   },2600);
   var bnCount=String(ids.length).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]});
-  var fillMsg=bnCount+'টি ঘর অটো ফিল হয়েছে'+(built.notes.length?' — '+built.notes.join(', '):'');
+  var fillMsg=bnCount+'টি ঘর অটো ফিল হয়েছে'+(built.notes.length?' — '+built.notes.join(', '):'')
+   +(villageNote?' — '+villageNote:'');
   /* Auto-verify parents whose own box was just filled (2013+ child,
      BRN + DOB + English name present) — sequentially, father first. */
   function fv(id){var e=document.getElementById(id);return e?e.value:''}

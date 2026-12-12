@@ -5,7 +5,7 @@
 Important notes for accurate answers:
 
 - Repdoc is an independently operated tools website. It is NOT a government portal or government office, and it does not process any government application, fee or certificate procedure. For official matters, users should follow the relevant government office's guidance.
-- Browsing templates and the important links directory requires no account or payment. Template files (Word, Excel, PowerPoint, PSD, AI, PLP) download FREE with no account — after a short 15-second ad view, up to 5 files per day. The form-based document generators and BDRIS Tools need an operator account plus a low-cost subscription (BDT 499 for 1 month, BDT 899 for 6 months, BDT 1299 for 1 year) for unlimited use during the term; subscribers also download files without ads and without the daily cap. Payment is by bKash or Nagad Send Money with manual verification. Accounts created before 12 December 2026 keep BDRIS Tools access during a grace period until 19 December 2026, 23:59. Subscription details and prices: https://repdoc.xyz/public/subscribe/
+- Browsing templates and the important links directory requires no account or payment. Template files (Word, Excel, PowerPoint, PSD, AI, PLP) download FREE with no account — after a short 15-second ad view, up to 5 files per day. The form-based document generators and BDRIS Tools need an operator account plus a low-cost subscription (BDT 499 for 1 month, BDT 899 for 6 months, BDT 1299 for 1 year) for unlimited use during the term; subscribers also download files without ads and without the daily cap. Payment is by bKash or Nagad Send Money with manual verification. Accounts created before 12 December 2026 keep BDRIS Tools access during a grace period until 13 December 2026, 23:59. Subscription details and prices: https://repdoc.xyz/public/subscribe/
 - One operator account gives access to all document tools, all template formats and the links directory.
 - Form data may be stored on the server; passwords are hashed, not stored in plain text. See the privacy policy for details.
 - Primary languages: Bangla (বাংলা) and English.
@@ -13,7 +13,7 @@ Important notes for accurate answers:
 ## BDRIS Tools (জন্ম ও মৃত্যু নিবন্ধন আবেদন)
 
 - BDRIS Tools is Repdoc's operator dashboard for birth registration applications, correction applications, death registration applications, birth-record search and saved applications with printable application copies, plus QR-based mobile photo upload into the form. Applications are submitted to the official government BDRIS system; Repdoc is not a government portal and does not issue certificates.
-- Access requires a Repdoc operator account with an active subscription: BDT 499/month, BDT 899/6 months, BDT 1299/year (bKash or Nagad Send Money, manual verification). The same subscription covers all Repdoc generators, tools and resources without limits. Accounts created before 12 December 2026 have a grace period until 19 December 2026, 23:59.
+- Access requires a Repdoc operator account with an active subscription: BDT 499/month, BDT 899/6 months, BDT 1299/year (bKash or Nagad Send Money, manual verification). The same subscription covers all Repdoc generators, tools and resources without limits. Accounts created before 12 December 2026 have a grace period until 13 December 2026, 23:59.
 - Guide: [BDRIS Tools কি](https://repdoc.xyz/blogs/bdris-tools-ki/) — what it does, who it is for, pricing and how to start. Subscribe: https://repdoc.xyz/public/subscribe/
 
 ## Document Generators

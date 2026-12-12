@@ -105,9 +105,10 @@ if (is_logged_in()) {
 
 // Subscription model (owner, 2026-12-12): BDRIS Tools requires an
 // active subscription; admins always pass. Existing subscribers keep
-// their current expiry. 7-day grace: accounts created before
-// 2026-12-12 keep access until 2026-12-19 23:59:59 Asia/Dhaka, with
-// a banner on HTML pages; newer accounts need a subscription now.
+// their current expiry. Grace (owner shortened 2026-12-12 evening):
+// accounts created before 2026-12-12 keep access until
+// 2026-12-13 23:59:59 Asia/Dhaka, with a banner + popup on HTML
+// pages; newer accounts need a subscription now.
 // Server-side: every BDRIS page/endpoint that includes this guard
 // is covered, not only the UI.
 $btUser = current_user();
@@ -120,10 +121,36 @@ if (is_admin() || $btSubscribed) {
 if ($btGraceUntil !== null) {
     // Grace-only user: banner injected right after <body...> on
     // HTML responses; JSON/Ajax responses pass through untouched.
+    $btSubUrl = htmlspecialchars(repdoc_url('public/subscribe/'), ENT_QUOTES, 'UTF-8');
     $btGraceBanner = '<div role="status" style="position:relative;z-index:60;background:#FFF4E0;color:#7A4A00;'
         . 'border-bottom:1px solid #F0D9A8;padding:10px 16px;font:600 14px/1.5 \'Anek Bangla\',sans-serif;text-align:center">'
-        . 'BDRIS Tools এখন সাবস্ক্রিপশন-ভিত্তিক — আপনার ফ্রি গ্রেস চলবে <b>১৯ ডিসেম্বর ২০২৬</b> পর্যন্ত। '
-        . '<a href="' . htmlspecialchars(repdoc_url('public/subscribe/'), ENT_QUOTES, 'UTF-8') . '" style="color:#1E4FE0;font-weight:800">এখনই সাবস্ক্রাইব করুন</a></div>';
+        . 'BDRIS Tools এখন সাবস্ক্রিপশন-ভিত্তিক — আপনার ফ্রি গ্রেস চলবে <b>১৩ ডিসেম্বর ২০২৬ রাত ১১:৫৯</b> পর্যন্ত। '
+        . '<a href="' . $btSubUrl . '" style="color:#1E4FE0;font-weight:800">এখনই সাবস্ক্রাইব করুন</a></div>'
+        // Owner-ordered popup for grace (entrepreneur) users: shown
+        // once per browser session, dismissible, subscribe CTA.
+        . '<div id="btGracePopup" role="dialog" aria-modal="true" aria-labelledby="btGracePopupTitle" hidden '
+        . 'style="position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,20,36,.55)">'
+        . '<div style="background:#fff;color:#0B1424;border-radius:16px;max-width:420px;width:100%;padding:24px;'
+        . 'font:400 15px/1.6 \'Anek Bangla\',sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3)">'
+        . '<h2 id="btGracePopupTitle" style="margin:0 0 10px;font-size:20px;line-height:1.35">BDRIS Tools এখন সাবস্ক্রিপশন-ভিত্তিক</h2>'
+        . '<p style="margin:0 0 10px">আপনার ফ্রি গ্রেস চলবে <b>১৩ ডিসেম্বর ২০২৬ রাত ১১:৫৯</b> পর্যন্ত। '
+        . 'এরপর সাবস্ক্রিপশন ছাড়া BDRIS Tools ব্যবহার করা যাবে না।</p>'
+        . '<p style="margin:0 0 18px">প্ল্যান: মাসিক <b>৳৪৯৯</b> · ৬ মাস <b>৳৮৯৯</b> · ১ বছর <b>৳১,২৯৯</b> — '
+        . 'বিকাশ/নগদে সেন্ড মানি করে TrxID দিলেই চালু।</p>'
+        . '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+        . '<a href="' . $btSubUrl . '" style="flex:1;text-align:center;background:#1E4FE0;color:#fff;font-weight:800;'
+        . 'text-decoration:none;padding:12px 16px;border-radius:10px;min-height:44px">এখনই সাবস্ক্রাইব করুন</a>'
+        . '<button type="button" id="btGracePopupClose" style="flex:1;background:#EEF2FB;color:#0B1424;font-weight:700;'
+        . 'border:0;padding:12px 16px;border-radius:10px;min-height:44px;cursor:pointer;font-family:inherit">পরে করব</button>'
+        . '</div></div></div>'
+        . '<script>(function(){try{if(sessionStorage.getItem("btGracePopupSeen"))return;'
+        . 'sessionStorage.setItem("btGracePopupSeen","1");}catch(e){}'
+        . 'var p=document.getElementById("btGracePopup");if(!p)return;p.hidden=false;p.style.display="flex";'
+        . 'var c=document.getElementById("btGracePopupClose");'
+        . 'function close(){p.hidden=true;p.style.display="none";}'
+        . 'if(c){c.addEventListener("click",close);c.focus();}'
+        . 'p.addEventListener("click",function(ev){if(ev.target===p)close();});'
+        . 'document.addEventListener("keydown",function(ev){if(ev.key==="Escape")close();});})();</script>';
     ob_start(static function (string $html) use ($btGraceBanner): string {
         if (stripos($html, '<body') === false || stripos($html, '<!doctype') === false) {
             return $html;

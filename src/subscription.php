@@ -168,15 +168,15 @@ if (!function_exists('user_has_active_subscription')) {
 
 if (!function_exists('repdoc_bdris_grace_until')) {
     /**
-     * 7-day grace (owner, 2026-12-12): accounts created before the
+     * Grace (owner, 2026-12-12; shortened same day): accounts created before the
      * subscription model launched keep BDRIS Tools access until
-     * 2026-12-19 23:59:59 Asia/Dhaka. Accounts created on/after
+     * 2026-12-13 23:59:59 Asia/Dhaka. Accounts created on/after
      * 2026-12-12 need a subscription immediately. Returns the grace
      * expiry for an eligible user, or null.
      */
     function repdoc_bdris_grace_until(int $userId): ?string
     {
-        $graceEnd = '2026-12-19 23:59:59';
+        $graceEnd = '2026-12-13 23:59:59';
         if ($userId <= 0 || date('Y-m-d H:i:s') > $graceEnd) return null;
         $db = repdoc_db();
         if (!$db) return null;

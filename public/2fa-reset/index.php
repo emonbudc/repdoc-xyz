@@ -303,6 +303,7 @@ $viewStep = $done ? 3 : $step;
                            autocomplete="one-time-code" placeholder="000000" required>
                     <p class="reset-error" data-error="code" hidden></p>
                 </div>
+                <p class="reset-masked">NID ও সেলফি শুধু পরিচয় যাচাইয়ের জন্য নেওয়া হয় — শুধু অ্যাডমিন দেখতে পারেন, সিদ্ধান্তের পরপরই মুছে ফেলা হয়।</p>
                 <div class="reset-uploads">
                     <div class="field">
                         <span class="reset-upload-label" id="reset-nid-label">NID কার্ডের ছবি</span>

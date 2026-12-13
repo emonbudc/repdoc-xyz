@@ -723,7 +723,7 @@ function ff_phone_display(string $raw): string
 function ff_date(string $raw): string
 {
     $v = ff_digits(trim($raw));
-    if (!preg_match('~^(\d{1,2})/(\d{1,2})/(\d{4})$~', $v, $m)) {
+    if (!preg_match('~^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$~', $v, $m)) {
         return '';
     }
     $d = (int)$m[1];
@@ -3298,8 +3298,9 @@ function enDigits(v){return String(v||'').replace(/[০-৯]/g,function(d){retur
 function fullName(a,b){return (val(a)+' '+val(b)).trim()}
 function updateNames(){const bn=fullName('personFirstBn','personLastBn');const en=fullName('personFirstEn','personLastEn');$('#namePreviewBn').textContent=bn||'—';$('#namePreviewEn').textContent=en||'—'}
 ['personFirstBn','personLastBn','personFirstEn','personLastEn','fatherNameBn','fatherNameEn','motherNameBn','motherNameEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',updateNames)});
-['dob','fatherDob','motherDob','applicantDob'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('blur',function(){const d=enDigits(e.value).replace(/\D/g,'');if(d.length===8){e.value=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4)}else{e.value=String(e.value).replace(/[^0-9\/০-৯]/g,'')}})});
-function dobValue(id){const d=enDigits(val(id));return /^\d{2}\/\d{2}\/\d{4}$/.test(d)?d:''}
+['dob','fatherDob','motherDob','applicantDob'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('blur',function(){const before=e.value;const d=enDigits(e.value).replace(/\D/g,'');if(d.length===8){e.value=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4)}else{e.value=String(e.value).replace(/[^0-9\/০-৯]/g,'')}if(e.value!==before){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}})});
+function normDob(v){const d=enDigits(v).replace(/\D/g,'');return d.length===8?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):''}
+function dobValue(id){return normDob(val(id))}
 function parentVerifyAllowed(){const d=dobValue('dob');if(!d)return false;return Number(d.split('/')[2])>=2013}
 const LS_ELIGIBLE=<?php echo $ffLocalSearch ? 'true' : 'false'; ?>;
 const LS_CSRF=<?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>;
@@ -3521,15 +3522,15 @@ function renderFiles(){
 function updateTypeHint(){const hint=$('#typeHint');const sel=$('#attachmentType');const ids=Array.from(sel.options).filter(function(o){return o.value}).map(function(o){return Number(o.value)});if(!ids.length){hint.classList.add('hidden');return}const have=uploaded.map(function(a){return Number(a.type)});const missing=ids.filter(function(id){return have.indexOf(id)<0});hint.classList.remove('hidden');if(missing.length){hint.textContent='এখনো বাকি: '+missing.map(function(id){const o=Array.from(sel.options).find(function(x){return Number(x.value)===id});return o?o.textContent:('#'+id)}).join(', ')}else{hint.textContent='প্রয়োজনীয় সংযুক্তি সম্পূর্ণ হয়েছে'}}
 let typesSeq=0;let typesLockedUp=false;let typesLockedRelay=false;
 async function loadTypes(){
- const dob=val('dob');const sel=$('#attachmentType');const seq=++typesSeq;
- if(!/^\d{2}\/\d{2}\/\d{4}$/.test(enDigits(dob))){sel.innerHTML='<option value="">আগে জন্ম তারিখ দিন</option>';updateTypeHint();renderFiles();return}
+ const dob=dobValue('dob');const sel=$('#attachmentType');const seq=++typesSeq;
+ if(!dob){sel.innerHTML='<option value="">আগে জন্ম তারিখ দিন</option>';updateTypeHint();renderFiles();return}
  sel.innerHTML='<option value="">আন হচ্ছে…</option>';sel.disabled=true;sel.setAttribute('aria-busy','true');
  const wrap=sel.closest('.field');if(wrap)wrap.classList.add('is-loading');
  const upBtn=$('#uploadBtn');const relayBtn=document.getElementById('relayAllBtn');
  if(upBtn&&!upBtn.disabled){typesLockedUp=true;upBtn.disabled=true}
  if(relayBtn&&!relayBtn.disabled){typesLockedRelay=true;relayBtn.disabled=true}
  try{
-  const j=await post('attachment_types',{dob:enDigits(dob)});
+  const j=await post('attachment_types',{dob:dob});
   if(seq!==typesSeq)return;
   sel.innerHTML='';
   if(!j.items.length){sel.innerHTML='<option value="">কোনো ধরন পাওয়া যায়নি</option>';updateTypeHint();renderFiles();return}
@@ -3793,7 +3794,7 @@ $('#verifyOtpBtn').addEventListener('click',async function(){
  }catch(e){otpVerifyError(e)}finally{setBusy(b,false)}
 });
 
-$('#uploadBtn').addEventListener('click',function(){if(this.disabled)return;if(!bootReady){showFormError('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন');return}const type=val('attachmentType');if(!type){fieldError(val('dob')?'attachmentType':'dob',val('dob')?'সংযুক্তির ধরন নির্বাচন করুন':'আগে জন্ম তারিখ দিন');return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){fieldError('attachmentType','এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন');return}$('#fileInput').click()});
+$('#uploadBtn').addEventListener('click',async function(){if(this.disabled)return;if(!bootReady){showFormError('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন');return}let type=val('attachmentType');if(!type&&dobValue('dob')){setBusy(this,true);try{await loadTypes()}catch(e){}setBusy(this,false);type=val('attachmentType')}if(!type){fieldError(dobValue('dob')?'attachmentType':'dob',dobValue('dob')?'সংযুক্তির ধরন আনা যায়নি — একটু পরে আবার চেষ্টা করুন':'আগে জন্ম তারিখ দিন');return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){fieldError('attachmentType','এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন');return}$('#fileInput').click()});
 $('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));if(!okType){fieldError('attachmentType','শুধু JPG, PNG বা PDF ফাইল দিন');this.value='';return}if(f.size>UPLOAD_MAX){fieldError('attachmentType','ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে');this.value='';return}const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');clearFieldError(sel);toast('সংযুক্তি যোগ হয়েছে')}catch(e){showFieldErrors([e.message],['attachmentType'],{focus:false});showFormError(e.message)}finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}});
 
 const appForm=$('#appForm');
@@ -4606,7 +4607,7 @@ async function startSessRelay(fromRetry){
   if(!missing.length){
     var typeSel=document.getElementById('attachmentType');
     var hasTypes=!!(typeSel&&Array.prototype.some.call(typeSel.options,function(o){return o.value}));
-    if(!hasTypes){fieldError(val('dob')?'attachmentType':'dob',val('dob')?'সংযুক্তির ধরন আন হচ্ছে — একটু পরে চেষ্টা করুন':'আগে জন্ম তারিখ দিন');return}
+    if(!hasTypes){var dobOk=(typeof dobValue==='function')&&dobValue('dob');fieldError(dobOk?'attachmentType':'dob',dobOk?'সংযুক্তির ধরন আন হচ্ছে — একটু পরে চেষ্টা করুন':'আগে জন্ম তারিখ দিন');return}
     fieldError('attachmentType','সব সংযুক্তি ইতিমধ্যে যোগ হয়েছে');return;
   }
   // The outer button stays disabled while the modal is open; only

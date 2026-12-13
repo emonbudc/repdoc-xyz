@@ -79,13 +79,19 @@ function ls_is_bogura(string $value): bool
  * $apps:   entrepreneur_apps rows for the same email
  *          (union_parishad, upazila, district, status)
  *
- * Eligible = approved account AND (office profile is Balua union,
- * Sonatola, Bogura — each field matched in Bangla or English) OR
- * (an approved entrepreneur application for the same email names
- * Balua union). Role does not matter: entrepreneur or admin.
+ * Eligible = site admin (role=admin — Search V2's full dataset is
+ * already admin-only, local search is a subset; admin accounts may
+ * have no office profile / entrepreneur row of their own, owner
+ * bug report 2026-12-13) OR approved account AND (office profile
+ * is Balua union, Sonatola, Bogura — each field matched in Bangla
+ * or English) OR (an approved entrepreneur application for the
+ * same email names Balua union). Non-admins stay Balua-only.
  */
 function ls_balua_eligible_from(array $user, ?array $office, array $apps): bool
 {
+    if (($user['role'] ?? '') === 'admin') {
+        return true;
+    }
     if (($user['status'] ?? '') !== 'approved') {
         return false;
     }
@@ -240,7 +246,7 @@ function ls_current_user_balua_eligible(): bool
         if (!$db) {
             return false;
         }
-        $st = $db->prepare('SELECT status, email FROM users WHERE id = ? LIMIT 1');
+        $st = $db->prepare('SELECT status, email, role FROM users WHERE id = ? LIMIT 1');
         $st->execute([(int)$me['id']]);
         $user = $st->fetch(PDO::FETCH_ASSOC);
         if (!is_array($user)) {

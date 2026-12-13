@@ -2916,8 +2916,8 @@ if ($cpDraftData) { ?>
 <div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">search</span></span><h2>জন্ম তথ্য সার্চ</h2><span class="bd-save-chip" id="cpSaveState"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon" aria-hidden="true">cloud_done</span></span><span id="cpSaveText">অটো-সেভ চালু</span></span></div>
 <div class="card-body">
 <div class="grid2">
-<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর *</span><input name="brn" inputmode="numeric" maxlength="17" value="<?php echo $v('brn'); ?>" placeholder="জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)"></label>
-<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" class="date" inputmode="numeric" maxlength="10" value="<?php echo $v('dob'); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *"></label>
+<label class="field"><span class="bd-sr-only">জন্ম নিবন্ধন নম্বর *</span><input name="brn" inputmode="numeric" maxlength="25" value="<?php echo $v('brn'); ?>" placeholder="জন্ম নিবন্ধন নম্বর * (১৭ ডিজিট)"></label>
+<label class="field"><span class="bd-sr-only">জন্ম তারিখ *</span><input name="dob" class="date" inputmode="numeric" maxlength="14" value="<?php echo $v('dob'); ?>" placeholder="জন্ম তারিখ — DD/MM/YYYY *"></label>
 </div>
 <?php if (!empty($st['captcha'])) { ?>
 <div class="cp-captcha-row">
@@ -2972,7 +2972,7 @@ if ($cpDraftData) { ?>
 <?php } elseif ($type === 'nationality') { ?>
 <div class="cp-corrected-cell"><select name="<?php echo cp_h($field); ?>" aria-label="<?php echo cp_h($meta['label']); ?>"><option value="">প্রযোজ্য নয়</option><?php foreach (cp_nationality_options() as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, $fieldVal) . '>' . cp_h($label) . '</option>'; } if ($fieldVal !== '' && !isset(cp_nationality_options()[$fieldVal])) { echo '<option value="' . cp_h($fieldVal) . '" selected>' . cp_h($fieldVal) . '</option>'; } ?></select><?php echo $confirmHtml; ?></div>
 <?php } else { ?>
-<input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="10"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>" aria-label="<?php echo cp_h($meta['label']); ?>">
+<input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="14"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>" aria-label="<?php echo cp_h($meta['label']); ?>">
 <?php } ?><input type="hidden" name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>">
 </div>
 <?php } ?>
@@ -4172,6 +4172,26 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 
     function cpVal(name) { var e = cpFieldEl(name); return e ? String(e.value || '').trim() : ''; }
     function cpDigits(v) { return String(v || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\D/g, ''); }
+    /* Search BRN/DOB + corrected DOB: Bangla digits auto-convert to
+       English while typing/pasting (same logic as birth form). Capture
+       phase + delegation so it survives refreshApp swaps and draft-save
+       / review listeners read the converted value. */
+    if (!window.__cpDigitConvert) {
+        window.__cpDigitConvert = true;
+        document.addEventListener('input', function (ev) {
+            var e = ev.target;
+            if (!e || !e.name) return;
+            var v = null;
+            var en = String(e.value || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); });
+            if (e.name === 'brn') v = en.replace(/[\s-]/g, '');
+            else if (e.name === 'dob' || e.name === 'correctedDob') v = en.replace(/[-.]/g, '/');
+            if (v !== null && v !== e.value) {
+                var pos = e.selectionStart;
+                e.value = v;
+                try { var p = Math.min(v.length, pos == null ? v.length : pos); e.setSelectionRange(p, p); } catch (_) {}
+            }
+        }, true);
+    }
     function cpPreValidate(action) {
         var bad = function (name, msg) { cpShowFieldError(name, msg); cpToast(msg, true); cpScrollToPendingField(); return false; };
         if (action === 'search') {

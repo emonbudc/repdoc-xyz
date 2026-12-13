@@ -298,7 +298,7 @@ $related = array_slice($related, 0, 4);
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/catalog.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/template.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
     <script src="<?= e(repdoc_url('src/assets/js/template.js?v=1')) ?>" defer></script>
 </head>

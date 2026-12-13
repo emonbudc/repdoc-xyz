@@ -131,7 +131,7 @@ $faqs = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/prottoyon/assets/css/prottoyon.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=8')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
 </head>
 <body class="pp-page">
     <header class="site-header site-head-v2" id="top">

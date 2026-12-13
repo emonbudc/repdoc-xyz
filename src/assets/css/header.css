@@ -252,9 +252,27 @@
         color: var(--hd-blue);
     }
 
+    /* Same panel mechanics for variant B: public-theme.css's base
+       .site-nav rule forces display:flex !important + align-items:center
+       at every width and its panel rules stop at 1120px, while shell.css
+       turns .site-nav into an absolute column panel ≤1560px without
+       !important — so in the 1121–1560 band the nav hung open as a
+       centred full-width sheet and the toggle stayed hidden
+       (public-theme's .site-header .nav-toggle{display:none} outranks
+       shell.css). Restore the designed panel here. */
     .site-header.site-head-v2 .site-nav {
+        display: none !important;
+        align-items: stretch;
+        margin: 0;
         background: var(--hd-surface);
         border-bottom: 1px solid var(--hd-line);
+        padding: 12px 16px 16px;
+    }
+    .site-header.site-head-v2 .site-nav.is-open {
+        display: flex !important;
+    }
+    .site-header.site-head-v2 .nav-toggle {
+        display: inline-flex;
     }
     .site-header.site-head-v2 .nav-link {
         min-height: 44px;

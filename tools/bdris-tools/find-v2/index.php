@@ -822,8 +822,8 @@ $fxUpdated = strtr(
 /* জন্ম নিবন্ধন সার্চ V2 — page-local styles on top of bt-find.
    Kept here so assets/bdris-redesign.css stays untouched. */
 body.bt-find .fv2-stack{display:block;line-height:1.35}
-body.bt-find .fv2-sub{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
-body.bt-find .fv2-gender-code{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--muted)}
+body.bt-find .fv2-sub{display:block;font-size:13px;font-weight:500;color:#3c465c;line-height:1.45;margin-top:1px;overflow-wrap:anywhere}
+body.bt-find .fv2-sub-label{font-size:11.5px;font-weight:700;color:var(--muted)}
 body.bt-find .fv2-db-note{display:flex;gap:12px;align-items:flex-start;padding:18px}
 body.bt-find .fv2-db-note .mi{font-size:26px;color:#d48806;flex:0 0 auto}
 body.bt-find .fv2-db-note strong{display:block;font-size:15px;margin-bottom:3px}
@@ -832,7 +832,11 @@ body.bt-find .fv2-total-chip{display:inline-flex;align-items:center;gap:6px;font
 body.bt-find .fv2-total-chip .mi{font-size:16px}
 
 /* Detail dialog */
-body.bt-find .fv2-dialog{width:min(880px,calc(100% - 24px))}
+body.bt-find .fv2-dialog{width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 40px)}
+body.bt-find .fv2-dialog[open]{display:flex;flex-direction:column}
+body.bt-find .fv2-dialog .dialog-head{position:sticky;top:0;z-index:3;flex:0 0 auto}
+body.bt-find .fv2-dialog .detail-body{flex:1 1 auto;min-height:0;overflow:auto;max-height:none}
+body.bt-find .fv2-sheet-handle{display:none}
 body.bt-find .fv2-dialog .dialog-head{background:linear-gradient(120deg,#05080f,#0a2540 60%,#1677ff);border-bottom:0;color:#fff;padding:16px 18px}
 body.bt-find .fv2-dialog .dialog-head h3{display:flex;align-items:center;gap:10px;font-size:16px;color:#fff}
 body.bt-find .fv2-dialog .dialog-head h3 .mi{font-size:22px}
@@ -844,10 +848,11 @@ body.bt-find .fv2-hero-main{flex:1 1 220px;min-width:0}
 body.bt-find .fv2-hero-name{font-size:18px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 body.bt-find .fv2-hero-name-en{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 body.bt-find .fv2-brn-chip{display:inline-flex;align-items:center;gap:8px;background:#1677ff;color:#fff;font-weight:700;font-size:14px;letter-spacing:.4px;border-radius:999px;padding:6px 8px 6px 14px}
-body.bt-find .fv2-copy-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+body.bt-find .fv2-copy-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:999px;padding:10px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 body.bt-find .fv2-copy-btn:hover{background:rgba(255,255,255,.34)}
 body.bt-find .fv2-copy-btn .mi{font-size:15px}
-body.bt-find .fv2-actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:12px 2px 4px;margin-top:16px}
+body.bt-find .fv2-actions{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+body.bt-find .fv2-actions[hidden]{display:none}
 body.bt-find .fv2-actions .fv2-actions-note{flex:1 1 180px;font-size:12.5px;color:var(--muted);line-height:1.5}
 body.bt-find .fv2-gen-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 18px;border:0;border-radius:11px;background:#1e4fe0;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
 body.bt-find .fv2-gen-btn:hover{background:#1a43c4}
@@ -872,18 +877,38 @@ body.bt-find .fv2-cell .d-label{display:block;font-size:11px;font-weight:700;let
 body.bt-find .fv2-cell .d-value{display:block;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
 body.bt-find .fv2-rule-note{margin:9px 0 0;font-size:12px;color:var(--muted);line-height:1.55}
 body.bt-find .fv2-json{margin-top:16px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
-body.bt-find .fv2-json summary{display:flex;align-items:center;gap:7px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+body.bt-find .fv2-json summary{display:flex;align-items:center;gap:7px;min-height:44px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+body.bt-find .fv2-json-tools{display:flex;justify-content:flex-end;padding:10px 14px 0}
+body.bt-find .fv2-json-copy{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#1e4fe0;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+body.bt-find .fv2-json-copy:disabled{opacity:.5;cursor:not-allowed}
+body.bt-find .fv2-json-copy .mi{font-size:18px}
 body.bt-find .fv2-json summary::-webkit-details-marker{display:none}
 body.bt-find .fv2-json summary .mi{font-size:19px;color:#1677ff}
 body.bt-find .fv2-json summary .fv2-json-chev{margin-left:auto;transition:transform .18s}
 body.bt-find .fv2-json[open] summary .fv2-json-chev{transform:rotate(180deg)}
-body.bt-find .fv2-json pre{margin:0;padding:13px 14px;border-top:1px solid var(--line);font-size:12px;line-height:1.55;overflow:auto;max-height:340px;white-space:pre-wrap;overflow-wrap:anywhere}
+body.bt-find .fv2-json pre{margin:0;padding:13px 14px;font-size:12.5px;line-height:1.6;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:900px){body.bt-find .fv2-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){
+  body.bt-find #printBtn{display:none!important}
+  body.bt-find #results tr[data-detail]:active{background:#e8f0fe}
+  body.bt-find .pager{padding:12px}
+  body.bt-find .pager-btns{justify-content:center}
+}
 @media(max-width:640px){
   body.bt-find .fv2-grid{grid-template-columns:1fr}
   body.bt-find .fv2-hero-name{font-size:16px}
-  body.bt-find .fv2-brn-chip{font-size:13px}
+  body.bt-find .fv2-brn-chip{font-size:13px;flex-wrap:wrap}
+  /* Mobile bottom-sheet: slides from bottom, close always reachable,
+     actions footer fixed below scroll area with safe-area padding */
+  body.bt-find .fv2-dialog{width:100%;max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:20px 20px 0 0}
+  body.bt-find .fv2-dialog[open]{animation:fv2SheetUp .22s ease-out}
+  body.bt-find .fv2-sheet-handle{display:block;width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.55);margin:8px auto 0}
+  body.bt-find .fv2-dialog .dialog-head{padding-top:8px}
+  body.bt-find .fv2-actions{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  body.bt-find .fv2-actions .fv2-actions-note{flex:1 1 100%;font-size:12px}
 }
+@keyframes fv2SheetUp{from{transform:translateY(48px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){body.bt-find .fv2-dialog[open]{animation:none}}
 @media print{body.bt-find .fv2-dialog{display:none!important}}
 </style>
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
@@ -1000,8 +1025,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 </div></section>
 </form>
 
-<div class="sec-head"><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><?php if ($fv2Meta['total_records'] > 0) { ?><span class="fv2-total-chip"><span class="mi" aria-hidden="true">database</span>মোট <?php echo fv2_h(fv2_bn(number_format($fv2Meta['total_records']))); ?>টি রেকর্ড</span><?php } ?><span class="sp"></span><span class="fx-meta" id="resultMeta">রেকর্ড লোড হচ্ছে…</span><label class="fx-perpage"><span>প্রতি পৃষ্ঠায়</span><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select></label><button type="button" class="btn btn-ghost btn-sm" id="printBtn"><span class="mi" aria-hidden="true">print</span>প্রিন্ট</button></div>
-<section class="panel-card" id="results">
+<div class="sec-head"><h2 id="resultTitle">সর্বশেষ রেকর্ড</h2><?php if ($fv2Meta['total_records'] > 0) { ?><span class="fv2-total-chip"><span class="mi" aria-hidden="true">database</span>মোট <?php echo fv2_h(fv2_bn(number_format($fv2Meta['total_records']))); ?>টি রেকর্ড</span><?php } ?><span class="sp"></span><span class="fx-meta" id="resultMeta" role="status" aria-live="polite">রেকর্ড লোড হচ্ছে…</span><label class="fx-perpage"><span>প্রতি পৃষ্ঠায়</span><select class="mini-select" id="perPage"><option value="20">২০</option><option value="50">৫০</option><option value="100">১০০</option></select></label><button type="button" class="btn btn-ghost btn-sm" id="printBtn"><span class="mi" aria-hidden="true">print</span>প্রিন্ট</button></div>
+<section class="panel-card" id="results" aria-busy="false">
 <div class="table-wrap"><table><thead><tr><th>নিবন্ধন নম্বর</th><th>নাম (বাংলা / English)</th><th>জন্ম তারিখ</th><th>লিঙ্গ</th><th>পিতা (বাংলা / English)</th><th>মাতা (বাংলা / English)</th><th>ওয়ার্ড</th><th>পৃষ্ঠা</th><th>বিস্তারিত</th></tr></thead><tbody id="resultBody"></tbody></table></div>
 <div class="empty" id="resultEmpty" hidden><strong>কোনো রেকর্ড পাওয়া যায়নি</strong>অন্য নাম, নিবন্ধন নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।</div>
 <div class="pager" id="pager" hidden><span class="pager-info" id="pagerInfo"></span><div class="pager-btns" id="pagerBtns"></div></div>
@@ -1023,12 +1048,14 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
   <a href="../saved.php"><span class="mi" aria-hidden="true">folder_open</span>সংরক্ষিত</a>
 </nav>
 
-<dialog class="fx-dialog fv2-dialog" id="detailDialog">
+<dialog class="fx-dialog fv2-dialog" id="detailDialog" aria-labelledby="detailTitle">
 <div class="dialog-head">
-<h3><span class="mi" aria-hidden="true">badge</span><span>রেকর্ডের বিস্তারিত<span class="fv2-head-sub" id="detailSub"></span></span></h3>
+<div style="flex:1;min-width:0"><div class="fv2-sheet-handle" aria-hidden="true"></div>
+<h3 id="detailTitle"><span class="mi" aria-hidden="true">badge</span><span>রেকর্ডের বিস্তারিত<span class="fv2-head-sub" id="detailSub"></span></span></h3></div>
 <button type="button" class="dialog-close" id="detailClose" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button>
 </div>
 <div class="detail-body" id="detailBody"></div>
+<div class="fv2-actions" id="detailActions" hidden></div>
 </dialog>
 
 <script>
@@ -1094,6 +1121,9 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     var detailBody = document.getElementById('detailBody');
     var detailSub = document.getElementById('detailSub');
     var detailClose = document.getElementById('detailClose');
+    var detailActions = document.getElementById('detailActions');
+    var lastTrigger = null;
+    var lastPage = 1;
     var printBtn = document.getElementById('printBtn');
     var controller = null;
     var csrfToken = <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>;
@@ -1125,11 +1155,11 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         return show(value);
     }
 
-    function stacked(bnValue, enValue) {
+    function stacked(bnValue, enValue, enLabel) {
         var html = '<span class="fv2-stack">' + esc(show(bnValue)) + '</span>';
         var en = String(enValue === null || enValue === undefined ? '' : enValue).trim();
         if (en !== '' && en !== 'N/A') {
-            html += '<span class="fv2-sub">' + esc(en) + '</span>';
+            html += '<span class="fv2-sub">' + (enLabel ? '<span class="fv2-sub-label">' + esc(enLabel) + ' — </span>' : '') + esc(en) + '</span>';
         }
         return html;
     }
@@ -1222,11 +1252,19 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         pagerBtns.innerHTML = html;
     }
 
+    function showEmptyState(isError, message) {
+        body.innerHTML = '';
+        emptyBox.hidden = false;
+        emptyBox.className = 'fx-empty-state' + (isError ? ' err' : '');
+        emptyBox.innerHTML = '<span class="fx-es-ic"><span class="mi" aria-hidden="true">' + (isError ? 'error' : 'search_off') + '</span></span>'
+            + '<span class="fx-es-title">' + (isError ? 'অনুসন্ধান সম্পন্ন হয়নি' : 'কোনো রেকর্ড পাওয়া যায়নি') + '</span>'
+            + '<span class="fx-es-sub">' + esc(message) + '</span>'
+            + '<span class="fx-es-actions"><button type="button" class="btn btn-main" data-retry="1"><span class="mi" aria-hidden="true">refresh</span>আবার চেষ্টা করুন</button></span>';
+    }
+
     function renderRows(rows) {
         if (!rows.length) {
-            body.innerHTML = '';
-            emptyBox.hidden = false;
-            emptyBox.innerHTML = '<strong>কোনো রেকর্ড পাওয়া যায়নি</strong>অন্য নাম, নিবন্ধন নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।';
+            showEmptyState(false, 'অন্য নাম, নিবন্ধন নম্বর বা তারিখ দিয়ে আবার চেষ্টা করুন।');
             return;
         }
         emptyBox.hidden = true;
@@ -1237,12 +1275,11 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             // the tile itself must be the tap target.
             html += '<tr data-detail="' + index + '" tabindex="0" role="button" aria-label="' + esc(show(r.name_bn)) + ' — বিস্তারিত দেখুন">';
             html += '<td class="app" data-l="নিবন্ধন নম্বর">' + esc(show(r.ubrn)) + '</td>';
-            html += '<td class="name">' + stacked(r.name_bn, r.name_en) + '</td>';
+            html += '<td class="name">' + stacked(r.name_bn, r.name_en, 'নাম (English)') + '</td>';
             html += '<td class="muted" data-l="জন্ম তারিখ">' + esc(bn(show(r.dob))) + '</td>';
-            html += '<td data-l="লিঙ্গ"><span class="fv2-stack">' + esc(genderBn(r.gender)) + '</span>'
-                + (r.gender ? '<span class="fv2-gender-code">' + esc(String(r.gender).toUpperCase()) + '</span>' : '') + '</td>';
-            html += '<td data-l="পিতা">' + stacked(r.father_bn, r.father_en) + '</td>';
-            html += '<td data-l="মাতা">' + stacked(r.mother_bn, r.mother_en) + '</td>';
+            html += '<td data-l="লিঙ্গ"><span class="fv2-stack">' + esc(genderBn(r.gender)) + '</span></td>';
+            html += '<td data-l="পিতা">' + stacked(r.father_bn, r.father_en, 'পিতা (English)') + '</td>';
+            html += '<td data-l="মাতা">' + stacked(r.mother_bn, r.mother_en, 'মাতা (English)') + '</td>';
             html += '<td class="muted" data-l="ওয়ার্ড">' + esc(bn(show(r.ward_no))) + '</td>';
             html += '<td class="muted" data-l="পৃষ্ঠা">' + esc(bn(show(r.page_number))) + '</td>';
             html += '<td><button type="button" class="row-link link-btn" data-detail="' + index + '">বিস্তারিত</button></td>';
@@ -1253,6 +1290,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
     function setLoading(loading) {
         results.classList.toggle('results-loading', loading);
+        results.setAttribute('aria-busy', loading ? 'true' : 'false');
         if (loading) {
             resultMeta.textContent = 'খোঁজা হচ্ছে…';
         }
@@ -1260,6 +1298,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
     function search(page) {
         page = Math.max(1, Number(page) || 1);
+        lastPage = page;
         if (controller) { controller.abort(); }
         controller = new AbortController();
         setLoading(true);
@@ -1291,9 +1330,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         }).catch(function (error) {
             if (error && error.name === 'AbortError') { return; }
             lastResults = [];
-            body.innerHTML = '';
-            emptyBox.hidden = false;
-            emptyBox.innerHTML = '<strong>অনুসন্ধান সম্পন্ন হয়নি</strong>' + esc(error.message || 'আবার চেষ্টা করুন।');
+            showEmptyState(true, error.message || 'আবার চেষ্টা করুন।');
             pager.hidden = true;
             resultTitle.textContent = 'অনুসন্ধানের ফলাফল';
             resultMeta.textContent = 'সমস্যা হয়েছে';
@@ -1323,9 +1360,11 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         return parts.join(' · ');
     }
 
-    function openDetail(index) {
+    function openDetail(index, trigger) {
+        if (dialog.open) { return; }
         var r = lastResults[index];
         if (!r) { return; }
+        lastTrigger = trigger || null;
         detailSub.textContent = 'জন্ম নিবন্ধন নম্বর: ' + show(r.ubrn);
 
         var wardText = show(r.ward_no) === '—' ? '—'
@@ -1340,17 +1379,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             + '<button type="button" class="fv2-copy-btn" id="fv2CopyBrn" data-brn="' + esc(show(r.ubrn)) + '">'
             + '<span class="mi" aria-hidden="true">content_copy</span><span class="fv2-copy-label">নম্বর কপি</span></button></span>'
             + '<div class="fv2-hero-chips">'
-            + '<span class="fv2-chip"><span class="mi" aria-hidden="true">person</span>' + esc(genderBn(r.gender))
-            + (r.gender ? ' · ' + esc(String(r.gender).toUpperCase()) : '') + '</span>'
+            + '<span class="fv2-chip"><span class="mi" aria-hidden="true">person</span>' + esc(genderBn(r.gender)) + '</span>'
             + '<span class="fv2-chip"><span class="mi" aria-hidden="true">cake</span>জন্ম: ' + esc(bn(show(r.dob))) + '</span>'
             + '<span class="fv2-chip"><span class="mi" aria-hidden="true">location_on</span>' + esc(wardText) + '</span>'
             + '</div></div>';
-
-        html += group('person', 'ব্যক্তিগত তথ্য',
-            cell('নাম (বাংলা)', r.name_bn)
-            + cell('Name (English)', r.name_en)
-            + cell('জন্ম তারিখ', r.dob ? bn(r.dob) : '')
-            + cell('লিঙ্গ (বাংলা / English)', genderBn(r.gender) + (r.gender ? ' · ' + String(r.gender).toUpperCase() : '')));
 
         var parentCells = cell('পিতার নাম (বাংলা)', r.father_bn)
             + cell("Father's Name (English)", r.father_en)
@@ -1372,7 +1404,6 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         html += group('assignment', 'নিবন্ধন বিবরণ',
             cell('নিবন্ধন কার্যালয়', r.office_name)
             + cell('নিবন্ধনের তারিখ', r.reg_date ? bn(r.reg_date) : '')
-            + cell('ওয়ার্ড', wardText)
             + cell('কার্যালয়ের ঠিকানা (বাংলা)', r.office_addr_bn, true)
             + cell('Office Address (English)', r.office_addr_en, true)
             + cell('বই নম্বর', r.book_number !== null && r.book_number !== undefined && r.book_number !== '' ? bn(r.book_number) : '')
@@ -1384,18 +1415,22 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         html += '<details class="fv2-json" data-ubrn="' + esc(show(r.ubrn)) + '"><summary>'
             + '<span class="mi" aria-hidden="true">data_object</span>JSON আউটপুট'
             + '<span class="mi fv2-json-chev" aria-hidden="true">expand_more</span></summary>'
+            + '<div class="fv2-json-tools"><button type="button" class="fv2-json-copy" disabled>'
+            + '<span class="mi" aria-hidden="true">content_copy</span><span class="fv2-json-copy-label">JSON কপি</span></button></div>'
             + '<pre>লোড হচ্ছে…</pre></details>';
 
+        detailBody.innerHTML = html;
+        detailBody.scrollTop = 0;
+
         // প্রতিলিপি অটোফিল: one-time token → generator in a new tab.
-        html += '<div class="fv2-actions">'
-            + '<span class="fv2-actions-note">এই রেকর্ডের তথ্য প্রতিলিপি জেনারেটরে অটোফিল করে নতুন ট্যাবে খুলবে। জন্মস্থান হাতে বসাতে হবে।</span>'
+        // Footer lives outside the scroll area so it never covers content.
+        detailActions.innerHTML = '<span class="fv2-actions-note">এই রেকর্ডের তথ্য প্রতিলিপি জেনারেটরে অটোফিল করে নতুন ট্যাবে খুলবে। জন্মস্থান হাতে বসাতে হবে।</span>'
             + '<button type="button" class="fv2-gen-btn" data-gen="v1" data-ubrn="' + esc(show(r.ubrn)) + '">'
             + '<span class="mi" aria-hidden="true">badge</span><span class="fv2-gen-label">প্রতিলিপি V1</span></button>'
             + '<button type="button" class="fv2-gen-btn fv2-gen-v2" data-gen="v2" data-ubrn="' + esc(show(r.ubrn)) + '">'
             + '<span class="mi" aria-hidden="true">card_membership</span><span class="fv2-gen-label">প্রতিলিপি V2</span></button>'
-            + '<span class="fv2-actions-status" role="status" aria-live="polite"></span></div>';
-
-        detailBody.innerHTML = html;
+            + '<span class="fv2-actions-status" role="status" aria-live="polite"></span>';
+        detailActions.hidden = false;
 
         var jsonDetails = detailBody.querySelector('details.fv2-json');
         if (jsonDetails) {
@@ -1403,19 +1438,41 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
                 if (!jsonDetails.open || jsonDetails.dataset.loaded) { return; }
                 jsonDetails.dataset.loaded = '1';
                 var pre = jsonDetails.querySelector('pre');
+                var jsonCopy = jsonDetails.querySelector('.fv2-json-copy');
                 var params = new URLSearchParams();
                 params.set('detail', jsonDetails.getAttribute('data-ubrn') || '');
                 fetch(endpoint(params), { headers: { 'Accept': 'application/json' } })
                     .then(function (response) { return response.json(); })
                     .then(function (data) {
-                        pre.textContent = data && data.ok && data.record_json
-                            ? JSON.stringify(data.record_json, null, 2)
-                            : '—';
+                        var okJson = !!(data && data.ok && data.record_json);
+                        pre.textContent = okJson ? JSON.stringify(data.record_json, null, 2) : '—';
+                        if (jsonCopy) { jsonCopy.disabled = !okJson; }
                     })
                     .catch(function () {
                         jsonDetails.dataset.loaded = '';
                         pre.textContent = 'JSON লোড করা যায়নি। আবার চেষ্টা করুন।';
                     });
+            });
+        }
+
+        var jsonCopyBtn = detailBody.querySelector('.fv2-json-copy');
+        if (jsonCopyBtn) {
+            jsonCopyBtn.addEventListener('click', function () {
+                var pre = detailBody.querySelector('.fv2-json pre');
+                var text = pre ? pre.textContent : '';
+                var label = jsonCopyBtn.querySelector('.fv2-json-copy-label');
+                function done() {
+                    if (label) {
+                        label.textContent = 'কপি হয়েছে';
+                        window.setTimeout(function () { label.textContent = 'JSON কপি'; }, 1600);
+                    }
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+                } else {
+                    fallbackCopy(text);
+                    done();
+                }
             });
         }
 
@@ -1439,10 +1496,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             });
         }
 
-        detailBody.querySelectorAll('.fv2-gen-btn').forEach(function (btn) {
+        detailActions.querySelectorAll('.fv2-gen-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 if (btn.disabled) { return; }
-                var status = detailBody.querySelector('.fv2-actions-status');
+                var status = detailActions.querySelector('.fv2-actions-status');
                 var label = btn.querySelector('.fv2-gen-label');
                 var oldLabel = label ? label.textContent : '';
                 // Open the tab synchronously in the click handler so
@@ -1504,6 +1561,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         } else {
             dialog.setAttribute('open', 'open');
         }
+        if (detailClose) { detailClose.focus(); }
     }
 
     function fallbackCopy(text) {
@@ -1541,6 +1599,10 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         search(1);
     });
 
+    emptyBox.addEventListener('click', function (event) {
+        if (event.target.closest('[data-retry]')) { search(lastPage); }
+    });
+
     pagerBtns.addEventListener('click', function (event) {
         var button = event.target.closest('button[data-page]');
         if (!button || button.disabled) { return; }
@@ -1549,9 +1611,9 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     });
 
     body.addEventListener('click', function (event) {
-        var row = event.target.closest('[data-detail]');
+        var row = event.target.closest('tr[data-detail]');
         if (!row) { return; }
-        openDetail(Number(row.getAttribute('data-detail')));
+        openDetail(Number(row.getAttribute('data-detail')), row);
     });
 
     body.addEventListener('keydown', function (event) {
@@ -1559,11 +1621,18 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         var row = event.target.closest('tr[data-detail]');
         if (!row) { return; }
         event.preventDefault();
-        openDetail(Number(row.getAttribute('data-detail')));
+        openDetail(Number(row.getAttribute('data-detail')), row);
     });
 
     detailClose.addEventListener('click', function () {
         dialog.close();
+    });
+
+    dialog.addEventListener('close', function () {
+        detailActions.hidden = true;
+        detailActions.innerHTML = '';
+        if (lastTrigger && document.contains(lastTrigger)) { lastTrigger.focus(); }
+        lastTrigger = null;
     });
 
     dialog.addEventListener('click', function (event) {

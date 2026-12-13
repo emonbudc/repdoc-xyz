@@ -2766,7 +2766,7 @@ function ff_action_everify_verify(): void
     }
     $rl = repdoc_rate_limit('everify_search', (string)$uid, 50, 3600);
     if (empty($rl['ok'])) {
-        ff_json(['ok' => false, 'message' => 'অনেক বেশি E-Search হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 429);
+        ff_json(['ok' => false, 'message' => 'অনেক বেশি everify হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 429);
     }
     $saved = $_SESSION['ff_everify'] ?? null;
     unset($_SESSION['ff_everify']); // single-use, whatever happens next
@@ -3059,7 +3059,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>পিতার তথ্য</h2></div><div class="card-body">
 <div class="grid2 parent-verify-fields ls-eligible" style="margin-bottom:12px">
 <div class="field ls-brn-field"><span class="bd-sr-only">পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="25" placeholder="পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="পিতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="fatherLocalSearchBtn" data-type="father" aria-label="পিতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="fatherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
-<div class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="পিতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="fatherESearchBtn" data-type="father" aria-label="পিতার E-Search"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">E-Search</span></button></div><span class="ls-status" id="fatherESearchStatus" role="status" aria-live="polite"></span></div>
+<div class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="পিতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="fatherESearchBtn" data-type="father" aria-label="পিতার everify"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">everify</span></button></div><span class="ls-status" id="fatherESearchStatus" role="status" aria-live="polite"></span></div>
 </div>
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">পিতার নাম (বাংলায়) *</span><input name="fatherNameBn" id="fatherNameBn" placeholder="পিতার নাম (বাংলায়) *" required></label>
@@ -3070,7 +3070,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>মাতার তথ্য</h2></div><div class="card-body">
 <div class="grid2 parent-verify-fields ls-eligible" style="margin-bottom:12px">
 <div class="field ls-brn-field"><span class="bd-sr-only">মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="25" placeholder="মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="মাতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="motherLocalSearchBtn" data-type="mother" aria-label="মাতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="motherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
-<div class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="মাতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="motherESearchBtn" data-type="mother" aria-label="মাতার E-Search"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">E-Search</span></button></div><span class="ls-status" id="motherESearchStatus" role="status" aria-live="polite"></span></div>
+<div class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="মাতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="motherESearchBtn" data-type="mother" aria-label="মাতার everify"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">everify</span></button></div><span class="ls-status" id="motherESearchStatus" role="status" aria-live="polite"></span></div>
 </div>
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">মাতার নাম (বাংলায়) *</span><input name="motherNameBn" id="motherNameBn" placeholder="মাতার নাম (বাংলায়) *" required></label>
@@ -3261,7 +3261,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
     <div class="bd-modal" role="dialog" aria-modal="true" aria-labelledby="bdESearchTitle" aria-describedby="bdESearchSub">
         <div class="bd-af-head">
             <span class="bd-af-ic" aria-hidden="true"><span class="mi">travel_explore</span></span>
-            <h3 class="bd-modal-title" id="bdESearchTitle">E-Search</h3>
+            <h3 class="bd-modal-title" id="bdESearchTitle">everify</h3>
         </div>
         <p class="bd-af-sub" id="bdESearchSub">eVerify থেকে নাম আনতে নিচের ক্যাপচাটি লিখুন।</p>
         <div class="es-cap-row">
@@ -3417,7 +3417,7 @@ function esApply(type,j){
     const differs=[[type+'NameBn',j.name_bn],[type+'NameEn',j.name_en]].some(function(pair){const cur=val(pair[0]);return cur&&pair[1]&&cur!==String(pair[1]).trim()});
     if(differs)warnings.push('আগের নাম বদলে যাবে।');
     if(warnings.length&&typeof openActionConfirm==='function'){
-     openActionConfirm({title:'E-Search-এর নাম বসাবেন?',message:warnings.join(' '),goLabel:'নাম বসান',goIcon:'check_circle',icon:'travel_explore',returnFocus:btn},function(){esApply(type,j)});
+     openActionConfirm({title:'everify-এর নাম বসাবেন?',message:warnings.join(' '),goLabel:'নাম বসান',goIcon:'check_circle',icon:'travel_explore',returnFocus:btn},function(){esApply(type,j)});
     }else{
      esApply(type,j);
     }
@@ -3434,9 +3434,9 @@ function esApply(type,j){
     await loadCaptcha();
     return;
    }
-   throw new Error((j&&j.message)||'E-Search করা যায়নি — আবার চেষ্টা করুন।');
+   throw new Error((j&&j.message)||'everify করা যায়নি — আবার চেষ্টা করুন।');
   }catch(e){
-   err.textContent=e.message||'E-Search করা যায়নি — আবার চেষ্টা করুন।';
+   err.textContent=e.message||'everify করা যায়নি — আবার চেষ্টা করুন।';
   }finally{busy=false;setBusy(go,false)}
  }
  function openESearch(btn){
@@ -3448,7 +3448,7 @@ function esApply(type,j){
   if(!dob){esStatus(type,label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন।',false);fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return}
   ctx={type:type,brn:brn,dob:dob,btn:btn};
   lastFocus=btn;
-  document.getElementById('bdESearchTitle').textContent=label+' E-Search';
+  document.getElementById('bdESearchTitle').textContent=label+' everify';
   pop.hidden=false;
   document.body.style.overflow='hidden';
   loadCaptcha();

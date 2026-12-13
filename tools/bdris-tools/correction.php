@@ -2654,7 +2654,7 @@ function cp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=35">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=36">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -3208,7 +3208,7 @@ if ($cpDraftData) { ?>
 </div>
 <div class="claude-pending hidden" id="claudePending" role="status" aria-live="polite">
 <p class="claude-pending-head"><span class="mi" aria-hidden="true">photo_library</span>Muse থেকে ছবি এসেছে — নিশ্চিত করুন</p>
-<p class="claude-pending-note">ইস্যু সম্পর্কিত সব ফাইল Muse পাঠিয়েছে, এখনো সংযুক্তি হিসেবে ওঠেনি। প্রতিটি কার্ডে ধরনের নাম দেখা যাচ্ছে (ধরন ফর্মের তালিকা থেকে মিলিয়ে বাছাই করা)। থাম্বনেইলে চাপ দিলে বড় ছবি দেখা যাবে, ভুল ছবি থাকলে বাদ দিন।</p>
+<p class="claude-pending-note">ইস্যু সম্পর্কিত সব ফাইল Muse পাঠিয়েছে, এখনো সংযুক্তি হিসেবে ওঠেনি। প্রতিটি কার্ডে সংযুক্তির ধরন বদলানো যাবে (প্রাথমিক বাছাই ফর্মের তালিকা থেকে মিলিয়ে করা)। থাম্বনেইলে চাপ দিলে বড় ছবি দেখা যাবে, ভুল ছবি থাকলে বাদ দিন।</p>
 <div class="claude-thumbs" id="claudeThumbs"></div>
 <button type="button" class="btn btn-main claude-confirm" id="claudeConfirmBtn"><span class="mi" aria-hidden="true">check_circle</span><span id="claudeConfirmText">সব ছবি নিশ্চিত করুন</span></button>
 </div>
@@ -3393,7 +3393,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 .err-pop-btn{width:100%}
 </style>
 <script src="assets/bd-csrf.js?v=1"></script>
-<script src="assets/claude-draft.js?v=6"></script>
+<script src="assets/claude-draft.js?v=7"></script>
 <script src="assets/bdris-drafts.js?v=2"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
@@ -4903,7 +4903,7 @@ function cpAfBuildFields(p,currents){
        does captcha+search); after the record loads, only fields
        differing from the current record fill (autofill diff rule).
        Gender/nationality never come from Muse. */
-    var cdDraftId = 0, cdFiles = [], cdApplying = false;
+    var cdDraftId = 0, cdFiles = [], cdApplying = false, cdTypeChoice = {};
     function cdBn(v) { return String(v).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(Number(d)); }); }
     function cdBanner(msg) {
         var b = document.getElementById('claudeBanner'), t = document.getElementById('claudeBannerText');
@@ -4942,6 +4942,7 @@ function cpAfBuildFields(p,currents){
                 ClaudeDraft.reject(f.id).then(function (j) {
                     if (!j || !j.ok) throw new Error((j && j.message) || 'বাদ দেওয়া যায়নি');
                     cdFiles = cdFiles.filter(function (x) { return x.id !== f.id; });
+                    delete cdTypeChoice[f.id];
                     cdRenderPending(); cpToast('ছবিটি বাদ দেওয়া হয়েছে');
                 }).catch(function (e) {
                     rej.disabled = false; rej.classList.remove('btn-busy');
@@ -4949,10 +4950,18 @@ function cpAfBuildFields(p,currents){
                 });
             });
             cap.appendChild(rej); wrap.appendChild(cap);
-            var picked = ClaudeDraft.pickType(cdTypeOptions(), f.slot, 'correction');
-            var typeLine = document.createElement('div'); typeLine.className = 'claude-thumb-type';
-            typeLine.textContent = picked ? ('ধরন: ' + picked.name) : 'ধরন: মেলেনি — বাদ দিয়ে আবার পাঠান';
-            wrap.appendChild(typeLine); box.appendChild(wrap);
+            /* Owner order 2026-12-13: deterministic pick is the
+               initial selection; the type can be changed on the
+               card and the changed type is what confirm sends. */
+            var typeSel = ClaudeDraft.buildTypeSelect(cdTypeOptions(), f.slot, 'correction',
+                cdTypeChoice[f.id], f.label, function (id) { cdTypeChoice[f.id] = id; });
+            if (typeSel) wrap.appendChild(typeSel);
+            else {
+                var typeLine = document.createElement('div'); typeLine.className = 'claude-thumb-type';
+                typeLine.textContent = 'ধরন: মেলেনি — বাদ দিয়ে আবার পাঠান';
+                wrap.appendChild(typeLine);
+            }
+            box.appendChild(wrap);
         });
         var ct = document.getElementById('claudeConfirmText');
         if (ct) ct.textContent = 'সব ছবি নিশ্চিত করুন (' + cdBn(pending.length) + 'টি)';
@@ -5049,7 +5058,7 @@ function cpAfBuildFields(p,currents){
                 });
             },
             onCreated: function (id) {
-                cdDraftId = id; cdFiles = []; cdRenderPending();
+                cdDraftId = id; cdFiles = []; cdTypeChoice = {}; cdRenderPending();
                 var hid = document.getElementById('cpClaudeDraftId');
                 if (hid) hid.value = String(id);
                 if (window.BdDrafts) BdDrafts.setCurrent(id, Math.floor(Date.now() / 1000));
@@ -5072,11 +5081,11 @@ function cpAfBuildFields(p,currents){
             if (!pending.length) { cpToast('নিশ্চিত করার মতো ছবি নেই', true); return; }
             var opts = cdTypeOptions(), types = {}, missing = false;
             pending.forEach(function (f) {
-                var picked = ClaudeDraft.pickType(opts, f.slot, 'correction');
+                var picked = ClaudeDraft.chosenType(opts, f.slot, 'correction', cdTypeChoice[f.id]);
                 if (!picked) missing = true;
                 else types[String(f.id)] = picked.id;
             });
-            if (missing) { showErrPop('কোনো ছবির সংযুক্তির ধরন মেলেনি — ওই ছবি বাদ দিয়ে আবার চেষ্টা করুন'); return; }
+            if (missing) { showErrPop('কোনো ছবির সংযুক্তির ধরন মেলেনি — কার্ডে ধরন নির্বাচন করুন, না হলে ওই ছবি বাদ দিন'); return; }
             confirmBtn.disabled = true; confirmBtn.classList.add('btn-busy');
             var fd = new FormData(form);
             fd.delete('attachmentFile'); fd.delete('otp');

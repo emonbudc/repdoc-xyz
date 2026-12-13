@@ -2263,7 +2263,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=37">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=38">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -3089,7 +3089,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <div id="typeHint" class="notice hidden"></div>
 <div class="claude-pending hidden" id="claudePending" role="status" aria-live="polite">
 <p class="claude-pending-head"><span class="mi" aria-hidden="true">photo_library</span>Muse থেকে ছবি এসেছে — নিশ্চিত করুন</p>
-<p class="claude-pending-note">থাম্বনেইল দেখে নিন ছবি ঠিক ঘরে আছে কি না। ভুল থাকলে ওই ছবি বাদ দিন। নিশ্চিত করলে ছবি সংযুক্তি হিসেবে উঠবে।</p>
+<p class="claude-pending-note">থাম্বনেইল দেখে নিন ছবি ঠিক ঘরে আছে কি না। প্রতিটি কার্ডে সংযুক্তির ধরন বদলানো যাবে। ভুল ছবি থাকলে বাদ দিন। নিশ্চিত করলে ছবি সংযুক্তি হিসেবে উঠবে।</p>
 <div class="claude-thumbs" id="claudeThumbs"></div>
 <button type="button" class="btn btn-main claude-confirm" id="claudeConfirmBtn"><span class="mi" aria-hidden="true">check_circle</span><span id="claudeConfirmText">সব ছবি নিশ্চিত করুন</span></button>
 </div>
@@ -3279,7 +3279,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 
 <script src="assets/bd-csrf.js?v=1"></script>
 <script src="assets/bdris-drafts.js?v=3"></script>
-<script src="assets/claude-draft.js?v=6"></script>
+<script src="assets/claude-draft.js?v=7"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
@@ -4267,7 +4267,7 @@ if(window.BdDrafts){
    auto-verify for 2013+, files wait as thumbnails for one confirm. */
 if(window.ClaudeDraft){
  const CD_CSRF=<?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>;
- let cdDraftId=0,cdFiles=[],cdApplying=false;
+ let cdDraftId=0,cdFiles=[],cdApplying=false,cdTypeChoice={};
  const cdBn=function(v){return String(v).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(Number(d))})};
  function cdAckKey(st){return 'claudeAck_'+cdDraftId+'_'+String(st.data_received_at||'')}
  function cdBanner(msg){
@@ -4304,17 +4304,22 @@ if(window.ClaudeDraft){
     try{
      const j=await ClaudeDraft.reject(f.id);
      if(!j||!j.ok)throw new Error((j&&j.message)||'বাদ দেওয়া যায়নি');
-     cdFiles=cdFiles.filter(function(x){return x.id!==f.id});
+     cdFiles=cdFiles.filter(function(x){return x.id!==f.id});delete cdTypeChoice[f.id];
      cdRenderPending();toast('ছবিটি বাদ দেওয়া হয়েছে');
     }catch(e){setBusy(rej,false);toast(e.message||'বাদ দেওয়া যায়নি',true)}
    });
    cap.appendChild(rej);wrap.appendChild(cap);
-   /* Group B-2: show which attachment type this photo will be
-      confirmed as, so the owner sees it before confirming. */
-   const picked=ClaudeDraft.pickType(cdTypeOptions(),f.slot);
-   const typeLine=document.createElement('div');typeLine.className='claude-thumb-type';
-   typeLine.textContent=picked?('ধরন: '+picked.name):(dobValue('dob')?'ধরন: নিশ্চিত করার সময় আনা হবে':'ধরন: জন্ম তারিখ দিলে আসবে');
-   wrap.appendChild(typeLine);box.appendChild(wrap);
+   /* Group B-2 + owner order 2026-12-13: the deterministic pick
+      is the initial selection, but the owner can change the
+      attachment type on the card before confirming. */
+   const typeSel=ClaudeDraft.buildTypeSelect(cdTypeOptions(),f.slot,null,cdTypeChoice[f.id],f.label,function(id){cdTypeChoice[f.id]=id});
+   if(typeSel)wrap.appendChild(typeSel);
+   else{
+    const typeLine=document.createElement('div');typeLine.className='claude-thumb-type';
+    typeLine.textContent=dobValue('dob')?'ধরন: নিশ্চিত করার সময় আনা হবে':'ধরন: জন্ম তারিখ দিলে আসবে';
+    wrap.appendChild(typeLine);
+   }
+   box.appendChild(wrap);
   });
   const ct=document.getElementById('claudeConfirmText');
   if(ct)ct.textContent='সব ছবি নিশ্চিত করুন ('+cdBn(pending.length)+'টি)';
@@ -4377,7 +4382,7 @@ if(window.ClaudeDraft){
     returnFocus:document.getElementById('claudeSendBtn')
    },function(){retry()});
   },
-  onCreated:function(id){cdDraftId=id;cdFiles=[];cdRenderPending();
+  onCreated:function(id){cdDraftId=id;cdFiles=[];cdTypeChoice={};cdRenderPending();
    if(window.BdDrafts)BdDrafts.setCurrent(id,Math.floor(Date.now()/1000));},
   onReceived:function(st,first){cdDraftId=Number(st.draft_id)||cdDraftId;cdHandleStatus(st,first)},
   onCancelled:function(){toast('লিংক বাতিল করা হয়েছে')},
@@ -4410,7 +4415,11 @@ if(window.ClaudeDraft){
   if(!pending.length){toast('নিশ্চিত করার মতো ছবি নেই',true);return}
   const cdPick=function(){
    const opts=cdTypeOptions();
-   return{opts:opts,person:ClaudeDraft.pickType(opts,'person'),father:ClaudeDraft.pickType(opts,'father'),mother:ClaudeDraft.pickType(opts,'mother')};
+   const forSlot=function(slot){
+    const f=pending.filter(function(x){return x.slot===slot})[0];
+    return ClaudeDraft.chosenType(opts,slot,null,f?cdTypeChoice[f.id]:0);
+   };
+   return{opts:opts,person:forSlot('person'),father:forSlot('father'),mother:forSlot('mother')};
   };
   const cdMissing=function(p){
    return (pending.some(function(f){return f.slot==='person'})&&!p.person)
@@ -4428,6 +4437,7 @@ if(window.ClaudeDraft){
    setBusy(cdConfirmBtn,true);
    try{await loadTypes()}catch(e){}
    setBusy(cdConfirmBtn,false);
+   cdRenderPending();
    picked=cdPick();
   }
   const person=picked.person,father=picked.father,mother=picked.mother;

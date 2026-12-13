@@ -328,9 +328,72 @@
     return best;
   }
 
+  /* Owner type change (2026-12-13): the deterministic pick is
+     only the initial selection on the pending thumbnail card —
+     the owner may change it to any type in the form's loaded
+     attachment-type list, and the changed type is what the
+     confirm upload sends. A chosen id that is no longer in the
+     loaded list (types reloaded for another dob) falls back to
+     the deterministic pick, never to an out-of-list value; the
+     server still validates against its own list
+     (required_types / correction-types.php). */
+  function chosenType(options, slot, kind, chosenId) {
+    var want = Number(chosenId) || 0;
+    if (want) {
+      var hit = null;
+      (options || []).forEach(function (o) {
+        if (Number(o && o.id) === want && String((o && o.name) || '').trim()) {
+          hit = { id: want, name: String(o.name).trim() };
+        }
+      });
+      if (hit) return hit;
+    }
+    return pickType(options, slot, kind);
+  }
+
+  /* Build the per-thumbnail type <select> from the loaded type
+     list. Returns null when the list is empty (types not loaded
+     yet) so the caller keeps its plain-text note instead. */
+  function buildTypeSelect(options, slot, kind, chosenId, label, onChange) {
+    var opts = (options || []).filter(function (o) {
+      return Number(o && o.id) && String((o && o.name) || '').trim();
+    });
+    if (!opts.length) return null;
+    var current = chosenType(opts, slot, kind, chosenId);
+    var wrap = document.createElement('label');
+    wrap.className = 'claude-thumb-type-wrap';
+    var cap = document.createElement('span');
+    cap.className = 'claude-thumb-type-cap';
+    cap.textContent = 'সংযুক্তির ধরন';
+    wrap.appendChild(cap);
+    var sel = document.createElement('select');
+    sel.className = 'claude-thumb-type-select';
+    sel.setAttribute('aria-label', (label || 'ছবি') + ' — সংযুক্তির ধরন বদলান');
+    if (!current) {
+      var ph = document.createElement('option');
+      ph.value = '';
+      ph.textContent = 'ধরন নির্বাচন করুন';
+      sel.appendChild(ph);
+    }
+    opts.forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = String(Number(o.id));
+      op.textContent = String(o.name).trim();
+      sel.appendChild(op);
+    });
+    sel.value = current ? String(current.id) : '';
+    sel.addEventListener('change', function () {
+      if (onChange) onChange(Number(sel.value) || 0);
+    });
+    wrap.appendChild(sel);
+    return wrap;
+  }
+
   window.ClaudeDraft = {
     init: init,
     pickType: pickType,
+    chosenType: chosenType,
+    buildTypeSelect: buildTypeSelect,
     create: function (opts) {
       create(cfg && cfg.buttonId ? document.getElementById(cfg.buttonId) : null, opts);
     },

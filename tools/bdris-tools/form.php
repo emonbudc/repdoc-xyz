@@ -920,6 +920,18 @@ function ff_action_types(string $sid, array $state): array
     return ['ok' => true, 'items' => $items, 'required' => $ids];
 }
 
+
+function ff_parent_age_warning(string $label, string $parentDob, string $childDob): string
+{
+    $pd = ff_date($parentDob); $cd = ff_date($childDob);
+    if ($pd === '' || $cd === '') return '';
+    [$d1,$m1,$y1]=array_map('intval',explode('/',$pd));
+    [$d2,$m2,$y2]=array_map('intval',explode('/',$cd));
+    $age=$y2-$y1; if ($m2<$m1 || ($m2===$m1 && $d2<$d1)) $age--;
+    if ($age>=18) return '';
+    return $label.' নিবন্ধিত জন্ম তারিখ '.$pd.' — শিশুর জন্মের সময় বয়স ১৮ বছরের কম, তাই আবেদন গ্রহণ (receive) হবে না। আগে '.$label.' জন্ম তারিখ সংশোধন করে বয়স ১৮ বা বেশি করতে হবে।';
+}
+
 function ff_action_parent_info(string $sid, array $state): array
 {
     $in = ff_input();
@@ -991,11 +1003,18 @@ function ff_action_parent_info(string $sid, array $state): array
     }
     $nameBn = trim((string)($p['personNameBn'] ?? ''));
     $nameEnOut = trim((string)($p['personNameEn'] ?? ''));
+    $regDob = '';
+    foreach (['personBirthDate','personDob','dob','birthDate'] as $k) {
+        if (!empty($p[$k])) { $regDob = ff_date((string)$p[$k]); if ($regDob !== '') break; }
+    }
+    if ($regDob === '') $regDob = $dob; // matched record: entered DOB is registered DOB
     return [
         'ok' => true,
         'message' => $label . ' তথ্য যাচাই হয়েছে',
         'nameBn' => $nameBn,
         'nameEn' => $nameEnOut,
+        'registeredDob' => $regDob,
+        'ageWarning' => ff_parent_age_warning($label, $regDob, $childDob),
     ];
 }
 
@@ -1562,6 +1581,10 @@ function ff_action_send_otp(string $sid, array $state): array
         return ['ok' => false, 'error' => 'server_down', 'message' => 'BDRIS সার্ভার সাময়িকভাবে ডাউন আছে। OTP পাঠানো যাচ্ছে না — অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।'];
     }
     $in = ff_input();
+    foreach ([['পিতার','fatherDob'],['মাতার','motherDob']] as [$lbl,$key]) {
+        $w = ff_parent_age_warning($lbl, ff_val($in,$key), ff_val($in,'childDob'));
+        if ($w !== '') return ['ok'=>false,'message'=>$w];
+    }
     $c = ff_otp_context($in);
     if (isset($c['error'])) {
         return ['ok' => false, 'message' => $c['error']];
@@ -1794,6 +1817,10 @@ function ff_action_submit(string $sid, array $state): array
     }
     if ($fatherFullBn === '' || $fatherFullEn === '' || $motherFullBn === '' || $motherFullEn === '') {
         $addError('fatherNameBn', 'পিতা ও মাতার নাম (বাংলা ও ইংরেজি) দিন');
+    }
+    foreach ([['পিতার',$fatherDob,'fatherDob'],['মাতার',$motherDob,'motherDob']] as [$lbl,$pdob,$fld]) {
+        $w = ff_parent_age_warning($lbl, (string)$pdob, (string)$dob);
+        if ($w !== '') $addError($fld, $w);
     }
     if ($geoDiv <= 0 || $geoDist <= 0 || $geoCity <= 0) {
         $addError('voterArea', 'বিভাগ, জেলা ও উপজেলা নির্বাচন করুন');
@@ -3089,7 +3116,7 @@ function dobValue(id){const d=enDigits(val(id));return /^\d{2}\/\d{2}\/\d{4}$/.t
 function parentVerifyAllowed(){const d=dobValue('dob');if(!d)return false;return Number(d.split('/')[2])>=2013}
 function toggleVerifyButtons(){const on=parentVerifyAllowed();$$('.verify-btn').forEach(function(b){b.classList.toggle('hidden',!on);b.disabled=!on});$$('.parent-verify-fields').forEach(function(box){box.classList.toggle('hidden',!on);Array.prototype.forEach.call(box.querySelectorAll('input'),function(inp){inp.disabled=!on})})}
 function resetVerifyButton(type){const b=document.getElementById(type+'VerifyBtn');if(!b)return;b.classList.remove('is-done');b.textContent='যাচাই'}
-async function verifyParent(btn,opts){opts=opts||{};let errMsg='';let okMsg='';const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(btn.disabled)return{ok:false,message:''};if(!parentVerifyAllowed()){fieldError('dob','শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে');return{ok:false,message:'শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে'}}if(ubrn.length!==17){fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return{ok:false,message:label+' ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন'}}if(!dob){fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return{ok:false,message:label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন'}}if(!nameEn){fieldError(type+'NameEn',label+' নাম ইংরেজিতে দিন');return{ok:false,message:label+' নাম ইংরেজিতে দিন'}}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;['NameBn','NameEn'].forEach(function(sfx){const e=document.getElementById(type+sfx);if(e){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});updateNames();if(typeof updateReview==='function')updateReview();if(typeof scheduleDraft==='function')scheduleDraft();okMsg=j.message||label+' তথ্য যাচাই হয়েছে';if(!opts.quiet)toast(okMsg);done=true}catch(e){const fid=/জন্ম তারিখ/.test(e.message)?type+'Dob':(/নাম/.test(e.message)?type+'NameEn':type+'Ubrn');errMsg=e.message;showFieldErrors([e.message],[fid],{focus:false});if(!opts.quiet)showFormError(e.message)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}return{ok:done,message:done?okMsg:errMsg}}
+async function verifyParent(btn,opts){opts=opts||{};let errMsg='';let okMsg='';const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(btn.disabled)return{ok:false,message:''};if(!parentVerifyAllowed()){fieldError('dob','শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে');return{ok:false,message:'শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে'}}if(ubrn.length!==17){fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return{ok:false,message:label+' ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন'}}if(!dob){fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return{ok:false,message:label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন'}}if(!nameEn){fieldError(type+'NameEn',label+' নাম ইংরেজিতে দিন');return{ok:false,message:label+' নাম ইংরেজিতে দিন'}}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;['NameBn','NameEn'].forEach(function(sfx){const e=document.getElementById(type+sfx);if(e){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});updateNames();if(typeof updateReview==='function')updateReview();if(typeof scheduleDraft==='function')scheduleDraft();okMsg=j.message||label+' তথ্য যাচাই হয়েছে';if(j.ageWarning){fieldError(type+'Dob',j.ageWarning);showFormError(j.ageWarning)}else if(!opts.quiet)toast(okMsg);done=true}catch(e){const fid=/জন্ম তারিখ/.test(e.message)?type+'Dob':(/নাম/.test(e.message)?type+'NameEn':type+'Ubrn');errMsg=e.message;showFieldErrors([e.message],[fid],{focus:false});if(!opts.quiet)showFormError(e.message)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}return{ok:done,message:done?okMsg:errMsg}}
 $$('.verify-btn').forEach(function(btn){btn.addEventListener('click',function(){verifyParent(btn)})});
 ['fatherUbrn','fatherDob','fatherNameEn','motherUbrn','motherDob','motherNameEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){resetVerifyButton(id.indexOf('father')===0?'father':'mother')})});
 $('#dob').addEventListener('input',toggleVerifyButtons);
@@ -3340,7 +3367,7 @@ $('#voterArea').addEventListener('change',applyVoterArea);
 
 function setBusy(btn,on){if(!btn)return;btn.disabled=on;btn.classList.toggle('btn-busy',on);btn.setAttribute('aria-busy',on?'true':'false');if(on){if(!btn.dataset.old)btn.dataset.old=btn.innerHTML;btn.textContent='অপেক্ষা করুন…'}else if(btn.dataset.old){btn.innerHTML=btn.dataset.old;delete btn.dataset.old}}
 function otpNames(){return {'personInfoForBirth.personNameBn':fullName('personFirstBn','personLastBn'),'personInfoForBirth.personNameEn':fullName('personFirstEn','personLastEn'),'personInfoForBirth.father.personNameBn':val('fatherNameBn'),'personInfoForBirth.father.personNameEn':val('fatherNameEn'),'personInfoForBirth.mother.personNameBn':val('motherNameBn'),'personInfoForBirth.mother.personNameEn':val('motherNameEn')}}
-function otpPayload(){return {phone:val('phone'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
+function otpPayload(){return {fatherDob:val('fatherDob'),motherDob:val('motherDob'),childDob:val('dob'),phone:val('phone'),relation:val('relationWithApplicant'),applicantName:val('applicantName'),applicantBrn:val('applicantBrn'),applicantDob:val('applicantDob'),officeAddressType:'BIRTHPLACE',geoLocationId:Number(val('geoLocationId')),geoCity:Number(val('geoCity')),geoUnion:Number(val('geoUnion')),geoWard:Number(val('geoWard')),names:otpNames()}}
 let verified=<?php echo $ffVerified ? 'true' : 'false'; ?>;
 let verifiedLocation=<?php echo (int)($ffState['verified_location'] ?? 0); ?>;
 let verifiedPhone=<?php echo json_encode((string)preg_replace('/\D+/', '', (string)($ffState['otp_phone'] ?? ''))); ?>;
@@ -3380,8 +3407,10 @@ function otpVerifyError(e){
  if(/আবেদনকারী/.test(msg)){fieldError('applicantName',msg);return}
  fieldError('otp',msg);
 }
+
+function parentAgeWarning(){const cd=dobValue('dob');if(!cd)return'';const cp=cd.split('/').map(Number);for(const t of ['father','mother']){const pd=dobValue(t+'Dob');if(!pd)continue;const pp=pd.split('/').map(Number);let age=cp[2]-pp[2];if(cp[1]<pp[1]||(cp[1]===pp[1]&&cp[0]<pp[0]))age--;if(age<18){const label=t==='father'?'পিতার':'মাতার';const msg=label+' নিবন্ধিত জন্ম তারিখ '+pd+' — শিশুর জন্মের সময় বয়স ১৮ বছরের কম, তাই আবেদন গ্রহণ (receive) হবে না। আগে '+label+' জন্ম তারিখ সংশোধন করে বয়স ১৮ বা বেশি করতে হবে।';fieldError(t+'Dob',msg);showFormError(msg);return msg}}return''}
 $('#sendOtpBtn').addEventListener('click',async function(){
- if(this.disabled||!requireBasic())return;
+ if(this.disabled||!requireBasic()||parentAgeWarning())return;
  const b=this;setBusy(b,true);
  try{
   await saveApplicantDefault();

@@ -155,6 +155,10 @@ if (!function_exists('bd_field_whitelist')) {
                 'birthPlaceCorrection', 'birthPlaceWard', 'birthPlaceVillage',
                 'birthPlaceVillageBn', 'birthPlaceVillageEn',
                 'permPresentCorrection', 'permWard', 'permVillage', 'permVillageBn', 'permVillageEn',
+                // Muse correction marker + village note (form
+                // diff-filters corrected fields, then autosave
+                // drops these — not form fields).
+                'claudeCorrection', 'claudeVillageUnmatched',
             ];
         }
         return [

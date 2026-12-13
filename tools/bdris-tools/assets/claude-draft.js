@@ -110,12 +110,18 @@
     }).catch(function () { busy = false; });
   }
 
-  function create(btn) {
+  var NOTE_BIRTH = 'নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি এই খসড়ায় পাঠিয়ে দেবে। সংযুক্তি হবে আবেদনকারীর কাগজ (চিকিৎসক কর্তৃক ধরনে), পিতা ও মাতার ছবি।';
+  var NOTE_CORRECTION = 'নতুন সংশোধন খসড়া তৈরি হয়েছে। এই লিংকটি WhatsApp-এ Muse-কে পাঠান — /update দিয়ে বর্তমান নিবন্ধনসহ ইস্যু সম্পর্কিত সব কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ, সঠিক তথ্য ও ফাইল এই খসড়াতেই পাঠাবে। লিংক দিয়ে পুরনো তথ্য পড়া যাবে না।';
+  function create(btn, opts) {
     if (creating) return;
     creating = true;
     setBusy(btn, true);
     receivedOnce = false;
-    api('claude_create', {}).then(function (j) {
+    opts = opts || {};
+    var kind = opts.kind || (cfg && cfg.kind) || 'birth';
+    var payload = { kind: kind };
+    if (opts.draftId) payload.draft_id = String(opts.draftId);
+    api('claude_create', payload).then(function (j) {
       creating = false;
       setBusy(btn, false);
       if (!j || !j.ok) {
@@ -126,7 +132,7 @@
            disabled answers are final, no retry button for those. */
         var msg = (j && j.message) || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন';
         var finalCode = j && (j.code === 'limit' || j.code === 'disabled');
-        if (!finalCode && cfg && cfg.onError) cfg.onError(msg, function () { create(btn); });
+        if (!finalCode && cfg && cfg.onError) cfg.onError(msg, function () { create(btn, opts); });
         else toast(msg, true);
         return;
       }
@@ -140,7 +146,9 @@
       if (linkRow) linkRow.classList.toggle('hidden', !url);
       var wrap = countEl ? countEl.closest('.relay-count') : null;
       if (wrap) wrap.classList.remove('relay-expired');
-      setStatus('Muse-এর পাঠানোর অপেক্ষায়… লিংকটি WhatsApp-এ পাঠান');
+      var noteEl=document.getElementById('claudeNote');
+      if(noteEl)noteEl.textContent=(j.kind==='correction'||kind==='correction')?NOTE_CORRECTION:NOTE_BIRTH;
+      setStatus(kind==='correction'?'Muse-এর পাঠানোর অপেক্ষায়… তথ্য এলে সার্চের ঘর নিজে থেকে ভরে যাবে':'Muse-এর পাঠানোর অপেক্ষায়… লিংকটি WhatsApp-এ পাঠান');
       if (cfg && cfg.onCount && typeof j.count === 'number') cfg.onCount(j.count, j.limit);
       if (cfg && cfg.onCreated) cfg.onCreated(draftId, j);
       openModal();
@@ -152,7 +160,7 @@
       creating = false;
       setBusy(btn, false);
       var msg = e.message || 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন';
-      if (cfg && cfg.onError) cfg.onError(msg, function () { create(btn); });
+      if (cfg && cfg.onError) cfg.onError(msg, function () { create(btn, opts); });
       else toast(msg, true);
     });
   }
@@ -261,7 +269,7 @@
      hospital paper types. Ties break by shorter name, then
      lower id — same list, same answer, always.
      options: [{id, name}] from the form's loaded type list. */
-  function pickType(options, slot) {
+  function pickType(options, slot, kind) {
     var word = slot === 'father' ? 'পিতা' : 'মাতা';
     var other = slot === 'father' ? 'মাতা' : 'পিতা';
     var enWord = slot === 'father' ? 'father' : 'mother';
@@ -272,7 +280,30 @@
       if (!id || !name) return;
       var low = name.toLowerCase();
       var score = 10;
-      if (slot === 'person') {
+      if (kind === 'correction') {
+        /* Correction type list (correction-types.php): person =
+           the registered person's NID, then SSC/school
+           certificate, then the issue file; extra issue files
+           go to "ইস্যু সম্পর্কিত ফাইল"; father/mother keep the
+           birth-certificate > NID priority below. */
+        if (slot === 'person') {
+          if ((name.indexOf('ব্যক্তি') !== -1 || name.indexOf('ব্যাক্তি') !== -1)
+            && (name.indexOf('জাতীয় পরিচয়') !== -1 || name.indexOf('জাতীয় পরিচয়') !== -1)) score += 100;
+          else if (name.indexOf('এস এস সি') !== -1 || name.indexOf('সার্টিফিকেট') !== -1) score += 80;
+          else if (name.indexOf('ইস্যু সম্পর্কিত') !== -1) score += 60;
+          else return;
+        } else if (String(slot).indexOf('extra') === 0) {
+          if (name.indexOf('ইস্যু সম্পর্কিত') !== -1) score += 100;
+          else return;
+        } else {
+          if (name.indexOf(word) === -1 && low.indexOf(enWord) === -1) return;
+          if (name.indexOf('জন্ম নিবন্ধন') !== -1 || name.indexOf('জন্ম সনদ') !== -1) score += 100;
+          else if (name.indexOf('জাতীয় পরিচয়') !== -1 || name.indexOf('জাতীয় পরিচয়') !== -1
+            || name.indexOf('পরিচয়পত্র') !== -1 || name.indexOf('পরিচয়পত্র') !== -1) score += 60;
+          else return;
+          if (name.indexOf(other) !== -1) score -= 50;
+        }
+      } else if (slot === 'person') {
         if (name.indexOf('চিকিৎসক') !== -1 || low.indexOf('doctor') !== -1
           || low.indexOf('physician') !== -1) score += 100;
         else if (name.indexOf('টিকা') !== -1 || name.indexOf('হাসপাতাল') !== -1
@@ -300,9 +331,10 @@
   window.ClaudeDraft = {
     init: init,
     pickType: pickType,
-    create: function () {
-      create(cfg && cfg.buttonId ? document.getElementById(cfg.buttonId) : null);
+    create: function (opts) {
+      create(cfg && cfg.buttonId ? document.getElementById(cfg.buttonId) : null, opts);
     },
+    createFor: function (btn, opts) { create(btn, opts); },
     status: function (id) {
       return api('claude_status', { draft_id: String(id) });
     },

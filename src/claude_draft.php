@@ -222,7 +222,7 @@ if (!function_exists('md_cleanup')) {
                 if ((int) $fs->fetchColumn() > 0) {
                     continue;
                 }
-                $ds = $db->prepare('SELECT title, payload FROM bdris_drafts WHERE id = ?');
+                $ds = $db->prepare('SELECT title, payload, created_at FROM bdris_drafts WHERE id = ?');
                 $ds->execute([$draftId]);
                 $draft = $ds->fetch(PDO::FETCH_ASSOC);
                 if (!is_array($draft)) {
@@ -231,7 +231,11 @@ if (!function_exists('md_cleanup')) {
                 $payload = json_decode((string) ($draft['payload'] ?? ''), true);
                 $hasData = trim((string) ($draft['title'] ?? '')) !== ''
                     || (is_array($payload) && array_filter($payload, static fn($v) => trim((string) $v) !== '') !== []);
-                if (!$hasData && function_exists('bd_delete')) {
+                /* Only a draft minted WITH this link self-deletes;
+                   a pre-existing draft (drafts-page per-draft link)
+                   is the owner's and stays even when still empty. */
+                $mintedWithLink = strtotime((string) ($draft['created_at'] ?? '')) >= strtotime((string) ($link['created_at'] ?? '')) - 5;
+                if (!$hasData && $mintedWithLink && function_exists('bd_delete')) {
                     bd_delete((int) $link['user_id'], $draftId);
                 }
             }
@@ -246,16 +250,21 @@ if (!function_exists('md_cleanup')) {
 
 if (!function_exists('md_create_link')) {
     /**
-     * Mint a link + its NEW empty birth draft.
+     * Mint a link + its NEW empty draft (birth or correction).
+     * With $existingDraftId (drafts page per-draft button, approved
+     * correction preview) the link feeds that own draft instead —
+     * no new draft is created, so the 50-limit is untouched.
      *
-     * @return array{ok:bool,code:string,raw:string,draft_id:int,expires_at:string,count:int,limit:int}
+     * @return array{ok:bool,code:string,raw:string,draft_id:int,expires_at:string,count:int,limit:int,kind:string}
      */
-    function md_create_link(int $userId): array
+    function md_create_link(int $userId, string $kind = 'birth', int $existingDraftId = 0): array
     {
+        $kind = $kind === 'correction' ? 'correction' : 'birth';
         $fail = static fn(string $code): array => [
             'ok' => false, 'code' => $code, 'raw' => '', 'draft_id' => 0,
             'expires_at' => '', 'count' => function_exists('bd_count') ? bd_count($userId) : 0,
             'limit' => defined('BD_DRAFT_LIMIT') ? BD_DRAFT_LIMIT : 50,
+            'kind' => $kind,
         ];
         if ($userId <= 0 || !function_exists('bd_save')) {
             return $fail('invalid');
@@ -268,11 +277,21 @@ if (!function_exists('md_create_link')) {
             return $fail('unavailable');
         }
         md_cleanup();
-        $saved = bd_save($userId, 'birth', 0, [], '');
-        if (empty($saved['ok']) || empty($saved['draft']['id'])) {
-            return $fail((string) ($saved['code'] ?? 'unavailable'));
+        $createdDraft = false;
+        if ($existingDraftId > 0) {
+            $own = function_exists('bd_get') ? bd_get($userId, $existingDraftId) : null;
+            if (!is_array($own) || (string) ($own['kind'] ?? '') !== $kind) {
+                return $fail('not_found');
+            }
+            $draftId = $existingDraftId;
+        } else {
+            $saved = bd_save($userId, $kind, 0, [], '');
+            if (empty($saved['ok']) || empty($saved['draft']['id'])) {
+                return $fail((string) ($saved['code'] ?? 'unavailable'));
+            }
+            $draftId = (int) $saved['draft']['id'];
+            $createdDraft = true;
         }
-        $draftId = (int) $saved['draft']['id'];
         $raw = bin2hex(random_bytes(32));
         $now = time();
         try {
@@ -283,7 +302,7 @@ if (!function_exists('md_create_link')) {
             ]);
             md_audit($db, (int) $db->lastInsertId(), 'link_created');
         } catch (Throwable $e) {
-            if (function_exists('bd_delete')) {
+            if ($createdDraft && function_exists('bd_delete')) {
                 bd_delete($userId, $draftId);
             }
             return $fail('unavailable');
@@ -291,7 +310,7 @@ if (!function_exists('md_create_link')) {
         return [
             'ok' => true, 'code' => 'created', 'raw' => $raw, 'draft_id' => $draftId,
             'expires_at' => date('Y-m-d H:i:s', $now + MD_LINK_TTL),
-            'count' => bd_count($userId), 'limit' => BD_DRAFT_LIMIT,
+            'count' => bd_count($userId), 'limit' => BD_DRAFT_LIMIT, 'kind' => $kind,
         ];
     }
 }
@@ -344,6 +363,32 @@ if (!function_exists('md_link_live')) {
     }
 }
 
+if (!function_exists('md_sanitize_name')) {
+    /**
+     * Owner name rule (2026-12-13), birth + correction alike:
+     * person/father/mother names never carry punctuation
+     * (. , : - etc.) in Bangla or English — Md. → Md, Mst. → Mst,
+     * hyphens/commas dropped, extra spaces normalized. One
+     * exception (owner correction same day): in a BANGLA name an
+     * English colon becomes the Bangla bisarga — মো: → মোঃ,
+     * মোছা: → মোছাঃ — never dropped.
+     */
+    function md_sanitize_name(string $v, bool $bangla): string
+    {
+        $v = trim($v);
+        if ($bangla) {
+            $v = str_replace([':', '：'], 'ঃ', $v);
+            // Drop punctuation but keep ঃ (U+0983) and letters/marks.
+            $v = preg_replace('/[.,;\/\\\\|()\[\]{}<>"\'`~!@#$%^&*+=_?\x{2010}-\x{2015}\x{0964}\x{0965}-]+/u', ' ', $v) ?? $v;
+            $v = preg_replace('/\s+ঃ/u', 'ঃ', $v) ?? $v;
+            $v = preg_replace('/ঃ{2,}/u', 'ঃ', $v) ?? $v;
+        } else {
+            $v = preg_replace('/[.,:;\/\\\\|()\[\]{}<>"\'`~!@#$%^&*+=_?\x{2010}-\x{2015}-]+/u', ' ', $v) ?? $v;
+        }
+        return trim(preg_replace('/\s+/u', ' ', $v) ?? $v);
+    }
+}
+
 if (!function_exists('md_sanitize_person')) {
     /** One extracted person (autofill box shape), whitelisted + capped. */
     function md_sanitize_person($in): ?array
@@ -355,6 +400,12 @@ if (!function_exists('md_sanitize_person')) {
         foreach (['nameBn', 'nameEn', 'fatherBn', 'fatherEn', 'motherBn', 'motherEn', 'villageBn', 'villageEn'] as $k) {
             $v = $in[$k] ?? '';
             $out[$k] = is_scalar($v) ? mb_substr(trim((string) $v), 0, 200) : '';
+        }
+        foreach (['nameBn', 'fatherBn', 'motherBn'] as $k) {
+            $out[$k] = md_sanitize_name($out[$k], true);
+        }
+        foreach (['nameEn', 'fatherEn', 'motherEn'] as $k) {
+            $out[$k] = md_sanitize_name($out[$k], false);
         }
         $number = preg_replace('/\D+/', '', (string) ($in['number'] ?? '')) ?? '';
         if ($number !== '' && !in_array(strlen($number), [10, 13, 17], true)) {
@@ -727,6 +778,172 @@ if (!function_exists('md_build_fields')) {
     }
 }
 
+if (!function_exists('md_resolve_village_correction')) {
+    /**
+     * Same village rule as birth (father first, mother fallback,
+     * unmatched signal, force re-post) mapped onto the correction
+     * form's address fields: Balua match → office + ward + village
+     * select ids; non-Balua / forced custom → manual addrVillage.
+     */
+    function md_resolve_village_correction(?array $person, ?array $father, ?array $mother, int $officeId, array $existing, array &$fields, array &$notes): array
+    {
+        $info = [
+            'status' => 'none', 'source' => '', 'villageBn' => '', 'villageEn' => '',
+            'ward' => 0,
+            'fatherVillageBn' => trim((string) ($father['villageBn'] ?? '')),
+            'motherVillageBn' => trim((string) ($mother['villageBn'] ?? '')),
+        ];
+        $forced = $person !== null && !empty($person['villageForce'])
+            && (trim((string) $person['villageBn']) !== '' || trim((string) $person['villageEn']) !== '');
+        $candidates = [];
+        if ($forced) {
+            $candidates[] = ['person', trim((string) $person['villageBn']), trim((string) $person['villageEn'])];
+        } else {
+            foreach ([['father', $father], ['mother', $mother]] as [$src, $p]) {
+                if ($p !== null && (trim((string) $p['villageBn']) !== '' || trim((string) $p['villageEn']) !== '')) {
+                    $candidates[] = [$src, trim((string) $p['villageBn']), trim((string) $p['villageEn'])];
+                }
+            }
+        }
+        if ($candidates === []) {
+            return $info;
+        }
+        $fields['office'] = (string) $officeId;
+        if ($officeId !== 1356) {
+            [$src, $bn, $en] = $candidates[0];
+            $fields['addrVillageBn'] = $bn !== '' ? $bn : $en;
+            $fields['addrVillageEn'] = $en !== '' ? $en : $bn;
+            $fields['claudeVillageUnmatched'] = '';
+            $info['status'] = $forced ? 'forced_manual' : 'manual';
+            $info['source'] = $src;
+            $info['villageBn'] = $fields['addrVillageBn'];
+            $info['villageEn'] = $fields['addrVillageEn'];
+            return $info;
+        }
+        foreach ($candidates as [$src, $bn, $en]) {
+            $area = md_match_village($bn, $en);
+            if ($area === null) {
+                continue;
+            }
+            $wardId = md_sonatola_offices()[1356][(int) $area['ward']] ?? (30470 + (int) $area['ward']);
+            $fields['birthPlaceWard'] = (string) $wardId;
+            $fields['birthPlaceVillage'] = (string) $area['id'];
+            $fields['birthPlaceVillageBn'] = (string) $area['bn'];
+            $fields['birthPlaceVillageEn'] = (string) $area['en'];
+            $fields['addrVillageBn'] = '';
+            $fields['addrVillageEn'] = '';
+            $fields['claudeVillageUnmatched'] = '';
+            $info['status'] = $forced ? 'forced_matched' : 'matched';
+            $info['source'] = $src;
+            $info['villageBn'] = (string) $area['bn'];
+            $info['villageEn'] = (string) $area['en'];
+            $info['ward'] = (int) $area['ward'];
+            $notes[] = 'গ্রাম বসেছে: ' . $area['bn'] . ' ('
+                . ($src === 'father' ? 'পিতার তথ্য থেকে' : ($src === 'mother' ? 'মাতার তথ্য থেকে' : 'বেছে নেওয়া')) . ')';
+            return $info;
+        }
+        if ($forced) {
+            [, $bn, $en] = $candidates[0];
+            $fields['addrVillageBn'] = $bn !== '' ? $bn : $en;
+            $fields['addrVillageEn'] = $en !== '' ? $en : $bn;
+            $fields['birthPlaceVillageBn'] = $fields['addrVillageBn'];
+            $fields['birthPlaceVillageEn'] = $fields['addrVillageEn'];
+            $fields['claudeVillageUnmatched'] = '';
+            $info['status'] = 'forced_custom';
+            $info['source'] = 'person';
+            $info['villageBn'] = $fields['addrVillageBn'];
+            $info['villageEn'] = $fields['addrVillageEn'];
+            $notes[] = 'গ্রাম বসেছে (নিজে লেখা): ' . $info['villageBn'];
+            return $info;
+        }
+        $hasVillage = trim((string) ($existing['birthPlaceVillage'] ?? '')) !== ''
+            || trim((string) ($existing['addrVillageBn'] ?? '')) !== '';
+        if ($hasVillage) {
+            $info['status'] = 'kept_existing';
+            return $info;
+        }
+        $parts = [];
+        if ($info['fatherVillageBn'] !== '') {
+            $parts[] = 'পিতার গ্রাম "' . $info['fatherVillageBn'] . '"';
+        }
+        if ($info['motherVillageBn'] !== '') {
+            $parts[] = 'মাতার গ্রাম "' . $info['motherVillageBn'] . '"';
+        }
+        $fields['claudeVillageUnmatched'] = implode(', ', $parts);
+        $info['status'] = 'unmatched';
+        $notes[] = 'village_unmatched: ' . implode(', ', $parts)
+            . ' — বালুয়ার গ্রামের তালিকায় মেলেনি, গ্রাম ফাঁকা রাখা হয়েছে। WhatsApp-এ অপশন দিয়ে বেছে নেওয়া গ্রাম person.villageBn/villageEn + villageForce:true পাঠান';
+        return $info;
+    }
+}
+
+if (!function_exists('md_build_fields_correction')) {
+    /**
+     * Correction twin of md_build_fields(): search identity
+     * (brn + dob the owner searches with after the captcha) plus
+     * the CORRECT values. Gender / nationality / thChild are
+     * never taken from Muse (owner decisions 2026-12-13) — the
+     * form's own guard stays. Diff-vs-current-record filtering
+     * happens when the record is loaded (form side), so the
+     * draft simply carries the correct values.
+     *
+     * @return array{fields:array<string,string>,notes:array<int,string>,village:array}
+     */
+    function md_build_fields_correction(?array $person, ?array $father, ?array $mother, array $search, int $officeId = 1356, array $existing = []): array
+    {
+        $fields = ['claudeCorrection' => '1'];
+        $notes = [];
+        $put = static function (string $id, string $v) use (&$fields): void {
+            if ($v !== '') {
+                $fields[$id] = $v;
+            }
+        };
+        $put('brn', (string) ($search['brn'] ?? ''));
+        $put('dob', (string) ($search['dob'] ?? ''));
+        if (!empty($search['invalid'])) {
+            $notes[] = 'সার্চের নিবন্ধন নম্বর/জন্ম তারিখ সঠিক নয় — বসানো হয়নি';
+        }
+        if ($person !== null) {
+            $put('correctedNameBn', (string) $person['nameBn']);
+            $put('correctedNameEn', (string) $person['nameEn']);
+            $put('correctedDob', (string) $person['dob']);
+            $num = (string) $person['number'];
+            if ($num !== '' && strlen($num) !== 17) {
+                $put('correctedNid', $num);
+            } elseif ($num !== '' && (string) ($search['brn'] ?? '') === '') {
+                // A 17-digit person number IS the registration
+                // number — it doubles as the search identity.
+                $put('brn', $num);
+            }
+            $put('phone', (string) ($person['phone'] ?? ''));
+            if (!empty($person['phoneInvalid'])) {
+                $notes[] = 'মোবাইল নম্বর সঠিক নয় — বসানো হয়নি';
+            }
+            /* Parents skipped ("নেই") or person-only document: the
+               corrected parent names come from the person box
+               (Muse writes the English spelling itself). */
+            if ($father === null || ($father['nameBn'] === '' && $father['nameEn'] === '')) {
+                $put('correctedFatherBn', (string) $person['fatherBn']);
+                $put('correctedFatherEn', (string) $person['fatherEn']);
+            }
+            if ($mother === null || ($mother['nameBn'] === '' && $mother['nameEn'] === '')) {
+                $put('correctedMotherBn', (string) $person['motherBn']);
+                $put('correctedMotherEn', (string) $person['motherEn']);
+            }
+        }
+        if ($father !== null) {
+            $put('correctedFatherBn', (string) $father['nameBn']);
+            $put('correctedFatherEn', (string) $father['nameEn']);
+        }
+        if ($mother !== null) {
+            $put('correctedMotherBn', (string) $mother['nameBn']);
+            $put('correctedMotherEn', (string) $mother['nameEn']);
+        }
+        $village = md_resolve_village_correction($person, $father, $mother, $officeId, $existing, $fields, $notes);
+        return ['fields' => $fields, 'notes' => $notes, 'village' => $village];
+    }
+}
+
 if (!function_exists('md_receive_data')) {
     /**
      * Token-authenticated data intake. Merges the extracted fields
@@ -755,7 +972,27 @@ if (!function_exists('md_receive_data')) {
         if (($payload['person'] ?? null) !== null && $person === null && !empty($payload['person'])) {
             return ['ok' => false, 'code' => 'invalid_person'];
         }
-        if ($person === null && $father === null && $mother === null) {
+        /* Correction search identity: top-level search{brn,dob}
+           (or person.searchBrn/searchDob). An invalid value drops
+           only the search fields with a note, never the payload. */
+        $search = ['brn' => '', 'dob' => '', 'invalid' => false];
+        $searchIn = is_array($payload['search'] ?? null) ? $payload['search'] : [];
+        $rawBrn = (string) ($searchIn['brn'] ?? ($payload['person']['searchBrn'] ?? ''));
+        $rawDob = trim((string) ($searchIn['dob'] ?? ($payload['person']['searchDob'] ?? '')));
+        if ($rawBrn !== '' || $rawDob !== '') {
+            $bnDigits = ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9'];
+            $brn = preg_replace('/\D+/', '', strtr($rawBrn, $bnDigits)) ?? '';
+            $dobOk = $rawDob === '' || (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $rawDob, $dm)
+                && checkdate((int) $dm[2], (int) $dm[1], (int) $dm[3]));
+            if (($rawBrn !== '' && strlen($brn) !== 17) || !$dobOk) {
+                $search['invalid'] = true;
+            } else {
+                $search['brn'] = $brn;
+                $search['dob'] = $rawDob;
+            }
+        }
+        if ($person === null && $father === null && $mother === null
+            && $search['brn'] === '' && $search['dob'] === '' && !$search['invalid']) {
             return ['ok' => false, 'code' => 'invalid'];
         }
         $link = $live['link'];
@@ -766,15 +1003,20 @@ if (!function_exists('md_receive_data')) {
             return ['ok' => false, 'code' => 'not_found'];
         }
         $existing = is_array($draft['fields'] ?? null) ? $draft['fields'] : [];
+        /* Kind comes from the DRAFT row, never the payload — a
+           birth link cannot write correction fields or vice versa. */
+        $kind = (string) ($draft['kind'] ?? 'birth') === 'correction' ? 'correction' : 'birth';
         /* Village matching needs the office: the draft's own
            selection first, then the owner's saved default. */
-        $officeId = (int) ($existing['officeSelect'] ?? 0);
+        $officeId = (int) ($existing[$kind === 'correction' ? 'office' : 'officeSelect'] ?? 0);
         if ($officeId <= 0 || !isset(md_sonatola_offices()[$officeId])) {
             $officeId = md_default_office_id($uid);
         }
-        $built = md_build_fields($person, $father, $mother, (string) ($existing['dob'] ?? ''), $officeId, $existing);
+        $built = $kind === 'correction'
+            ? md_build_fields_correction($person, $father, $mother, $search, $officeId, $existing)
+            : md_build_fields($person, $father, $mother, (string) ($existing['dob'] ?? ''), $officeId, $existing);
         $merged = array_merge($existing, $built['fields']);
-        $saved = bd_save($uid, 'birth', $draftId, $merged, (string) ($draft['office'] ?? ''), (int) ($draft['updated_ts'] ?? 0));
+        $saved = bd_save($uid, $kind, $draftId, $merged, (string) ($draft['office'] ?? ''), (int) ($draft['updated_ts'] ?? 0));
         if (empty($saved['ok'])) {
             return ['ok' => false, 'code' => (string) ($saved['code'] ?? 'unavailable')];
         }
@@ -797,7 +1039,7 @@ if (!function_exists('md_receive_data')) {
             }
         }
         return [
-            'ok' => true, 'code' => 'received', 'draft_id' => $draftId,
+            'ok' => true, 'code' => 'received', 'draft_id' => $draftId, 'kind' => $kind,
             'fields_filled' => count($built['fields']), 'notes' => $built['notes'],
             'supplied' => $supplied, 'village' => $built['village'],
         ];
@@ -886,8 +1128,11 @@ if (!function_exists('md_receive_file')) {
      * ('person' | 'father' | 'mother' — birth has these three;
      * the applicant's paper, e.g. vaccine card, goes to the
      * doctor-certificate attachment type, owner order
-     * 2026-12-12). A repeat upload for the same slot replaces
-     * the pending file.
+     * 2026-12-12). Correction (owner 2026-12-13) takes ALL
+     * issue-related files: the same three plus extra1..extra6.
+     * A repeat upload for the same slot replaces the pending
+     * file; the same image may sit in several slots (person-only
+     * document rule).
      */
     function md_receive_file(string $rawToken, string $slot, string $tmp, int $size): array
     {
@@ -895,7 +1140,14 @@ if (!function_exists('md_receive_file')) {
         if ($live['link'] === null) {
             return ['ok' => false, 'code' => $live['code']];
         }
-        if (!in_array($slot, ['person', 'father', 'mother'], true)) {
+        if (!in_array($slot, ['person', 'father', 'mother', 'extra1', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6'], true)) {
+            return ['ok' => false, 'code' => 'invalid_slot'];
+        }
+        $linkDraft = function_exists('bd_get')
+            ? bd_get((int) $live['link']['user_id'], (int) $live['link']['draft_id']) : null;
+        $draftKind = is_array($linkDraft) && (string) ($linkDraft['kind'] ?? '') === 'correction'
+            ? 'correction' : 'birth';
+        if ($draftKind !== 'correction' && str_starts_with($slot, 'extra')) {
             return ['ok' => false, 'code' => 'invalid_slot'];
         }
         $cap = function_exists('pr_upload_cap') ? pr_upload_cap() : 5 * 1024 * 1024;
@@ -929,7 +1181,14 @@ if (!function_exists('md_receive_file')) {
                 $del = $db->prepare('DELETE FROM bdris_draft_files WHERE id = ?');
                 $del->execute([(int) $old['id']]);
             }
-            $label = $slot === 'person' ? 'আবেদনকারীর কাগজ' : ($slot === 'father' ? 'পিতার জন্ম সনদ / NID' : 'মাতার জন্ম সনদ / NID');
+            if (str_starts_with($slot, 'extra')) {
+                $bnDigits = ['১', '২', '৩', '৪', '৫', '৬'];
+                $label = 'ইস্যু সম্পর্কিত ফাইল ' . ($bnDigits[(int) substr($slot, 5) - 1] ?? '');
+            } elseif ($draftKind === 'correction') {
+                $label = $slot === 'person' ? 'ব্যক্তির কাগজ' : ($slot === 'father' ? 'পিতার কাগজ' : 'মাতার কাগজ');
+            } else {
+                $label = $slot === 'person' ? 'আবেদনকারীর কাগজ' : ($slot === 'father' ? 'পিতার জন্ম সনদ / NID' : 'মাতার জন্ম সনদ / NID');
+            }
             $ins = $db->prepare("INSERT INTO bdris_draft_files (draft_id, user_id, slot, attachment_name, file_path, mime, size, status, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 'muse', ?, ?)");
             $ins->execute([
                 (int) $link['draft_id'], (int) $link['user_id'], $slot, $label,
@@ -974,7 +1233,7 @@ if (!function_exists('md_files_for_draft')) {
             return [];
         }
         try {
-            $st = $db->prepare("SELECT * FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND status IN ('pending','confirmed','attached') ORDER BY CASE slot WHEN 'person' THEN 0 WHEN 'father' THEN 1 ELSE 2 END, id ASC");
+            $st = $db->prepare("SELECT * FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND status IN ('pending','confirmed','attached') ORDER BY CASE slot WHEN 'person' THEN 0 WHEN 'father' THEN 1 WHEN 'mother' THEN 2 ELSE 3 END, slot ASC, id ASC");
             $st->execute([$draftId, $userId]);
             return array_map('md_file_meta', $st->fetchAll(PDO::FETCH_ASSOC) ?: []);
         } catch (Throwable $e) {
@@ -1095,7 +1354,7 @@ if (!function_exists('md_status_for_draft')) {
                 $out['supplied'] = array_values($supplied);
                 // Auto-verify candidates: parent supplied by Muse,
                 // child 2013+, draft holds BRN + DOB + English name.
-                if ($out['data_received_at'] !== '' && function_exists('bd_get')) {
+                if ($out['draft_kind'] === 'birth' && $out['data_received_at'] !== '' && function_exists('bd_get')) {
                     $draft = bd_get($userId, $draftId);
                     $f = is_array($draft['fields'] ?? null) ? $draft['fields'] : [];
                     $year = preg_match('/\/(\d{4})$/', (string) ($f['dob'] ?? ''), $m) ? (int) $m[1] : 0;
@@ -1178,16 +1437,19 @@ if (!function_exists('md_modal_html')) {
      * phone-photo modal on the birth form. Shared by form.php and
      * drafts.php; driven by assets/claude-draft.js.
      */
-    function md_modal_html(): string
+    function md_modal_html(string $kind = 'birth'): string
     {
         $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         $mins = strtr((string) intdiv(MD_LINK_TTL, 60), array_combine(range(0, 9), $bn));
-        return str_replace('__MD_MINS__', $mins, <<<'HTML'
+        $note = $kind === 'correction'
+            ? 'নতুন সংশোধন খসড়া তৈরি হয়েছে। এই লিংকটি WhatsApp-এ Muse-কে পাঠান — /update দিয়ে বর্তমান নিবন্ধনসহ ইস্যু সম্পর্কিত সব কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ, সঠিক তথ্য ও ফাইল এই খসড়াতেই পাঠাবে। লিংক দিয়ে পুরনো তথ্য পড়া যাবে না।'
+            : 'নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি এই খসড়ায় পাঠিয়ে দেবে। সংযুক্তি হবে আবেদনকারীর কাগজ (চিকিৎসক কর্তৃক ধরনে), পিতা ও মাতার ছবি।';
+        return str_replace(['__MD_MINS__', '__MD_NOTE__'], [$mins, $note], <<<'HTML'
 <div class="relay-modal hidden" id="claudeModal" role="dialog" aria-modal="true" aria-labelledby="claudeModalTitle">
 <div class="relay-box wide">
 <div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">auto_awesome</span></span><h3 id="claudeModalTitle">Muse-কে পাঠান</h3><button type="button" class="relay-x" id="claudeModalX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
 <div class="relay-body">
-<p class="claude-note">নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি এই খসড়ায় পাঠিয়ে দেবে। সংযুক্তি হবে আবেদনকারীর কাগজ (চিকিৎসক কর্তৃক ধরনে), পিতা ও মাতার ছবি।</p>
+<p class="claude-note" id="claudeNote">__MD_NOTE__</p>
 <div class="relay-qrcard">
 <div class="relay-qr" id="claudeQr"></div>
 <div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="claudeCount">__MD_MINS__:০০</b></div>

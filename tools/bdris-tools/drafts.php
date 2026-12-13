@@ -105,7 +105,8 @@ if ($drAction !== '') {
     }
     if ($drAction === 'claude_create') {
         // New empty draft + one-draft Muse link (15 minutes).
-        $res = function_exists('md_create_link') ? md_create_link($drUid) : ['ok' => false, 'code' => 'unavailable'];
+        $drKind = (string) ($_POST['kind'] ?? 'birth') === 'correction' ? 'correction' : 'birth';
+        $res = function_exists('md_create_link') ? md_create_link($drUid, $drKind, (int) ($_POST['draft_id'] ?? 0)) : ['ok' => false, 'code' => 'unavailable'];
         if (empty($res['ok'])) {
             $msg = match ((string) ($res['code'] ?? '')) {
                 'limit' => '৫০টি খসড়া পূর্ণ — নতুন খসড়ার আগে পুরনো একটি মুছুন।',
@@ -124,7 +125,7 @@ if ($drAction !== '') {
         dr_json([
             'ok' => true, 'draft_id' => (int) $res['draft_id'], 'url' => $url,
             'qr_svg' => function_exists('pr_qr_svg') ? pr_qr_svg($url) : '',
-            'expires_at' => (string) $res['expires_at'], 'ttl' => MD_LINK_TTL,
+            'expires_at' => (string) $res['expires_at'], 'ttl' => MD_LINK_TTL, 'kind' => (string) ($res['kind'] ?? $drKind),
             'count' => (int) $res['count'], 'limit' => BD_DRAFT_LIMIT,
         ]);
     }
@@ -189,7 +190,7 @@ $drUpdated = bd_bn($drUpdatedDt->format('j') . ' ' . $drBnMonths[(int) $drUpdate
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=32">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=33">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -294,7 +295,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             <button type="button" class="bd-drafts-filter" data-dr-filter="correction">সংশোধন</button>
           </div>
           <?php if (function_exists('md_enabled') && md_enabled()): ?>
-          <button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান</span></button>
+          <button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান (জন্ম)</span></button>
+          <button type="button" class="btn btn-ghost" id="claudeSendCorrBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান (সংশোধন)</span></button>
           <?php endif; ?>
         </div>
         <div class="bd-draft-limit-note" id="drLimitNote" hidden></div>
@@ -397,7 +399,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 </script>
 <script src="assets/bdris-shell.js?v=2"></script>
 <script src="assets/bd-csrf.js?v=1"></script>
-<script src="assets/claude-draft.js?v=5"></script>
+<script src="assets/claude-draft.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -447,6 +449,7 @@ function cardHtml(d){
     +'</div><div class="bd-draft-meta">'+meta.join(' · ')+'</div></div>'
     +'<div class="bd-draft-actions">'
     +'<a class="btn btn-main btn-sm" href="'+openHref+'"><span class="mi" aria-hidden="true">folder_open</span>খুলুন</a>'
+    +'<button type="button" class="btn btn-ghost btn-sm" data-dr-claude="'+d.id+'" data-dr-kind="'+esc(d.kind)+'"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button>'
     +'<button type="button" class="btn btn-ghost btn-sm" data-dr-delete="'+d.id+'"><span class="mi" aria-hidden="true">delete</span>মুছুন</button>'
     +'</div></div>';
 }
@@ -465,6 +468,11 @@ function render(){
     var hit=box.querySelector('[data-dr-card="'+receivedId+'"]');
     if(hit)hit.classList.add('is-claude-received');
   }
+  box.querySelectorAll('[data-dr-claude]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(window.ClaudeDraft)ClaudeDraft.createFor(b,{kind:b.getAttribute('data-dr-kind')||'birth',draftId:Number(b.getAttribute('data-dr-claude'))||0});
+    });
+  });
   box.querySelectorAll('[data-dr-delete]').forEach(function(b){
     b.addEventListener('click',function(){
       var id=Number(b.getAttribute('data-dr-delete'));
@@ -556,6 +564,8 @@ if(window.ClaudeDraft){
     onCancelled:function(){ load(); },
     onExpire:function(){ load(); }
   });
+  var corrBtn=document.getElementById('claudeSendCorrBtn');
+  if(corrBtn)corrBtn.addEventListener('click',function(){ClaudeDraft.createFor(corrBtn,{kind:'correction'})});
 }
 })();
 </script>

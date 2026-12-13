@@ -1265,6 +1265,131 @@ function cp_action_relay_poll_session(string $sid): array
     return $res;
 }
 
+/**
+ * Muse correction diff rule (owner 2026-12-13): only corrected
+ * fields that DIFFER from the current record land in the form —
+ * same values never fill (autofill paste rule, data-current
+ * comparison). Gender/nationality/thChild never come from Muse.
+ * Returns [filteredFields, filledCount, sameCount].
+ */
+function cp_claude_diff_filter(array $fields, array $row, array $form): array
+{
+    $norm = static function (string $v): string {
+        $v = strtr($v, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9']);
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v) ?? $v));
+    };
+    $candidates = [
+        'correctedNameBn' => 'personNameBn', 'correctedNameEn' => 'personNameEn',
+        'correctedDob' => 'personBirthDate', 'correctedFatherBn' => 'fatherNameBn',
+        'correctedFatherEn' => 'fatherNameEn', 'correctedMotherBn' => 'motherNameBn',
+        'correctedMotherEn' => 'motherNameEn', 'correctedNid' => 'personNid',
+    ];
+    $out = [];
+    $filled = 0;
+    $same = 0;
+    foreach ($fields as $k => $v) {
+        if (in_array($k, ['correctedGender', 'correctedNationality', 'correctedThChild',
+            'correctedPassport', 'correctedFatherNationality', 'correctedMotherNationality',
+            'claudeCorrection'], true)) {
+            continue;
+        }
+        if (isset($candidates[$k])) {
+            $val = trim((string)$v);
+            if ($val === '') {
+                continue;
+            }
+            $current = cp_current_info($row, $form, $candidates[$k]);
+            $a = $k === 'correctedDob' || $k === 'correctedNid'
+                ? preg_replace('/\D+/', '', strtr($val, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9'])) ?? ''
+                : $norm($val);
+            $b = $k === 'correctedDob' || $k === 'correctedNid'
+                ? preg_replace('/\D+/', '', strtr($current, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9'])) ?? ''
+                : $norm($current);
+            if ($a === $b) {
+                $same++;
+                continue;
+            }
+            $filled++;
+            $out[$k] = $v;
+            continue;
+        }
+        $out[$k] = $v;
+    }
+    return [$out, $filled, $same];
+}
+
+/**
+ * "Muse থেকে খসড়ায়" confirm (correction): upload the draft's
+ * pending issue files through cp_upload_file() under the
+ * operator's BDRIS session, each with the type picked from the
+ * correction type list (validated against correction-types.php,
+ * never hardcoded). A failed file stays pending for retry.
+ */
+function cp_action_claude_confirm(string $sid, array $st, array $f): array
+{
+    global $cpAttachmentTypes;
+    $uid = bt_my_user_id();
+    $draftId = (int)cp_post('draft_id');
+    if ($uid <= 0 || $draftId <= 0 || !function_exists('md_files_for_draft')) {
+        return ['ok' => false, 'message' => 'খসড়া পাওয়া যায়নি'];
+    }
+    $draft = function_exists('bd_get') ? bd_get($uid, $draftId) : null;
+    if (!is_array($draft) || (string)($draft['kind'] ?? '') !== 'correction') {
+        return ['ok' => false, 'message' => 'খসড়া পাওয়া যায়নি'];
+    }
+    $pending = array_values(array_filter(
+        md_files_for_draft($uid, $draftId),
+        static fn($x) => ($x['status'] ?? '') === 'pending'
+    ));
+    if ($pending === []) {
+        return ['ok' => false, 'message' => 'নিশ্চিত করার মতো ছবি নেই'];
+    }
+    $types = json_decode((string)cp_post('types'), true);
+    $types = is_array($types) ? $types : [];
+    $st['form'] = cp_form_state($f);
+    cp_state_save($sid, $st);
+    $done = [];
+    $errors = [];
+    foreach ($pending as $file) {
+        $label = (string)($file['label'] ?? 'ছবি');
+        $type = (string)(int)($types[(string)$file['id']] ?? $types[$file['id']] ?? 0);
+        if (!isset($cpAttachmentTypes[$type])) {
+            $errors[] = $label . ': সংযুক্তির ধরন মেলেনি';
+            continue;
+        }
+        $row = md_file_row($uid, (int)$file['id']);
+        $path = is_array($row) ? (string)($row['file_path'] ?? '') : '';
+        if ($path === '' || !is_file($path)) {
+            $errors[] = $label . ': ছবির ফাইলটি পাওয়া যায়নি';
+            continue;
+        }
+        $ext = strtolower((string)pathinfo($path, PATHINFO_EXTENSION)) === 'png' ? 'png' : 'jpg';
+        try {
+            cp_upload_file($sid, [
+                'name' => 'claude-' . (string)$file['slot'] . '.' . $ext,
+                'tmp_name' => $path,
+                'size' => (int)@filesize($path),
+                'error' => UPLOAD_ERR_OK,
+            ], $type);
+        } catch (Throwable $e) {
+            $errors[] = $label . ': ' . $e->getMessage();
+            continue;
+        }
+        md_mark_attached($uid, (int)$file['id'], (int)$type, (string)$cpAttachmentTypes[$type]);
+        $done[] = (int)$file['id'];
+    }
+    $stAfter = cp_state_load($sid);
+    if ($done === []) {
+        return ['ok' => false, 'message' => implode(' ', $errors) ?: 'ছবি ওঠেনি — আবার চেষ্টা করুন',
+            'attachments_html' => cp_attachments_html($stAfter['attachments'] ?? []),
+            'count' => count($stAfter['attachments'] ?? []), 'errors' => $errors];
+    }
+    return ['ok' => true,
+        'message' => $errors === [] ? 'সব ছবি সংযুক্তি হিসেবে উঠেছে' : 'কিছু ছবি উঠেছে, বাকি আবার চেষ্টা করুন',
+        'attachments_html' => cp_attachments_html($stAfter['attachments'] ?? []),
+        'count' => count($stAfter['attachments'] ?? []), 'done' => $done, 'errors' => $errors];
+}
+
 function cp_attachments_html(array $attachments): string
 {
     $html = '';
@@ -2236,8 +2361,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // fields into the fresh state (attachments/OTP never
             // carry over — they are re-done for this record).
             $cpPending = $_SESSION['cp_pending_draft'] ?? null;
+            if (!is_array($cpPending) && (int)cp_post('claudeDraftId') > 0 && function_exists('bd_get')) {
+                // Link created on this very page: Muse data arrived
+                // before search, the form carries the draft id.
+                $cpBound = bd_get(bt_my_user_id(), (int)cp_post('claudeDraftId'));
+                if (is_array($cpBound) && (string)($cpBound['kind'] ?? '') === 'correction') {
+                    $cpBoundFields = is_array($cpBound['fields'] ?? null) ? $cpBound['fields'] : [];
+                    $cpPending = ['id' => (int)$cpBound['id'], 'brn' => (string)($cpBoundFields['brn'] ?? ''), 'fields' => $cpBoundFields];
+                }
+            }
             if (is_array($cpPending) && (string)($cpPending['brn'] ?? '') === (string)$f['brn']) {
-                $st['form'] = cp_form_state(array_merge($st['form'], is_array($cpPending['fields'] ?? null) ? $cpPending['fields'] : []));
+                $cpPendingFields = is_array($cpPending['fields'] ?? null) ? $cpPending['fields'] : [];
+                if (!empty($cpPendingFields['claudeCorrection'])) {
+                    // Muse draft: only fields differing from the
+                    // loaded record fill; same values never fill.
+                    [$cpPendingFields, $cpClaudeFilled, $cpClaudeSame] = cp_claude_diff_filter(
+                        $cpPendingFields, $st['search']['rows'][0] ?? [], $st['form']);
+                    $_SESSION['cp_claude_notice'] = [
+                        'draft_id' => (int)($cpPending['id'] ?? 0),
+                        'filled' => $cpClaudeFilled, 'same' => $cpClaudeSame,
+                        'village' => (string)($cpPendingFields['claudeVillageUnmatched'] ?? ''),
+                    ];
+                }
+                $st['form'] = cp_form_state(array_merge($st['form'], $cpPendingFields));
                 $_SESSION['cp_draft_id'] = (int)($cpPending['id'] ?? 0);
                 unset($_SESSION['cp_pending_draft']);
             }
@@ -2272,6 +2418,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'count' => count($st['attachments'] ?? []),
                 ]);
             }
+            cp_redirect($cpSelf);
+        }
+
+        if ($cpAction === 'claude_confirm') {
+            $res = cp_action_claude_confirm($cpSid, $st, $f);
+            if ($cpAjax) {
+                cp_json($res);
+            }
+            if (!$res['ok']) {
+                throw new RuntimeException((string)$res['message']);
+            }
+            cp_flash('success', (string)$res['message']);
             cp_redirect($cpSelf);
         }
 
@@ -2413,6 +2571,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($cpDraftId <= 0) {
                 $cpDraftId = (int)cp_post('serverDraftId');
             }
+            if ($cpDraftId <= 0) {
+                $cpDraftId = (int)cp_post('claudeDraftId');
+            }
             if ($cpDraftId > 0 && function_exists('bd_delete')) {
                 bd_delete(bt_my_user_id(), $cpDraftId);
             }
@@ -2493,7 +2654,7 @@ function cp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=34">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=35">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2862,6 +3023,12 @@ $cpFieldMap = cp_correction_fields();
 $attachments = is_array($st['attachments'] ?? null) ? $st['attachments'] : [];
 $otpSent = !empty($st['otp_sent']);
 $currentStep = $hasSearch ? ($otpSent ? 3 : 2) : 1;
+$cpClaudeNotice = $_SESSION['cp_claude_notice'] ?? null;
+unset($_SESSION['cp_claude_notice']);
+$cpClaudeDraftId = (int)($_SESSION['cp_draft_id'] ?? 0);
+if ($cpClaudeDraftId <= 0 && is_array($_SESSION['cp_pending_draft'] ?? null)) {
+    $cpClaudeDraftId = (int)($_SESSION['cp_pending_draft']['id'] ?? 0);
+}
 $rowGender = (string)($row['gender'] ?? '');
 $rowGenderLabel = $cpGenders[cp_gender_code($rowGender)] ?? $rowGender;
 $v = function (string $k, string $d = '') use ($form): string {
@@ -2874,7 +3041,7 @@ $isSel = function (string $value, string $current): string {
 cp_page_open('জন্ম নিবন্ধন সংশোধন আবেদন');
 cp_extra_styles();
 ?>
-<main class="bt-main" id="cpApp" data-has-search="<?php echo $hasSearch ? '1' : '0'; ?>">
+<main class="bt-main" id="cpApp" data-has-search="<?php echo $hasSearch ? '1' : '0'; ?>" data-claude-draft-id="<?php echo $cpClaudeDraftId; ?>"<?php if (is_array($cpClaudeNotice)) { ?> data-claude-filled="<?php echo (int)($cpClaudeNotice['filled'] ?? 0); ?>" data-claude-same="<?php echo (int)($cpClaudeNotice['same'] ?? 0); ?>"<?php } ?>>
 <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
 <?php if ($cpBootError !== '') { ?>
 <div class="alert err"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo cp_h($cpBootError); ?><br><button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" data-cp-boot-retry><span class="mi" aria-hidden="true">refresh</span>আবার চেষ্টা করুন</button></div>
@@ -2911,6 +3078,10 @@ if ($cpDraftData) { ?>
 <?php } ?>
 <form method="post" action="<?php echo cp_h($cpSelf); ?>" enctype="multipart/form-data" novalidate id="cpForm" data-otp-sent="<?php echo $otpSent ? '1' : '0'; ?>" data-otp-phone="<?php echo cp_h(preg_replace('/\D+/', '', (string)($st['otp_phone'] ?? '')) ?? ''); ?>">
 <div id="cpAlert"></div>
+<input type="hidden" name="claudeDraftId" id="cpClaudeDraftId" value="<?php echo $cpClaudeDraftId; ?>">
+<div class="claude-banner<?php echo is_array($cpClaudeNotice) ? '' : ' hidden'; ?>" id="claudeBanner" role="status" aria-live="polite"><span class="mi" aria-hidden="true">auto_awesome</span><span id="claudeBannerText"><?php echo is_array($cpClaudeNotice) ? 'Muse থেকে তথ্য এসেছে — শুধু যে ঘর বর্তমান রেকর্ড থেকে আলাদা, সেটাই সংশোধনের ঘরে বসেছে। একই তথ্য বসেনি — নিচে মিলিয়ে দেখুন।' : 'Muse থেকে তথ্য এসেছে'; ?></span><button type="button" class="x" id="claudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
+<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"<?php echo $hasSearch ? '' : ' style="display:none"'; ?>><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="cpDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button><?php } ?><span class="bd-autofill-hint" id="cpBarHint"><?php echo $hasSearch ? 'সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন' : 'WhatsApp-এ /update দিয়ে কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ বসিয়ে দেবে'; ?></span></div>
+<?php echo bd_popup_html(); ?>
 
 <section class="card" id="cpSearchCard"<?php echo $hasSearch ? ' style="display:none"' : ''; ?>>
 <div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">search</span></span><h2>জন্ম তথ্য সার্চ</h2><span class="bd-save-chip" id="cpSaveState"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon" aria-hidden="true">cloud_done</span></span><span id="cpSaveText">অটো-সেভ চালু</span></span></div>
@@ -2936,8 +3107,6 @@ if ($cpDraftData) { ?>
 
 <div class="cp-record-strip"><span class="cp-rs-ic"><span class="mi" aria-hidden="true">person</span></span><span class="cp-rs-txt"><strong><?php echo cp_h(trim((string)($row['personNameBn'] ?? '')) !== '' ? (string)$row['personNameBn'] : (string)($row['personNameEn'] ?? '')); ?></strong><span> · জন্ম তারিখ: <?php echo cp_h((string)$form['dob']); ?></span></span><button type="button" class="btn btn-ghost btn-sm" id="cpReSearchBtn"><span class="mi" aria-hidden="true">search</span>অন্য রেকর্ড সার্চ করুন</button></div>
 
-<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="cpDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><span class="bd-autofill-hint">সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন</span></div>
-<?php echo bd_popup_html(); ?>
 
 <section class="card">
 <div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">edit_note</span></span><h2>সংশোধনের তথ্য</h2><span class="bd-save-chip" id="cpSaveState2"><span class="bd-save-ic"><span class="mi" id="cpSaveIcon2" aria-hidden="true">cloud_done</span></span><span id="cpSaveText2">অটো-সেভ চালু</span></span></div>
@@ -3036,6 +3205,12 @@ if ($cpDraftData) { ?>
 <div class="upload-progress hidden" id="cpUploadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 <div class="upload-progress-top"><span id="cpUploadText">আপলোড হচ্ছে…</span><span id="cpUploadPct">0%</span></div>
 <div class="upload-bar"><i id="cpUploadBar"></i></div>
+</div>
+<div class="claude-pending hidden" id="claudePending" role="status" aria-live="polite">
+<p class="claude-pending-head"><span class="mi" aria-hidden="true">photo_library</span>Muse থেকে ছবি এসেছে — নিশ্চিত করুন</p>
+<p class="claude-pending-note">ইস্যু সম্পর্কিত সব ফাইল Muse পাঠিয়েছে, এখনো সংযুক্তি হিসেবে ওঠেনি। প্রতিটি কার্ডে ধরনের নাম দেখা যাচ্ছে (ধরন ফর্মের তালিকা থেকে মিলিয়ে বাছাই করা)। থাম্বনেইলে চাপ দিলে বড় ছবি দেখা যাবে, ভুল ছবি থাকলে বাদ দিন।</p>
+<div class="claude-thumbs" id="claudeThumbs"></div>
+<button type="button" class="btn btn-main claude-confirm" id="claudeConfirmBtn"><span class="mi" aria-hidden="true">check_circle</span><span id="claudeConfirmText">সব ছবি নিশ্চিত করুন</span></button>
 </div>
 <div id="cpFileList"><?php echo cp_attachments_html($attachments); ?></div>
 <input type="hidden" name="declaration" value="on">
@@ -3168,6 +3343,7 @@ if ($cpDraftData) { ?>
         </div>
     </div>
 </div>
+<?php if (function_exists('md_modal_html')) { echo md_modal_html('correction'); } ?>
 <style>
 /* Autofill popup (correction form, after search only). Overlay sits
    below the error popup (z 200) and toast (z 300). */
@@ -3216,6 +3392,8 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 .err-pop-msg{margin:0 0 16px;font-size:14.5px;font-weight:600;line-height:1.55;color:#141a26}
 .err-pop-btn{width:100%}
 </style>
+<script src="assets/bd-csrf.js?v=1"></script>
+<script src="assets/claude-draft.js?v=6"></script>
 <script src="assets/bdris-drafts.js?v=2"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
@@ -4691,6 +4869,8 @@ function cpAfBuildFields(p,currents){
                     if (after) after.style.display = 'none';
                     if (card) card.style.display = '';
                     hasSearch = false;
+                    var afBtn = document.getElementById('cpAutofillBtn');
+                    if (afBtn) afBtn.style.display = 'none';
                     resetOtpUi();
                     otpSentClient = false;
                     applyCaptcha(j.captcha ? j : { clear_captcha: true });
@@ -4715,6 +4895,242 @@ function cpAfBuildFields(p,currents){
         if (typeof window.cpInitRelay === 'function') window.cpInitRelay();
     }
 
+
+
+    /* "Muse থেকে খসড়ায়" correction (2026-12-13): link creates a
+       new correction draft; Muse posts search identity + correct
+       values + issue files. Before search only brn/dob fill (owner
+       does captcha+search); after the record loads, only fields
+       differing from the current record fill (autofill diff rule).
+       Gender/nationality never come from Muse. */
+    var cdDraftId = 0, cdFiles = [], cdApplying = false;
+    function cdBn(v) { return String(v).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(Number(d)); }); }
+    function cdBanner(msg) {
+        var b = document.getElementById('claudeBanner'), t = document.getElementById('claudeBannerText');
+        if (!b) return;
+        if (t && msg) t.textContent = msg;
+        b.classList.remove('hidden');
+    }
+    function cdTypeOptions() {
+        var sel = form ? form.querySelector('select[name="attachmentType"]') : null;
+        return sel ? Array.prototype.slice.call(sel.options).filter(function (o) { return o.value; })
+            .map(function (o) { return { id: Number(o.value), name: o.textContent.trim() }; }) : [];
+    }
+    function cdRenderPending() {
+        var card = document.getElementById('claudePending'), box = document.getElementById('claudeThumbs');
+        var pending = cdFiles.filter(function (f) { return f.status === 'pending'; });
+        if (!card || !box) return;
+        if (!pending.length) { card.classList.add('hidden'); box.innerHTML = ''; return; }
+        box.innerHTML = '';
+        pending.forEach(function (f) {
+            var wrap = document.createElement('div'); wrap.className = 'claude-thumb';
+            var img = document.createElement('img');
+            img.src = 'drafts.php?action=claude_thumb&id=' + encodeURIComponent(String(f.id));
+            img.alt = f.label || 'ছবি'; img.loading = 'lazy';
+            var big = document.createElement('a');
+            big.href = img.src; big.target = '_blank'; big.rel = 'noopener';
+            big.setAttribute('aria-label', (f.label || 'ছবি') + ' বড় করে দেখুন');
+            big.appendChild(img); wrap.appendChild(big);
+            var cap = document.createElement('div'); cap.className = 'cap';
+            cap.innerHTML = '<span class="mi" aria-hidden="true">image</span>';
+            var nm = document.createElement('span'); nm.textContent = f.label || 'ছবি'; cap.appendChild(nm);
+            var rej = document.createElement('button'); rej.type = 'button'; rej.className = 'rej'; rej.textContent = 'বাদ দিন';
+            rej.setAttribute('aria-label', (f.label || 'ছবি') + ' বাদ দিন');
+            rej.addEventListener('click', function () {
+                if (rej.disabled) return;
+                rej.disabled = true; rej.classList.add('btn-busy');
+                ClaudeDraft.reject(f.id).then(function (j) {
+                    if (!j || !j.ok) throw new Error((j && j.message) || 'বাদ দেওয়া যায়নি');
+                    cdFiles = cdFiles.filter(function (x) { return x.id !== f.id; });
+                    cdRenderPending(); cpToast('ছবিটি বাদ দেওয়া হয়েছে');
+                }).catch(function (e) {
+                    rej.disabled = false; rej.classList.remove('btn-busy');
+                    cpToast(e.message || 'বাদ দেওয়া যায়নি', true);
+                });
+            });
+            cap.appendChild(rej); wrap.appendChild(cap);
+            var picked = ClaudeDraft.pickType(cdTypeOptions(), f.slot, 'correction');
+            var typeLine = document.createElement('div'); typeLine.className = 'claude-thumb-type';
+            typeLine.textContent = picked ? ('ধরন: ' + picked.name) : 'ধরন: মেলেনি — বাদ দিয়ে আবার পাঠান';
+            wrap.appendChild(typeLine); box.appendChild(wrap);
+        });
+        var ct = document.getElementById('claudeConfirmText');
+        if (ct) ct.textContent = 'সব ছবি নিশ্চিত করুন (' + cdBn(pending.length) + 'টি)';
+        card.classList.remove('hidden');
+    }
+    function cdSetField(name, value, highlight) {
+        var el = cpFieldEl(name);
+        if (!el || value === undefined || value === null || String(value) === '') return false;
+        el.value = String(value);
+        if (highlight) el.classList.add('bd-af-filled');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+    }
+    function cdAckKey(st, stage) { return 'claudeAckCorr_' + cdDraftId + '_' + stage + '_' + String(st.data_received_at || ''); }
+    function cdApplyData(st) {
+        if (cdApplying || !cdDraftId || !window.BdCsrf) return;
+        cdApplying = true;
+        BdCsrf.post('get', { id: String(cdDraftId) }).then(function (j) {
+            cdApplying = false;
+            if (!j || !j.ok || !j.draft) return;
+            var f = j.draft.fields || {};
+            var hid = document.getElementById('cpClaudeDraftId');
+            if (hid) hid.value = String(cdDraftId);
+            if (window.BdDrafts) BdDrafts.setCurrent(cdDraftId, j.draft.updated_ts || 0);
+            if (!hasSearch) {
+                var filledSearch = [];
+                if (cdSetField('brn', f.brn, true)) filledSearch.push('brn');
+                if (cdSetField('dob', f.dob, true)) filledSearch.push('dob');
+                setTimeout(function () {
+                    filledSearch.forEach(function (n) { var e = cpFieldEl(n); if (e) e.classList.remove('bd-af-filled'); });
+                }, 6000);
+                cdBanner('Muse থেকে তথ্য এসেছে — সার্চের নম্বর ও তারিখ বসানো আছে, ক্যাপচা দিয়ে সার্চ চাপুন');
+                try { localStorage.setItem(cdAckKey(st, 'pre'), '1'); } catch (e) {}
+                var cap = cpFieldEl('captchaAns');
+                if (cap) setTimeout(function () { try { cap.focus({ preventScroll: true }); } catch (e) {} }, 350);
+                return;
+            }
+            var currents = {};
+            document.querySelectorAll('.cp-drow').forEach(function (row) {
+                currents[row.getAttribute('data-field')] = row.getAttribute('data-current') || '';
+            });
+            var built = cpAfBuildFields({
+                nameBn: f.correctedNameBn || '', nameEn: f.correctedNameEn || '',
+                dob: f.correctedDob || '', number: f.correctedNid || '',
+                fatherBn: f.correctedFatherBn || '', fatherEn: f.correctedFatherEn || '',
+                motherBn: f.correctedMotherBn || '', motherEn: f.correctedMotherEn || ''
+            }, currents);
+            var ids = Object.keys(built.fields);
+            ids.forEach(function (id) { cdSetField(id, built.fields[id], true); });
+            setTimeout(function () {
+                ids.forEach(function (id) { var e = cpFieldEl(id); if (e) e.classList.remove('bd-af-filled'); });
+            }, 6000);
+            cdSetField('phone', f.phone, true);
+            if (f.office) cdSetField('office', f.office, false);
+            if (f.birthPlaceWard) cdSetField('birthPlaceWard', f.birthPlaceWard, false);
+            if (f.birthPlaceVillage) cdSetField('birthPlaceVillage', f.birthPlaceVillage, false);
+            ['addrVillageBn', 'addrVillageEn', 'addrPostBn', 'addrPostEn', 'addrPostCode'].forEach(function (n) {
+                if (f[n]) cdSetField(n, f[n], false);
+            });
+            buildReview(); scheduleSave();
+            cdBanner('Muse থেকে তথ্য এসেছে — শুধু যে ঘর বর্তমান রেকর্ড থেকে আলাদা, সেটাই সংশোধনের ঘরে বসেছে। একই তথ্য বসেনি — নিচে মিলিয়ে দেখুন।');
+            var msg = cdBn(ids.length) + 'টি সংশোধনের ঘর বসেছে';
+            if (built.same) msg += ' — ' + cdBn(built.same) + 'টি তথ্য বর্তমান রেকর্ডের সঙ্গে মিলে যাওয়ায় বসানো হয়নি';
+            cpToast(msg);
+            var villageNote = String(f.claudeVillageUnmatched || '').trim();
+            if (villageNote) cpToast('গ্রাম তালিকায় মেলেনি (' + villageNote + ') — গ্রাম নিজে নির্বাচন করুন', true);
+            try { localStorage.setItem(cdAckKey(st, 'post'), '1'); } catch (e) {}
+        }).catch(function () { cdApplying = false; });
+    }
+    function cdHandleStatus(st, force) {
+        if (!st || !st.ok) return;
+        cdFiles = Array.isArray(st.files) ? st.files : [];
+        cdRenderPending();
+        if (st.data_received_at) {
+            var acked = false;
+            try { acked = !!localStorage.getItem(cdAckKey(st, hasSearch ? 'post' : 'pre')); } catch (e) {}
+            if (force || !acked) cdApplyData(st);
+            else cdBanner(hasSearch
+                ? 'Muse থেকে তথ্য এসেছে — শুধু যে ঘর বর্তমান রেকর্ড থেকে আলাদা, সেটাই সংশোধনের ঘরে বসেছে। একই তথ্য বসেনি — নিচে মিলিয়ে দেখুন।'
+                : 'Muse থেকে তথ্য এসেছে — সার্চের নম্বর ও তারিখ বসানো আছে, ক্যাপচা দিয়ে সার্চ চাপুন');
+        } else if (cdFiles.some(function (f) { return f.status === 'pending'; })) {
+            cdBanner('Muse থেকে ছবি এসেছে — সংযুক্তি অংশে নিশ্চিত করুন');
+        }
+    }
+    if (window.ClaudeDraft) {
+        ClaudeDraft.init({
+            csrf: <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
+            buttonId: 'claudeSendBtn', kind: 'correction',
+            toast: function (m, e) { cpToast(m, e); },
+            onError: function (msg, retry) {
+                openCpConfirm(function () { retry(); }, {
+                    title: 'লিংক তৈরি করা যায়নি', body: msg, goLabel: 'আবার চেষ্টা করুন'
+                });
+            },
+            onCreated: function (id) {
+                cdDraftId = id; cdFiles = []; cdRenderPending();
+                var hid = document.getElementById('cpClaudeDraftId');
+                if (hid) hid.value = String(id);
+                if (window.BdDrafts) BdDrafts.setCurrent(id, Math.floor(Date.now() / 1000));
+            },
+            onReceived: function (st, first) { cdDraftId = Number(st.draft_id) || cdDraftId; cdHandleStatus(st, first); },
+            onCancelled: function () { cdDraftId = 0; cpToast('লিংক বাতিল করা হয়েছে'); },
+            onExpire: function () { cdDraftId = 0; if (window.BdDrafts) BdDrafts.refreshCount(); }
+        });
+        document.addEventListener('click', function (e) {
+            var t = e.target;
+            if (t.closest && t.closest('#claudeBannerX')) {
+                var b = document.getElementById('claudeBanner');
+                if (b) b.classList.add('hidden');
+                return;
+            }
+            var confirmBtn = t.closest ? t.closest('#claudeConfirmBtn') : null;
+            if (!confirmBtn || confirmBtn.disabled) return;
+            if (!cdDraftId && window.BdDrafts) cdDraftId = BdDrafts.currentId();
+            var pending = cdFiles.filter(function (f) { return f.status === 'pending'; });
+            if (!pending.length) { cpToast('নিশ্চিত করার মতো ছবি নেই', true); return; }
+            var opts = cdTypeOptions(), types = {}, missing = false;
+            pending.forEach(function (f) {
+                var picked = ClaudeDraft.pickType(opts, f.slot, 'correction');
+                if (!picked) missing = true;
+                else types[String(f.id)] = picked.id;
+            });
+            if (missing) { showErrPop('কোনো ছবির সংযুক্তির ধরন মেলেনি — ওই ছবি বাদ দিয়ে আবার চেষ্টা করুন'); return; }
+            confirmBtn.disabled = true; confirmBtn.classList.add('btn-busy');
+            var fd = new FormData(form);
+            fd.delete('attachmentFile'); fd.delete('otp');
+            fd.set('draft_id', String(cdDraftId));
+            fd.set('types', JSON.stringify(types));
+            post('claude_confirm', fd).then(function (j) {
+                applyAttachments(j.attachments_html);
+                cpToast(j.message || 'ছবি সংযুক্তি হিসেবে উঠেছে');
+                if (j.errors && j.errors.length) showErrPop(j.errors.join(' '));
+                return ClaudeDraft.status(cdDraftId).catch(function () { return null; });
+            }).then(function (st) {
+                if (st) cdHandleStatus(st, false);
+            }).catch(function (e) {
+                showErrPop(e.message || 'ছবি ওঠেনি — ছবি অপেক্ষমাণ আছে, আবার চেষ্টা করুন');
+                if (e.data) applyAttachments(e.data.attachments_html);
+                ClaudeDraft.status(cdDraftId).then(function (st) { cdHandleStatus(st, false); }).catch(function () {});
+            }).finally(function () {
+                var b2 = document.getElementById('claudeConfirmBtn');
+                if (b2) { b2.disabled = false; b2.classList.remove('btn-busy'); }
+            });
+        });
+        /* UX-001 twin: warn before moving typed work to a new draft. */
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('#claudeSendBtn') : null;
+            if (!btn) return;
+            var typed = ['brn', 'correctedNameBn', 'correctedNameEn', 'correctedFatherBn', 'correctedMotherBn', 'phone']
+                .some(function (n) { var el = cpFieldEl(n); return el && String(el.value || '').trim() !== ''; });
+            if (!typed || cdDraftId) return;
+            e.stopPropagation(); e.preventDefault();
+            openCpConfirm(function () { ClaudeDraft.create(); }, {
+                title: 'নতুন খসড়া তৈরি হবে',
+                body: 'Muse-কে পাঠান চাপলে নতুন একটি সংশোধন খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
+                goLabel: 'নতুন খসড়া তৈরি করুন'
+            });
+        }, true);
+        setTimeout(function () {
+            var app = document.getElementById('cpApp');
+            var id = app ? Number(app.getAttribute('data-claude-draft-id')) || 0 : 0;
+            if (!id && window.BdDrafts) id = BdDrafts.currentId();
+            if (id > 0) {
+                cdDraftId = id;
+                var hid = document.getElementById('cpClaudeDraftId');
+                if (hid) hid.value = String(id);
+                ClaudeDraft.status(id).then(function (st) { cdHandleStatus(st, false); }).catch(function () {});
+            }
+            if (app && app.getAttribute('data-claude-filled') !== null) {
+                var filled = Number(app.getAttribute('data-claude-filled')) || 0;
+                var same = Number(app.getAttribute('data-claude-same')) || 0;
+                var msg = cdBn(filled) + 'টি সংশোধনের ঘর বসেছে';
+                if (same) msg += ' — ' + cdBn(same) + 'টি তথ্য বর্তমান রেকর্ডের সঙ্গে মিলে যাওয়ায় বসানো হয়নি';
+                cpToast(msg);
+            }
+        }, 600);
+    }
 
     /* Server drafts (2026-12-12): mirror corrected fields to the
        server beside the existing session autosave. Opening a draft

@@ -2263,7 +2263,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=36">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=37">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -3279,7 +3279,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 
 <script src="assets/bd-csrf.js?v=1"></script>
 <script src="assets/bdris-drafts.js?v=3"></script>
-<script src="assets/claude-draft.js?v=5"></script>
+<script src="assets/claude-draft.js?v=6"></script>
 <script src="assets/user-villages.js?v=4"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;

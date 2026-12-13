@@ -1292,7 +1292,7 @@ html.bt-rail .bt-draft-badge{display:none}
 .claude-thumb .rej[disabled]{opacity:.55;cursor:not-allowed}
 .claude-confirm{width:100%;min-height:44px}
 @media(max-width:520px){.claude-thumb img{height:104px}}
-.claude-banner .x{margin-left:auto;flex:0 0 auto;width:36px;height:36px;min-width:36px;border:0;border-radius:50%;background:transparent;color:#0d6e32;display:grid;place-items:center;cursor:pointer;padding:0}
+.claude-banner .x{margin-left:auto;flex:0 0 auto;width:44px;height:44px;min-width:44px;border:0;border-radius:50%;background:transparent;color:#0d6e32;display:grid;place-items:center;cursor:pointer;padding:0}
 .claude-banner .x .mi{font-size:18px}
 .claude-thumb a{display:block;border-radius:8px}
 .claude-thumb a:focus-visible{outline:3px solid rgba(22,119,255,.35);outline-offset:2px}

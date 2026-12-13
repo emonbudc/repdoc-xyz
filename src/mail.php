@@ -22,6 +22,93 @@ if (!function_exists('repdoc_mail_from_name')) {
     }
 }
 
+
+// ── DKIM signing (selector repdoc2026, relaxed/relaxed, rsa-sha256) ──
+// Private key lives outside the repo at REPDOC_LOVE/dkim-private.pem.
+// Absent key = mail sends unsigned exactly as before.
+if (!function_exists('repdoc_dkim_canonical_header')) {
+    function repdoc_dkim_canonical_header(string $name, string $value): string
+    {
+        $name = strtolower(trim($name));
+        $value = str_replace(["\r\n", "\n", "\r"], ' ', $value);
+        $value = trim((string) preg_replace('/[ \t]+/', ' ', $value));
+        return $name . ':' . $value . "\r\n";
+    }
+}
+
+if (!function_exists('repdoc_dkim_canonical_body')) {
+    function repdoc_dkim_canonical_body(string $body): string
+    {
+        $body = str_replace(["\r\n", "\r"], "\n", $body);
+        $lines = explode("\n", $body);
+        foreach ($lines as $i => $line) {
+            $line = rtrim($line, " \t");
+            $lines[$i] = (string) preg_replace('/[ \t]+/', ' ', $line);
+        }
+        while ($lines !== [] && end($lines) === '') {
+            array_pop($lines);
+        }
+        if ($lines === []) return '';
+        return implode("\r\n", $lines) . "\r\n";
+    }
+}
+
+if (!function_exists('repdoc_dkim_sign')) {
+    /**
+     * Build a DKIM-Signature header line, or null on any failure.
+     * $headers: lowercase header name => raw value (as sent).
+     */
+    function repdoc_dkim_sign(array $headers, string $body, string $privateKeyPem, string $selector = 'repdoc2026', string $domain = 'repdoc.xyz'): ?string
+    {
+        $signList = ['from', 'reply-to', 'subject', 'mime-version', 'content-type', 'message-id', 'x-mailer'];
+        $present = [];
+        foreach ($signList as $name) {
+            if (isset($headers[$name]) && trim((string) $headers[$name]) !== '') {
+                $present[] = $name;
+            }
+        }
+        if (!in_array('from', $present, true)) return null;
+
+        $key = @openssl_pkey_get_private($privateKeyPem);
+        if ($key === false) return null;
+
+        $bh = base64_encode(hash('sha256', repdoc_dkim_canonical_body($body), true));
+        $dkimValue = 'v=1; a=rsa-sha256; c=relaxed/relaxed; d=' . $domain
+            . '; s=' . $selector . '; t=' . time()
+            . '; h=' . implode(':', $present)
+            . '; bh=' . $bh . '; b=';
+
+        $signingInput = '';
+        foreach ($present as $name) {
+            $signingInput .= repdoc_dkim_canonical_header($name, (string) $headers[$name]);
+        }
+        // DKIM-Signature itself, canonicalized, empty b=, no trailing CRLF.
+        $signingInput .= rtrim(repdoc_dkim_canonical_header('DKIM-Signature', $dkimValue), "\r\n");
+
+        $signature = '';
+        if (!@openssl_sign($signingInput, $signature, $key, OPENSSL_ALGO_SHA256)) {
+            return null;
+        }
+        return 'DKIM-Signature: ' . $dkimValue . base64_encode($signature);
+    }
+}
+
+if (!function_exists('repdoc_dkim_signature_header')) {
+    function repdoc_dkim_signature_header(array $headers, string $body): ?string
+    {
+        if (!defined('REPDOC_LOVE')) return null;
+        $keyFile = REPDOC_LOVE . DIRECTORY_SEPARATOR . 'dkim-private.pem';
+        if (!is_file($keyFile)) return null;
+        $pem = @file_get_contents($keyFile);
+        if (!is_string($pem) || trim($pem) === '') return null;
+        try {
+            return repdoc_dkim_sign($headers, $body, $pem);
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+}
+
 if (!function_exists('repdoc_send_mail')) {
     function repdoc_send_mail(string $to, string $subject, string $html, string $text = ''): bool
     {
@@ -62,6 +149,20 @@ if (!function_exists('repdoc_send_mail')) {
         ];
 
         $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+
+        $dkimHeader = repdoc_dkim_signature_header([
+            'from' => mb_encode_mimeheader($fromName, 'UTF-8') . ' <' . $from . '>',
+            'reply-to' => $replyTo,
+            'subject' => $encodedSubject,
+            'mime-version' => '1.0',
+            'content-type' => 'multipart/alternative; boundary="' . $boundary . '"',
+            'message-id' => substr($headers[5], strlen('Message-ID: ')),
+            'x-mailer' => 'Repdoc',
+        ], $body);
+        if ($dkimHeader !== null) {
+            array_unshift($headers, $dkimHeader);
+        }
+
         $smtpHost = trim(repdoc_env('REPDOC_SMTP_HOST', ''));
         if ($smtpHost !== '') {
             $smtpPort = (int) repdoc_env('REPDOC_SMTP_PORT', '587');

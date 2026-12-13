@@ -4310,7 +4310,7 @@ if(window.ClaudeDraft){
       confirmed as, so the owner sees it before confirming. */
    const picked=ClaudeDraft.pickType(cdTypeOptions(),f.slot);
    const typeLine=document.createElement('div');typeLine.className='claude-thumb-type';
-   typeLine.textContent=picked?('ধরন: '+picked.name):'ধরন: জন্ম তারিখ দিলে আসবে';
+   typeLine.textContent=picked?('ধরন: '+picked.name):(dobValue('dob')?'ধরন: নিশ্চিত করার সময় আনা হবে':'ধরন: জন্ম তারিখ দিলে আসবে');
    wrap.appendChild(typeLine);box.appendChild(wrap);
   });
   const ct=document.getElementById('claudeConfirmText');
@@ -4403,15 +4403,42 @@ if(window.ClaudeDraft){
  if(cdConfirmBtn)cdConfirmBtn.addEventListener('click',async function(){
   if(cdConfirmBtn.disabled)return;
   if(!cdDraftId&&window.BdDrafts)cdDraftId=BdDrafts.currentId();
-  const opts=cdTypeOptions();
-  const person=ClaudeDraft.pickType(opts,'person'),father=ClaudeDraft.pickType(opts,'father'),mother=ClaudeDraft.pickType(opts,'mother');
   const pending=cdFiles.filter(function(f){return f.status==='pending'});
   if(!pending.length){toast('নিশ্চিত করার মতো ছবি নেই',true);return}
-  if((pending.some(function(f){return f.slot==='person'})&&!person)
-   ||(pending.some(function(f){return f.slot==='father'})&&!father)
-   ||(pending.some(function(f){return f.slot==='mother'})&&!mother)){
-   fieldError('dob','আগে শিশুর জন্ম তারিখ দিন — সংযুক্তির ধরন সেখান থেকে আসে');
-   showFormError('আগে শিশুর জন্ম তারিখ দিন, তারপর ছবি নিশ্চিত করুন');
+  const cdPick=function(){
+   const opts=cdTypeOptions();
+   return{opts:opts,person:ClaudeDraft.pickType(opts,'person'),father:ClaudeDraft.pickType(opts,'father'),mother:ClaudeDraft.pickType(opts,'mother')};
+  };
+  const cdMissing=function(p){
+   return (pending.some(function(f){return f.slot==='person'})&&!p.person)
+    ||(pending.some(function(f){return f.slot==='father'})&&!p.father)
+    ||(pending.some(function(f){return f.slot==='mother'})&&!p.mother);
+  };
+  let picked=cdPick();
+  /* Owner bug 2026-12-13: dob was filled by the Muse draft, yet
+     confirm said "আগে শিশুর জন্ম তারিখ দিন". The type list loads
+     async after the fill (and a failed load leaves generic
+     fallback types pickType cannot match), so a missing pick does
+     NOT mean a missing dob. With a valid dob, reload the types
+     once and pick again before complaining. */
+  if(cdMissing(picked)&&dobValue('dob')){
+   setBusy(cdConfirmBtn,true);
+   try{await loadTypes()}catch(e){}
+   setBusy(cdConfirmBtn,false);
+   picked=cdPick();
+  }
+  const person=picked.person,father=picked.father,mother=picked.mother;
+  if(cdMissing(picked)){
+   if(!dobValue('dob')){
+    fieldError('dob','আগে শিশুর জন্ম তারিখ দিন — সংযুক্তির ধরন সেখান থেকে আসে');
+    showFormError('আগে শিশুর জন্ম তারিখ দিন, তারপর ছবি নিশ্চিত করুন');
+   }else if(!picked.opts.length){
+    fieldError('attachmentType','সংযুক্তির ধরন আনা যায়নি');
+    showFormError('সংযুক্তির ধরন আনা যায়নি — একটু পরে আবার ছবি নিশ্চিত করুন');
+   }else{
+    fieldError('attachmentType','ছবির জন্য উপযুক্ত সংযুক্তির ধরন মেলেনি');
+    showFormError('ছবির জন্য উপযুক্ত সংযুক্তির ধরন মেলেনি — সংযুক্তির ধরন তালিকা দেখে আবার চেষ্টা করুন');
+   }
    return;
   }
   setBusy(cdConfirmBtn,true);uploadProg('forward');

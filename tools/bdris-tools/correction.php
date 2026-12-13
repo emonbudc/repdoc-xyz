@@ -685,12 +685,62 @@ function cp_correction_fields(): array
         'correctedMotherBn' => ['id' => 'motherNameBn', 'label' => 'মাতার নাম (বাংলা)', 'type' => 'text', 'placeholder' => 'মাতার পূর্ণ নাম'],
         'correctedMotherEn' => ['id' => 'motherNameEn', 'label' => 'মাতার নাম (English)', 'type' => 'text', 'placeholder' => 'MOTHER NAME IN ENGLISH'],
         'correctedThChild' => ['id' => 'thChild', 'label' => 'পিতা-মাতার কততম সন্তান', 'type' => 'number', 'placeholder' => '১ থেকে ১৫', 'maxlength' => 2],
-        'correctedNationality' => ['id' => 'personNationality', 'label' => 'জাতীয়তা', 'type' => 'text', 'placeholder' => 'যেমন: বাংলাদেশী'],
+        'correctedNationality' => ['id' => 'personNationality', 'label' => 'জাতীয়তা', 'type' => 'nationality'],
         'correctedNid' => ['id' => 'personNid', 'label' => 'জাতীয় পরিচয়পত্র নম্বর', 'type' => 'number', 'placeholder' => 'NID নম্বর', 'maxlength' => 17],
         'correctedPassport' => ['id' => 'passportNumber', 'label' => 'পাসপোর্ট নম্বর', 'type' => 'text', 'placeholder' => 'পাসপোর্ট নম্বর'],
-        'correctedFatherNationality' => ['id' => 'fatherNationality', 'label' => 'পিতার জাতীয়তা', 'type' => 'text', 'placeholder' => 'পিতার জাতীয়তা'],
-        'correctedMotherNationality' => ['id' => 'motherNationality', 'label' => 'মাতার জাতীয়তা', 'type' => 'text', 'placeholder' => 'মাতার জাতীয়তা'],
+        'correctedFatherNationality' => ['id' => 'fatherNationality', 'label' => 'পিতার জাতীয়তা', 'type' => 'nationality'],
+        'correctedMotherNationality' => ['id' => 'motherNationality', 'label' => 'মাতার জাতীয়তা', 'type' => 'nationality'],
     ];
+}
+
+// Nationality is a dropdown on BDRIS itself and travels as a code:
+// the birth form sends personNationality='1' for বাংলাদেশী
+// (form.php). Only that code is evidenced in this repo, so the
+// correction dropdown offers বাংলাদেশী (1) only; legacy free-text
+// values from old drafts are mapped to the code, and any other
+// legacy value is preserved as-is rather than silently dropped.
+function cp_nationality_options(): array
+{
+    return ['1' => 'বাংলাদেশী'];
+}
+
+function cp_nationality_code(string $v): string
+{
+    $v = trim($v);
+    $low = mb_strtolower($v);
+    if (in_array($low, ['1', 'বাংলাদেশী', 'বাংলাদেশি', 'বাংলাদেশ', 'bangladeshi', 'bangladesh'], true)) {
+        return '1';
+    }
+    return $v;
+}
+
+function cp_nationality_label(string $v): string
+{
+    $code = cp_nationality_code($v);
+    return cp_nationality_options()[$code] ?? trim($v);
+}
+
+// Guarded fields (owner-verified 2026-12-13): BDRIS validate
+// accepts an unchanged gender/nationality, but the final submit
+// then fails. When the current record value is unknown (search
+// row carries none), a filled value is therefore NOT sent as a
+// correction unless the user explicitly ticks 'এটা সত্যিই
+// সংশোধন' for that field. Known current values keep the old
+// rule: equal = excluded automatically, different = sent.
+function cp_guarded_correction_fields(): array
+{
+    return ['correctedGender', 'correctedNationality', 'correctedFatherNationality', 'correctedMotherNationality'];
+}
+
+function cp_confirm_key(string $field): string
+{
+    return 'confirm_' . $field;
+}
+
+function cp_field_confirmed(array $f, string $field): bool
+{
+    $v = $f[cp_confirm_key($field)] ?? '';
+    return $v === true || $v === 1 || $v === '1' || $v === 'on';
 }
 
 function cp_name_parts(string $full): array
@@ -751,6 +801,9 @@ function cp_current_info(array $row, array $f, string $id): string
     }
     if ($id === 'gender' && $value !== '') {
         return $cpGenders[cp_gender_code($value)] ?? $value;
+    }
+    if (in_array($id, ['personNationality', 'fatherNationality', 'motherNationality'], true) && $value !== '') {
+        return cp_nationality_label($value);
     }
     return $value;
 }
@@ -1244,6 +1297,7 @@ function cp_correction_info(array $f, array $row): array
         'correctedMotherNationality' => 'motherNationality',
     ];
     $info = [];
+    $excludedGuarded = [];
     foreach ($map as $field => $id) {
         $raw = trim((string)($f[$field] ?? ''));
         if ($raw === '') {
@@ -1270,11 +1324,25 @@ function cp_correction_info(array $f, array $row): array
             if ($val === '') {
                 throw new RuntimeException('জাতীয় পরিচয়পত্র নম্বর সঠিকভাবে দিন');
             }
+        } elseif (in_array($id, ['personNationality', 'fatherNationality', 'motherNationality'], true)) {
+            // Wire value is the BDRIS code ('1' = বাংলাদেশী), never
+            // the Bangla label; legacy draft text maps to the code.
+            $val = cp_nationality_code($raw);
         }
         $currentKey = $id === 'personBirthDate' ? 'personDob' : $id;
         $currentRaw = $id === 'personBirthDate'
             ? trim((string)($f['dob'] ?? ($row['personDob'] ?? '')))
             : trim((string)($row[$currentKey] ?? ''));
+        if (in_array($id, ['personNationality', 'fatherNationality', 'motherNationality'], true)) {
+            // Covers the 'nationality' alias key too; compare codes.
+            $currentRaw = cp_nationality_code(cp_current_info($row, $f, $id));
+        }
+        if (in_array($field, cp_guarded_correction_fields(), true)
+            && $currentRaw === ''
+            && !cp_field_confirmed($f, $field)) {
+            $excludedGuarded[] = cp_info_label($id);
+            continue;
+        }
 
         if ($currentRaw !== '') {
             if ($id === 'personBirthDate') {
@@ -1354,6 +1422,9 @@ function cp_correction_info(array $f, array $row): array
         }
     }
     if (!$info) {
+        if ($excludedGuarded) {
+            throw new RuntimeException(implode(', ', $excludedGuarded) . ' বাদ যাবে — সত্যিই সংশোধন হলে ওই ঘরের নিচে টিক দিন, অথবা অন্য তথ্য সংশোধন করুন।');
+        }
         throw new RuntimeException('কোনো পরিবর্তন পাওয়া যায়নি। অন্তত একটি তথ্য সংশোধন করে দিন।');
     }
     return $info;
@@ -1639,6 +1710,12 @@ function cp_collect_form(?array $st = null): array
     $f['addrPostEn'] = cp_post('addrPostEn');
     $f['addrPostCode'] = preg_replace('/\D+/', '', cp_digits(cp_post('addrPostCode'))) ?? '';
     $f['declaration'] = cp_post('declaration') === 'on';
+    foreach (cp_guarded_correction_fields() as $cpGuardedField) {
+        $f[cp_confirm_key($cpGuardedField)] = cp_post(cp_confirm_key($cpGuardedField)) === 'on';
+    }
+    foreach (['correctedNationality', 'correctedFatherNationality', 'correctedMotherNationality'] as $cpNatField) {
+        $f[$cpNatField] = cp_nationality_code((string)($f[$cpNatField] ?? ''));
+    }
     $f['brn'] = preg_replace('/\D+/', '', cp_digits((string)$f['brn'])) ?? '';
     $f['dob'] = cp_date((string)$f['dob']);
     $f['correctedDob'] = cp_date((string)$f['correctedDob']);
@@ -1716,6 +1793,8 @@ function cp_form_state(array $f): array
         'birthPlaceVillageBn', 'birthPlaceVillageEn',
         'permPresentCorrection', 'permWard', 'permVillage', 'permVillageBn', 'permVillageEn',
         'phone', 'email', 'attachmentType', 'declaration',
+        'confirm_correctedGender', 'confirm_correctedNationality',
+        'confirm_correctedFatherNationality', 'confirm_correctedMotherNationality',
     ];
     foreach (array_keys(cp_correction_fields()) as $reasonField) {
         $keys[] = 'reason_' . $reasonField;
@@ -1901,7 +1980,7 @@ function cp_result_details(array $st, array $f, array $info, string $appNo, stri
         'corrected_mother_en' => (string)($f['correctedMotherEn'] ?? ''),
         'corrected_gender' => $cpGenders[(string)($f['correctedGender'] ?? '')] ?? (string)($f['correctedGender'] ?? ''),
         'corrected_th_child' => (string)($f['correctedThChild'] ?? ''),
-        'corrected_nationality' => (string)($f['correctedNationality'] ?? ''),
+        'corrected_nationality' => cp_nationality_label((string)($f['correctedNationality'] ?? '')),
         'corrected_nid' => (string)($f['correctedNid'] ?? ''),
         'corrected_passport' => (string)($f['correctedPassport'] ?? ''),
         'correction_details' => (string)($f['correctionDetails'] ?? ''),
@@ -2046,6 +2125,10 @@ $cpDefaults = [
     'attachmentType' => '44',
     'otp' => '',
     'declaration' => false,
+    'confirm_correctedGender' => false,
+    'confirm_correctedNationality' => false,
+    'confirm_correctedFatherNationality' => false,
+    'confirm_correctedMotherNationality' => false,
 ];
 foreach (array_keys(cp_correction_fields()) as $cpReasonField) {
     $cpDefaults['reason_' . $cpReasonField] = CP_REASON;
@@ -2410,7 +2493,7 @@ function cp_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=31">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=34">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2867,12 +2950,27 @@ if ($cpDraftData) { ?>
     $max  = isset($meta['maxlength']) ? ' maxlength="' . (int)$meta['maxlength'] . '"' : '';
     $ph   = (string)($meta['placeholder'] ?? '');
     $curCode = $type === 'gender' ? cp_gender_code((string)($row['gender'] ?? '')) : '';
+    $guarded = in_array($field, cp_guarded_correction_fields(), true);
+    $fieldVal = (string)($form[$field] ?? '');
+    if ($type === 'nationality') {
+        $fieldVal = cp_nationality_code($fieldVal);
+    }
+    $showConfirm = $guarded && $current === '' && trim($fieldVal) !== '';
+    $confirmHtml = '';
+    if ($guarded) {
+        $confirmHtml = '<label class="cp-confirm" data-confirm-for="' . cp_h($field) . '"' . ($showConfirm ? '' : ' hidden')
+            . '><input type="checkbox" name="' . cp_h(cp_confirm_key($field)) . '" value="on"'
+            . (cp_field_confirmed($form, $field) ? ' checked' : '')
+            . '><span>এটা সত্যিই সংশোধন — টিক না দিলে এই তথ্য বাদ যাবে</span></label>';
+    }
 ?>
 <div class="cp-drow" data-field="<?php echo cp_h($field); ?>" data-label="<?php echo cp_h($meta['label']); ?>" data-current="<?php echo cp_h($current); ?>"<?php echo $type === 'gender' ? ' data-current-code="' . cp_h($curCode) . '"' : ''; ?>>
 <span class="cp-dl"><?php echo cp_h($meta['label']); ?><?php if ($current === '') { ?><small>বর্তমান তথ্য পাওয়া যায়নি</small><?php } ?></span>
 <span class="cp-old"><?php echo $current !== '' ? cp_h($current) : '—'; ?></span>
 <?php if ($type === 'gender') { ?>
-<div class="cp-gender-cell"><div class="bd-gender-picker" role="radiogroup" aria-label="সংশোধিত লিঙ্গ"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false">পুরুষ</button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false">মহিলা</button><button type="button" class="bd-gender-opt" data-gender="THIRD_GENDER" role="radio" aria-checked="false">তৃতীয় লিঙ্গ</button></div><select name="<?php echo cp_h($field); ?>" id="cpCorrectedGender" class="bd-sr-select" aria-label="সংশোধিত লিঙ্গ"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form[$field]) . '>' . cp_h($label) . '</option>'; } ?></select></div>
+<div class="cp-gender-cell"><div class="bd-gender-picker" role="radiogroup" aria-label="সংশোধিত লিঙ্গ"><button type="button" class="bd-gender-opt" data-gender="MALE" role="radio" aria-checked="false">পুরুষ</button><button type="button" class="bd-gender-opt" data-gender="FEMALE" role="radio" aria-checked="false">মহিলা</button><button type="button" class="bd-gender-opt" data-gender="THIRD_GENDER" role="radio" aria-checked="false">তৃতীয় লিঙ্গ</button></div><select name="<?php echo cp_h($field); ?>" id="cpCorrectedGender" class="bd-sr-select" aria-label="সংশোধিত লিঙ্গ"><option value="">প্রযোজ্য নয়</option><?php foreach ($cpGenders as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, (string)$form[$field]) . '>' . cp_h($label) . '</option>'; } ?></select><?php echo $confirmHtml; ?></div>
+<?php } elseif ($type === 'nationality') { ?>
+<div class="cp-corrected-cell"><select name="<?php echo cp_h($field); ?>" aria-label="<?php echo cp_h($meta['label']); ?>"><option value="">প্রযোজ্য নয়</option><?php foreach (cp_nationality_options() as $code => $label) { echo '<option value="' . cp_h($code) . '"' . $isSel($code, $fieldVal) . '>' . cp_h($label) . '</option>'; } if ($fieldVal !== '' && !isset(cp_nationality_options()[$fieldVal])) { echo '<option value="' . cp_h($fieldVal) . '" selected>' . cp_h($fieldVal) . '</option>'; } ?></select><?php echo $confirmHtml; ?></div>
 <?php } else { ?>
 <input name="<?php echo cp_h($field); ?>"<?php echo $type === 'date' ? ' class="date" inputmode="numeric" maxlength="10"' : ($type === 'number' ? ' inputmode="numeric"' : ''); ?><?php echo $max; ?> value="<?php echo $v($field); ?>" placeholder="<?php echo cp_h($ph); ?>" aria-label="<?php echo cp_h($meta['label']); ?>">
 <?php } ?><input type="hidden" name="reason_<?php echo cp_h($field); ?>" value="<?php echo $v('reason_' . $field); ?>">
@@ -3367,6 +3465,28 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
         if (d.length === 8) return d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
         return cpNormVal(s);
     }
+    var CP_GUARDED_FIELDS = ['correctedGender', 'correctedNationality', 'correctedFatherNationality', 'correctedMotherNationality'];
+    var CP_NATIONALITY_FIELDS = ['correctedNationality', 'correctedFatherNationality', 'correctedMotherNationality'];
+    function cpNatNorm(v) {
+        var t = String(v || '').trim();
+        if (t === '1' || t === 'বাংলাদেশী' || t === 'বাংলাদেশি' || t === 'বাংলাদেশ' || t.toLowerCase() === 'bangladeshi' || t.toLowerCase() === 'bangladesh') return '1';
+        return cpNormVal(t);
+    }
+    function cpNatLabel(v) { return cpNatNorm(v) === '1' ? 'বাংলাদেশী' : String(v || ''); }
+    // Show the 'এটা সত্যিই সংশোধন' tick only while a guarded field
+    // is filled and the current record value is unknown — the
+    // exact state where the server excludes it without the tick.
+    function syncGuardedConfirms() {
+        if (!form) return;
+        CP_GUARDED_FIELDS.forEach(function (field) {
+            var label = form.querySelector('[data-confirm-for="' + field + '"]');
+            var row = form.querySelector('.cp-drow[data-field="' + field + '"]');
+            var el = form.querySelector('[name="' + field + '"]');
+            if (!label || !row || !el) return;
+            var current = row.getAttribute('data-current') || '';
+            label.hidden = !(String(el.value || '').trim() !== '' && current === '');
+        });
+    }
     function collectChanges() {
         var out = [];
         if (!form) return out;
@@ -3379,13 +3499,20 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
             var current = row.getAttribute('data-current') || '';
             var isGender = field === 'correctedGender';
             var isDate = field === 'correctedDob';
-            var curNorm = isGender ? (row.getAttribute('data-current-code') || '') : (isDate ? cpNormDate(current) : cpNormVal(current));
-            var newNorm = isGender ? raw : (isDate ? cpNormDate(raw) : cpNormVal(raw));
+            var isNat = CP_NATIONALITY_FIELDS.indexOf(field) !== -1;
+            var curNorm = isGender ? (row.getAttribute('data-current-code') || '') : (isDate ? cpNormDate(current) : (isNat ? cpNatNorm(current) : cpNormVal(current)));
+            var newNorm = isGender ? raw : (isDate ? cpNormDate(raw) : (isNat ? cpNatNorm(raw) : cpNormVal(raw)));
+            var excluded = false;
+            if (CP_GUARDED_FIELDS.indexOf(field) !== -1 && current === '') {
+                var tick = form.querySelector('[name="confirm_' + field + '"]');
+                excluded = !(tick && tick.checked);
+            }
             out.push({
                 label: row.getAttribute('data-label') || '',
                 current: current,
-                wanted: isGender ? (CP_GENDER_LABELS[raw] || raw) : raw,
-                changed: newNorm !== curNorm
+                wanted: isGender ? (CP_GENDER_LABELS[raw] || raw) : (isNat ? cpNatLabel(raw) : raw),
+                changed: !excluded && newNorm !== curNorm,
+                excluded: excluded
             });
         });
         // Address: choosing a ward/village (or typing the manual
@@ -3453,14 +3580,22 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
         changes.forEach(function (c) {
             grid.appendChild(rvCell('cp-rv-field', c.label));
             grid.appendChild(rvCell('cp-rv-cur', c.current !== '' ? c.current : '—'));
-            grid.appendChild(rvCell('cp-rv-want', c.wanted));
+            var want = rvCell('cp-rv-want' + (c.excluded ? ' cp-rv-excluded' : ''), c.wanted);
+            if (c.excluded) {
+                var note = document.createElement('span');
+                note.className = 'cp-rv-note';
+                note.textContent = 'বাদ যাবে — সত্যিই সংশোধন হলে টিক দিন';
+                want.appendChild(note);
+            }
+            grid.appendChild(want);
         });
         return grid;
     }
     function buildReview() {
+        syncGuardedConfirms();
         var host = document.getElementById('cpReviewGrid');
         if (!host) return;
-        var changes = collectChanges().filter(function (c) { return c.changed; });
+        var changes = collectChanges().filter(function (c) { return c.changed || c.excluded; });
         var empty = document.getElementById('cpReviewEmpty');
         host.innerHTML = reviewGridEl(changes).innerHTML;
         host.style.display = changes.length ? '' : 'none';
@@ -3489,7 +3624,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
         } else {
             confirmReview.hidden = false;
             if (body) body.hidden = true;
-            confirmReview.appendChild(reviewGridEl(collectChanges().filter(function (c) { return c.changed; })));
+            confirmReview.appendChild(reviewGridEl(collectChanges().filter(function (c) { return c.changed || c.excluded; })));
         }
         confirmProceed = proceed;
         confirmPop.hidden = false;
@@ -4566,7 +4701,7 @@ function cpAfBuildFields(p,currents){
        for another record goes through ?draft=ID (pending restore
        after search); the same record applies in place. */
     if (window.BdDrafts) {
-        var CP_DRAFT_FIELDS = ['brn','dob','correctedNameBn','correctedNameEn','correctedDob','correctedGender','correctedFatherBn','correctedFatherEn','correctedMotherBn','correctedMotherEn','correctedThChild','correctedNationality','correctedNid','correctedPassport','correctedFatherNationality','correctedMotherNationality','correctionDetails','relation','office','phone','email','applicantNid','attachmentType','addrVillageBn','addrVillageEn','addrPostBn','addrPostEn','addrPostCode','birthPlaceWard','birthPlaceVillage','birthPlaceVillageBn','birthPlaceVillageEn','permWard','permVillage','permVillageBn','permVillageEn'];
+        var CP_DRAFT_FIELDS = ['brn','dob','correctedNameBn','correctedNameEn','correctedDob','correctedGender','correctedFatherBn','correctedFatherEn','correctedMotherBn','correctedMotherEn','correctedThChild','correctedNationality','correctedNid','correctedPassport','correctedFatherNationality','correctedMotherNationality','correctionDetails','relation','office','phone','email','applicantNid','attachmentType','addrVillageBn','addrVillageEn','addrPostBn','addrPostEn','addrPostCode','birthPlaceWard','birthPlaceVillage','birthPlaceVillageBn','birthPlaceVillageEn','permWard','permVillage','permVillageBn','permVillageEn','confirm_correctedGender','confirm_correctedNationality','confirm_correctedFatherNationality','confirm_correctedMotherNationality'];
         BdDrafts.init({
             kind: 'correction', buttonId: 'cpDraftBtn', storageKey: 'bdrisCorrectionServerDraft',
             handleParam: false,
@@ -4579,7 +4714,7 @@ function cpAfBuildFields(p,currents){
                 var f = {}, has = false;
                 CP_DRAFT_FIELDS.forEach(function (name) {
                     var e = cpFieldEl(name);
-                    f[name] = e ? String(e.value || '') : '';
+                    f[name] = e ? (e.type === 'checkbox' ? (e.checked ? 'on' : '') : String(e.value || '')) : '';
                     if (name.indexOf('corrected') === 0 && f[name].trim() !== '') has = true;
                 });
                 var strip = document.querySelector('.cp-record-strip strong');
@@ -4597,7 +4732,25 @@ function cpAfBuildFields(p,currents){
                     if (name === 'brn' || name === 'dob' || !(name in fields)) return;
                     var e = cpFieldEl(name);
                     if (!e) return;
-                    e.value = fields[name];
+                    if (e.type === 'checkbox') {
+                        // Old drafts have no confirm flags: unchecked
+                        // is the safe default (field excluded).
+                        e.checked = fields[name] === 'on' || fields[name] === true || fields[name] === '1';
+                    } else if (CP_NATIONALITY_FIELDS.indexOf(name) !== -1) {
+                        // Legacy draft text ('বাংলাদেশী') maps to the
+                        // dropdown code; unknown values stay as-is.
+                        var nv = cpNatNorm(fields[name]);
+                        e.value = nv === '1' ? '1' : String(fields[name] || '');
+                        if (e.value === '' && String(fields[name] || '').trim() !== '') {
+                            var opt = document.createElement('option');
+                            opt.value = String(fields[name]);
+                            opt.textContent = String(fields[name]);
+                            e.appendChild(opt);
+                            e.value = String(fields[name]);
+                        }
+                    } else {
+                        e.value = fields[name];
+                    }
                     e.dispatchEvent(new Event('input', { bubbles: true }));
                     e.dispatchEvent(new Event('change', { bubbles: true }));
                 });

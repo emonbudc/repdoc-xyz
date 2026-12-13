@@ -113,6 +113,11 @@ $SUB_FAQS = [
         'a' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা WhatsApp-এ যোগাযোগ করুন: 01336710020, ইমেইল: support@repdoc.xyz',
         'a_html' => 'যাচাইয়ে মিল না পেলে অনুরোধটি অনুমোদন হবে না। সেক্ষেত্রে সঠিক TrxID দিয়ে আবার জমা দিন, অথবা <a href="https://wa.me/8801336710020" target="_blank" rel="noopener">WhatsApp 01336710020</a> / <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a>-এ যোগাযোগ করুন।',
     ],
+    [
+        'q' => 'সাবস্ক্রিপশন ফি ফেরত পাওয়া যাবে কি?',
+        'a' => 'সাবস্ক্রিপশন ফি ফেরত দেওয়া হয় না — বিস্তারিত Refund Policy-তে। একমাত্র ব্যতিক্রম: টাকা যাচাই হয়েছে কিন্তু Repdoc-এর ত্রুটিতে সেবা একেবারেই চালু করা যায়নি হলে প্রথমে সেবা চালু করে দেওয়া হবে, সম্ভব না হলে পরিশোধিত অর্থ ফেরত দেওয়া হবে।',
+        'a_html' => 'সাবস্ক্রিপশন ফি ফেরত দেওয়া হয় না — বিস্তারিত <a href="' . repdoc_url('refund/') . '">Refund Policy</a>-তে। একমাত্র ব্যতিক্রম: টাকা যাচাই হয়েছে কিন্তু Repdoc-এর ত্রুটিতে সেবা একেবারেই চালু করা যায়নি হলে প্রথমে সেবা চালু করে দেওয়া হবে, সম্ভব না হলে পরিশোধিত অর্থ ফেরত দেওয়া হবে।',
+    ],
 ];
 ?>
 <!DOCTYPE html>
@@ -283,6 +288,7 @@ $SUB_FAQS = [
         </div>
 
         <p class="support-line">যেকোনো সাহায্যে: <a href="https://wa.me/8801336710020" target="_blank" rel="noopener">WhatsApp 01336710020</a> · <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a></p>
+        <p class="support-line"><a href="<?= e(repdoc_url('terms/')) ?>">সেবার শর্তাবলি</a> · <a href="<?= e(repdoc_url('refund/')) ?>">ফেরত নীতি</a> · <a href="<?= e(repdoc_url('privacy/')) ?>">গোপনীয়তা নীতি</a></p>
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>

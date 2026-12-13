@@ -133,13 +133,35 @@
   </url>
   <url>
     <loc>https://repdoc.xyz/privacy/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <image:image>
       <image:loc>https://repdoc.xyz/src/assets/image/hero.webp</image:loc>
       <image:title>Privacy — Repdoc</image:title>
       <image:caption>Privacy</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://repdoc.xyz/terms/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <image:image>
+      <image:loc>https://repdoc.xyz/src/assets/image/hero.webp</image:loc>
+      <image:title>Terms — Repdoc</image:title>
+      <image:caption>Terms</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://repdoc.xyz/refund/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <image:image>
+      <image:loc>https://repdoc.xyz/src/assets/image/hero.webp</image:loc>
+      <image:title>Refund — Repdoc</image:title>
+      <image:caption>Refund</image:caption>
     </image:image>
   </url>
   <url>

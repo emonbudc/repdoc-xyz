@@ -400,6 +400,8 @@ if (!function_exists('repdoc_catalog_footer')) {
                     <ul>
                         <li><a href="<?= e($guideHref) ?>">ডাউনলোড গাইড</a></li>
                         <li><a href="<?= e(repdoc_url('privacy/')) ?>">গোপনীয়তা নীতি</a></li>
+                        <li><a href="<?= e(repdoc_url('terms/')) ?>">সেবার শর্তাবলি</a></li>
+                        <li><a href="<?= e(repdoc_url('refund/')) ?>">ফেরত নীতি</a></li>
                         <li><a href="<?= e($apply) ?>">অ্যাকাউন্টের জন্য আবেদন</a></li>
                         <li><a href="<?= e($login) ?>">লগ ইন</a></li>
                         <li><a href="<?= e($about) ?>">আমাদের সম্পর্কে</a></li>

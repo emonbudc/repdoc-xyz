@@ -11,8 +11,88 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/src/grace_notice_mail.php';
+
+/** Live (Ajax) finish for data-live forms, following admin/ad-positions.php. */
+$graceFinish = static function (string $url): void {
+    if (admin_live_request()) {
+        $flash = flash_get();
+        $type = (string) ($flash['type'] ?? '');
+        admin_live_json([
+            'ok' => $flash !== null && $type !== 'error',
+            'type' => $type,
+            'message' => (string) ($flash['message'] ?? 'কিছুই হয়নি — আবার চেষ্টা করুন।'),
+            'refresh' => true,
+            'url' => $url,
+        ]);
+    }
+    redirect($url);
+};
 
 $db = repdoc_db();
+
+/*
+ * Grace notice panel actions (2026-12-13): test mail to the current
+ * admin, or send the next batch of 25 to eligible users. Idempotent —
+ * already-sent users are excluded by src/grace_notice_mail.php.
+ */
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!$db) {
+        flash_set('error', 'ডাটাবেস এখন পাওয়া যাচ্ছে না।');
+        $graceFinish('emails.php');
+    }
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        flash_set('error', 'নিরাপত্তা টোকেন মিলেনি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
+        $graceFinish('emails.php');
+    }
+    $action = (string) ($_POST['action'] ?? '');
+    try {
+        if ($action === 'grace-test') {
+            $me = current_user();
+            $to = trim((string) ($me['email'] ?? ''));
+            if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                flash_set('error', 'আপনার অ্যাকাউন্টের ইমেইল পাওয়া যায়নি।');
+            } elseif (repdoc_send_logged_mail(
+                $to,
+                '[টেস্ট] ' . repdoc_grace_notice_subject(),
+                repdoc_grace_notice_html(),
+                repdoc_grace_notice_text(),
+                (int) ($me['id'] ?? 0)
+            )) {
+                flash_set('ok', 'টেস্ট ইমেইল পাঠানো হয়েছে: ' . $to);
+            } else {
+                flash_set('error', 'টেস্ট ইমেইল পাঠানো যায়নি — মেইল লগে ত্রুটি দেখুন।');
+            }
+        } elseif ($action === 'grace-send') {
+            $result = repdoc_grace_notice_send_batch($db, 25);
+            if ($result['sent'] === 0 && $result['failed'] === 0) {
+                flash_set('ok', 'পাঠানোর মতো কেউ বাকি নেই — সবাইকে আগেই পাঠানো হয়েছে।');
+            } else {
+                flash_set(
+                    $result['failed'] > 0 ? 'error' : 'ok',
+                    'গ্রেস নোটিস পাঠানো হয়েছে: ' . $result['sent'] . ' জন'
+                    . ($result['failed'] > 0 ? ', ব্যর্থ: ' . $result['failed'] . ' জন' : '')
+                    . '। বাকি: ' . $result['remaining'] . ' জন'
+                    . ($result['remaining'] > 0 ? ' — আবার বাটনে চাপ দিলে পরের ব্যাচ যাবে।' : '।')
+                );
+            }
+        } else {
+            flash_set('error', 'অজানা অ্যাকশন।');
+        }
+    } catch (Throwable $e) {
+        flash_set('error', 'ইমেইল পাঠাতে সমস্যা হয়েছে — আবার চেষ্টা করুন।');
+    }
+    $graceFinish('emails.php');
+}
+
+$graceCounts = ['eligible_remaining' => 0, 'already_sent' => 0];
+if ($db) {
+    try {
+        $graceCounts = repdoc_grace_notice_counts($db);
+    } catch (Throwable $e) {
+        $graceCounts = ['eligible_remaining' => 0, 'already_sent' => 0];
+    }
+}
 $q = trim((string) ($_GET['q'] ?? ''));
 $status = (string) ($_GET['status'] ?? '');
 $viewId = (int) ($_GET['view'] ?? 0);
@@ -131,6 +211,31 @@ admin_notice();
         </div>
     </div>
 <?php else: ?>
+    <div class="panel">
+        <div class="panel-head">গ্রেস নোটিস ইমেইল <span class="count">১৩ ডিসেম্বর ২০২৬</span></div>
+        <div class="panel-body">
+            <div class="adm-info-rows">
+                <div class="adm-info-row"><span class="k">বিষয়</span><span class="v"><?= e(repdoc_grace_notice_subject()) ?></span></div>
+                <div class="adm-info-row"><span class="k">প্রাপক</span><span class="v">১২ ডিসেম্বরের আগের অনুমোদিত অ্যাকাউন্ট, সক্রিয় সাবস্ক্রিপশন নেই (অ্যাডমিন বাদ)</span></div>
+                <div class="adm-info-row"><span class="k">বাকি আছে</span><span class="v"><?= number_format($graceCounts['eligible_remaining']) ?> জন</span></div>
+                <div class="adm-info-row"><span class="k">আগেই পাঠানো হয়েছে</span><span class="v"><?= number_format($graceCounts['already_sent']) ?> জন</span></div>
+            </div>
+            <p class="admin-sub">এক ক্লিকে সর্বোচ্চ ২৫ জনকে যাবে। যাকে একবার পাঠানো হয়েছে তাকে আবার যাবে না — বাকি থাকলে আবার চাপ দিন। শিডিউল অনুযায়ী আজ সকাল ১১টায় অটো-পাঠানোর ব্যবস্থাও আছে।</p>
+            <div class="form-actions">
+                <form method="post" action="emails.php" data-live>
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="grace-test">
+                    <button type="submit" class="btn btn-secondary">নিজের ইমেইলে টেস্ট পাঠান</button>
+                </form>
+                <form method="post" action="emails.php" data-live data-confirm="গ্রেস নোটিস ইমেইল পরের <?= e((string) min(25, $graceCounts['eligible_remaining'])) ?> জনকে পাঠাবেন?">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="grace-send">
+                    <button type="submit" class="btn btn-primary"<?= $graceCounts['eligible_remaining'] === 0 ? ' disabled' : '' ?>>সবাইকে পাঠান (ব্যাচে ২৫ জন)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <form class="filter-bar" method="get" action="emails.php">
         <div class="field">
             <label for="q">খুঁজুন</label>

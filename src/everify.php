@@ -195,7 +195,7 @@ function ev_is_validation_failure(string $html): bool
         || stripos($html, 'field-validation-error') !== false;
 }
 
-function ev_http(string $url, ?array $post, string $cookies, int $timeout): array
+function ev_http(string $url, ?array $post, string $cookies, int $timeout, array $headers = []): array
 {
     $ch = curl_init($url);
     $opts = [
@@ -210,7 +210,10 @@ function ev_http(string $url, ?array $post, string $cookies, int $timeout): arra
     if ($post !== null) {
         $opts[CURLOPT_POST] = true;
         $opts[CURLOPT_POSTFIELDS] = http_build_query($post);
-        $opts[CURLOPT_HTTPHEADER] = ['Content-Type: application/x-www-form-urlencoded'];
+        $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+    }
+    if ($headers) {
+        $opts[CURLOPT_HTTPHEADER] = $headers;
     }
     if ($cookies !== '') {
         $opts[CURLOPT_COOKIE] = $cookies;
@@ -261,13 +264,22 @@ function ev_new_session(): array
 function ev_captcha_image(array $session): array
 {
     $url = EV_BASE_URL . '/DefaultCaptcha/Generate?t=' . urlencode((string)($session['captcha_token'] ?? ''));
-    $res = ev_http($url, null, (string)($session['cookies'] ?? ''), 10);
+    // Referer is required: without it eVerify returns a black
+    // placeholder GIF instead of the captcha (owner-reported
+    // 2026-12-13; the generator fetch has always sent it).
+    $res = ev_http($url, null, (string)($session['cookies'] ?? ''), 10, ['Referer: ' . EV_BASE_URL . '/']);
     if (!$res['ok'] || $res['code'] !== 200 || ($res['body'] ?? '') === '') {
         return ['ok' => false];
     }
-    $mime = (string)($res['content_type'] ?? '');
+    $mime = trim(explode(';', (string)($res['content_type'] ?? ''))[0]);
     if (strpos($mime, 'image/') !== 0) {
         $mime = 'image/png';
+    }
+    // Reject non-image bodies (e.g. an HTML error page) so the popup
+    // shows an honest error instead of a broken/black box.
+    $magic = substr((string)$res['body'], 0, 8);
+    if (strpos($magic, 'GIF8') !== 0 && strpos($magic, "\x89PNG") !== 0 && strpos($magic, "\xFF\xD8") !== 0) {
+        return ['ok' => false];
     }
     return ['ok' => true, 'bytes' => $res['body'], 'mime' => $mime];
 }

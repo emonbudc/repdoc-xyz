@@ -2,6 +2,7 @@
 require __DIR__ . '/guard.php';
 require_once __DIR__ . '/house-ad.php';
 require_once dirname(__DIR__, 2) . '/src/find_v2_autofill.php';
+require_once dirname(__DIR__, 2) . '/src/everify.php';
 
 defined('FF_UP') || define('FF_UP', 'https://bdris.gov.bd');
 defined('FF_TTL') || define('FF_TTL', 1500);
@@ -2262,7 +2263,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=33">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=34">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -2695,10 +2696,136 @@ function ff_action_local_search(): void
         'message' => 'তথ্য পাওয়া গেছে']);
 }
 
+/**
+ * E-Search (owner 2026-12-13): father/mother name lookup on the
+ * official eVerify service by BRN + DOB, open to every form user
+ * (login + subscription via guard.php; no Balua limit). The human
+ * solves eVerify's captcha in a popup; the eVerify session stays
+ * server-side, bound to this user + parent type + BRN + DOB, and is
+ * single-use with a short expiry. Returns name bn/en only (plus a
+ * gender-mismatch warning flag). Rate limit 50 verify attempts per
+ * hour per user; audit-logged with a masked BRN. E-Search only
+ * brings the name — সরকারি যাচাই (2013+ rule) is unchanged.
+ */
+function ff_everify_guard(): array
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        ff_json(['ok' => false, 'message' => 'অজানা অনুরোধ'], 405);
+    }
+    $in = ff_input();
+    if (!csrf_verify_request() && !csrf_verify(is_string($in['csrf_token'] ?? null) ? $in['csrf_token'] : null)) {
+        ff_json(['ok' => false, 'code' => 'csrf', 'message' => 'নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।'], 403);
+    }
+    $me = current_user();
+    $uid = $me ? (int)($me['id'] ?? 0) : 0;
+    if ($uid <= 0) {
+        ff_json(['ok' => false, 'message' => 'আগে লগইন করুন।'], 403);
+    }
+    $type = ff_val($in, 'type') === 'mother' ? 'mother' : 'father';
+    $brn = ev_normalize_brn(ff_val($in, 'ubrn'));
+    if (strlen($brn) !== 17) {
+        ff_json(['ok' => false, 'message' => '১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন।'], 422);
+    }
+    $dob = ev_dob_to_ymd(ff_val($in, 'dob'));
+    if ($dob === '') {
+        ff_json(['ok' => false, 'message' => 'জন্ম তারিখ DD/MM/YYYY আকারে দিন।'], 422);
+    }
+    return [$in, $uid, $type, $brn, $dob];
+}
+
+function ff_action_everify_captcha(): void
+{
+    [, $uid, $type, $brn, $dob] = ff_everify_guard();
+    $session = ev_new_session();
+    $img = !empty($session['ok']) ? ev_captcha_image($session) : ['ok' => false];
+    if (empty($session['ok']) || empty($img['ok'])) {
+        ff_json(['ok' => false, 'code' => 'down',
+            'message' => 'eVerify সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 503);
+    }
+    $_SESSION['ff_everify'] = [
+        'uid' => $uid,
+        'type' => $type,
+        'brn' => $brn,
+        'dob' => $dob,
+        'cookies' => $session['cookies'],
+        'request_token' => $session['request_token'],
+        'captcha_token' => $session['captcha_token'],
+        'expires' => time() + 300,
+    ];
+    ff_json(['ok' => true,
+        'captcha_base64' => base64_encode((string)$img['bytes']),
+        'captcha_mime' => (string)$img['mime']]);
+}
+
+function ff_action_everify_verify(): void
+{
+    [$in, $uid, $type, $brn, $dob] = ff_everify_guard();
+    $answer = ff_val($in, 'captcha_answer');
+    if ($answer === '') {
+        ff_json(['ok' => false, 'code' => 'captcha', 'message' => 'ক্যাপচার উত্তরটি লিখুন।'], 422);
+    }
+    $rl = repdoc_rate_limit('everify_search', (string)$uid, 50, 3600);
+    if (empty($rl['ok'])) {
+        ff_json(['ok' => false, 'message' => 'অনেক বেশি E-Search হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 429);
+    }
+    $saved = $_SESSION['ff_everify'] ?? null;
+    unset($_SESSION['ff_everify']); // single-use, whatever happens next
+    if (!is_array($saved)
+        || (int)($saved['uid'] ?? 0) !== $uid
+        || ($saved['type'] ?? '') !== $type
+        || ($saved['brn'] ?? '') !== $brn
+        || ($saved['dob'] ?? '') !== $dob
+        || (int)($saved['expires'] ?? 0) < time()) {
+        ff_json(['ok' => false, 'code' => 'captcha_expired',
+            'message' => 'ক্যাপচার মেয়াদ শেষ — নতুন ক্যাপচা নিয়ে আবার চেষ্টা করুন।'], 410);
+    }
+    $result = ev_search($saved, $brn, $dob, $answer);
+    $kind = (string)($result['kind'] ?? 'down');
+    try {
+        $db = repdoc_db();
+        if ($db) {
+            $db->prepare('INSERT INTO usage_log (user_id, tool_key, status, detail, created_at) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$uid, 'everify_search', $kind,
+                    json_encode(['parent' => $type, 'brn' => ev_mask_brn($brn)], JSON_UNESCAPED_UNICODE),
+                    date('Y-m-d H:i:s')]);
+        }
+    } catch (Throwable $e) {
+        // Audit failure must not break the search.
+    }
+    if ($kind === 'captcha') {
+        ff_json(['ok' => false, 'code' => 'captcha',
+            'message' => 'ক্যাপচা মেলেনি — নতুন ক্যাপচা দেখে আবার লিখুন।'], 422);
+    }
+    if ($kind === 'no_match') {
+        ff_json(['ok' => true, 'found' => false,
+            'message' => 'তথ্য পাওয়া যায়নি — নম্বর ও জন্ম তারিখ মিলিয়ে দেখুন']);
+    }
+    if ($kind !== 'ok') {
+        ff_json(['ok' => false, 'code' => 'down',
+            'message' => 'eVerify সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 503);
+    }
+    $record = is_array($result['record'] ?? null) ? $result['record'] : [];
+    $clean = static function ($v): string {
+        $s = trim((string)($v ?? ''));
+        return $s === 'N/A' ? '' : $s;
+    };
+    ff_json(['ok' => true, 'found' => true,
+        'name_bn' => $clean($record['name_bn'] ?? ''),
+        'name_en' => $clean($record['name_en'] ?? ''),
+        'gender_mismatch' => ev_gender_mismatch($type, (string)($record['sex'] ?? '')),
+        'message' => 'তথ্য পাওয়া গেছে']);
+}
+
 $ffAction = isset($_GET['action']) ? trim((string)$_GET['action']) : '';
 if ($ffAction !== '') {
     if ($ffAction === 'local_search') {
         ff_action_local_search();
+    }
+    if ($ffAction === 'everify_captcha') {
+        ff_action_everify_captcha();
+    }
+    if ($ffAction === 'everify_verify') {
+        ff_action_everify_verify();
     }
     $ffSid = ff_sid();
     if ($ffAction === 'file') {
@@ -2861,7 +2988,7 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
 <div class="claude-banner hidden" id="claudeBanner" role="status"><span class="mi" aria-hidden="true">auto_awesome</span><span id="claudeBannerText">Muse থেকে তথ্য এসেছে</span><button type="button" class="x" id="claudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
-<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="autofillBtn"><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="bdDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button><?php } ?><span class="bd-autofill-hint">NID / জন্ম সনদের তথ্য পেস্ট করে দ্রুত ফর্ম ভরুন</span></div>
+<div class="bd-autofill-bar"><button type="button" class="btn btn-ghost" id="bdDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button><?php } ?></div>
 
 <?php echo bd_popup_html(); ?>
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">apartment</span></span><h2>নিবন্ধন কার্যালয়</h2><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><span class="mi" aria-hidden="true">cloud_done</span></span><span id="autosaveChipText">অটো-সেভ চালু</span></span><span class="card-sub">জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</span></div><div class="card-body">
@@ -2930,11 +3057,11 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 
 <div class="parent-pair" id="secParents">
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>পিতার তথ্য</h2></div><div class="card-body">
-<div class="grid2 parent-verify-fields<?php echo $ffLocalSearch ? ' ls-eligible' : ''; ?>" style="margin-bottom:12px">
-<div class="field ls-brn-field"><span class="bd-sr-only">পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="<?php echo $ffLocalSearch ? '25' : '17'; ?>" placeholder="পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="পিতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="fatherLocalSearchBtn" data-type="father" aria-label="পিতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="fatherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
-<label class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<div class="grid2 parent-verify-fields ls-eligible" style="margin-bottom:12px">
+<div class="field ls-brn-field"><span class="bd-sr-only">পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="25" placeholder="পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="পিতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="fatherLocalSearchBtn" data-type="father" aria-label="পিতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="fatherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
+<div class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="10" aria-label="পিতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="fatherESearchBtn" data-type="father" aria-label="পিতার E-Search"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">E-Search</span></button></div><span class="ls-status" id="fatherESearchStatus" role="status" aria-live="polite"></span></div>
 </div>
-<?php if ($ffLocalSearch) { ?><p class="ls-hint">লোকাল সার্চ = বালুয়ার রেকর্ড থেকে তথ্য আনা। যাচাই = সরকারি যাচাই (আগের নিয়মেই লাগবে)।</p><?php } ?>
+<p class="ls-hint"><?php if ($ffLocalSearch) { ?>লোকাল সার্চ = বালুয়ার রেকর্ড থেকে নাম আনা। <?php } ?>E-Search = eVerify থেকে নম্বর ও জন্ম তারিখ দিয়ে নাম আনা। যাচাই = সরকারি যাচাই (২০১৩+ নিয়মেই লাগবে, E-Search তার বিকল্প নয়)।</p>
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">পিতার নাম (বাংলায়) *</span><input name="fatherNameBn" id="fatherNameBn" placeholder="পিতার নাম (বাংলায়) *" required></label>
 <div class="field"><span class="bd-sr-only">পিতার নাম (English) *</span><div class="input-group"><input name="fatherNameEn" id="fatherNameEn" aria-label="পিতার নাম (English)" placeholder="Father's name (English) *" required><button type="button" class="btn btn-ghost verify-btn hidden" id="fatherVerifyBtn" data-type="father" title="সরকারি যাচাই" aria-label="পিতার সরকারি যাচাই">যাচাই</button></div></div>
@@ -2942,11 +3069,11 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 </div></section>
 
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>মাতার তথ্য</h2></div><div class="card-body">
-<div class="grid2 parent-verify-fields<?php echo $ffLocalSearch ? ' ls-eligible' : ''; ?>" style="margin-bottom:12px">
-<div class="field ls-brn-field"><span class="bd-sr-only">মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="<?php echo $ffLocalSearch ? '25' : '17'; ?>" placeholder="মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="মাতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="motherLocalSearchBtn" data-type="mother" aria-label="মাতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="motherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
-<label class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="10"></label>
+<div class="grid2 parent-verify-fields ls-eligible" style="margin-bottom:12px">
+<div class="field ls-brn-field"><span class="bd-sr-only">মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="25" placeholder="মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="মাতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="motherLocalSearchBtn" data-type="mother" aria-label="মাতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="motherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
+<div class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="10" aria-label="মাতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="motherESearchBtn" data-type="mother" aria-label="মাতার E-Search"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">E-Search</span></button></div><span class="ls-status" id="motherESearchStatus" role="status" aria-live="polite"></span></div>
 </div>
-<?php if ($ffLocalSearch) { ?><p class="ls-hint">লোকাল সার্চ = বালুয়ার রেকর্ড থেকে তথ্য আনা। যাচাই = সরকারি যাচাই (আগের নিয়মেই লাগবে)।</p><?php } ?>
+<p class="ls-hint"><?php if ($ffLocalSearch) { ?>লোকাল সার্চ = বালুয়ার রেকর্ড থেকে নাম আনা। <?php } ?>E-Search = eVerify থেকে নম্বর ও জন্ম তারিখ দিয়ে নাম আনা। যাচাই = সরকারি যাচাই (২০১৩+ নিয়মেই লাগবে, E-Search তার বিকল্প নয়)।</p>
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">মাতার নাম (বাংলায়) *</span><input name="motherNameBn" id="motherNameBn" placeholder="মাতার নাম (বাংলায়) *" required></label>
 <div class="field"><span class="bd-sr-only">মাতার নাম (English) *</span><div class="input-group"><input name="motherNameEn" id="motherNameEn" aria-label="মাতার নাম (English)" placeholder="Mother's name (English) *" required><button type="button" class="btn btn-ghost verify-btn hidden" id="motherVerifyBtn" data-type="mother" title="সরকারি যাচাই" aria-label="মাতার সরকারি যাচাই">যাচাই</button></div></div>
@@ -3121,48 +3248,33 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
     </div>
 </div>
 <style>
-/* Autofill popup (birth form only). Overlay sits below the shared
-   error popup (z 200) and toast (z 300) so errors float over it. */
+/* Top action bar (খসড়া / Muse-কে পাঠান) + shared modal head styles
+   (E-Search popup reuses bd-af-head/ic/sub). Paste-autofill removed
+   2026-12-13 at owner order — Muse automation replaces it. */
 .bd-autofill-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .bd-autofill-bar .btn{min-height:44px;padding:0 22px;font-size:15px}
-.bd-autofill-hint{font-size:13px;font-weight:600;color:var(--bd-muted,#5b6579)}
-#bdAutofillPop{z-index:190}
 .bd-af-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .bd-af-ic{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#e6f0ff;color:var(--bd-blue,#1677ff)}
 .bd-af-ic .mi{font-size:22px}
 .bd-af-sub{margin:0 0 14px;font-size:13.5px;font-weight:600;line-height:1.55;color:var(--bd-muted,#5b6579)}
-.bd-af-box{margin-bottom:14px}
-.bd-af-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.bd-af-label{font-size:14px;font-weight:800;color:var(--bd-ink,#141a26)}
-.bd-af-paste{appearance:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd-line,#e4e8f0);border-radius:8px;padding:0 12px;height:32px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:var(--bd-blue-deep,#1e4fe0)}
-.bd-af-paste:hover{background:var(--bd-surface2,#f7f9fc)}
-.bd-af-paste .mi{font-size:16px}
-.bd-af-box textarea{min-height:76px}
 input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ecfdf5!important;box-shadow:0 0 0 3px rgba(22,163,74,.18)!important}
-@media(max-width:560px){.bd-autofill-bar .btn{flex:1}.bd-autofill-hint{flex-basis:100%}}
 </style>
-<div class="bd-modal-overlay" id="bdAutofillPop" hidden>
-    <div class="bd-modal wide" role="dialog" aria-modal="true" aria-labelledby="bdAutofillTitle">
+<div class="bd-modal-overlay" id="bdESearchPop" hidden>
+    <div class="bd-modal" role="dialog" aria-modal="true" aria-labelledby="bdESearchTitle" aria-describedby="bdESearchSub">
         <div class="bd-af-head">
-            <span class="bd-af-ic" aria-hidden="true"><span class="mi">bolt</span></span>
-            <h3 class="bd-modal-title" id="bdAutofillTitle">অটোফিল</h3>
+            <span class="bd-af-ic" aria-hidden="true"><span class="mi">travel_explore</span></span>
+            <h3 class="bd-modal-title" id="bdESearchTitle">E-Search</h3>
         </div>
-        <p class="bd-af-sub">কপি করা তথ্য নিচের ঘরগুলোতে পেস্ট করুন। যেকোনো ঘর খালি রাখা যাবে — “অটো ফিল করুন” চাপলেই ফর্মের ঘরগুলো ভরে যাবে।</p>
-        <div class="bd-af-box">
-            <div class="bd-af-box-head"><label class="bd-af-label" for="afPerson">ব্যক্তির NID</label><button type="button" class="bd-af-paste" data-af-paste="afPerson"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
-            <textarea id="afPerson" rows="4" placeholder="ব্যক্তির NID তথ্য এখানে পেস্ট করুন"></textarea>
+        <p class="bd-af-sub" id="bdESearchSub">eVerify থেকে নাম আনতে নিচের ক্যাপচাটি লিখুন।</p>
+        <div class="es-cap-row">
+            <span class="es-cap-img"><img id="bdESearchImg" alt="ক্যাপচা ছবি"></span>
+            <button type="button" class="btn btn-ghost es-cap-refresh" id="bdESearchRefresh"><span class="mi" aria-hidden="true">refresh</span>নতুন ক্যাপচা</button>
         </div>
-        <div class="bd-af-box">
-            <div class="bd-af-box-head"><label class="bd-af-label" for="afFather">পিতার NID / জন্ম সনদ</label><button type="button" class="bd-af-paste" data-af-paste="afFather"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
-            <textarea id="afFather" rows="4" placeholder="পিতার NID / জন্ম সনদের তথ্য এখানে পেস্ট করুন"></textarea>
-        </div>
-        <div class="bd-af-box">
-            <div class="bd-af-box-head"><label class="bd-af-label" for="afMother">মাতার NID / জন্ম সনদ</label><button type="button" class="bd-af-paste" data-af-paste="afMother"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div>
-            <textarea id="afMother" rows="4" placeholder="মাতার NID / জন্ম সনদের তথ্য এখানে পেস্ট করুন"></textarea>
-        </div>
+        <label class="field"><span class="bd-sr-only">ক্যাপচার উত্তর</span><input class="es-cap-input" id="bdESearchAnswer" autocomplete="off" autocapitalize="off" placeholder="ক্যাপচায় যা দেখছেন লিখুন" aria-label="ক্যাপচার উত্তর"></label>
+        <p class="es-cap-err" id="bdESearchErr" role="alert"></p>
         <div class="bd-modal-actions">
-            <button type="button" class="bd-btn bd-btn-ghost" id="bdAutofillBack">বাতিল</button>
-            <button type="button" class="bd-btn bd-btn-main" id="bdAutofillGo"><span class="mi" aria-hidden="true">bolt</span>অটো ফিল করুন</button>
+            <button type="button" class="bd-btn bd-btn-ghost" id="bdESearchBack">বাতিল</button>
+            <button type="button" class="bd-btn bd-btn-main" id="bdESearchGo"><span class="mi" aria-hidden="true">search</span>নাম আনুন</button>
         </div>
     </div>
 </div>
@@ -3191,7 +3303,7 @@ function dobValue(id){const d=enDigits(val(id));return /^\d{2}\/\d{2}\/\d{4}$/.t
 function parentVerifyAllowed(){const d=dobValue('dob');if(!d)return false;return Number(d.split('/')[2])>=2013}
 const LS_ELIGIBLE=<?php echo $ffLocalSearch ? 'true' : 'false'; ?>;
 const LS_CSRF=<?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>;
-function toggleVerifyButtons(){const on=parentVerifyAllowed();$$('.verify-btn').forEach(function(b){b.classList.toggle('hidden',!on);b.disabled=!on});$$('.parent-verify-fields').forEach(function(box){const show=on||LS_ELIGIBLE;box.classList.toggle('hidden',!show);Array.prototype.forEach.call(box.querySelectorAll('input'),function(inp){inp.disabled=!show})})}
+function toggleVerifyButtons(){const on=parentVerifyAllowed();$$('.verify-btn').forEach(function(b){b.classList.toggle('hidden',!on);b.disabled=!on});/* E-Search is open to all users, so the father/mother BRN+DOB row always shows; only the সরকারি যাচাই button keeps the 2013+ rule. */$$('.parent-verify-fields').forEach(function(box){box.classList.remove('hidden');Array.prototype.forEach.call(box.querySelectorAll('input'),function(inp){inp.disabled=false})})}
 function resetVerifyButton(type){const b=document.getElementById(type+'VerifyBtn');if(!b)return;b.classList.remove('is-done');b.textContent='যাচাই'}
 async function verifyParent(btn,opts){opts=opts||{};let errMsg='';let okMsg='';const type=btn.dataset.type==='mother'?'mother':'father';const label=type==='father'?'পিতার':'মাতার';const ubrn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');const dob=dobValue(type+'Dob');const nameEn=val(type+'NameEn');const childDob=dobValue('dob');if(btn.disabled)return{ok:false,message:''};if(!parentVerifyAllowed()){fieldError('dob','শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে');return{ok:false,message:'শিশুর জন্ম তারিখ ২০১৩ বা পরে হলে যাচাই করা যাবে'}}if(ubrn.length!==17){fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return{ok:false,message:label+' ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন'}}if(!dob){fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return{ok:false,message:label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন'}}if(!nameEn){fieldError(type+'NameEn',label+' নাম ইংরেজিতে দিন');return{ok:false,message:label+' নাম ইংরেজিতে দিন'}}resetVerifyButton(type);setBusy(btn,true);let done=false;try{const j=await post('parent_info',{type:type,ubrn:ubrn,dob:dob,nameEn:nameEn,childDob:childDob});if(j.nameBn)document.getElementById(type+'NameBn').value=j.nameBn;if(j.nameEn)document.getElementById(type+'NameEn').value=j.nameEn;['NameBn','NameEn'].forEach(function(sfx){const e=document.getElementById(type+sfx);if(e){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});updateNames();if(typeof updateReview==='function')updateReview();if(typeof scheduleDraft==='function')scheduleDraft();okMsg=j.message||label+' তথ্য যাচাই হয়েছে';if(j.ageWarning){fieldError(type+'Dob',j.ageWarning);showFormError(j.ageWarning)}else if(!opts.quiet)toast(okMsg);done=true}catch(e){const fid=/জন্ম তারিখ/.test(e.message)?type+'Dob':(/নাম/.test(e.message)?type+'NameEn':type+'Ubrn');errMsg=e.message;showFieldErrors([e.message],[fid],{focus:false});if(!opts.quiet)showFormError(e.message)}finally{setBusy(btn,false);if(done){btn.textContent='যাচাই হয়েছে';btn.classList.add('is-done')}}return{ok:done,message:done?okMsg:errMsg}}
 $$('.verify-btn').forEach(function(btn){btn.addEventListener('click',function(){verifyParent(btn)})});
@@ -3244,7 +3356,115 @@ async function localSearch(btn){
   lsStatus(type,e.message||'লোকাল সার্চ করা যায়নি।',false);toast(e.message||'লোকাল সার্চ করা যায়নি।',true);
  }finally{setBusy(btn,false)}
 }
-$$('.ls-btn').forEach(function(btn){btn.addEventListener('click',function(){localSearch(btn)})});
+$$('.ls-btn:not(.es-btn)').forEach(function(btn){btn.addEventListener('click',function(){localSearch(btn)})});
+/* E-Search (eVerify, all users): BRN + DOB + human-solved captcha ->
+   name bn/en only. No-match/captcha errors never touch typed data;
+   overwriting differing names, same BRN for both parents, or a
+   gender mismatch asks first. সরকারি যাচাই stays a separate step. */
+function esStatus(type,msg,ok){const el=document.getElementById(type+'ESearchStatus');if(el){el.textContent=msg||'';el.className='ls-status'+(msg?(ok?' is-ok':' is-bad'):'')}}
+async function esFetch(action,payload,retried){
+ const tok=(window.BdCsrf&&BdCsrf.get())||LS_CSRF;
+ const r=await fetch(api(action),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.assign({},payload,{csrf_token:tok}))});
+ if(window.BdCsrf)BdCsrf.adoptResponse(r);
+ let j=null;try{j=await r.json()}catch(e){}
+ if(j&&j.code==='csrf'&&!retried&&window.BdCsrf){await BdCsrf.refresh();return esFetch(action,payload,true)}
+ return {r:r,j:j};
+}
+function esApply(type,j){
+ const label=type==='father'?'পিতার':'মাতার';
+ [[type+'NameBn',j.name_bn||''],[type+'NameEn',j.name_en||'']].forEach(function(pair){const el=document.getElementById(pair[0]);if(!el||!pair[1])return;el.value=pair[1];el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));lsMark(el)});
+ resetVerifyButton(type);updateNames();if(typeof updateReview==='function')updateReview();if(typeof scheduleDraft==='function')scheduleDraft();
+ esStatus(type,label+' নাম পাওয়া গেছে — বসানো হয়েছে।',true);toast(label+' নাম পাওয়া গেছে');
+}
+(function(){
+ const pop=document.getElementById('bdESearchPop');
+ if(!pop)return;
+ const img=document.getElementById('bdESearchImg'),ans=document.getElementById('bdESearchAnswer'),err=document.getElementById('bdESearchErr'),go=document.getElementById('bdESearchGo'),refresh=document.getElementById('bdESearchRefresh');
+ let ctx=null,busy=false,lastFocus=null;
+ function closePop(){pop.hidden=true;document.body.style.overflow='';ctx=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+ async function loadCaptcha(){
+  err.textContent='';ans.value='';
+  img.removeAttribute('src');img.alt='ক্যাপচা আনা হচ্ছে…';
+  setBusy(refresh,true);setBusy(go,true);
+  try{
+   const out=await esFetch('everify_captcha',{type:ctx.type,ubrn:ctx.brn,dob:ctx.dob},false);
+   if(!out.r.ok||!out.j||!out.j.ok)throw new Error((out.j&&out.j.message)||'eVerify সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।');
+   img.src='data:'+(out.j.captcha_mime||'image/png')+';base64,'+out.j.captcha_base64;
+   img.alt='ক্যাপচা ছবি';
+   setTimeout(function(){try{ans.focus()}catch(e){}},60);
+  }catch(e){
+   err.textContent=e.message||'ক্যাপচা আনা যায়নি — আবার চেষ্টা করুন।';
+  }finally{setBusy(refresh,false);setBusy(go,false)}
+ }
+ async function submit(){
+  if(busy||!ctx)return;
+  const answer=ans.value.trim();
+  if(!answer){err.textContent='ক্যাপচার উত্তরটি লিখুন।';ans.focus();return}
+  busy=true;err.textContent='';setBusy(go,true);
+  const type=ctx.type,brn=ctx.brn,label=type==='father'?'পিতার':'মাতার',other=type==='father'?'mother':'father',btn=ctx.btn;
+  try{
+   const out=await esFetch('everify_verify',{type:type,ubrn:brn,dob:ctx.dob,captcha_answer:answer},false);
+   const j=out.j;
+   if(j&&j.ok&&j.found){
+    closePop();
+    const warnings=[];
+    const otherBrn=enDigits(val(other+'Ubrn')).replace(/\D/g,'');
+    if(otherBrn&&otherBrn===brn)warnings.push('পিতা ও মাতা দুই জায়গাতেই একই নম্বর বসানো আছে।');
+    if(j.gender_mismatch)warnings.push(label+' জায়গায় '+(type==='father'?'মহিলা':'পুরুষ')+' রেকর্ড পাওয়া গেছে — নম্বরটি ঠিক আছে তো?');
+    const differs=[[type+'NameBn',j.name_bn],[type+'NameEn',j.name_en]].some(function(pair){const cur=val(pair[0]);return cur&&pair[1]&&cur!==String(pair[1]).trim()});
+    if(differs)warnings.push('আগের নাম বদলে যাবে।');
+    if(warnings.length&&typeof openActionConfirm==='function'){
+     openActionConfirm({title:'E-Search-এর নাম বসাবেন?',message:warnings.join(' '),goLabel:'নাম বসান',goIcon:'check_circle',icon:'travel_explore',returnFocus:btn},function(){esApply(type,j)});
+    }else{
+     esApply(type,j);
+    }
+    return;
+   }
+   if(j&&j.ok&&!j.found){
+    closePop();
+    esStatus(type,j.message||'তথ্য পাওয়া যায়নি — নম্বর ও জন্ম তারিখ মিলিয়ে দেখুন',false);
+    toast(j.message||'তথ্য পাওয়া যায়নি — নম্বর ও জন্ম তারিখ মিলিয়ে দেখুন',true);
+    return;
+   }
+   if(j&&(j.code==='captcha'||j.code==='captcha_expired')){
+    err.textContent=j.message||'ক্যাপচা মেলেনি — নতুন ক্যাপচা দেখে আবার লিখুন।';
+    await loadCaptcha();
+    return;
+   }
+   throw new Error((j&&j.message)||'E-Search করা যায়নি — আবার চেষ্টা করুন।');
+  }catch(e){
+   err.textContent=e.message||'E-Search করা যায়নি — আবার চেষ্টা করুন।';
+  }finally{busy=false;setBusy(go,false)}
+ }
+ function openESearch(btn){
+  const type=btn.dataset.type==='mother'?'mother':'father';
+  const label=type==='father'?'পিতার':'মাতার';
+  const brn=enDigits(val(type+'Ubrn')).replace(/\D/g,'');
+  if(brn.length!==17){esStatus(type,'১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন।',false);fieldError(type+'Ubrn','১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন');return}
+  const dob=dobValue(type+'Dob');
+  if(!dob){esStatus(type,label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন।',false);fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return}
+  ctx={type:type,brn:brn,dob:dob,btn:btn};
+  lastFocus=btn;
+  document.getElementById('bdESearchTitle').textContent=label+' E-Search';
+  pop.hidden=false;
+  document.body.style.overflow='hidden';
+  loadCaptcha();
+ }
+ $$('.es-btn').forEach(function(btn){btn.addEventListener('click',function(){openESearch(btn)})});
+ document.getElementById('bdESearchBack').addEventListener('click',closePop);
+ refresh.addEventListener('click',function(){if(ctx&&!busy)loadCaptcha()});
+ go.addEventListener('click',submit);
+ ans.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submit()}});
+ pop.addEventListener('click',function(e){if(e.target===pop)closePop()});
+ document.addEventListener('keydown',function(e){
+  if(pop.hidden)return;
+  const errPop=document.getElementById('ffErrPop');
+  if(errPop&&!errPop.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closePop()}
+  else if(e.key==='Tab'&&typeof trapTab==='function')trapTab(pop,e);
+ });
+ ['fatherUbrn','fatherDob','motherUbrn','motherDob'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){esStatus(id.indexOf('father')===0?'father':'mother','',true)})});
+})();
 ['fatherUbrn','motherUbrn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){lsStatus(id.indexOf('father')===0?'father':'mother','',true)})});
 ['fatherUbrn','fatherDob','fatherNameEn','motherUbrn','motherDob','motherNameEn'].forEach(function(id){const e=document.getElementById(id);if(e)e.addEventListener('input',function(){resetVerifyButton(id.indexOf('father')===0?'father':'mother')})});
 $('#dob').addEventListener('input',toggleVerifyButtons);
@@ -4446,335 +4666,6 @@ document.addEventListener('keydown',function(e){
         window.updateReview = function () { origReview(); sync(); };
     }
     sync();
-})();
-</script>
-<script>
-/* bd-autofill:start — pure parser/mapping (no DOM), unit-tested in node */
-function afEnDigits(v){return String(v||'').replace(/[০-৯]/g,function(d){return String('০১২৩৪৫৬৭৮৯'.indexOf(d))})}
-function afNormLabel(s){return String(s||'').replace(/[\u0332*_#]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
-var AF_HEADINGS=['name','date of birth','dob',"father's name",'fathers name',"mother's name",'mothers name','nid','nid number','id no','brn','birth registration number','নাম','পিতার নাম','মাতার নাম','পিতা','মাতা','জন্ম তারিখ','জাতীয় পরিচয়পত্র নম্বর','জন্ম নিবন্ধন নম্বর','নম্বর'];
-function afCleanLines(text){
- var out=[];
- String(text||'').split(/\r?\n/).forEach(function(raw){
-  var line=String(raw||'').replace(/\u0332/g,'').trim();
-  while(line.charAt(0)==='>')line=line.slice(1).trim();
-  line=line.replace(/^\*+|\*+$/g,'').trim();
-  if(!line)return;
-  if(/^[-─—_=]{3,}$/.test(line))return;
-  if(AF_HEADINGS.indexOf(afNormLabel(line))>=0)return;
-  var colon=line.search(/[:：]/);
-  if(colon>0&&colon<=34){
-   var prefix=afNormLabel(line.slice(0,colon));
-   if(AF_HEADINGS.indexOf(prefix)>=0)line=line.slice(colon+1).trim();
-  }
-  if(line)out.push(line);
- });
- return out;
-}
-function afParseDate(line){
- var m=afEnDigits(line).match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
- if(!m)return null;
- var d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]);
- var dt=new Date(Date.UTC(y,mo-1,d));
- if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return 'invalid';
- function pad(n){return (n<10?'0':'')+n}
- return pad(d)+'/'+pad(mo)+'/'+y;
-}
-function afParse(text,label){
- var lines=afCleanLines(text);
- if(!lines.length)return null;
- /* Optional village line (owner village rule): "গ্রাম: দাউদপুর",
-    "Village: Daudpur" or "গ্রাম: দাউদপুর / Daudpur". */
- var villageBn='',villageEn='';
- lines=lines.filter(function(line){
-  var m=line.match(/^(গ্রাম|village)\s*[:ঃ]\s*(.+)$/i);
-  if(!m)return true;
-  m[2].split('/').forEach(function(part){
-   part=part.trim();if(!part)return;
-   if(/[\u0980-\u09FF]/.test(part)){if(!villageBn)villageBn=part}
-   else if(!villageEn)villageEn=part;
-  });
-  return false;
- });
- if(!lines.length)return null;
- var dob='',number='',dobIdx=-1,numIdx=-1,i,line,digits;
- for(i=0;i<lines.length;i++){
-  line=lines[i];
-  var pd=afParseDate(line);
-  if(pd==='invalid')throw new Error(label+' ঘরে জন্ম তারিখ ঠিক নেই — DD/MM/YYYY আকারে দিন');
-  if(pd&&dobIdx<0){dob=pd;dobIdx=i;continue}
-  digits=afEnDigits(line).replace(/[\s\-]/g,'');
-  if(/^\d+$/.test(digits)&&digits.length>=5){
-   if([10,13,17].indexOf(digits.length)<0)throw new Error(label+' ঘরে নম্বর ঠিক নেই — ১০, ১৩ বা ১৭ ডিজিটের নম্বর দিন');
-   if(numIdx<0){number=digits;numIdx=i}
-  }
- }
- if(dobIdx<0&&numIdx<0)throw new Error(label+' ঘরের তথ্য বোঝা যায়নি — নাম, নম্বর ও জন্ম তারিখসহ পুরো তথ্য পেস্ট করুন');
- var anchor=Math.min(dobIdx<0?lines.length:dobIdx,numIdx<0?lines.length:numIdx);
- var lastAnchor=Math.max(dobIdx,numIdx);
- var nameLines=lines.slice(0,anchor);
- var rest=[];
- for(i=anchor;i<lines.length;i++){if(i!==dobIdx&&i!==numIdx)rest.push(lines[i])}
- if(nameLines.length<1||nameLines.length>2||rest.length>4)throw new Error(label+' ঘরের তথ্য বোঝা যায়নি — নাম, নম্বর ও জন্ম তারিখসহ পুরো তথ্য পেস্ট করুন');
- function splitPair(pair){
-  var bn='',en='';
-  pair.forEach(function(l){
-   if(/[\u0980-\u09FF]/.test(l)){if(!bn)bn=l;else if(!en)en=l}
-   else if(!en)en=l;else if(!bn)bn=l;
-  });
-  return{bn:bn,en:en};
- }
- var name=splitPair(nameLines);
- if(!name.bn&&!name.en)throw new Error(label+' ঘরে নাম পাওয়া যায়নি');
- var father=splitPair(rest.slice(0,2));
- var mother=splitPair(rest.slice(2,4));
- return{nameBn:name.bn,nameEn:name.en,number:number,dob:dob,
-  fatherBn:father.bn,fatherEn:father.en,motherBn:mother.bn,motherEn:mother.en,
-  villageBn:villageBn,villageEn:villageEn};
-}
-/* Village matching (owner rule): father's village first, then
-   mother's, against every ward's options; prefix/spaces/
-   punctuation ignored. Pure — areas = voterAreas shape. */
-function afNormVillage(v){
- return String(v||'').trim().replace(/^(গ্রাম|village)\s*[:ঃ-]?\s*/i,'')
-  .replace(/[\s\-_,.।:ঃ\/()\[\]]+/g,'').toLowerCase();
-}
-function afMatchVillage(bn,en,areas){
- var nBn=afNormVillage(bn),nEn=afNormVillage(en);
- if(!nBn&&!nEn)return null;
- var found=null;
- (areas||[]).forEach(function(a){
-  if(found)return;
-  if((nBn&&nBn===afNormVillage(a.bn))||(nEn&&nEn===afNormVillage(a.en)))found=a;
- });
- return found;
-}
-function afResolveVillage(father,mother,areas){
- var cands=[];
- [['father',father],['mother',mother]].forEach(function(pair){
-  if(pair[1]&&(pair[1].villageBn||pair[1].villageEn))
-   cands.push({source:pair[0],bn:pair[1].villageBn||'',en:pair[1].villageEn||''});
- });
- if(!cands.length)return{status:'none'};
- for(var i=0;i<cands.length;i++){
-  var area=afMatchVillage(cands[i].bn,cands[i].en,areas);
-  if(area)return{status:'matched',source:cands[i].source,area:area,bn:cands[i].bn,en:cands[i].en};
- }
- return{status:'unmatched',fatherBn:father?(father.villageBn||''):'',
-  motherBn:mother?(mother.villageBn||''):''};
-}
-function afBuildFields(person,father,mother,formDob){
- var fields={},notes=[];
- function put(id,v){if(v)fields[id]=v}
- if(person){
-  put('personLastBn',person.nameBn);put('personLastEn',person.nameEn);
-  put('nid',person.number);put('dob',person.dob);
-  /* Child born 2013 or later: parent BRN + verification (যাচাই) is
-     mandatory, so parent names must not come from the person box.
-     Father/mother boxes below still fill normally for verification. */
-  var pd=afParseDate(person.dob||formDob||'');
-  var childYear=(pd&&pd!=='invalid')?Number(pd.split('/')[2]):0;
-  if(childYear>=2013){
-   var skipped=[];
-   if((person.fatherBn||person.fatherEn)&&!(father&&(father.nameBn||father.nameEn)))skipped.push('পিতার');
-   if((person.motherBn||person.motherEn)&&!(mother&&(mother.nameBn||mother.nameEn)))skipped.push('মাতার');
-   if(skipped.length)notes.push('জন্ম ২০১৩ বা পরে হওয়ায় ব্যক্তির ঘর থেকে '+skipped.join(' ও ')+' নাম বসানো হয়নি — ওই ঘরে তথ্য দিয়ে যাচাই করুন');
-  }else{
-   put('fatherNameBn',person.fatherBn);put('fatherNameEn',person.fatherEn);
-   put('motherNameBn',person.motherBn);put('motherNameEn',person.motherEn);
-  }
- }
- if(father){
-  put('fatherNameBn',father.nameBn);put('fatherNameEn',father.nameEn);
-  if(father.number&&father.number.length===17)put('fatherUbrn',father.number);
-  else if(father.number)notes.push('পিতার NID নম্বর বসানো হয়নি');
-  put('fatherDob',father.dob);
- }
- if(mother){
-  put('motherNameBn',mother.nameBn);put('motherNameEn',mother.nameEn);
-  if(mother.number&&mother.number.length===17)put('motherUbrn',mother.number);
-  else if(mother.number)notes.push('মাতার NID নম্বর বসানো হয়নি');
-  put('motherDob',mother.dob);
- }
- return{fields:fields,notes:notes,
-  village:{fatherBn:father?(father.villageBn||''):'',fatherEn:father?(father.villageEn||''):'',
-   motherBn:mother?(mother.villageBn||''):'',motherEn:mother?(mother.villageEn||''):''}};
-}
-/* Which parents to auto-verify after autofill: only a parent whose own
-   paste box was filled in this autofill, child born 2013 or later, and
-   the form now holds 17-digit BRN + DOB + English name for them.
-   vals = current form values after filling. Father first, then mother. */
-function afAutoVerifyList(father,mother,vals){
- vals=vals||{};
- var pd=afParseDate(vals.dob||'');
- var childYear=(pd&&pd!=='invalid')?Number(pd.split('/')[2]):0;
- if(childYear<2013)return[];
- var list=[];
- [['father',father],['mother',mother]].forEach(function(pair){
-  var type=pair[0];
-  if(!pair[1])return;
-  var ubrn=afEnDigits(vals[type+'Ubrn']||'').replace(/\D/g,'');
-  var dob=afParseDate(vals[type+'Dob']||'');
-  var nameEn=String(vals[type+'NameEn']||'').trim();
-  if(ubrn.length===17&&dob&&dob!=='invalid'&&nameEn)list.push(type);
- });
- return list;
-}
-/* bd-autofill:end */
-(function(){
- var pop=document.getElementById('bdAutofillPop');
- var openBtn=document.getElementById('autofillBtn');
- if(!pop||!openBtn)return;
- var lastFocus=null;
- function openPop(){
-  lastFocus=openBtn;
-  pop.hidden=false;
-  document.body.style.overflow='hidden';
-  var first=document.getElementById('afPerson');
-  if(first)setTimeout(function(){try{first.focus()}catch(e){}},60);
- }
- function closePop(){
-  pop.hidden=true;
-  document.body.style.overflow='';
-  if(lastFocus&&lastFocus.focus)lastFocus.focus();
- }
- openBtn.addEventListener('click',openPop);
- document.getElementById('bdAutofillBack').addEventListener('click',closePop);
- pop.addEventListener('click',function(e){if(e.target===pop)closePop()});
- document.addEventListener('keydown',function(e){
-  if(pop.hidden)return;
-  var err=document.getElementById('ffErrPop');
-  if(err&&!err.hidden)return;
-  if(e.key==='Escape'){e.preventDefault();closePop()}
-  else if(e.key==='Tab'&&typeof trapTab==='function')trapTab(pop,e);
- });
- Array.prototype.forEach.call(pop.querySelectorAll('[data-af-paste]'),function(btn){
-  btn.addEventListener('click',async function(){
-   var ta=document.getElementById(btn.getAttribute('data-af-paste'));
-   if(!ta)return;
-   try{
-    var text=await navigator.clipboard.readText();
-    if(text){ta.value=text;ta.focus()}
-    else toast('ক্লিপবোর্ডে কিছু পাওয়া যায়নি — ঘরে চেপে ধরে পেস্ট করুন',true);
-   }catch(e){
-    ta.focus();
-    toast('পেস্ট করা যায়নি — ঘরে চেপে ধরে পেস্ট করুন',true);
-   }
-  });
- });
- var afBusy=false;
- document.getElementById('bdAutofillGo').addEventListener('click',async function(){
-  if(afBusy){toast('যাচাই চলছে — একটু অপেক্ষা করুন',true);return}
-  var boxes=[
-   {id:'afPerson',label:'ব্যক্তির NID'},
-   {id:'afFather',label:'পিতার NID / জন্ম সনদ'},
-   {id:'afMother',label:'মাতার NID / জন্ম সনদ'}
-  ];
-  var parsed=[];
-  try{
-   boxes.forEach(function(b){
-    var ta=document.getElementById(b.id);
-    parsed.push(ta&&ta.value.trim()?afParse(ta.value,b.label):null);
-   });
-  }catch(e){showFormError(e.message);return}
-  if(!parsed[0]&&!parsed[1]&&!parsed[2]){
-   showFormError('আগে যেকোনো একটি ঘরে তথ্য পেস্ট করুন');
-   return;
-  }
-  var dobEl=document.getElementById('dob');
-  var built=afBuildFields(parsed[0],parsed[1],parsed[2],dobEl?dobEl.value:'');
-  var ids=Object.keys(built.fields);
-  ids.forEach(function(id){
-   var el=document.getElementById(id);
-   if(!el)return;
-   el.value=built.fields[id];
-   el.classList.add('bd-af-filled');
-   el.dispatchEvent(new Event('input',{bubbles:true}));
-   el.dispatchEvent(new Event('change',{bubbles:true}));
-  });
-  /* Village rule: father's village first, then mother's. Balua
-     matches set ward + village; non-Balua fills the manual
-     village; unmatched leaves it blank with a note. */
-  var villageNote='';
-  try{
-   var vg=built.village||{};
-   var hasVillage=vg.fatherBn||vg.fatherEn||vg.motherBn||vg.motherEn;
-   if(hasVillage&&typeof isBaluaOffice==='function'&&!isBaluaOffice()){
-    var srcBn=vg.fatherBn||vg.motherBn,srcEn=vg.fatherEn||vg.motherEn;
-    [['manualVillageBn',srcBn||srcEn],['manualVillageEn',srcEn||srcBn]].forEach(function(pair){
-     var el=document.getElementById(pair[0]);
-     if(el&&pair[1]){el.value=pair[1];el.classList.add('bd-af-filled');
-      el.dispatchEvent(new Event('input',{bubbles:true}));ids.push(pair[0])}
-    });
-    if(typeof syncManualAddress==='function')syncManualAddress();
-   }else if(hasVillage&&typeof voterAreas!=='undefined'){
-    var res=afResolveVillage(
-     {villageBn:vg.fatherBn,villageEn:vg.fatherEn},
-     {villageBn:vg.motherBn,villageEn:vg.motherEn},voterAreas);
-    if(res.status==='matched'){
-     var ws=document.getElementById('birthPlaceWardInPaurasavaOrUnion');
-     if(ws){Array.prototype.forEach.call(ws.options,function(o){
-      if(Number(o.dataset.ward||0)===Number(res.area.ward))ws.value=o.value;
-     });ws.dispatchEvent(new Event('change',{bubbles:true}))}
-     var vs=document.getElementById('voterArea');
-     if(vs){vs.value=String(res.area.id);
-      if(vs.value===String(res.area.id)){
-       vs.dispatchEvent(new Event('change',{bubbles:true}));
-       vs.classList.add('bd-af-filled');ids.push('voterArea');
-       if(ws){ws.classList.add('bd-af-filled');ids.push('birthPlaceWardInPaurasavaOrUnion')}
-      }}
-     villageNote='গ্রাম বসেছে: '+res.area.bn;
-    }else if(res.status==='unmatched'){
-     villageNote='গ্রাম তালিকায় মেলেনি — নিজে নির্বাচন করুন';
-    }
-   }
-  }catch(e){/* village is best-effort; the rest already filled */}
-  if(typeof toggleVerifyButtons==='function')toggleVerifyButtons();
-  if(typeof updateNames==='function')updateNames();
-  if(typeof updateReview==='function')updateReview();
-  if(typeof scheduleDraft==='function')scheduleDraft();
-  boxes.forEach(function(b){var ta=document.getElementById(b.id);if(ta)ta.value=''});
-  closePop();
-  setTimeout(function(){
-   ids.forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('bd-af-filled')});
-  },2600);
-  var bnCount=String(ids.length).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]});
-  var fillMsg=bnCount+'টি ঘর অটো ফিল হয়েছে'+(built.notes.length?' — '+built.notes.join(', '):'')
-   +(villageNote?' — '+villageNote:'');
-  /* Auto-verify parents whose own box was just filled (2013+ child,
-     BRN + DOB + English name present) — sequentially, father first. */
-  function fv(id){var e=document.getElementById(id);return e?e.value:''}
-  var verifyList=(typeof afAutoVerifyList==='function'&&typeof verifyParent==='function')
-   ?afAutoVerifyList(parsed[1],parsed[2],{dob:fv('dob'),
-     fatherUbrn:fv('fatherUbrn'),fatherDob:fv('fatherDob'),fatherNameEn:fv('fatherNameEn'),
-     motherUbrn:fv('motherUbrn'),motherDob:fv('motherDob'),motherNameEn:fv('motherNameEn')})
-   :[];
-  if(!verifyList.length){toast(fillMsg);return}
-  var goBtn=document.getElementById('bdAutofillGo');
-  afBusy=true;if(goBtn)goBtn.disabled=true;
-  toast(fillMsg+' — পিতা-মাতার যাচাই চলছে…');
-  var okLabels=[],failMsgs=[];
-  try{
-   for(var vi=0;vi<verifyList.length;vi++){
-    var vtype=verifyList[vi];
-    var vlabel=vtype==='father'?'পিতার':'মাতার';
-    var vbtn=document.getElementById(vtype+'VerifyBtn');
-    if(!vbtn||vbtn.disabled){failMsgs.push(vlabel+' যাচাই করা যায়নি');continue}
-    var vres=await verifyParent(vbtn,{quiet:true});
-    if(vres&&vres.ok)okLabels.push(vlabel);
-    else failMsgs.push(vlabel+' যাচাই ব্যর্থ'+(vres&&vres.message?' — '+vres.message:''));
-   }
-  }finally{
-   afBusy=false;if(goBtn)goBtn.disabled=false;
-   if(typeof updateNames==='function')updateNames();
-   if(typeof updateReview==='function')updateReview();
-   if(typeof scheduleDraft==='function')scheduleDraft();
-  }
-  var summary=fillMsg;
-  if(okLabels.length)summary+=' — '+okLabels.join(' ও ')+' তথ্য যাচাই হয়েছে';
-  toast(summary,failMsgs.length>0);
-  if(failMsgs.length&&typeof showFormError==='function')showFormError(failMsgs.join(' । '));
- });
 })();
 </script>
 <?php ff_page_close(); ?>

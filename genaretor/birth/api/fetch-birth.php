@@ -13,92 +13,11 @@ require_once __DIR__ . '/../everify-clone/proxy/init.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
+// Result parsing lives in the shared eVerify client (src/everify.php,
+// also used by the birth form E-Search); behaviour unchanged.
+require_once dirname(__DIR__, 3) . '/src/everify.php';
 function parseBirthSearchResult($html) {
-    $doc = new DOMDocument();
-    @$doc->loadHTML(mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8'));
-    $xpath = new DOMXPath($doc);
-
-    $tables = $xpath->query('//table[contains(@class, "table-hover")]');
-    if ($tables->length === 0) return null;
-
-    $r = [];
-
-    // ─── First table: Registration info (3-column alternating label/value rows) ───
-    $rows = $xpath->query('.//tr', $tables->item(0));
-    for ($i = 0; $i < $rows->length; $i++) {
-        $cells = $xpath->query('.//td', $rows->item($i));
-        $vals = [];
-        foreach ($cells as $cell) {
-            $vals[] = trim($cell->textContent);
-        }
-        $text = implode(' | ', $vals);
-
-        if (stripos($text, 'Registration Date') !== false && $i + 1 < $rows->length) {
-            $nextCells = $xpath->query('.//td', $rows->item($i + 1));
-            $nextVals = [];
-            foreach ($nextCells as $cell) {
-                $nextVals[] = trim($cell->textContent);
-            }
-            $r['reg_date'] = $nextVals[0] ?? '';
-            $r['reg_office'] = $nextVals[1] ?? '';
-            $r['issuance_date'] = $nextVals[2] ?? '';
-        }
-
-        if (stripos($text, 'Date of Birth') !== false && $i + 1 < $rows->length) {
-            $nextCells = $xpath->query('.//td', $rows->item($i + 1));
-            $nextVals = [];
-            foreach ($nextCells as $cell) {
-                $nextVals[] = trim($cell->textContent);
-            }
-            $r['dob'] = $nextVals[0] ?? '';
-            $r['brn'] = $nextVals[1] ?? '';
-            $r['sex'] = $nextVals[2] ?? '';
-        }
-    }
-
-    // ─── Second table: Person details (2-column-pair layout: label_bn, value_bn, label_en, value_en) ───
-    if ($tables->length > 1) {
-        $rows = $xpath->query('.//tr', $tables->item(1));
-        foreach ($rows as $row) {
-            $cells = $xpath->query('.//td', $row);
-            $cellData = [];
-            foreach ($cells as $cell) {
-                $img = $xpath->query('.//img', $cell);
-                if ($img->length > 0) {
-                    $src = $img->item(0)->getAttribute('src');
-                    if (strpos($src, 'base64') !== false && empty($r['photo'])) {
-                        $r['photo'] = $src;
-                    }
-                    continue;
-                }
-                $cellData[] = trim($cell->textContent);
-            }
-
-            if (count($cellData) < 4) continue;
-
-            $labelBn = $cellData[0] ?? '';
-            $valueBn = $cellData[1] ?? '';
-            $labelEn = $cellData[2] ?? '';
-            $valueEn = $cellData[3] ?? '';
-            $combinedText = $labelBn . $labelEn;
-
-            if (strpos($combinedText, 'নিবন্ধিত ব্যক্তির নাম') !== false || strpos($combinedText, 'Registered Person Name') !== false) {
-                $r['name_bn'] = $valueBn;
-                $r['name_en'] = $valueEn;
-            } elseif (strpos($combinedText, 'জন্মস্থান') !== false || strpos($combinedText, 'Place of Birth') !== false) {
-                $r['place_of_birth_bn'] = $valueBn;
-                $r['place_of_birth_en'] = $valueEn;
-            } elseif (strpos($combinedText, 'মাতার নাম') !== false || stripos($combinedText, "Mother's Name") !== false) {
-                $r['mother_name_bn'] = $valueBn;
-                $r['mother_name_en'] = $valueEn;
-            } elseif (strpos($combinedText, 'পিতার নাম') !== false || stripos($combinedText, "Father's Name") !== false) {
-                $r['father_name_bn'] = $valueBn;
-                $r['father_name_en'] = $valueEn;
-            }
-        }
-    }
-
-    return empty($r) ? null : $r;
+    return ev_parse_birth_result((string)$html);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'init') {

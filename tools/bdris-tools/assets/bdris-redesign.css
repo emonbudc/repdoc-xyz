@@ -495,7 +495,10 @@ body.bt-form .debug pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid
 }
 @media(max-width:720px){
   body.bt-form .grid2,body.bt-form .grid3{grid-template-columns:1fr}
-  body.bt-form .uploader{grid-template-columns:1fr}
+  body.bt-form .uploader{grid-template-columns:1fr 1fr}
+  body.bt-form .uploader .type-select{grid-column:1/-1}
+  body.bt-form .uploader .btn{width:100%;min-height:44px;padding:0 8px}
+  body.bt-form .uploader>div:only-of-type{grid-column:1/-1}
   body.bt-form .card-head{flex-wrap:wrap}
   body.bt-form .card-head .card-sub{margin-left:28px}
   body.bt-form .card-head .bd-save-chip + .card-sub{margin-left:28px}

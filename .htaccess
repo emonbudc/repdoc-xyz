@@ -169,6 +169,8 @@ TraceEnable off
     Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
     Header always set Cross-Origin-Resource-Policy "same-site"
     Header always set X-Permitted-Cross-Domain-Policies "none"
+    Header always unset X-Turbo-Charged-By
+    Header unset X-Turbo-Charged-By
 </IfModule>
 
 php_value upload_max_filesize 64M

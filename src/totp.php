@@ -448,6 +448,19 @@ if (!function_exists('repdoc_totp_reset_pending_all')) {
     }
 }
 
+if (!function_exists('repdoc_totp_reset_audit')) {
+    /** DEC-011: record who viewed/decided a reset request. Best effort. */
+    function repdoc_totp_reset_audit(int $requestId, int $userId, int $adminId, string $action): void
+    {
+        $db = repdoc_db();
+        if (!$db) return;
+        try {
+            $db->prepare('INSERT INTO twofa_reset_audit (request_id, user_id, admin_id, action, created_at) VALUES (?, ?, ?, ?, ?)')
+               ->execute([$requestId, $userId, $adminId, substr($action, 0, 32), date('Y-m-d H:i:s')]);
+        } catch (Throwable $e) {}
+    }
+}
+
 if (!function_exists('repdoc_totp_reset_decide')) {
     /**
      * The admin's three decisions on a reset request:
@@ -459,7 +472,7 @@ if (!function_exists('repdoc_totp_reset_decide')) {
      * The submitted NID/selfie are deleted after ANY decision.
      * Returns ['ok'=>bool, 'message'=>string].
      */
-    function repdoc_totp_reset_decide(int $requestId, string $decision): array
+    function repdoc_totp_reset_decide(int $requestId, string $decision, int $adminId = 0): array
     {
         $db = repdoc_db();
         if (!$db || $requestId <= 0 || !in_array($decision, ['approve', 'reject', 'lock'], true)) {
@@ -485,6 +498,7 @@ if (!function_exists('repdoc_totp_reset_decide')) {
                 $db->prepare("UPDATE twofa_reset_requests SET status = 'rejected', decided_at = ? WHERE id = ?")->execute([$now, $requestId]);
                 $message = 'রিসেট আবেদনটি বাতিল করা হয়েছে।';
             }
+            repdoc_totp_reset_audit($requestId, $userId, $adminId, 'decide_' . $decision);
             repdoc_totp_reset_delete_docs($req);
             return ['ok' => true, 'message' => $message];
         } catch (Throwable $e) {

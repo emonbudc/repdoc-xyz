@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $db) {
             // per-user 2FA reset here — this queue is the only route.
             $reqId = (int) ($_POST['request_id'] ?? 0);
             $decision = (string) ($_POST['decision'] ?? '');
-            $res = repdoc_totp_reset_decide($reqId, $decision);
+            $res = repdoc_totp_reset_decide($reqId, $decision, (int) ($me['id'] ?? 0));
             flash_set($res['ok'] ? 'ok' : 'error', $res['message']);
             redirect($back);
         }

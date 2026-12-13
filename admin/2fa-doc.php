@@ -42,6 +42,10 @@ if ($db) {
 }
 
 $rel = $row ? (string) ($row[$kind . '_path'] ?? '') : '';
+if ($rel !== '') {
+    $meDoc = current_user();
+    repdoc_totp_reset_audit($requestId, 0, (int) ($meDoc['id'] ?? 0), 'view_' . $kind);
+}
 $full = $rel !== '' ? repdoc_totp_reset_doc_full_path($rel) : null;
 if ($full === null) {
     repdoc_2fa_doc_fail();

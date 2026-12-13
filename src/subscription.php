@@ -398,9 +398,15 @@ if (!function_exists('repdoc_subscription_request_create')) {
             }
             $method = $method === 'nagad' ? 'nagad' : 'bkash';
             try {
-                $st = $db->prepare('INSERT INTO subscription_requests (user_id, plan_key, months, price, trx_id, sender_phone, payment_method, smpg_payment_id, received_amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-                $st->execute([$userId, $plan['key'], (int) $plan['months'], (int) $plan['price'], $trxId, substr(trim($senderPhone), 0, 32), $method, substr($smpgPaymentId, 0, 64), max(0, $sentAmount)]);
+                // trx_active_key carries the unique index (DEC-011): a
+                // racing duplicate fails here even if both requests
+                // passed the COUNT check above.
+                $st = $db->prepare('INSERT INTO subscription_requests (user_id, plan_key, months, price, trx_id, sender_phone, payment_method, smpg_payment_id, received_amount, trx_active_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                $st->execute([$userId, $plan['key'], (int) $plan['months'], (int) $plan['price'], $trxId, substr(trim($senderPhone), 0, 32), $method, substr($smpgPaymentId, 0, 64), max(0, $sentAmount), $trxId]);
             } catch (Throwable $e) {
+              if ((string) $e->getCode() === '23000') {
+                return ['ok' => false, 'code' => 'duplicate_trx', 'message' => 'এই TrxID আগেই জমা হয়েছে — একই TrxID দুইবার ব্যবহার করা যাবে না।'];
+              }
               try {
                 $st = $db->prepare('INSERT INTO subscription_requests (user_id, plan_key, months, price, trx_id, sender_phone, payment_method, smpg_payment_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
                 $st->execute([$userId, $plan['key'], (int) $plan['months'], (int) $plan['price'], $trxId, substr(trim($senderPhone), 0, 32), $method, substr($smpgPaymentId, 0, 64)]);
@@ -443,8 +449,14 @@ if (!function_exists('repdoc_subscription_request_decide')) {
             $req = $st->fetch();
             if (!$req) return ['ok' => false, 'message' => 'অনুরোধটি পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত হয়েছে।'];
             $newStatus = $approve ? 'approved' : 'rejected';
-            $db->prepare('UPDATE subscription_requests SET status = ?, decided_at = ?, decided_by = ? WHERE id = ?')
-               ->execute([$newStatus, date('Y-m-d H:i:s'), $adminId, $requestId]);
+            try {
+                // Rejection frees the TrxID for resubmission (DEC-011).
+                $db->prepare('UPDATE subscription_requests SET status = ?, decided_at = ?, decided_by = ?, trx_active_key = ? WHERE id = ?')
+                   ->execute([$newStatus, date('Y-m-d H:i:s'), $adminId, $approve ? (string) $req['trx_id'] : null, $requestId]);
+            } catch (Throwable $e) {
+                $db->prepare('UPDATE subscription_requests SET status = ?, decided_at = ?, decided_by = ? WHERE id = ?')
+                   ->execute([$newStatus, date('Y-m-d H:i:s'), $adminId, $requestId]);
+            }
             if ($approve) {
                 $amount = (int) ($req['received_amount'] ?? 0);
                 $grant = repdoc_subscription_apply_payment($req, $amount > 0 ? $amount : (int) $req['price'], 'purchase', $adminId);

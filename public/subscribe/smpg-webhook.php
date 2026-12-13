@@ -96,7 +96,7 @@ try {
 
     if ($type === 'payment.rejected' || $type === 'payment.cancelled' || $type === 'payment.expired') {
         if ((string) $req['status'] === 'pending') {
-            $upd = $db->prepare("UPDATE subscription_requests SET status = 'rejected', decided_at = ? WHERE id = ? AND status = 'pending'");
+            $upd = $db->prepare("UPDATE subscription_requests SET status = 'rejected', decided_at = ?, trx_active_key = NULL WHERE id = ? AND status = 'pending'");
             $upd->execute([date('Y-m-d H:i:s'), $requestId]);
             if ($upd->rowCount() > 0) repdoc_subscription_notify($req, false);
         }
@@ -106,7 +106,7 @@ try {
 
     if ($type === 'payment.reopened') {
         if ((string) $req['status'] === 'rejected') {
-            $db->prepare("UPDATE subscription_requests SET status = 'pending', decided_at = NULL WHERE id = ? AND status = 'rejected'")
+            $db->prepare("UPDATE subscription_requests SET status = 'pending', decided_at = NULL, trx_active_key = trx_id WHERE id = ? AND status = 'rejected'")
                ->execute([$requestId]);
         }
         echo json_encode(['ok' => true]);

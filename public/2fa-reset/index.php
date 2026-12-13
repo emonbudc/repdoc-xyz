@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'সেলফি JPG বা PNG হতে হবে (সর্বোচ্চ ৫ MB)।';
                 $step = 2;
             } else {
-                $relDir = 'love/uploads/2fa-reset/' . $userId . '-' . bin2hex(random_bytes(4));
+                $relDir = 'love/uploads/2fa-reset/' . bin2hex(random_bytes(16)); // DEC-011: unguessable, no user id
                 $absDir = REPDOC_ROOT . '/' . $relDir;
                 $stored = false;
                 if (is_dir($absDir) || @mkdir($absDir, 0755, true)) {

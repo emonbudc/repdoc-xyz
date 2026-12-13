@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-13-2');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-13-3');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -228,6 +228,10 @@ if (!function_exists('repdoc_validate_image_upload')) {
         $info = @getimagesize($tmp);
         if ($info === false) return '';
         if (!in_array($info[2] ?? 0, [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) return '';
+        // Pixel-dimension cap (DEC-011): a tiny file can still declare
+        // huge dimensions and exhaust memory when GD decodes it.
+        $w = (int) ($info[0] ?? 0); $h = (int) ($info[1] ?? 0);
+        if ($w <= 0 || $h <= 0 || $w > 12000 || $h > 12000 || $w * $h > 60000000) return '';
         $safeExt = ($info[2] === IMAGETYPE_PNG) ? 'png' : 'jpg';
         return uniqid('img_', true) . '.' . $safeExt;
     }
@@ -862,7 +866,8 @@ function repdoc_ensure_schema(PDO $db): void
         payment_method VARCHAR(16) NOT NULL DEFAULT 'bkash',
         smpg_payment_id VARCHAR(64) NOT NULL DEFAULT '',
         received_amount INT NOT NULL DEFAULT 0,
-        granted_days INT NOT NULL DEFAULT 0
+        granted_days INT NOT NULL DEFAULT 0,
+        trx_active_key VARCHAR(64) NULL
     )$suffix");
 
     $db->exec("CREATE TABLE IF NOT EXISTS subscription_grants (
@@ -1222,6 +1227,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['subscription_requests', 'received_amount', "ALTER TABLE subscription_requests ADD COLUMN received_amount INT NOT NULL DEFAULT 0"],
         ['subscription_requests', 'granted_days', "ALTER TABLE subscription_requests ADD COLUMN granted_days INT NOT NULL DEFAULT 0"],
         ['subscription_grants', 'days', "ALTER TABLE subscription_grants ADD COLUMN days INT NOT NULL DEFAULT 0"],
+        ['subscription_requests', 'trx_active_key', "ALTER TABLE subscription_requests ADD COLUMN trx_active_key VARCHAR(64) NULL"],
     ];
     foreach ($migrate as [$mtable, $mcol, $msql]) {
         try {
@@ -1240,6 +1246,33 @@ function repdoc_ensure_schema(PDO $db): void
             if (!$has) $db->exec($msql);
         } catch (Throwable $e) {}
     }
+
+    // DEC-011 Group A: TrxID race-condition guard. trx_active_key holds
+    // the TrxID while a request is pending/approved and is NULL once
+    // rejected (so a rejected TrxID may be resubmitted); the unique
+    // index makes duplicate active TrxIDs impossible even when two
+    // submissions race past the application-level check. NULLs do not
+    // collide in MySQL or SQLite unique indexes.
+    try {
+        $db->exec("UPDATE subscription_requests SET trx_active_key = trx_id
+                   WHERE status IN ('pending','approved') AND trx_active_key IS NULL AND trx_id <> ''");
+    } catch (Throwable $e) {}
+    try {
+        $db->exec('CREATE UNIQUE INDEX uq_subscription_trx_active ON subscription_requests (trx_active_key)');
+    } catch (Throwable $e) {}
+
+    // DEC-011 Group A: who viewed/decided a 2FA-reset request (the
+    // NID/selfie themselves are still deleted after any decision).
+    try {
+        $db->exec("CREATE TABLE IF NOT EXISTS twofa_reset_audit (
+            id $id,
+            request_id INT NOT NULL DEFAULT 0,
+            user_id INT NOT NULL DEFAULT 0,
+            admin_id INT NOT NULL DEFAULT 0,
+            action VARCHAR(32) NOT NULL DEFAULT '',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )$suffix");
+    } catch (Throwable $e) {}
 
     // Keep seeded tool display names in English (names are system-controlled;
     // only price/active are editable, so syncing is safe).

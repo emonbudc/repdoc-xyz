@@ -1292,3 +1292,22 @@ html.bt-rail .bt-draft-badge{display:none}
 .claude-thumb-type{margin-top:6px;font-size:12px;font-weight:700;line-height:1.5;color:#5b6579;overflow-wrap:anywhere}
 .bd-draft-card.is-claude-received{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
 @media(max-width:520px){.claude-banner{flex-wrap:wrap}.claude-banner .claude-banner-open{margin-left:0}}
+
+/* লোকাল সার্চ (Balua-only, 2026-12-13): button beside the father/
+   mother BRN box, >=44px target, BRN box never squeezed on mobile. */
+body.bt-form .ls-btn{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+body.bt-form .ls-btn .mi{font-size:19px}
+body.bt-form .ls-btn:disabled{opacity:.55;cursor:wait}
+body.bt-form .ls-hint{margin:-4px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+body.bt-form .ls-status{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.5}
+body.bt-form .ls-status:empty{display:none}
+body.bt-form .ls-status.is-ok{color:#15803d}
+body.bt-form .ls-status.is-bad{color:#b3261e}
+body.bt-form .ls-autofill{background:#e6f7ec!important;border-color:#16a34a!important}
+body.bt-form .ls-autofill-tag{display:inline-block;margin-top:4px;background:#16a34a;color:#fff;font-size:11px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 8px}
+@media(max-width:640px){
+  body.bt-form .parent-verify-fields.ls-eligible{grid-template-columns:1fr}
+  body.bt-form .ls-group{flex-wrap:wrap}
+  body.bt-form .ls-group input{flex:1 1 100%}
+  body.bt-form .ls-btn{flex:1 1 100%;justify-content:center}
+}

@@ -630,6 +630,7 @@ if (!defined('REPDOC_ROOT')) {
 }
 require_once REPDOC_ROOT . '/src/bootstrap.php';
 require_once REPDOC_ROOT . '/src/bdris_drafts.php';
+require_once REPDOC_ROOT . '/src/find_v2_autofill.php';
 require_once __DIR__ . '/../house-ad.php';
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
@@ -666,6 +667,44 @@ $fv2Ip = function_exists('repdoc_request_ip')
     : (string)($_SERVER['REMOTE_ADDR'] ?? '');
 
 if ($fv2Ajax) {
+    // প্রতিলিপি অটোফিল token create (admin-only guard above, CSRF,
+    // one-time 15-min token; payload never travels in the URL).
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+        && (string)($_GET['action'] ?? '') === 'autofill_token') {
+        if (!csrf_verify_request()) {
+            fv2_json_out(403, ['ok' => false, 'code' => 'csrf', 'error' => 'csrf',
+                'message' => 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।']);
+            exit;
+        }
+        if (!fv2_rate_limit_ok($fv2UserId, $fv2Ip)) {
+            fv2_json_out(429, ['ok' => false, 'error' => 'rate_limited',
+                'message' => 'অনেক বেশি অনুরোধ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।']);
+            exit;
+        }
+        $fv2Target = (string)($_POST['target'] ?? '') === 'v2' ? 'v2' : 'v1';
+        $fv2Ubrn = ls_normalize_brn((string)($_POST['ubrn'] ?? ''));
+        fv2_audit($fv2UserId, $fv2Ip, ['autofill_token' => $fv2Target, 'ubrn' => ls_mask_brn($fv2Ubrn)]);
+        if (strlen($fv2Ubrn) !== 17) {
+            fv2_json_out(422, ['ok' => false, 'error' => 'bad_brn',
+                'message' => '১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন।']);
+            exit;
+        }
+        $fv2Record = ls_lookup_record($fv2Ubrn);
+        if ($fv2Record === null) {
+            fv2_json_out(404, ['ok' => false, 'error' => 'not_found',
+                'message' => 'রেকর্ড পাওয়া যায়নি।']);
+            exit;
+        }
+        $fv2Raw = ls_token_create($fv2UserId, $fv2Target, ls_autofill_payload($fv2Record));
+        if ($fv2Raw === null) {
+            fv2_json_out(500, ['ok' => false, 'error' => 'token_failed',
+                'message' => 'অটোফিল লিংক তৈরি করা যায়নি। আবার চেষ্টা করুন।']);
+            exit;
+        }
+        fv2_json_out(200, ['ok' => true,
+            'url' => '../../../genaretor/' . ($fv2Target === 'v2' ? 'birth-v2' : 'birth') . '/?autofill=' . $fv2Raw]);
+        exit;
+    }
     $fv2DetailUbrn = preg_replace('/\D+/', '', fv2_en_digits((string)($_GET['detail'] ?? '')));
     $norm = fv2_normalize_params($_GET);
     fv2_audit($fv2UserId, $fv2Ip, $fv2DetailUbrn !== '' && $fv2DetailUbrn !== null
@@ -808,6 +847,17 @@ body.bt-find .fv2-brn-chip{display:inline-flex;align-items:center;gap:8px;backgr
 body.bt-find .fv2-copy-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 body.bt-find .fv2-copy-btn:hover{background:rgba(255,255,255,.34)}
 body.bt-find .fv2-copy-btn .mi{font-size:15px}
+body.bt-find .fv2-actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:12px 2px 4px;margin-top:16px}
+body.bt-find .fv2-actions .fv2-actions-note{flex:1 1 180px;font-size:12.5px;color:var(--muted);line-height:1.5}
+body.bt-find .fv2-gen-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 18px;border:0;border-radius:11px;background:#1e4fe0;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+body.bt-find .fv2-gen-btn:hover{background:#1a43c4}
+body.bt-find .fv2-gen-btn:disabled{opacity:.55;cursor:wait}
+body.bt-find .fv2-gen-btn .mi{font-size:19px}
+body.bt-find .fv2-gen-btn.fv2-gen-v2{background:#0a2540}
+body.bt-find .fv2-gen-btn.fv2-gen-v2:hover{background:#12325c}
+body.bt-find .fv2-actions-status{flex:1 1 100%;font-size:13px;font-weight:600;color:#b3261e}
+body.bt-find .fv2-actions-status:empty{display:none}
+@media(max-width:640px){body.bt-find .fv2-gen-btn{flex:1 1 0;justify-content:center}}
 body.bt-find .fv2-hero-chips{display:flex;flex-wrap:wrap;gap:7px;width:100%}
 body.bt-find .fv2-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
 body.bt-find .fv2-chip .mi{font-size:16px;color:#1677ff}
@@ -1046,6 +1096,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     var detailClose = document.getElementById('detailClose');
     var printBtn = document.getElementById('printBtn');
     var controller = null;
+    var csrfToken = <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>;
     var lastResults = [];
     var lastPages = 0;
 
@@ -1332,6 +1383,15 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             + '<span class="mi fv2-json-chev" aria-hidden="true">expand_more</span></summary>'
             + '<pre>লোড হচ্ছে…</pre></details>';
 
+        // প্রতিলিপি অটোফিল: one-time token → generator in a new tab.
+        html += '<div class="fv2-actions">'
+            + '<span class="fv2-actions-note">এই রেকর্ডের তথ্য প্রতিলিপি জেনারেটরে অটোফিল করে নতুন ট্যাবে খুলবে। জন্মস্থান হাতে বসাতে হবে।</span>'
+            + '<button type="button" class="fv2-gen-btn" data-gen="v1" data-ubrn="' + esc(show(r.ubrn)) + '">'
+            + '<span class="mi" aria-hidden="true">badge</span><span class="fv2-gen-label">প্রতিলিপি V1</span></button>'
+            + '<button type="button" class="fv2-gen-btn fv2-gen-v2" data-gen="v2" data-ubrn="' + esc(show(r.ubrn)) + '">'
+            + '<span class="mi" aria-hidden="true">card_membership</span><span class="fv2-gen-label">প্রতিলিপি V2</span></button>'
+            + '<span class="fv2-actions-status" role="status" aria-live="polite"></span></div>';
+
         detailBody.innerHTML = html;
 
         var jsonDetails = detailBody.querySelector('details.fv2-json');
@@ -1375,6 +1435,66 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
                 }
             });
         }
+
+        detailBody.querySelectorAll('.fv2-gen-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (btn.disabled) { return; }
+                var status = detailBody.querySelector('.fv2-actions-status');
+                var label = btn.querySelector('.fv2-gen-label');
+                var oldLabel = label ? label.textContent : '';
+                // Open the tab synchronously in the click handler so
+                // popup blockers allow it; navigate once the one-time
+                // token is ready.
+                var tab = window.open('', '_blank');
+                if (tab) {
+                    try {
+                        tab.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>অটোফিল হচ্ছে…</title></head>'
+                            + '<body style="font:600 16px/1.6 sans-serif;text-align:center;padding:48px 16px;color:#0a2540">প্রতিলিপি জেনারেটর খোলা হচ্ছে…</body></html>');
+                        tab.document.close();
+                    } catch (e) {}
+                }
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                if (label) { label.textContent = 'অপেক্ষা করুন…'; }
+                if (status) { status.textContent = ''; }
+                var fd = new FormData();
+                fd.set('csrf_token', csrfToken);
+                fd.set('ubrn', btn.getAttribute('data-ubrn') || '');
+                fd.set('target', btn.getAttribute('data-gen') || 'v1');
+                var url = new URL(window.location.href);
+                url.hash = '';
+                url.search = '';
+                url.searchParams.set('ajax', '1');
+                url.searchParams.set('action', 'autofill_token');
+                fetch(url.toString(), { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+                    .then(function (response) {
+                        var fresh = response.headers.get('X-CSRF-Token');
+                        if (fresh) { csrfToken = fresh; }
+                        return response.json().catch(function () { return null; })
+                            .then(function (data) { return { ok: response.ok, data: data }; });
+                    })
+                    .then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok || !res.data.url) {
+                            throw new Error(res.data && res.data.message ? res.data.message : 'অটোফিল লিংক তৈরি করা যায়নি। আবার চেষ্টা করুন।');
+                        }
+                        var target = new URL(res.data.url, window.location.href).toString();
+                        if (tab && !tab.closed) {
+                            tab.location.href = target;
+                        } else {
+                            window.location.href = target;
+                        }
+                    })
+                    .catch(function (error) {
+                        if (tab && !tab.closed) { tab.close(); }
+                        if (status) { status.textContent = error.message || 'অটোফিল করা যায়নি। আবার চেষ্টা করুন।'; }
+                    })
+                    .finally(function () {
+                        btn.disabled = false;
+                        btn.removeAttribute('aria-busy');
+                        if (label) { label.textContent = oldLabel; }
+                    });
+            });
+        });
 
         if (typeof dialog.showModal === 'function') {
             dialog.showModal();

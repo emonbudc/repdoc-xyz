@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-13-1');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-13-2');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1396,6 +1396,21 @@ function repdoc_ensure_schema(PDO $db): void
         created_at DATETIME NULL
     )$suffix");
     try { $db->exec('CREATE INDEX ppu_user_time ON pdf_pro_usage (user_id, created_at)'); } catch (Throwable $e) {}
+
+    // জন্ম সার্চ V2 → প্রতিলিপি অটোফিল one-time tokens
+    // (src/find_v2_autofill.php): hash only, 15-min expiry, single-use,
+    // bound to the creating admin. Payload is the autofill field set.
+    $db->exec("CREATE TABLE IF NOT EXISTS find_v2_autofill_tokens (
+        id $id,
+        token_hash CHAR(64) NOT NULL UNIQUE,
+        user_id INT NOT NULL DEFAULT 0,
+        target VARCHAR(8) NOT NULL DEFAULT 'v1',
+        payload TEXT NULL,
+        expires_at DATETIME NULL,
+        used_at DATETIME NULL,
+        created_at DATETIME NULL
+    )$suffix");
+    try { $db->exec('CREATE INDEX fv2at_exp ON find_v2_autofill_tokens (expires_at)'); } catch (Throwable $e) {}
 
     // Unauthorized / broken requests (403 + 404), aggregated per path+IP.
     $db->exec("CREATE TABLE IF NOT EXISTS bad_requests (

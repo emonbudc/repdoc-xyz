@@ -324,6 +324,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Restore draft (values only — stays locked until verified)
     restoreDraft();
 
+    // জন্ম সার্চ V2 অটোফিল (admin one-time token): fills + unlocks.
+    fv2ApplyAutofill();
+
     // Captcha loads immediately since verify is the only entry point
     initDirectFetch();
 
@@ -920,3 +923,96 @@ function numToText(n) {
     const th=Math.floor(n/1000),r=n%1000;
     return r===0?`${numToText(th)} Thousand`:`${numToText(th)} Thousand ${numToText(r)}`;
 }
+
+/* ── জন্ম সার্চ V2 অটোফিল (2026-12-13) ──
+   window.__FV2_AUTOFILL__ is set server-side only after an admin
+   redeems a one-time token from জন্ম সার্চ V2. Fills the same
+   fields a successful verify would, highlights them light-green
+   with an 'অটোফিল' tag (editing removes the highlight), unlocks
+   the form, and points at জন্মস্থান (not in the local record). */
+function fv2MarkAutofill(el) {
+    if (!el) return;
+    el.classList.add('fv2-autofill');
+    const tag = document.createElement('span');
+    tag.className = 'fv2-autofill-tag';
+    tag.textContent = 'অটোফিল';
+    el.insertAdjacentElement('afterend', tag);
+    const clear = () => { el.classList.remove('fv2-autofill'); tag.remove(); };
+    el.addEventListener('input', clear, { once: true });
+    el.addEventListener('change', clear, { once: true });
+    if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.addEventListener('click', clear, { once: true });
+}
+
+function fv2ApplyAutofill() {
+    const r = window.__FV2_AUTOFILL__;
+    if (!r || typeof r !== 'object') return;
+    delete window.__FV2_AUTOFILL__;
+    genClearFormForRecord();
+    let filled = 0;
+    function setVal(id, val) {
+        if (!val) return;
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = val;
+        el.dispatchEvent(new Event('input'));
+        el.dispatchEvent(new Event('change'));
+        fv2MarkAutofill(el);
+        filled++;
+    }
+    setVal('birth_registration_number', r.brn || '');
+    setVal('name_bn', r.name_bn || '');
+    setVal('name_en', r.name_en || '');
+    setVal('father_name_bn', r.father_bn || '');
+    setVal('father_name_en', r.father_en || '');
+    setVal('mother_name_bn', r.mother_bn || '');
+    setVal('mother_name_en', r.mother_en || '');
+    setVal('addressx', r.address_bn || '');
+    setVal('address', r.address_en || '');
+    setVal('nibkar', r.office || '');
+    if (r.dob) setVal('dob', r.dob);
+    if (r.gender) {
+        const el = document.getElementById('gender');
+        if (el) {
+            el.value = r.gender;
+            el.dispatchEvent(new Event('change'));
+            const pills = document.querySelector('.gen-gender');
+            if (pills) fv2MarkAutofill(pills);
+            filled++;
+        }
+    }
+    if (r.reg_date) setVal('givendate', r.reg_date);
+    // থানা ও জেলা: same default the verify fill uses (Balua dataset).
+    const taz = document.getElementById('thanaandzilla');
+    if (taz && !taz.value) {
+        taz.value = 'Sonatola, Bogura';
+        taz.dispatchEvent(new Event('input'));
+    }
+    const iss = document.getElementById('issuedate');
+    const giv = document.getElementById('givendate');
+    if (iss && !iss.value) iss.value = new Date().toISOString().split('T')[0];
+    if (giv && !giv.value && iss) giv.value = iss.value;
+    if (document.getElementById('dob').value) updateDobText();
+    refreshAll();
+    setFormLocked(false);
+
+    const bnNum = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'.charAt(Number(d)));
+    const banner = document.createElement('div');
+    banner.className = 'fv2-autofill-banner';
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
+    banner.innerHTML = '<span class="mi" aria-hidden="true">check_circle</span><span>'
+        + bnNum(filled) + 'টি ফিল্ড অটোফিল হয়েছে — জন্মস্থান বসান। সবুজ ঘরগুলো জন্ম সার্চ V2 থেকে এসেছে, যাচাই করে নিন।</span>';
+    const card = document.getElementById('formCard');
+    if (card) card.insertBefore(banner, card.firstChild);
+    const statusEl = document.getElementById('fetchStatus');
+    if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.innerHTML = icon('i-check-circle') + ' জন্ম সার্চ V2 থেকে অটোফিল হয়েছে (' + bnNum(filled) + 'টি ফিল্ড)।';
+        statusEl.style.color = 'var(--success)';
+    }
+    setTimeout(() => {
+        const bp = document.getElementById('bp_bn');
+        if (bp) { bp.scrollIntoView({ behavior: 'smooth', block: 'center' }); bp.focus({ preventScroll: true }); }
+    }, 350);
+}
+

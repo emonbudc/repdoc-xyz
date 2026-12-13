@@ -7,6 +7,7 @@ require_login();
 // BDRIS Tools house ads (own tool promos, no ad network) — the same
 // component the BDRIS Tools pages render.
 require_once dirname(__DIR__, 2) . '/tools/bdris-tools/house-ad.php';
+require_once dirname(__DIR__, 2) . '/src/find_v2_autofill.php';
 
 // index.php — Birth Certificate Generator V1 (জন্ম নিবন্ধন প্রতিলিপি).
 // Presentation: the BDRIS Tools theme (genaretor/assets/gen-shell.css)
@@ -28,6 +29,30 @@ $gPanelHome = $gIsAdmin ? repdoc_url('admin/index.php') : repdoc_url('Entreprene
 $gProfile   = $gIsAdmin ? repdoc_url('admin/profile.php') : repdoc_url('Entrepreneur/panel/profile.php');
 $gRoleTag   = $gIsAdmin ? 'Admin' : 'UDC Panel';
 $gLogout    = repdoc_url('public/logout.php');
+
+// জন্ম সার্চ V2 অটোফিল (admin-only one-time token, 2026-12-13):
+// ?autofill=<token> redeems exactly once and hands the payload to
+// js/form.js, which fills + highlights the fields and unlocks the
+// form like a successful verify. Expired/used tokens show a Bangla
+// banner with the way back; nothing is filled.
+$fv2Autofill = null;
+$fv2AutofillError = '';
+if (isset($_GET['autofill']) && is_string($_GET['autofill']) && $_GET['autofill'] !== '') {
+    if (!$gIsAdmin) {
+        $fv2AutofillError = 'এই অটোফিল লিংকটি শুধু অ্যাডমিনের জন্য।';
+    } else {
+        $fv2Redeem = ls_token_redeem($_GET['autofill'], (int)($gMe['id'] ?? 0), 'v1');
+        if ($fv2Redeem['state'] === 'ok' && is_array($fv2Redeem['payload'])) {
+            $fv2Autofill = $fv2Redeem['payload'];
+        } elseif ($fv2Redeem['state'] === 'expired') {
+            $fv2AutofillError = 'অটোফিল লিংকের মেয়াদ শেষ (১৫ মিনিট)। জন্ম সার্চ V2 থেকে আবার পাঠান।';
+        } elseif ($fv2Redeem['state'] === 'used') {
+            $fv2AutofillError = 'এই অটোফিল লিংকটি ইতিমধ্যে ব্যবহার হয়ে গেছে। জন্ম সার্চ V2 থেকে আবার পাঠান।';
+        } else {
+            $fv2AutofillError = 'অটোফিল লিংকটি সঠিক নয়। জন্ম সার্চ V2 থেকে আবার পাঠান।';
+        }
+    }
+}
 $gSite      = repdoc_url('');
 $gLogo      = repdoc_url('tools/bdris-tools/assets/repdoc/logo.png');
 $gTools     = repdoc_url('tools/bdris-tools/');
@@ -70,7 +95,7 @@ $gUpdated = strtr(
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=8')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('genaretor/assets/gen-shell.css?v=9')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentElement.classList.add('bt-rail'); } catch (e) {}</script>
 </head>
@@ -158,6 +183,13 @@ $gUpdated = strtr(
 
   <main class="bt-main">
     <div class="bt-marquee-wrap"><?php require dirname(__DIR__, 2) . '/tools/bdris-tools/marquee.php'; ?></div>
+<?php if ($fv2AutofillError !== '') { ?>
+<div role="alert" style="max-width:880px;margin:14px auto;padding:14px 18px;background:#FEF5F4;border:1px solid #F3C5BF;border-radius:12px;color:#7A1F17;font:600 14.5px/1.6 'Anek Bangla',sans-serif">
+<?php echo gen_h($fv2AutofillError); ?>
+<a href="<?php echo gen_h(repdoc_url('tools/bdris-tools/find-v2/index.php')); ?>" style="color:#1E4FE0;font-weight:800">জন্ম সার্চ V2-তে ফিরুন</a>
+</div>
+<?php } ?>
+
 
     <!-- Verify (permanent entry point) -->
     <section class="card gen-col" aria-label="তথ্য যাচাই">
@@ -471,6 +503,9 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<script src="js/form.js?v=13" defer></script>
+<?php if ($fv2Autofill !== null) { ?>
+<script>window.__FV2_AUTOFILL__ = <?php echo json_encode($fv2Autofill, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
+<?php } ?>
+<script src="js/form.js?v=14" defer></script>
 </body>
 </html>

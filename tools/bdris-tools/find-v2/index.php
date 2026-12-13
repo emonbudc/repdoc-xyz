@@ -817,7 +817,7 @@ $fxUpdated = strtr(
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="../assets/bdris-redesign.css?v=29">
+<link rel="stylesheet" href="../assets/bdris-redesign.css?v=36">
 <style>
 /* জন্ম নিবন্ধন সার্চ V2 — page-local styles on top of bt-find.
    Kept here so assets/bdris-redesign.css stays untouched. */
@@ -1232,16 +1232,19 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
         emptyBox.hidden = true;
         var html = '';
         rows.forEach(function (r, index) {
-            html += '<tr>';
-            html += '<td class="app">' + esc(show(r.ubrn)) + '</td>';
+            // Whole row opens the detail dialog (like find V1): on
+            // mobile the tile CSS hides the last column's button, so
+            // the tile itself must be the tap target.
+            html += '<tr data-detail="' + index + '" tabindex="0" role="button" aria-label="' + esc(show(r.name_bn)) + ' — বিস্তারিত দেখুন">';
+            html += '<td class="app" data-l="নিবন্ধন নম্বর">' + esc(show(r.ubrn)) + '</td>';
             html += '<td class="name">' + stacked(r.name_bn, r.name_en) + '</td>';
-            html += '<td class="muted">' + esc(bn(show(r.dob))) + '</td>';
-            html += '<td><span class="fv2-stack">' + esc(genderBn(r.gender)) + '</span>'
+            html += '<td class="muted" data-l="জন্ম তারিখ">' + esc(bn(show(r.dob))) + '</td>';
+            html += '<td data-l="লিঙ্গ"><span class="fv2-stack">' + esc(genderBn(r.gender)) + '</span>'
                 + (r.gender ? '<span class="fv2-gender-code">' + esc(String(r.gender).toUpperCase()) + '</span>' : '') + '</td>';
-            html += '<td>' + stacked(r.father_bn, r.father_en) + '</td>';
-            html += '<td>' + stacked(r.mother_bn, r.mother_en) + '</td>';
-            html += '<td class="muted">' + esc(bn(show(r.ward_no))) + '</td>';
-            html += '<td class="muted">' + esc(bn(show(r.page_number))) + '</td>';
+            html += '<td data-l="পিতা">' + stacked(r.father_bn, r.father_en) + '</td>';
+            html += '<td data-l="মাতা">' + stacked(r.mother_bn, r.mother_en) + '</td>';
+            html += '<td class="muted" data-l="ওয়ার্ড">' + esc(bn(show(r.ward_no))) + '</td>';
+            html += '<td class="muted" data-l="পৃষ্ঠা">' + esc(bn(show(r.page_number))) + '</td>';
             html += '<td><button type="button" class="row-link link-btn" data-detail="' + index + '">বিস্তারিত</button></td>';
             html += '</tr>';
         });
@@ -1546,9 +1549,17 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     });
 
     body.addEventListener('click', function (event) {
-        var button = event.target.closest('button[data-detail]');
-        if (!button) { return; }
-        openDetail(Number(button.getAttribute('data-detail')));
+        var row = event.target.closest('[data-detail]');
+        if (!row) { return; }
+        openDetail(Number(row.getAttribute('data-detail')));
+    });
+
+    body.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') { return; }
+        var row = event.target.closest('tr[data-detail]');
+        if (!row) { return; }
+        event.preventDefault();
+        openDetail(Number(row.getAttribute('data-detail')));
     });
 
     detailClose.addEventListener('click', function () {

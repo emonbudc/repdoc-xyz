@@ -176,7 +176,7 @@ $SUB_FAQS = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=4')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=3')) ?>" defer></script>
 </head>
 <body class="apply-body bdris-auth sub-ant">
@@ -228,6 +228,33 @@ $SUB_FAQS = [
             </div>
         </div>
 
+        <h2 class="sub-h">কাজের প্রমাণ — BDRIS Tools-এ যা পাবেন</h2>
+        <p class="sub-lede">সাবস্ক্রিপশনের মূল কাজ BDRIS Tools: জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ আর সংরক্ষিত আবেদন — সব এক ড্যাশবোর্ডে।</p>
+        <div class="proof-grid">
+            <div class="proof" data-reveal="proof">
+                <span class="bic" aria-hidden="true"><span class="material-icons">edit_note</span></span>
+                <strong>সংশোধনে পুরাতন ও নতুন তথ্য পাশাপাশি</strong>
+                <span>রেকর্ড লোড হলেই বর্তমান তথ্য ফর্মের পাশাপাশি থাকে — মিলিয়ে দেখে শুধু ভুলটুকু বদলান।</span>
+                <span class="proof-compare" aria-hidden="true">
+                    <span class="pc-old">রহিম উদ্দিন</span>
+                    <span class="material-icons">arrow_forward</span>
+                    <span class="pc-new">মোঃ রহিম উদ্দিন</span>
+                </span>
+                <span class="proof-note">নমুনা তথ্য দিয়ে দেখানো হয়েছে।</span>
+            </div>
+            <div class="proof" data-reveal="proof">
+                <span class="bic" aria-hidden="true"><span class="material-icons">smartphone</span></span>
+                <strong>মোবাইলেই পুরো কাজ, QR দিয়ে ছবি আপলোড</strong>
+                <span>মোবাইলের জন্য সাজানো ফর্মে আবেদন সরাসরি ফোন থেকে; কম্পিউটারে বসলে QR স্ক্যান করে ফোনের ছবি সরাসরি ফর্মে পাঠান — কেবল লাগে না।</span>
+            </div>
+            <div class="proof" data-reveal="proof">
+                <span class="bic" aria-hidden="true"><span class="material-icons">checklist</span></span>
+                <strong>ধাপে ধাপে কাজ, আবেদন সংরক্ষিত</strong>
+                <span>লগইন, ফর্মে তথ্য, OTP যাচাই, জমা — প্রতিটি আবেদন আপনার অ্যাকাউন্টে সংরক্ষিত থাকে, কপি প্রিন্ট করা যায় যেকোনো সময়।</span>
+            </div>
+        </div>
+        <p class="proof-link"><a href="<?= e(repdoc_url('blogs/bdris-tools-ki/')) ?>">BDRIS Tools কী ও কীভাবে কাজ করে — সম্পূর্ণ গাইড পড়ুন</a></p>
+
         <h2 class="sub-h">প্ল্যান বেছে নিন</h2>
         <p class="sub-lede">সব প্ল্যানেই একই সুবিধা — শুধু মেয়াদে পার্থক্য। মেয়াদ যত লম্বা, মাসপ্রতি খরচ তত কম।</p>
 
@@ -253,6 +280,7 @@ $SUB_FAQS = [
                     <?php else: ?>
                         <div><span class="nosave">স্বল্পমেয়াদে চেষ্টার জন্য উপযোগী</span></div>
                     <?php endif; ?>
+                    <a class="plan-cta" href="<?= e(repdoc_url('public/payment/?plan=' . $p['key'])) ?>" aria-label="<?= e($p['label']) ?> প্ল্যানে পেমেন্ট করুন">এই প্ল্যানে পেমেন্ট করুন</a>
                 </div>
             <?php endforeach; ?>
         </div>

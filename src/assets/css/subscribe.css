@@ -44,6 +44,21 @@ body.sub-ant .benefit .bic .material-icons{font-size:22px}
 body.sub-ant .benefit strong{display:block;font-size:15px;color:var(--sub-navy)}
 body.sub-ant .benefit span{font-size:13.5px;color:var(--sub-muted);line-height:1.55}
 
+/* Proof — what BDRIS Tools actually does (DEC-016) */
+body.sub-ant .proof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:22px 0 4px}
+body.sub-ant .proof{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--sub-card);border:1px solid var(--sub-border);border-radius:var(--sub-radius-sm);padding:16px;box-shadow:var(--sub-shadow)}
+body.sub-ant .proof .bic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--sub-blue-soft);color:var(--sub-blue);display:flex;align-items:center;justify-content:center}
+body.sub-ant .proof .bic .material-icons{font-size:22px}
+body.sub-ant .proof strong{display:block;font-size:15px;color:var(--sub-navy)}
+body.sub-ant .proof>span{font-size:13.5px;color:var(--sub-muted);line-height:1.55}
+body.sub-ant .proof-compare{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+body.sub-ant .proof-compare .material-icons{font-size:16px;color:var(--sub-muted2)}
+body.sub-ant .pc-old{background:#FFF7E6;border:1px solid #F0DFAE;color:#7A5B12;border-radius:8px;padding:3px 10px}
+body.sub-ant .pc-new{background:var(--sub-green-bg);border:1px solid #BFE6CC;color:#166534;border-radius:8px;padding:3px 10px}
+body.sub-ant .proof-note{font-size:12px;color:var(--sub-muted2)}
+body.sub-ant .proof-link{text-align:center;margin:14px 0 0;font-size:14.5px}
+body.sub-ant .proof-link a{color:var(--sub-blue);font-weight:700}
+
 /* Plans — the cards are the real selector (they drive the plan_key radios) */
 body.sub-ant .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:22px 0 8px;align-items:stretch}
 body.sub-ant .plan{position:relative;border:1.5px solid var(--sub-border-strong);border-radius:20px;padding:28px 20px 22px;background:var(--sub-card);text-align:center;display:flex;flex-direction:column;box-shadow:var(--sub-shadow);cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
@@ -58,6 +73,9 @@ body.sub-ant .plan .price small{font-size:19px;font-weight:700}
 body.sub-ant .plan .per{color:var(--sub-muted);font-size:14px}
 body.sub-ant .plan .save{margin-top:12px;background:var(--sub-blue-soft);color:var(--sub-blue-dark);font-weight:700;font-size:13.5px;border-radius:999px;padding:5px 12px;display:inline-block;white-space:normal;line-height:1.45}
 body.sub-ant .plan .nosave{margin-top:12px;font-size:13.5px;color:var(--sub-muted2)}
+body.sub-ant .plan-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;margin-top:16px;border-radius:11px;background:var(--sub-navy);color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;transition:background .15s ease}
+body.sub-ant .plan.is-selected .plan-cta{background:var(--sub-blue)}
+body.sub-ant .plan-cta:hover{background:var(--sub-blue-dark)}
 /* SVG check draw-on on the selected card */
 body.sub-ant .plan-check{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--sub-blue);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);transition:opacity .18s ease,transform .18s ease}
 body.sub-ant .plan.is-selected .plan-check{opacity:1;transform:scale(1)}

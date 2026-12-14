@@ -387,6 +387,7 @@ repdoc_jsonld_subscription_product();
     <div class="hp-bdris-foot">
       <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</span>
       <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> ইউনিয়ন পরিষদ অপারেটরদের প্রতিদিনের কাজের জন্য তৈরি</span>
+      <a class="hp-sec-link" href="/public/subscribe/">BDRIS Tools সাবস্ক্রিপশন প্ল্যান ও দাম দেখুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
     </div>
 
     <!-- এটি কিভাবে কাজ করে -->

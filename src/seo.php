@@ -330,6 +330,42 @@ if (!function_exists('repdoc_jsonld_subscription_product')) {
                     'value'    => $months,
                     'unitCode' => 'MON',
                 ],
+                // Digital service: no delivery charge, activated online
+                // after payment verification. Merchant listings require
+                // shipping + return-policy fields on every offer.
+                'shippingDetails' => [
+                    '@type' => 'OfferShippingDetails',
+                    'shippingRate' => [
+                        '@type' => 'MonetaryAmount',
+                        'value' => '0',
+                        'currency' => 'BDT',
+                    ],
+                    'shippingDestination' => [
+                        '@type' => 'DefinedRegion',
+                        'addressCountry' => 'BD',
+                    ],
+                    'deliveryTime' => [
+                        '@type' => 'ShippingDeliveryTime',
+                        'handlingTime' => [
+                            '@type' => 'QuantitativeValue',
+                            'minValue' => 0,
+                            'maxValue' => 0,
+                            'unitCode' => 'DAY',
+                        ],
+                        'transitTime' => [
+                            '@type' => 'QuantitativeValue',
+                            'minValue' => 0,
+                            'maxValue' => 0,
+                            'unitCode' => 'DAY',
+                        ],
+                    ],
+                ],
+                'hasMerchantReturnPolicy' => [
+                    '@type' => 'MerchantReturnPolicy',
+                    'applicableCountry' => 'BD',
+                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnNotPermitted',
+                    'merchantReturnLink' => repdoc_canonical('refund/'),
+                ],
             ];
         }
         repdoc_jsonld([
@@ -337,6 +373,7 @@ if (!function_exists('repdoc_jsonld_subscription_product')) {
             '@id'         => repdoc_canonical('public/subscribe/') . '#subscription',
             'name'        => 'Repdoc সাবস্ক্রিপশন (BDRIS Tools ও সব টুলস)',
             'description' => 'এক সাবস্ক্রিপশনে BDRIS Tools (জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ), সব জেনারেটর ও রিসোর্স আনলিমিটেড। বিকাশ বা নগদে পেমেন্ট।',
+            'image'       => repdoc_canonical('src/assets/image/og-subscribe.png'),
             'brand'       => ['@type' => 'Brand', 'name' => 'Repdoc'],
             'offers'      => $offers,
         ]);

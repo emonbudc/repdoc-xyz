@@ -14,10 +14,16 @@ $db = $dir . '/brn.db';
 $action = $_GET['action'] ?? '';
 if ($action === 'chunk') {
     $index = intval($_GET['index'] ?? -1);
-    if ($index < 0) { http_response_code(400); echo json_encode(['error'=>'index']); exit; }
-    if ($index === 0) file_put_contents($part, '');
+    $offset = intval($_GET['offset'] ?? -1);
+    if ($index < 0 || $offset < 0) { http_response_code(400); echo json_encode(['error'=>'index/offset']); exit; }
     $data = file_get_contents('php://input');
-    file_put_contents($part, $data, FILE_APPEND);
+    $fh = fopen($part, 'c+b');
+    flock($fh, LOCK_EX);
+    fseek($fh, $offset);
+    fwrite($fh, $data);
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    clearstatcache(true, $part);
     echo json_encode(['ok'=>true,'index'=>$index,'size'=>filesize($part)]);
 } elseif ($action === 'finalize') {
     $expect = $_GET['sha256'] ?? '';

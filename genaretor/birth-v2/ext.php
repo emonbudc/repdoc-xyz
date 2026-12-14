@@ -154,7 +154,7 @@ if (!is_admin()) {
     address: permEn,
     givendate: regIso,
     issuedate: regIso,
-    nibkar: titleCase(r.registrationOfficeName || ''),
+    nibkar: 'Balua Union Parishad',
     thanaandzilla: 'Sonatola, Bogura'
   };
   if (!fields.birth_registration_number || !fields.name_bn || !dobIso) {

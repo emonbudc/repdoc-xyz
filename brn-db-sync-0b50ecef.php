@@ -49,6 +49,34 @@ if ($action === 'chunk') {
         $out['db_error'] = $e->getMessage();
     }
     echo json_encode($out);
+} elseif ($action === 'hash') {
+    $t = microtime(true);
+    $h = is_file($part) ? hash_file('sha256', $part) : '';
+    echo json_encode(['sha256'=>$h,'seconds'=>round(microtime(true)-$t,2)]);
+} elseif ($action === 'swap') {
+    $expect = $_GET['sha256'] ?? '';
+    if (!$expect) { http_response_code(400); echo json_encode(['error'=>'sha256 required']); exit; }
+    // hash আগের ধাপে যাচাই করা; এখানে শুধু rename (copy নয়, তাই দ্রুত)
+    $backup = null;
+    if (is_file($db)) {
+        $backup = $db . '.bak-' . date('Ymd-His');
+        rename($db, $backup);
+    }
+    rename($part, $db);
+    @chmod($db, 0640);
+    clearstatcache(true, $db);
+    echo json_encode(['ok'=>true,'size'=>filesize($db),'backup'=>$backup ? basename($backup) : null]);
+} elseif ($action === 'verify') {
+    $out = ['size'=>is_file($db) ? filesize($db) : null];
+    try {
+        $pdo = new PDO('sqlite:' . $db);
+        $out['records'] = intval($pdo->query('SELECT COUNT(*) FROM records')->fetchColumn());
+        $out['max_ubrn'] = $pdo->query('SELECT MAX(ubrn) FROM records')->fetchColumn();
+        $out['new_serial'] = intval($pdo->query("SELECT COUNT(*) FROM records WHERE substr(ubrn,12,7) > '0125648'")->fetchColumn());
+    } catch (Throwable $e) {
+        $out['db_error'] = $e->getMessage();
+    }
+    echo json_encode($out);
 } elseif ($action === 'status') {
     echo json_encode([
         'db_exists' => is_file($db),

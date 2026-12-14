@@ -113,6 +113,24 @@ if (!is_admin()) {
   // permanent address is -----------, Sonatola, Bogura.
   var bpBn = 'বগুড়া, বাংলাদেশ';
   var bpEn = 'Bogura, Bangladesh';
+  // Permanent address: village/post/ward from the record, then
+  // Sonatola, Bogura (owner format 2026-12-14).
+  function permAddress(shortVal, fullVal, tail, cutMarkers) {
+    var v = (shortVal || '').trim();
+    if (!v && fullVal) {
+      v = fullVal.trim();
+      for (var i = 0; i < cutMarkers.length; i++) {
+        var idx = v.indexOf(cutMarkers[i]);
+        if (idx !== -1) { v = v.slice(0, idx); break; }
+      }
+    }
+    v = v.replace(/[,\s]+$/, '');
+    return v ? v + tail : tail.replace(/^, /, '');
+  }
+  var permBn = permAddress(r.permAddrBn, r.fullPermAddrBn,
+    ', সোনাতলা, বগুড়া', [', বালুয়া', ', সোনাতলা']);
+  var permEn = permAddress(r.permAddrEn, r.fullPermAddrEn,
+    ', Sonatola, Bogura', [', BALUA', ', SONATOLA']);
   var gender = '';
   var g = (r.gender || '').toUpperCase();
   if (g === 'MALE') gender = 'Male';
@@ -132,8 +150,8 @@ if (!is_admin()) {
     gender: gender,
     bp_bn: bpBn,
     bp_en: bpEn,
-    addressx: '-----------, সোনাতলা, বগুড়া',
-    address: '-----------, Sonatola, Bogura',
+    addressx: permBn,
+    address: permEn,
     givendate: regIso,
     issuedate: regIso,
     nibkar: titleCase(r.registrationOfficeName || ''),

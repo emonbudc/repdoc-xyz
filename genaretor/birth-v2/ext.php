@@ -109,8 +109,10 @@ if (!is_admin()) {
 
   var dobIso = ddmmyyyyToIso(r.personBirthDate);
   var regIso = ddmmyyyyToIso(r.dateOfRegistration);
-  var bpBn = appendCountry(r.fullBirthPlaceBn || r.birthPlaceBn || '', ', বাংলাদেশ');
-  var bpEn = appendCountry(r.fullBirthPlaceEn || r.birthPlaceEn || '', ', Bangladesh');
+  // Owner rule (2026-12-14): birth place is only Bogura, Bangladesh;
+  // permanent address is -----------, Sonatola, Bogura.
+  var bpBn = 'বগুড়া, বাংলাদেশ';
+  var bpEn = 'Bogura, Bangladesh';
   var gender = '';
   var g = (r.gender || '').toUpperCase();
   if (g === 'MALE') gender = 'Male';
@@ -130,8 +132,8 @@ if (!is_admin()) {
     gender: gender,
     bp_bn: bpBn,
     bp_en: bpEn,
-    addressx: bpBn,
-    address: bpEn,
+    addressx: '-----------, সোনাতলা, বগুড়া',
+    address: '-----------, Sonatola, Bogura',
     givendate: regIso,
     issuedate: regIso,
     nibkar: titleCase(r.registrationOfficeName || ''),

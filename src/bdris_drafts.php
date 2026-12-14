@@ -8,9 +8,8 @@ declare(strict_types=1);
  * this adds a server-side copy so work survives reloads/devices and
  * several applications can be kept side by side:
  *
- *   - birth + correction combined: max 50 drafts per user; at the
- *     limit a NEW draft is refused (nothing is auto-deleted to make
- *     room — the owner deletes from the dedicated drafts page).
+ *   - birth + correction combined: UNLIMITED drafts per user
+ *     (owner order 2026-12-14, was max 50).
  *   - a draft expires 1 month after its last save (updated_at);
  *     expired rows are removed opportunistically on list/save.
  *   - the form's "ব্রাউজার খসড়া মুছুন" only clears the local copy;
@@ -24,7 +23,7 @@ declare(strict_types=1);
  */
 
 if (!defined('BD_DRAFT_LIMIT')) {
-    define('BD_DRAFT_LIMIT', 50);
+    define('BD_DRAFT_LIMIT', 0); // 0 = unlimited
 }
 if (!defined('BD_DRAFT_MAX_PAYLOAD')) {
     define('BD_DRAFT_MAX_PAYLOAD', 16384);
@@ -265,7 +264,7 @@ if (!function_exists('bd_list')) {
                 $sql .= ' AND form_kind = ?';
                 $args[] = $kind;
             }
-            $sql .= ' ORDER BY updated_at DESC, id DESC LIMIT ' . (BD_DRAFT_LIMIT + 10);
+            $sql .= ' ORDER BY updated_at DESC, id DESC';
             $st = $db->prepare($sql);
             $st->execute($args);
             $out = [];
@@ -307,7 +306,7 @@ if (!function_exists('bd_save')) {
      * this draft; when the stored row is newer, the save is refused as
      * a conflict so an older copy never overwrites a newer one.
      *
-     * Returns ['ok'=>bool, 'code'=>'saved|limit|conflict|not_found|invalid|unavailable',
+     * Returns ['ok'=>bool, 'code'=>'saved|conflict|not_found|invalid|unavailable',
      *          'draft'=>meta|null, 'count'=>int]
      */
     function bd_save(int $userId, string $kind, int $id, $fields, string $officeLabel = '', int $baseUpdatedTs = 0): array
@@ -353,9 +352,6 @@ if (!function_exists('bd_save')) {
                 return ['ok' => $saved !== null, 'code' => 'saved', 'draft' => $saved, 'count' => bd_count($userId)];
             }
 
-            if (bd_count($userId) >= BD_DRAFT_LIMIT) {
-                return $fail('limit');
-            }
             $ins = $db->prepare('INSERT INTO bdris_drafts (user_id, form_kind, title, dob, office, payload, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
             $ins->execute([$userId, $kind, $title, mb_substr($dob, 0, 16), $office, $payload, $now, $now]);
             $saved = bd_get($userId, (int) $db->lastInsertId());
@@ -406,7 +402,7 @@ if (!function_exists('bd_sidebar_link')) {
             $uid = $me ? (int) ($me['id'] ?? 0) : 0;
         }
         $count = $uid > 0 ? bd_count($uid) : 0;
-        $badge = '<span class="bt-draft-badge" data-bd-count>' . bd_bn($count) . '/' . bd_bn(BD_DRAFT_LIMIT) . '</span>';
+        $badge = '<span class="bt-draft-badge" data-bd-count>' . bd_bn($count) . '</span>';
         return '<a class="bt-link' . ($active ? ' is-active' : '') . '" href="' . $prefix . 'drafts.php"'
             . ($active ? ' aria-current="page"' : '')
             . '><span class="mi" aria-hidden="true">drafts</span><span class="bt-link-label">খসড়া</span>' . $badge . '</a>'

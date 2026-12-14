@@ -14,7 +14,7 @@ declare(strict_types=1);
  * under their own session, does OTP and submits as before.
  *
  * Rules carried over from the approved plan:
- *   - creating the link creates the draft (counts toward the 50);
+ *   - creating the link creates the draft (drafts are unlimited);
  *     an empty draft whose link expires unused deletes itself.
  *   - link life 15 minutes, one draft only, only the SHA-256 hash
  *     of the token is stored; the link can only SEND — it can never
@@ -198,7 +198,7 @@ if (!function_exists('md_cleanup')) {
     /**
      * Opportunistic sweep: expire dead links; an expired link whose
      * draft is still empty (nothing received, no files) deletes the
-     * draft so the 50-limit is never wasted on unused links.
+     * draft so unused links leave no empty drafts behind.
      */
     function md_cleanup(): void
     {
@@ -253,7 +253,7 @@ if (!function_exists('md_create_link')) {
      * Mint a link + its NEW empty draft (birth or correction).
      * With $existingDraftId (drafts page per-draft button, approved
      * correction preview) the link feeds that own draft instead —
-     * no new draft is created, so the 50-limit is untouched.
+     * no new draft is created.
      *
      * @return array{ok:bool,code:string,raw:string,draft_id:int,expires_at:string,count:int,limit:int,kind:string}
      */
@@ -263,7 +263,7 @@ if (!function_exists('md_create_link')) {
         $fail = static fn(string $code): array => [
             'ok' => false, 'code' => $code, 'raw' => '', 'draft_id' => 0,
             'expires_at' => '', 'count' => function_exists('bd_count') ? bd_count($userId) : 0,
-            'limit' => defined('BD_DRAFT_LIMIT') ? BD_DRAFT_LIMIT : 50,
+            'limit' => defined('BD_DRAFT_LIMIT') ? BD_DRAFT_LIMIT : 0,
             'kind' => $kind,
         ];
         if ($userId <= 0 || !function_exists('bd_save')) {

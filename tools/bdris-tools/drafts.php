@@ -109,7 +109,6 @@ if ($drAction !== '') {
         $res = function_exists('md_create_link') ? md_create_link($drUid, $drKind, (int) ($_POST['draft_id'] ?? 0)) : ['ok' => false, 'code' => 'unavailable'];
         if (empty($res['ok'])) {
             $msg = match ((string) ($res['code'] ?? '')) {
-                'limit' => '৫০টি খসড়া পূর্ণ — নতুন খসড়ার আগে পুরনো একটি মুছুন।',
                 'disabled' => 'এই সুবিধাটি এখন বন্ধ আছে।',
                 default => 'লিংক তৈরি করা যায়নি — আবার চেষ্টা করুন।',
             };
@@ -282,8 +281,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
     <section class="card">
       <div class="card-head">
         <span class="card-ic"><span class="mi" aria-hidden="true">drafts</span></span>
-        <h2>খসড়া <span class="bd-draft-count" data-bd-count-label>(<?php echo bd_bn($drCount); ?>/<?php echo bd_bn(BD_DRAFT_LIMIT); ?>)</span></h2>
-        <span class="card-sub">জন্ম ও সংশোধন মিলিয়ে সর্বোচ্চ <?php echo bd_bn(BD_DRAFT_LIMIT); ?>টি · মেয়াদ শেষ সেভের পর ১ মাস</span>
+        <h2>খসড়া <span class="bd-draft-count" data-bd-count-label>(<?php echo bd_bn($drCount); ?>)</span></h2>
+        <span class="card-sub">জন্ম ও সংশোধন মিলিয়ে আনলিমিটেড খসড়া · মেয়াদ শেষ সেভের পর ১ মাস</span>
       </div>
       <div class="card-body">
         <div class="claude-banner hidden" id="drClaudeBanner" role="status" aria-live="polite"><span class="mi" aria-hidden="true">auto_awesome</span><span id="drClaudeBannerText">Muse থেকে তথ্য এসেছে</span><a class="btn btn-main btn-sm claude-banner-open" id="drClaudeOpen" href="form.php"><span class="mi" aria-hidden="true">folder_open</span>খসড়া খুলুন</a><button type="button" class="x" id="drClaudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
@@ -429,12 +428,11 @@ function api(action,data){
     .then(function(r){return r.json().catch(function(){throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি')})});
 }
 function paintCount(){
-  var label=bn(count)+'/'+bn(limit);
+  var label=bn(count);
   document.querySelectorAll('[data-bd-count]').forEach(function(el){el.textContent=label});
   document.querySelectorAll('[data-bd-count-label]').forEach(function(el){el.textContent='('+label+')'});
   var note=document.getElementById('drLimitNote');
-  if(count>=limit){note.hidden=false;note.textContent=bn(limit)+'টি খসড়া পূর্ণ — নতুন খসড়ার আগে পুরনো একটি মুছুন।'}
-  else note.hidden=true;
+  note.hidden=true;
 }
 function cardHtml(d){
   var kindLabel=d.kind==='correction'?'সংশোধন':'জন্ম';
@@ -484,7 +482,7 @@ function render(){
 }
 function load(){
   api('list',{}).then(function(j){
-    if(j&&j.ok){drafts=j.drafts||[];count=j.count;limit=j.limit||limit;paintCount();render()}
+    if(j&&j.ok){drafts=j.drafts||[];count=j.count;limit=j.limit||0;paintCount();render()}
     else{document.getElementById('drList').innerHTML='<div class="bd-draft-empty">খসড়া লোড করা যায়নি। পেজটি রিফ্রেশ করুন।</div>'}
   }).catch(function(){
     document.getElementById('drList').innerHTML='<div class="bd-draft-empty">খসড়া লোড করা যায়নি। পেজটি রিফ্রেশ করুন।</div>';

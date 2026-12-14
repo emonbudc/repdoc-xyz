@@ -1,7 +1,7 @@
 /* BDRIS Tools — server drafts client (2026-12-12).
    Shared by the birth and correction forms. The browser draft stays
    untouched; this layer mirrors the same fields to the server
-   (max 50 drafts total per user, 1-month expiry — enforced server
+   (unlimited drafts per user, 1-month expiry — enforced server
    side in src/bdris_drafts.php) and drives the list popup.
    The popup can open/switch/new/search only: deleting a server
    draft happens on drafts.php, never here. */
@@ -21,8 +21,8 @@
   }
 
   var cfg = null;
-  var currentId = 0, currentTs = 0, count = 0, limit = 50;
-  var saveTimer = 0, saving = false, saveAgain = false, conflicted = false, limitHit = false;
+  var currentId = 0, currentTs = 0, count = 0;
+  var saveTimer = 0, saving = false, saveAgain = false, conflicted = false;
   var listCache = [];
 
   function storeCurrent() {
@@ -41,7 +41,7 @@
   function chip(state) { if (cfg && cfg.chip) cfg.chip(state); }
 
   function paintCount() {
-    var label = bn(count) + '/' + bn(limit);
+    var label = bn(count);
     document.querySelectorAll('[data-bd-count]').forEach(function (el) { el.textContent = label; });
     document.querySelectorAll('[data-bd-count-label]').forEach(function (el) { el.textContent = '(' + label + ')'; });
     var btn = document.getElementById(cfg.buttonId);
@@ -94,7 +94,6 @@
     if (saving) { saveAgain = true; return Promise.resolve(); }
     var c = collect();
     if (!c.hasData || (cfg.canSave && !cfg.canSave())) return Promise.resolve();
-    if (currentId === 0 && limitHit) return Promise.resolve();
     saving = true;
     chip('saving');
     return api('save', {
@@ -102,13 +101,10 @@
       office: c.office, fields: JSON.stringify(c.fields)
     }).then(function (j) {
       saving = false;
-      if (j && typeof j.count === 'number') { count = j.count; limit = j.limit || limit; paintCount(); }
+      if (j && typeof j.count === 'number') { count = j.count; paintCount(); }
       if (j && j.ok && j.draft) {
         currentId = j.draft.id; currentTs = j.draft.updated_ts || currentTs;
-        limitHit = false; storeCurrent(); chip('saved');
-      } else if (j && j.code === 'limit') {
-        limitHit = true; chip('idle');
-        toast('৫০টি খসড়া পূর্ণ — নতুন খসড়ার আগে খসড়া পেজ থেকে পুরনো একটি মুছুন', true);
+        storeCurrent(); chip('saved');
       } else if (j && j.code === 'conflict') {
         conflicted = true; chip('idle');
         toast('এই খসড়ার নতুন সংস্করণ সার্ভারে আছে — তালিকা থেকে খসড়াটি আবার খুলুন', true);
@@ -143,7 +139,6 @@
     if (!cfg || conflicted) return;
     var c = collect();
     if (!c.hasData || (cfg.canSave && !cfg.canSave())) return;
-    if (currentId === 0 && limitHit) return;
     try {
       var fd = new FormData();
       fd.set('csrf_token', (window.BdCsrf && window.BdCsrf.get()) || cfg.csrf);
@@ -197,12 +192,7 @@
   function setLimitNote() {
     var note = document.getElementById('bdDraftLimitNote');
     if (!note) return;
-    if (count >= limit) {
-      note.hidden = false;
-      note.textContent = bn(limit) + 'টি খসড়া পূর্ণ — নতুন খসড়ার আগে খসড়া পেজ থেকে পুরনো একটি মুছুন।';
-    } else {
-      note.hidden = true;
-    }
+    note.hidden = true;
   }
 
   function loadList() {
@@ -211,7 +201,7 @@
     return api('list', { kind: cfg.kind }).then(function (j) {
       if (j && j.ok) {
         listCache = j.drafts || [];
-        count = j.count; limit = j.limit || limit;
+        count = j.count;
         paintCount(); setLimitNote(); renderList();
       } else {
         if (box) box.innerHTML = '<div class="bd-draft-empty">খসড়া লোড করা যায়নি। আবার চেষ্টা করুন।</div>';
@@ -236,7 +226,7 @@
 
   function applyDraft(d) {
     currentId = d.id; currentTs = d.updated_ts || 0;
-    conflicted = false; limitHit = false;
+    conflicted = false;
     storeCurrent();
     if (cfg.apply) cfg.apply(d.fields || {}, d);
     paintCount();
@@ -269,12 +259,7 @@
     flushSave().then(function () { startNew(); });
   }
   function startNew() {
-    if (count >= limit) {
-      setLimitNote();
-      toast(bn(limit) + 'টি খসড়া পূর্ণ — নতুন খসড়ার আগে খসড়া পেজ থেকে পুরনো একটি মুছুন', true);
-      return;
-    }
-    currentId = 0; currentTs = 0; conflicted = false; limitHit = false;
+    currentId = 0; currentTs = 0; conflicted = false;
     storeCurrent();
     closeList();
     if (cfg.onNew) cfg.onNew();
@@ -283,7 +268,7 @@
 
   function refreshCount() {
     return api('list', { kind: cfg.kind }).then(function (j) {
-      if (j && j.ok) { count = j.count; limit = j.limit || limit; paintCount(); }
+      if (j && j.ok) { count = j.count; paintCount(); }
     }).catch(function () {});
   }
 
@@ -328,7 +313,7 @@
     openList: openList,
     currentId: function () { return currentId; },
     clearCurrent: function () {
-      currentId = 0; currentTs = 0; conflicted = false; limitHit = false;
+      currentId = 0; currentTs = 0; conflicted = false;
       if (cfg) storeCurrent();
     },
     /* Bind the form to an existing server draft (Muse link flow:
@@ -336,7 +321,7 @@
     setCurrent: function (id, ts) {
       currentId = Number(id) || 0;
       if (ts) currentTs = Number(ts) || currentTs;
-      conflicted = false; limitHit = false;
+      conflicted = false;
       if (cfg) storeCurrent();
     },
     refreshCount: refreshCount,

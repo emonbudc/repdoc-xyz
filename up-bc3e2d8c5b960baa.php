@@ -41,7 +41,8 @@ if ($action === 'chunk') {
 } elseif ($action === 'slicehash') {
     $offset = (int)($_GET['o'] ?? 0);
     $len = (int)($_GET['l'] ?? 8388608);
-    $fh = @fopen($tmp, 'rb');
+    $srcFile = isset($_GET['f']) ? $dir . '/' . basename($_GET['f']) : $tmp;
+    $fh = @fopen($srcFile, 'rb');
     if (!$fh) { echo json_encode(['ok'=>false,'error'=>'fopen failed','tmp_exists'=>file_exists($tmp)]); exit; }
     fseek($fh, $offset);
     $data = fread($fh, $len);
@@ -74,6 +75,21 @@ if ($action === 'chunk') {
         $out[] = ['name'=>$f,'size'=>filesize($dir.'/'.$f)];
     }
     echo json_encode(['ok'=>true,'dir'=>$dir,'files'=>$out]);
+} elseif ($action === 'restore') {
+    $src = $dir . '/' . basename($_GET['f'] ?? '');
+    if (!file_exists($src)) { echo json_encode(['ok'=>false,'error'=>'src missing']); exit; }
+    $count = null; $max = null;
+    try {
+        $pdo = new PDO('sqlite:' . $src);
+        $row = $pdo->query('SELECT COUNT(*) c, MAX(ubrn) m FROM records')->fetch(PDO::FETCH_ASSOC);
+        $count = (int)$row['c']; $max = $row['m'];
+        $pdo = null;
+    } catch (Exception $e) {
+        echo json_encode(['ok'=>false,'error'=>'sqlite check failed']); exit;
+    }
+    if (file_exists($live) && filesize($live) === 0) unlink($live);
+    rename($src, $live);
+    echo json_encode(['ok'=>true,'size'=>filesize($live),'records'=>$count,'max_ubrn'=>$max]);
 } else {
     http_response_code(400);
 }

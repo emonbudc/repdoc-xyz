@@ -46,7 +46,7 @@ if ($action === 'chunk') {
     $data = fread($fh, $len);
     fclose($fh);
     echo json_encode(['ok'=>true,'offset'=>$offset,'len'=>strlen($data),
-      'sha'=>hash('sha256', $data)]);
+      'sha'=>md5($data)]);
 } elseif ($action === 'swap') {
     $expectSize = (int)($_GET['size'] ?? 0);
     if (filesize($tmp) !== $expectSize) {

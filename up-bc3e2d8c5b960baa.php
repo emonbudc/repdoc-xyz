@@ -41,7 +41,8 @@ if ($action === 'chunk') {
 } elseif ($action === 'slicehash') {
     $offset = (int)($_GET['o'] ?? 0);
     $len = (int)($_GET['l'] ?? 8388608);
-    $fh = fopen($tmp, 'rb');
+    $fh = @fopen($tmp, 'rb');
+    if (!$fh) { echo json_encode(['ok'=>false,'error'=>'fopen failed','tmp_exists'=>file_exists($tmp)]); exit; }
     fseek($fh, $offset);
     $data = fread($fh, $len);
     fclose($fh);

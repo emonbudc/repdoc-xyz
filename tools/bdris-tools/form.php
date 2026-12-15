@@ -930,8 +930,8 @@ function ff_parent_age_warning(string $label, string $parentDob, string $childDo
     [$d1,$m1,$y1]=array_map('intval',explode('/',$pd));
     [$d2,$m2,$y2]=array_map('intval',explode('/',$cd));
     $age=$y2-$y1; if ($m2<$m1 || ($m2===$m1 && $d2<$d1)) $age--;
-    if ($age>=18) return '';
-    return $label.' নিবন্ধিত জন্ম তারিখ '.$pd.' — শিশুর জন্মের সময় বয়স ১৮ বছরের কম, তাই আবেদন গ্রহণ (receive) হবে না। আগে '.$label.' জন্ম তারিখ সংশোধন করে বয়স ১৮ বা বেশি করতে হবে।';
+    if ($age>=16) return '';
+    return $label.' নিবন্ধিত জন্ম তারিখ '.$pd.' — শিশুর জন্মের সময় বয়স ১৬ বছরের কম, তাই আবেদন গ্রহণ (receive) হবে না। আগে '.$label.' জন্ম তারিখ সংশোধন করে বয়স ১৬ বা বেশি করতে হবে।';
 }
 
 function ff_action_parent_info(string $sid, array $state): array
@@ -3759,7 +3759,7 @@ function otpVerifyError(e){
  fieldError('otp',msg);
 }
 
-function parentAgeWarning(){const cd=dobValue('dob');if(!cd)return'';const cp=cd.split('/').map(Number);for(const t of ['father','mother']){const pd=dobValue(t+'Dob');if(!pd)continue;const pp=pd.split('/').map(Number);let age=cp[2]-pp[2];if(cp[1]<pp[1]||(cp[1]===pp[1]&&cp[0]<pp[0]))age--;if(age<18){const label=t==='father'?'পিতার':'মাতার';const msg=label+' নিবন্ধিত জন্ম তারিখ '+pd+' — শিশুর জন্মের সময় বয়স ১৮ বছরের কম, তাই আবেদন গ্রহণ (receive) হবে না। আগে '+label+' জন্ম তারিখ সংশোধন করে বয়স ১৮ বা বেশি করতে হবে।';fieldError(t+'Dob',msg);showFormError(msg);return msg}}return''}
+function parentAgeWarning(){const cd=dobValue('dob');if(!cd)return'';const cp=cd.split('/').map(Number);for(const t of ['father','mother']){const pd=dobValue(t+'Dob');if(!pd)continue;const pp=pd.split('/').map(Number);let age=cp[2]-pp[2];if(cp[1]<pp[1]||(cp[1]===pp[1]&&cp[0]<pp[0]))age--;if(age<16){const label=t==='father'?'পিতার':'মাতার';const msg=label+' নিবন্ধিত জন্ম তারিখ '+pd+' — শিশুর জন্মের সময় বয়স ১৬ বছরের কম, তাই আবেদন গ্রহণ (receive) হবে না। আগে '+label+' জন্ম তারিখ সংশোধন করে বয়স ১৬ বা বেশি করতে হবে।';fieldError(t+'Dob',msg);showFormError(msg);return msg}}return''}
 $('#sendOtpBtn').addEventListener('click',async function(){
  if(this.disabled||!requireBasic()||parentAgeWarning())return;
  const b=this;setBusy(b,true);

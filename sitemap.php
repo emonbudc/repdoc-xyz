@@ -17,8 +17,12 @@ header('Content-Type: application/xml; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: public, max-age=3600');
 
-// DEC-021: /sitemap-blog.xml rewrites here with ?scope=blog and carries
-// only /blogs/ URLs; /sitemap.xml (no scope) carries everything else.
+// DEC-021: ?scope=blog carries only /blogs/ URLs; /sitemap.xml (no
+// scope) carries everything else. The public /sitemap-blog.xml is a
+// generated physical file (refreshed below on every main fetch): the
+// .htaccess rewrite cannot deploy on this host (FTP rejects .htaccess)
+// and the 404-handler route did not take effect live, while a real
+// file is also what Search Console reads most reliably here.
 $scope = (($_GET['scope'] ?? '') === 'blog') ? 'blog' : 'main';
 $xml = repdoc_sitemap_xml($scope);
 
@@ -36,6 +40,16 @@ if ($scope === 'main') {
     $current = is_file($staticSitemap) ? @file_get_contents($staticSitemap) : false;
     if ($current !== $xml) {
         @file_put_contents($staticSitemap, $xml, LOCK_EX);
+    }
+
+    // DEC-021: keep the physical /sitemap-blog.xml generated-fresh the
+    // same way — rewritten only when the blog list actually changed, so
+    // a newly published post appears on the next main-sitemap fetch.
+    $blogSitemap = __DIR__ . '/sitemap-blog.xml';
+    $blogXml = repdoc_sitemap_xml('blog');
+    $currentBlog = is_file($blogSitemap) ? @file_get_contents($blogSitemap) : false;
+    if ($currentBlog !== $blogXml) {
+        @file_put_contents($blogSitemap, $blogXml, LOCK_EX);
     }
 }
 

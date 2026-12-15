@@ -52,6 +52,7 @@ Options -Indexes
     RewriteRule ^pdf-tools/([a-z-]+)/?$ pdf-tools/tool.php?tool=$1 [L,QSA]
 
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^sitemap-blog\.xml$ sitemap.php?scope=blog [L]
     RewriteRule ^Llms\.txt$ https://repdoc.xyz/llms.txt [R=301,L]
 
     RewriteRule ^love/ - [F,L]

@@ -17,21 +17,25 @@ header('Content-Type: application/xml; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: public, max-age=3600');
 
-$xml = repdoc_sitemap_xml();
+// DEC-021: /sitemap-blog.xml rewrites here with ?scope=blog and carries
+// only /blogs/ URLs; /sitemap.xml (no scope) carries everything else.
+$scope = (($_GET['scope'] ?? '') === 'blog') ? 'blog' : 'main';
+$xml = repdoc_sitemap_xml($scope);
 
 // sitemap-static.xml is the default sitemap submitted to search engines
 // (owner decision, 2026-12-09: GSC read the static file immediately
-// after months of "Couldn't fetch" on this dynamic one). Keep it fresh
-// from this generator: at most one refresh attempt every 6 hours, and
-// only when the generated content actually changed. Best-effort — a
-// read-only web root or a failed write must never break this response.
-$staticSitemap = __DIR__ . '/sitemap-static.xml';
-if (!is_file($staticSitemap) || filemtime($staticSitemap) < time() - 21600) {
+// after months of "Couldn't fetch" on this dynamic one). It stays an
+// alias of the MAIN sitemap only — a blog-scope fetch must never
+// overwrite it. Keep it fresh from this generator: compare on every
+// main fetch and write only when the content actually changed (the old
+// 6-hour throttle left it up to 6 hours stale, e.g. still holding blog
+// URLs after the DEC-021 split). Best-effort — a read-only web root or
+// a failed write must never break this response.
+if ($scope === 'main') {
+    $staticSitemap = __DIR__ . '/sitemap-static.xml';
     $current = is_file($staticSitemap) ? @file_get_contents($staticSitemap) : false;
     if ($current !== $xml) {
         @file_put_contents($staticSitemap, $xml, LOCK_EX);
-    } else {
-        @touch($staticSitemap);
     }
 }
 

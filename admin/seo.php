@@ -502,7 +502,7 @@ $tplUnique = 0;
 $robotsInfo = ['exists' => false, 'sitemap_line' => false, 'ai_allow' => false, 'download_disallow' => false];
 $areaCards = [];
 if ($tab === 'ov') {
-    $sitemapCount = count(repdoc_sitemap_entries());
+    $sitemapCount = count(repdoc_sitemap_entries('all'));
 
     $tplFormats = repdoc_template_formats();
     $tplTitles = [];

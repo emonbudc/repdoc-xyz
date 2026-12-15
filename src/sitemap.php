@@ -7,6 +7,12 @@ declare(strict_types=1);
  * Merges the static page registry with the live template catalogue, so new
  * files appear in /sitemap.xml as soon as they are published. Gated tools and
  * admin pages are excluded by the registry's `sitemap` flag.
+ *
+ * DEC-021 (owner-approved 2026-12-15): the blog lives in its own
+ * /sitemap-blog.xml so Search Console reports blog discovery separately.
+ * Both files come from this one generator, partitioned by URL path —
+ * scope 'blog' carries only /blogs/ URLs, scope 'main' everything else —
+ * so no URL can be lost or duplicated between the two.
  */
 
 require_once __DIR__ . '/bootstrap.php';
@@ -18,7 +24,7 @@ if (!function_exists('repdoc_sitemap_entries')) {
     /**
      * @return array<int,array{loc:string,lastmod:string,changefreq:string,priority:string,images:array<int,array{loc:string,title:string,caption:string}>}>
      */
-    function repdoc_sitemap_entries(): array
+    function repdoc_sitemap_entries(string $scope = 'main'): array
     {
         $entries = [];
 
@@ -62,19 +68,44 @@ if (!function_exists('repdoc_sitemap_entries')) {
             require_once __DIR__ . '/blog.php';
             try {
                 blog_ensure_tables();
+                $db = repdoc_db();
+                $rows = [];
+                if ($db) {
+                    $rows = $db->query("SELECT slug, title, cover_image, cover_alt, category_id, updated_at FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+                }
+                // Real lastmod (DEC-021): a category / the blog index last
+                // changed when its newest published post was updated —
+                // never an artificial "today".
+                $latestByCategory = [];
+                $latestBlog = 0;
+                foreach ($rows as $p) {
+                    $ts = (int) strtotime((string) ($p['updated_at'] ?? ''));
+                    if ($ts > $latestBlog) $latestBlog = $ts;
+                    $cid = (int) ($p['category_id'] ?? 0);
+                    if ($cid > 0 && $ts > (int) ($latestByCategory[$cid] ?? 0)) {
+                        $latestByCategory[$cid] = $ts;
+                    }
+                }
+                if ($latestBlog > 0) {
+                    foreach ($entries as &$entry) {
+                        if ($entry['loc'] === repdoc_canonical('blogs/')) {
+                            $entry['lastmod'] = date('Y-m-d', $latestBlog);
+                        }
+                    }
+                    unset($entry);
+                }
                 foreach (blog_categories() as $cat) {
                     if ((int) ($cat['post_count'] ?? 0) < 1) continue;
+                    $catLatest = (int) ($latestByCategory[(int) $cat['id']] ?? 0);
                     $entries[] = [
                         'loc'        => repdoc_canonical('blogs/category/' . $cat['slug'] . '/'),
-                        'lastmod'    => date('Y-m-d'),
+                        'lastmod'    => $catLatest > 0 ? date('Y-m-d', $catLatest) : date('Y-m-d'),
                         'changefreq' => 'weekly',
                         'priority'   => '0.6',
                         'images'     => [],
                     ];
                 }
-                $db = repdoc_db();
                 if ($db) {
-                    $rows = $db->query("SELECT slug, title, cover_image, cover_alt, updated_at FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC")->fetchAll(PDO::FETCH_ASSOC);
                     foreach ($rows as $p) {
                         $images = [];
                         if (!empty($p['cover_image'])) {
@@ -124,19 +155,28 @@ if (!function_exists('repdoc_sitemap_entries')) {
             ];
         }
 
-        return $entries;
+        // Partition by path (DEC-021): 'blog' = /blogs/ only, 'main' = the
+        // rest. Filtering the one full list guarantees the two files sum
+        // to the whole with zero overlap. 'all' is for internal callers
+        // (IndexNow, admin count, SEO audit) that need every public URL.
+        if ($scope === 'all') return $entries;
+        $wantBlog = $scope === 'blog';
+        return array_values(array_filter($entries, static function (array $entry) use ($wantBlog): bool {
+            $path = (string) parse_url($entry['loc'], PHP_URL_PATH);
+            return str_starts_with($path, '/blogs/') === $wantBlog;
+        }));
     }
 }
 
 if (!function_exists('repdoc_sitemap_xml')) {
-    function repdoc_sitemap_xml(): string
+    function repdoc_sitemap_xml(string $scope = 'main'): string
     {
         $esc = static fn(string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 
         $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $out .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
-        foreach (repdoc_sitemap_entries() as $entry) {
+        foreach (repdoc_sitemap_entries($scope) as $entry) {
             $out .= "  <url>\n";
             $out .= '    <loc>' . $esc($entry['loc']) . "</loc>\n";
             $out .= '    <lastmod>' . $esc($entry['lastmod']) . "</lastmod>\n";

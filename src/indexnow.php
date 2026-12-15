@@ -266,7 +266,8 @@ if (!function_exists('repdoc_indexnow_submit_all')) {
             require_once __DIR__ . '/sitemap.php';
         }
         $urls = [];
-        foreach (repdoc_sitemap_entries() as $entry) {
+        // 'all' = main + blog sitemaps combined (DEC-021).
+        foreach (repdoc_sitemap_entries('all') as $entry) {
             $loc = trim((string) ($entry['loc'] ?? ''));
             if ($loc !== '') $urls[] = $loc;
         }

@@ -766,7 +766,7 @@ if (!function_exists('repdoc_audit_run')) {
         $robots = repdoc_audit_parse_robots($robotsTxt);
         $robotsExists = is_file($root . '/robots.txt');
 
-        $sitemapTxt = repdoc_sitemap_xml();
+        $sitemapTxt = repdoc_sitemap_xml('all'); // both sitemaps combined (DEC-021)
         $sitemap = repdoc_audit_parse_sitemap($sitemapTxt);
         $sitemapPaths = [];
         foreach ($sitemap['urls'] as $entry) {

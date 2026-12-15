@@ -2540,6 +2540,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $cpLastFieldErrors = ['otp' => 'আবেদনকারী বা কার্যালয় পরিবর্তন হয়েছে; আবার OTP পাঠান'];
                 throw new RuntimeException('আবেদনকারী বা কার্যালয় পরিবর্তন হয়েছে; আবার OTP পাঠান');
             }
+            // Owner 2026-12-15: hand-typed village+ward+post persist
+            // server-side per user+office (same list as birth form).
+            if ((int)$f['office'] !== 1356 && !empty($f['birthPlaceCorrection'])) {
+                require_once REPDOC_ROOT . '/src/user_villages.php';
+                $cpWardNo = 0;
+                $cpOff = cp_office((int)$f['office']);
+                foreach ((array)($cpOff['wards'] ?? []) as $cpW) {
+                    if ((string)$cpW['id'] === (string)$f['birthPlaceWard']) { $cpWardNo = (int)$cpW['no']; break; }
+                }
+                uv_autosave(bt_my_user_id(), (int)$f['office'], $cpWardNo, (string)$f['addrVillageBn'], (string)$f['addrVillageEn'], (string)$f['addrPostBn'], (string)$f['addrPostEn'], (string)$f['addrPostCode']);
+            }
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
             cp_otp_verify_live($cpSid, $st, $f, (string)$f['otp']);

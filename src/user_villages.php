@@ -181,3 +181,53 @@ function uv_delete(int $uid, int $id): array
         return ['ok' => false, 'message' => 'মোছা হয়নি, আবার চেষ্টা করুন'];
     }
 }
+
+/**
+ * Autosave a hand-typed village from a birth/correction submit
+ * (owner order 2026-12-15): village + ward + post office persist
+ * server-side per user+office, so the next application (birth or
+ * correction) offers it in the ward-filtered dropdown with the post
+ * office auto-filled. Post code may ride inside the post text
+ * ("সোনাতলা ৫৮২০" / "Sonatala -5820"); it is split out here.
+ * Existing row (same office+ward+village_bn) is refreshed, never
+ * duplicated. Fails soft — never blocks the application.
+ */
+function uv_autosave(int $uid, int $officeId, int $wardNo, string $villageBn, string $villageEn, string $postBn, string $postEn, string $postCode = ''): void
+{
+    try {
+        if ($uid <= 0 || $officeId <= 0 || $officeId === 1356 || $wardNo < 1) {
+            return;
+        }
+        $bnDigits = ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9'];
+        $split = static function (string $post) use ($bnDigits): array {
+            $ascii = strtr($post, $bnDigits);
+            if (preg_match('/^(.*?)[\s\-]*(\d{4})\s*$/u', trim($ascii), $m) && trim($m[1]) !== '') {
+                // Keep original-script name, drop the trailing code.
+                $name = preg_replace('/[\s\-]*[0-9০-৯]{4}\s*$/u', '', trim($post));
+                return [trim((string) $name), $m[2]];
+            }
+            return [trim($post), ''];
+        };
+        [$postBnName, $codeBn] = $split($postBn);
+        [$postEnName, $codeEn] = $split($postEn);
+        $code = preg_replace('/\D/', '', strtr($postCode, $bnDigits));
+        if ($code === '') {
+            $code = $codeBn !== '' ? $codeBn : $codeEn;
+        }
+        $in = [
+            'office_id' => $officeId, 'ward_no' => $wardNo,
+            'village_bn' => trim($villageBn), 'village_en' => trim($villageEn),
+            'post_bn' => $postBnName, 'post_en' => $postEnName, 'post_code' => $code,
+        ];
+        $db = uv_db();
+        if (!$db) {
+            return;
+        }
+        $st = $db->prepare('SELECT id FROM user_villages WHERE user_id = ? AND office_id = ? AND ward_no = ? AND village_bn = ?');
+        $st->execute([$uid, $officeId, $wardNo, $in['village_bn']]);
+        $existing = (int) ($st->fetchColumn() ?: 0);
+        uv_save($uid, $existing, $in);
+    } catch (Throwable $e) {
+        // Autosave must never break a submit.
+    }
+}

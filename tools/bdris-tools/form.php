@@ -1929,6 +1929,17 @@ function ff_action_submit(string $sid, array $state): array
         ];
     }
 
+    // Owner 2026-12-15: hand-typed village+ward+post persist server-side
+    // per user+office; correction/birth then offer it ward-filtered.
+    if (!$isBaluaOffice) {
+        require_once REPDOC_ROOT . '/src/user_villages.php';
+        $ffWardNo = 0;
+        foreach ((array)($ffOffice['wards'] ?? []) as $ffW) {
+            if ((int)$ffW['id'] === $geoWard) { $ffWardNo = (int)$ffW['no']; break; }
+        }
+        uv_autosave(bt_my_user_id(), $geoUnion, $ffWardNo, $manualVillageBn, $manualVillageEn, $manualPostBn, $manualPostEn, $postCode);
+    }
+
     $addrPartsBn = trim($houseBn . ' ' . $villageBn . ' ' . $postOfcBn);
     $addrPartsEn = trim($houseEn . ' ' . $villageEn . ' ' . $postOfcEn);
     $addr = [

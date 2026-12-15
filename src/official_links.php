@@ -96,6 +96,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
+            // live-verified 2026-12-15.
+            'nid' => [
+                'label_bn' => 'জাতীয় পরিচয়পত্র (এনআইডি)',
+                'links' => [
+                    [
+                        'label_bn' => 'জাতীয় পরিচয়পত্র সেবা পোর্টাল — সাধারণ জিজ্ঞাসা',
+                        'url'      => 'https://services.nidw.gov.bd/nid-pub/faq',
+                        'note_bn'  => 'তথ্য সংশোধনসহ এনআইডি সেবার নির্দেশনা ও প্রয়োজনীয় কাগজপত্র এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'নির্বাচন কমিশনের ফি হিসাব পেজ',
+                        'url'      => 'https://services.nidw.gov.bd/nid-pub/fees',
+                        'note_bn'  => 'সংশোধনসহ এনআইডি সেবার ফি জাতীয় পরিচয়পত্র নম্বর দিয়ে হিসাব করে দেখুন।',
+                    ],
+                ],
+            ],
             // জমি ও দলিল — URLs live-verified 200 on 2026-12-06.
             'land' => [
                 'label_bn' => 'জমি ও দলিল',

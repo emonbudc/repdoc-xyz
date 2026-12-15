@@ -79,6 +79,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ফ্যামিলি কার্ড ও সামাজিক সুরক্ষা — msw.gov.bd +
+            // socialprotection.gov.bd live-verified 2026-12-15 (full fetch).
+            'family-card' => [
+                'label_bn' => 'ফ্যামিলি কার্ড ও সামাজিক সুরক্ষা',
+                'links' => [
+                    [
+                        'label_bn' => 'সমাজকল্যাণ মন্ত্রণালয়',
+                        'url'      => 'https://msw.gov.bd',
+                        'note_bn'  => 'ফ্যামিলি কার্ড কার্যক্রমের গাইডলাইন ও বিজ্ঞপ্তি এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'সামাজিক সুরক্ষা কর্মসূচি (ক্যাবিনেট বিভাগ)',
+                        'url'      => 'https://socialprotection.gov.bd',
+                        'note_bn'  => 'জাতীয় সামাজিক নিরাপত্তা কৌশল ও ফ্যামিলি কার্ড সংক্রান্ত কমিটির তথ্য এখানে।',
+                    ],
+                ],
+            ],
             // জমি ও দলিল — URLs live-verified 200 on 2026-12-06.
             'land' => [
                 'label_bn' => 'জমি ও দলিল',

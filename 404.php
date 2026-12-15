@@ -21,6 +21,24 @@ $__legacyRedirects = [
     '/land/land-registration-fee-calculator/' => '/fee-calculator/',
 ];
 $__reqPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+
+/* DEC-021 blog sitemap: /sitemap-blog.xml has no physical file and the
+ * .htaccess rewrite cannot deploy (host FTP rejects .htaccess), so this
+ * ErrorDocument handler serves it dynamically from the same generator —
+ * fresh on every fetch, no session cookie (same rule as sitemap.php). */
+if ($__reqPath === '/sitemap-blog.xml') {
+    if (!defined('REPDOC_NO_AUTO_SESSION')) {
+        define('REPDOC_NO_AUTO_SESSION', true);
+    }
+    require_once __DIR__ . '/src/sitemap.php';
+    http_response_code(200);
+    header('Content-Type: application/xml; charset=UTF-8');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=3600');
+    echo repdoc_sitemap_xml('blog');
+    exit;
+}
+
 if (isset($__legacyRedirects[$__reqPath])) {
     header('Location: https://repdoc.xyz' . $__legacyRedirects[$__reqPath], true, 301);
     exit;

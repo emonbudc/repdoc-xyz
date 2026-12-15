@@ -1,0 +1,43 @@
+<?php
+// Temporary DB upload endpoint. Self-deletes via stub after use.
+$TOKEN = 'e89c239558113b91909c9c770a58a0a641f7de80061caafc';
+if (!isset($_SERVER['HTTP_X_TOKEN']) || !hash_equals($TOKEN, $_SERVER['HTTP_X_TOKEN'])) {
+    http_response_code(404); exit;
+}
+$dir = __DIR__ . '/love/brn-search-v2';
+$tmp = $dir . '/brn.db.new';
+$live = $dir . '/brn.db';
+$action = $_GET['a'] ?? '';
+header('Content-Type: application/json');
+if ($action === 'chunk') {
+    $offset = (int)($_GET['o'] ?? -1);
+    if ($offset < 0) { http_response_code(400); exit; }
+    $data = file_get_contents('php://input');
+    $fh = fopen($tmp, 'c+b');
+    fseek($fh, $offset);
+    fwrite($fh, $data);
+    fclose($fh);
+    echo json_encode(['ok'=>true,'offset'=>$offset,'len'=>strlen($data),'size'=>filesize($tmp)]);
+} elseif ($action === 'status') {
+    echo json_encode(['ok'=>true,'new_size'=>file_exists($tmp)?filesize($tmp):0,
+      'live_size'=>file_exists($live)?filesize($live):0]);
+} elseif ($action === 'finalize') {
+    $expect = $_GET['sha'] ?? '';
+    $hash = hash_file('sha256', $tmp);
+    if (!hash_equals($expect, $hash)) {
+        echo json_encode(['ok'=>false,'error'=>'hash mismatch','hash'=>$hash]); exit;
+    }
+    $bak = $live . '.bak-' . date('YmdHis');
+    if (file_exists($live)) rename($live, $bak);
+    rename($tmp, $live);
+    $count = null; $max = null;
+    try {
+        $pdo = new PDO('sqlite:' . $live);
+        $row = $pdo->query('SELECT COUNT(*) c, MAX(ubrn) m FROM records')->fetch(PDO::FETCH_ASSOC);
+        $count = (int)$row['c']; $max = $row['m'];
+    } catch (Exception $e) {}
+    echo json_encode(['ok'=>true,'hash'=>$hash,'size'=>filesize($live),
+      'backup'=>basename($bak),'records'=>$count,'max_ubrn'=>$max]);
+} else {
+    http_response_code(400);
+}

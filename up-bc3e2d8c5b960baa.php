@@ -67,6 +67,13 @@ if ($action === 'chunk') {
     rename($tmp, $live);
     echo json_encode(['ok'=>true,'size'=>filesize($live),
       'backup'=>basename($bak),'records'=>$count,'max_ubrn'=>$max]);
+} elseif ($action === 'list') {
+    $out = [];
+    foreach (scandir($dir) as $f) {
+        if ($f === '.' || $f === '..') continue;
+        $out[] = ['name'=>$f,'size'=>filesize($dir.'/'.$f)];
+    }
+    echo json_encode(['ok'=>true,'dir'=>$dir,'files'=>$out]);
 } else {
     http_response_code(400);
 }

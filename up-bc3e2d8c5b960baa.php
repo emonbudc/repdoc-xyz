@@ -38,6 +38,34 @@ if ($action === 'chunk') {
     } catch (Exception $e) {}
     echo json_encode(['ok'=>true,'hash'=>$hash,'size'=>filesize($live),
       'backup'=>basename($bak),'records'=>$count,'max_ubrn'=>$max]);
+} elseif ($action === 'slicehash') {
+    $offset = (int)($_GET['o'] ?? 0);
+    $len = (int)($_GET['l'] ?? 8388608);
+    $fh = fopen($tmp, 'rb');
+    fseek($fh, $offset);
+    $data = fread($fh, $len);
+    fclose($fh);
+    echo json_encode(['ok'=>true,'offset'=>$offset,'len'=>strlen($data),
+      'sha'=>hash('sha256', $data)]);
+} elseif ($action === 'swap') {
+    $expectSize = (int)($_GET['size'] ?? 0);
+    if (filesize($tmp) !== $expectSize) {
+        echo json_encode(['ok'=>false,'error'=>'size mismatch']); exit;
+    }
+    $count = null; $max = null;
+    try {
+        $pdo = new PDO('sqlite:' . $tmp);
+        $row = $pdo->query('SELECT COUNT(*) c, MAX(ubrn) m FROM records')->fetch(PDO::FETCH_ASSOC);
+        $count = (int)$row['c']; $max = $row['m'];
+        $pdo = null;
+    } catch (Exception $e) {
+        echo json_encode(['ok'=>false,'error'=>'sqlite check failed']); exit;
+    }
+    $bak = $live . '.bak-' . date('YmdHis');
+    if (file_exists($live)) rename($live, $bak);
+    rename($tmp, $live);
+    echo json_encode(['ok'=>true,'size'=>filesize($live),
+      'backup'=>basename($bak),'records'=>$count,'max_ubrn'=>$max]);
 } else {
     http_response_code(400);
 }

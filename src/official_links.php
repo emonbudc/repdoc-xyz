@@ -157,6 +157,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বিআরটিএ ড্রাইভিং লাইসেন্স — bsp.brta.gov.bd + brta.gov.bd
+            // live-verified 2026-12-16.
+            'brta' => [
+                'label_bn' => 'বিআরটিএ ড্রাইভিং লাইসেন্স',
+                'links' => [
+                    [
+                        'label_bn' => 'বিআরটিএ সার্ভিস পোর্টাল (বিএসপি)',
+                        'url'      => 'https://bsp.brta.gov.bd/',
+                        'note_bn'  => 'লার্নার, স্মার্ট কার্ড, নবায়ন ও ডুপ্লিকেট লাইসেন্সের অনলাইন আবেদন ও ফি এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ (বিআরটিএ)',
+                        'url'      => 'https://brta.gov.bd/',
+                        'note_bn'  => 'ড্রাইভিং লাইসেন্সসহ বিআরটিএর সব সেবা ও নোটিশের সরকারি উৎস।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

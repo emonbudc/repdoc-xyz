@@ -113,6 +113,18 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // প্রত্যয়ন (অনলাইন সনদ) — prottoyon.gov.bd/faq
+            // live-verified 2026-12-16 (full page fetch).
+            'prottoyon' => [
+                'label_bn' => 'প্রত্যয়ন — অনলাইন সনদ ব্যবস্থাপনা',
+                'links' => [
+                    [
+                        'label_bn' => 'প্রত্যয়ন পোর্টাল — সচরাচর জিজ্ঞাসা',
+                        'url'      => 'https://prottoyon.gov.bd/faq',
+                        'note_bn'  => 'নাগরিক ও চারিত্রিক সনদসহ অনলাইন আবেদন, যাচাই ও হার্ড কপি সংগ্রহের নিয়ম এখানে।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

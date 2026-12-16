@@ -76,6 +76,9 @@ $config = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/payment.css?v=1')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/payment.js?v=1')) ?>" defer></script>
+    <!-- GA4 (DEC-017): plan/value only, never name/mobile/TrxID. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JB176LK4NM"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JB176LK4NM');gtag('event','begin_checkout',{currency:'BDT',value:<?= (int) $plan['price'] ?>,items:[{item_id:'<?= e($planKey) ?>',item_name:'Repdoc subscription'}]});document.addEventListener('click',function(ev){if(ev.target&&ev.target.id==='submitBtn'){gtag('event','payment_submit',{currency:'BDT',value:<?= (int) $plan['price'] ?>,plan:'<?= e($planKey) ?>'});}});</script>
 </head>
 <body class="apply-body bdris-auth pay-page">
     <?php repdoc_render_tool_header('subscribe', 'পেমেন্ট', user_balance((int) $user['id']), is_admin()); ?>

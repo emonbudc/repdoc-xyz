@@ -320,6 +320,7 @@ $SUB_FAQS = [
     </main>
 
     <?php repdoc_render_bdris_footer(); ?>
+    <script>if(window.gtag){gtag('event','view_item_list',{item_list_name:'subscription_plans'});document.querySelectorAll('.plan-cta,.sum-cta,.cta-btn').forEach(function(a){a.addEventListener('click',function(){gtag('event','select_item',{item_list_name:'subscription_plans'});});});}</script>
 
 </body>
 </html>

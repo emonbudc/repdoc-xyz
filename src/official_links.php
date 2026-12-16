@@ -174,6 +174,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বাংলাদেশ রেলওয়ে ই-টিকিট — eticket.railway.gov.bd + railway.gov.bd
+            // live-verified 2026-12-16.
+            'rail' => [
+                'label_bn' => 'বাংলাদেশ রেলওয়ে ই-টিকিট',
+                'links' => [
+                    [
+                        'label_bn' => 'রেলওয়ে ই-টিকিটিং ওয়েবসাইট',
+                        'url'      => 'https://eticket.railway.gov.bd/',
+                        'note_bn'  => 'অনলাইনে ট্রেনের টিকিট কেনা, রিফান্ড ও Purchase History এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ রেলওয়ে',
+                        'url'      => 'https://railway.gov.bd/',
+                        'note_bn'  => 'ট্রেনের সময়সূচি, ভাড়া ও নোটিশের সরকারি উৎস।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

@@ -191,6 +191,28 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // e-TIN ও e-Return — secure.incometax.gov.bd + etaxnbr.gov.bd (NBR)
+            // live-verified 2026-12-16.
+            'tin' => [
+                'label_bn' => 'জাতীয় রাজস্ব বোর্ড (NBR) — e-TIN ও e-Return',
+                'links' => [
+                    [
+                        'label_bn' => 'e-TIN নিবন্ধন পোর্টাল',
+                        'url'      => 'https://secure.incometax.gov.bd/TINHome',
+                        'note_bn'  => 'অনলাইনে বিনামূল্যে TIN খোলা ও সার্টিফিকেট ডাউনলোড এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'e-Return সিস্টেম',
+                        'url'      => 'https://etaxnbr.gov.bd/',
+                        'note_bn'  => 'অনলাইনে আয়কর রিটার্ন জমা ও রিটার্ন দাখিলের প্রমাণ এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'জাতীয় রাজস্ব বোর্ড (NBR)',
+                        'url'      => 'https://nbr.gov.bd/',
+                        'note_bn'  => 'কর সংক্রান্ত নোটিশ ও সময়সীমার সরকারি উৎস।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

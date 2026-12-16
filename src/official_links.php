@@ -141,6 +141,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16.
+            'shikkha' => [
+                'label_bn' => 'শিক্ষা ও ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'প্রাথমিক ও গণশিক্ষা মন্ত্রণালয়',
+                        'url'      => 'https://mopme.gov.bd/',
+                        'note_bn'  => 'সরকারি প্রাথমিক বিদ্যালয়ের ভর্তিসহ প্রাথমিক শিক্ষার নির্দেশনা ও নোটিশ এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'মাধ্যমিক ও উচ্চশিক্ষা অধিদপ্তর',
+                        'url'      => 'https://dshe.gov.bd/',
+                        'note_bn'  => 'স্কুল ভর্তি নীতিমালা ও সংশ্লিষ্ট নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

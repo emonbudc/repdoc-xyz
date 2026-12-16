@@ -125,6 +125,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ইসলামিক মাসয়ালা — islamicfoundation.gov.bd live-verified 2026-12-16; sunnah.com হাদিস যাচাই।
+            'islamic' => [
+                'label_bn' => 'ইসলামিক ফাউন্ডেশন ও হাদিস যাচাই',
+                'links' => [
+                    [
+                        'label_bn' => 'ইসলামিক ফাউন্ডেশন বাংলাদেশ',
+                        'url'      => 'https://islamicfoundation.gov.bd/',
+                        'note_bn'  => 'ধর্ম বিষয়ক মন্ত্রণালয়ের অধীন সরকারি প্রতিষ্ঠান; প্রকাশনা ও ধর্মীয় তথ্য এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'Sunnah.com — হাদিস যাচাই',
+                        'url'      => 'https://sunnah.com/',
+                        'note_bn'  => 'বুখারি, মুসলিমসহ হাদিস গ্রন্থের নম্বর ও মূল পাঠ যাচাই করুন।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

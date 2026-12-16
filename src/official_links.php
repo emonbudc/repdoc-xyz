@@ -96,6 +96,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ভাতা কর্মসূচি (সমাজসেবা অধিদপ্তর) — dss.gov.bd কর্মসূচি পাতা
+            // + dss.bhata.gov.bd আবেদন পোর্টাল live-verified 2026-12-16.
+            'bhata' => [
+                'label_bn' => 'সরকারি ভাতা কর্মসূচি',
+                'links' => [
+                    [
+                        'label_bn' => 'সমাজসেবা অধিদপ্তর',
+                        'url'      => 'https://dss.gov.bd',
+                        'note_bn'  => 'বিধবা, বয়স্ক ও প্রতিবন্ধীসহ সব ভাতা কর্মসূচির যোগ্যতা ও বিজ্ঞপ্তি এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'ভাতা অনলাইন আবেদন পোর্টাল',
+                        'url'      => 'https://dss.bhata.gov.bd/online-application',
+                        'note_bn'  => 'বিজ্ঞপ্তির নির্ধারিত সময়ে ভাতার অনলাইন আবেদন এই পোর্টালেই করতে হয়।',
+                    ],
+                ],
+            ],
             // জাতীয় পরিচয়পত্র (এনআইডি) — services.nidw.gov.bd faq + fees
             // live-verified 2026-12-15.
             'nid' => [

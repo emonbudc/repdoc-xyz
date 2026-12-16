@@ -184,6 +184,50 @@ $comments = blog_comments_for_post($postId);
 $commentTotal = 0;
 foreach ($comments as $c) $commentTotal += 1 + count($c['replies']);
 
+
+// Related-tool card (owner-approved preview blg-ttul-kaardd-pribhiu, 2026-12-17)
+$toolCardHtml = '';
+$__cat = (string) ($post['cat_slug'] ?? '');
+$__tools = [
+    'bdris' => ['name'=>'BDRIS Tools','icon'=>'app_registration','benefit'=>'জন্ম, সংশোধন ও মৃত্যু নিবন্ধনের ফর্ম এক জায়গা থেকে — তথ্য সাজিয়ে সরাসরি আবেদনের জন্য প্রস্তুত করুন।','feats'=>['জন্ম নিবন্ধন ফর্ম','সংশোধন ফর্ম','মৃত্যু নিবন্ধন ফর্ম'],'url'=>'https://tools.repdoc.xyz/tools/bdris-tools/','cta'=>'BDRIS Tools খুলুন','gated'=>true],
+    'land' => ['name'=>'ভূমি টুল — মৌজা ও খতিয়ান','icon'=>'map','benefit'=>'মৌজা বেছে দাগ ও খতিয়ানের তথ্য খুঁজুন, নামজারির আগে যাচাই সেরে ফেলুন এক জায়গা থেকে।','feats'=>['মৌজা অনুসন্ধান','খতিয়ান যাচাই','দাগ নম্বর খোঁজা'],'url'=>'https://tools.repdoc.xyz/tools/land/','cta'=>'ভূমি টুল খুলুন','gated'=>false],
+    'pdf' => ['name'=>'PDF Tools','icon'=>'picture_as_pdf','benefit'=>'PDF মার্জ, কমপ্রেস ও পেজ সাজানো — দোকানের প্রতিদিনের কাজ মোবাইল থেকেই সেরে ফেলুন।','feats'=>['PDF মার্জ','PDF কমপ্রেস','পেজ সাজানো'],'url'=>repdoc_url('pdf-tools/'),'cta'=>'PDF Tools খুলুন','gated'=>false],
+    'cv' => ['name'=>'CV Maker','icon'=>'description','benefit'=>'তথ্য বসালেই প্রফেশনাল ফরম্যাটে CV তৈরি — প্রিন্ট ও PDF দুটোই পাবেন।','feats'=>['রেডি ফরম্যাট','PDF ডাউনলোড','মোবাইল থেকেই হয়'],'url'=>repdoc_url('genaretor/cvmaker/'),'cta'=>'CV Maker খুলুন','gated'=>false],
+];
+$__map = ['union-parishad'=>'bdris','business-tips'=>'bdris','sarkari-seba'=>'bdris','land-deeds'=>'land','tips'=>'pdf','tool-guide'=>'pdf','updates'=>'cv'];
+if (isset($__map[$__cat])) {
+    $__t = $__tools[$__map[$__cat]];
+    $__isSub = $me !== null && function_exists('user_has_active_subscription') && user_has_active_subscription((int) $me['id']);
+    $__guestGated = $__t['gated'] && !$__isSub;
+    $__href = $__guestGated ? repdoc_url('public/subscribe/') : $__t['url'];
+    $__cta = $__guestGated ? 'সাবস্ক্রিপশন নিন — ৳৪৯৯/মাস থেকে' : $__t['cta'];
+    $__note = $__guestGated ? 'সাবস্ক্রিপশন পেজে যাবেন' : ($__t['gated'] ? 'সাবস্ক্রাইবার হিসেবে সরাসরি টুলে যাবেন' : 'সরাসরি টুলে যাবেন');
+    $__noteIcon = $__guestGated ? 'lock' : 'open_in_new';
+    $__aud = $__isSub ? 'subscriber' : 'guest';
+    $__dest = $__guestGated ? 'সাবস্ক্রিপশন পেজ' : $__t['name'];
+    $__feats = '';
+    foreach ($__t['feats'] as $__f) { $__feats .= '<li><span class="material-icons" aria-hidden="true">check_circle</span>' . e($__f) . '</li>'; }
+    $__ga = "if(window.gtag){gtag('event','tool_card_click',{post_category:" . json_encode((string)($post['cat_name'] ?? $__cat), JSON_UNESCAPED_UNICODE) . ",tool_name:" . json_encode($__t['name'], JSON_UNESCAPED_UNICODE) . ",audience:'" . $__aud . "',destination:" . json_encode($__dest, JSON_UNESCAPED_UNICODE) . "});}";
+    $toolCardHtml = '<aside class="blog-toolcard" aria-label="সম্পর্কিত টুল: ' . e($__t['name']) . '">'
+        . '<span class="blog-toolcard-ic"><span class="material-icons" aria-hidden="true">' . e($__t['icon']) . '</span></span>'
+        . '<div class="blog-toolcard-body"><span class="blog-toolcard-eyebrow"><span class="material-icons" aria-hidden="true">handyman</span>সম্পর্কিত টুল</span>'
+        . '<h3>' . e($__t['name']) . '</h3><p>' . e($__t['benefit']) . '</p>'
+        . '<ul class="blog-toolcard-feats">' . $__feats . '</ul>'
+        . '<div class="blog-toolcard-actions"><a class="blog-toolcard-cta" href="' . e($__href) . '" onclick="' . e($__ga) . '">' . e($__cta) . ' <span class="material-icons" aria-hidden="true">arrow_forward</span></a>'
+        . '<span class="blog-toolcard-note"><span class="material-icons" aria-hidden="true">' . $__noteIcon . '</span>' . e($__note) . '</span></div></div></aside>';
+    // Insert before FAQ inside body when present; else render after official links.
+    $__faqPos = strpos($contentHtml, 'blog-faq');
+    if ($__faqPos !== false) {
+        $__secPos = strrpos(substr($contentHtml, 0, $__faqPos), '<section');
+        $__hPos = strrpos(substr($contentHtml, 0, $__faqPos), '<h2');
+        $__cut = $__secPos !== false ? $__secPos : $__hPos;
+        if ($__cut !== false) {
+            $contentHtml = substr($contentHtml, 0, $__cut) . $toolCardHtml . substr($contentHtml, $__cut);
+            $toolCardHtml = '';
+        }
+    }
+}
+
 $isLand = (string) ($post['cat_slug'] ?? '') === 'land-deeds';
 $tocH2 = array_values(array_filter($tocItems, static fn($t) => (int) $t['level'] === 2));
 $showToc = ($isLand || (string) ($post['cat_slug'] ?? '') === 'sarkari-seba') && count($tocH2) >= 3;
@@ -391,14 +435,7 @@ if ($itemListItems) {
     <?php endif; ?>
 
     <?php echo repdoc_render_official_links_section($post['official_topic'] ?? null); ?>
-
-    <?php if (!empty($post['related_tool_label']) && !empty($post['related_tool_url'])): ?>
-    <aside class="blog-toolcard">
-      <span class="material-icons">handyman</span>
-      <b>সম্পর্কিত টুল:</b>
-      <a class="blog-toolcard-btn" href="<?= e(repdoc_url(ltrim((string) $post['related_tool_url'], '/'))) ?>"><?= e((string) $post['related_tool_label']) ?> <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
-    </aside>
-    <?php endif; ?>
+    <?= $toolCardHtml ?>
 
     <?php if ($tags): ?>
     <div class="blog-tagsrow">

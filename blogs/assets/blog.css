@@ -272,12 +272,6 @@
 .blog-ad-inarticle .repdoc-ad-slot{display:flex;align-items:center;justify-content:center;overflow:hidden}
 
 /* ---------- related-tool card (quiet panel) ---------- */
-.blog-toolcard{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:13px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:'Anek Bangla',sans-serif}
-.blog-toolcard .material-icons{font-size:19px;color:var(--blue)}
-.blog-toolcard b{font-size:15px;font-weight:600}
-.blog-toolcard-btn{margin-left:auto;background:var(--surface);color:var(--blue-strong);border:1px solid var(--blue);font-size:13.5px;font-weight:600;border-radius:999px;padding:6px 13px;min-height:36px;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
-.blog-toolcard-btn:hover{background:var(--blue-soft)}
-.blog-toolcard-btn .material-icons{font-size:16px;color:var(--blue-strong)}
 
 /* ---------- deed template download block (cluster articles) ---------- */
 .blog-dl{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px;font-family:'Anek Bangla',sans-serif}
@@ -442,3 +436,21 @@
   .blog-gov-badge,.blog-atglance-ic,.blog-editorbox-ic,.blog-land .blog-prose h2::before{background:#fff;color:#000;border:1px solid #bbb}
   .blog-gov-dom{border-color:#bbb}
 }
+
+.blog-toolcard{margin:18px 0 4px;border-radius:14px;color:#eaf1ff;background:linear-gradient(135deg,#0b1424,#1b3465);padding:18px 20px;display:flex;gap:16px;align-items:flex-start;font-family:'Anek Bangla',sans-serif}
+.blog-toolcard-ic{width:52px;height:52px;flex:0 0 52px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center}
+.blog-toolcard-ic .material-icons{font-size:27px;color:#fff}
+.blog-toolcard-eyebrow{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#8dbcff}
+.blog-toolcard-eyebrow .material-icons{font-size:15px}
+.blog-toolcard h3{font-size:20px;line-height:1.35;font-weight:800;color:#fff;margin:3px 0 4px;font-family:'Anek Bangla',sans-serif}
+.blog-toolcard p{font-size:14.5px;color:#c3d4f2;margin:0;font-family:'Anek Bangla',sans-serif}
+.blog-toolcard-feats{list-style:none;display:flex;flex-wrap:wrap;gap:5px 14px;margin:11px 0 0;padding:0}
+.blog-toolcard-feats li{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#dbe6fb}
+.blog-toolcard-feats .material-icons{font-size:15px;color:#5fd3a5}
+.blog-toolcard-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:15px}
+.blog-toolcard-cta{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0b1424;font-size:15px;font-weight:700;padding:9px 18px;min-height:44px;border-radius:10px;text-decoration:none}
+.blog-toolcard-cta:hover{background:#e9effe}
+.blog-toolcard-cta .material-icons{font-size:18px}
+.blog-toolcard-note{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#9db4d8}
+.blog-toolcard-note .material-icons{font-size:15px}
+@media (max-width:760px){.blog-toolcard{flex-direction:column;gap:12px;padding:16px}.blog-toolcard-cta{width:100%;justify-content:center}}

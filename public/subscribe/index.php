@@ -27,6 +27,7 @@ require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/nav.php';
 require_once dirname(__DIR__, 2) . '/src/smpg.php';
+require_once dirname(__DIR__, 2) . '/src/reviews.php';
 repdoc_security_headers();
 if ($__subGuestCache && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !headers_sent()) {
     header('Cache-Control: public, max-age=0, s-maxage=3600');
@@ -42,6 +43,55 @@ $pendingReq = $user ? repdoc_subscription_user_pending_request((int) $user['id']
 
 $error = '';
 $success = '';
+
+/* Subscriber review submit/edit (Ajax from the review form below).
+ * Logged-in ACTIVE subscribers only; CSRF-verified; the review always
+ * (re)enters pending for admin approval. Guests never reach here with
+ * a session, so nothing per-user can enter the guest page cache. */
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && (string) ($_POST['action'] ?? '') === 'submit_review') {
+    $isAjax = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest')
+        || str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+    $respond = static function (bool $ok, string $message) use ($isAjax): void {
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode([
+                'ok' => $ok,
+                'message' => $message,
+                'csrf_token' => csrf_token(),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+        // No-JS fallback: fall through to the page with a flash-style note.
+        $GLOBALS['__reviewFlash'] = [$ok, $message];
+    };
+    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+        $respond(false, 'নিরাপত্তা টোকেন মেলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+    } elseif (!$user) {
+        $respond(false, 'রিভিউ দিতে আগে লগইন করুন।');
+    } elseif (!$active) {
+        $respond(false, 'শুধু সক্রিয় সাবস্ক্রাইবাররাই রিভিউ দিতে পারেন।');
+    } else {
+        $result = repdoc_review_submit(
+            (int) $user['id'],
+            (int) ($_POST['stars'] ?? 0),
+            (string) ($_POST['body'] ?? '')
+        );
+        $respond($result['ok'], $result['ok']
+            ? 'ধন্যবাদ! আপনার রিভিউ জমা হয়েছে — অ্যাডমিন অনুমোদনের পর এখানে প্রকাশিত হবে।'
+            : $result['error']);
+    }
+    if (isset($GLOBALS['__reviewFlash'])) {
+        [$__ok, $__msg] = $GLOBALS['__reviewFlash'];
+        if ($__ok) { $success = $__msg; } else { $error = $__msg; }
+    }
+}
+
+/* Public review data (approved only — safe in the guest cache) and,
+ * for a logged-in subscriber, their own review for the form. */
+$reviewSummary = repdoc_reviews_summary();
+$approvedReviews = $reviewSummary['count'] > 0 ? repdoc_reviews_approved(24) : [];
+$myReview = ($user && $active) ? repdoc_review_for_user((int) $user['id']) : null;
 
 /* Presentation helpers (display only — pricing logic stays in the settings). */
 $fmtDay = static function ($value): string {
@@ -176,8 +226,8 @@ $SUB_FAQS = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=4')) ?>">
-    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=3')) ?>" defer></script>
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=5')) ?>">
+    <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=4')) ?>" defer></script>
 </head>
 <body class="apply-body bdris-auth sub-ant">
     <?php repdoc_render_tool_header('subscribe', 'সাবস্ক্রিপশন', $user ? user_balance((int) $user['id']) : 0, $user ? is_admin() : false); ?>
@@ -304,6 +354,146 @@ $SUB_FAQS = [
             <?php endif; ?>
             <a class="cta-btn" id="payCta" href="<?= e(repdoc_url('public/payment/?plan=' . $selPlan['key'])) ?>">পেমেন্ট করুন</a>
         </div>
+
+        <?php
+        /* ---- Subscriber reviews (approved only; real data or empty state) ---- */
+        $starRow = static function (float $value, string $label): string {
+            $html = '<span class="rv-stars" role="img" aria-label="' . e($label) . '">';
+            for ($i = 1; $i <= 5; $i++) {
+                if ($value >= $i - 0.25) {
+                    $html .= '<span class="material-icons rv-on" aria-hidden="true">star</span>';
+                } elseif ($value >= $i - 0.75) {
+                    $html .= '<span class="material-icons rv-on" aria-hidden="true">star_half</span>';
+                } else {
+                    $html .= '<span class="material-icons rv-off" aria-hidden="true">star_border</span>';
+                }
+            }
+            return $html . '</span>';
+        };
+        $bnDate = static function ($value) use ($bn): string {
+            $ts = strtotime((string) ($value ?? ''));
+            if (!$ts) return '';
+            $months = [1 => 'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            return $bn((int) date('j', $ts)) . ' ' . $months[(int) date('n', $ts)] . ' ' . $bn((int) date('Y', $ts));
+        };
+        $initialOf = static function (string $name): string {
+            $name = trim($name);
+            if ($name === '') return '?';
+            return function_exists('mb_substr') ? mb_substr($name, 0, 1, 'UTF-8') : substr($name, 0, 1);
+        };
+        ?>
+        <section class="rv-section" aria-labelledby="rvTitle">
+            <h2 class="sub-h" id="rvTitle">সাবস্ক্রাইবারদের মতামত</h2>
+            <p class="sub-lede">BDRIS Tools ব্যবহারকারীদের আসল অভিজ্ঞতা</p>
+
+            <?php if ($reviewSummary['count'] > 0): ?>
+                <div class="rv-summary">
+                    <div class="rv-avg">
+                        <span class="rv-avg-num"><?= $bn(number_format((float) $reviewSummary['average'], 1, '.', '')) ?></span>
+                        <?= $starRow((float) $reviewSummary['average'], 'গড় রেটিং ' . $bn(number_format((float) $reviewSummary['average'], 1, '.', '')) . ' / ৫') ?>
+                        <span class="rv-avg-count">মোট <?= $bn($reviewSummary['count']) ?>টি রিভিউ</span>
+                    </div>
+                    <div class="rv-dist" aria-label="রেটিং বণ্টন">
+                        <?php for ($s = 5; $s >= 1; $s--): ?>
+                            <?php $n = (int) $reviewSummary['distribution'][$s]; $pct = $reviewSummary['count'] > 0 ? (int) round($n * 100 / $reviewSummary['count']) : 0; ?>
+                            <div class="rv-dist-row">
+                                <span class="rv-dist-label"><?= $bn($s) ?> <span class="material-icons rv-on" aria-hidden="true">star</span></span>
+                                <span class="rv-bar"><span class="rv-bar-fill" style="width:<?= $pct ?>%"></span></span>
+                                <span class="rv-dist-n"><?= $bn($n) ?></span>
+                            </div>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+                <p class="rv-verified-line"><span class="material-icons" aria-hidden="true">verified</span> প্রতিটি রিভিউ যাচাইকৃত সাবস্ক্রাইবারের, অ্যাডমিন অনুমোদনের পর প্রকাশিত</p>
+
+                <div class="rv-grid">
+                    <?php foreach ($approvedReviews as $rv): ?>
+                        <article class="rv-card">
+                            <div class="rv-card-head">
+                                <span class="rv-avatar" aria-hidden="true"><?= e($initialOf((string) ($rv['fullname'] ?? ''))) ?></span>
+                                <div class="rv-who">
+                                    <span class="rv-name"><?= e((string) ($rv['fullname'] ?? '')) ?> <span class="material-icons rv-verified" title="যাচাইকৃত সাবস্ক্রাইবার" aria-label="যাচাইকৃত সাবস্ক্রাইবার">verified</span></span>
+                                    <span class="rv-meta">যাচাইকৃত সাবস্ক্রাইবার<?php $d = $bnDate($rv['updated_at'] ?? $rv['created_at'] ?? ''); if ($d !== ''): ?> · <?= e($d) ?><?php endif; ?></span>
+                                </div>
+                            </div>
+                            <?= $starRow((float) (int) $rv['stars'], $bn((int) $rv['stars']) . ' / ৫ স্টার') ?>
+                            <p class="rv-text"><?= e((string) $rv['body']) ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="rv-empty">
+                    <span class="material-icons" aria-hidden="true">rate_review</span>
+                    <strong>এখনো কোনো রিভিউ নেই</strong>
+                    <p>প্রথম রিভিউটি আসলেই এখানে গড় রেটিংসহ দেখাবে। ততদিন সার্চ স্কিমায় কোনো রেটিং যাবে না।</p>
+                </div>
+                <p class="rv-verified-line"><span class="material-icons" aria-hidden="true">verified</span> প্রতিটি রিভিউ যাচাইকৃত সাবস্ক্রাইবারের, অ্যাডমিন অনুমোদনের পর প্রকাশিত</p>
+            <?php endif; ?>
+
+            <?php if ($user && $active): ?>
+                <?php
+                $myStars = $myReview ? (int) $myReview['stars'] : 0;
+                $myBody = $myReview ? (string) $myReview['body'] : '';
+                $myStatus = $myReview ? (string) $myReview['status'] : '';
+                $starLabels = [1 => 'খারাপ', 2 => 'মোটামুটি', 3 => 'ভালো', 4 => 'খুব ভালো', 5 => 'চমৎকার'];
+                ?>
+                <form class="rv-form" id="reviewForm" method="post" action="<?= e(repdoc_url('public/subscribe/')) ?>" novalidate>
+                    <h3><?= $myReview ? 'আপনার রিভিউ' : 'আপনার অভিজ্ঞতা লিখুন' ?></h3>
+                    <div class="rv-who-strip">
+                        <span class="rv-avatar" aria-hidden="true"><?= e($initialOf((string) ($user['fullname'] ?? ''))) ?></span>
+                        <div class="rv-who">
+                            <span class="rv-name"><?= e((string) ($user['fullname'] ?? '')) ?> <span class="material-icons rv-verified" aria-hidden="true">verified</span></span>
+                            <span class="rv-meta">সক্রিয় সাবস্ক্রাইবার<?php if ($until): ?> · মেয়াদ <?= e($bnDate($until)) ?> পর্যন্ত<?php endif; ?></span>
+                        </div>
+                        <?php if ($myStatus === 'pending'): ?>
+                            <span class="rv-status is-pending">অনুমোদনের অপেক্ষায়</span>
+                        <?php elseif ($myStatus === 'approved'): ?>
+                            <span class="rv-status is-approved">প্রকাশিত</span>
+                        <?php elseif ($myStatus === 'rejected'): ?>
+                            <span class="rv-status is-rejected">প্রকাশিত হয়নি — সংশোধন করে আবার পাঠান</span>
+                        <?php endif; ?>
+                    </div>
+
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="submit_review">
+
+                    <fieldset class="rv-picker">
+                        <legend>আপনার রেটিং</legend>
+                        <div class="rv-picker-stars" role="radiogroup" aria-label="স্টার রেটিং">
+                            <?php for ($s = 1; $s <= 5; $s++): ?>
+                                <label class="rv-pick" data-star="<?= $s ?>">
+                                    <input type="radio" name="stars" value="<?= $s ?>" <?= $myStars === $s ? 'checked' : '' ?>>
+                                    <span class="material-icons" aria-hidden="true"><?= $myStars >= $s ? 'star' : 'star_border' ?></span>
+                                    <span class="rv-pick-label"><?= e($starLabels[$s]) ?></span>
+                                </label>
+                            <?php endfor; ?>
+                        </div>
+                        <p class="rv-picker-current" id="rvPickerLabel" aria-live="polite"><?= $myStars > 0 ? e($starLabels[$myStars]) : 'স্টার বেছে নিন' ?></p>
+                    </fieldset>
+
+                    <label class="rv-body-label" for="rvBody">আপনার অভিজ্ঞতা</label>
+                    <textarea class="rv-body" id="rvBody" name="body" rows="4" maxlength="500" placeholder="BDRIS Tools ব্যবহার করে কেমন লাগল, কোন কাজে সবচেয়ে উপকার পেলেন — সংক্ষেপে লিখুন।"><?= e($myBody) ?></textarea>
+                    <div class="rv-counter"><span id="rvCount"><?= $bn(function_exists('mb_strlen') ? mb_strlen($myBody, 'UTF-8') : strlen($myBody)) ?></span> / <?= $bn(500) ?> অক্ষর (কমপক্ষে <?= $bn(10) ?>)</div>
+
+                    <div class="rv-rules">
+                        <strong>রিভিউর নিয়ম</strong>
+                        <ul>
+                            <li>শুধু সক্রিয় সাবস্ক্রাইবাররাই রিভিউ দিতে পারেন; একজন একটি রিভিউ।</li>
+                            <li>জমা দেওয়ার পর রিভিউ অ্যাডমিন অনুমোদনের অপেক্ষায় থাকে — অনুমোদনের পরই প্রকাশিত হয়।</li>
+                            <li>রিভিউ সম্পাদনা করলে আবার অনুমোদন লাগবে; ততদিন আগেরটি প্রকাশিত থাকবে না।</li>
+                        </ul>
+                    </div>
+
+                    <div class="rv-feedback" id="rvFeedback" role="status" aria-live="polite" hidden></div>
+                    <button type="submit" class="rv-submit" id="rvSubmit">
+                        <span class="rv-submit-text"><?= $myReview ? 'সংশোধন করে আবার পাঠান' : 'রিভিউ জমা দিন' ?></span>
+                        <span class="rv-spinner" aria-hidden="true" hidden></span>
+                    </button>
+                </form>
+            <?php elseif (!$user): ?>
+                <p class="rv-login-cta">সাবস্ক্রাইবার হলে লগইন করে আপনার অভিজ্ঞতা লিখতে পারবেন। <a href="<?= e(repdoc_url('public/login/') . '?next=' . rawurlencode('/public/subscribe/')) ?>">লগইন করুন</a></p>
+            <?php endif; ?>
+        </section>
 
         <h2 class="sub-h">সাধারণ জিজ্ঞাসা</h2>
         <div class="faq-list">

@@ -374,7 +374,7 @@ if (!function_exists('repdoc_jsonld_subscription_product')) {
                 ],
             ];
         }
-        repdoc_jsonld([
+        $product = [
             '@type'       => 'Product',
             '@id'         => repdoc_canonical('public/subscribe/') . '#subscription',
             'name'        => 'Repdoc সাবস্ক্রিপশন (BDRIS Tools ও সব টুলস)',
@@ -382,6 +382,46 @@ if (!function_exists('repdoc_jsonld_subscription_product')) {
             'image'       => repdoc_canonical('src/assets/image/og-subscribe.png'),
             'brand'       => ['@type' => 'Brand', 'name' => 'Repdoc'],
             'offers'      => $offers,
-        ]);
+        ];
+        // Real subscriber reviews only (src/reviews.php): aggregateRating
+        // + review are merged in ONLY when at least one admin-approved
+        // review exists, mirroring the visible subscribe-page section.
+        // With zero approved reviews both keys stay absent — a rating is
+        // never invented to satisfy search-console warnings.
+        if (is_file(__DIR__ . '/reviews.php')) {
+            require_once __DIR__ . '/reviews.php';
+        }
+        if (function_exists('repdoc_reviews_summary') && function_exists('repdoc_reviews_approved')) {
+            $summary = repdoc_reviews_summary();
+            if ((int) ($summary['count'] ?? 0) >= 1) {
+                $product['aggregateRating'] = [
+                    '@type'       => 'AggregateRating',
+                    'ratingValue' => number_format((float) $summary['average'], 1, '.', ''),
+                    'reviewCount' => (int) $summary['count'],
+                    'bestRating'  => '5',
+                    'worstRating' => '1',
+                ];
+                $reviews = [];
+                foreach (repdoc_reviews_approved(10) as $r) {
+                    $date = strtotime((string) ($r['updated_at'] ?? $r['created_at'] ?? ''));
+                    $reviews[] = [
+                        '@type'         => 'Review',
+                        'author'        => ['@type' => 'Person', 'name' => (string) ($r['fullname'] ?? '')],
+                        'datePublished' => $date ? date('Y-m-d', $date) : '',
+                        'reviewBody'    => (string) ($r['body'] ?? ''),
+                        'reviewRating'  => [
+                            '@type'       => 'Rating',
+                            'ratingValue' => (string) max(1, min(5, (int) ($r['stars'] ?? 0))),
+                            'bestRating'  => '5',
+                            'worstRating' => '1',
+                        ],
+                    ];
+                }
+                if ($reviews !== []) {
+                    $product['review'] = $reviews;
+                }
+            }
+        }
+        repdoc_jsonld($product);
     }
 }

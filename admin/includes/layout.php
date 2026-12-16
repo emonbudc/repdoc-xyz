@@ -221,6 +221,7 @@ function admin_nav_items(): array
         'users.php'        => ['label' => 'ইউজার ও ব্যালেন্স', 'search' => 'Users & Balance',    'icon' => 'group',       'badge' => 'users'],
         'entrepreneur.php' => ['label' => 'উদ্যোক্তা আবেদন',  'icon' => 'storefront',  'badge' => 'entrepreneur'],
         'subscriptions.php' => ['label' => 'সাবস্ক্রিপশন', 'search' => 'Subscriptions',     'icon' => 'card_membership'],
+        'reviews.php'      => ['label' => 'সাবস্ক্রাইবার রিভিউ', 'search' => 'Reviews',      'icon' => 'rate_review'],
         'transactions.php' => ['label' => 'লেনদেন', 'search' => 'Transactions',       'icon' => 'receipt_long'],
         'generator-manager.php' => ['label' => 'জেনারেটর ম্যানেজার', 'icon' => 'auto_fix_high'],
         'all-generators.php' => ['label' => 'সব জেনারেটর', 'icon' => 'auto_fix_high'],
@@ -358,7 +359,7 @@ function admin_nav_sections_resolved(array $navItems): array
     $sections = [
         ['key' => 'top',        'label' => '', 'icon' => '', 'keys' => ['index.php']],
         ['key' => 'my-union',   'label' => 'আমার ইউনিয়ন', 'icon' => 'account_balance', 'pin' => true, 'keys' => ['my-union.php']],
-        ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'transactions.php']],
+        ['key' => 'users',      'label' => 'ব্যবহারকারী ও ব্যবসা', 'icon' => 'manage_accounts', 'keys' => ['users.php', 'entrepreneur.php', 'subscriptions.php', 'reviews.php', 'transactions.php']],
         ['key' => 'generators', 'label' => 'জেনারেটর', 'icon' => 'auto_fix_high', 'keys' => ['generator-manager.php', 'all-generators.php']],
         ['key' => 'tools',      'label' => 'টুলস', 'icon' => 'build', 'keys' => ['tool-manager.php', 'all-tools.php']],
         ['key' => 'prottoyon',  'label' => 'প্রত্যয়ন', 'icon' => 'verified', 'keys' => ['prottoyon-manager.php', 'all-prottoyons.php']],

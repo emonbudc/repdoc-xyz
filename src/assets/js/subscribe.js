@@ -131,3 +131,90 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
     revealEls.forEach(function (el) { io.observe(el); });
 })();
+
+/* Subscriber review form: star picker + counter + Ajax submit with
+   spinner and in-place feedback (no page reload). */
+(function () {
+    'use strict';
+    var form = document.getElementById('reviewForm');
+    if (!form) return;
+    var BN = '০১২৩৪৫৬৭৮৯';
+    function toBn(n) { return String(n).replace(/[0-9]/g, function (d) { return BN.charAt(+d); }); }
+    var picks = Array.prototype.slice.call(form.querySelectorAll('.rv-pick'));
+    var label = document.getElementById('rvPickerLabel');
+    var body = document.getElementById('rvBody');
+    var count = document.getElementById('rvCount');
+    var feedback = document.getElementById('rvFeedback');
+    var submit = document.getElementById('rvSubmit');
+    var spinner = submit ? submit.querySelector('.rv-spinner') : null;
+
+    function currentStars() {
+        var checked = form.querySelector('input[name="stars"]:checked');
+        return checked ? parseInt(checked.value, 10) : 0;
+    }
+    function paint(hover) {
+        var value = hover || currentStars();
+        picks.forEach(function (pick) {
+            var s = parseInt(pick.getAttribute('data-star'), 10);
+            var on = s <= value;
+            pick.classList.toggle('is-on', on);
+            var icon = pick.querySelector('.material-icons');
+            if (icon) icon.textContent = on ? 'star' : 'star_border';
+        });
+        if (label) {
+            var texts = { 1: 'খারাপ', 2: 'মোটামুটি', 3: 'ভালো', 4: 'খুব ভালো', 5: 'চমৎকার' };
+            label.textContent = value > 0 ? texts[value] : 'স্টার বেছে নিন';
+        }
+    }
+    picks.forEach(function (pick) {
+        var s = parseInt(pick.getAttribute('data-star'), 10);
+        pick.addEventListener('mouseenter', function () { paint(s); });
+        pick.addEventListener('mouseleave', function () { paint(0); });
+        var input = pick.querySelector('input');
+        if (input) input.addEventListener('change', function () { paint(0); });
+    });
+    paint(0);
+
+    function paintCount() {
+        if (body && count) count.textContent = toBn(Array.from(body.value).length);
+    }
+    if (body) body.addEventListener('input', paintCount);
+    paintCount();
+
+    function showFeedback(ok, message) {
+        if (!feedback) return;
+        feedback.hidden = false;
+        feedback.className = 'rv-feedback ' + (ok ? 'is-ok' : 'is-error');
+        feedback.textContent = message;
+    }
+
+    form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (currentStars() < 1) { showFeedback(false, 'স্টার রেটিং বেছে নিন।'); return; }
+        var len = body ? Array.from(body.value.trim()).length : 0;
+        if (len < 10) { showFeedback(false, 'রিভিউ কমপক্ষে ১০ অক্ষরের হতে হবে।'); if (body) body.focus(); return; }
+        if (len > 500) { showFeedback(false, 'রিভিউ সর্বোচ্চ ৫০০ অক্ষরের হতে হবে।'); if (body) body.focus(); return; }
+        if (submit) submit.disabled = true;
+        if (spinner) spinner.hidden = false;
+        if (feedback) feedback.hidden = true;
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        }).then(function (res) {
+            return res.json().catch(function () { return { ok: false, message: 'সার্ভার থেকে উত্তর মেলেনি — আবার চেষ্টা করুন।' }; });
+        }).then(function (data) {
+            if (data && data.csrf_token) {
+                var field = form.querySelector('input[name="csrf_token"]');
+                if (field) field.value = data.csrf_token;
+            }
+            showFeedback(!!(data && data.ok), (data && data.message) || 'কিছুই হয়নি — আবার চেষ্টা করুন।');
+        }).catch(function () {
+            showFeedback(false, 'নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন।');
+        }).finally(function () {
+            if (submit) submit.disabled = false;
+            if (spinner) spinner.hidden = true;
+        });
+    });
+})();

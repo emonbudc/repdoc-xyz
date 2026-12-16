@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-13-3');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-17-1');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -1607,6 +1607,22 @@ function repdoc_ensure_schema(PDO $db): void
             }
         } catch (Throwable $e) {}
     }
+
+    // Subscriber reviews (src/reviews.php): one per user, published
+    // only after admin approval. Public rating schema reads approved
+    // rows only and stays absent while none are approved.
+    $db->exec("CREATE TABLE IF NOT EXISTS reviews (
+        id $id,
+        user_id INT NOT NULL UNIQUE,
+        stars INT NOT NULL DEFAULT 0,
+        body TEXT NOT NULL,
+        status VARCHAR(16) NOT NULL DEFAULT 'pending',
+        reviewed_by INT NOT NULL DEFAULT 0,
+        reviewed_at DATETIME NULL,
+        created_at DATETIME NULL,
+        updated_at DATETIME NULL
+    )$suffix");
+    try { $db->exec('CREATE INDEX reviews_status ON reviews (status)'); } catch (Throwable $e) {}
 
     // Mark complete only after everything above succeeded, so a partial
     // failure is retried on the next request instead of skipped forever.

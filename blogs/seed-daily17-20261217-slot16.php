@@ -29,7 +29,15 @@ foreach ($posts as $p) {
     $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
     $st->execute([$p['slug']]);
     $existing = (int) ($st->fetchColumn() ?: 0);
-    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
+    if ($existing > 0) { echo "exists " . $p['slug'] . " id=$existing\n";
+        $cur = blog_post_by_slug($p['slug'], true);
+        if ($cur && empty($cur['official_topic']) && !empty($p['official_topic'])) {
+            $d = $cur; unset($d['cat_slug'], $d['cat_name']);
+            $d['official_topic'] = $p['official_topic'];
+            $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $cur['id'])));
+            $sv = blog_admin_save_post($d, (int) $cur['id']);
+            echo ($sv > 0 ? "OFFICIAL_TOPIC FIXED " . $p['official_topic'] . "\n" : "FIX FAILED\n");
+        } }
     else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
     $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
     $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';

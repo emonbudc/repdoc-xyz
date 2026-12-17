@@ -170,6 +170,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // গ্রাম আদালত — bdlaws.minlaw.gov.bd আইন live-verified 2026-12-17।
+            'gram-adalat' => [
+                'label_bn' => 'গ্রাম আদালত আইন ও সেবা',
+                'links' => [
+                    [
+                        'label_bn' => 'গ্রাম আদালত আইন, ২০০৬ (সংশোধনীসহ)',
+                        'url'      => 'https://bdlaws.minlaw.gov.bd/act-print-938.html',
+                        'note_bn'  => 'কোন মামলা গ্রাম আদালতে যায়, টাকার সীমা, সময়সীমা, রায় ও আপিলের বিধান এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'স্থানীয় সরকার বিভাগ',
+                        'url'      => 'https://lgd.gov.bd/',
+                        'note_bn'  => 'ইউনিয়ন পরিষদ ও গ্রাম আদালত সংক্রান্ত নির্দেশনা ও প্রকল্পের তথ্য এখানে।',
+                    ],
+                ],
+            ],
             // ইসলামিক মাসয়ালা — islamicfoundation.gov.bd live-verified 2026-12-16; sunnah.com হাদিস যাচাই।
             'islamic' => [
                 'label_bn' => 'ইসলামিক ফাউন্ডেশন ও হাদিস যাচাই',

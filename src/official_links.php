@@ -186,10 +186,16 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
-            // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16.
+            // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16;
+            // gsa.teletalk.com.bd ভর্তি পোর্টাল live-verified 2026-12-17.
             'shikkha' => [
                 'label_bn' => 'শিক্ষা ও ভর্তি',
                 'links' => [
+                    [
+                        'label_bn' => 'স্কুল ভর্তি পোর্টাল (লটারির ফলাফল)',
+                        'url'      => 'https://gsa.teletalk.com.bd/',
+                        'note_bn'  => 'সরকারি ও বেসরকারি বিদ্যালয়ে প্রথম শ্রেণির লটারির ফলাফল ও ভর্তি আবেদন এখানে।',
+                    ],
                     [
                         'label_bn' => 'প্রাথমিক ও গণশিক্ষা মন্ত্রণালয়',
                         'url'      => 'https://mopme.gov.bd/',

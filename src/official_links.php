@@ -182,6 +182,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বিএমইটি — employee.oep.gov.bd + bmet.gov.bd live-verified 2026-12-17
+            // (নিবন্ধন ফরম, OTP লগইন, টিউটোরিয়াল, হেল্পলাইন; ফি পাবলিক পেজে নেই)।
+            'bmet' => [
+                'label_bn' => 'বিএমইটি — বিদেশগামী কর্মী নিবন্ধন ও ছাড়পত্র',
+                'links' => [
+                    [
+                        'label_bn' => 'OEP কর্মী পোর্টাল (employee.oep.gov.bd)',
+                        'url'      => 'https://employee.oep.gov.bd',
+                        'note_bn'  => 'বিএমইটি নিবন্ধন, OTP লগইন ও বাংলা ভিডিও টিউটোরিয়াল এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'বিএমইটি অফিসিয়াল ওয়েবসাইট (bmet.gov.bd)',
+                        'url'      => 'https://bmet.gov.bd',
+                        'note_bn'  => 'সেবা, নোটিশ, রিক্রুটিং এজেন্সি ও হেল্পলাইনের তথ্য এখানে।',
+                    ],
+                ],
+            ],
             // গ্রাম আদালত — bdlaws.minlaw.gov.bd আইন live-verified 2026-12-17।
             'gram-adalat' => [
                 'label_bn' => 'গ্রাম আদালত আইন ও সেবা',

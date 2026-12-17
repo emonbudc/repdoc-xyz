@@ -1,59 +1,6 @@
 <?php
-declare(strict_types=1);
-/** ONE-TIME seed — daily17 slot 13:00 jomi registry khoroch guide 2026-12-17. Token-guarded; stub after run. */
-if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1217-slot13') { http_response_code(404); exit('Not found'); }
-require_once dirname(__DIR__) . '/src/bootstrap.php';
-require_once dirname(__DIR__) . '/src/blog.php';
-if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
-if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
-if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
-blog_ensure_tables();
-$db = repdoc_db();
-if (!$db) { echo "NO DB\n"; exit; }
-$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
-$st->execute(['land-deeds']);
-$catId = (int) ($st->fetchColumn() ?: 0);
-echo "category land-deeds id=$catId\n";
-if ($catId === 0) exit;
-$postsJson = <<<'POSTS_JSON'
-[{"slug": "jomi-registry-khoroch-hishab-guide", "title": "জমি রেজিস্ট্রির খরচ হিসাব: স্ট্যাম্প, রেজিস্ট্রেশন ও স্থানীয় সরকার কর", "excerpt": "সাফ কবলা দলিলে স্ট্যাম্প শুল্ক ১.৫%, রেজিস্ট্রেশন ফি ১%, ইউনিয়ন এলাকায় স্থানীয় সরকার কর ৩% — প্রতি লাখে প্রায় ৫,৫০০ টাকা। উৎসে আয়কর, ছোট ফি ও ১০ লাখের উদাহরণ হিসাবসহ পুরো গাইড।", "content_html": "<p>জমি কেনার সময় দলিলের দামের বাইরে সাব-রেজিস্ট্রি অফিসে আর কত টাকা লাগবে — এই হিসাব আগে থেকে না জানলে রেজিস্ট্রির দিন টাকার ঘাটতিতে পড়তে হয়। সাফ কবলা (বিক্রয়) দলিলে সরকারি খরচ মূলত কয়েকটি খাতে ভাগ হয়: স্ট্যাম্প শুল্ক, রেজিস্ট্রেশন ফি, স্থানীয় সরকার কর, উৎসে আয়কর এবং কিছু ছোট নির্ধারিত ফি। এই লেখায় প্রতিটি খাত, শতকরা হার ও একটি উদাহরণ হিসাব সহজভাবে দেওয়া হলো।</p>\n<h2>এক নজরে</h2>\n<table><tr><th>খাত</th><th>হার (সাফ কবলা দলিলে)</th><th>হিসাবের ভিত্তি</th></tr><tr><td>স্ট্যাম্প শুল্ক</td><td>১.৫%</td><td>দলিলে লিখিত মূল্য</td></tr><tr><td>রেজিস্ট্রেশন ফি</td><td>১%</td><td>দলিলে লিখিত মূল্য</td></tr><tr><td>স্থানীয় সরকার কর</td><td>ইউনিয়ন/উপজেলা এলাকায় ৩%; এলাকাভেদে ভিন্ন হতে পারে</td><td>দলিলে লিখিত মূল্য</td></tr><tr><td>উৎসে আয়কর</td><td>এলাকা ও জমির শ্রেণি অনুযায়ী আলাদা</td><td>দলিল মূল্য/জমির পরিমাণ</td></tr><tr><td>ছোট ফি</td><td>ই-ফি ১০০ টাকা, এলটি নোটিশে কোর্ট ফি ১০ টাকা, পৃষ্ঠাভিত্তিক ফি ও হলফনামার স্ট্যাম্প</td><td>নির্ধারিত</td></tr></table>\n<p>অর্থাৎ ইউনিয়ন এলাকায় উৎসে কর ও ছোট ফি বাদে শতকরা খরচ দাঁড়ায় দলিল মূল্যের ৫.৫% — প্রতি লাখ টাকায় প্রায় ৫,৫০০ টাকা।</p>\n<h2>খরচের খাতগুলো</h2>\n<h3>১. স্ট্যাম্প শুল্ক — ১.৫%</h3>\n<p>স্ট্যাম্প আইন, ১৮৯৯-এর তফসিল-১ অনুযায়ী হস্তান্তর দলিলে (conveyance) পণমূল্যের ১.৫% হারে স্ট্যাম্প শুল্ক দিতে হয়। দলিলে লিখিত মূল্যের ওপর এই হিসাব হয়।</p>\n<h3>২. রেজিস্ট্রেশন ফি — ১%</h3>\n<p>সাফ কবলা দলিলে রেজিস্ট্রেশন ফি দলিলে লিখিত মোট মূল্যের ১%। নিবন্ধন আইন, ১৯০৮-এর ৭৮ ধারা অনুযায়ী সরকার ফি-এর তালিকা প্রস্তুত করে এবং ৭৯ ধারা অনুযায়ী সেই তালিকার কপি প্রতিটি রেজিস্ট্রি অফিসে জনসাধারণের দেখার জন্য রাখতে হয়। তাই নিজের অফিসের তালিকা দেখে হিসাব মিলিয়ে নেওয়া সবচেয়ে নিরাপদ।</p>\n<h3>৩. স্থানীয় সরকার কর — এলাকাভেদে</h3>\n<p>স্থানীয় সরকার কর দলিল মূল্যের শতাংশ হিসেবে আদায় হয় এবং হার এলাকার ধরন অনুযায়ী বদলায়। ইউনিয়ন/উপজেলা এলাকায় এই হার ৩%। সিটি কর্পোরেশন, পৌরসভা বা ক্যান্টনমেন্ট বোর্ড এলাকায় হার ভিন্ন হতে পারে — পে-অর্ডার কাটার আগে সংশ্লিষ্ট সাব-রেজিস্ট্রি অফিস থেকে আপনার এলাকার চলতি হার লিখিতভাবে নিশ্চিত হয়ে নিন।</p>\n<h3>৪. উৎসে আয়কর — আলাদা হিসাব</h3>\n<p>জমি হস্তান্তরে উৎসে আয়করও প্রযোজ্য হয়, যার হার এলাকা ও জমির শ্রেণি অনুযায়ী আলাদা। এটি সাধারণত বিক্রেতার দায় হিসেবে ধরা হলেও বাস্তবে কে বহন করবেন, তা কেনাবেচার চুক্তির সময়ই দুই পক্ষ স্পষ্ট করে নেওয়া ভালো। আপনার মৌজার জন্য কত টাকা লাগবে, তা রেজিস্ট্রির আগেই সাব-রেজিস্ট্রি অফিস থেকে জেনে নিন — এই অঙ্কটি এলাকাভেদে অনেক বদলায় বলে এখানে নির্দিষ্ট হার দেওয়া হলো না।</p>\n<h3>৫. ছোট নির্ধারিত ফি</h3>\n<p>শতকরা খরচের পাশাপাশি কিছু ছোট ফি থাকে — ই-ফি ১০০ টাকা, সম্পত্তি হস্তান্তর (এলটি) নোটিশের আবেদনে ১০ টাকার কোর্ট ফি, দলিলের পৃষ্ঠা অনুযায়ী নকল/এনরোলমেন্ট ফি এবং হলফনামার স্ট্যাম্প। দলিল লেখক বা আইনজীবীর পারিশ্রমিক সরকারি ফি নয়; তা আলাদাভাবে ঠিক হয়।</p>\n<h2>উদাহরণ হিসাব (কাল্পনিক উদাহরণ)</h2>\n<p>ধরা যাক, ইউনিয়ন এলাকার একটি জমির দলিল মূল্য <strong>১০,০০,০০০ টাকা</strong>। তাহলে শতকরা খরচ হবে:</p>\n<table><tr><th>খাত</th><th>হিসাব</th><th>টাকা</th></tr><tr><td>স্ট্যাম্প শুল্ক</td><td>১০,০০,০০০ × ১.৫%</td><td>১৫,০০০</td></tr><tr><td>রেজিস্ট্রেশন ফি</td><td>১০,০০,০০০ × ১%</td><td>১০,০০০</td></tr><tr><td>স্থানীয় সরকার কর</td><td>১০,০০,০০০ × ৩%</td><td>৩০,০০০</td></tr><tr><td><strong>মোট (শতকরা খাত)</strong></td><td><strong>৫.৫%</strong></td><td><strong>৫৫,০০০</strong></td></tr></table>\n<p>এর সঙ্গে যোগ হবে উৎসে আয়কর (এলাকাভেদে), ই-ফি ১০০ টাকা, কোর্ট ফি ১০ টাকা, পৃষ্ঠাভিত্তিক ফি ও হলফনামার স্ট্যাম্প। এটি শুধু হিসাব বোঝার জন্য কাল্পনিক উদাহরণ — আপনার ক্ষেত্রে অঙ্ক বদলাবে দলিল মূল্য ও এলাকা অনুযায়ী।</p>\n<h2>মৌজা মূল্য যাচাই কেন জরুরি</h2>\n<p>শতকরা হিসাব দলিলে লিখিত মূল্যের ওপর হলেও ইচ্ছেমতো কম মূল্য লিখে খরচ কমানো যায় না। নিবন্ধন আইন, ১৯০৮-এর ৬৩ক ধারা অনুযায়ী, দলিলের মূল্য সরকার নির্ধারিত বাজার মূল্যের চেয়ে কম হলে রেজিস্ট্রি কর্মকর্তা যথাযথ শুল্ক ও ফি আদায় করে তবেই দলিল রেজিস্ট্রি করবেন। তাই রেজিস্ট্রির আগে সংশ্লিষ্ট সাব-রেজিস্ট্রি অফিস থেকে আপনার মৌজার সরকার নির্ধারিত মূল্য জেনে নিন এবং সেই অনুযায়ী বাজেট রাখুন। মূল্য নির্ধারণের নিয়ম ও তালিকা সময়ে সময়ে বদলাতে পারে, তাই পুরোনো হিসাবের ওপর ভরসা না করে চলতি তালিকা মিলিয়ে নিন।</p>\n<h2>রেজিস্ট্রির পরের খরচ: নামজারি</h2>\n<p>রেজিস্ট্রি শেষ মানেই কাজ শেষ নয় — রেকর্ড নিজের নামে আনতে নামজারি (মিউটেশন) করতে হয়। ভূমি মন্ত্রণালয়ের নির্ধারিত ফি অনুযায়ী মিউটেশনে আবেদনের কোর্ট ফি ২০ টাকা, নোটিশ জারি ফি ৫০ টাকা এবং ডিসিআর ফি ১,১০০ টাকা — মোট ১,১৭০ টাকা। এই খরচ রেজিস্ট্রির খরচের বাইরে আলাদা করে বাজেটে রাখুন।</p>\n<h2>সতর্কতা: অতিরিক্ত খরচ থেকে বাঁচুন</h2>\n<ul><li><strong>আগে লিখিত হিসাব নিন:</strong> পে-অর্ডার কাটার আগে সাব-রেজিস্ট্রি অফিস থেকে খাতভিত্তিক হিসাব জেনে নিন। অফিসে ফি-এর তালিকা টাঙানো থাকার কথা — সেটি দেখে মিলিয়ে নিন।</li><li><strong>প্রতিটি অঙ্কের কাগজ রাখুন:</strong> সরকারি ফি ও কর ব্যাংক/পে-অর্ডার/চালানের মাধ্যমে জমা দিন এবং সব রসিদ সংরক্ষণ করুন। কারও হাতে হিসাব ছাড়া নগদ টাকা দেবেন না।</li><li><strong>কে কোন খরচ দেবে আগেই ঠিক করুন:</strong> বিশেষ করে উৎসে আয়কর কে বহন করবেন, তা বায়নার সময় লিখিতভাবে ঠিক করে নিলে রেজিস্ট্রির দিন বিরোধ হয় না।</li><li><strong>হার বদলাতে পারে:</strong> ফি ও করের হার সরকারি সিদ্ধান্তে বদলাতে পারে। পুরোনো লেখা বা অন্যের মুখের কথায় ভরসা না করে রেজিস্ট্রির ঠিক আগে চলতি হার যাচাই করুন।</li><li><strong>ডেভেলপারের কাছ থেকে কিনলে:</strong> প্লট/ফ্ল্যাটের ক্ষেত্রে ভ্যাটসহ অতিরিক্ত খাত প্রযোজ্য হতে পারে — সাধারণ জমি কেনাবেচার হিসাব সেখানে হুবহু খাটবে না, আলাদা করে জেনে নিন।</li></ul>\n<h2>সাধারণ প্রশ্ন (FAQ)</h2>\n<div class=\"blog-faq\"><details open><summary>১. জমি রেজিস্ট্রিতে লাখে কত টাকা লাগে?</summary><p>ইউনিয়ন এলাকায় স্ট্যাম্প শুল্ক, রেজিস্ট্রেশন ফি ও স্থানীয় সরকার কর মিলিয়ে প্রতি লাখে প্রায় ৫,৫০০ টাকা (৫.৫%)। এর বাইরে উৎসে আয়কর ও ছোট ফি যোগ হবে। এলাকা বদলালে স্থানীয় সরকার করের হার বদলাতে পারে।</p></details><details><summary>২. স্ট্যাম্প শুল্ক আর রেজিস্ট্রেশন ফি কি একই জিনিস?</summary><p>না। স্ট্যাম্প শুল্ক স্ট্যাম্প আইনের অধীনে দলিলের ওপর ধার্য শুল্ক (১.৫%), আর রেজিস্ট্রেশন ফি নিবন্ধন আইনের ফি তালিকা অনুযায়ী দলিল নিবন্ধনের ফি (১%)। দুটোই আলাদা খাতে জমা হয়।</p></details><details><summary>৩. দলিলে কম মূল্য লিখলে কি খরচ কমবে?</summary><p>না। দলিলের মূল্য সরকার নির্ধারিত বাজার মূল্যের চেয়ে কম হলে রেজিস্ট্রি কর্মকর্তা নির্ধারিত মূল্য অনুযায়ী শুল্ক ও ফি আদায় করবেন (নিবন্ধন আইনের ৬৩ক ধারা)।</p></details><details><summary>৪. উৎসে আয়কর কে দেবেন — ক্রেতা না বিক্রেতা?</summary><p>এটি সাধারণত বিক্রেতার দায় হিসেবে ধরা হয়, তবে বাস্তবে দুই পক্ষের সমঝোতায় ঠিক হয়। বায়নার সময়ই লিখিতভাবে ঠিক করে নিন, যাতে রেজিস্ট্রির দিন ঝামেলা না হয়।</p></details><details><summary>৫. রেজিস্ট্রির পর আর কী খরচ আছে?</summary><p>নামজারি (মিউটেশন) করতে হয়, যার সরকারি ফি মোট ১,১৭০ টাকা (কোর্ট ফি ২০ + নোটিশ ফি ৫০ + ডিসিআর ফি ১,১০০)। এছাড়া দলিলের সার্টিফাইড কপি তুলতে চাইলে আলাদা ফি লাগতে পারে।</p></details></div>\n<h2>সরকারি সেবা ও তথ্যসূত্র</h2>\n<ul><li>স্ট্যাম্প আইন, ১৮৯৯, তফসিল-১ (হস্তান্তর দলিলে ১.৫%): <a href=\"http://bdlaws.minlaw.gov.bd/upload/act/2022-07-18-11-25-48-77___Schedule.pdf\" rel=\"noopener\">http://bdlaws.minlaw.gov.bd/upload/act/2022-07-18-11-25-48-77___Schedule.pdf</a></li><li>নিবন্ধন আইন, ১৯০৮ (ফি তালিকা ও মূল্য সংক্রান্ত ধারা): <a href=\"http://bdlaws.minlaw.gov.bd/act-90/part-details-293.html\" rel=\"noopener\">http://bdlaws.minlaw.gov.bd/act-90/part-details-293.html</a> এবং <a href=\"https://bdlaws.minlaw.gov.bd/act-90/part-details-108.html\" rel=\"noopener\">https://bdlaws.minlaw.gov.bd/act-90/part-details-108.html</a></li><li>সাব-রেজিস্ট্রারের কার্যালয়ের প্রকাশিত সাফ কবলা ফি তালিকা: <a href=\"http://sr.kumarkhali.kushtia.gov.bd/pages/static-pages/69811b1ca31054345f1de98b\" rel=\"noopener\">http://sr.kumarkhali.kushtia.gov.bd/pages/static-pages/69811b1ca31054345f1de98b</a></li><li>ভূমিসেবার নির্ধারিত ফি (নামজারিসহ): <a href=\"https://land.gov.bd/vumisheba-fee\" rel=\"noopener\">https://land.gov.bd/vumisheba-fee</a></li></ul>\n<p>সূত্রগুলো যাচাই করা হয়েছে ১৭ ডিসেম্বর ২০২৬।</p>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/saf-kobla-dolil-guide/\">সাফ কবলা দলিল</a></li><li><a href=\"/blogs/registryr-por-koroniyo/\">রেজিস্ট্রির পর করণীয়</a></li><li><a href=\"/blogs/bainama-dolil-guide/\">বায়নানামা দলিল</a></li><li><a href=\"/blogs/e-namjari-online-abedon-niyom/\">ই-নামজারি অনলাইনে আবেদন</a></li><li><a href=\"/blogs/category/land-deeds/\">এই ক্যাটাগরির সব গাইড</a></li></ul>\n<p><em>এই লেখা সাধারণ ধারণার জন্য। সর্বশেষ সরকারি নির্দেশনা প্রযোজ্য হবে।</em></p>", "cover_image": "blogs/uploads/38-jomi-registry-khoroch-cover.webp", "cover_alt": "জমি রেজিস্ট্রির খরচ গাইডের কভার", "cat": "land-deeds", "status": "published", "featured": 0, "meta_title": "জমি রেজিস্ট্রির খরচ হিসাব: স্ট্যাম্প, রেজিস্ট্রেশন ও কর | Repdoc", "meta_desc": "জমি রেজিস্ট্রিতে লাখে কত টাকা লাগে? স্ট্যাম্প শুল্ক ১.৫%, রেজিস্ট্রেশন ফি ১%, স্থানীয় সরকার কর, উৎসে আয়কর ও নামজারি ফিসহ উদাহরণ হিসাব জানুন।", "official_topic": "land", "related_tool_label": "", "related_tool_url": "", "tags": "জমি রেজিস্ট্রি, রেজিস্ট্রি খরচ, স্ট্যাম্প শুল্ক, সাফ কবলা, ভূমি সেবা", "related": ["saf-kobla-dolil-guide", "registryr-por-koroniyo", "bainama-dolil-guide", "e-namjari-online-abedon-niyom", "bhumi-unnoyon-kor-online-porishodh-guide", "dag-nombor-diye-jomir-malikana-jachai", "dakhila-roshid-online-jachai-guide"]}]
-POSTS_JSON;
-$posts = json_decode($postsJson, true);
-if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
-$urls = [];
-foreach ($posts as $p) {
-    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
-    if (empty($p['official_topic'])) unset($p['official_topic']);
-    $p['category_id'] = $catId;
-    $p['published_at'] = date('Y-m-d H:i:s');
-    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
-    $st->execute([$p['slug']]);
-    $existing = (int) ($st->fetchColumn() ?: 0);
-    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
-    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
-    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
-    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
-    foreach ($related as $slug) {
-        $post = blog_post_by_slug($slug, true);
-        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
-        $c = (string) $post['content_html'];
-        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
-        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
-        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
-        if ($pos !== false) {
-            $ulEnd = strpos($c, '</ul>', $pos);
-            if ($ulEnd === false) continue;
-            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
-        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
-        $d = $post; unset($d['cat_slug'], $d['cat_name']);
-        $d['content_html'] = $c;
-        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
-        $saved = blog_admin_save_post($d, (int) $post['id']);
-        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
-        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
-    }
-}
-$urls[] = repdoc_canonical('blogs/category/land-deeds/');
-$urls[] = repdoc_canonical('blogs/');
-$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
-echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";
+// One-time seed (daily17 slot 13 jomi registry khoroch guide, 2026-12-17) —
+// already run live (id 77); this stub replaces it because deploys never
+// propagate deletions.
+http_response_code(404);
+exit('Not found');

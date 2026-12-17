@@ -226,7 +226,7 @@ $SUB_FAQS = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
         <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=5')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/subscribe.css?v=6')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/subscribe.js?v=4')) ?>" defer></script>
 </head>
 <body class="apply-body bdris-auth sub-ant">
@@ -279,6 +279,7 @@ $SUB_FAQS = [
         </div>
 
         <h2 class="sub-h">কাজের প্রমাণ — BDRIS Tools-এ যা পাবেন</h2>
+        <p class="sub-bdris-highlight"><span class="material-icons" aria-hidden="true">bolt</span> ১ মোবাইল নম্বর দিয়ে আনলিমিটেড আবেদনের ট্রিকস ইনক্লুডেড!</p>
         <p class="sub-lede">সাবস্ক্রিপশনের মূল কাজ BDRIS Tools: জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ আর সংরক্ষিত আবেদন — সব এক ড্যাশবোর্ডে।</p>
         <div class="proof-grid">
             <div class="proof" data-reveal="proof">

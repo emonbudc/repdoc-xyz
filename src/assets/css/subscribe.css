@@ -45,6 +45,9 @@ body.sub-ant .benefit strong{display:block;font-size:15px;color:var(--sub-navy)}
 body.sub-ant .benefit span{font-size:13.5px;color:var(--sub-muted);line-height:1.55}
 
 /* Proof — what BDRIS Tools actually does (DEC-016) */
+body.sub-ant .sub-bdris-highlight{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:19px;font-weight:800;line-height:1.45;text-align:center;padding:13px 18px;border-radius:14px;margin:14px 0 16px;box-shadow:0 8px 24px rgba(194,24,7,.32)}
+body.sub-ant .sub-bdris-highlight .material-icons{font-size:24px;flex:none}
+@media (max-width:820px){body.sub-ant .sub-bdris-highlight{font-size:16.5px;padding:12px 14px}}
 body.sub-ant .proof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:22px 0 4px}
 body.sub-ant .proof{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--sub-card);border:1px solid var(--sub-border);border-radius:var(--sub-radius-sm);padding:16px;box-shadow:var(--sub-shadow)}
 body.sub-ant .proof .bic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--sub-blue-soft);color:var(--sub-blue);display:flex;align-items:center;justify-content:center}

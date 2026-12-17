@@ -231,6 +231,7 @@ repdoc_jsonld_subscription_product();
       </div>
       <a class="hp-sec-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">ড্যাশবোর্ড খুলুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
     </div>
+    <p class="hp-bdris-highlight"><span class="material-icons" aria-hidden="true">bolt</span> ১ মোবাইল নম্বর দিয়ে আনলিমিটেড আবেদনের ট্রিকস ইনক্লুডেড!</p>
     <div class="hp-bdris-grid">
       <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/form.php">
         <span class="hp-ic"><span class="material-icons" aria-hidden="true">person_add</span></span>

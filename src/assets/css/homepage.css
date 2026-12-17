@@ -645,6 +645,8 @@ body.home-ant .hp-sec-link .material-icons{font-size:19px}
 body.home-ant .hp-block{margin-top:38px}
 /* BDRIS main section */
 body.home-ant .hp-bdris-sec{background:linear-gradient(180deg,#FFF4EE,#fff 55%);border:1.5px solid #FFD9C4;border-radius:20px;padding:28px;margin-top:26px;box-shadow:0 10px 34px rgba(194,24,7,.08);scroll-margin-top:calc(var(--ha-header-h) + 16px)}
+body.home-ant .hp-bdris-highlight{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(120deg,var(--hp-hot1),var(--hp-hot2));color:#fff;font-size:19px;font-weight:800;line-height:1.45;text-align:center;padding:13px 18px;border-radius:14px;margin:0 0 16px;box-shadow:0 8px 24px rgba(194,24,7,.32)}
+body.home-ant .hp-bdris-highlight .material-icons{font-size:24px;flex:none}
 body.home-ant .hp-bdris-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 body.home-ant .hp-bdris-grid .hp-bcard{grid-column:span 2}
 body.home-ant .hp-bdris-grid .hp-bcard:nth-child(4),body.home-ant .hp-bdris-grid .hp-bcard:nth-child(5){grid-column:span 3}
@@ -806,6 +808,7 @@ body.home-ant .hp-pay-note b{color:var(--hp-ink)}
   body.home-ant .hero .btn-navy-ghost{order:9;width:100%}
   body.home-ant .hero .hero-blog{order:10}
   body.home-ant .hp-bdris-sec{padding:20px 16px}
+  body.home-ant .hp-bdris-highlight{font-size:16.5px;padding:12px 14px}
   body.home-ant .hp-plans{grid-template-columns:1fr}
   body.home-ant .hp-bdris-grid{grid-template-columns:1fr}
   body.home-ant .hp-bdris-grid .hp-bcard,body.home-ant .hp-bdris-grid .hp-bcard:nth-child(4),body.home-ant .hp-bdris-grid .hp-bcard:nth-child(5){grid-column:auto}

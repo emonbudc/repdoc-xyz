@@ -1,59 +1,6 @@
 <?php
-declare(strict_types=1);
-/** ONE-TIME seed — daily17 slot 21:00 google drive file share link permission niyom 2026-12-17. Token-guarded; stub after run. */
-if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1217-slot21') { http_response_code(404); exit('Not found'); }
-require_once dirname(__DIR__) . '/src/bootstrap.php';
-require_once dirname(__DIR__) . '/src/blog.php';
-if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
-if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
-if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
-blog_ensure_tables();
-$db = repdoc_db();
-if (!$db) { echo "NO DB\n"; exit; }
-$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
-$st->execute(['tips']);
-$catId = (int) ($st->fetchColumn() ?: 0);
-echo "category tips id=$catId\n";
-if ($catId === 0) exit;
-$postsJson = <<<'POSTS_JSON'
-[{"slug": "google-drive-file-share-link-permission-niyom", "title": "Google Drive-এ ফাইল শেয়ার ও লিংক পারমিশন ঠিক করার নিয়ম", "excerpt": "Drive লিংক পাঠালে ফাইল না খোলার কারণ, Anyone with the link চালু করা, Viewer/Commenter/Editor পারমিশন, নির্দিষ্ট ব্যক্তিকে শেয়ার ও লিংক বন্ধ করার নিয়ম।", "content_html": "<p>কম্পিউটারের দোকান, অফিস বা বাসা থেকে বড় ফাইল পাঠাতে Google Drive-এর লিংক সবচেয়ে সহজ উপায়। কিন্তু লিংক পাঠানোর পর অনেকেই অভিযোগ করেন — \"ফাইল খুলছে না, অনুমতি চাইছে।\" কারণ প্রায় সব সময় একটাই: লিংক পাঠানো হয়েছে, কিন্তু ফাইলের <strong>General access</strong> সেটিং <strong>Restricted</strong> অবস্থায় রয়ে গেছে। লিংক শেয়ার চালু করা, Viewer/Editor পারমিশন ঠিক করা, নির্দিষ্ট ব্যক্তিকে দেওয়া আর কাজ শেষে লিংক বন্ধ করা — Google-এর অফিসিয়াল সহায়তা পৃষ্ঠা যাচাই করে ধাপে ধাপে তুলে ধরা হলো।</p>\n<h2>এক নজরে</h2>\n<table><tr><th>বিষয়</th><th>তথ্য</th></tr><tr><td>লিংকে সবাই খুলতে পারবে</td><td>General access → Anyone with the link</td></tr><tr><td>শুধু দেখতে পারবে</td><td>Viewer পারমিশন</td></tr><tr><td>মন্তব্য/পরামর্শ দিতে পারবে</td><td>Commenter পারমিশন</td></tr><tr><td>বদলাতে পারবে</td><td>Editor পারমিশন (সতর্ক থাকুন)</td></tr><tr><td>লিংক বন্ধ করা</td><td>General access আবার Restricted করে দিন</td></tr></table>\n<h2>আগে বুঝুন: দুই ধরনের শেয়ার</h2>\n<ul><li><strong>নির্দিষ্ট ব্যক্তিকে শেয়ার:</strong> ইমেইল ঠিকানা দিয়ে নির্দিষ্ট মানুষকে অনুমতি দেওয়া হয়। শুধু তারাই ফাইল খুলতে পারবেন; লিংক অন্য কারো কাছে গেলেও খুলবে না। ব্যক্তিগত বা সংবেদনশীল ফাইলের জন্য এটাই নিরাপদ।</li><li><strong>লিংক শেয়ার (Anyone with the link):</strong> লিংক যার কাছে আছে, তিনি Google অ্যাকাউন্টে লগইন না করেও ফাইল খুলতে পারবেন। সুবিধাজনক, কিন্তু লিংক ফরওয়ার্ড হলে অপরিচিতরাও দেখতে পাবেন — তাই গোপন ফাইলে এটি ব্যবহার করবেন না।</li></ul>\n<h2>লিংক শেয়ার চালু করার নিয়ম (কম্পিউটারে)</h2>\n<ol><li>drive.google.com-এ গিয়ে ফাইল বা ফোল্ডারটি সিলেক্ট করুন।</li><li><strong>Share</strong> বোতামে ক্লিক করুন।</li><li>নিচের <strong>General access</strong> অংশে ড্রপডাউন তিরে ক্লিক করুন।</li><li><strong>Restricted</strong>-এর বদলে <strong>Anyone with the link</strong> বেছে নিন।</li><li>ডান পাশে পারমিশন বেছে নিন — সাধারণত <strong>Viewer</strong> রাখাই ঠিক।</li><li><strong>Copy link</strong> চেপে লিংক কপি করুন, তারপর <strong>Done</strong> দিন। এবার লিংকটি WhatsApp, ইমেইল বা যেখানে দরকার পাঠান।</li></ol>\n<p>মোবাইলে Drive অ্যাপে ফাইলের পাশের তিন ডট (⋮) মেনু থেকে <strong>Manage access</strong>-এ গিয়ে একইভাবে General access বদলাতে হয়।</p>\n<h2>Viewer, Commenter, Editor — কোনটা কখন</h2>\n<ul><li><strong>Viewer:</strong> শুধু দেখতে পারবেন; বদলাতে, মন্তব্য করতে বা শেয়ার করতে পারবেন না। তৈরি PDF, ছবি, সনদ বা রিপোর্ট পাঠাতে এটাই যথেষ্ট।</li><li><strong>Commenter:</strong> মন্তব্য ও পরামর্শ (suggestion) দিতে পারবেন, কিন্তু মূল লেখা বদলাতে পারবেন না। খসড়া দেখিয়ে মতামত নিতে কাজে লাগে।</li><li><strong>Editor:</strong> ফাইল খুলে বদলাতে পারবেন; ফোল্ডারের ক্ষেত্রে ভেতরের ফাইল যোগ, সরানো বা মুছে ফেলতেও পারবেন। ডিফল্টভাবে Editor-রা অন্যকে শেয়ারও করতে পারেন। একসঙ্গে কাজ করা ছাড়া Editor দেবেন না।</li></ul>\n<p><strong>সতর্কতা:</strong> ফোল্ডার শেয়ার করলে ভেতরের সব ফাইল ও সাব-ফোল্ডার একই পারমিশন পেয়ে যায়। তাই পুরো ফোল্ডার Editor করে দেওয়ার আগে ভেতরে ব্যক্তিগত ফাইল আছে কি না দেখে নিন।</p>\n<h2>নির্দিষ্ট ব্যক্তিকে শেয়ার করার নিয়ম</h2>\n<ol><li>ফাইল সিলেক্ট করে <strong>Share</strong>-এ ক্লিক করুন।</li><li>যাকে দিতে চান তার ইমেইল ঠিকানা লিখুন।</li><li>Viewer, Commenter বা Editor বেছে নিন।</li><li>ইমেইলে জানাতে চাইলে <strong>Notify people</strong> টিক রাখুন।</li><li><strong>Send</strong> বা <strong>Share</strong> চাপুন।</li></ol>\n<p>Google জানিয়েছে, একটি ফাইল সর্বোচ্চ ৬০০টি আলাদা ইমেইল ঠিকানায় শেয়ার করা যায় — সাধারণ কাজে এই সীমা সমস্যা হওয়ার কথা নয়।</p>\n<h2>লিংক বন্ধ করা ও পারমিশন বদলানো</h2>\n<ul><li><strong>লিংক বন্ধ করতে:</strong> Share উইন্ডোতে General access আবার <strong>Restricted</strong> করে দিন। এরপর লিংক থাকলেও অনুমতিপ্রাপ্ত ব্যক্তি ছাড়া কেউ খুলতে পারবে না।</li><li><strong>কারো অনুমতি তুলে নিতে:</strong> Share মেনুতে তার নামের পাশের তিরে ক্লিক করে <strong>Remove access</strong> বেছে <strong>Save</strong> করুন।</li><li><strong>কে কে দেখতে পারছে জানতে:</strong> ফাইলে রাইট-ক্লিক করে <strong>File information → Details</strong>, তারপর ডান পাশের প্যানেলে <strong>Manage access</strong> দেখুন।</li><li><strong>Editor-দের শেয়ার করা আটকাতে:</strong> Share উইন্ডোর Settings (গিয়ার) থেকে <strong>Allow editors to change permissions and share</strong> অপশনের টিক তুলে দিন।</li><li><strong>ডাউনলোড/কপি/প্রিন্ট আটকাতে:</strong> একই Settings-এ <strong>People who can download, copy, print and access</strong> অংশের টিক তুলে দিলে Viewer/Commenter-রা ডাউনলোড করতে পারবেন না। তবে স্ক্রিনশট আটকানো যায় না — সংবেদনশীল ফাইলে এটাকে পূর্ণ নিরাপত্তা ভাববেন না।</li></ul>\n<h2>নিরাপত্তা টিপস</h2>\n<ul><li>জাতীয় পরিচয়পত্র, জন্ম নিবন্ধন, ব্যাংক কাগজ বা পাসওয়ার্ডের ফাইল Anyone with the link করে পাঠাবেন না — নির্দিষ্ট ব্যক্তিকে Viewer দিয়ে পাঠান, কাজ শেষে Remove access করুন।</li><li>দোকান থেকে গ্রাহকের ফাইল পাঠালে কাজ শেষে লিংক Restricted করে দিন; গ্রাহকের কাগজ আপনার Drive-এ খোলা লিংকে পড়ে থাকা উচিত নয়।</li><li>Editor দেওয়ার আগে দুবার ভাবুন — Editor ফাইল বদলাতে ও অন্যকে শেয়ার করতে পারেন।</li><li>কাজের বা স্কুলের Google অ্যাকাউন্টে প্রতিষ্ঠানের অ্যাডমিন বাইরে শেয়ার করা সীমিত রাখতে পারেন; Anyone with the link অপশন না এলে সেটাই কারণ হতে পারে।</li><li>মাঝে মাঝে Manage access দেখে পুরোনো শেয়ারগুলো পরিষ্কার করুন।</li></ul>\n<h2>সাধারণ ভুল</h2>\n<ul><li><strong>Restricted রেখেই লিংক পাঠানো:</strong> প্রাপক \"অনুমতি চাইছে\" দেখবেন। পাঠানোর আগে General access যাচাই করুন।</li><li><strong>সবাইকে Editor দেওয়া:</strong> শুধু দেখানোর ফাইলেও Editor দিলে কেউ ভুলে লেখা বদলে বা মুছে ফেলতে পারেন।</li><li><strong>পুরো ফোল্ডার শেয়ার করা:</strong> ভেতরের সব ফাইল একই অনুমতি পায় — ব্যক্তিগত ফাইল আলাদা ফোল্ডারে রাখুন।</li><li><strong>লিংক বন্ধ করতে ভুলে যাওয়া:</strong> কাজ শেষে Restricted না করলে লিংক যার কাছে যাবে, তিনিই খুলতে পারবেন।</li></ul>\n<h2>সাধারণ প্রশ্ন (FAQ)</h2>\n<div class=\"blog-faq\"><details open><summary>১. লিংক পাঠালাম, কিন্তু ফাইল খুলছে না কেন?</summary><p>সাধারণত General access Restricted থাকায় এমন হয়। ফাইলের Share উইন্ডোতে গিয়ে General access থেকে Anyone with the link বেছে Viewer দিয়ে আবার লিংক পাঠান।</p></details><details><summary>২. Anyone with the link দিলে কি সবাই ফাইল দেখতে পাবে?</summary><p>লিংক যার কাছে পৌঁছাবে, তিনি লগইন ছাড়াই খুলতে পারবেন। লিংকটি সার্চে প্রকাশিত হয় না, কিন্তু ফরওয়ার্ড হলে অপরিচিতরাও দেখতে পাবেন। গোপন ফাইলে নির্দিষ্ট ব্যক্তিকে শেয়ার করুন।</p></details><details><summary>৩. Viewer দিলে কি ডাউনলোড করা যাবে?</summary><p>সাধারণত যাবে। ডাউনলোড আটকাতে Share উইন্ডোর Settings থেকে download, copy, print-এর টিক তুলে দিন। তবে স্ক্রিনশট আটকানো যায় না।</p></details><details><summary>৪. শেয়ার করা লিংক পরে বন্ধ করা যায় কি?</summary><p>হ্যাঁ। General access আবার Restricted করে দিলেই লিংক দিয়ে আর খোলা যাবে না; নির্দিষ্ট ব্যক্তির অনুমতি Remove access দিয়ে তুলে নেওয়া যায়।</p></details><details><summary>৫. Editor দিলে তিনি কি অন্যকে শেয়ার করতে পারবেন?</summary><p>ডিফল্টভাবে পারবেন। আটকাতে Share উইন্ডোর Settings থেকে Allow editors to change permissions and share অপশনের টিক তুলে দিন।</p></details></div>\n<h2>তথ্যসূত্র</h2>\n<ul><li>Google Drive সহায়তা — Share and manage access to files and folders in Google Drive (support.google.com/drive)</li></ul>\n<p>তথ্য যাচাই করা হয়েছে ১৭ ডিসেম্বর ২০২৬। Drive-এর অপশনের নাম বা অবস্থান আপডেটে বদলাতে পারে — মিল না পেলে অফিসিয়াল সহায়তা পৃষ্ঠা দেখুন।</p>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/google-photos-storage-full-koroniyo/\">Google Photos স্টোরেজ ফুল হলে করণীয়</a></li><li><a href=\"/blogs/mobile-scan-pdf-banano-niyom/\">মোবাইলে স্ক্যান করে PDF বানানোর নিয়ম</a></li><li><a href=\"/blogs/mobile-pdf-edit-sign-korar-niyom/\">মোবাইলে PDF এডিট ও সাইন করার নিয়ম</a></li><li><a href=\"/blogs/category/tips/\">এই ক্যাটাগরির সব গাইড</a></li></ul>", "cover_image": "blogs/uploads/46-google-drive-share-cover.webp", "cover_alt": "Google Drive ফাইল শেয়ার ও লিংক পারমিশন গাইডের কভার", "cat": "tips", "status": "published", "featured": 0, "meta_title": "Google Drive ফাইল শেয়ার ও লিংক পারমিশনের নিয়ম | Repdoc", "meta_desc": "Google Drive লিংক Anyone with the link করা, Viewer/Editor পারমিশন বেছে নেওয়া, নির্দিষ্ট ব্যক্তিকে শেয়ার ও লিংক বন্ধ করার ধাপে ধাপে নিয়ম।", "official_topic": "", "related_tool_label": "", "related_tool_url": "", "tags": "Google Drive, ফাইল শেয়ার, লিংক পারমিশন, Anyone with the link", "related": ["google-photos-storage-full-koroniyo", "mobile-scan-pdf-banano-niyom", "bkash-nagad-account-nirapod-rakhar-niyom", "mobile-pdf-edit-sign-korar-niyom", "chatgpt-diye-bangla-lekha-dorkhast-tutorial"]}]
-POSTS_JSON;
-$posts = json_decode($postsJson, true);
-if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
-$urls = [];
-foreach ($posts as $p) {
-    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
-    if (empty($p['official_topic'])) unset($p['official_topic']);
-    $p['category_id'] = $catId;
-    $p['published_at'] = date('Y-m-d H:i:s');
-    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
-    $st->execute([$p['slug']]);
-    $existing = (int) ($st->fetchColumn() ?: 0);
-    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
-    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
-    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
-    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
-    foreach ($related as $slug) {
-        $post = blog_post_by_slug($slug, true);
-        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
-        $c = (string) $post['content_html'];
-        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
-        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
-        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
-        if ($pos !== false) {
-            $ulEnd = strpos($c, '</ul>', $pos);
-            if ($ulEnd === false) continue;
-            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
-        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
-        $d = $post; unset($d['cat_slug'], $d['cat_name']);
-        $d['content_html'] = $c;
-        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
-        $saved = blog_admin_save_post($d, (int) $post['id']);
-        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
-        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
-    }
-}
-$urls[] = repdoc_canonical('blogs/category/tips/');
-$urls[] = repdoc_canonical('blogs/');
-$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
-echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";
+// One-time seed (daily17 slot 21 google drive file share link permission niyom, 2026-12-17) —
+// already run live (id 85); this stub replaces it because deploys never
+// propagate deletions.
+http_response_code(404);
+exit('Not found');

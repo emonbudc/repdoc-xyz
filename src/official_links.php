@@ -170,6 +170,18 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // পুলিশ ক্লিয়ারেন্স — pcc.police.gov.bd live-verified 2026-12-17
+            // (শর্তাবলী, ডকুমেন্টস, ফি ১,৫০০ ও চালান কোডসহ)।
+            'police' => [
+                'label_bn' => 'পুলিশ ক্লিয়ারেন্স সার্টিফিকেট',
+                'links' => [
+                    [
+                        'label_bn' => 'অনলাইন পুলিশ ক্লিয়ারেন্স পোর্টাল (pcc.police.gov.bd)',
+                        'url'      => 'https://pcc.police.gov.bd',
+                        'note_bn'  => 'নিবন্ধন, আবেদন, শর্তাবলী, প্রয়োজনীয় ডকুমেন্টস ও ফি পরিশোধের নির্দেশনা এখানে।',
+                    ],
+                ],
+            ],
             // গ্রাম আদালত — bdlaws.minlaw.gov.bd আইন live-verified 2026-12-17।
             'gram-adalat' => [
                 'label_bn' => 'গ্রাম আদালত আইন ও সেবা',

@@ -136,6 +136,28 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // সুবর্ণ নাগরিক কার্ড (প্রতিবন্ধী পরিচয়পত্র) — dis.gov.bd +
+            // ২০১৩ সালের আইন ধারা ৩১ (bdlaws) live-verified 2026-12-17.
+            'suborno' => [
+                'label_bn' => 'সুবর্ণ নাগরিক কার্ড ও প্রতিবন্ধী নিবন্ধন',
+                'links' => [
+                    [
+                        'label_bn' => 'Disability Information System (DIS)',
+                        'url'      => 'https://www.dis.gov.bd',
+                        'note_bn'  => 'প্রতিবন্ধিতা শনাক্তকরণ জরিপ ও নিবন্ধনের তথ্যভান্ডার; অনলাইন আবেদন ও ফরম এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'সমাজসেবা অধিদপ্তর — প্রতিবন্ধিতা শনাক্তকরণ জরিপ কর্মসূচি',
+                        'url'      => 'https://dss.gov.bd/pages/static-pages/6922dd3f933eb65569e141b2',
+                        'note_bn'  => 'নিবন্ধন চলমান কার্যক্রম; ফরম সংগ্রহ ও জমা দেওয়ার সরকারি নির্দেশনা এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'প্রতিবন্ধী ব্যক্তির অধিকার ও সুরক্ষা আইন, ২০১৩ — ধারা ৩১',
+                        'url'      => 'https://bdlaws.minlaw.gov.bd/act-1126/section-43014.html',
+                        'note_bn'  => 'নিবন্ধন, পরিচয়পত্র, শুনানি ও ৩০ দিনে আপিলের আইনি বিধান এখানে।',
+                    ],
+                ],
+            ],
             // প্রত্যয়ন (অনলাইন সনদ) — prottoyon.gov.bd/faq
             // live-verified 2026-12-16 (full page fetch).
             'prottoyon' => [

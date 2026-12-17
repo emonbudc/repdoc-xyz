@@ -1,59 +1,6 @@
 <?php
-declare(strict_types=1);
-/** ONE-TIME seed — daily17 slot 20:00 police clearance certificate online abedon 2026-12-17. Token-guarded; stub after run. */
-if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1217-slot20') { http_response_code(404); exit('Not found'); }
-require_once dirname(__DIR__) . '/src/bootstrap.php';
-require_once dirname(__DIR__) . '/src/blog.php';
-if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
-if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
-if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
-blog_ensure_tables();
-$db = repdoc_db();
-if (!$db) { echo "NO DB\n"; exit; }
-$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
-$st->execute(['sarkari-seba']);
-$catId = (int) ($st->fetchColumn() ?: 0);
-echo "category sarkari-seba id=$catId\n";
-if ($catId === 0) exit;
-$postsJson = <<<'POSTS_JSON'
-[{"slug": "police-clearance-certificate-online-abedon", "title": "পুলিশ ক্লিয়ারেন্স সার্টিফিকেট অনলাইন আবেদন: ফি, কাগজপত্র ও নিয়ম", "excerpt": "pcc.police.gov.bd-তে পুলিশ ক্লিয়ারেন্স আবেদনের ধাপ, সরকারি ফি ১,৫০০ টাকা ও চালান কোড, সত্যায়িত পাসপোর্টের পাতাসহ প্রয়োজনীয় কাগজপত্র এবং সার্টিফিকেট সংগ্রহের নিয়ম।", "content_html": "<p>বিদেশে চাকরি, পড়াশোনা বা ভিসার আবেদনে পুলিশ ক্লিয়ারেন্স সার্টিফিকেট (Police Clearance Certificate) প্রায়ই লাগে। বাংলাদেশ পুলিশের অনলাইন পোর্টাল pcc.police.gov.bd থেকে নিজে বা অন্যের পক্ষে আবেদন করা যায় — থানায় গিয়ে ফরম জমা দেওয়ার দরকার নেই, তবে বর্তমান ঠিকানায় পুলিশ ভেরিফিকেশন হবে। কাদের লাগে, কী কাগজ লাগে, ফি কত ও কোন কোডে চালান করতে হয়, ধাপে ধাপে আবেদন — সব তথ্য অফিসিয়াল পোর্টাল থেকে যাচাই করে তুলে ধরা হলো।</p>\n<h2>এক নজরে</h2>\n<table><tr><th>বিষয়</th><th>তথ্য</th></tr><tr><td>আবেদনের ওয়েবসাইট</td><td>pcc.police.gov.bd (বাংলাদেশ পুলিশের অফিসিয়াল পোর্টাল)</td></tr><tr><td>সরকারি ফি</td><td>১,৫০০ টাকা</td></tr><tr><td>চালান কোড</td><td>১-৭৩০১-০০০১-২৬৮১ (বাংলাদেশ ব্যাংক বা সোনালী ব্যাংকের যেকোনো শাখা)</td></tr><tr><td>কার্ডে পেমেন্ট</td><td>অনলাইনে ক্রেডিট/ডেবিট কার্ডে, প্রযোজ্য ক্ষেত্রে সার্ভিস চার্জসহ</td></tr><tr><td>পাসপোর্টের মেয়াদ</td><td>কমপক্ষে ৩ মাস মেয়াদ থাকতে হবে</td></tr><tr><td>ভেরিফিকেশন</td><td>বর্তমান ঠিকানার জেলা বা মেট্রোপলিটন এলাকায় পুলিশ ভেরিফিকেশন</td></tr></table>\n<h2>কারা এই অনলাইন সিস্টেমে আবেদন করবেন</h2>\n<p>পোর্টালের শর্তাবলী অনুযায়ী, বিদেশগামী বা প্রবাসী বাংলাদেশি নাগরিক এবং বাংলাদেশে বসবাস করে স্বদেশে/বিদেশে প্রত্যাবর্তনকারী বিদেশি নাগরিকদের পুলিশ ক্লিয়ারেন্স এই অনলাইন সিস্টেমের মাধ্যমে ইস্যু করা হয়।</p>\n<p><strong>খেয়াল করুন:</strong> বাংলাদেশের ভেতরে চাকরি বা অন্য কাজে পুলিশ ক্লিয়ারেন্স লাগলে অনলাইন পোর্টাল নয় — নিজ জেলার ডিএসবি অফিসে, আর ঠিকানা মেট্রোপলিটন এলাকায় হলে সিটি এসবি অফিসে যোগাযোগ করতে হবে।</p>\n<h2>আবেদনের শর্ত</h2>\n<ul><li>আবেদনকারীর কমপক্ষে ৩ মাস মেয়াদ সম্পন্ন পাসপোর্ট থাকতে হবে।</li><li>বর্তমান ঠিকানা হিসেবে পাসপোর্টে উল্লিখিত স্থায়ী কিংবা জরুরি ঠিকানার যেকোনো একটি ব্যবহার করতে হবে এবং আবেদনকারীকে অবশ্যই ওই ঠিকানার বাসিন্দা হতে হবে।</li><li>মেশিন রিডেবল পাসপোর্টে ঠিকানা উল্লেখ না থাকলে ঠিকানার প্রমাণ হিসেবে জাতীয় পরিচয়পত্র, জন্ম নিবন্ধন সনদ বা স্থানীয় ওয়ার্ড কাউন্সিলরের সনদপত্রের ফটোকপি প্রথম শ্রেণীর সরকারি গেজেটেড কর্মকর্তা দ্বারা সত্যায়িত করে দাখিল করতে হবে।</li><li>বিদেশে অবস্থানকারী বাংলাদেশি পাসপোর্টধারীর ক্ষেত্রে সংশ্লিষ্ট দেশে বাংলাদেশ দূতাবাস/হাইকমিশন কর্তৃক পাসপোর্টের তথ্য পাতার সত্যায়িত কপি আবেদনের সঙ্গে দাখিল করতে হবে।</li><li>বাংলাদেশ ছাড়া অন্য দেশ থেকে পাসপোর্ট ইস্যু/রি-ইস্যু করানো প্রবাসী বাংলাদেশে এসে ক্লিয়ারেন্স নিতে চাইলে সর্বশেষ অ্যারাইভাল (Arrival) সিলসম্বলিত পৃষ্ঠার স্ক্যান কপি আপলোড করতে হবে।</li></ul>\n<h2>প্রয়োজনীয় কাগজপত্র</h2>\n<ol><li>অনলাইনে যথাযথভাবে পূরণকৃত আবেদনপত্র।</li><li>প্রথম শ্রেণীর গেজেটেড কর্মকর্তা দ্বারা সত্যায়িত পাসপোর্টের তথ্য পাতার স্ক্যান কপি। বিদেশে অবস্থানকারী বাংলাদেশির ক্ষেত্রে সংশ্লিষ্ট দেশে বাংলাদেশ দূতাবাস কর্তৃক সত্যায়িত কপি; বিদেশি নাগরিকের ক্ষেত্রে নিজ দেশের জাস্টিস অব পিস (Justice of Peace) কর্তৃক সত্যায়িত কপি।</li><li>ফি পরিশোধের প্রমাণ — ট্রেজারি চালান অথবা অনলাইন কার্ড পেমেন্ট (নিচে বিস্তারিত)।</li></ol>\n<h2>ফি কত, কীভাবে দেবেন</h2>\n<p>সরকারি ফি <strong>১,৫০০ (এক হাজার পাঁচশত) টাকা</strong>। দুইভাবে দেওয়া যায়:</p>\n<ul><li><strong>ট্রেজারি চালান:</strong> বাংলাদেশ ব্যাংক বা সোনালী ব্যাংকের যেকোনো শাখা থেকে <strong>১-৭৩০১-০০০১-২৬৮১</strong> কোডে চালান করুন।</li><li><strong>অনলাইন কার্ড:</strong> পোর্টালেই ক্রেডিট/ডেবিট কার্ডে পরিশোধ করা যায়; প্রযোজ্য ক্ষেত্রে নির্ধারিত সার্ভিস চার্জ যোগ হবে।</li></ul>\n<p>পুরোনো ওয়েবসাইট বা ভিডিওতে কম ফি বা ভিন্ন চালান কোড দেখলে বিভ্রান্ত হবেন না — চালান করার আগে পোর্টালের নির্দেশনায় ফি ও কোড মিলিয়ে নিন।</p>\n<h2>অনলাইনে আবেদনের ধাপ</h2>\n<ol><li><strong>নিবন্ধন:</strong> pcc.police.gov.bd-তে নিবন্ধন করে অ্যাকাউন্ট খুলুন। নিবন্ধিত যেকেউ নিজের জন্য অথবা অন্যের পক্ষে আবেদন করতে পারবেন।</li><li><strong>লগইন ও ফরম:</strong> লগইন করে Apply মেনুতে ক্লিক করে আবেদনপত্র পূরণ করুন।</li><li><strong>ব্যক্তিগত তথ্য ও ঠিকানা:</strong> ফরমের প্রথম ধাপে ব্যক্তিগত বিস্তারিত তথ্য, দ্বিতীয় ধাপে বর্তমান ও স্থায়ী ঠিকানা দিন। বর্তমান ঠিকানা যে জেলা বা মেট্রোপলিটন এলাকায়, সেখানেই পুলিশ ভেরিফিকেশন সম্পন্ন হবে — ঠিকানা নির্ভুল দেওয়া সবচেয়ে জরুরি।</li><li><strong>ডকুমেন্ট আপলোড:</strong> তৃতীয় ধাপে প্রয়োজনীয় ডকুমেন্টের স্ক্যান কপি আপলোড করুন।</li><li><strong>যাচাই ও সাবমিট:</strong> চতুর্থ ধাপে সব তথ্য দেখানো হবে। ভুল থাকলে আগের ধাপে ফিরে ঠিক করুন — সাবমিট করার পর আর কোনো পরিবর্তনের সুযোগ থাকবে না।</li><li><strong>ফি পরিশোধ:</strong> চালানের মাধ্যমে ফি পরিশোধের উপায় ও পরবর্তী করণীয় সম্পর্কে পোর্টালের নির্দেশনা অনুসরণ করুন।</li></ol>\n<p>পাসওয়ার্ড ভুলে গেলে নিবন্ধিত মোবাইল থেকে PCC PR লিখে স্পেস দিয়ে নিবন্ধিত মোবাইল নম্বর 26969 নম্বরে SMS পাঠালে ফিরতি SMS-এ নতুন পাসওয়ার্ড পাওয়া যাবে — পোর্টালে এ নির্দেশনাই দেওয়া আছে।</p>\n<h2>সার্টিফিকেট সংগ্রহ</h2>\n<ul><li>ডেলিভারি নিতে প্রার্থীর পাসপোর্টের কপি অথবা আবেদনের কপি সঙ্গে নিয়ে আসতে হবে।</li><li>প্রবাসী আবেদনকারী অন্য কারো মাধ্যমে সনদ সংগ্রহ করতে চাইলে সংগ্রহকারীর নাম ও জাতীয় পরিচয়পত্রের নম্বর উল্লেখ করে সত্যায়িত অনুমতিপত্র (Authorization Letter) আবেদনের সঙ্গে আপলোড করতে হবে। স্থানীয় আবেদনকারীর ক্ষেত্রেও সংগ্রহকারীকে অনুরূপ অনুমতিপত্রসহ পাঠাতে হবে।</li><li>প্রার্থী বিদেশে থাকলে সংশ্লিষ্ট দূতাবাস কর্তৃক সত্যায়িত বা জাস্টিস অব পিস কর্তৃক সত্যায়িত অথরাইজেশন লেটার আনতে হবে।</li></ul>\n<h2>সাধারণ ভুল</h2>\n<ul><li><strong>দেশের ভেতরের চাকরির জন্য অনলাইনে আবেদন:</strong> দেশের ভেতরের প্রয়োজনে জেলা ডিএসবি বা সিটি এসবি অফিস — অনলাইন সিস্টেম বিদেশগামী/প্রবাসীদের জন্য।</li><li><strong>পাসপোর্টের ঠিকানার সঙ্গে না মেলা বর্তমান ঠিকানা:</strong> বর্তমান ঠিকানা পাসপোর্টের স্থায়ী বা জরুরি ঠিকানার একটি হতে হবে এবং সেখানকার বাসিন্দা হতে হবে, নইলে ভেরিফিকেশনে আটকাবে।</li><li><strong>সত্যায়ন ছাড়া পাসপোর্টের পাতা আপলোড:</strong> তথ্য পাতার স্ক্যান কপি প্রথম শ্রেণীর গেজেটেড কর্মকর্তা দ্বারা সত্যায়িত হতে হবে।</li><li><strong>পুরোনো ফি/কোডে চালান:</strong> ফি ১,৫০০ টাকা, কোড ১-৭৩০১-০০০১-২৬৮১ — চালানের আগে পোর্টালে মিলিয়ে নিন।</li><li><strong>সাবমিটের পর ভুল ধরা:</strong> সাবমিটের পর তথ্য বদলানো যায় না; চতুর্থ ধাপের সারসংক্ষেপ মনোযোগ দিয়ে মেলান।</li></ul>\n<h2>সাধারণ প্রশ্ন (FAQ)</h2>\n<div class=\"blog-faq\"><details open><summary>১. পুলিশ ক্লিয়ারেন্সের ফি কত?</summary><p>সরকারি ফি ১,৫০০ টাকা। বাংলাদেশ ব্যাংক বা সোনালী ব্যাংকে ১-৭৩০১-০০০১-২৬৮১ কোডে ট্রেজারি চালান, অথবা অনলাইনে ক্রেডিট/ডেবিট কার্ডে (প্রযোজ্য ক্ষেত্রে সার্ভিস চার্জসহ) দেওয়া যায়।</p></details><details><summary>২. অন্যের পক্ষে আবেদন করা যাবে কি?</summary><p>হ্যাঁ। পোর্টালে নিবন্ধন করে যেকেউ নিজের জন্য অথবা অন্যের পক্ষে আবেদন করতে পারবেন। তবে সনদ সংগ্রহের সময় অনুমতিপত্রের শর্ত প্রযোজ্য হবে।</p></details><details><summary>৩. দেশের ভেতরে চাকরির জন্য ক্লিয়ারেন্স লাগলে কী করব?</summary><p>অনলাইন পোর্টাল নয় — নিজ জেলার ডিএসবি অফিসে যোগাযোগ করুন; ঠিকানা মেট্রোপলিটন এলাকায় হলে সিটি এসবি অফিসে যান।</p></details><details><summary>৪. পাসপোর্টে ঠিকানা না থাকলে কী লাগবে?</summary><p>ঠিকানার প্রমাণ হিসেবে জাতীয় পরিচয়পত্র, জন্ম নিবন্ধন সনদ বা ওয়ার্ড কাউন্সিলরের সনদপত্রের ফটোকপি প্রথম শ্রেণীর সরকারি গেজেটেড কর্মকর্তা দ্বারা সত্যায়িত করে দাখিল করতে হবে।</p></details><details><summary>৫. সাবমিটের পর তথ্য ভুল হলে ঠিক করা যাবে কি?</summary><p>না। চতুর্থ ধাপে সাবমিট করার পর আর পরিবর্তনের সুযোগ থাকে না, তাই সাবমিটের আগে সারসংক্ষেপ যাচাই করুন।</p></details></div>\n<h2>তথ্যসূত্র</h2>\n<ul><li>বাংলাদেশ পুলিশের অনলাইন পুলিশ ক্লিয়ারেন্স পোর্টাল — শর্তাবলী, প্রয়োজনীয় ডকুমেন্টস ও আবেদনের নিয়মাবলী (pcc.police.gov.bd)</li></ul>\n<p>তথ্য যাচাই করা হয়েছে ১৭ ডিসেম্বর ২০২৬। ফি, কোড বা নিয়ম বদলাতে পারে — আবেদনের আগে অফিসিয়াল পোর্টালে সর্বশেষ নির্দেশনা মিলিয়ে নিন।</p>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/e-passport-online-abedon-guide/\">ই-পাসপোর্ট অনলাইন আবেদনের নিয়ম</a></li><li><a href=\"/blogs/nagorik-sonod-charitrik-sonod-pawar-niyom/\">নাগরিক ও চারিত্রিক সনদ পাওয়ার নিয়ম</a></li><li><a href=\"/blogs/category/sarkari-seba/\">এই ক্যাটাগরির সব গাইড</a></li></ul>", "cover_image": "blogs/uploads/45-police-clearance-cover.webp", "cover_alt": "পুলিশ ক্লিয়ারেন্স সার্টিফিকেট অনলাইন আবেদন গাইডের কভার", "cat": "sarkari-seba", "status": "published", "featured": 0, "meta_title": "পুলিশ ক্লিয়ারেন্স সার্টিফিকেট অনলাইন আবেদন: ফি ও নিয়ম | Repdoc", "meta_desc": "পুলিশ ক্লিয়ারেন্স ফি ১,৫০০ টাকা, চালান কোড ১-৭৩০১-০০০১-২৬৮১, প্রয়োজনীয় কাগজপত্র ও pcc.police.gov.bd-তে ধাপে ধাপে আবেদনের নিয়ম।", "official_topic": "police", "related_tool_label": "", "related_tool_url": "", "tags": "পুলিশ ক্লিয়ারেন্স, পুলিশ ক্লিয়ারেন্স সার্টিফিকেট, PCC, অনলাইন আবেদন", "related": ["e-passport-online-abedon-guide", "nagorik-sonod-charitrik-sonod-pawar-niyom", "driving-license-online-abedon-niyom", "tin-certificate-online-khola-ereturn-guide", "nid-boyosh-songshodhon-kagojpotro-guide"]}]
-POSTS_JSON;
-$posts = json_decode($postsJson, true);
-if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
-$urls = [];
-foreach ($posts as $p) {
-    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
-    if (empty($p['official_topic'])) unset($p['official_topic']);
-    $p['category_id'] = $catId;
-    $p['published_at'] = date('Y-m-d H:i:s');
-    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
-    $st->execute([$p['slug']]);
-    $existing = (int) ($st->fetchColumn() ?: 0);
-    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
-    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
-    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
-    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
-    foreach ($related as $slug) {
-        $post = blog_post_by_slug($slug, true);
-        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
-        $c = (string) $post['content_html'];
-        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
-        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
-        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
-        if ($pos !== false) {
-            $ulEnd = strpos($c, '</ul>', $pos);
-            if ($ulEnd === false) continue;
-            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
-        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
-        $d = $post; unset($d['cat_slug'], $d['cat_name']);
-        $d['content_html'] = $c;
-        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
-        $saved = blog_admin_save_post($d, (int) $post['id']);
-        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
-        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
-    }
-}
-$urls[] = repdoc_canonical('blogs/category/sarkari-seba/');
-$urls[] = repdoc_canonical('blogs/');
-$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
-echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";
+// One-time seed (daily17 slot 20 police clearance certificate online abedon, 2026-12-17) —
+// already run live (id 84); this stub replaces it because deploys never
+// propagate deletions.
+http_response_code(404);
+exit('Not found');

@@ -199,6 +199,28 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বিবাহ নিবন্ধন — bdlaws আইন (ধারা ৩/৫/৯/১২/১৩) +
+            // lawjusticediv.gov.bd + lgd.gov.bd live-verified 2026-12-18।
+            'bibaho' => [
+                'label_bn' => 'বিবাহ নিবন্ধন ও কাবিননামা',
+                'links' => [
+                    [
+                        'label_bn' => 'মুসলিম বিবাহ ও তালাক (নিবন্ধন) আইন, ১৯৭৪ (bdlaws)',
+                        'url'      => 'https://bdlaws.minlaw.gov.bd/act-print-476.html',
+                        'note_bn'  => 'নিবন্ধনের বাধ্যবাধকতা, ৩০ দিনে জানানো, প্রথম সত্যায়িত কপি বিনা ফিতে ও নকল তোলার বিধান এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'আইন ও বিচার বিভাগ',
+                        'url'      => 'https://lawjusticediv.gov.bd',
+                        'note_bn'  => 'নিকাহ রেজিস্ট্রার লাইসেন্স ও বিবাহ নিবন্ধন বিধিমালা সংক্রান্ত নির্দেশনা এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'স্থানীয় সরকার বিভাগ',
+                        'url'      => 'https://lgd.gov.bd',
+                        'note_bn'  => 'ইউনিয়ন পরিষদ ও স্থানীয় সরকার সেবা সংক্রান্ত তথ্য এখানে।',
+                    ],
+                ],
+            ],
             // গ্রাম আদালত — bdlaws.minlaw.gov.bd আইন live-verified 2026-12-17।
             'gram-adalat' => [
                 'label_bn' => 'গ্রাম আদালত আইন ও সেবা',

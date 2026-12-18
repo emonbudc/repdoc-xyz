@@ -96,6 +96,29 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // কৃষক কার্ড ও সার-বীজ ভর্তুকি — moa.gov.bd + socialprotection
+            // Krishok-Card তথ্যপত্র live-verified 2026-12-18 (dae.gov.bd
+            // এই নেটওয়ার্ক থেকে পৌঁছানো যায়নি, তাই বাদ).
+            'krishi' => [
+                'label_bn' => 'কৃষক কার্ড ও কৃষি সহায়তা',
+                'links' => [
+                    [
+                        'label_bn' => 'কৃষি মন্ত্রণালয়',
+                        'url'      => 'https://moa.gov.bd',
+                        'note_bn'  => 'কৃষক কার্ড, সার-বীজ ভর্তুকি ও প্রণোদনা কর্মসূচির বিজ্ঞপ্তি এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'কৃষক কার্ড সংক্রান্ত সরকারি তথ্যপত্র',
+                        'url'      => 'https://socialprotection.gov.bd/wp-content/uploads/2026/04/Krishok-Card.pdf',
+                        'note_bn'  => 'কৃষকের শ্রেণি ও উপকরণ সহায়তার সরকারি তথ্য এই তথ্যপত্রে দেওয়া আছে।',
+                    ],
+                    [
+                        'label_bn' => 'সামাজিক সুরক্ষা কর্মসূচি (ক্যাবিনেট বিভাগ)',
+                        'url'      => 'https://socialprotection.gov.bd',
+                        'note_bn'  => 'সামাজিক সুরক্ষা কর্মসূচির জাতীয় তথ্য ও নথি এখানে পাওয়া যায়।',
+                    ],
+                ],
+            ],
             // ভাতা কর্মসূচি (সমাজসেবা অধিদপ্তর) — dss.gov.bd কর্মসূচি পাতা
             // + dss.bhata.gov.bd আবেদন পোর্টাল live-verified 2026-12-16.
             'bhata' => [

@@ -30,6 +30,11 @@ if (!function_exists('repdoc_official_links_registry')) {
                 'label_bn' => 'সরকারি চাকরি ও যোগদান',
                 'links' => [
                     [
+                        'label_bn' => 'টেলিটক অলজবস পোর্টাল (alljobs.teletalk.com.bd)',
+                        'url'      => 'https://alljobs.teletalk.com.bd/',
+                        'note_bn'  => 'চলমান সরকারি নিয়োগ বিজ্ঞপ্তি ও অনলাইন আবেদনের অফিসিয়াল মাধ্যম (live-verified 2026-12-18)।',
+                    ],
+                    [
                         'label_bn' => 'জনপ্রশাসন মন্ত্রণালয়',
                         'url'      => 'https://mopa.gov.bd',
                         'note_bn'  => 'সরকারি চাকরির বিধি, পরিপত্র ও নিয়োগ সংক্রান্ত নির্দেশনা এখানে প্রকাশিত হয়।',

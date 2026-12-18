@@ -198,12 +198,6 @@ repdoc_jsonld_subscription_product();
 
     <div class="side-stack">
       <article class="card card-hover mini">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="icon-box ib-blue"><span class="material-icons">mark_email_unread</span></span><span class="tag tag-new"><span class="material-icons" style="font-size:13px">fiber_new</span> নতুন</span></div>
-        <h2 class="mini-h">Temp Mail</h2>
-        <p>নিজের নামে টেম্পোরারি ইমেইল — OTP সহ লাইভ ইনবক্স, অটো-রিফ্রেশে।</p>
-        <a class="link" href="/temp-mail/">ইমেইল তৈরি করুন <span class="material-icons">arrow_forward</span></a>
-      </article>
-      <article class="card card-hover mini">
         <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="icon-box ib-navy"><span class="material-icons">android</span></span><span class="tag tag-free">ফ্রি</span></div>
         <h2 class="mini-h">Android অ্যাপ</h2>
         <p>ফোন থেকেই সব টুল হাতের কাছে। হালকা অ্যাপ — সাইজ মাত্র <b class="lat">২.৮ MB</b>।</p>
@@ -676,14 +670,6 @@ repdoc_jsonld_subscription_product();
       <a class="ha-pdf-card" href="/pdf-tools/unlock/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/unlock.webp" alt="PDF আনলক করার ছবি" loading="lazy"></span><b>PDF আনলক</b></a>
       <a class="ha-pdf-card" href="/pdf-tools/protect/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/protect.webp" alt="পাসওয়ার্ড দিয়ে PDF প্রোটেক্ট করার ছবি" loading="lazy"></span><b>PDF প্রোটেক্ট</b></a>
     </div>
-  </section>
-
-  <!-- TEMP MAIL -->
-  <section class="ha-sec" id="temp-mail">
-    <div class="sec-head">
-      <div><h2>Temp Mail</h2><p>সাইনআপ আর OTP-র জন্য ফ্রি টেম্পরারি ইমেইল — নিজের পছন্দের নামে ডিসপোজেবল অ্যাড্রেস বানান, আসল ইমেইল ঠিকানা গোপন রাখুন। লগইন লাগবে না।</p></div>
-    </div>
-    <a class="ha-pdf-hub" href="/temp-mail/"><div><b>টেম্পরারি ইনবক্স খুলুন</b><br><span>কাস্টম নামে অ্যাড্রেস · অটো-রিফ্রেশ ইনবক্স · OTP কোড আলাদা করে দেখায়</span></div><em>ইনবক্স খুলুন →</em></a>
   </section>
 
 <?php [$__blogLatest] = blog_posts_query(1, 3); if ($__blogLatest): ?>

@@ -503,6 +503,29 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বিদ্যুৎ বিল ও মিটার — powerdivision.gov.bd HTTP 200
+            // 2026-12-18 (curl); reb.gov.bd + nesco.gov.bd verified by
+            // full page fetch same day (curl unreachable from here).
+            'biddut' => [
+                'label_bn' => 'বিদ্যুৎ বিল ও মিটার সেবা',
+                'links' => [
+                    [
+                        'label_bn' => 'বিদ্যুৎ বিভাগ',
+                        'url'      => 'https://powerdivision.gov.bd',
+                        'note_bn'  => 'বিদ্যুৎ খাতের নীতি, নোটিশ ও কল সেন্টার সংক্রান্ত অফিসিয়াল তথ্য এখানে পাবেন।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ পল্লী বিদ্যুতায়ন বোর্ড',
+                        'url'      => 'https://www.reb.gov.bd',
+                        'note_bn'  => 'পল্লীবিদ্যুৎ সেবা অ্যাপ ও অনলাইনে বিল পরিশোধ সেবার তথ্য এখানে রয়েছে।',
+                    ],
+                    [
+                        'label_bn' => 'নেসকো (রাজশাহী ও রংপুর বিভাগ)',
+                        'url'      => 'https://nesco.gov.bd',
+                        'note_bn'  => 'নেসকো এলাকার গ্রাহক সেবা ও স্মার্ট প্রি-পেমেন্ট মিটার সংক্রান্ত তথ্য।',
+                    ],
+                ],
+            ],
         ];
     }
 }

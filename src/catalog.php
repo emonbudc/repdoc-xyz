@@ -436,7 +436,7 @@ if (!function_exists('repdoc_catalog_footer')) {
 
             <div class="footer-base">
                 <div class="container footer-base-inner">
-                    <p>&copy; <?= e($year) ?> Repdoc. সর্বস্বত্ব সংরক্ষিত।</p>
+                    <p>&copy; <?= e($year) ?> Repdoc. সর্বস্বত্ব সংরক্ষিত। তৈরি করেছেন <a href="https://udcemon.me/" rel="author" target="_blank">মোঃ আব্দুল্লাহ আল ইমন</a></p>
                     <a class="back-top" href="#top">
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
                         <span>উপরে যান</span>

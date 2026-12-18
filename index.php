@@ -800,6 +800,7 @@ repdoc_jsonld_subscription_product();
     </div>
     <div class="foot-note">
       <span>© ২০২৬ Repdoc।</span>
+      <span>তৈরি করেছেন <a href="https://udcemon.me/" rel="author" target="_blank">মোঃ আব্দুল্লাহ আল ইমন</a></span>
       <span>বগুড়া, বাংলাদেশ</span>
     </div>
   </div>

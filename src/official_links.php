@@ -199,6 +199,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ইউপি হোল্ডিং ট্যাক্স — lgd.gov.bd + সরকারি ইউনিয়ন ওয়েবসাইটের
+            // কর আরোপ ও আদায় পদ্ধতি live-verified HTTP 200, 2026-12-18।
+            'holding-tax' => [
+                'label_bn' => 'ইউনিয়ন পরিষদ হোল্ডিং ট্যাক্স',
+                'links' => [
+                    [
+                        'label_bn' => 'স্থানীয় সরকার বিভাগ (lgd.gov.bd)',
+                        'url'      => 'https://lgd.gov.bd/',
+                        'note_bn'  => 'ইউনিয়ন পরিষদসহ স্থানীয় সরকার প্রতিষ্ঠানের নীতি ও নির্দেশনার সরকারি উৎস।',
+                    ],
+                    [
+                        'label_bn' => 'ইউনিয়ন পরিষদের কর আরোপ ও আদায় পদ্ধতি (সরকারি ইউনিয়ন ওয়েবসাইট)',
+                        'url'      => 'https://baksimoilup.rajshahi.gov.bd/pages/static-pages/697f8d9735ce18e1c06bde61',
+                        'note_bn'  => 'ঘরবাড়ির বার্ষিক মূল্যের সর্বোচ্চ ৭% হার, ফরম নং-১০ রশিদ ও রেয়াতের বিধান এখানে।',
+                    ],
+                ],
+            ],
             // বিবাহ নিবন্ধন — bdlaws আইন (ধারা ৩/৫/৯/১২/১৩) +
             // lawjusticediv.gov.bd + lgd.gov.bd live-verified 2026-12-18।
             'bibaho' => [

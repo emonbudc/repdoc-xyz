@@ -531,6 +531,18 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // সিম নিবন্ধন যাচাই — neir.btrc.gov.bd HTTP 200 ও *16001#
+            // নির্দেশনা পেজে যাচাইকৃত 2026-12-19 (curl)।
+            'btrc' => [
+                'label_bn' => 'সিম নিবন্ধন ও মোবাইল যাচাই (BTRC)',
+                'links' => [
+                    [
+                        'label_bn' => 'BTRC NEIR পোর্টাল (neir.btrc.gov.bd)',
+                        'url'      => 'https://neir.btrc.gov.bd/',
+                        'note_bn'  => 'NID-র বিপরীতে নিবন্ধিত নম্বর যাচাই (*16001#) ও IMEI যাচাইয়ের অফিসিয়াল নির্দেশনা এখানে রয়েছে।',
+                    ],
+                ],
+            ],
         ];
     }
 }

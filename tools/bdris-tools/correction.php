@@ -3406,7 +3406,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 <script src="assets/bd-csrf.js?v=1"></script>
 <script src="assets/claude-draft.js?v=7"></script>
 <script src="assets/bdris-drafts.js?v=4"></script>
-<script src="assets/user-villages.js?v=4"></script>
+<script src="assets/user-villages.js?v=5"></script>
 <script>
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
@@ -4904,6 +4904,7 @@ function cpAfBuildFields(p,currents){
             });
         });
         if (typeof window.cpInitRelay === 'function') window.cpInitRelay();
+        initUserVillages();
     }
 
 
@@ -5216,10 +5217,17 @@ function cpAfBuildFields(p,currents){
         });
     }
 
-    if (window.UserVillages) {
+    /* Saved-village dropdown: init() calls this on first load AND
+       after every refreshApp #cpApp swap (search, captcha refresh,
+       draft open, restart) — the swap replaces the mount with an
+       empty div, so without re-init the dropdown never comes back
+       for non-Balua offices. Token: freshest from the BdCsrf store,
+       falling back to the page-embedded one. */
+    function initUserVillages() {
+        if (!window.UserVillages) return;
         UserVillages.init({
             mountId: 'userVillagesMount', selectId: 'userVillageSelect',
-            csrf: <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
+            csrf: (window.BdCsrf && BdCsrf.get()) || <?php echo json_encode(csrf_token(), JSON_UNESCAPED_UNICODE); ?>,
             toast: function (m, e) { cpToast(m, e); },
             getOffice: function () { var s = document.getElementById('cpOfficeSelect'); return s ? Number(s.value) || 1356 : 1356; },
             getWardNo: function () { var s = document.getElementById('birthPlaceWard'); var o = s && s.options[s.selectedIndex]; return o ? Number(o.dataset.no || 0) : 0; },

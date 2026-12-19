@@ -14,7 +14,7 @@
   }
 
   var cfg = null, villages = [], loadedOffice = 0, busy = false;
-  var lastAppliedId = 0, pendingAutoWard = 0;
+  var lastAppliedId = 0, pendingAutoWard = 0, initCount = 0;
 
   function toast(m, e) { if (cfg && cfg.toast) cfg.toast(m, !!e); }
   function el(id) { return document.getElementById(id); }
@@ -26,18 +26,32 @@
     e.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  function api(action, data) {
+  /* Token from the shared BdCsrf store at call time (see bd-csrf.js):
+     Repdoc tokens are single-use and rotate on every verified
+     request, so the cfg.csrf frozen at init dies after a couple of
+     autosave/draft calls — and on the correction form the whole
+     #cpApp swap re-inits this module long after page load. Adopt
+     each fresh token back into the store, and on a CSRF failure
+     silently refresh + retry exactly once (the action never ran
+     server-side, so the retry cannot duplicate it). */
+  function api(action, data, retried) {
     var fd = new FormData();
-    fd.set('csrf_token', cfg.csrf);
+    fd.set('csrf_token', (window.BdCsrf && window.BdCsrf.get()) || cfg.csrf);
     Object.keys(data || {}).forEach(function (k) { fd.set(k, data[k]); });
     return fetch('villages.php?action=' + encodeURIComponent(action), {
       method: 'POST', headers: { 'Accept': 'application/json' }, body: fd
     }).then(function (r) {
       var fresh = r.headers.get('X-CSRF-Token');
       if (fresh) cfg.csrf = fresh;
+      if (window.BdCsrf) window.BdCsrf.adoptResponse(r);
       return r.json().catch(function () { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি'); })
         .then(function (j) {
-          if (!r.ok || !j.ok) throw new Error(j.message || 'অনুরোধ ব্যর্থ হয়েছে');
+          if (!r.ok || !j.ok) {
+            if (j.code === 'csrf' && !retried && window.BdCsrf) {
+              return window.BdCsrf.refresh().then(function () { return api(action, data, true); });
+            }
+            throw new Error(j.message || 'অনুরোধ ব্যর্থ হয়েছে');
+          }
           return j;
         });
     });
@@ -125,6 +139,19 @@
     });
   }
 
+  /* After a correction-form page swap the ward may already be chosen
+     while the village fields are still empty: then a single saved
+     village for that ward auto-selects + fills, same as picking the
+     ward by hand. Fields already filled (searched record / draft)
+     are never overwritten — paint() just reflects the match. */
+  function shouldAuto() {
+    // Re-init only (correction page swap): first load keeps the
+    // long-standing no-auto-fill behaviour on both forms.
+    if (initCount < 2 || !wardNo()) return false;
+    var bnField = cfg.fields && el(cfg.fields.villageBn);
+    return !bnField || !bnField.value.trim();
+  }
+
   function refresh(force) {
     var office = Number(cfg.getOffice()) || 0;
     var mount = el(cfg.mountId);
@@ -132,11 +159,11 @@
     var show = office > 0 && office !== 1356;
     mount.style.display = show ? '' : 'none';
     if (!show) return;
-    if (!force && loadedOffice === office) { paint(); return; }
+    if (!force && loadedOffice === office) { paint(shouldAuto()); return; }
     loadedOffice = office;
     api('list', { office_id: String(office) }).then(function (j) {
       villages = j.villages || [];
-      var auto = pendingAutoWard && pendingAutoWard === wardNo();
+      var auto = (pendingAutoWard && pendingAutoWard === wardNo()) || shouldAuto();
       pendingAutoWard = 0;
       paint(auto);
     }).catch(function (e) { toast(e.message, true); });
@@ -288,9 +315,29 @@
     });
   }
 
+  /* Bind to the current mount's elements. On the correction form
+     every #cpApp swap discards these nodes, so init() re-runs this
+     against the fresh DOM each time. */
+  function bindMount() {
+    el(cfg.selectId).addEventListener('change', function () { lastAppliedId = 0; applySelected(); });
+    el('uvSettingsBtn').addEventListener('click', openManager);
+    if (cfg.wardWatchId) {
+      var wardEl = el(cfg.wardWatchId);
+      if (wardEl) wardEl.addEventListener('change', function () { setTimeout(onWardChange, 0); });
+    }
+    (cfg.watchIds || []).forEach(function (id) {
+      var e = el(id);
+      if (e) e.addEventListener('change', function () { setTimeout(function () { refresh(false); }, 0); });
+    });
+  }
+
   window.UserVillages = {
     init: function (config) {
       cfg = config;
+      initCount++;
+      // New mount = new DOM (correction #cpApp swap): forget what was
+      // applied to the discarded fields so auto-fill can run again.
+      lastAppliedId = 0;
       var mount = el(cfg.mountId);
       if (!mount) return;
       mount.innerHTML =
@@ -299,7 +346,14 @@
         '<select id="' + cfg.selectId + '" aria-label="সংরক্ষিত গ্রাম" disabled><option value="">আগে ওয়ার্ড নির্বাচন করুন</option></select></label>' +
         '<button type="button" class="uv-settings-btn" id="uvSettingsBtn" aria-label="গ্রাম সেটিংস — গ্রাম যোগ, সম্পাদনা ও মুছুন" title="গ্রাম সেটিংস"><span class="mi" aria-hidden="true">settings</span></button>' +
         '</div>';
+      // Re-init after a page swap must not stack duplicate styles.
+      if (document.getElementById('uvStyles')) {
+        bindMount();
+        refresh(false);
+        return;
+      }
       var style = document.createElement('style');
+      style.id = 'uvStyles';
       style.textContent =
         '.uv-bar{display:flex;gap:8px;align-items:stretch}' +
         '.uv-select{flex:1;min-width:0}' +
@@ -316,16 +370,7 @@
         '.uv-icon-btn:focus-visible{outline:3px solid var(--bd-blue,#1e4fe0);outline-offset:2px}' +
         '.uv-danger{color:#b3261e}';
       document.head.appendChild(style);
-      el(cfg.selectId).addEventListener('change', function () { lastAppliedId = 0; applySelected(); });
-      el('uvSettingsBtn').addEventListener('click', openManager);
-      if (cfg.wardWatchId) {
-        var wardEl = el(cfg.wardWatchId);
-        if (wardEl) wardEl.addEventListener('change', function () { setTimeout(onWardChange, 0); });
-      }
-      (cfg.watchIds || []).forEach(function (id) {
-        var e = el(id);
-        if (e) e.addEventListener('change', function () { setTimeout(function () { refresh(false); }, 0); });
-      });
+      bindMount();
       refresh(false);
     },
     refresh: function () { refresh(true); }

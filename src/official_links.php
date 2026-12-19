@@ -579,6 +579,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // সরকারি ছুটি — mopa.gov.bd + bangladesh.gov.bd live-verified
+            // HTTP 200, 2026-12-19 (curl).
+            'chuti' => [
+                'label_bn' => 'সরকারি ছুটি ও প্রজ্ঞাপন',
+                'links' => [
+                    [
+                        'label_bn' => 'জনপ্রশাসন মন্ত্রণালয়',
+                        'url'      => 'https://mopa.gov.bd',
+                        'note_bn'  => 'সরকারি ছুটির তালিকার প্রজ্ঞাপন ও সংশ্লিষ্ট পরিপত্র এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ জাতীয় তথ্য বাতায়ন',
+                        'url'      => 'https://bangladesh.gov.bd',
+                        'note_bn'  => 'সরকারি তথ্য, দিবস ও ছুটি সংক্রান্ত ঘোষণা যাচাইয়ের জাতীয় পোর্টাল।',
+                    ],
+                ],
+            ],
         ];
     }
 }

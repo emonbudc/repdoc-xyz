@@ -561,6 +561,24 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // মেডিকেল ভর্তি — dghs.gov.bd + mohfw.gov.bd live-verified
+            // HTTP 200 2026-12-19 (dgme.gov.bd সেদিন curl-এ সাড়া দেয়নি,
+            // তাই registry-তে শুধু যাচাইকৃত লিংক; DGME-এর নাম গাইডে আছে)।
+            'medical-bhorti' => [
+                'label_bn' => 'মেডিকেল ও ডেন্টাল ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'স্বাস্থ্য অধিদপ্তর (DGHS)',
+                        'url'      => 'https://dghs.gov.bd/',
+                        'note_bn'  => 'MBBS/BDS ভর্তি পরীক্ষার ফলাফল ও ভর্তি সংক্রান্ত নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'স্বাস্থ্য ও পরিবার কল্যাণ মন্ত্রণালয়',
+                        'url'      => 'https://mohfw.gov.bd/',
+                        'note_bn'  => 'মেডিকেল শিক্ষা ও ভর্তি সংক্রান্ত মন্ত্রণালয়ের বিজ্ঞপ্তি ও নির্দেশনা এখানে।',
+                    ],
+                ],
+            ],
         ];
     }
 }

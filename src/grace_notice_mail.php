@@ -30,7 +30,7 @@ if (!function_exists('repdoc_grace_notice_text')) {
         return "আসসালামু আলাইকুম,\n\n"
             . "Repdoc-এর সঙ্গে থাকার জন্য ধন্যবাদ। একটি জরুরি খবর জানাচ্ছি, যাতে আপনার কাজে কোনো বিঘ্ন না ঘটে।\n\n"
             . "আজ, ১৩ ডিসেম্বর ২০২৬ রাত ১১:৫৯ পর্যন্ত BDRIS Tools আগের মতোই ফ্রি ব্যবহার করতে পারবেন। আগামীকাল, ১৪ ডিসেম্বর ২০২৬ থেকে BDRIS Tools ব্যবহার করতে সাবস্ক্রিপশন লাগবে।\n\n"
-            . "সাবস্ক্রিপশন থাকলে BDRIS Tools-সহ Repdoc-এর সব টুলস ও রিসোর্স আনলিমিটেড ব্যবহার করা যাবে — প্রতি-ব্যবহারে আলাদা কোনো চার্জ নেই। PDF Tools Pro-ও সাবস্ক্রাইবারদের জন্য উন্মুক্ত।\n\n"
+            . "সাবস্ক্রিপশন থাকলে BDRIS Tools-সহ Repdoc-এর সব টুলস ও রিসোর্স মেয়াদজুড়ে ব্যবহার করা যাবে — প্রতি-ব্যবহারে আলাদা কোনো চার্জ নেই। PDF Tools Pro-ও সাবস্ক্রাইবারদের জন্য উন্মুক্ত।\n\n"
             . "সাবস্ক্রিপশনের দাম:\n"
             . "• মাসিক (১ মাস) — ৳৪৯৯\n"
             . "• ৬ মাস — ৳৮৯৯ (মাসপ্রতি প্রায় ৳১৫০)\n"
@@ -59,7 +59,7 @@ if (!function_exists('repdoc_grace_notice_html')) {
             . '<div style="margin:0 0 18px;padding:16px 18px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;font-size:15px;line-height:1.85;color:#92400e;">'
             . 'আজ, <strong>১৩ ডিসেম্বর ২০২৬ রাত ১১:৫৯ পর্যন্ত</strong> BDRIS Tools আগের মতোই ফ্রি ব্যবহার করতে পারবেন। আগামীকাল, <strong>১৪ ডিসেম্বর ২০২৬ থেকে</strong> BDRIS Tools ব্যবহার করতে সাবস্ক্রিপশন লাগবে।'
             . '</div>'
-            . '<p style="' . $p . '">সাবস্ক্রিপশন থাকলে BDRIS Tools-সহ Repdoc-এর সব টুলস ও রিসোর্স আনলিমিটেড ব্যবহার করা যাবে — প্রতি-ব্যবহারে আলাদা কোনো চার্জ নেই। PDF Tools Pro-ও সাবস্ক্রাইবারদের জন্য উন্মুক্ত।</p>'
+            . '<p style="' . $p . '">সাবস্ক্রিপশন থাকলে BDRIS Tools-সহ Repdoc-এর সব টুলস ও রিসোর্স মেয়াদজুড়ে ব্যবহার করা যাবে — প্রতি-ব্যবহারে আলাদা কোনো চার্জ নেই। PDF Tools Pro-ও সাবস্ক্রাইবারদের জন্য উন্মুক্ত।</p>'
             . '<p style="' . $p . 'font-weight:700;color:#0b1b3f;">সাবস্ক্রিপশনের দাম:</p>'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;font-size:15px;color:#334155;">'
             . '<tr><td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;">মাসিক (১ মাস)</td><td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0b1b3f;">৳৪৯৯</td></tr>'

@@ -378,7 +378,7 @@ if (!function_exists('repdoc_jsonld_subscription_product')) {
             '@type'       => 'Product',
             '@id'         => repdoc_canonical('public/subscribe/') . '#subscription',
             'name'        => 'Repdoc সাবস্ক্রিপশন (BDRIS Tools ও সব টুলস)',
-            'description' => 'এক সাবস্ক্রিপশনে BDRIS Tools (জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ), সব জেনারেটর ও রিসোর্স আনলিমিটেড। বিকাশ বা নগদে পেমেন্ট।',
+            'description' => 'এক সাবস্ক্রিপশনে BDRIS Tools (জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ), মেয়াদজুড়ে সব জেনারেটর ও টুলস ব্যবহারের সুবিধা। বিকাশ বা নগদে পেমেন্ট।',
             'image'       => repdoc_canonical('src/assets/image/og-subscribe.png'),
             'brand'       => ['@type' => 'Brand', 'name' => 'Repdoc'],
             'offers'      => $offers,

@@ -359,7 +359,7 @@ if (!function_exists('repdoc_subscription_notify')) {
                     'TrxID: ' . $trx];
                 if ($days > 0) $lines[] = 'যোগ হওয়া মেয়াদ: ' . $days . ' দিন';
                 if ($until !== '') $lines[] = 'মেয়াদ শেষ: ' . date('d M Y', (int) strtotime($until));
-                $lines[] = 'এখন BDRIS Tools ও সব জেনারেটর আনলিমিটেড ব্যবহার করতে পারবেন।';
+                $lines[] = 'এখন সাবস্ক্রিপশনের মেয়াদজুড়ে BDRIS Tools ও সব জেনারেটর ব্যবহার করতে পারবেন।';
             } else {
                 $subject = 'Repdoc পেমেন্ট যাচাইয়ে মিল পাওয়া যায়নি';
                 $lines = ['আসসালামু আলাইকুম' . ($name !== '' ? ' ' . $name : '') . ',',

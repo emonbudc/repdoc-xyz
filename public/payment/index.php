@@ -223,7 +223,7 @@ $config = [
                 <div class="pay-panel pay-state" data-panel="success" hidden>
                     <span class="state-ic is-success"><span class="material-icons" aria-hidden="true">check_circle</span></span>
                     <h2 tabindex="-1" id="successTitle">সাবস্ক্রিপশন সক্রিয় হয়েছে</h2>
-                    <p id="successText">খবর আপনার ইমেইলেও পাঠানো হয়েছে। এখন BDRIS Tools ও সব জেনারেটর আনলিমিটেড ব্যবহার করতে পারবেন।</p>
+                    <p id="successText">খবর আপনার ইমেইলেও পাঠানো হয়েছে। এখন সাবস্ক্রিপশনের মেয়াদজুড়ে BDRIS Tools ও সব জেনারেটর ব্যবহার করতে পারবেন।</p>
                     <dl class="receipt" id="successReceipt"></dl>
                     <div class="pay-actions pay-actions-center">
                         <a class="pay-btn pay-btn-primary" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools-এ যান</a>

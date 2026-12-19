@@ -616,7 +616,7 @@ if (!function_exists('repdoc_catalog_render')) {
                         <?php elseif ($user === null): ?>
                             <p class="cat-hero-note">
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>
-                                ডাউনলোড সম্পূর্ণ ফ্রি — মাত্র ১৫ সেকেন্ডের বিজ্ঞাপনের পরই ফাইলটি পেয়ে যাবেন, লগ ইন লাগবে না। <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রাইবারদের</a> জন্য বিজ্ঞাপন ছাড়াই সরাসরি ডাউনলোড।
+                                ডাউনলোড শর্তসহ ফ্রি — ১৫ সেকেন্ডের বিজ্ঞাপনের পরই ফাইলটি পেয়ে যাবেন, লগ ইন লাগবে না। <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রাইবারদের</a> জন্য বিজ্ঞাপন ছাড়াই সরাসরি ডাউনলোড।
                             </p>
                         <?php endif; ?>
                     </div>

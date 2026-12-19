@@ -29,9 +29,9 @@ if ($__homeGuestCache && !headers_sent()) {
 // Homepage FAQ — rendered in the FAQ section AND emitted as FAQPage JSON-LD
 // in <head>; both come from this one array so they can never drift apart.
 $__homeFaq = [
-    ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'মাসিক ৳৪৯৯, ছয় মাস ৳৮৯৯, বার্ষিক ৳১,২৯৯। প্ল্যান বেছে বিকাশ (bKash) বা নগদ (Nagad)-এ পেমেন্ট পাঠান — ম্যানুয়াল যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে। এক সাবস্ক্রিপশনেই BDRIS Tools, আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি।'],
-    ['টেমপ্লেট ডাউনলোড কি সত্যিই ফ্রি?', 'হ্যাঁ, সম্পূর্ণ ফ্রি। ১৫ সেকেন্ডের গেটের পর ডাউনলোড শুরু হয়, আর লগইন ছাড়াই দিনে ৫টি পর্যন্ত ফাইল ডাউনলোড করা যায়। সাবস্ক্রাইবার ও অ্যাডমিনদের জন্য গেট ও দৈনিক সীমা নেই।'],
-    ['Pdf Tools ও Temp Mail কি ফ্রি?', 'হ্যাঁ — দুটোই সম্পূর্ণ ফ্রি, ব্যবহার করতে লগইনও লাগে না।'],
+    ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'মাসিক ৳৪৯৯, ছয় মাস ৳৮৯৯, বার্ষিক ৳১,২৯৯। প্ল্যান বেছে বিকাশ (bKash) বা নগদ (Nagad)-এ পেমেন্ট পাঠান — ম্যানুয়াল যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে। এক সাবস্ক্রিপশনেই মেয়াদজুড়ে BDRIS Tools ও সব টুলস ব্যবহারের সুবিধা।'],
+    ['টেমপ্লেট ডাউনলোড কি সত্যিই ফ্রি?', 'হ্যাঁ, শর্তসহ ফ্রি। ১৫ সেকেন্ডের গেটের পর ডাউনলোড শুরু হয়, আর লগইন ছাড়াই দিনে ৫টি পর্যন্ত ফাইল ডাউনলোড করা যায়। সাবস্ক্রাইবার ও অ্যাডমিনদের জন্য গেট ও দৈনিক সীমা নেই।'],
+    ['Pdf Tools ও Temp Mail কি ফ্রি?', 'হ্যাঁ — দুটোই লগইন ছাড়া ফ্রি ব্যবহার করা যায়।'],
     ['Android অ্যাপ কোথায় পাব?', 'এই সাইটের /app/ পেজ থেকে ফ্রি ডাউনলোড করা যায়। অ্যাপটি হালকা — সাইজ মাত্র ২.৮ MB।'],
     ['সাবস্ক্রিপশন ছাড়া কি প্রত্যয়ন বানানো যাবে?', 'প্রত্যয়নসহ জেনারেটর টুলগুলো সাবস্ক্রিপশনে পাওয়া যায়। তবে সব গাইড, ব্লগ আর টেমপ্লেট ডাউনলোড সবার জন্য ফ্রি থাকে।'],
     ['কোন কোন ফরম্যাটে টেমপ্লেট পাওয়া যায়?', 'Word, Excel ও PDF-র পাশাপাশি প্রিন্ট-রেডি PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাটেও অনেক টেমপ্লেট পাওয়া যায়।'],
@@ -93,7 +93,7 @@ repdoc_jsonld_subscription_product();
         <div class="hero-main">
           <span class="hero-badge"><span class="material-icons">verified</span> কম্পিউটার শপ ও ইউনিয়ন পরিষদ অপারেটরদের জন্য</span>
           <h1><span class="hp-accent">১ মিনিটে</span> জন্ম ও মৃত্যু নিবন্ধনের আবেদন</h1>
-          <p class="hp-lead">BDRIS Tools-এ জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন আর সার্চ — সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি। পাশাপাশি প্রত্যয়ন ও সনদ, CV, সরকারি ফরম আর তৈরি টেমপ্লেটও একই জায়গায়।</p>
+          <p class="hp-lead">BDRIS Tools-এ জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন আর সার্চ — সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা। পাশাপাশি প্রত্যয়ন ও সনদ, CV, সরকারি ফরম আর তৈরি টেমপ্লেটও একই জায়গায়।</p>
           <form class="search" id="searchForm" role="search" style="position:relative">
             <input id="searchInput" type="search" placeholder="টুল বা টেমপ্লেট খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন">
             <button class="btn btn-primary" type="submit"><span class="material-icons" style="font-size:18px">search</span> খুঁজুন</button>
@@ -115,7 +115,7 @@ repdoc_jsonld_subscription_product();
           <div class="hero-acts">
             <a class="btn hp-btn-hot" href="https://tools.repdoc.xyz/tools/bdris-tools/"><span class="material-icons" aria-hidden="true">bolt</span> BDRIS Tools — জন্ম ও মৃত্যু নিবন্ধন</a>
             <a class="btn btn-navy-ghost" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
-            <span class="hp-hero-free-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</span>
+            <span class="hp-hero-free-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা</span>
           </div>
   <?php
   require_once __DIR__ . '/src/blog.php';
@@ -221,11 +221,11 @@ repdoc_jsonld_subscription_product();
     <div class="hp-sec-head">
       <div>
         <h2 id="bdrisH">BDRIS Tools <span class="hp-hot-badge hp-pulse"><span class="material-icons" aria-hidden="true">bolt</span>HOT</span> <span class="hp-free-badge"><span class="material-icons" aria-hidden="true">workspace_premium</span>মাসে মাত্র ৳৪৯৯</span></h2>
-        <p>জন্ম ও মৃত্যু নিবন্ধনের সব কাজ এক জায়গায় — আবেদন, সংশোধন, সার্চ আর সংরক্ষিত আবেদন। সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি।</p>
+        <p>জন্ম ও মৃত্যু নিবন্ধনের সব কাজ এক জায়গায় — আবেদন, সংশোধন, সার্চ আর সংরক্ষিত আবেদন। সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা।</p>
       </div>
       <a class="hp-sec-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">ড্যাশবোর্ড খুলুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
     </div>
-    <p class="hp-bdris-highlight"><span class="material-icons" aria-hidden="true">bolt</span> ১ মোবাইল নম্বর দিয়ে আনলিমিটেড আবেদনের ট্রিকস ইনক্লুডেড!</p>
+    <p class="hp-bdris-highlight"><span class="material-icons" aria-hidden="true">bolt</span> Repdoc দিয়ে আবেদনের তথ্য প্রস্তুত করুন; যাচাই ও চূড়ান্ত সিদ্ধান্ত সংশ্লিষ্ট কর্তৃপক্ষের।</p>
     <div class="hp-bdris-grid">
       <a class="hp-bcard" href="https://tools.repdoc.xyz/tools/bdris-tools/form.php">
         <span class="hp-ic"><span class="material-icons" aria-hidden="true">person_add</span></span>
@@ -380,7 +380,7 @@ repdoc_jsonld_subscription_product();
     </div>
 
     <div class="hp-bdris-foot">
-      <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</span>
+      <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা</span>
       <span class="hp-note"><span class="material-icons" aria-hidden="true">check_circle</span> ইউনিয়ন পরিষদ অপারেটরদের প্রতিদিনের কাজের জন্য তৈরি</span>
       <a class="hp-sec-link" href="/public/subscribe/">BDRIS Tools সাবস্ক্রিপশন প্ল্যান ও দাম দেখুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
     </div>
@@ -428,7 +428,7 @@ repdoc_jsonld_subscription_product();
         <div class="hp-faq-grid">
           <details class="hp-faq-item" open>
             <summary><span class="hp-q">BDRIS Tools ব্যবহারে কি সাবস্ক্রিপশন লাগে?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
-            <p class="hp-ans">হ্যাঁ, BDRIS Tools ব্যবহারে সাবস্ক্রিপশন লাগবে — মাসে মাত্র ৳৪৯৯। এই এক সাবস্ক্রিপশনেই জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, জন্ম সার্চ আর সংরক্ষিত আবেদনসহ BDRIS Tools-এর সব সুবিধা, আর সাথে আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি।</p>
+            <p class="hp-ans">হ্যাঁ, BDRIS Tools ব্যবহারে সাবস্ক্রিপশন লাগবে — মাসে মাত্র ৳৪৯৯। এই এক সাবস্ক্রিপশনেই জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, জন্ম সার্চ আর সংরক্ষিত আবেদনসহ BDRIS Tools-এর সব সুবিধা, আর সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা।</p>
           </details>
           <details class="hp-faq-item">
             <summary><span class="hp-q">OTP কার মোবাইলে যাবে?</span><span class="hp-chev"><span class="material-icons" aria-hidden="true">arrow_forward</span></span></summary>
@@ -464,7 +464,7 @@ repdoc_jsonld_subscription_product();
     <div class="hp-sec-head">
       <div>
         <h2 id="plansH">সাবস্ক্রিপশন প্ল্যান</h2>
-        <p>এক সাবস্ক্রিপশনেই BDRIS Tools, আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি। মেয়াদ যত লম্বা, মাসিক খরচ তত কম।</p>
+        <p>এক সাবস্ক্রিপশনেই মেয়াদজুড়ে BDRIS Tools ও সব টুলস ব্যবহারের সুবিধা। মেয়াদ যত লম্বা, মাসিক খরচ তত কম।</p>
       </div>
       <a class="hp-sec-link" href="/public/subscribe/">সব প্ল্যান দেখুন <span class="material-icons" aria-hidden="true">arrow_forward</span></a>
     </div>
@@ -472,7 +472,7 @@ repdoc_jsonld_subscription_product();
       <div class="hp-plan">
         <h3>মাসিক</h3><div class="hp-price">৳৪৯৯</div><p class="hp-per">১ মাস</p>
         <p class="hp-equiv">মাসিক খরচ ৳৪৯৯</p>
-        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
+        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
         <a class="hp-btn hp-btn-ghost" style="border-color:var(--hp-brand);color:var(--hp-brand)" href="/public/subscribe/?plan_key=monthly">সাবস্ক্রিপশন নিন</a>
       </div>
       <div class="hp-plan">
@@ -480,7 +480,7 @@ repdoc_jsonld_subscription_product();
         <h3>ছয় মাস</h3><div class="hp-price">৳৮৯৯</div><p class="hp-per">৬ মাস</p>
         <p class="hp-equiv">মাসে মাত্র ৳১৫০-এর মতো</p>
         <span class="hp-save"><span class="material-icons" aria-hidden="true">check_circle</span> মাসিক প্ল্যানের তুলনায় ৳২,০৯৫ সাশ্রয় (৭০%)</span>
-        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
+        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
         <a class="hp-btn hp-btn-ghost" style="border-color:var(--hp-brand);color:var(--hp-brand)" href="/public/subscribe/?plan_key=half">সাবস্ক্রিপশন নিন</a>
       </div>
       <div class="hp-plan hp-pop">
@@ -488,7 +488,7 @@ repdoc_jsonld_subscription_product();
         <h3>বার্ষিক</h3><div class="hp-price">৳১,২৯৯</div><p class="hp-per">১ বছর</p>
         <p class="hp-equiv">মাসে মাত্র ৳১০৮-এর মতো</p>
         <span class="hp-save"><span class="material-icons" aria-hidden="true">check_circle</span> মাসিক প্ল্যানের তুলনায় ৳৪,৬৮৯ সাশ্রয় (৭৮%)</span>
-        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> আনলিমিটেড রিসোর্স ও সব টুলস ফ্রি</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
+        <ul><li><span class="material-icons" aria-hidden="true">check_circle</span> BDRIS Tools অন্তর্ভুক্ত</li><li><span class="material-icons" aria-hidden="true">check_circle</span> মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা</li><li><span class="material-icons" aria-hidden="true">check_circle</span> বিজ্ঞাপন ছাড়া ডাউনলোড</li></ul>
         <a class="hp-btn hp-btn-primary" href="/public/subscribe/?plan_key=yearly">সাবস্ক্রিপশন নিন</a>
       </div>
     </div>
@@ -503,8 +503,8 @@ repdoc_jsonld_subscription_product();
   <div class="bento">
     <article class="card card-hover mini trust-card span1">
       <span class="icon-box ib-blue"><span class="material-icons">verified_user</span></span>
-      <h3>অফিসিয়াল ফরম্যাটে তৈরি</h3>
-      <p>প্রত্যয়ন ও সনদ তৈরি হয় প্রচলিত অফিসিয়াল ফরম্যাট মেনে — পরিষদে জমা দিতে কোনো দ্বিধা নেই।</p>
+      <h3>প্রচলিত ফরম্যাটে প্রস্তুত</h3>
+      <p>প্রত্যয়ন ও সনদ প্রচলিত ফরম্যাট অনুসরণে প্রস্তুত করা হয়; চূড়ান্ত গ্রহণ সংশ্লিষ্ট অফিসের যাচাই ও সিদ্ধান্তের ওপর নির্ভরশীল।</p>
     </article>
     <article class="card card-hover mini trust-card span1">
       <span class="icon-box ib-green"><span class="material-icons">print</span></span>
@@ -518,8 +518,8 @@ repdoc_jsonld_subscription_product();
     </article>
     <article class="card card-hover mini trust-card span1">
       <span class="icon-box ib-navy"><span class="material-icons">shield</span></span>
-      <h3>ডেটা নিরাপদ</h3>
-      <p>আপনার তথ্য শুধু আপনার কাজেই ব্যবহৃত হয় — তৃতীয় পক্ষের কাছে বিক্রি বা শেয়ার করা হয় না।</p>
+      <h3>তথ্য ব্যবহারে সতর্কতা</h3>
+      <p>কোন তথ্য কেন নেওয়া হয়, কতদিন রাখা হয় ও কোন সেবাদাতা জড়িত থাকতে পারে — বিস্তারিত <a href="/privacy/">গোপনীয়তা নীতিতে</a> দেওয়া আছে।</p>
     </article>
   </div>
   <div class="contact-line">
@@ -652,7 +652,7 @@ repdoc_jsonld_subscription_product();
     <div class="sec-head">
       <div><h2>Pdf Tools</h2><p>PDF নিয়ে প্রতিদিনের কাজের ১৫টি ফ্রি অনলাইন টুল — লগইন ছাড়াই, ফাইল সার্ভারে জমা থাকে না।</p></div>
     </div>
-    <a class="ha-pdf-hub" href="/pdf-tools/"><div><b>সব Pdf Tools এক জায়গায়</b><br><span>মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, ওয়াটারমার্ক, পাসওয়ার্ড — সম্পূর্ণ ফ্রি</span></div><em>হাব খুলুন →</em></a>
+    <a class="ha-pdf-hub" href="/pdf-tools/"><div><b>সব Pdf Tools এক জায়গায়</b><br><span>মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, ওয়াটারমার্ক, পাসওয়ার্ড — লগইন ছাড়া ফ্রি</span></div><em>হাব খুলুন →</em></a>
     <div class="ha-pdf-grid">
       <a class="ha-pdf-card" href="/pdf-tools/merge/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/merge.webp" alt="একাধিক PDF একত্র করে মার্জ করার ছবি" loading="lazy"></span><b>PDF মার্জ</b></a>
       <a class="ha-pdf-card" href="/pdf-tools/split/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/split.webp" alt="PDF ফাইল ভাগ করে স্প্লিট করার ছবি" loading="lazy"></span><b>PDF স্প্লিট</b></a>
@@ -709,7 +709,7 @@ repdoc_jsonld_subscription_product();
     <section class="card table-card span4" id="popular">
       <div class="table-head">
         <div><h2>জনপ্রিয় টুলস এক নজরে</h2><p>স্ট্যাটাস, খরচ আর সরাসরি প্রবেশ — এক টেবিলেই।</p></div>
-        <span class="tag tag-free"><span class="material-icons" style="font-size:14px">sync</span> সব সিস্টেম চালু</span>
+        <span class="tag tag-free"><span class="material-icons" style="font-size:14px">sync</span> টুলের অবস্থা ও খরচ</span>
       </div>
       <div class="table-scroll">
         <table>
@@ -744,7 +744,7 @@ repdoc_jsonld_subscription_product();
   <div class="bento">
     <section class="app-band" id="app-download">
       <img class="app-ic" src="/app/icon.png" alt="Repdoc অ্যাপ আইকন" width="72" height="72" loading="lazy">
-      <div><h2>Repdoc Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। সম্পূর্ণ ফ্রি, মাত্র ২.৮ MB। ভার্সন ১.১.০ · Android ৭.০ বা তার উপরে চলবে।</p></div>
+      <div><h2>Repdoc Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। ডাউনলোড ফ্রি, মাত্র ২.৮ MB। ভার্সন ১.১.০ · Android ৭.০ বা তার উপরে চলবে।</p></div>
       <div class="app-btns">
         <a class="btn btn-white" href="/app/repdoc.apk" download="Repdoc.apk"><span class="material-icons" style="font-size:18px">download</span> APK ডাউনলোড</a>
         <a class="btn btn-ghost-w" href="/app/">বিস্তারিত ও ইনস্টল নির্দেশনা</a>
@@ -758,7 +758,7 @@ repdoc_jsonld_subscription_product();
     <section class="join-band">
       <div>
         <h2>সারা দেশ থেকেই আবেদন চলছে</h2>
-        <p>কম্পিউটার অপারেটর বা অফিস হিসেবে আবেদন করুন। দ্রুত অনুমোদনের জন্য প্রতিষ্ঠানের প্রমাণক যুক্ত করুন — অনুমোদনের পর সব টুল ব্যবহার করতে পারবেন।</p>
+        <p>কম্পিউটার অপারেটর বা অফিস হিসেবে আবেদন করুন। যাচাইয়ের জন্য প্রতিষ্ঠানের প্রমাণক যুক্ত করুন; অনুমোদনের সময় যাচাই অনুযায়ী ভিন্ন হতে পারে। অনুমোদনের পর সব টুল ব্যবহার করতে পারবেন।</p>
         <div class="acts"><a class="btn btn-white" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a><a class="btn btn-navy-ghost" href="<?= e($__homeAccountUrl) ?>"><?= $__homeLoggedIn ? 'ড্যাশবোর্ড' : 'প্রবেশ করুন' ?></a></div>
       </div>
       <div class="jb-side">
@@ -781,7 +781,7 @@ repdoc_jsonld_subscription_product();
       </div>
       <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a class="hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge"><span class="material-icons" aria-hidden="true">bolt</span>HOT</span></a></li><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/blogs/">ব্লগ — গাইড ও টিপস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
       <div><p class="ftr-h">সনদ গাইড</p><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই গাইড</a></li></ul></div>
-      <div><p class="ftr-h">সহায়তা</p><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
+      <div><p class="ftr-h">সহায়তা</p><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/terms/">সেবার শর্তাবলি</a></li><li><a href="/refund/">ফেরত নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
       <div><p class="ftr-h">যোগাযোগ</p><ul class="contact-list"><li><a class="js-mail" href="#" data-u="support" data-d="repdoc.xyz">support [at] repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.68 5.39-5.24 1.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a></div></div>
     </div>
     <div class="foot-note">

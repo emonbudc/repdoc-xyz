@@ -130,7 +130,7 @@ $priceOf = static function (int $months) use ($plans): int {
     return 0;
 };
 $SEO_TITLE = 'Repdoc সাবস্ক্রিপশন — BDRIS Tools ও সব জেনারেটর মাসিক ' . $bn($priceOf(1)) . ' টাকা থেকে';
-$SEO_DESC  = 'Repdoc সাবস্ক্রিপশন প্ল্যান: মাসিক ' . $bn($priceOf(1)) . ' টাকা, ৬ মাস ' . $bn($priceOf(6)) . ' টাকা, ১ বছর ' . $bn($priceOf(12)) . ' টাকা। মেয়াদে BDRIS Tools, সব জেনারেটর ও রিসোর্স আনলিমিটেড।';
+$SEO_DESC  = 'Repdoc সাবস্ক্রিপশন প্ল্যান: মাসিক ' . $bn($priceOf(1)) . ' টাকা, ৬ মাস ' . $bn($priceOf(6)) . ' টাকা, ১ বছর ' . $bn($priceOf(12)) . ' টাকা। মেয়াদজুড়ে BDRIS Tools, সব জেনারেটর ও টুলস ব্যবহারের সুবিধা।';
 $CANON     = repdoc_canonical('public/subscribe/');
 
 /* The page's visible FAQ section and its FAQPage JSON-LD share this one
@@ -231,7 +231,7 @@ $SUB_FAQS = [
 </head>
 <body class="apply-body bdris-auth sub-ant">
     <?php repdoc_render_tool_header('subscribe', 'সাবস্ক্রিপশন', $user ? user_balance((int) $user['id']) : 0, $user ? is_admin() : false); ?>
-    <?php repdoc_render_bdris_hero('সাবস্ক্রিপশন', 'একবার কিনলেই মেয়াদজুড়ে BDRIS Tools, সব জেনারেটর ও রিসোর্স আনলিমিটেড। টেমপ্লেট ডাউনলোড সবসময় ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
+    <?php repdoc_render_bdris_hero('সাবস্ক্রিপশন', 'একবার কিনলেই মেয়াদজুড়ে BDRIS Tools, সব জেনারেটর ও টুলস ব্যবহারের সুবিধা। টেমপ্লেট ডাউনলোড শর্তসহ ফ্রি — সাবস্ক্রাইবারদের অ্যাডও দেখতে হয় না।'); ?>
 
     <main class="sub-wrap">
         <?php if ($error !== ''): ?>
@@ -262,7 +262,7 @@ $SUB_FAQS = [
         <div class="benefits">
             <div class="benefit" data-reveal="benefits">
                 <span class="bic" aria-hidden="true"><span class="material-icons">all_inclusive</span></span>
-                <div><strong>BDRIS Tools + সব জেনারেটর আনলিমিটেড</strong><span>জন্ম/মৃত্যু আবেদন, সংশোধন, সার্চসহ সব টুল ও জেনারেটর যতবার খুশি ব্যবহার করুন।</span></div>
+                <div><strong>BDRIS Tools + সব জেনারেটর</strong><span>সাবস্ক্রিপশনের মেয়াদজুড়ে জন্ম/মৃত্যু আবেদন, সংশোধন, সার্চসহ অন্তর্ভুক্ত টুল ও জেনারেটর ব্যবহার করুন; প্রতি-ব্যবহারে আলাদা চার্জ নেই।</span></div>
             </div>
             <div class="benefit" data-reveal="benefits">
                 <span class="bic" aria-hidden="true"><span class="material-icons">download_done</span></span>
@@ -279,7 +279,7 @@ $SUB_FAQS = [
         </div>
 
         <h2 class="sub-h">কাজের প্রমাণ — BDRIS Tools-এ যা পাবেন</h2>
-        <p class="sub-bdris-highlight"><span class="material-icons" aria-hidden="true">bolt</span> ১ মোবাইল নম্বর দিয়ে আনলিমিটেড আবেদনের ট্রিকস ইনক্লুডেড!</p>
+        <p class="sub-bdris-highlight"><span class="material-icons" aria-hidden="true">bolt</span> Repdoc দিয়ে আবেদনের তথ্য প্রস্তুত করুন; যাচাই ও চূড়ান্ত সিদ্ধান্ত সংশ্লিষ্ট কর্তৃপক্ষের।</p>
         <p class="sub-lede">সাবস্ক্রিপশনের মূল কাজ BDRIS Tools: জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন, সার্চ আর সংরক্ষিত আবেদন — সব এক ড্যাশবোর্ডে।</p>
         <div class="proof-grid">
             <div class="proof" data-reveal="proof">

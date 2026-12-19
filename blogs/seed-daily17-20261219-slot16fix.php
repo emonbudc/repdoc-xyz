@@ -6,12 +6,12 @@ require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/blog.php';
 if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
 $db = repdoc_db();
-$post = blog_post_by_slug('joruri-seba-nibondhon-kabinnama-copy-tolar-niyom', true);
+$post = blog_post_by_slug('jatiyo-joruri-seba-999-333-niyom', true);
 if (!$post) { echo "NOT FOUND\n"; exit; }
 echo "before official_topic=" . var_export($post['official_topic'] ?? null, true) . "\n";
 $d = $post; unset($d['cat_slug'], $d['cat_name']);
 $d['official_topic'] = 'joruri-seba';
 $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
 $saved = blog_admin_save_post($d, (int) $post['id']);
-$after = blog_post_by_slug('joruri-seba-nibondhon-kabinnama-copy-tolar-niyom', true);
+$after = blog_post_by_slug('jatiyo-joruri-seba-999-333-niyom', true);
 echo "saved=$saved after official_topic=" . var_export($after['official_topic'] ?? null, true) . "\nDONE\n";

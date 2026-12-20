@@ -601,6 +601,28 @@ if (!function_exists('repdoc_official_links_registry')) {
             ],
             // সরকারি ছুটি — mopa.gov.bd + bangladesh.gov.bd live-verified
             // HTTP 200, 2026-12-19 (curl).
+            // ই-পাসপোর্ট — epassport.gov.bd Check Status পেজ live-verified 2026-12-20
+            // (OID/Application ID + জন্মতারিখ + captcha; DIP পোর্টাল)।
+            'passport' => [
+                'label_bn' => 'ই-পাসপোর্ট (DIP)',
+                'links' => [
+                    [
+                        'label_bn' => 'ই-পাসপোর্ট অনলাইন পোর্টাল (epassport.gov.bd)',
+                        'url'      => 'https://www.epassport.gov.bd',
+                        'note_bn'  => 'অনলাইন আবেদন, ফি ও নির্দেশনা এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'আবেদনের অবস্থা যাচাই (Check Status)',
+                        'url'      => 'https://www.epassport.gov.bd/authorization/application-status',
+                        'note_bn'  => 'Online Registration ID বা Application ID ও জন্মতারিখ দিয়ে স্ট্যাটাস দেখুন।',
+                    ],
+                    [
+                        'label_bn' => 'ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর (dip.gov.bd)',
+                        'url'      => 'https://dip.gov.bd',
+                        'note_bn'  => 'অধিদপ্তরের নোটিশ, অফিস ও যোগাযোগের তথ্য এখানে।',
+                    ],
+                ],
+            ],
             'chuti' => [
                 'label_bn' => 'সরকারি ছুটি ও প্রজ্ঞাপন',
                 'links' => [

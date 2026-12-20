@@ -6,8 +6,7 @@
    (which shares admin.css / tokens.css / app.css) never changes.
    ════════════════════════════════════════════════════════════════ */
 
-.udc-body,
-[data-theme="dark"] .udc-body {
+.udc-body {
     --font-sans: 'Anek Bangla', system-ui, -apple-system, sans-serif;
     --font-heading: 'Anek Bangla', system-ui, -apple-system, sans-serif;
     --font-mono: ui-monospace, 'Anek Bangla', monospace;

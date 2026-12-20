@@ -148,10 +148,10 @@ function udc_page_start(string $title, string $active): void
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=5')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/app.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/admin.css?v=12')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/udc.css?v=8')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/udc.css?v=9')) ?>">
     <script>/* Rail state before paint, so the sidebar never flashes wide. */
     try { if (localStorage.getItem('repdoc-udc-rail') === '1') document.documentElement.classList.add('admin-rail'); } catch (e) {}</script>
 </head>

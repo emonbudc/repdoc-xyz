@@ -75,8 +75,8 @@ $__homeFaq = [
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/anek-bangla-bengali.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/material-icons-sub2.woff2">
 <?php $__fontsCss = __DIR__ . '/src/assets/fonts/fonts.css'; if (is_file($__fontsCss)) { echo '<style>/* self-hosted fonts (PageSpeed) */', file_get_contents($__fontsCss), '</style>'; } ?>
-<?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
-<?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
+<?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=10">'; } ?>
+<?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=4">'; } ?>
 <?php foreach (['homepage','header'] as $__css) { $__p = __DIR__ . '/src/assets/css/' . $__css . '.css'; if (is_file($__p)) { echo '<style>/* ' . $__css . '.css inlined (PageSpeed) */', file_get_contents($__p), '</style>'; } } ?>
 <style>/* 2026-12-20 home fixes: tap targets, contrast, price pill, hero CTA */
 body.home-ant{--ha-muted:#4E5F7A;--ha-muted2:#46586F;--hp-muted:#46586F;--g-muted:#55677F;--text-muted:#55677F}

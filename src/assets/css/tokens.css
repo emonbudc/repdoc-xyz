@@ -2,7 +2,7 @@
    Repdoc — shared design tokens & primitives
    Design system: design-system/repdoc/MASTER.md
    Loaded by every page (homepage, auth, admin), before the page CSS.
-   Light is the default theme; [data-theme="dark"] overrides tokens.
+   Light only (owner rule) — dark-theme rules removed 2026-12-20.
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Tokens: light (default) ─────────────────────────────────── */
@@ -60,34 +60,6 @@
 }
 
 /* ── Tokens: dark override ───────────────────────────────────── */
-[data-theme="dark"] {
-    --bg-base:      #071426;
-    --bg-surface:   #0B1B30;
-    --bg-muted:     #102844;
-    --bg-elevated:  #0E1F36;
-
-    --text-primary: #EAF2FF;
-    --text-muted:   #A8BCDA;
-
-    --primary:       #5AA2FF;
-    --primary-hover: #8BC0FF;
-    --primary-light: rgba(90, 162, 255, .15);
-
-    --border-color: #1D3557;
-    --border-strong:#2A4A73;
-    --border-focus: #5AA2FF;
-
-    --success: #34D399;
-    --success-bg: rgba(16, 185, 129, .18);
-    --warning: #FBBF24;
-    --warning-bg: rgba(245, 158, 11, .18);
-    --danger:  #FB7185;
-    --danger-bg: rgba(244, 63, 94, .18);
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
-    --shadow-md: 0 12px 28px rgba(0, 0, 0, .5);
-    --shadow-lg: 0 20px 44px rgba(0, 0, 0, .6);
-}
 
 /* ── Reset / base ────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }

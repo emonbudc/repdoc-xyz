@@ -165,7 +165,7 @@ repdoc_jsonld([
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=5')) ?>">
 <link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/hub.css?v=3')) ?>">
 </head>
 <body class="hub-body">

@@ -462,10 +462,6 @@
 .cat-about .cta-start .btn-secondary:hover { background: var(--ab-blue-soft); border-color: var(--ab-blue-soft); color: var(--ab-navy); }
 
 /* ── Dark theme: keep the soft-blue accents legible ──────────── */
-[data-theme="dark"] .cat-about main { background: var(--bg-base); }
-[data-theme="dark"] .cat-about main .kicker { background: rgba(30, 79, 224, .22); color: #A9C2FF; }
-[data-theme="dark"] .cat-about .about-points li { background: rgba(30, 79, 224, .18); border-color: #2A4A73; color: #A9C2FF; }
-[data-theme="dark"] .cat-about .about-faq summary::after { background: rgba(30, 79, 224, .22); color: #A9C2FF; }
 
 @media (max-width: 980px) {
     .about-do-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

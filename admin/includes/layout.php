@@ -594,7 +594,7 @@ function admin_page_start(string $title, string $active): void
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/assets/css/tokens.css?v=3">
+    <link rel="stylesheet" href="../src/assets/css/tokens.css?v=5">
     <link rel="stylesheet" href="../src/assets/css/app.css?v=2">
     <link rel="stylesheet" href="../src/assets/css/admin.css?v=16">
     <?php if (in_array($active, ['ads.php', 'ad-positions.php', 'ad-assignments.php', 'ad-settings.php', 'ad-logs.php', 'ad-health.php'], true)): ?>

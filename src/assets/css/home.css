@@ -29,26 +29,8 @@
     --border-focus: #0E6B4A;
     --on-accent:    #FFFFFF;
 }
-[data-theme="dark"] {
-    --bg-base:      #FFFEFB;
-    --bg-surface:   #FFFFFF;
-    --bg-muted:     #E9F2EC;
-    --bg-elevated:  #FFFFFF;
-    --text-primary: #12211D;
-    --text-muted:   #4A5A54;
-    --primary:       #0E6B4A;
-    --primary-hover:#0A4F37;
-    --primary-light:#DDEEE5;
-    --accent:        #C1272D;
-    --accent-deep:   #8E1B20;
-    --sign:          #F2B705;
-    --border-color: #D5DDD8;
-    --border-strong:#A9B8B1;
-    --border-focus: #0E6B4A;
-    --on-accent:    #FFFFFF;
-}
-/* Single-look site: the dark attribute is intentionally neutralised above —
-   the homepage always renders the light Counter-Glass world. */
+
+/* Single-look site: light only (owner rule) — dark-theme rules removed 2026-12-20. */
 
 body { background: var(--bg-base); color: var(--text-primary); }
 

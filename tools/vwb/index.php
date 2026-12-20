@@ -34,7 +34,7 @@ $vwbUserRoleLabel = (function_exists('is_admin') && is_admin()) ? 'অ্যা�
 <title>ভিডব্লিউবি আবেদনপত্র — এক পাতায়</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="assets/vwb-shell.css?v=3">
+<link rel="stylesheet" href="assets/vwb-shell.css?v=10">
 <script>try{if(localStorage.getItem('vwb-rail')==='1')document.documentElement.classList.add('bt-rail');}catch(e){}</script>
 <script>window.CAPTCHA_SITE_KEY="pk_01a2a2132623084172fbfc4a2d7ab266484e7fdcedb5b12bd17d981783bd2227";window.RECAPTCHA_SITE_KEY=window.CAPTCHA_SITE_KEY;window.CAPTCHA_BASE_URL='lib/captcha_relay.php?route=';</script>
 <script src="lib/captcha_relay.php?route=/captcha/loader.js&app=vwb" async defer></script>

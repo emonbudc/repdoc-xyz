@@ -208,7 +208,6 @@ body.home-ant .tag-free{color:#067647;background:#ECFDF3;border-color:#ABEFC6}
 body.home-ant .tag-sub{color:#175CD3;background:#EFF8FF;border-color:#B2DDFF}
 body.home-ant .tag-new{color:#B54708;background:#FFFAEB;border-color:#FEDF89}
 
-
 /* Stats — one baseline, consistent dividers */
 body.home-ant .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:8px;align-items:stretch}
 body.home-ant .stat{padding:16px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-right:1px solid var(--ha-border)}
@@ -469,11 +468,7 @@ body.home-ant .doc-thumbs.drawn .seal-check{stroke-dashoffset:0}
 /* ===== Live-build additions (hand-written for this page, same tokens) ===== */
 /* Site-theme dark mode: mirror the preview's dark token values under the
    site's own data-theme switch (the preview used prefers-color-scheme). */
-html[data-theme="dark"] body.home-ant{
-  --ha-paper:#0B1424; --ha-card:#121E33; --ha-border:#22314F; --ha-border-strong:#2A3D61;
-  --ha-text:#EAF0FF; --ha-muted:#A8B6CC; --ha-muted2:#8A9AB5;
-  --ha-blue-soft:#1A2B52; --ha-green-bg:#123524; --ha-amber-bg:#3A2A0A;
-}
+
 body.home-ant main.ha-main{background:var(--ha-paper)}
 body.home-ant .anchor-alias{display:block;height:0;scroll-margin-top:96px}
 

@@ -148,7 +148,7 @@ $SUB_FAQS = [
     ],
     [
         'q' => 'টেমপ্লেট ডাউনলোড কি সাবস্ক্রিপশন ছাড়া করা যায়?',
-        'a' => 'হ্যাঁ — সব টেমপ্লেট ফাইল ফ্রি ডাউনলোড করা যায়, শুধু ১৫ সেকেন্ডের অ্যাড দেখতে হয় আর দিনে সর্বোচ্চ ৫টি ডাউনলোড করা যায়। সাবস্ক্রাইবারদের জন্য অ্যাডও নেই, লিমিটও নেই।',
+        'a' => 'হ্যাঁ — সব টেমপ্লেট ফাইল শর্তসহ ফ্রি ডাউনলোড করা যায়: ১৫ সেকেন্ডের বিজ্ঞাপনের পর, দিনে সর্বোচ্চ ৫টি। সাবস্ক্রাইবারদের জন্য বিজ্ঞাপনও নেই, দৈনিক ৫টির সীমাও নেই।',
     ],
     [
         'q' => 'পেমেন্ট কীভাবে করব, চার্জ কার?',
@@ -217,9 +217,17 @@ $SUB_FAQS = [
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap">
+    <style>
+    /* Even feature/proof rows (no 3+1 orphan), >=44px tap targets. */
+    body.sub-ant .benefits{grid-template-columns:repeat(4,minmax(0,1fr))}
+    body.sub-ant .proof-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:900px){body.sub-ant .benefits{grid-template-columns:repeat(2,minmax(0,1fr))}body.sub-ant .proof-grid{grid-template-columns:1fr}}
+    @media (max-width:520px){body.sub-ant .benefits{grid-template-columns:1fr}}
+    body.sub-ant .rv-pick{min-height:44px}
+    body.sub-ant .sub-steps{text-align:left;max-width:640px;margin:0 auto 14px;padding-left:22px;line-height:1.75;font-size:15.5px;color:#33415C}
+    body.sub-ant .sub-pin-note{font-weight:700;color:#0b2a5b}
+    </style>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
@@ -253,7 +261,7 @@ $SUB_FAQS = [
                         আপনার কোনো সাবস্ক্রিপশন নেই। BDRIS Tools ও জেনারেটর ব্যবহারে নিচের যেকোনো প্ল্যান কিনুন।
                     <?php endif; ?>
                     <?php if ($pendingReq): ?>
-                        <br><span class="pend">⏳ একটি পেমেন্ট অনুরোধ যাচাইয়ের অপেক্ষায় আছে — ট্রান্সাকশন: <code><?= e((string) $pendingReq['trx_id']) ?></code> · <a href="<?= e(repdoc_url('public/payment/?plan=' . e((string) $pendingReq['plan_key']))) ?>">অবস্থা দেখুন</a></span>
+                        <br><span class="pend"><span class="material-icons" aria-hidden="true">schedule</span> একটি পেমেন্ট অনুরোধ যাচাইয়ের অপেক্ষায় আছে — ট্রান্সাকশন: <code><?= e((string) $pendingReq['trx_id']) ?></code> · <a href="<?= e(repdoc_url('public/payment/?plan=' . e((string) $pendingReq['plan_key']))) ?>">অবস্থা দেখুন</a></span>
                     <?php endif; ?>
                 </div>
             </div>
@@ -348,12 +356,14 @@ $SUB_FAQS = [
         </div>
 
         <div class="cta-card" style="margin-top:26px">
-            <?php if (!$user): ?>
-                <p>সাবস্ক্রিপশন কিনতে আপনার Repdoc অ্যাকাউন্টে লগইন করুন — লগইনের পর বাছা প্ল্যানসহ পেমেন্ট পেজেই ফিরবেন। অ্যাকাউন্ট না থাকলে উদ্যোক্তা হিসেবে আবেদন করে অ্যাকাউন্ট তৈরি করুন।</p>
-            <?php else: ?>
-                <p>বিকাশ বা নগদে Send Money করে TrxID জমা দিন — যাচাই সর্বোচ্চ ৫ মিনিট, খবর ইমেইলেও পাবেন। Send Money চার্জ আপনার; ঠিক প্ল্যানের পরিমাণটাই পাঠান।</p>
-            <?php endif; ?>
-            <a class="cta-btn" id="payCta" href="<?= e(repdoc_url('public/payment/?plan=' . $selPlan['key'])) ?>">পেমেন্ট করুন</a>
+            <ol class="sub-steps">
+                <?php if (!$user): ?>
+                <li><a href="<?= e(repdoc_url('public/login/')) ?>">লগইন করুন</a> — অ্যাকাউন্ট না থাকলে <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">উদ্যোক্তা হিসেবে আবেদন করুন</a>; আবেদন অনুমোদন হলে লগইন করে পেমেন্ট করা যাবে। লগইনের পর বাছা প্ল্যানসহ পেমেন্ট পেজেই ফিরবেন।</li>
+                <?php endif; ?>
+                <li>উপরে প্ল্যান বেছে পেমেন্ট পেজে যান, বিকাশ বা নগদে Send Money করে TrxID জমা দিন। Send Money চার্জ আপনার — ঠিক প্ল্যানের পরিমাণটাই পাঠান।</li>
+                <li>পেমেন্ট যাচাই সর্বোচ্চ ৫ মিনিটের মধ্যে করা হয়। অনুমোদন হলে খবর ইমেইলে পাবেন, প্রোফাইল পেজে মেয়াদ দেখতে পাবেন, আর সব জেনারেটর সঙ্গে সঙ্গে ব্যবহার করা যাবে।</li>
+            </ol>
+            <p class="sub-pin-note">সতর্কতা: Repdoc কখনো আপনার PIN বা OTP চাইবে না — কেউ চাইলে দেবেন না।</p>
         </div>
 
         <?php

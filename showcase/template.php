@@ -101,7 +101,7 @@ if ($kwEntry !== null && is_array($kwEntry['keywords'] ?? null)) {
 
 $docDescription = $description;
 if ($kwPrimary !== '') {
-    $docDescription = $description . ' এই ফাইলটি ' . $kwPrimary . ' হিসেবে ফ্রি ডাউনলোড করা যায়।';
+    $docDescription = $description . ' এই ফাইলটি ' . $kwPrimary . ' হিসেবে শর্তসহ ফ্রি ডাউনলোড করা যায় (দিনে সর্বোচ্চ ৫টি, ১৫ সেকেন্ডের বিজ্ঞাপনের পর)।';
 }
 
 $extLabel  = strtoupper((string) $row['ext']);
@@ -204,6 +204,15 @@ foreach ($guideLinks as $gl) {
     }
 }
 $related = array_slice($related, 0, 4);
+
+// Real library counts for the sidebar (was a hardcoded, stale number).
+$__allFiles = repdoc_template_files();
+$totalTemplates = count($__allFiles);
+$__typeCounts = [];
+foreach ($__allFiles as $__f) { $__typeCounts[$__f['type']] = ($__typeCounts[$__f['type']] ?? 0) + 1; }
+$__officePresent = array_filter(['word', 'excel', 'ppt'], static fn (string $k): bool => ($__typeCounts[$k] ?? 0) > 0);
+$__designPresent = array_filter(['psd', 'ai', 'plp'], static fn (string $k): bool => ($__typeCounts[$k] ?? 0) > 0);
+$__labelOf = static fn (string $k): string => (string) ($FORMATS[$k]['label'] ?? strtoupper($k));
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -301,6 +310,10 @@ $related = array_slice($related, 0, 4);
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
     <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=1')) ?>" defer></script>
     <script src="<?= e(repdoc_url('src/assets/js/template.js?v=1')) ?>" defer></script>
+    <style>
+    :root{--pub-font:'Anek Bangla',system-ui,sans-serif;--pub-heading:'Anek Bangla',system-ui,sans-serif;--pub-mono:'Anek Bangla',ui-monospace,monospace;--font-sans:var(--pub-font);--font-heading:var(--pub-heading);--font-mono:var(--pub-mono)}
+    .tpl-dl-btn,.tpl-bijoy-btn,.tpl-gate-cancel,.tpl-sub-btn{min-height:44px}
+    </style>
 </head>
 <body class="catalog-page tpl-page">
     <a class="skip-link" href="#tpl-main">টেমপ্লেটের বিবরণে যান</a>
@@ -364,11 +377,11 @@ $related = array_slice($related, 0, 4);
                         <button type="button" class="tpl-dl-btn" data-dl-btn data-dl-mode="gate"
                                 data-gate-url="<?= e($downloadUrl) ?>" data-free-left="<?= (int) $freeLeft ?>">
                             <span class="material-icons" aria-hidden="true">file_download</span>
-                            <span data-dl-label>ফ্রি ডাউনলোড</span>
+                            <span data-dl-label>শর্তসহ ফ্রি ডাউনলোড</span>
                         </button>
                         <p class="tpl-cta-note" data-free-note>
-                            <strong>আজ আর <?= e($bn((int) $freeLeft)) ?>টি ফ্রি ডাউনলোড বাকি</strong><br>
-                            ১৫ সেকেন্ডের গেটের পর ফাইলটি নামবে — লগ ইন লাগবে না।
+                            <strong>আজ আর <?= e($bn((int) $freeLeft)) ?>টি ফ্রি ডাউনলোড বাকি</strong> (দিনে সর্বোচ্চ ৫টি)<br>
+                            ১৫ সেকেন্ডের বিজ্ঞাপন-গেটের পর ফাইলটি নামবে — লগ ইন লাগবে না।
                         </p>
                         <?php endif; ?>
                     </div>
@@ -384,7 +397,7 @@ $related = array_slice($related, 0, 4);
                         <button type="button" class="tpl-bijoy-btn" data-dl-btn data-dl-mode="gate"
                                 data-gate-url="<?= e($bijoyDownloadUrl) ?>" data-free-left="<?= (int) $freeLeft ?>">
                             <span class="material-icons" aria-hidden="true">file_download</span>
-                            <span data-dl-label>বিজয় ফন্ট সংস্করণ — ফ্রি ডাউনলোড</span>
+                            <span data-dl-label>বিজয় ফন্ট সংস্করণ — শর্তসহ ফ্রি ডাউনলোড</span>
                         </button>
                         <?php endif; ?>
                         <p class="tpl-font-note">
@@ -397,10 +410,10 @@ $related = array_slice($related, 0, 4);
                     <div class="tpl-gate" data-gate-panel hidden>
                         <div class="tpl-gate-head">
                             <span class="material-icons" aria-hidden="true">timer</span>
-                            <strong>ফ্রি গেট চলছে</strong>
+                            <strong>ডাউনলোড গেট চলছে</strong>
                             <button type="button" class="tpl-gate-cancel" data-gate-cancel>বাতিল করুন</button>
                         </div>
-                        <p class="tpl-gate-text">বিজ্ঞাপনে ক্লিক করলেই ১৫ সেকেন্ডের কাউন্টডাউন শুরু হবে — সময় শেষ হলে এই প্যানেল থেকেই ডাউনলোড বাটন চালু হবে। পেজ বদলাতে হবে না।</p>
+                        <p class="tpl-gate-text">বিজ্ঞাপনটি এই প্যানেলেই চলবে — ১৫ সেকেন্ড অপেক্ষা করলেই এই প্যানেল থেকেই ডাউনলোড বাটন চালু হবে। পেজ বদলাতে হবে না।</p>
                         <div class="tpl-gate-frame-wrap">
                             <span class="tpl-gate-loading" data-gate-loading>
                                 <span class="tpl-spinner" aria-hidden="true"></span> অপেক্ষা করুন…
@@ -447,7 +460,7 @@ $related = array_slice($related, 0, 4);
                             <?php endforeach; ?>
                         </ol>
                         <?php if ($kwPrimary !== ''): ?>
-                        <p><?= e($kwPrimary) ?> ফ্রি ডাউনলোড করে উপরের ধাপগুলো অনুসরণ করলেই ডকুমেন্টটি ব্যবহারের জন্য তৈরি।</p>
+                        <p><?= e($kwPrimary) ?> শর্তসহ ফ্রি ডাউনলোড করে (দিনে সর্বোচ্চ ৫টি, ১৫ সেকেন্ডের বিজ্ঞাপনের পর) উপরের ধাপগুলো অনুসরণ করলেই ডকুমেন্টটি ব্যবহারের জন্য তৈরি।</p>
                         <?php endif; ?>
                     </section>
                 </article>
@@ -462,7 +475,7 @@ $related = array_slice($related, 0, 4);
                             <div><dt>হালনাগাদ</dt><dd><?= e($dateLabel) ?></dd></div>
                             <div><dt>ভাষা</dt><dd>বাংলা</dd></div>
                             <div class="tpl-access"><dt>অ্যাক্সেস</dt>
-                                <dd><span class="material-icons" aria-hidden="true">check_circle</span> ফ্রি — লগ ইন লাগবে না</dd></div>
+                                <dd><span class="material-icons" aria-hidden="true">check_circle</span> শর্তসহ ফ্রি — দিনে সর্বোচ্চ ৫টি, ১৫ সেকেন্ডের বিজ্ঞাপনের পর; লগ ইন লাগবে না</dd></div>
                         </dl>
                         <a class="tpl-text-link" href="<?= e($hubUrl) ?>">সব <?= e((string) $meta['label']) ?> ফাইল দেখুন</a>
                     </div>
@@ -501,9 +514,11 @@ $related = array_slice($related, 0, 4);
                     <div class="tpl-card">
                         <h2>আরও ফরম্যাট</h2>
                         <ul class="tpl-format-links">
-                            <li><a href="<?= e(repdoc_url('officefiles/')) ?>">MS Office ফাইল <span>Word · Excel · PowerPoint</span></a></li>
-                            <li><a href="<?= e($showcaseUrl) ?>">সব টেমপ্লেট শোকেস <span><?= e($bn(204)) ?>টি ফাইল</span></a></li>
-                            <li><a href="<?= e(repdoc_url('offlinefiles/')) ?>">ডিজাইন ফাইল <span>PSD · AI · PLP</span></a></li>
+                            <li><a href="<?= e(repdoc_url('officefiles/')) ?>">MS Office ফাইল <span><?= e(implode(' · ', array_map($__labelOf, $__officePresent))) ?></span></a></li>
+                            <li><a href="<?= e($showcaseUrl) ?>">সব টেমপ্লেট শোকেস <span><?= e($bn($totalTemplates)) ?>টি ফাইল</span></a></li>
+                            <?php if ($__designPresent !== []): ?>
+                            <li><a href="<?= e(repdoc_url('offlinefiles/')) ?>">ডিজাইন ফাইল <span><?= e(implode(' · ', array_map($__labelOf, $__designPresent))) ?></span></a></li>
+                            <?php endif; ?>
                         </ul>
                     </div>
                 </aside>
@@ -512,7 +527,7 @@ $related = array_slice($related, 0, 4);
             <?php if ($related !== []): ?>
             <section class="tpl-related-wrap" aria-labelledby="tplRelated">
                 <h2 id="tplRelated">একই বিষয়ের আরও ফাইল</h2>
-                <p class="tpl-related-sub">একই ধরনের আরও টেমপ্লেট — প্রতিটিই ফ্রি ডাউনলোড করা যায়।</p>
+                <p class="tpl-related-sub">একই ধরনের আরও টেমপ্লেট — প্রতিটিই শর্তসহ ফ্রি ডাউনলোড করা যায় (দিনে সর্বোচ্চ ৫টি, ১৫ সেকেন্ডের বিজ্ঞাপনের পর)।</p>
                 <ul class="tpl-related">
                     <?php foreach ($related as $item): ?>
                         <?php
@@ -534,7 +549,7 @@ $related = array_slice($related, 0, 4);
                                     <strong><?= e($relTitle) ?></strong>
                                     <span class="tpl-related-desc"><?= e(repdoc_template_trim((string) $item['description'], 110)) ?></span>
                                     <span class="tpl-rel-foot">
-                                        <span>ফ্রি ডাউনলোড</span>
+                                        <span>শর্তসহ ফ্রি ডাউনলোড</span>
                                         <span class="tpl-rel-dl" aria-hidden="true">
                                             <span class="material-icons">file_download</span>
                                         </span>
@@ -562,7 +577,7 @@ $related = array_slice($related, 0, 4);
         <div class="tpl-stickybar-inner">
             <p class="tpl-stickybar-title">
                 <strong><?= e($h1Subject) ?></strong>
-                <span><?= e($extLabel) ?> · <?= e($sizeLabel) ?> · ফ্রি</span>
+                <span><?= e($extLabel) ?> · <?= e($sizeLabel) ?> · শর্তসহ ফ্রি</span>
             </p>
             <?php if ($isSubscriber): ?>
             <a class="tpl-dl-btn tpl-dl-btn-sm" data-dl-btn data-dl-mode="direct" href="<?= e($downloadUrl) ?>">
@@ -578,7 +593,7 @@ $related = array_slice($related, 0, 4);
             <button type="button" class="tpl-dl-btn tpl-dl-btn-sm" data-dl-btn data-dl-mode="gate"
                     data-gate-url="<?= e($downloadUrl) ?>" data-free-left="<?= (int) $freeLeft ?>">
                 <span class="material-icons" aria-hidden="true">file_download</span>
-                <span data-dl-label>ফ্রি ডাউনলোড</span>
+                <span data-dl-label>শর্তসহ ফ্রি ডাউনলোড</span>
             </button>
             <?php endif; ?>
         </div>

@@ -156,7 +156,7 @@ $renderCard = static function (array $p, bool $isFeat = false): void {
       <div class="blog-card-body">
         <?php if (!empty($p['cat_name'])): ?><a class="blog-cat-pill<?= $isLand ? ' blog-cat-green' : '' ?>" href="<?= e(repdoc_url('blogs/category/' . $p['cat_slug'] . '/')) ?>"><?= e((string) $p['cat_name']) ?></a><?php endif; ?>
         <?php if ($isFeat): ?><h2><a href="<?= e($url) ?>"><?= e((string) $p['title']) ?></a></h2><?php else: ?><h3><a href="<?= e($url) ?>"><?= e((string) $p['title']) ?></a></h3><?php endif; ?>
-        <p class="blog-card-ex"><?= e((string) $p['excerpt']) ?></p>
+        <p class="blog-card-ex"><?= e(blog_strip_expired_grace((string) $p['excerpt'])) ?></p>
         <div class="blog-card-meta">
           <span><span class="material-icons">schedule</span> <?= blog_bn_num($mins) ?> মিনিটে পড়ুন</span>
           <?php if ($isLand): ?><span class="blog-guide-badge"><span class="material-icons">menu_book</span> <?= !empty($p['featured']) ? 'সম্পূর্ণ গাইড' : 'গাইড' ?></span><?php endif; ?>
@@ -225,7 +225,7 @@ if (!$notFound) {
 <link rel="preload" as="font" type="font/woff2" href="<?= e(repdoc_url('src/assets/fonts/anek-bangla-bengali.woff2')) ?>" crossorigin>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
-<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=10')), '">'; } ?>
+<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=11')), '">'; } ?>
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -326,7 +326,7 @@ if (!$notFound) {
     <?= repdoc_render_official_links_tile('land') ?>
     <section class="blog-tile-tool">
       <h3>জমি বিক্রয় দলিলের Word ফরম্যাট</h3>
-      <p>সরকার নির্ধারিত কাঠামোর নমুনা ফরম্যাট — ফ্রি ডাউনলোড, লগইন ছাড়াই।</p>
+      <p>প্রচলিত কাঠামোর নমুনা ফরম্যাট — শর্তসহ ফ্রি ডাউনলোড (দিনে সর্বোচ্চ ৫টি, বিজ্ঞাপনসহ), লগইন ছাড়াই।</p>
       <a href="<?= e(repdoc_url('showcase/word/land-sale/')) ?>">ফরম্যাট দেখুন</a>
     </section>
     <?php endif; ?>

@@ -65,7 +65,7 @@ if ($post === null) {
 <link rel="preload" as="font" type="font/woff2" href="<?= e(repdoc_url('src/assets/fonts/anek-bangla-bengali.woff2')) ?>" crossorigin>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
-<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=10')), '">'; } ?>
+<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=11')), '">'; } ?>
 </head>
 <body class="blog-page">
 <?= blog_topbar() ?>
@@ -170,11 +170,12 @@ if (isset($_GET['notice'])) {
 blog_bump_view($postId);
 $post['views'] = (int) $post['views'] + 1;
 
-[$contentHtml, $tocItems] = blog_toc(blog_sanitize_html((string) $post['content_html']));
+$rawContent = blog_strip_expired_grace((string) $post['content_html']);
+[$contentHtml, $tocItems] = blog_toc(blog_sanitize_html($rawContent));
 $contentHtml = blog_insert_inarticle_ad($contentHtml, blog_ad_inarticle());
-$faqItems = blog_faq_items((string) $post['content_html']);
-$howtoSteps = blog_howto_steps((string) $post['content_html']);
-$itemListItems = blog_itemlist_items((string) $post['content_html']);
+$faqItems = blog_faq_items($rawContent);
+$howtoSteps = blog_howto_steps($rawContent);
+$itemListItems = blog_itemlist_items($rawContent);
 $tags = blog_post_tags($postId);
 $deedDownload = blog_deed_download((string) $post['slug']);
 $showFeeCalc = blog_shows_fee_calculator((string) $post['slug']);
@@ -234,7 +235,7 @@ $showToc = ($isLand || (string) ($post['cat_slug'] ?? '') === 'sarkari-seba') &&
 
 $CANON = repdoc_canonical('blogs/' . $post['slug'] . '/');
 $SEO_TITLE = trim((string) $post['meta_title']) !== '' ? (string) $post['meta_title'] : (string) $post['title'] . ' — Repdoc ব্লগ';
-$SEO_DESC  = trim((string) $post['meta_desc']) !== '' ? (string) $post['meta_desc'] : (string) $post['excerpt'];
+$SEO_DESC  = blog_strip_expired_grace(trim((string) $post['meta_desc']) !== '' ? (string) $post['meta_desc'] : (string) $post['excerpt']);
 $OG_IMAGE  = !empty($post['cover_image']) ? repdoc_canonical((string) $post['cover_image']) : repdoc_canonical('src/assets/image/og-cover.png');
 $loginUrl  = repdoc_url('public/login/') . '?next=' . rawurlencode('/blogs/' . $post['slug'] . '/');
 ?>
@@ -342,7 +343,7 @@ if ($itemListItems) {
 <?php $__serifCss = dirname(__DIR__) . '/src/assets/fonts/fonts-serif.css'; if (is_file($__serifCss)) { echo '<style>/* fonts-serif.css inlined for PageSpeed (self-hosted Noto Serif Bengali) */', file_get_contents($__serifCss), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/fonts/fonts-serif.css')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/src/assets/css/tokens.css'; if (is_file($__cssF)) { echo '<style>/* tokens.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('src/assets/css/tokens.css?v=3')), '">'; } ?>
 <?php $__cssF = dirname(__DIR__) . '/temp-mail/assets/app.css'; if (is_file($__cssF)) { echo '<style>/* app.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('temp-mail/assets/app.css?v=2')), '">'; } ?>
-<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=10')), '">'; } ?>
+<?php $__cssF = __DIR__ . '/assets/blog.css'; if (is_file($__cssF)) { echo '<style>/* blog.css inlined for PageSpeed */', file_get_contents($__cssF), '</style>'; } else { echo '<link rel="stylesheet" href="', e(repdoc_url('blogs/assets/blog.css?v=11')), '">'; } ?>
 </head>
 <body class="blog-page">
 <div class="blog-progress" id="blog-progress"></div>
@@ -404,7 +405,7 @@ if ($itemListItems) {
           <h2>এই দলিলের Word ফরম্যাট ডাউনলোড করুন</h2>
           <p><?= $me !== null
               ? 'গাইডে বর্ণিত ফরম্যাটটি Word ফাইলে — বাটনে ক্লিক করে সরাসরি ডাউনলোড করুন।'
-              : 'গাইডে বর্ণিত ফরম্যাটটি Word ফাইলে — বাটনে ক্লিক করুন, ১৫ সেকেন্ডের ছোট বিজ্ঞাপনের পর সম্পূর্ণ ফ্রিতে ডাউনলোড হবে, লগ ইন লাগবে না।' ?></p>
+              : 'গাইডে বর্ণিত ফরম্যাটটি Word ফাইলে — বাটনে ক্লিক করুন, ১৫ সেকেন্ডের ছোট বিজ্ঞাপনের পর শর্তসহ ফ্রিতে ডাউনলোড হবে (দিনে সর্বোচ্চ ৫টি), লগ ইন লাগবে না।' ?></p>
         </div>
       </div>
       <div class="blog-dl-btns">

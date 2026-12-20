@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Repdoc — PUBLIC Pdf Tool page (one per tool).
+ * Repdoc — PUBLIC PDF Tool page (one per tool).
  * Route: /pdf-tools/<slug>/ → pdf-tools/tool.php?tool=<slug> (.htaccess).
  * Upload form posts via AJAX to process.php; the result downloads from
  * download.php with the job token.
@@ -21,7 +21,7 @@ if (!isset($defs[$slug])) {
     ?>
     <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>পাওয়া যায়নি | Repdoc</title></head>
     <body><main style="max-width:640px;margin:60px auto;font-family:sans-serif;padding:0 16px">
-    <h1>টুলটি পাওয়া যায়নি</h1><p><a href="<?= e(repdoc_url('pdf-tools/')) ?>">সব Pdf Tools দেখুন</a></p>
+    <h1>টুলটি পাওয়া যায়নি</h1><p><a href="<?= e(repdoc_url('pdf-tools/')) ?>">সব PDF Tools দেখুন</a></p>
     </main></body></html>
     <?php
     exit;
@@ -55,8 +55,8 @@ $thumbAlt = [
     'protect'       => 'পাসওয়ার্ড দিয়ে PDF প্রোটেক্ট করার ছবি',
 ];
 
-$SEO_TITLE = $def['title'] . ' — ফ্রি অনলাইন টুল | Repdoc Pdf Tools';
-$SEO_DESC  = $def['desc'] . ' সম্পূর্ণ ফ্রি, লগইন ছাড়াই — ফাইল সার্ভারে সংরক্ষণ হয় না।';
+$SEO_TITLE = $def['title'] . ' — ফ্রি অনলাইন টুল | Repdoc PDF Tools';
+$SEO_DESC  = $def['desc'] . ' ফ্রি, লগইন ছাড়াই (প্রতি ফাইল সর্বোচ্চ ২৫ MB) — কাজ শেষে ফাইল মুছে যায়।';
 $CANON     = repdoc_canonical('pdf-tools/' . $slug . '/');
 $multi     = $def['input'] !== 'pdf';
 $accept    = $def['input'] === 'images' ? '.jpg,.jpeg,.png' : '.pdf';
@@ -93,7 +93,7 @@ repdoc_jsonld([
     '@id'             => $CANON . '#breadcrumb',
     'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => repdoc_canonical()],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Pdf Tools', 'item' => repdoc_canonical('pdf-tools/')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'PDF Tools', 'item' => repdoc_canonical('pdf-tools/')],
         ['@type' => 'ListItem', 'position' => 3, 'name' => $def['title'], 'item' => $CANON],
     ],
 ]);
@@ -107,7 +107,7 @@ repdoc_jsonld([
     '@id'        => $CANON . '#faq',
     'mainEntity' => [
         ['@type' => 'Question', 'name' => $def['title'] . ' কীভাবে ব্যবহার করব?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $def['desc'] . ' ' . $faqStep]],
-        ['@type' => 'Question', 'name' => 'এই টুল ব্যবহারে কি লগইন বা টাকা লাগে?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'না — সম্পূর্ণ ফ্রি, লগইন ছাড়াই ব্যবহার করা যায়। প্রতি ফাইল সর্বোচ্চ ২৫ MB।']],
+        ['@type' => 'Question', 'name' => 'এই টুল ব্যবহারে কি লগইন বা টাকা লাগে?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'না — ফ্রি, লগইন ছাড়াই ব্যবহার করা যায়। প্রতি ফাইল সর্বোচ্চ ২৫ MB।']],
         ['@type' => 'Question', 'name' => 'আমার ফাইল কি সার্ভারে জমা থাকে?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'না। ফাইল শুধু প্রসেসের জন্য সাময়িকভাবে থাকে; ফলাফল ডাউনলোডের ১০ মিনিট পর ও সর্বোচ্চ এক ঘণ্টার মধ্যে সব স্বয়ংক্রিয়ভাবে মুছে যায়।']],
     ],
 ]);
@@ -115,14 +115,14 @@ repdoc_jsonld([
 <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
-<link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/app.css?v=3')) ?>">
+<link rel="stylesheet" href="<?= e(repdoc_url('pdf-tools/assets/app.css?v=4')) ?>">
 </head>
 <body class="pub-body">
 <?= pdf_pub_topbar() ?>
 <main class="pub-wrap">
-  <nav class="pub-crumbs"><a href="<?= e(repdoc_url('/')) ?>">হোম</a> › <a href="<?= e(repdoc_url('pdf-tools/')) ?>">Pdf Tools</a> › <span><?= e($cats[$def['cat']] ?? '') ?></span> › <span aria-current="page"><?= e($def['title']) ?></span></nav>
+  <nav class="pub-crumbs"><a href="<?= e(repdoc_url('/')) ?>">হোম</a> › <a href="<?= e(repdoc_url('pdf-tools/')) ?>">PDF Tools</a> › <span><?= e($cats[$def['cat']] ?? '') ?></span> › <span aria-current="page"><?= e($def['title']) ?></span></nav>
   <section class="pub-tool-head">
     <span class="pub-tool-tile <?= e($catCls[$def['cat']] ?? 'c-red') ?>"><img src="<?= e(repdoc_url('pdf-tools/assets/thumbs/' . $slug . '.webp')) ?>" alt="<?= e($thumbAlt[$slug] ?? '') ?>" width="160" height="160"></span>
     <div class="pub-tool-txt">
@@ -180,7 +180,7 @@ repdoc_jsonld([
   </section>
 
   <section class="pub-more">
-    <h2>আরও Pdf Tools</h2>
+    <h2>আরও PDF Tools</h2>
     <div class="pub-grid">
       <?php $shown = 0; foreach ($defs as $s2 => $d2): if ($s2 === $slug || $shown >= 4) continue; $shown++; ?>
         <a class="pub-card" href="<?= e(repdoc_url('pdf-tools/' . $s2 . '/')) ?>">

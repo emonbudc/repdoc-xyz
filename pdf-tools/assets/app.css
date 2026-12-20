@@ -1,4 +1,4 @@
-/* Repdoc — Public Pdf Tools tool pages (V2 theme, matching the hub).
+/* Repdoc — Public PDF Tools tool pages (V2 theme, matching the hub).
    Loaded ONLY by pdf-tools/tool.php; the hub uses assets/hub.css.
    Class names keep the pub-* hooks that assets/app.js depends on. */
 
@@ -9,7 +9,7 @@
   --surface-2:#F4F7FC;
   --ink:#12233F;
   --ink-2:#3D4E6B;
-  --muted:#64748F;
+  --muted:#4e6079;
   --line:#E2E8F2;
   --dark:#0B1424;
   --dark-2:#111E33;
@@ -17,8 +17,8 @@
   --red:#D92D20;
   --red-dark:#B42318;
   --red-soft:#FDECE8;
-  --blue:#1E4FE0;
-  --blue-dark:#163BB0;
+  --blue:#1b3465;
+  --blue-dark:#0f2547;
   --blue-soft:#E3ECFF;
   --teal:#0E9F7A;
   --teal-dark:#0B8462;
@@ -32,7 +32,7 @@
   --shadow:0 1px 2px rgba(11,20,36,.05),0 10px 30px rgba(11,20,36,.06);
   --shadow-lg:0 24px 60px rgba(11,20,36,.16);
 }
-.pub-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.8 "Anek Bangla","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.pub-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.8 "Anek Bangla",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .pub-body *{box-sizing:border-box}
 .pub-body h1,.pub-body h2{font-family:"Anek Bangla",sans-serif;line-height:1.35}
 .pub-body a{color:var(--blue)}
@@ -44,7 +44,8 @@
 .topbar{position:sticky;top:0;z-index:50;background:var(--dark);color:#fff}
 .topbar-in{display:flex;align-items:center;gap:16px;min-height:60px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:"Anek Bangla",sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:.2px}
-.brand img{width:36px;height:36px;border-radius:9px;display:block;flex:none}
+.brand img{width:auto;height:36px;border-radius:8px;background:#fff;padding:3px 8px;display:block;flex:none}
+.brand{min-height:44px}
 .topnav{margin-left:auto;display:flex;align-items:center;gap:6px}
 .topnav a{color:var(--card-sub);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 .topnav a:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -58,7 +59,7 @@
 
 /* ---------- Breadcrumb ---------- */
 .pub-crumbs{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.6}
-.pub-crumbs a{color:var(--blue);font-weight:600;text-decoration:none}
+.pub-crumbs a{color:var(--blue);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px}
 .pub-crumbs a:hover{text-decoration:underline}
 .pub-crumbs span[aria-current]{color:var(--ink);font-weight:600}
 
@@ -73,7 +74,7 @@
 .pub-tool-tile.c-violet{background:var(--violet-soft)}
 .pub-tool-txt{min-width:0}
 .pub-kicker{color:var(--red);font-weight:700;letter-spacing:.04em;margin:2px 0 4px;font-size:.85rem;text-transform:uppercase}
-.pub-tool-head h1{font-size:clamp(1.7rem,4vw,2.15rem);font-weight:800;margin:0 0 6px}
+.pub-tool-head h1{font-size:clamp(24px,3vw,30px);font-weight:800;margin:0 0 6px}
 .pub-lead{color:var(--muted);font-size:1.02rem;margin:0;max-width:640px;line-height:1.75}
 @media(max-width:560px){.pub-tool-tile{width:68px;height:68px;border-radius:14px}}
 
@@ -147,23 +148,23 @@
 @media(max-width:1000px){.pub-foot .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:760px){.pub-foot .foot-in{grid-template-columns:minmax(0,1fr);gap:24px}}
 .pub-foot .logo-txt{font-family:"Anek Bangla",sans-serif;font-weight:800;font-size:24px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;padding:0;min-height:0}
-.pub-foot .logo-txt img{width:36px;height:36px;border-radius:9px;display:block}
-.pub-foot .brand-p{margin:8px 0 0;color:#8FA3C2;font-size:14px;max-width:36ch;line-height:1.65}
-.pub-foot .brand-addr{margin:10px 0 0;color:#8FA3C2;font-size:14px;line-height:1.6}
-.pub-foot .brand-addr .lat{font-size:13px;color:#7A8AA3}
+.pub-foot .logo-txt img{width:auto;height:36px;border-radius:8px;background:#fff;padding:3px 8px;display:block}
+.pub-foot .brand-p{margin:8px 0 0;color:#a8b8d2;font-size:14px;max-width:36ch;line-height:1.65}
+.pub-foot .brand-addr{margin:10px 0 0;color:#a8b8d2;font-size:14px;line-height:1.6}
+.pub-foot .brand-addr .lat{font-size:13px;color:#9db0cc}
 .pub-foot .ftr-h{font-family:"Anek Bangla",sans-serif;color:#fff;font-size:16px;line-height:1.4;margin:0 0 8px;font-weight:700}
 .pub-foot ul{list-style:none;margin:0;padding:0}
-.pub-foot a{display:block;padding:4px 0;color:#AFC0DB;font-size:14px;line-height:1.6;min-height:32px;text-decoration:none}
+.pub-foot a{display:flex;align-items:center;padding:6px 0;color:#AFC0DB;font-size:14px;line-height:1.6;min-height:44px;text-decoration:none}
 .pub-foot a:hover{color:#fff}
 .pub-foot .contact-list li{color:#AFC0DB;font-size:14px;padding:4px 0;min-height:32px;line-height:1.6}
 .pub-foot .contact-list li a{display:inline;padding:0;min-height:0}
-.pub-foot .contact-list .addr span{display:block;font-size:13px;color:#7A8AA3}
+.pub-foot .contact-list .addr span{display:block;font-size:13px;color:#9db0cc}
 .pub-foot .socials{display:flex;gap:10px;margin-top:12px}
-.pub-foot .soc{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:0;min-height:0}
+.pub-foot .soc{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:0;min-height:0}
 .pub-foot .soc svg{width:19px;height:19px;fill:#CBD6EA;display:block}
 .pub-foot .soc:hover{background:var(--blue)}
 .pub-foot .soc:hover svg{fill:#fff}
-.pub-foot .foot-note{border-top:1px solid rgba(255,255,255,.1);padding:16px 0 24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#8FA3C2;line-height:1.6}
+.pub-foot .foot-note{border-top:1px solid rgba(255,255,255,.1);padding:16px 0 24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#a8b8d2;line-height:1.6}
 .pub-foot .foot-note span{display:block}
 
 /* ---------- Error popup ---------- */

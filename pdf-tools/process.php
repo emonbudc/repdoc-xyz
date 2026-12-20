@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Public Pdf Tools — AJAX process endpoint (guest).
+ * Public PDF Tools — AJAX process endpoint (guest).
  * Guards: CSRF + per-IP rate limit. (No captcha — removed at the
  * owner's instruction 2026-11-29; the rate limit is the abuse layer.)
  */

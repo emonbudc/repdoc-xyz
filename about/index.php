@@ -59,7 +59,7 @@ $faqs = [
     ],
     [
         'q' => 'এক অ্যাকাউন্টে কী কী পাওয়া যায়?',
-        'a' => 'সব ডকুমেন্ট টুল, ছয় ফরম্যাটের টেমপ্লেট (Word, Excel, PowerPoint, PSD, AI, PLP) আর গুরুত্বপূর্ণ লিংকের পুরো ডিরেক্টরি — এক লগ ইনেই। আর টেমপ্লেট ডাউনলোড তো অ্যাকাউন্ট ছাড়াই সবার জন্য ফ্রি।',
+        'a' => 'সব ডকুমেন্ট টুল, ছয় ফরম্যাটের টেমপ্লেট (Word, Excel, PowerPoint, PSD, AI, PLP) আর গুরুত্বপূর্ণ লিংকের পুরো ডিরেক্টরি — এক লগ ইনেই।',
     ],
     [
         'q' => 'আমার তথ্য কীভাবে সংরক্ষণ করা হয়?',
@@ -67,7 +67,7 @@ $faqs = [
     ],
     [
         'q' => 'নতুন অ্যাকাউন্ট কীভাবে খুলব?',
-        'a' => 'অনলাইনে অপারেটর অ্যাকাউন্টের জন্য আবেদন করুন। অনুমোদন পেলেই লগ ইন করে সব জেনারেটর ব্যবহার করতে পারবেন। শুধু টেমপ্লেট নামাতে চাইলে অ্যাকাউন্টের দরকার নেই — ওটা সবার জন্য ফ্রি।',
+        'a' => 'অনলাইনে অপারেটর অ্যাকাউন্টের জন্য আবেদন করুন। অনুমোদন পেলেই লগ ইন করে সব জেনারেটর ব্যবহার করতে পারবেন। শুধু টেমপ্লেট নামাতে চাইলে অ্যাকাউন্টের দরকার নেই — ডাউনলোড শর্তসহ ফ্রি (দিনে সর্বোচ্চ ৫টি, বিজ্ঞাপনসহ)।',
     ],
 ];
 ?>
@@ -124,7 +124,7 @@ $faqs = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="<?= e(repdoc_url('src/assets/image/hero.webp')) ?>" fetchpriority="high">
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Bengali:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=3')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/shell.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/home.css?v=4')) ?>">
@@ -133,6 +133,24 @@ $faqs = [
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/public-theme.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=9')) ?>">
     <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
+    <style>
+    /* About-page fixes (2026-12-20): compact hero, balanced columns,
+       44px tap targets, darker muted text. Light mode only. */
+    .cat-about{--text-muted:#47576f}
+    .about-hero .cat-title{font-size:clamp(24px,3vw,30px);line-height:1.35}
+    .cat-about main .cat-hero-inner{grid-template-columns:minmax(0,1.02fr) minmax(300px,.98fr);align-items:stretch}
+    .about-hero .cat-hero-copy{display:flex;flex-direction:column;justify-content:center}
+    .about-hero-figure{width:100%;justify-self:stretch;display:flex;flex-direction:column;gap:10px}
+    .about-hero-figure .cat-art-frame{flex:1;display:block}
+    .about-hero-figure .cat-art-frame img{width:100%;height:100%;min-height:240px;object-fit:cover}
+    .about-hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .about-hero-cta a{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:999px;font-weight:700;text-decoration:none}
+    .about-hero-cta .about-cta-main{background:#fff;color:#0b1424}
+    .about-hero-cta .about-cta-sub{border:1px solid rgba(255,255,255,.45);color:#fff}
+    .cat-about .about-do-link,.cat-about .cta-start-actions .btn{min-height:44px}
+    .cat-about .about-faq summary{min-height:44px;display:flex;align-items:center}
+    @media(max-width:900px){.cat-about main .cat-hero-inner{grid-template-columns:1fr}.about-hero-figure .cat-art-frame img{min-height:180px}}
+    </style>
 </head>
 <body class="catalog-page cat-about">
     <a class="skip-link" href="#story">আমাদের গল্পে যান</a>
@@ -153,7 +171,7 @@ $faqs = [
         <section class="cat-hero about-hero" aria-labelledby="aboutHeroTitle">
             <div class="container cat-hero-inner">
                 <div class="cat-hero-copy">
-                    <p class="reg-kicker cat-kicker"><span class="reg-no" aria-hidden="true">About</span>আমাদের সম্পর্কে</p>
+                    <p class="reg-kicker cat-kicker">আমাদের সম্পর্কে</p>
                     <h1 class="reg-title cat-title" id="aboutHeroTitle">একই নাম-ঠিকানা আর কতবার টাইপ করবেন?</h1>
                     <span class="reg-rule cat-rule" aria-hidden="true"></span>
                     <p class="cat-lead">
@@ -162,6 +180,11 @@ $faqs = [
                         আর সিভি তৈরি — Word, Excel আর PDF-এ। সঙ্গে রেডি টেমপ্লেট আর দরকারি সব
                         লিংক, এক ঠিকানায়।
                     </p>
+                    <div class="about-hero-cta">
+                        <a class="about-cta-main" href="<?= e(repdoc_url('showcase/')) ?>">টেমপ্লেট দেখুন</a>
+                        <a class="about-cta-sub" href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন</a>
+                        <a class="about-cta-sub" href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ পড়ুন</a>
+                    </div>
                 </div>
 
                 <figure class="cat-hero-art about-hero-figure">
@@ -222,11 +245,6 @@ $faqs = [
                             টেমপ্লেট, ফোন থেকেও চালানো যায়, আর সব সুবিধা একটাই অ্যাকাউন্টে —
                             আলাদা সফটওয়্যার কেনা বা জটিল সেটআপের ঝামেলা ছাড়াই।
                         </p>
-                        <ul class="about-points" aria-label="Repdoc-এর বৈশিষ্ট্য">
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg>বাংলা-বান্ধব টেমপ্লেট</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg>মোবাইলে ব্যবহারযোগ্য</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg>এক অ্যাকাউন্টে সব</li>
-                        </ul>
                     </div>
 
                     <figure class="about-story-figure">
@@ -407,7 +425,7 @@ $faqs = [
                         <h3>যোগাযোগ</h3>
                         <p>
                             ইমেইল: <a href="mailto:support@repdoc.xyz">support@repdoc.xyz</a><br>
-                            ফোন: <a href="tel:+8801456151169">+880 145-6151169</a><br>
+                            <a href="https://wa.me/8801336710020">WhatsApp: 01336710020</a><br>
                             ঠিকানা: বগুড়া, বাংলাদেশ
                         </p>
                     </article>
@@ -459,16 +477,16 @@ $faqs = [
                             <span class="cta-eyebrow-mark" aria-hidden="true">
                                 <svg class="icon" viewBox="0 0 24 24"><use href="#cat-i-check"/></svg>
                             </span>
-                            সহজ · দ্রুত · নির্ভরযোগ্য
+                            সহজ · পরিষ্কার · এক জায়গায়
                         </p>
                         <h2 id="aboutCtaHeading">পরের ডকুমেন্টটা হোক Repdoc-এ</h2>
                         <p class="cta-lead">অপারেটর অ্যাকাউন্টের জন্য আবেদন করুন, লগ ইন করুন, প্রথম টুলটা খুলুন — বাকিটা নিজেই বুঝে যাবেন।</p>
                         <p class="cta-note">টেমপ্লেট দেখা আর ডাউনলোডে অ্যাকাউন্ট লাগে না; ডাউনলোড শর্তসহ ফ্রি। অ্যাকাউন্ট আর সাবস্ক্রিপশন BDRIS Tools ও ডকুমেন্ট তৈরির জেনারেটরের জন্য।</p>
                         <ul class="cta-perks">
                             <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg>রেডি টেমপ্লেট</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>নিরাপদ লগইন</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-shield"/></svg>হ্যাশ করা পাসওয়ার্ড</li>
                             <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-mobile"/></svg>সব ডিভাইসে</li>
-                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-bolt"/></svg>দ্রুত ডাউনলোড</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-bolt"/></svg>সরাসরি ডাউনলোড</li>
                         </ul>
                     </div>
                     <figure class="cta-start-art">

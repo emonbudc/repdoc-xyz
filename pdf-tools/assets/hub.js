@@ -1,4 +1,4 @@
-/* Repdoc — Pdf Tools hub V2: inline SVG icons, live search filter, footer mail. Hub page only. */
+/* Repdoc — PDF Tools hub V2: inline SVG icons, live search filter, footer mail. Hub page only. */
 (function(){
   "use strict";
 

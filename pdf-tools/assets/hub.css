@@ -1,4 +1,4 @@
-/* Repdoc — Pdf Tools hub V2 (redesign ported from the approved V2 demo).
+/* Repdoc — PDF Tools hub V2 (redesign ported from the approved V2 demo).
    Loaded ONLY by pdf-tools/index.php; tool pages keep assets/app.css. */
 
   body.hub-body{
@@ -8,7 +8,7 @@
     --surface-2:#F4F7FC;
     --ink:#12233F;
     --ink-2:#3D4E6B;
-    --muted:#64748F;
+    --muted:#4e6079;
     --line:#E2E8F2;
     --dark:#0B1424;
     --dark-2:#111E33;
@@ -20,8 +20,8 @@
     --red-bright:#FF6A5C;
     --red-soft:#FDECE8;
     --red-tile:rgba(255,106,92,.14);
-    --blue:#1E4FE0;
-    --blue-dark:#163BB0;
+    --blue:#1b3465;
+    --blue-dark:#0f2547;
     --blue-soft:#E3ECFF;
     --blue-on-dark:#8FB0FF;
     --teal:#0E9F7A;
@@ -73,7 +73,12 @@
 
 
   /* ---------- Hub adaptations ---------- */
-  .brand img{width:36px;height:36px;border-radius:9px;display:block;flex:none}
+  .brand img{width:auto;height:36px;border-radius:8px;background:#fff;padding:3px 8px;display:block;flex:none}
+  .brand{min-height:44px}
+  .hub-hero{padding:20px 0 4px;scroll-margin-top:76px}
+  .hub-hero h1{font-size:clamp(24px,3vw,30px);font-weight:800;margin:0 0 4px;color:var(--ink)}
+  .hub-hero p{margin:0;color:var(--muted);font-size:.98rem;line-height:1.65}
+  section[id],.cat-block{scroll-margin-top:132px}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
   /* ---------- Trust strip ---------- */
@@ -89,15 +94,15 @@
   .ti-3 .ic{background:var(--violet-soft);color:var(--violet)}
 
   /* ---------- Tools ---------- */
-  .tools{padding:22px 0 8px}
+  .tools{padding:10px 0 8px}
   .sec-head{display:flex;flex-wrap:wrap;align-items:end;gap:14px;justify-content:space-between}
   .sec-head h2{font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:800;margin:0}
   .toolbar{position:sticky;top:60px;z-index:40;background:var(--paper);padding:8px 0 12px}
-  .free-intro{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center;margin-top:34px;background:var(--teal-soft);border:1px solid #B7E6D6;border-radius:var(--radius);padding:18px 20px}
+  .free-intro{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center;margin-top:14px;background:var(--teal-soft);border:1px solid #B7E6D6;border-radius:var(--radius);padding:18px 20px}
   .free-intro[hidden]{display:none}
   .free-intro .f-ic{width:46px;height:46px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;flex:none}
   .free-intro .f-ic .material-symbols-rounded{font-size:26px}
-  .free-intro h2{font-size:clamp(1.4rem,3vw,1.8rem);font-weight:800;margin:0}
+  .free-intro h2{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin:0}
   .searchbox{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:4px 8px 4px 16px;box-shadow:var(--shadow)}
   .searchbox:focus-within{border-color:var(--red)}
   .searchbox .material-symbols-rounded{color:var(--muted)}
@@ -131,11 +136,11 @@
   .c-blue .cat-ic{background:var(--blue-soft);color:var(--blue)}
   .c-amber .cat-ic{background:var(--amber-soft);color:var(--amber)}
   .c-violet .cat-ic{background:var(--violet-soft);color:var(--violet)}
-  .premium-intro{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center;margin-top:14px;background:var(--amber-soft);border:1px solid #F3D9AE;border-radius:var(--radius);padding:18px 20px}
+  .premium-intro{display:flex;gap:14px;align-items:center;justify-content:center;text-align:center;margin-top:36px;background:var(--amber-soft);border:1px solid #F3D9AE;border-radius:var(--radius);padding:18px 20px}
   .premium-intro[hidden]{display:none}
   .premium-intro .p-ic{width:46px;height:46px;border-radius:12px;background:var(--amber);color:#fff;display:grid;place-items:center;flex:none}
   .premium-intro .p-ic .material-symbols-rounded{font-size:26px}
-  .premium-intro h2{font-size:clamp(1.4rem,3vw,1.8rem);font-weight:800;margin:0}
+  .premium-intro h2{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin:0}
   .premium-intro p{margin:2px 0 0;color:#7C4A12;font-size:.95rem;line-height:1.7}
   .pro-badge{position:absolute;top:10px;right:10px;background:var(--amber);color:#fff;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:999px;line-height:1.5;z-index:2}
   @media(max-width:600px){.pro-badge{top:6px;right:6px;font-size:.58rem;padding:2px 7px}.premium-intro{padding:14px 16px}.free-intro{padding:14px 16px}}
@@ -147,7 +152,7 @@
 
   /* ---------- How it works ---------- */
   .how{padding:56px 0}
-  .how h2{font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:800;margin:0 0 6px}
+  .how h2{font-size:clamp(24px,3vw,30px);font-weight:800;margin:0 0 6px}
   .how .lead{color:var(--muted);margin:0 0 26px}
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   @media(max-width:760px){.steps{grid-template-columns:1fr}}
@@ -161,7 +166,7 @@
 
   /* ---------- FAQ ---------- */
   .faq{padding:0 0 56px}
-  .faq h2{font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:800;margin:0 0 20px}
+  .faq h2{font-size:clamp(24px,3vw,30px);font-weight:800;margin:0 0 20px}
   .qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:10px;overflow:hidden}
   .qa summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 20px;font-family:"Anek Bangla",sans-serif;font-weight:700;font-size:1.05rem;min-height:52px}
   .qa summary::-webkit-details-marker{display:none}
@@ -190,23 +195,23 @@
   @media(max-width:1000px){footer .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   @media(max-width:760px){footer .foot-in{grid-template-columns:minmax(0,1fr);gap:24px}}
   footer .logo-txt{font-family:"Anek Bangla",sans-serif;font-weight:800;font-size:24px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;padding:0;min-height:0}
-  footer .logo-txt img{width:36px;height:36px;border-radius:9px;display:block}
-  footer .brand-p{margin:8px 0 0;color:#8FA3C2;font-size:14px;max-width:36ch;line-height:1.65}
-  footer .brand-addr{margin:10px 0 0;color:#8FA3C2;font-size:14px;line-height:1.6}
-  footer .brand-addr .lat{font-size:13px;color:#7A8AA3}
+  footer .logo-txt img{width:auto;height:36px;border-radius:8px;background:#fff;padding:3px 8px;display:block}
+  footer .brand-p{margin:8px 0 0;color:#a8b8d2;font-size:14px;max-width:36ch;line-height:1.65}
+  footer .brand-addr{margin:10px 0 0;color:#a8b8d2;font-size:14px;line-height:1.6}
+  footer .brand-addr .lat{font-size:13px;color:#9db0cc}
   footer .ftr-h{font-family:"Anek Bangla",sans-serif;color:#fff;font-size:16px;line-height:1.4;margin:0 0 8px;font-weight:700}
   footer ul{list-style:none;margin:0;padding:0}
-  footer a{display:block;padding:4px 0;color:#AFC0DB;font-size:14px;line-height:1.6;min-height:32px;text-decoration:none}
+  footer a{display:flex;align-items:center;padding:6px 0;color:#AFC0DB;font-size:14px;line-height:1.6;min-height:44px;text-decoration:none}
   footer a:hover{color:#fff}
   footer .contact-list li{color:#AFC0DB;font-size:14px;padding:4px 0;min-height:32px;line-height:1.6}
   footer .contact-list li a{display:inline;padding:0;min-height:0}
-  footer .contact-list .addr span{display:block;font-size:13px;color:#7A8AA3}
+  footer .contact-list .addr span{display:block;font-size:13px;color:#9db0cc}
   footer .socials{display:flex;gap:10px;margin-top:12px}
-  footer .soc{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:0;min-height:0}
+  footer .soc{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:0;min-height:0}
   footer .soc svg{width:19px;height:19px;fill:#CBD6EA;display:block}
   footer .soc:hover{background:var(--blue)}
   footer .soc:hover svg{fill:#fff}
-  footer .foot-note{border-top:1px solid rgba(255,255,255,.1);padding:16px 0 24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#8FA3C2;line-height:1.6}
+  footer .foot-note{border-top:1px solid rgba(255,255,255,.1);padding:16px 0 24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#a8b8d2;line-height:1.6}
   footer .foot-note span{display:block}
 
   @media (prefers-reduced-motion: reduce){

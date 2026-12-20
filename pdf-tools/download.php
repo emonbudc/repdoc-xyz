@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Public Pdf Tools — result download. The job token in the URL is the
+ * Public PDF Tools — result download. The job token in the URL is the
  * only credential (guests have no account); see pdf_pub_send_download().
  */
 

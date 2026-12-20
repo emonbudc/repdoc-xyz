@@ -1,4 +1,4 @@
-/* Public Pdf Tools — tool page behaviour: pick files, AJAX process, popup. */
+/* Public PDF Tools — tool page behaviour: pick files, AJAX process, popup. */
 (function () {
     'use strict';
 

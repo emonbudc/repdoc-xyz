@@ -86,8 +86,9 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'description' => $SEO_DESC,
         'canonical'   => $CANON,
         'type'        => 'website',
-        'imageAlt'    => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম',
+        'imageAlt'    => 'Repdoc — শর্তসহ ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম',
         'locale'      => 'bn_BD',
+        'noindex'     => true,
     ]);
     repdoc_jsonld([
         '@type'       => 'WebPage',

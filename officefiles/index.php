@@ -66,6 +66,62 @@ $formatList = implode(' · ', array_map(static fn (array $m): string => (string)
 $totalBn = repdoc_catalog_bn_digits((string) count($files));
 $onlyWord = array_keys($presentFormats) === ['word'];
 
+// ── Server pagination (same pattern as showcase) ─────────────────
+// The page HTML carries only the first 48 cards (SEO + fast first
+// paint); search/filter/sort/"আরো দেখুন" fetch the next slice here.
+// Matching mirrors the old client filter: substring over the same
+// search index, type/group filter, same four sort orders.
+const OF_PAGE_SIZE = 48;
+if (isset($_GET['ajax'])) {
+    $q      = mb_strtolower(trim((string) ($_GET['q'] ?? '')), 'UTF-8');
+    $filter = (string) ($_GET['filter'] ?? 'all');
+    $sort   = (string) ($_GET['sort'] ?? 'new');
+    $offset = max(0, (int) ($_GET['offset'] ?? 0));
+
+    $matched = [];
+    foreach ($files as $file) {
+        $meta = $FORMATS[$file['type']];
+        if ($filter !== 'all' && $file['type'] !== $filter && $meta['group'] !== $filter) continue;
+        if ($q !== '' && !str_contains(mb_strtolower((string) $file['search'], 'UTF-8'), $q)) continue;
+        $matched[] = $file;
+    }
+    if ($sort === 'old') {
+        usort($matched, static fn (array $a, array $b): int => $a['mtime'] <=> $b['mtime']);
+    } elseif ($sort === 'name') {
+        usort($matched, static fn (array $a, array $b): int => strcmp(
+            mb_strtolower((string) ($a['title'] ?? $a['name']), 'UTF-8'),
+            mb_strtolower((string) ($b['title'] ?? $b['name']), 'UTF-8')
+        ));
+    } elseif ($sort === 'size') {
+        usort($matched, static fn (array $a, array $b): int => $a['size'] <=> $b['size']);
+    }
+    // 'new' is the index order already (mtime desc).
+
+    $slice = array_slice($matched, $offset, OF_PAGE_SIZE);
+    ob_start();
+    foreach ($slice as $i => $file) {
+        repdoc_catalog_card($file, [
+            'formats' => $presentFormats, 'downloads' => true,
+            'user' => $currentUser, 'login' => $LOGIN_URL, 'next' => '/officefiles/',
+            'v2' => true, 'i' => $offset + $i, 'lean' => true,
+        ]);
+    }
+    $html = (string) ob_get_clean();
+
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: public, max-age=0, s-maxage=3600');
+    }
+    echo json_encode([
+        'ok'     => true,
+        'html'   => $html,
+        'total'  => count($matched),
+        'offset' => $offset,
+        'shown'  => $offset + count($slice),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $SEO_TITLE = $onlyWord
     ? 'বাংলা Word ফাইল ডাউনলোড (শর্তসহ ফ্রি) — ' . $totalBn . 'টি এডিটেবল ফরম ও টেমপ্লেট | Repdoc'
     : 'অফিস ফাইল ডাউনলোড (শর্তসহ ফ্রি) — ' . $totalBn . 'টি এডিটেবল ফরম ও টেমপ্লেট | Repdoc';
@@ -144,6 +200,12 @@ $SEO_DESC  = 'আবেদনপত্র, বায়োডাটা, চা�
     :root{--pub-font:'Anek Bangla',system-ui,sans-serif;--pub-heading:'Anek Bangla',system-ui,sans-serif;--pub-mono:'Anek Bangla',ui-monospace,monospace;--font-sans:var(--pub-font);--font-heading:var(--pub-heading);--font-mono:var(--pub-mono)}
     .cat-format,.cat-download,.cat-reset,.cat-search-btn,.of-more-btn,.of-vt-btn{min-height:44px}
     .cat-search-clear{min-width:44px;min-height:44px}
+    .of-more-btn[disabled]{opacity:.65;cursor:wait}
+    .sc-spin{display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-2px;border:2.5px solid #c7d6f2;border-top-color:#0b2a5b;border-radius:50%;animation:sc-rot .7s linear infinite}
+    @keyframes sc-rot{to{transform:rotate(360deg)}}
+    #catFileGrid[aria-busy="true"]{opacity:.55;pointer-events:none}
+    .sc-error{margin:14px 0;padding:12px 16px;border:1.5px solid #f0b4b4;background:#fdf1f1;color:#8a1f1f;border-radius:12px;font-weight:600}
+    .sc-error button{margin-left:10px;min-height:44px;padding:6px 18px;border-radius:999px;border:1.5px solid #8a1f1f;background:#fff;color:#8a1f1f;font:700 .9rem 'Anek Bangla',sans-serif;cursor:pointer}
     /* Fill the empty right side of the navy hero panel with real counts. */
     @media (min-width:900px){
       .cat-officefiles .of-hero-panel{padding-right:320px}
@@ -169,6 +231,8 @@ $SEO_DESC  = 'আবেদনপত্র, বায়োডাটা, চা�
         'type_counts' => $typeCounts,
         'downloads'   => true,
         'library_v2'  => true,
+        'render_limit' => OF_PAGE_SIZE,
+        'server_paged' => true,
         'next'        => '/officefiles/',
         'filter_mode' => 'type',
         'heading'     => 'MS Office ফাইল',
@@ -193,6 +257,6 @@ $SEO_DESC  = 'আবেদনপত্র, বায়োডাটা, চা�
         'closing_text'  => $formatList . ' টেমপ্লেট শর্তসহ ফ্রিতে ডাউনলোড করুন — দিনে সর্বোচ্চ ৫টি, ১৫ সেকেন্ডের বিজ্ঞাপনের পর। সাবস্ক্রিপশন থাকলে বিজ্ঞাপন ও দৈনিক সীমা ছাড়াই সরাসরি ডাউনলোড।',
     ]);
     ?>
-    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=3')) ?>" defer></script>
+    <script src="<?= e(repdoc_url('src/assets/js/catalog.js?v=4')) ?>" defer></script>
 </body>
 </html>

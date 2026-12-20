@@ -227,6 +227,8 @@ if (!function_exists('repdoc_catalog_sprite')) {
                 <g id="cat-i-id"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.2 16.5c.5-1.6 1.5-2.4 2.8-2.4s2.3.8 2.8 2.4"/><path d="M14.5 9.5H18M14.5 13H18"/></g>
                 <g id="cat-i-table"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></g>
                 <g id="cat-i-apps"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/></g>
+                <g id="cat-i-book"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g>
+                <g id="cat-i-card"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></g>
             </defs>
         </svg>
         <?php
@@ -250,6 +252,8 @@ if (!function_exists('repdoc_catalog_header')) {
         $important = repdoc_url('importantlinks/');
         $sonod     = repdoc_url('sonod/');
         $about     = repdoc_url('about/');
+        $blog      = repdoc_url('blogs/');
+        $subscribe = repdoc_url('public/subscribe/');
         $guide     = $active === 'importantlinks' ? 'লিংক গাইড' : 'ডাউনলোড গাইড';
         $libraryHref = $active === 'about' ? $home . '#tools' : '#library';
         $guideHref   = $active === 'about' ? $home . '#how' : '#guide';
@@ -287,6 +291,8 @@ if (!function_exists('repdoc_catalog_header')) {
                     <a class="nav-link" href="<?= e($important) ?>"<?= $current('importantlinks') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-link"/></svg>গুরুত্বপূর্ণ লিংক</a>
                     <a class="nav-link" href="<?= e($sonod) ?>"<?= $current('sonod') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-award"/></svg>সনদ গাইড</a>
                     <a class="nav-link" href="<?= e($guideHref) ?>"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-download"/></svg><?= e($guide) ?></a>
+                    <a class="nav-link" href="<?= e($blog) ?>"<?= $current('blog') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-book"/></svg>ব্লগ</a>
+                    <a class="nav-link" href="<?= e($subscribe) ?>"<?= $current('subscribe') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-card"/></svg>সাবস্ক্রিপশন</a>
                     <a class="nav-link" href="<?= e($about) ?>"<?= $current('about') ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-user"/></svg>সম্পর্কে</a>
                 </nav>
 

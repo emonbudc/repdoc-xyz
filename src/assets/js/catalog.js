@@ -84,6 +84,8 @@
     /* ── File filtering, live search and sorting ───────────────── */
     var grid = document.getElementById('catFileGrid');
     if (!grid) return;
+    /* Server-paged grids (showcase) run their own Ajax search/filter. */
+    if (grid.getAttribute('data-server-paged') === '1') return;
 
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.cat-file-card'));
     var filters = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));

@@ -448,6 +448,176 @@ if (!function_exists('repdoc_catalog_footer')) {
     }
 }
 
+if (!function_exists('repdoc_catalog_card')) {
+    /**
+     * Render one catalogue file card. Shared by the full-page grid and
+     * the showcase Ajax pagination endpoint so both emit identical cards.
+     * $ctx: formats, downloads, user, login, next, v2, i (position).
+     */
+    function repdoc_catalog_card(array $f, array $ctx): void
+    {
+        $formats   = $ctx['formats'] ?? [];
+        $downloads = !empty($ctx['downloads']);
+        $user      = $ctx['user'] ?? null;
+        $login     = (string) ($ctx['login'] ?? '');
+        $nextPath  = (string) ($ctx['next'] ?? '/');
+        $v2        = !empty($ctx['v2']);
+        $i         = (int) ($ctx['i'] ?? 0);
+        $bn        = 'repdoc_catalog_bn_digits';
+                                $meta = $formats[$f['type']] ?? [];
+                                $group = (string) ($meta['group'] ?? $f['type']);
+                                $isNew = (int) $f['mtime'] > 0 && (int) $f['mtime'] > time() - 14 * 86400;
+                                $title = isset($f['title']) && (string) $f['title'] !== ''
+                                    ? (string) $f['title']
+                                    : repdoc_catalog_title((string) $f['name']);
+                                $extLabel = isset($f['ext_label']) && (string) $f['ext_label'] !== ''
+                                    ? (string) $f['ext_label']
+                                    : strtoupper((string) $f['ext']);
+                                $version = isset($f['version']) ? trim((string) $f['version']) : '';
+                                $sizeText = '';
+                                if (isset($f['size_label']) && trim((string) $f['size_label']) !== '') {
+                                    $sizeText = (string) $f['size_label'];
+                                } elseif ((int) ($f['size'] ?? 0) > 0) {
+                                    $sizeText = $bn(repdoc_catalog_human_size((int) $f['size']));
+                                }
+
+                                $detailUrl = function_exists('repdoc_template_href')
+                                    ? repdoc_template_href((string) $f['type'], (string) $f['name'])
+                                    : '';
+
+                                $actionTarget = '';
+                                $actionRel = '';
+                                $actionTitle = '';
+
+                                if (!empty($f['action_url'])) {
+                                    $actionUrl = (string) $f['action_url'];
+                                    $actionLabel = (string) ($f['action_label'] ?? 'ডাউনলোড করুন');
+                                    $actionIcon = (string) ($f['action_icon'] ?? 'cat-i-download');
+                                    $actionClass = ' is-public';
+                                    $actionTarget = (string) ($f['action_target'] ?? '');
+                                    $actionRel = (string) ($f['action_rel'] ?? '');
+                                    $actionTitle = 'নতুন ট্যাবে প্রকাশকের সাইটে খুলবে';
+                                } elseif ($downloads) {
+                                    if ($user === null && in_array($meta['hub'] ?? '', ['officefiles', 'offlinefiles'], true)) {
+                                        // Free ad-gated downloads (2026-11-24): guests
+                                        // go straight to the endpoint, which runs the
+                                        // 15-second gate — no login wall on the card.
+                                        $actionUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']);
+                                        $actionLabel = 'ফ্রি ডাউনলোড';
+                                        $actionIcon = 'cat-i-download';
+                                        $actionClass = '';
+                                        $actionTitle = '১৫ সেকেন্ডের বিজ্ঞাপনের পর ফ্রি ডাউনলোড';
+                                    } elseif ($user === null) {
+                                        $actionUrl = $login . '?next=' . rawurlencode($nextPath);
+                                        $actionLabel = 'লগইন করে ডাউনলোড';
+                                        $actionIcon = 'cat-i-lock';
+                                        $actionClass = ' is-locked';
+                                        $actionTitle = 'ডাউনলোড করতে লগ ইন করুন';
+                                    } else {
+                                        $actionUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']);
+                                        $actionLabel = 'ডাউনলোড করুন';
+                                        $actionIcon = 'cat-i-download';
+                                        $actionClass = '';
+                                    }
+                                } elseif ($detailUrl !== '') {
+                                    // Showcase mode (internal-linking plan C4): the card
+                                    // CTA goes to the file's own detail page, not the hub.
+                                    $actionUrl = $detailUrl;
+                                    $actionLabel = 'ফাইলের বিবরণ ও প্রিভিউ দেখুন';
+                                    $actionIcon = 'cat-i-arrow';
+                                    $actionClass = ' is-hub';
+                                } else {
+                                    $actionUrl = repdoc_url($meta['hub'] . '/');
+                                    $actionLabel = 'হাব খুলুন';
+                                    $actionIcon = 'cat-i-arrow';
+                                    $actionClass = ' is-hub';
+                                }
+                            ?>
+                                <article class="cat-file-card"<?php if (empty($ctx['lean'])): ?>
+                                         data-type="<?= e((string) $f['type']) ?>"
+                                         data-group="<?= e($group) ?>"
+                                         data-search="<?= e((string) $f['search']) ?>"
+                                         data-name="<?= e(mb_strtolower($title, 'UTF-8')) ?>"
+                                         data-size="<?= (int) $f['size'] ?>"
+                                         data-mtime="<?= (int) $f['mtime'] ?>"<?php endif; ?>
+                                         style="--i:<?= (int) ($i % 12) ?>">
+                                    <?php if ($v2): ?>
+                                    <?php
+                                        $ofTopic = function_exists('repdoc_office_topic')
+                                            ? repdoc_office_topic((string) $f['name'], (string) ($f['title'] ?? '') . ' ' . (string) ($f['description'] ?? ''))
+                                            : 'document';
+                                        $ofImg = function_exists('repdoc_office_topic_img')
+                                            ? repdoc_office_topic_img($ofTopic)
+                                            : '';
+                                        // Files without a Bengali title show their
+                                        // Bengali description as the card title
+                                        // (matches the approved redesign preview).
+                                        $ofTitle = $title;
+                                        if (!preg_match('/[\x{0980}-\x{09FF}]/u', $ofTitle) && trim((string) ($f['description'] ?? '')) !== '') {
+                                            $ofTitle = (string) $f['description'];
+                                        }
+                                    ?>
+                                    <div class="cat-file-thumb of-thumb">
+                                        <?php if ($ofImg !== ''): ?>
+                                            <img class="cat-thumb-img" src="<?= e($ofImg) ?>" alt="<?= e($ofTitle) ?>" width="640" height="427" loading="lazy" decoding="async">
+                                        <?php endif; ?>
+                                        <span class="of-fmt-badge"><?= repdoc_catalog_logo_img((string) $f['type'], 15) ?></span>
+                                        <?php if ($isNew): ?><span class="cat-new">নতুন</span><?php endif; ?>
+                                    </div>
+                                    <div class="cat-file-body of-body">
+                                        <h3 class="cat-file-name of-name" title="<?= e($ofTitle) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($ofTitle) ?></a><?php else: ?><?= e($ofTitle) ?><?php endif; ?></h3>
+                                        <?php if ($sizeText !== ''): ?><p class="of-size"><?= e($sizeText) ?></p><?php endif; ?>
+                                    </div>
+                                    <div class="cat-file-foot of-foot">
+                                        <a class="cat-download of-dl" href="<?= e($actionUrl) ?>"<?php if ($actionTarget !== ''): ?> target="<?= e($actionTarget) ?>"<?php endif; ?><?php if ($actionRel !== ''): ?> rel="<?= e($actionRel) ?>"<?php endif; ?><?php if ($actionTitle !== ''): ?> title="<?= e($actionTitle) ?>"<?php endif; ?>>
+                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($actionIcon) ?>"/></svg>
+                                            ডাউনলোড
+                                        </a>
+                                    </div>
+                                    <?php else: ?>
+                                    <div class="cat-file-thumb">
+                                        <?php if ($detailUrl !== ''): ?><a class="cat-thumb-link" href="<?= e($detailUrl) ?>" aria-label="<?= e($title) ?> — বিস্তারিত দেখুন"><?php endif; ?>
+                                        <?php if (!empty($f['thumb'])): ?>
+                                            <img class="cat-thumb-img" src="<?= e($f['thumb']) ?>" alt="<?= e($title) ?> — প্রিভিউ" width="480" height="360" loading="lazy" decoding="async">
+                                        <?php else: ?>
+                                            <?= repdoc_catalog_preview_art((string) $f['type']) ?>
+                                        <?php endif; ?>
+                                        <?php if ($detailUrl !== ''): ?></a><?php endif; ?>
+                                        <span class="cat-file-badge">
+                                            <?= repdoc_catalog_logo_img((string) $f['type'], 15) ?>
+                                            <?= e((string) ($meta['label'] ?? $f['type'])) ?>
+                                        </span>
+                                        <?php if ($isNew): ?><span class="cat-new">নতুন</span><?php endif; ?>
+                                    </div>
+                                    <div class="cat-file-body">
+                                        <p class="cat-file-eyebrow"><?= e((string) ($meta['full'] ?? $f['type'])) ?> · <?= e($extLabel) ?></p>
+                                        <h3 class="cat-file-name" title="<?= e($title) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($title) ?></a><?php else: ?><?= e($title) ?><?php endif; ?></h3>
+                                        <p class="cat-file-desc" title="<?= e((string) $f['description']) ?>"><?= e((string) $f['description']) ?></p>
+                                        <div class="cat-file-meta">
+                                            <span class="cat-ext"><?= e($extLabel) ?></span>
+                                            <?php if ($version !== ''): ?>
+                                                <span><?= e(preg_match('/^v/i', $version) ? $version : 'v' . $version) ?></span>
+                                                <span class="cat-meta-dot" aria-hidden="true">•</span>
+                                            <?php endif; ?>
+                                            <?php if ($sizeText !== ''): ?>
+                                                <span><?= e($sizeText) ?></span>
+                                                <span class="cat-meta-dot" aria-hidden="true">•</span>
+                                            <?php endif; ?>
+                                            <span><?= e(repdoc_catalog_date((int) $f['mtime'])) ?></span>
+                                        </div>
+                                    </div>
+                                    <div class="cat-file-foot">
+                                        <a class="cat-download<?= e($actionClass) ?>" href="<?= e($actionUrl) ?>"<?php if ($actionTarget !== ''): ?> target="<?= e($actionTarget) ?>"<?php endif; ?><?php if ($actionRel !== ''): ?> rel="<?= e($actionRel) ?>"<?php endif; ?><?php if ($actionTitle !== ''): ?> title="<?= e($actionTitle) ?>"<?php endif; ?>>
+                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($actionIcon) ?>"/></svg>
+                                            <?= e($actionLabel) ?>
+                                        </a>
+                                    </div>
+                                    <?php endif; ?>
+                                </article>
+        <?php
+    }
+}
+
 if (!function_exists('repdoc_catalog_render')) {
     /**
      * Render the whole catalogue body: hero, format filters, file grid,
@@ -493,6 +663,11 @@ if (!function_exists('repdoc_catalog_render')) {
         // Page slug for the main-column banner, e.g. 'software'.
         // Empty = keep the rail Ad Space placeholder (default catalog layout).
         $adBannerPage    = trim((string) ($args['ad_banner_page'] ?? ''));
+        // Server pagination (showcase): render only the first page of
+        // cards; search/filter/sort/more go through the page's Ajax
+        // endpoint. Totals/stats still count every file.
+        $renderLimit     = max(0, (int) ($args['render_limit'] ?? 0));
+        $serverPaged     = !empty($args['server_paged']);
 
         $bn          = 'repdoc_catalog_bn_digits';
         $totalFiles  = count($files);
@@ -659,8 +834,8 @@ if (!function_exists('repdoc_catalog_render')) {
                                 <p class="kicker">ডিজিটাল আর্কাইভ</p>
                                 <h2 id="catLibraryHeading"><?= e((string) ($args['heading'] ?? 'সব ফাইল')) ?></h2>
                                 <p class="cat-result" id="catResult" role="status" aria-live="polite">
-                                    <?php if ($v2): ?>
-                                    মোট <strong id="catResultCount"><?= e($bn((string) $totalFiles)) ?></strong>টির মধ্যে <strong id="ofShownCount"><?= e($bn((string) min(48, $totalFiles))) ?></strong>টি দেখানো হচ্ছে
+                                    <?php if ($v2 || $serverPaged): ?>
+                                    মোট <strong id="catResultCount"><?= e($bn((string) $totalFiles)) ?></strong>টির মধ্যে <strong id="ofShownCount"><?= e($bn((string) min($renderLimit > 0 ? $renderLimit : 48, $totalFiles))) ?></strong>টি দেখানো হচ্ছে
                                     <?php else: ?>
                                     <strong id="catResultCount"><?= e($bn((string) $totalFiles)) ?></strong>টি <?= e($resultNoun) ?> দেখানো হচ্ছে
                                     <?php endif; ?>
@@ -732,159 +907,17 @@ if (!function_exists('repdoc_catalog_render')) {
                                 </div>
                             </div>
                         <?php else: ?>
-                            <div class="cat-file-grid" id="catFileGrid"<?= $v2 ? ' data-v2="1"' : '' ?>>
-                                <?php foreach ($files as $i => $f):
-                                    $meta = $formats[$f['type']] ?? [];
-                                    $group = (string) ($meta['group'] ?? $f['type']);
-                                    $isNew = (int) $f['mtime'] > 0 && (int) $f['mtime'] > time() - 14 * 86400;
-                                    $title = isset($f['title']) && (string) $f['title'] !== ''
-                                        ? (string) $f['title']
-                                        : repdoc_catalog_title((string) $f['name']);
-                                    $extLabel = isset($f['ext_label']) && (string) $f['ext_label'] !== ''
-                                        ? (string) $f['ext_label']
-                                        : strtoupper((string) $f['ext']);
-                                    $version = isset($f['version']) ? trim((string) $f['version']) : '';
-                                    $sizeText = '';
-                                    if (isset($f['size_label']) && trim((string) $f['size_label']) !== '') {
-                                        $sizeText = (string) $f['size_label'];
-                                    } elseif ((int) ($f['size'] ?? 0) > 0) {
-                                        $sizeText = $bn(repdoc_catalog_human_size((int) $f['size']));
-                                    }
-
-                                    $detailUrl = function_exists('repdoc_template_href')
-                                        ? repdoc_template_href((string) $f['type'], (string) $f['name'])
-                                        : '';
-
-                                    $actionTarget = '';
-                                    $actionRel = '';
-                                    $actionTitle = '';
-
-                                    if (!empty($f['action_url'])) {
-                                        $actionUrl = (string) $f['action_url'];
-                                        $actionLabel = (string) ($f['action_label'] ?? 'ডাউনলোড করুন');
-                                        $actionIcon = (string) ($f['action_icon'] ?? 'cat-i-download');
-                                        $actionClass = ' is-public';
-                                        $actionTarget = (string) ($f['action_target'] ?? '');
-                                        $actionRel = (string) ($f['action_rel'] ?? '');
-                                        $actionTitle = 'নতুন ট্যাবে প্রকাশকের সাইটে খুলবে';
-                                    } elseif ($downloads) {
-                                        if ($user === null && in_array($meta['hub'] ?? '', ['officefiles', 'offlinefiles'], true)) {
-                                            // Free ad-gated downloads (2026-11-24): guests
-                                            // go straight to the endpoint, which runs the
-                                            // 15-second gate — no login wall on the card.
-                                            $actionUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']);
-                                            $actionLabel = 'ফ্রি ডাউনলোড';
-                                            $actionIcon = 'cat-i-download';
-                                            $actionClass = '';
-                                            $actionTitle = '১৫ সেকেন্ডের বিজ্ঞাপনের পর ফ্রি ডাউনলোড';
-                                        } elseif ($user === null) {
-                                            $actionUrl = $login . '?next=' . rawurlencode($nextPath);
-                                            $actionLabel = 'লগইন করে ডাউনলোড';
-                                            $actionIcon = 'cat-i-lock';
-                                            $actionClass = ' is-locked';
-                                            $actionTitle = 'ডাউনলোড করতে লগ ইন করুন';
-                                        } else {
-                                            $actionUrl = repdoc_url($meta['hub'] . '/download.php') . '?type=' . rawurlencode((string) $f['type']) . '&file=' . rawurlencode((string) $f['name']);
-                                            $actionLabel = 'ডাউনলোড করুন';
-                                            $actionIcon = 'cat-i-download';
-                                            $actionClass = '';
-                                        }
-                                    } elseif ($detailUrl !== '') {
-                                        // Showcase mode (internal-linking plan C4): the card
-                                        // CTA goes to the file's own detail page, not the hub.
-                                        $actionUrl = $detailUrl;
-                                        $actionLabel = 'ফাইলের বিবরণ ও প্রিভিউ দেখুন';
-                                        $actionIcon = 'cat-i-arrow';
-                                        $actionClass = ' is-hub';
-                                    } else {
-                                        $actionUrl = repdoc_url($meta['hub'] . '/');
-                                        $actionLabel = 'হাব খুলুন';
-                                        $actionIcon = 'cat-i-arrow';
-                                        $actionClass = ' is-hub';
-                                    }
+                            <div class="cat-file-grid" id="catFileGrid"<?= $v2 ? ' data-v2="1"' : '' ?><?= $serverPaged ? ' data-server-paged="1"' : '' ?>>
+                                <?php
+                                $renderFiles = $renderLimit > 0 ? array_slice($files, 0, $renderLimit) : $files;
+                                foreach ($renderFiles as $i => $f) {
+                                    repdoc_catalog_card($f, [
+                                        'formats' => $formats, 'downloads' => $downloads,
+                                        'user' => $user, 'login' => $login, 'next' => $nextPath,
+                                        'v2' => $v2, 'i' => $i, 'lean' => $serverPaged,
+                                    ]);
+                                }
                                 ?>
-                                    <article class="cat-file-card"
-                                             data-type="<?= e((string) $f['type']) ?>"
-                                             data-group="<?= e($group) ?>"
-                                             data-search="<?= e((string) $f['search']) ?>"
-                                             data-name="<?= e(mb_strtolower($title, 'UTF-8')) ?>"
-                                             data-size="<?= (int) $f['size'] ?>"
-                                             data-mtime="<?= (int) $f['mtime'] ?>"
-                                             style="--i:<?= (int) ($i % 12) ?>">
-                                        <?php if ($v2): ?>
-                                        <?php
-                                            $ofTopic = function_exists('repdoc_office_topic')
-                                                ? repdoc_office_topic((string) $f['name'], (string) ($f['title'] ?? '') . ' ' . (string) ($f['description'] ?? ''))
-                                                : 'document';
-                                            $ofImg = function_exists('repdoc_office_topic_img')
-                                                ? repdoc_office_topic_img($ofTopic)
-                                                : '';
-                                            // Files without a Bengali title show their
-                                            // Bengali description as the card title
-                                            // (matches the approved redesign preview).
-                                            $ofTitle = $title;
-                                            if (!preg_match('/[\x{0980}-\x{09FF}]/u', $ofTitle) && trim((string) ($f['description'] ?? '')) !== '') {
-                                                $ofTitle = (string) $f['description'];
-                                            }
-                                        ?>
-                                        <div class="cat-file-thumb of-thumb">
-                                            <?php if ($ofImg !== ''): ?>
-                                                <img class="cat-thumb-img" src="<?= e($ofImg) ?>" alt="<?= e($ofTitle) ?>" width="640" height="427" loading="lazy" decoding="async">
-                                            <?php endif; ?>
-                                            <span class="of-fmt-badge"><?= repdoc_catalog_logo_img((string) $f['type'], 15) ?></span>
-                                            <?php if ($isNew): ?><span class="cat-new">নতুন</span><?php endif; ?>
-                                        </div>
-                                        <div class="cat-file-body of-body">
-                                            <h3 class="cat-file-name of-name" title="<?= e($ofTitle) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($ofTitle) ?></a><?php else: ?><?= e($ofTitle) ?><?php endif; ?></h3>
-                                            <?php if ($sizeText !== ''): ?><p class="of-size"><?= e($sizeText) ?></p><?php endif; ?>
-                                        </div>
-                                        <div class="cat-file-foot of-foot">
-                                            <a class="cat-download of-dl" href="<?= e($actionUrl) ?>"<?php if ($actionTarget !== ''): ?> target="<?= e($actionTarget) ?>"<?php endif; ?><?php if ($actionRel !== ''): ?> rel="<?= e($actionRel) ?>"<?php endif; ?><?php if ($actionTitle !== ''): ?> title="<?= e($actionTitle) ?>"<?php endif; ?>>
-                                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($actionIcon) ?>"/></svg>
-                                                ডাউনলোড
-                                            </a>
-                                        </div>
-                                        <?php else: ?>
-                                        <div class="cat-file-thumb">
-                                            <?php if ($detailUrl !== ''): ?><a class="cat-thumb-link" href="<?= e($detailUrl) ?>" aria-label="<?= e($title) ?> — বিস্তারিত দেখুন"><?php endif; ?>
-                                            <?php if (!empty($f['thumb'])): ?>
-                                                <img class="cat-thumb-img" src="<?= e($f['thumb']) ?>" alt="<?= e($title) ?> — প্রিভিউ" width="480" height="360" loading="lazy" decoding="async">
-                                            <?php else: ?>
-                                                <?= repdoc_catalog_preview_art((string) $f['type']) ?>
-                                            <?php endif; ?>
-                                            <?php if ($detailUrl !== ''): ?></a><?php endif; ?>
-                                            <span class="cat-file-badge">
-                                                <?= repdoc_catalog_logo_img((string) $f['type'], 15) ?>
-                                                <?= e((string) ($meta['label'] ?? $f['type'])) ?>
-                                            </span>
-                                            <?php if ($isNew): ?><span class="cat-new">নতুন</span><?php endif; ?>
-                                        </div>
-                                        <div class="cat-file-body">
-                                            <p class="cat-file-eyebrow"><?= e((string) ($meta['full'] ?? $f['type'])) ?> · <?= e($extLabel) ?></p>
-                                            <h3 class="cat-file-name" title="<?= e($title) ?>"><?php if ($detailUrl !== ''): ?><a class="cat-file-link" href="<?= e($detailUrl) ?>"><?= e($title) ?></a><?php else: ?><?= e($title) ?><?php endif; ?></h3>
-                                            <p class="cat-file-desc" title="<?= e((string) $f['description']) ?>"><?= e((string) $f['description']) ?></p>
-                                            <div class="cat-file-meta">
-                                                <span class="cat-ext"><?= e($extLabel) ?></span>
-                                                <?php if ($version !== ''): ?>
-                                                    <span><?= e(preg_match('/^v/i', $version) ? $version : 'v' . $version) ?></span>
-                                                    <span class="cat-meta-dot" aria-hidden="true">•</span>
-                                                <?php endif; ?>
-                                                <?php if ($sizeText !== ''): ?>
-                                                    <span><?= e($sizeText) ?></span>
-                                                    <span class="cat-meta-dot" aria-hidden="true">•</span>
-                                                <?php endif; ?>
-                                                <span><?= e(repdoc_catalog_date((int) $f['mtime'])) ?></span>
-                                            </div>
-                                        </div>
-                                        <div class="cat-file-foot">
-                                            <a class="cat-download<?= e($actionClass) ?>" href="<?= e($actionUrl) ?>"<?php if ($actionTarget !== ''): ?> target="<?= e($actionTarget) ?>"<?php endif; ?><?php if ($actionRel !== ''): ?> rel="<?= e($actionRel) ?>"<?php endif; ?><?php if ($actionTitle !== ''): ?> title="<?= e($actionTitle) ?>"<?php endif; ?>>
-                                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($actionIcon) ?>"/></svg>
-                                                <?= e($actionLabel) ?>
-                                            </a>
-                                        </div>
-                                        <?php endif; ?>
-                                    </article>
-                                <?php endforeach; ?>
                             </div>
 
                             <?php if ($v2): ?>

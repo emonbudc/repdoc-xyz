@@ -572,11 +572,21 @@ if (!function_exists('repdoc_official_links_registry')) {
                 ],
             ],
             // মেডিকেল ভর্তি — dghs.gov.bd + mohfw.gov.bd live-verified
-            // HTTP 200 2026-12-19 (dgme.gov.bd সেদিন curl-এ সাড়া দেয়নি,
-            // তাই registry-তে শুধু যাচাইকৃত লিংক; DGME-এর নাম গাইডে আছে)।
+            // HTTP 200 2026-12-19; dgme.gov.bd + dgme.teletalk.com.bd/mbbs
+            // live-verified in browser 2026-12-20 (2026-27 result published).
             'medical-bhorti' => [
                 'label_bn' => 'মেডিকেল ও ডেন্টাল ভর্তি',
                 'links' => [
+                    [
+                        'label_bn' => 'স্বাস্থ্য শিক্ষা অধিদপ্তর (DGME)',
+                        'url'      => 'https://dgme.gov.bd/',
+                        'note_bn'  => 'MBBS/BDS ভর্তি পরীক্ষার ফলাফল, কলেজভিত্তিক তালিকা ও ভর্তি নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'MBBS/BDS ফলাফল (DGME/Teletalk)',
+                        'url'      => 'https://dgme.teletalk.com.bd/mbbs/',
+                        'note_bn'  => 'User ID ও Password দিয়ে নিজের ভর্তি পরীক্ষার ফলাফল দেখুন।',
+                    ],
                     [
                         'label_bn' => 'স্বাস্থ্য অধিদপ্তর (DGHS)',
                         'url'      => 'https://dghs.gov.bd/',

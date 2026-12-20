@@ -30,6 +30,16 @@ if (!function_exists('repdoc_official_links_registry')) {
                 'label_bn' => 'সরকারি চাকরি ও যোগদান',
                 'links' => [
                     [
+                        'label_bn' => 'প্রাথমিক শিক্ষা অধিদপ্তর (dpe.gov.bd)',
+                        'url'      => 'https://dpe.gov.bd',
+                        'note_bn'  => 'সরকারি প্রাথমিক বিদ্যালয়ের সহকারী শিক্ষক নিয়োগ বিজ্ঞপ্তি এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'প্রাথমিক শিক্ষক নিয়োগ আবেদন পোর্টাল (dpe.teletalk.com.bd)',
+                        'url'      => 'http://dpe.teletalk.com.bd',
+                        'note_bn'  => 'সহকারী শিক্ষক পদে অনলাইন আবেদন ও প্রবেশপত্রের অফিসিয়াল পোর্টাল (live-verified 2026-12-20)।',
+                    ],
+                    [
                         'label_bn' => 'টেলিটক অলজবস পোর্টাল (alljobs.teletalk.com.bd)',
                         'url'      => 'https://alljobs.teletalk.com.bd/',
                         'note_bn'  => 'চলমান সরকারি নিয়োগ বিজ্ঞপ্তি ও অনলাইন আবেদনের অফিসিয়াল মাধ্যম (live-verified 2026-12-18)।',

@@ -18,6 +18,95 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/official_links.php';
 
+if (!function_exists('blog_strip_expired_grace')) {
+    /**
+     * Expired grace-period notice (ended 13 Dec 2026): drop any block
+     * (p/li/div/section/aside/blockquote) that pairs the ১৩ ডিসেম্বর
+     * date with grace/মেয়াদ wording, then any leftover sentence with
+     * the same pairing. Narrow on purpose — ordinary mentions of the
+     * date stay untouched.
+     */
+    function blog_strip_expired_grace(string $html): string
+    {
+        if ($html === '' || (!str_contains($html, '১৩ ডিসেম্বর') && !str_contains($html, '13 ডিসেম্বর'))) {
+            return $html;
+        }
+        $date = '(?:১৩|13)\s*ডিসেম্বর';
+        $word = '(?:গ্রেস|grace|মেয়াদ)';
+        $out = preg_replace(
+            '#<(p|li|div|section|aside|blockquote)\b[^>]*>(?:(?!</\1>).)*?' . $date . '(?:(?!</\1>).)*?' . $word . '(?:(?!</\1>).)*?</\1>#isu',
+            '',
+            $html
+        );
+        if (is_string($out)) $html = $out;
+        $out = preg_replace(
+            '#<(p|li|div|section|aside|blockquote)\b[^>]*>(?:(?!</\1>).)*?' . $word . '(?:(?!</\1>).)*?' . $date . '(?:(?!</\1>).)*?</\1>#isu',
+            '',
+            $html
+        );
+        if (is_string($out)) $html = $out;
+        // Plain-text / inline leftovers (excerpt, meta description).
+        $out = preg_replace('/[^।.!?\n]*(?:' . $date . '[^।.!?\n]*' . $word . '|' . $word . '[^।.!?\n]*' . $date . ')[^।.!?\n]*[।.!?]?/isu', '', $html);
+        if (is_string($out)) $html = trim(preg_replace('/\s{2,}/u', ' ', $out) ?? $out);
+        return $html;
+    }
+}
+
+if (!function_exists('blog_purge_expired_grace')) {
+    /**
+     * One-time DB cleanup (2026-12-20): permanently remove the expired
+     * grace notice from stored post content/excerpt/meta, instead of
+     * stripping it at render time forever. Originals are backed up to
+     * love/grace-purge-backup-20261220.json before any UPDATE; a flag
+     * file makes it run once. Fail-open: any error leaves posts as-is
+     * and the render-time strip keeps covering the page.
+     */
+    function blog_purge_expired_grace(PDO $db): void
+    {
+        $flag = REPDOC_LOVE . DIRECTORY_SEPARATOR . 'grace-purge-20261220.done';
+        if (is_file($flag)) return;
+        try {
+            $rows = $db->query(
+                "SELECT id, slug, excerpt, content_html, meta_desc FROM blog_posts
+                 WHERE content_html LIKE '%১৩ ডিসেম্বর%' OR content_html LIKE '%13 ডিসেম্বর%'
+                    OR excerpt LIKE '%১৩ ডিসেম্বর%' OR excerpt LIKE '%13 ডিসেম্বর%'
+                    OR meta_desc LIKE '%১৩ ডিসেম্বর%' OR meta_desc LIKE '%13 ডিসেম্বর%'"
+            )->fetchAll(PDO::FETCH_ASSOC);
+            $changed = [];
+            foreach ($rows as $row) {
+                $new = [
+                    'excerpt'      => blog_strip_expired_grace((string) $row['excerpt']),
+                    'content_html' => blog_strip_expired_grace((string) $row['content_html']),
+                    'meta_desc'    => blog_strip_expired_grace((string) $row['meta_desc']),
+                ];
+                if ($new['excerpt'] !== (string) $row['excerpt']
+                    || $new['content_html'] !== (string) $row['content_html']
+                    || $new['meta_desc'] !== (string) $row['meta_desc']) {
+                    $changed[] = ['row' => $row, 'new' => $new];
+                }
+            }
+            if ($changed !== []) {
+                $backup = REPDOC_LOVE . DIRECTORY_SEPARATOR . 'grace-purge-backup-20261220.json';
+                if (!is_file($backup)) {
+                    $saved = @file_put_contents(
+                        $backup,
+                        json_encode(array_map(static fn (array $c): array => $c['row'], $changed), JSON_UNESCAPED_UNICODE),
+                        LOCK_EX
+                    );
+                    if ($saved === false) return; // no backup, no purge
+                }
+                $st = $db->prepare('UPDATE blog_posts SET excerpt = ?, content_html = ?, meta_desc = ? WHERE id = ?');
+                foreach ($changed as $c) {
+                    $st->execute([$c['new']['excerpt'], $c['new']['content_html'], $c['new']['meta_desc'], (int) $c['row']['id']]);
+                }
+            }
+            @file_put_contents($flag, date('c') . ' changed=' . count($changed) . "\n", LOCK_EX);
+        } catch (Throwable $e) {
+            // Leave the flag unwritten so a later request can retry.
+        }
+    }
+}
+
 if (!function_exists('blog_ensure_tables')) {
     function blog_ensure_tables(): void
     {
@@ -127,6 +216,7 @@ if (!function_exists('blog_ensure_tables')) {
             } catch (Throwable $e) {}
         } catch (Throwable $e) {}
         blog_seed();
+        blog_purge_expired_grace($db);
         // Flip due scheduled posts to published (checked on each ensure,
         // which runs once per request at most).
         try {

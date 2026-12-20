@@ -144,33 +144,8 @@ function blog_insert_inarticle_ad(string $html, string $adHtml): string
 }
 
 /**
- * Expired grace-period notice (ended 13 Dec 2026) lives only in DB post
- * content, so strip it at render time: drop any block (p/li/div/section/
- * aside/blockquote) that pairs the ১৩ ডিসেম্বর date with grace/মেয়াদ
- * wording, then any leftover sentence with the same pairing. Narrow on
- * purpose — ordinary mentions of the date stay untouched.
+ * Expired grace-period notice: the strip helper lives in src/blog.php
+ * (blog_strip_expired_grace) and the stored DB content was purged
+ * permanently on 2026-12-20 (blog_purge_expired_grace). Render-time
+ * calls in post.php/index.php stay as a safety net.
  */
-function blog_strip_expired_grace(string $html): string
-{
-    if ($html === '' || (!str_contains($html, '১৩ ডিসেম্বর') && !str_contains($html, '13 ডিসেম্বর'))) {
-        return $html;
-    }
-    $date = '(?:১৩|13)\s*ডিসেম্বর';
-    $word = '(?:গ্রেস|grace|মেয়াদ)';
-    $out = preg_replace(
-        '#<(p|li|div|section|aside|blockquote)\b[^>]*>(?:(?!</\1>).)*?' . $date . '(?:(?!</\1>).)*?' . $word . '(?:(?!</\1>).)*?</\1>#isu',
-        '',
-        $html
-    );
-    if (is_string($out)) $html = $out;
-    $out = preg_replace(
-        '#<(p|li|div|section|aside|blockquote)\b[^>]*>(?:(?!</\1>).)*?' . $word . '(?:(?!</\1>).)*?' . $date . '(?:(?!</\1>).)*?</\1>#isu',
-        '',
-        $html
-    );
-    if (is_string($out)) $html = $out;
-    // Plain-text / inline leftovers (excerpt, meta description).
-    $out = preg_replace('/[^।.!?\n]*(?:' . $date . '[^।.!?\n]*' . $word . '|' . $word . '[^।.!?\n]*' . $date . ')[^।.!?\n]*[।.!?]?/isu', '', $html);
-    if (is_string($out)) $html = trim(preg_replace('/\s{2,}/u', ' ', $out) ?? $out);
-    return $html;
-}

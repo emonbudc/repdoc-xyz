@@ -623,6 +623,28 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ব্যাংক হিসাব / e-KYC — bb.org.bd নির্দেশিকা ও সার্কুলার
+            // live-verified 2026-12-20।
+            'bank' => [
+                'label_bn' => 'ব্যাংক হিসাব ও e-KYC (বাংলাদেশ ব্যাংক)',
+                'links' => [
+                    [
+                        'label_bn' => 'e-KYC নির্দেশিকা (বাংলাদেশ ব্যাংক, মার্চ ২০২৬)',
+                        'url'      => 'https://www.bb.org.bd/aboutus/regulationguideline/brpd/ekyc2026.pdf',
+                        'note_bn'  => 'অনলাইনে হিসাব খোলার পরিচয় যাচাই ও লেনদেনের সীমার মূল নির্দেশিকা।',
+                    ],
+                    [
+                        'label_bn' => 'BRPD-1 সার্কুলার নং ০৮ (১১ মার্চ ২০২৬)',
+                        'url'      => 'https://www.bb.org.bd/mediaroom/circulars/brpd/mar112026brpd-108.pdf',
+                        'note_bn'  => 'হালনাগাদ e-KYC নির্দেশিকা জারির সার্কুলার; কার্যকর ১ সেপ্টেম্বর ২০২৬ থেকে।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ ব্যাংক (bb.org.bd)',
+                        'url'      => 'https://www.bb.org.bd',
+                        'note_bn'  => 'ব্যাংকিং নির্দেশনা, সার্কুলার ও গ্রাহক সচেতনতার অফিসিয়াল ওয়েবসাইট।',
+                    ],
+                ],
+            ],
             'chuti' => [
                 'label_bn' => 'সরকারি ছুটি ও প্রজ্ঞাপন',
                 'links' => [

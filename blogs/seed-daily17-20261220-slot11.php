@@ -1,59 +1,6 @@
 <?php
-declare(strict_types=1);
-/** ONE-TIME seed — daily17 slot 11:00 sajda sahu 2026-12-20. Token-guarded; stub after run. */
-if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1220-slot11') { http_response_code(404); exit('Not found'); }
-require_once dirname(__DIR__) . '/src/bootstrap.php';
-require_once dirname(__DIR__) . '/src/blog.php';
-if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
-if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
-if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
-blog_ensure_tables();
-$db = repdoc_db();
-if (!$db) { echo "NO DB\n"; exit; }
-$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
-$st->execute(['islamic-masala']);
-$catId = (int) ($st->fetchColumn() ?: 0);
-echo "category islamic-masala id=$catId\n";
-if ($catId === 0) exit;
-$postsJson = <<<'POSTS_JSON'
-[{"slug": "sajda-sahu-niyom-masala", "title": "সাজদা সাহুর নিয়ম: কখন লাগে, কীভাবে দিতে হয় ও সালামের আগে না পরে", "excerpt": "নামাজে রাকাত বা বৈঠকে ভুল হলে সাজদা সাহু কখন ও কীভাবে দিতে হয়, সালামের আগে না পরে মাজহাবভেদে মতভেদ — হাদিসের রেফারেন্সসহ গাইড।", "content_html": "<p>নামাজে রাকাত সংখ্যা নিয়ে সন্দেহ, প্রথম বৈঠক ভুলে দাঁড়িয়ে যাওয়া, কিংবা ভুলে আগেভাগে সালাম ফিরিয়ে ফেলা — এমন ভুল প্রায় সবারই হয়। এর প্রতিকারের জন্য শরিয়তে রয়েছে <strong>সাজদা সাহু</strong> (ভুলের সাজদা): নামাজের শেষে দুটি অতিরিক্ত সাজদা। রাসূলুল্লাহ (সা.) নিজেও নামাজে ভুল করেছেন এবং সাজদা সাহু দিয়ে তা পূরণ করেছেন — সহিহ বুখারি ও সহিহ মুসলিমে এর একাধিক ঘটনা বর্ণিত আছে। এই গাইডে কখন সাজদা সাহু লাগে, কীভাবে দিতে হয় এবং সালামের আগে না পরে — মাজহাবভেদে মতভেদসহ হাদিসের রেফারেন্স নম্বর দিয়ে সাজানো হয়েছে। এটি সাধারণ তথ্যের জন্য, ফতোয়া নয়; নিজের নির্দিষ্ট অবস্থার জন্য নির্ভরযোগ্য আলেমের কাছে জেনে নিন।</p>\n<h2>সাজদা সাহু কী</h2>\n<p>সাজদা সাহু হলো নামাজে অনিচ্ছাকৃত ভুলের (কম-বেশি বা সন্দেহ) ক্ষতিপূরণ হিসেবে নামাজের শেষাংশে দেওয়া দুটি সাজদা। রাসূলুল্লাহ (সা.) বলেছেন, তিনি মানুষ, তিনিও ভুলে যান যেমন অন্যরা ভুলে যায়; কেউ নামাজে সন্দেহে পড়লে যেটি সঠিক মনে হয় সে অনুযায়ী নামাজ পূর্ণ করে দুটি সাজদা দেবে (সহিহ বুখারি ৪০১; সহিহ মুসলিম ৫৭২)। মনে রাখুন: ইচ্ছাকৃতভাবে নামাজের ফরজ বা ওয়াজিব ছেড়ে দিলে সাজদা সাহুতে তা পূরণ হয় না — সাজদা সাহু শুধু ভুলবশত হওয়া ত্রুটির জন্য।</p>\n<h2>কখন সাজদা সাহু লাগে: সাধারণ উদাহরণ</h2>\n<ul>\n<li><strong>প্রথম বৈঠক (তাশাহহুদ) ভুলে দাঁড়িয়ে যাওয়া:</strong> দুই রাকাতের পর না বসে দাঁড়িয়ে গেলে, পুরোপুরি দাঁড়ানোর আগেই মনে পড়লে বসে পড়ুন; পুরোপুরি দাঁড়িয়ে গেলে আর বসবেন না — নামাজ শেষে সাজদা সাহু দিন। রাসূলুল্লাহ (সা.) দুই রাকাতের পর না বসে দাঁড়িয়ে গিয়েছিলেন এবং শেষে সালামের আগে দুটি সাজদা দিয়েছিলেন (সহিহ বুখারি ১২২৪; সহিহ মুসলিম ৫৭০)।</li>\n<li><strong>রাকাত বেশি পড়ে ফেলা:</strong> যোহরে পাঁচ রাকাত পড়ে ফেলার ঘটনায় রাসূলুল্লাহ (সা.) সালামের পর দুটি সাজদা দিয়েছিলেন (সহিহ বুখারি ১২২৬; সহিহ মুসলিম ৫৭২)।</li>\n<li><strong>ভুলে আগেই সালাম ফিরিয়ে ফেলা:</strong> দুই রাকাতেই সালাম ফিরিয়ে ফেললে মনে পড়ার সঙ্গে সঙ্গে বাকি রাকাত পূর্ণ করে সাজদা সাহু দিতে হয় — যুল-ইয়াদাইন (রা.)-এর ঘটনায় এমনই হয়েছিল (সহিহ বুখারি ১২২৯; সহিহ মুসলিম ৫৭৩)।</li>\n<li><strong>রাকাত সংখ্যায় সন্দেহ (তিন না চার):</strong> কোনো দিকেই মন ঝুঁকলে কম সংখ্যাটিকে নিশ্চিত ধরে নামাজ পূর্ণ করে সালামের আগে দুটি সাজদা দিতে বলা হয়েছে (সহিহ মুসলিম ৫৭১)। একটি সংখ্যা বেশি সম্ভাব্য মনে হলে সে অনুযায়ী পূর্ণ করে সাজদা দেওয়ার কথাও হাদিসে আছে (সহিহ বুখারি ৪০১)।</li>\n<li><strong>ওয়াজিব কাজ ভুলে ছেড়ে দেওয়া বা দেরি করা:</strong> যেমন সূরা ফাতিহার পর অন্য সূরা ভুলে যাওয়া, রুকু-সাজদায় তাড়াহুড়ো করে ধীরস্থিরতা ছেড়ে দেওয়া — হানাফি মাজহাব অনুযায়ী এসব ক্ষেত্রে সাজদা সাহু ওয়াজিব হয়।</li>\n</ul>\n<p>তবে নামাজের <strong>ফরজ/রুকন</strong> (যেমন রুকু বা একটি সাজদা) ভুলে ছেড়ে দিলে শুধু সাজদা সাহু যথেষ্ট নয় — সেটি আদায় করে নামাজ পূর্ণ করতে হয়; কোন অবস্থায় কী করতে হবে তা অবস্থাভেদে বদলায়, সন্দেহ হলে আলেমের কাছে জেনে নিন। কাজা নামাজের নিয়ম জানতে পড়ুন: <a href=\"/blogs/kaja-namaj-aday-niyom-masala/\">কাজা নামাজ আদায়ের নিয়ম</a>।</p>\n<h2>সাজদা সাহু দেওয়ার পদ্ধতি</h2>\n<p>বাংলাদেশে প্রচলিত হানাফি মাজহাব অনুযায়ী পদ্ধতি হলো:</p>\n<ol>\n<li>শেষ বৈঠকে তাশাহহুদ পড়ুন।</li>\n<li>ডান দিকে একবার সালাম ফেরান।</li>\n<li>তাকবির বলে দুটি সাজদা দিন — মাঝখানে স্বাভাবিকভাবে বসুন, সাজদায় নামাজের সাজদার তাসবিহ পড়ুন।</li>\n<li>তারপর আবার বসে তাশাহহুদ, দরুদ শরিফ ও দোয়া মাসুরা পড়ুন।</li>\n<li>শেষে দুই দিকে সালাম ফিরিয়ে নামাজ শেষ করুন।</li>\n</ol>\n<h2>সালামের আগে না পরে: মতভেদ</h2>\n<p>হাদিসে দুই ধরনের ঘটনাই পাওয়া যায় — কোথাও সালামের আগে (সহিহ বুখারি ১২২৪; সহিহ মুসলিম ৫৭০, ৫৭১), কোথাও সালামের পরে (সহিহ বুখারি ১২২৬, ১২২৯) সাজদা সাহু দেওয়া হয়েছে। এ কারণে মাজহাবগুলোর মধ্যে পদ্ধতিতে পার্থক্য আছে: হানাফি মাজহাবে সব ক্ষেত্রে সালামের পর (উপরে বর্ণিত পদ্ধতিতে), শাফেয়ি মাজহাবে সালামের আগে, আর মালেকি ও হাম্বলি মাজহাবে ভুলের ধরন অনুযায়ী আগে বা পরে দেওয়া হয়। আপনি যে মাজহাব অনুসরণ করেন, সে অনুযায়ী আমল করুন; জামাতে ইমামের পেছনে থাকলে ইমামকে অনুসরণ করুন। জুমার নামাজের নিয়ম: <a href=\"/blogs/jumar-namajer-niyom-fojilot/\">জুমার নামাজের নিয়ম ও ফজিলত</a>।</p>\n<h2>জামাতে ভুল হলে</h2>\n<ul>\n<li>ইমাম ভুল করে সাজদা সাহু দিলে মুক্তাদিরাও ইমামের সঙ্গে সাজদা দেবেন।</li>\n<li>মুক্তাদির নিজের ভুল হলে (ইমামের পেছনে থাকা অবস্থায়) আলাদা সাজদা সাহু লাগে না — ইমামের নামাজই তার জন্য যথেষ্ট গণ্য হয়।</li>\n<li>মাসবুক (পরে জামাতে যোগ দেওয়া ব্যক্তি) নিজের ছুটে যাওয়া রাকাত পূর্ণ করার সময় ভুল করলে নিজে সাজদা সাহু দেবেন।</li>\n</ul>\n<h2>সাধারণ ভুল ধারণা</h2>\n<ul>\n<li><strong>“সন্দেহ হলেই নামাজ আবার পড়তে হয়”</strong> — না, হাদিসের নির্দেশনা হলো নিশ্চিত/সম্ভাব্য সংখ্যা ধরে পূর্ণ করে সাজদা সাহু দেওয়া (সহিহ মুসলিম ৫৭১; সহিহ বুখারি ৪০১)।</li>\n<li><strong>“সাজদা সাহু ভুলে গেলে নামাজ বাতিল”</strong> — সাজদা সাহু দিতে ভুলে গেলে, নামাজের পরপরই মনে পড়লে সাজদা দুটি দিয়ে নেওয়ার কথা ফিকহের কিতাবে আছে; দীর্ঘ সময় পেরিয়ে গেলে অবস্থা অনুযায়ী আলেমের পরামর্শ নিন।</li>\n<li><strong>“প্রতিটি ছোট ভুলেই সাজদা সাহু”</strong> — সুন্নত কাজ ভুলে ছাড়লে সাধারণত সাজদা সাহু লাগে না; ওয়াজিব ছাড়লে বা ফরজে দেরি হলে লাগে (হানাফি মাজহাব অনুযায়ী)।</li>\n</ul>\n<p>শীতে ওজু ও তায়াম্মুমের মাসআলা জানতে পড়ুন: <a href=\"/blogs/shitkale-oju-tayammum-masala/\">শীতকালে ওজু ও তায়াম্মুমের মাসআলা</a>। তাহাজ্জুদের নিয়ম: <a href=\"/blogs/tahajjud-namajer-niyom-fojilot/\">তাহাজ্জুদ নামাজের নিয়ম ও ফজিলত</a>।</p>\n<h2>সাধারণ জিজ্ঞাসা (FAQ)</h2>\n<div class=\"blog-faq\">\n<details open><summary>১. সাজদা সাহু কয়টি ও কীভাবে দিতে হয়?</summary><p>দুটি সাজদা। হানাফি মাজহাব অনুযায়ী শেষ বৈঠকে তাশাহহুদ পড়ে ডান দিকে সালাম ফিরিয়ে তাকবির বলে দুটি সাজদা দিন, তারপর তাশাহহুদ, দরুদ ও দোয়া পড়ে দুই দিকে সালাম ফেরান।</p></details>\n<details><summary>২. প্রথম বৈঠক ভুলে দাঁড়িয়ে গেলে কী করব?</summary><p>পুরোপুরি দাঁড়ানোর আগে মনে পড়লে বসে পড়ুন। পুরোপুরি দাঁড়িয়ে গেলে আর বসবেন না, নামাজ শেষে সাজদা সাহু দিন (সহিহ বুখারি ১২২৪; সহিহ মুসলিম ৫৭০)।</p></details>\n<details><summary>৩. তিন রাকাত না চার রাকাত — সন্দেহ হলে?</summary><p>কোনো দিকেই মন না ঝুঁকলে কম সংখ্যা (তিন) নিশ্চিত ধরে আরেক রাকাত পড়ে সাজদা সাহু দিন (সহিহ মুসলিম ৫৭১)। একটি সংখ্যা বেশি সম্ভাব্য মনে হলে সে অনুযায়ী পূর্ণ করে সাজদা দিন (সহিহ বুখারি ৪০১)।</p></details>\n<details><summary>৪. ভুলে দুই রাকাতেই সালাম ফিরিয়ে ফেলেছি, এখন কী হবে?</summary><p>মনে পড়ার সঙ্গে সঙ্গে উঠে বাকি রাকাতগুলো পূর্ণ করুন এবং শেষে সাজদা সাহু দিন — যুল-ইয়াদাইন (রা.)-এর ঘটনায় রাসূলুল্লাহ (সা.) এমনই করেছিলেন (সহিহ বুখারি ১২২৯; সহিহ মুসলিম ৫৭৩)।</p></details>\n<details><summary>৫. ইমাম সাজদা সাহু দিলে মুক্তাদিরা কী করবেন?</summary><p>মুক্তাদিরা ইমামের সঙ্গে সাজদা সাহু দেবেন। মুক্তাদির নিজের ভুল হলে ইমামের পেছনে থাকা অবস্থায় আলাদা সাজদা লাগে না।</p></details>\n</div>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/kaja-namaj-aday-niyom-masala/\">কাজা নামাজ আদায়ের নিয়ম</a></li><li><a href=\"/blogs/jumar-namajer-niyom-fojilot/\">জুমার নামাজের নিয়ম ও ফজিলত</a></li><li><a href=\"/blogs/shitkale-oju-tayammum-masala/\">শীতকালে ওজু ও তায়াম্মুমের মাসআলা</a></li><li><a href=\"/blogs/tahajjud-namajer-niyom-fojilot/\">তাহাজ্জুদ নামাজের নিয়ম ও ফজিলত</a></li><li><a href=\"/blogs/category/islamic-masala/\">এই ক্যাটাগরির সব গাইড</a></li></ul>\n<p><em>তথ্যসূত্র: সহিহ বুখারি ৪০১, ১২২৪, ১২২৬, ১২২৯ ও সহিহ মুসলিম ৫৭০, ৫৭১, ৫৭২, ৫৭৩ — নম্বর ও মূল পাঠ <a href=\"https://sunnah.com/\">sunnah.com</a>-এ যাচাই করা যায়; ধর্মীয় প্রকাশনা ও তথ্যের জন্য ইসলামিক ফাউন্ডেশন বাংলাদেশ — <a href=\"https://islamicfoundation.gov.bd/\">islamicfoundation.gov.bd</a>; যাচাই করা হয়েছে ২০ ডিসেম্বর ২০২৬। এই লেখা সাধারণ তথ্যের জন্য, ফতোয়া নয় — নিজের অবস্থার জন্য নির্ভরযোগ্য আলেমের কাছে জেনে নিন।</em></p>\n", "cover_image": "blogs/uploads/87-sajda-sahu-cover.webp", "cover_alt": "সাজদা সাহুর নিয়ম গাইডের কভার", "cat": "islamic-masala", "status": "published", "featured": 0, "meta_title": "সাজদা সাহুর নিয়ম: কখন ও কীভাবে দিতে হয় | Repdoc", "meta_desc": "সাজদা সাহু কখন ওয়াজিব হয়, দেওয়ার পদ্ধতি, সালামের আগে না পরে মতভেদ ও সাধারণ ভুলের উদাহরণ — হাদিসের রেফারেন্সসহ জানুন।", "official_topic": "islamic", "related_tool_label": "", "related_tool_url": "", "tags": "সাজদা সাহু, নামাজ, ভুলের সাজদা, ইসলামিক মাসআলা", "related": ["kaja-namaj-aday-niyom-masala", "jumar-namajer-niyom-fojilot", "shitkale-oju-tayammum-masala", "tahajjud-namajer-niyom-fojilot"]}]
-POSTS_JSON;
-$posts = json_decode($postsJson, true);
-if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
-$urls = [];
-foreach ($posts as $p) {
-    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
-    if (empty($p['official_topic'])) unset($p['official_topic']);
-    $p['category_id'] = $catId;
-    $p['published_at'] = date('Y-m-d H:i:s');
-    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
-    $st->execute([$p['slug']]);
-    $existing = (int) ($st->fetchColumn() ?: 0);
-    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
-    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
-    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
-    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
-    foreach ($related as $slug) {
-        $post = blog_post_by_slug($slug, true);
-        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
-        $c = (string) $post['content_html'];
-        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
-        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
-        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
-        if ($pos !== false) {
-            $ulEnd = strpos($c, '</ul>', $pos);
-            if ($ulEnd === false) continue;
-            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
-        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
-        $d = $post; unset($d['cat_slug'], $d['cat_name']);
-        $d['content_html'] = $c;
-        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
-        $saved = blog_admin_save_post($d, (int) $post['id']);
-        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
-        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
-    }
-}
-$urls[] = repdoc_canonical('blogs/category/islamic-masala/');
-$urls[] = repdoc_canonical('blogs/');
-$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
-echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";
+// One-time seed (daily17 slot 11 sajda sahu, 2026-12-20) —
+// already run live (id 126); this stub replaces it because deploys never
+// propagate deletions.
+http_response_code(404);
+exit('Not found');

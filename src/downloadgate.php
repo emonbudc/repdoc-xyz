@@ -241,10 +241,10 @@ if (!function_exists('repdoc_download_gate_render')) {
                 <div class="adbody">
                     <div class="adslot" id="adSlot"><?= $adHtml ?></div>
                     <div class="adload" id="adLoad"><span class="spin" aria-hidden="true"></span>বিজ্ঞাপন লোড হচ্ছে…</div>
-                    <div class="adprompt" id="adPrompt" role="button" tabindex="0" aria-label="বিজ্ঞাপনে ক্লিক করুন">
+                    <div class="adprompt" id="adPrompt" role="button" tabindex="0" aria-label="বিজ্ঞাপন দেখা শুরু করুন">
                         <span class="cursor" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M9 11.2V5.5a1.6 1.6 0 0 1 3.2 0v4.7l.7.1V4a1.5 1.5 0 0 1 3 0v6.2l.6.1V5a1.5 1.5 0 0 1 3 0v7.4c0 4.3-3 7.6-7.3 7.6-3.4 0-5.4-1.4-7.1-4.4L3.6 12c-.4-.8-.1-1.7.6-2.1.7-.4 1.6-.2 2 .5l1 1.7V11.2z" transform="scale(.92) translate(1 1)"/></svg></span>
-                        <span class="big">বিজ্ঞাপনে ক্লিক করুন</span>
-                        <span class="small">ক্লিক করলেই বিজ্ঞাপন এই পেজের ভেতরেই লোড হবে — নতুন ট্যাব খুলবে না। সেখানে ১৫ সেকেন্ড থাকলেই ডাউনলোড চালু হবে।</span>
+                        <span class="big">বিজ্ঞাপন দেখুন</span>
+                        <span class="small">বিজ্ঞাপনটি এই পেজের ভেতরেই দেখানো হবে। ১৫ সেকেন্ড অপেক্ষা করলেই ডাউনলোড চালু হবে।</span>
                     </div>
                 </div>
             </div>
@@ -259,8 +259,8 @@ if (!function_exists('repdoc_download_gate_render')) {
                     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" stroke="#1e9e62" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
             </div>
-            <p class="status" id="gateStatus">ডাউনলোড আনলক করতে বিজ্ঞাপনে ক্লিক করুন</p>
-            <a class="btn disabled" id="dlBtn" href="<?= e($downloadUrl) ?>" aria-disabled="true">আগে বিজ্ঞাপনে ক্লিক করুন</a>
+            <p class="status" id="gateStatus">ডাউনলোড চালু হতে বিজ্ঞাপনটি দেখুন</p>
+            <a class="btn disabled" id="dlBtn" href="<?= e($downloadUrl) ?>" aria-disabled="true">অপেক্ষা করুন</a>
 
             <div class="substrip">
                 <span>সাবস্ক্রাইবার হলে অপেক্ষা ছাড়াই সরাসরি ডাউনলোড</span>

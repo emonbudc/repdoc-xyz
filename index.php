@@ -16,6 +16,23 @@ require_once __DIR__ . '/src/bootstrap.php';
 require_once __DIR__ . '/src/seo.php';
 require_once __DIR__ . '/src/nav.php';
 
+// Template count: counted live from the same catalogue folders the
+// showcase lists (src/templates.php scan), never hardcoded. If the scan
+// fails or finds nothing, the copy falls back to number-free wording.
+$__tplCount = 0;
+try {
+    require_once __DIR__ . '/src/templates.php';
+    foreach (array_keys(repdoc_template_formats()) as $__tplType) {
+        $__tplCount += count(repdoc_template_scan_type($__tplType));
+    }
+} catch (Throwable) {
+    $__tplCount = 0;
+}
+$__bnDigits = static fn(int $n): string => strtr((string) $n, ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯']);
+$__tplStat  = $__tplCount > 0 ? $__bnDigits($__tplCount) . '+' : 'সব';
+$__tplFiles = $__tplCount > 0 ? $__bnDigits($__tplCount) . '+ ফাইল' : 'সব ফাইল';
+$__tplTable = $__tplCount > 0 ? $__bnDigits($__tplCount) . '+ টেমপ্লেট ও ফরম ডাউনলোড' : 'টেমপ্লেট ও ফরম ডাউনলোড';
+
 $__homeUser = current_user();
 $__homeLoggedIn = is_array($__homeUser);
 $__homeAccountUrl = $__homeLoggedIn ? repdoc_panel_home() : repdoc_url('public/login/');
@@ -31,28 +48,29 @@ if ($__homeGuestCache && !headers_sent()) {
 $__homeFaq = [
     ['সাবস্ক্রিপশনের দাম কত ও কীভাবে পেমেন্ট করব?', 'মাসিক ৳৪৯৯, ছয় মাস ৳৮৯৯, বার্ষিক ৳১,২৯৯। প্ল্যান বেছে বিকাশ (bKash) বা নগদ (Nagad)-এ পেমেন্ট পাঠান — ম্যানুয়াল যাচাই শেষে আপনার অ্যাকাউন্টে সাবস্ক্রিপশন চালু হয়ে যাবে। এক সাবস্ক্রিপশনেই মেয়াদজুড়ে BDRIS Tools ও সব টুলস ব্যবহারের সুবিধা।'],
     ['টেমপ্লেট ডাউনলোড কি সত্যিই ফ্রি?', 'হ্যাঁ, শর্তসহ ফ্রি। ১৫ সেকেন্ডের গেটের পর ডাউনলোড শুরু হয়, আর লগইন ছাড়াই দিনে ৫টি পর্যন্ত ফাইল ডাউনলোড করা যায়। সাবস্ক্রাইবার ও অ্যাডমিনদের জন্য গেট ও দৈনিক সীমা নেই।'],
-    ['Pdf Tools ও Temp Mail কি ফ্রি?', 'হ্যাঁ — দুটোই লগইন ছাড়া ফ্রি ব্যবহার করা যায়।'],
-    ['Android অ্যাপ কোথায় পাব?', 'এই সাইটের /app/ পেজ থেকে ফ্রি ডাউনলোড করা যায়। অ্যাপটি হালকা — সাইজ মাত্র ২.৮ MB।'],
-    ['সাবস্ক্রিপশন ছাড়া কি প্রত্যয়ন বানানো যাবে?', 'প্রত্যয়নসহ জেনারেটর টুলগুলো সাবস্ক্রিপশনে পাওয়া যায়। তবে সব গাইড, ব্লগ আর টেমপ্লেট ডাউনলোড সবার জন্য ফ্রি থাকে।'],
+    ['Pdf Tools ও Temp Mail কি ফ্রি?', 'হ্যাঁ — দুটোই লগইন ছাড়া শর্তসহ ফ্রি ব্যবহার করা যায়।'],
+    ['Android অ্যাপ কোথায় পাব?', 'এই সাইটের /app/ পেজ থেকে শর্তসহ ফ্রি ডাউনলোড করা যায়। অ্যাপটি হালকা — সাইজ মাত্র ২.৮ MB।'],
+    ['সাবস্ক্রিপশন ছাড়া কি প্রত্যয়ন বানানো যাবে?', 'প্রত্যয়নসহ জেনারেটর টুলগুলো সাবস্ক্রিপশনে পাওয়া যায়। তবে সব গাইড, ব্লগ আর টেমপ্লেট ডাউনলোড সবার জন্য শর্তসহ ফ্রি থাকে।'],
     ['কোন কোন ফরম্যাটে টেমপ্লেট পাওয়া যায়?', 'Word, Excel ও PDF-র পাশাপাশি প্রিন্ট-রেডি PSD, Adobe Illustrator (Ai) ও PLP ফরম্যাটেও অনেক টেমপ্লেট পাওয়া যায়।'],
     ['ডাউনলোড করা ফাইল প্রিন্ট করা যাবে কি?', 'যাবে। টেমপ্লেটগুলো সাধারণত A4 সাইজে সাজানো থাকে — ডাউনলোড করে নিজের তথ্য বসিয়ে সরাসরি প্রিন্ট করা যায়।'],
-    ['কোনো সমস্যা হলে কোথায় যোগাযোগ করব?', 'ইমেইল করুন support@repdoc.xyz ঠিকানায় অথবা কল করুন +880 145-6151169 নম্বরে — আমরা সাহায্য করব।'],
+    ['কোনো সমস্যা হলে কোথায় যোগাযোগ করব?', 'ইমেইল করুন support@repdoc.xyz ঠিকানায় অথবা WhatsApp-এ মেসেজ করুন 01336710020 নম্বরে — আমরা সাহায্য করব। Repdoc কখনো PIN/OTP চায় না।'],
 ];
 ?>
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড (Word, PDF, PSD)</title>
-<meta name="description" content="ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।">
+<title>Repdoc — শর্তসহ ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড (Word, PDF, PSD)</title>
+<meta name="description" content="ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য শর্তসহ ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।">
 <?php repdoc_seo_head([
-    'title'       => 'Repdoc — ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড (Word, PDF, PSD)',
-    'description' => 'ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।',
+    'title'       => 'Repdoc — শর্তসহ ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম ডাউনলোড (Word, PDF, PSD)',
+    'description' => 'ইউনিয়ন পরিষদ ও কম্পিউটার দোকানের অপারেটরদের জন্য শর্তসহ ফ্রি বাংলা টেমপ্লেট: প্রত্যয়ন, সনদ গাইড, সিভি, আবেদনপত্র ও অফিস ফরম — Word, Excel, PDF ও PSD ফরম্যাটে।',
     'canonical'   => 'https://repdoc.xyz/',
 ]); ?>
 <meta name="theme-color" content="#F4F7FC">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<script>(function(){document.documentElement.setAttribute('data-theme','light');try{localStorage.removeItem('siteTheme');}catch(e){}})();</script>
 <link rel="icon" type="image/webp" href="/public/icon-192.webp">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/anek-bangla-bengali.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/material-icons-sub2.woff2">
@@ -60,6 +78,22 @@ $__homeFaq = [
 <?php $__shellCss = __DIR__ . '/src/assets/css/bdris-shell.css'; if (is_file($__shellCss)) { echo '<style>/* bdris-shell.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__shellCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/bdris-shell.css?v=5">'; } ?>
 <?php $__themeCss = __DIR__ . '/src/assets/css/public-theme.css'; if (is_file($__themeCss)) { echo '<style>/* public-theme.css inlined for the homepage (Round 2 PageSpeed) */', file_get_contents($__themeCss), '</style>'; } else { echo '<link rel="stylesheet" href="/src/assets/css/public-theme.css?v=3">'; } ?>
 <?php foreach (['homepage','header'] as $__css) { $__p = __DIR__ . '/src/assets/css/' . $__css . '.css'; if (is_file($__p)) { echo '<style>/* ' . $__css . '.css inlined (PageSpeed) */', file_get_contents($__p), '</style>'; } } ?>
+<style>/* 2026-12-20 home fixes: tap targets, contrast, price pill, hero CTA */
+body.home-ant{--ha-muted:#4E5F7A;--ha-muted2:#46586F;--hp-muted:#46586F;--g-muted:#55677F;--text-muted:#55677F}
+body.home-ant .bdris-head .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+body.home-ant .quick-chip,body.home-ant .chip{min-height:44px;padding-top:8px;padding-bottom:8px}
+body.home-ant .table-open{min-height:44px}
+body.home-ant .hp-plan .hp-save{border-radius:12px;line-height:1.5;padding:7px 12px;text-align:left}
+body.home-ant .hp-free-badge{padding:7px 14px;line-height:1.45}
+body.home-ant .tag{min-height:32px}
+body.home-ant .hero .btn-hero-primary{background:#fff;color:#0B1F4B;border:2px solid #fff;font-weight:800}
+body.home-ant .hero .btn-hero-primary:hover{background:#EAF0FF;color:#0B1F4B}
+body.home-ant .side-stack{align-content:stretch}
+body.home-ant .mini .app-feats{list-style:none;margin:4px 0 2px;padding:0;display:grid;gap:7px;color:var(--ha-muted);font-size:14px}
+body.home-ant .mini .app-feats li{display:flex;align-items:center;gap:8px}
+body.home-ant .mini .app-feats .material-icons{font-size:18px;color:#0B3D91}
+body.home-ant .mini .link{min-height:44px;display:inline-flex;align-items:center;gap:6px;margin-top:auto}
+</style>
 <script>(function(){var done=false;var l=function(){if(done)return;done=true;['auto-animate.min','homepage'].forEach(function(n){var s=document.createElement('script');s.src='/src/assets/js/'+n+'.js?v=2';s.async=false;document.body.appendChild(s);});};['pointerdown','keydown','touchstart','scroll'].forEach(function(e){window.addEventListener(e,l,{once:true,passive:true});});window.addEventListener('load',function(){setTimeout(function(){if('requestIdleCallback' in window){requestIdleCallback(l,{timeout:3000});}else{l();}},2500);});})();</script>
 <?php
 // FAQPage JSON-LD — generated from the same $__homeFaq array that the FAQ
@@ -92,7 +126,7 @@ repdoc_jsonld_subscription_product();
       <div class="hero-layout">
         <div class="hero-main">
           <span class="hero-badge"><span class="material-icons">verified</span> কম্পিউটার শপ ও ইউনিয়ন পরিষদ অপারেটরদের জন্য</span>
-          <h1><span class="hp-accent">১ মিনিটে</span> জন্ম ও মৃত্যু নিবন্ধনের আবেদন</h1>
+          <h1><span class="hp-accent">সহজে</span> জন্ম ও মৃত্যু নিবন্ধনের আবেদনের তথ্য প্রস্তুত করুন</h1>
           <p class="hp-lead">BDRIS Tools-এ জন্ম ও মৃত্যু নিবন্ধনের আবেদন, সংশোধন আর সার্চ — সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা। পাশাপাশি প্রত্যয়ন ও সনদ, CV, সরকারি ফরম আর তৈরি টেমপ্লেটও একই জায়গায়।</p>
           <form class="search" id="searchForm" role="search" style="position:relative">
             <input id="searchInput" type="search" placeholder="টুল বা টেমপ্লেট খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন">
@@ -108,13 +142,14 @@ repdoc_jsonld_subscription_product();
           </div>
           <div class="chips">
             <span class="chip"><span class="material-icons">badge</span> <b>২৭</b> ধরনের প্রত্যয়ন</span>
-            <span class="chip"><span class="material-icons">picture_as_pdf</span> <b>১৫টি</b> Pdf Tools — ফ্রি</span>
+            <span class="chip"><span class="material-icons">picture_as_pdf</span> <b>১৫টি</b> Pdf Tools — শর্তসহ ফ্রি</span>
             <span class="chip"><span class="material-icons">contact_page</span> <b>১৫টি</b> CV টেমপ্লেট</span>
-            <span class="chip"><span class="material-icons">mail</span> Temp Mail — ফ্রি</span>
+            <span class="chip"><span class="material-icons">mail</span> Temp Mail — শর্তসহ ফ্রি</span>
           </div>
           <div class="hero-acts">
+            <a class="btn btn-hero-primary" href="/public/subscribe/"><span class="material-icons" aria-hidden="true">workspace_premium</span> সাবস্ক্রিপশন নিন</a>
             <a class="btn hp-btn-hot" href="https://tools.repdoc.xyz/tools/bdris-tools/"><span class="material-icons" aria-hidden="true">bolt</span> BDRIS Tools — জন্ম ও মৃত্যু নিবন্ধন</a>
-            <a class="btn btn-navy-ghost" href="/Entrepreneur/apply/">অপারেটর হিসেবে আবেদন করুন</a>
+            <a class="btn btn-navy-ghost" href="/showcase/"><span class="material-icons" aria-hidden="true">folder_copy</span> টেমপ্লেট দেখুন</a>
             <span class="hp-hero-free-note"><span class="material-icons" aria-hidden="true">check_circle</span> সাবস্ক্রিপশন মাসে মাত্র ৳৪৯৯, সাথে মেয়াদজুড়ে সব টুলস ব্যবহারের সুবিধা</span>
           </div>
   <?php
@@ -151,7 +186,7 @@ repdoc_jsonld_subscription_product();
                 <div class="ph-labelrow"><b>সব টুলস</b><span>সব দেখুন</span></div>
                 <div class="ph-grid">
                   <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">workspace_premium</span></span><b>প্রত্যয়ন</b><span>২৭ ধরনের সনদ</span></div>
-                  <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">picture_as_pdf</span></span><b>Pdf Tools</b><span>১৫টি টুল • ফ্রি</span></div>
+                  <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">picture_as_pdf</span></span><b>Pdf Tools</b><span>১৫টি টুল</span></div>
                   <div class="ph-tool"><span class="pt-ic pt-navy"><span class="material-icons">contact_page</span></span><b>CV মেকার</b><span>১৫টি টেমপ্লেট</span></div>
                   <div class="ph-tool"><span class="pt-ic pt-green"><span class="material-icons">mail</span></span><b>Temp Mail</b><span>লাইভ ইনবক্স</span></div>
                 </div>
@@ -183,7 +218,7 @@ repdoc_jsonld_subscription_product();
                 <div class="ph-search"><span class="material-icons">search</span> টুল খুঁজুন…</div>
                 <div class="ph-grid">
                   <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">workspace_premium</span></span><b>প্রত্যয়ন</b><span>২৭ ধরনের সনদ</span></div>
-                  <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">picture_as_pdf</span></span><b>Pdf Tools</b><span>১৫টি টুল • ফ্রি</span></div>
+                  <div class="ph-tool"><span class="pt-ic pt-blue"><span class="material-icons">picture_as_pdf</span></span><b>Pdf Tools</b><span>১৫টি টুল</span></div>
                   <div class="ph-tool"><span class="pt-ic pt-navy"><span class="material-icons">contact_page</span></span><b>CV মেকার</b><span>১৫টি টেমপ্লেট</span></div>
                   <div class="ph-tool"><span class="pt-ic pt-green"><span class="material-icons">mail</span></span><b>Temp Mail</b><span>লাইভ ইনবক্স</span></div>
                 </div>
@@ -198,9 +233,14 @@ repdoc_jsonld_subscription_product();
 
     <div class="side-stack">
       <article class="card card-hover mini">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="icon-box ib-navy"><span class="material-icons">android</span></span><span class="tag tag-free">ফ্রি</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="icon-box ib-navy"><span class="material-icons">android</span></span><span class="tag tag-free">শর্তসহ ফ্রি</span></div>
         <h2 class="mini-h">Android অ্যাপ</h2>
         <p>ফোন থেকেই সব টুল হাতের কাছে। হালকা অ্যাপ — সাইজ মাত্র <b class="lat">২.৮ MB</b>।</p>
+        <ul class="app-feats">
+          <li><span class="material-icons" aria-hidden="true">check_circle</span> সব টুল এক অ্যাপেই</li>
+          <li><span class="material-icons" aria-hidden="true">check_circle</span> টেমপ্লেট ডাউনলোড ও প্রিন্ট</li>
+          <li><span class="material-icons" aria-hidden="true">check_circle</span> Android ৭.০ বা তার উপরে চলবে</li>
+        </ul>
         <a class="link" href="#app-download">ডাউনলোড করুন <span class="material-icons">download</span></a>
       </article>
     </div>
@@ -208,10 +248,10 @@ repdoc_jsonld_subscription_product();
     <!-- STATS -->
     <section class="card span4" style="padding:8px" aria-label="Repdoc এক নজরে">
       <div class="stats">
-        <div class="stat"><strong>২০৪+</strong><span>ডকুমেন্ট টেমপ্লেট</span></div>
+        <div class="stat"><strong><?= e($__tplStat) ?></strong><span>ডকুমেন্ট টেমপ্লেট</span></div>
         <div class="stat"><strong>২৭</strong><span>প্রত্যয়ন / সনদের ধরন</span></div>
-        <div class="stat"><strong>১৫</strong><span>ফ্রি Pdf Tools</span></div>
-        <div class="stat"><strong>৫<span class="suffix">/ দিন</span></strong><span>ফ্রি ডাউনলোড (লগইন ছাড়াই)</span></div>
+        <div class="stat"><strong>১৫</strong><span>Pdf Tools</span></div>
+        <div class="stat"><strong>৫<span class="suffix">/ দিন</span></strong><span>শর্তসহ ফ্রি ডাউনলোড (লগইন ছাড়াই)</span></div>
       </div>
     </section>
   </div>
@@ -492,12 +532,12 @@ repdoc_jsonld_subscription_product();
         <a class="hp-btn hp-btn-primary" href="/public/subscribe/?plan_key=yearly">সাবস্ক্রিপশন নিন</a>
       </div>
     </div>
-    <p class="hp-pay-note"><span class="material-icons" aria-hidden="true">payments</span> পেমেন্ট <b>বিকাশ (bKash)</b> বা <b>নগদ (Nagad)</b> — দুটোতেই করা যাবে। পেমেন্ট ম্যানুয়াল যাচাইয়ের পর সাবস্ক্রিপশন সক্রিয় হয়।</p>
+    <p class="hp-pay-note"><span class="material-icons" aria-hidden="true">payments</span> পেমেন্ট <b>বিকাশ (bKash)</b> বা <b>নগদ (Nagad)</b> — দুটোতেই করা যাবে। পেমেন্ট ম্যানুয়াল যাচাইয়ের পর সাবস্ক্রিপশন সক্রিয় হয়।<br><span class="material-icons" aria-hidden="true" style="font-size:18px;vertical-align:-4px">shield</span> Repdoc কখনো PIN/OTP চায় না — কেউ চাইলে দেবেন না।</p>
   </section>
 
   <!-- TRUST STRIP (about / why) -->
   <div class="sec-head" id="about">
-    <div><span class="anchor-alias" id="why" aria-hidden="true"></span><h2>কেন Repdoc?</h2><p>অপারেটরদের প্রতিদিনের কাজের জন্যই তৈরি — নির্ভরযোগ্য, দ্রুত আর নিরাপদ।</p></div>
+    <div><span class="anchor-alias" id="why" aria-hidden="true"></span><h2>কেন Repdoc?</h2><p>অপারেটরদের প্রতিদিনের কাজের জন্যই তৈরি — গোছানো, সহজ আর যত্নে তৈরি।</p></div>
     <a href="/about">আমাদের সম্পর্কে আরও জানুন <span class="material-icons" style="font-size:18px">arrow_forward</span></a>
   </div>
   <div class="bento">
@@ -524,8 +564,8 @@ repdoc_jsonld_subscription_product();
   </div>
   <div class="contact-line">
     <span class="cl-item"><span class="material-icons">support_agent</span> সাপোর্ট:</span>
-    <a class="cl-item js-mail" href="#" data-u="support" data-d="repdoc.xyz"><span class="material-icons">mail</span> support [at] repdoc.xyz</a>
-    <a class="cl-item" href="tel:+8801456151169"><span class="material-icons">call</span> <span class="lat">+880 145-6151169</span></a>
+    <a class="cl-item js-mail" href="#" data-u="support" data-d="repdoc.xyz"><span class="material-icons">mail</span> support@repdoc.xyz</a>
+    <a class="cl-item" href="https://wa.me/8801336710020" rel="noopener"><span class="material-icons">chat</span> WhatsApp: <span class="lat">01336710020</span></a>
     <span class="cl-item cl-loc"><span class="material-icons">location_on</span> বগুড়া, বাংলাদেশ</span>
   </div>
 
@@ -540,11 +580,11 @@ repdoc_jsonld_subscription_product();
       <div class="tool-top"><span class="icon-box ib-blue"><span class="material-icons">workspace_premium</span></span><span class="tag tag-sub">সাবস্ক্রিপশন</span></div>
       <h3>প্রত্যয়ন ও সনদ</h3>
       <p>নাগরিক, চারিত্রিক, ওয়ারিশসহ ২৭ ধরনের প্রত্যয়ন ও সনদ — ইউনিয়ন পরিষদের লেটারহেডে তৈরি করে সরাসরি প্রিন্ট করুন।</p>
-      <div class="tool-foot"><span class="meta"><span class="material-icons">layers</span> ২৭ ধরন</span><a class="open-link" href="/genaretor/prottoyon/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
+      <div class="tool-foot"><span class="meta"><span class="material-icons">layers</span> ২৭ ধরন</span><a class="open-link" href="https://tools.repdoc.xyz/genaretor/prottoyon/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
     </article>
 
     <article class="card card-hover tool" data-search="pdf tools পিডিএফ merge split compress">
-      <div class="tool-top"><span class="icon-box ib-blue"><span class="material-icons">picture_as_pdf</span></span><span class="tag tag-free">ফ্রি</span></div>
+      <div class="tool-top"><span class="icon-box ib-blue"><span class="material-icons">picture_as_pdf</span></span><span class="tag tag-free">শর্তসহ ফ্রি</span></div>
       <h3><span class="lat">Pdf Tools</span></h3>
       <p>মার্জ, স্প্লিট, কমপ্রেসসহ ১৫টি পিডিএফ টুল — কোনো সাবস্ক্রিপশন ছাড়াই।</p>
       <div class="tool-foot"><span class="meta"><span class="material-icons">build</span> ১৫টি টুল</span><a class="open-link" href="#pdf-tools">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
@@ -554,13 +594,13 @@ repdoc_jsonld_subscription_product();
       <div class="tool-top"><span class="icon-box ib-blue"><span class="material-icons">contact_page</span></span><span class="tag tag-sub">সাবস্ক্রিপশন</span></div>
       <h3>CV মেকার</h3>
       <p>১৫টি প্রফেশনাল টেমপ্লেটে বাংলা ও ইংরেজি CV — তথ্য বসালেই প্রিন্ট-রেডি।</p>
-      <div class="tool-foot"><span class="meta"><span class="material-icons">style</span> ১৫ টেমপ্লেট</span><a class="open-link" href="/genaretor/cvmaker/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
+      <div class="tool-foot"><span class="meta"><span class="material-icons">style</span> ১৫ টেমপ্লেট</span><a class="open-link" href="https://tools.repdoc.xyz/genaretor/cvmaker/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
     </article>
 
     <article class="card card-hover tool tool-horiz span2" data-search="temp mail টেম্প মেইল ইমেইল otp ইনবক্স">
       <span class="icon-box ib-green"><span class="material-icons">mail</span></span>
       <div class="th-body">
-        <div class="th-head"><h3><span class="lat">Temp Mail</span></h3><span class="th-tags"><span class="tag tag-free">ফ্রি</span><span class="tag tag-new">নতুন</span></span></div>
+        <div class="th-head"><h3><span class="lat">Temp Mail</span></h3><span class="th-tags"><span class="tag tag-free">শর্তসহ ফ্রি</span><span class="tag tag-new">নতুন</span></span></div>
         <p>নিজের পছন্দের নামে টেম্পোরারি ইমেইল, OTP কোডসহ লাইভ ইনবক্স।</p>
         <div class="feat-chips" aria-hidden="true"><span class="feat-chip"><span class="material-icons">check_circle</span> OTP কোড</span><span class="feat-chip"><span class="material-icons">check_circle</span> লাইভ ইনবক্স</span><span class="feat-chip"><span class="material-icons">check_circle</span> অটো-রিফ্রেশ</span></div>
         <div class="tool-foot"><span class="meta"><span class="material-icons">bolt</span> লাইভ ইনবক্স</span><a class="open-link" href="/temp-mail/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
@@ -570,7 +610,7 @@ repdoc_jsonld_subscription_product();
     <article class="card card-hover tool tool-horiz span2" data-search="ব্লগ গাইড blog guide নির্দেশিকা">
       <span class="icon-box ib-navy"><span class="material-icons">menu_book</span></span>
       <div class="th-body">
-        <div class="th-head"><h3>ব্লগ ও গাইড</h3><span class="th-tags"><span class="tag tag-free">ফ্রি</span></span></div>
+        <div class="th-head"><h3>ব্লগ ও গাইড</h3><span class="th-tags"><span class="tag tag-free">সবার জন্য উন্মুক্ত</span></span></div>
         <p>প্রতিটি সেবা কীভাবে পাবেন, কোন কাগজ লাগবে — ধাপে ধাপে সহজ গাইড আর আপডেট পড়ুন Repdoc ব্লগে।</p>
         <div class="feat-chips" aria-hidden="true"><span class="feat-chip"><span class="material-icons">check_circle</span> ধাপে ধাপে গাইড</span><span class="feat-chip"><span class="material-icons">check_circle</span> কোন কাগজ লাগবে</span><span class="feat-chip"><span class="material-icons">check_circle</span> সেবার আপডেট</span></div>
         <div class="tool-foot"><span class="meta"><span class="material-icons">article</span> নিয়মিত আপডেট</span><a class="open-link" href="/blogs/">পড়ুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
@@ -579,10 +619,10 @@ repdoc_jsonld_subscription_product();
 
     <article class="card card-hover tool tool-wide span4" data-search="টেমপ্লেট লাইব্রেরি template download ওয়ার্ড এক্সেল শোকেস showcase">
       <div class="tw-main">
-        <div class="tool-top"><span class="icon-box ib-blue"><span class="material-icons">folder_copy</span></span><span class="tag tag-free">ফ্রি ডাউনলোড</span></div>
+        <div class="tool-top"><span class="icon-box ib-blue"><span class="material-icons">folder_copy</span></span><span class="tag tag-free">শর্তসহ ফ্রি ডাউনলোড</span></div>
         <h3>টেমপ্লেট লাইব্রেরি</h3>
-        <p>Word, Excel, PDF টেমপ্লেট ফ্রি ডাউনলোড — ১৫ সেকেন্ডের গেটের পরেই।</p>
-        <div class="tool-foot"><span class="meta"><span class="material-icons">download</span> ২০৪+ ফাইল</span><a class="open-link" href="/showcase/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
+        <p>Word, Excel, PDF টেমপ্লেট শর্তসহ ফ্রি ডাউনলোড — ১৫ সেকেন্ডের গেটের পরেই।</p>
+        <div class="tool-foot"><span class="meta"><span class="material-icons">download</span> <?= e($__tplFiles) ?></span><a class="open-link" href="/showcase/">খুলুন <span class="material-icons" style="font-size:17px">arrow_forward</span></a></div>
       </div>
       <div class="doc-thumbs" aria-hidden="true">
         <div class="doc-item">
@@ -650,9 +690,9 @@ repdoc_jsonld_subscription_product();
   <!-- PDF TOOLS -->
   <section class="ha-sec" id="pdf-tools">
     <div class="sec-head">
-      <div><h2>Pdf Tools</h2><p>PDF নিয়ে প্রতিদিনের কাজের ১৫টি ফ্রি অনলাইন টুল — লগইন ছাড়াই, ফাইল সার্ভারে জমা থাকে না।</p></div>
+      <div><h2>Pdf Tools</h2><p>PDF নিয়ে প্রতিদিনের কাজের ১৫টি শর্তসহ ফ্রি অনলাইন টুল — লগইন ছাড়াই, ফাইল সার্ভারে জমা থাকে না।</p></div>
     </div>
-    <a class="ha-pdf-hub" href="/pdf-tools/"><div><b>সব Pdf Tools এক জায়গায়</b><br><span>মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, ওয়াটারমার্ক, পাসওয়ার্ড — লগইন ছাড়া ফ্রি</span></div><em>হাব খুলুন →</em></a>
+    <a class="ha-pdf-hub" href="/pdf-tools/"><div><b>সব Pdf Tools এক জায়গায়</b><br><span>মার্জ, স্প্লিট, কমপ্রেস, কনভার্ট, ওয়াটারমার্ক, পাসওয়ার্ড — লগইন ছাড়া শর্তসহ ফ্রি</span></div><em>হাব খুলুন →</em></a>
     <div class="ha-pdf-grid">
       <a class="ha-pdf-card" href="/pdf-tools/merge/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/merge.webp" alt="একাধিক PDF একত্র করে মার্জ করার ছবি" loading="lazy"></span><b>PDF মার্জ</b></a>
       <a class="ha-pdf-card" href="/pdf-tools/split/"><span class="ha-pdf-thumb"><img src="/pdf-tools/assets/thumbs/split.webp" alt="PDF ফাইল ভাগ করে স্প্লিট করার ছবি" loading="lazy"></span><b>PDF স্প্লিট</b></a>
@@ -715,11 +755,11 @@ repdoc_jsonld_subscription_product();
         <table>
           <thead><tr><th>টুল</th><th>কাজ</th><th>স্ট্যাটাস</th><th>খরচ</th><th>খুলুন</th></tr></thead>
           <tbody id="toolTable">
-            <tr data-search="প্রত্যয়ন জেনারেটর"><td><span class="tool-name"><span class="material-icons">workspace_premium</span> প্রত্যয়ন জেনারেটর</span></td><td data-label="কাজ">২৭ ধরনের প্রত্যয়ন ও সনদ তৈরি</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">সাবস্ক্রিপশন</span></td><td><a class="table-open" href="/genaretor/prottoyon/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
-            <tr data-search="pdf tools"><td><span class="tool-name"><span class="material-icons">picture_as_pdf</span> <span class="lat">Pdf Tools</span></span></td><td data-label="কাজ">পিডিএফ মার্জ, স্প্লিট, কমপ্রেস</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">ফ্রি</span></td><td><a class="table-open" href="/pdf-tools/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
-            <tr data-search="temp mail"><td><span class="tool-name"><span class="material-icons">mail</span> <span class="lat">Temp Mail</span></span></td><td data-label="কাজ">টেম্পোরারি ইমেইল ও OTP ইনবক্স</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">ফ্রি</span></td><td><a class="table-open" href="/temp-mail/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
-            <tr data-search="cv মেকার"><td><span class="tool-name"><span class="material-icons">contact_page</span> CV মেকার</span></td><td data-label="কাজ">১৫ টেমপ্লেটে প্রফেশনাল CV</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">সাবস্ক্রিপশন</span></td><td><a class="table-open" href="/genaretor/cvmaker/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
-            <tr data-search="টেমপ্লেট লাইব্রেরি শোকেস"><td><span class="tool-name"><span class="material-icons">folder_copy</span> টেমপ্লেট লাইব্রেরি</span></td><td data-label="কাজ">২০৪+ টেমপ্লেট ও ফরম ডাউনলোড</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">ফ্রি</span></td><td><a class="table-open" href="/showcase/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
+            <tr data-search="প্রত্যয়ন জেনারেটর"><td><span class="tool-name"><span class="material-icons">workspace_premium</span> প্রত্যয়ন জেনারেটর</span></td><td data-label="কাজ">২৭ ধরনের প্রত্যয়ন ও সনদ তৈরি</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">সাবস্ক্রিপশন</span></td><td><a class="table-open" href="https://tools.repdoc.xyz/genaretor/prottoyon/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
+            <tr data-search="pdf tools"><td><span class="tool-name"><span class="material-icons">picture_as_pdf</span> <span class="lat">Pdf Tools</span></span></td><td data-label="কাজ">পিডিএফ মার্জ, স্প্লিট, কমপ্রেস</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">শর্তসহ ফ্রি</span></td><td><a class="table-open" href="/pdf-tools/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
+            <tr data-search="temp mail"><td><span class="tool-name"><span class="material-icons">mail</span> <span class="lat">Temp Mail</span></span></td><td data-label="কাজ">টেম্পোরারি ইমেইল ও OTP ইনবক্স</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">শর্তসহ ফ্রি</span></td><td><a class="table-open" href="/temp-mail/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
+            <tr data-search="cv মেকার"><td><span class="tool-name"><span class="material-icons">contact_page</span> CV মেকার</span></td><td data-label="কাজ">১৫ টেমপ্লেটে প্রফেশনাল CV</td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">সাবস্ক্রিপশন</span></td><td><a class="table-open" href="https://tools.repdoc.xyz/genaretor/cvmaker/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
+            <tr data-search="টেমপ্লেট লাইব্রেরি শোকেস"><td><span class="tool-name"><span class="material-icons">folder_copy</span> টেমপ্লেট লাইব্রেরি</span></td><td data-label="কাজ"><?= e($__tplTable) ?></td><td data-label="স্ট্যাটাস"><span class="status"><i></i> চালু</span></td><td data-label="খরচ"><span class="price">শর্তসহ ফ্রি</span></td><td><a class="table-open" href="/showcase/">খুলুন <span class="material-icons" style="font-size:16px">open_in_new</span></a></td></tr>
           </tbody>
         </table>
       </div>
@@ -728,7 +768,7 @@ repdoc_jsonld_subscription_product();
 
   <!-- FAQ -->
   <div class="sec-head" id="faq">
-    <div><h2>সাধারণ জিজ্ঞাসা</h2><p>দাম, পেমেন্ট আর ফ্রি সুবিধা নিয়ে সবচেয়ে বেশি করা প্রশ্নগুলোর উত্তর।</p></div>
+    <div><h2>সাধারণ জিজ্ঞাসা</h2><p>দাম, পেমেন্ট আর শর্তসহ ফ্রি সুবিধা নিয়ে সবচেয়ে বেশি করা প্রশ্নগুলোর উত্তর।</p></div>
   </div>
   <div class="faq-list">
     <?php foreach ($__homeFaq as $__qa): ?>
@@ -744,7 +784,7 @@ repdoc_jsonld_subscription_product();
   <div class="bento">
     <section class="app-band" id="app-download">
       <img class="app-ic" src="/app/icon.png" alt="Repdoc অ্যাপ আইকন" width="72" height="72" loading="lazy">
-      <div><h2>Repdoc Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। ডাউনলোড ফ্রি, মাত্র ২.৮ MB। ভার্সন ১.১.০ · Android ৭.০ বা তার উপরে চলবে।</p></div>
+      <div><h2>Repdoc Android অ্যাপ</h2><p>Repdoc-এর অফিসিয়াল Android অ্যাপ — সব টুল, টেমপ্লেট ডাউনলোড আর প্রিন্ট এখন মোবাইল অ্যাপে। শর্তসহ ফ্রি ডাউনলোড, মাত্র ২.৮ MB। ভার্সন ১.১.০ · Android ৭.০ বা তার উপরে চলবে।</p></div>
       <div class="app-btns">
         <a class="btn btn-white" href="/app/repdoc.apk" download="Repdoc.apk"><span class="material-icons" style="font-size:18px">download</span> APK ডাউনলোড</a>
         <a class="btn btn-ghost-w" href="/app/">বিস্তারিত ও ইনস্টল নির্দেশনা</a>
@@ -763,7 +803,7 @@ repdoc_jsonld_subscription_product();
       </div>
       <div class="jb-side">
         <div class="jb-img"><img src="/src/assets/image/repdocv2/join.webp" srcset="/src/assets/image/repdocv2/join-800.webp 800w, /src/assets/image/repdocv2/join.webp 1280w" sizes="(max-width:820px) 100vw, 400px" width="1280" height="853" alt="ল্যাপটপে ডকুমেন্ট তৈরি করছেন একজন অপারেটর — চারপাশে আবেদনপত্র, সার্টিফিকেট ও টেমপ্লেট" loading="lazy"></div>
-        <ul><li>রেডি টেমপ্লেট</li><li>নিরাপদ লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul>
+        <ul><li>রেডি টেমপ্লেট</li><li>নিজের অ্যাকাউন্টে লগইন</li><li>সব ডিভাইসে</li><li>দ্রুত ডাউনলোড</li></ul>
       </div>
     </section>
   </div>
@@ -779,10 +819,10 @@ repdoc_jsonld_subscription_product();
         <p class="brand-p">ডকুমেন্ট টেমপ্লেট ও ফরম — Word, Excel, PDF, PSD, Adobe Illustrator (Ai), PLP আকারে। এক অনুমোদিত অ্যাকাউন্টেই সব টুল।</p>
         <p class="brand-addr">বগুড়া, বাংলাদেশ<br><span class="lat">Bogura, Bangladesh</span></p>
       </div>
-      <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a class="hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge"><span class="material-icons" aria-hidden="true">bolt</span>HOT</span></a></li><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/blogs/">ব্লগ — গাইড ও টিপস</a></li><li><a href="/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
+      <div><p class="ftr-h">সেবাসমূহ</p><ul><li><a class="hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge"><span class="material-icons" aria-hidden="true">bolt</span>HOT</span></a></li><li><a href="/showcase/">টেমপ্লেট শোকেস</a></li><li><a href="/blogs/">ব্লগ — গাইড ও টিপস</a></li><li><a href="https://tools.repdoc.xyz/genaretor/cvmaker/">সিভি মেকার</a></li><li><a href="/software/">সফটওয়্যার ডাউনলোড</a></li><li><a href="/verify/">সনদ যাচাই</a></li></ul></div>
       <div><p class="ftr-h">সনদ গাইড</p><ul><li><a href="/sonod/">সব সনদের গাইড</a></li><li><a href="/sonod/nagorik-sonod/">নাগরিক সনদ</a></li><li><a href="/sonod/warish-sonod/">ওয়ারিশ সনদ</a></li><li><a href="/sonod/charitrik-sonod/">চারিত্রিক সনদ</a></li><li><a href="/sonod/jatiyota-sonod/">জাতীয়তা সনদ</a></li><li><a href="/sonod/income-sonod/">আয় সনদ</a></li><li><a href="/sonod/paribarik-sonod/">পারিবারিক সনদ</a></li><li><a href="/sonod/sthayi-basinda-sonod/">স্থায়ী বাসিন্দা সনদ</a></li><li><a href="/sonod/bhumihin-sonod/">ভূমিহীন সনদ</a></li><li><a href="/sonod/protibondhi-sonod/">প্রতিবন্ধী সনদ</a></li><li><a href="/sonod/mrityu-pratyayon/">মৃত্যু প্রত্যয়ন</a></li><li><a href="/sonod/trade-license/">ট্রেড লাইসেন্স</a></li><li><a href="/sonod/sonod-verification/">সনদ যাচাই গাইড</a></li></ul></div>
       <div><p class="ftr-h">সহায়তা</p><ul><li><a href="#how">কীভাবে কাজ করে</a></li><li><a href="/privacy/">গোপনীয়তা নীতি</a></li><li><a href="/terms/">সেবার শর্তাবলি</a></li><li><a href="/refund/">ফেরত নীতি</a></li><li><a href="/about/">আমাদের সম্পর্কে</a></li></ul></div>
-      <div><p class="ftr-h">যোগাযোগ</p><ul class="contact-list"><li><a class="js-mail" href="#" data-u="support" data-d="repdoc.xyz">support [at] repdoc.xyz</a></li><li><a href="tel:+8801456151169">+880 145-6151169</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.68 5.39-5.24 1.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a></div></div>
+      <div><p class="ftr-h">যোগাযোগ</p><ul class="contact-list"><li><a class="js-mail" href="#" data-u="support" data-d="repdoc.xyz">support@repdoc.xyz</a></li><li><a href="https://wa.me/8801336710020" rel="noopener">WhatsApp: 01336710020</a></li><li class="addr">বগুড়া, বাংলাদেশ<span>Bogura, Bangladesh</span></li></ul><div class="socials" aria-label="সোশ্যাল মিডিয়া"><a class="soc" href="https://t.me/Repdocbdofficial" rel="noopener" aria-label="Telegram — Repdocbdofficial" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.88 4.02l-2.82 13.3c-.21.93-.77 1.16-1.56.72l-4.32-3.18-2.08 2c-.23.23-.42.42-.87.42l.31-4.44 8.08-7.3c.35-.31-.08-.49-.55-.17L6.7 13.36 2.4 12.02c-.94-.29-.96-.94.2-1.39l16.83-6.49c.78-.29 1.46.18 1.45 1.88z"/></svg></a><a class="soc" href="https://www.facebook.com/Repdocbdofficial" rel="noopener" aria-label="Facebook — Repdocbdofficial" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.6 21.9v-7.2h2.42l.36-2.8H13.6V10.1c0-.81.23-1.36 1.39-1.36h1.49V6.23c-.26-.03-1.14-.11-2.17-.11-2.15 0-3.62 1.31-3.62 3.72v2.06H8.27v2.8h2.42v7.2a12 12 0 0 0 2.91 0z"/></svg></a><a class="soc" href="https://github.com/Repdoc-BD" rel="noopener" aria-label="GitHub — Repdoc-BD" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.68 5.39-5.24 1.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a></div></div>
     </div>
     <div class="foot-note">
       <span>© ২০২৬ Repdoc।</span>
@@ -793,7 +833,7 @@ repdoc_jsonld_subscription_product();
 </footer>
 
 <div class="sticky-bar" aria-label="দ্রুত অ্যাকশন">
-  <a class="btn btn-outline" href="#tools"><span class="material-icons" style="font-size:18px">build</span> ফ্রি টুলস</a>
+  <a class="btn btn-outline" href="#tools"><span class="material-icons" style="font-size:18px">build</span> সব টুলস</a>
   <a class="btn btn-primary" href="#pricing"><span class="material-icons" style="font-size:18px">workspace_premium</span> সাবস্ক্রাইব</a>
 </div>
 

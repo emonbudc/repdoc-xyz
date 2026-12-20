@@ -43,8 +43,8 @@ if (!function_exists('repdoc_render_tool_header')) {
 
         $links = [
             ['key' => 'home',      'url' => '/',                   'bn' => 'হোম',          'en' => 'Home'],
-            ['key' => 'cvmaker',   'url' => 'genaretor/cvmaker/',   'bn' => 'সিভি',          'en' => 'CV'],
-            ['key' => 'prottoyon', 'url' => 'genaretor/prottoyon/', 'bn' => 'প্রত্যয়ন',      'en' => 'Attestation'],
+            ['key' => 'cvmaker',   'url' => 'https://tools.repdoc.xyz/genaretor/cvmaker/',   'bn' => 'সিভি',          'en' => 'CV'],
+            ['key' => 'prottoyon', 'url' => 'https://tools.repdoc.xyz/genaretor/prottoyon/', 'bn' => 'প্রত্যয়ন',      'en' => 'Attestation'],
         ];
         // Inline stroke icons for the main nav links — shown only inside the
         // mobile menu panel (header.css hides .nav-ico on desktop).
@@ -67,25 +67,19 @@ if (!function_exists('repdoc_render_tool_header')) {
                 <nav class="main-nav" id="siteNav" aria-label="<?= $en ? 'Primary navigation' : 'প্রধান মেনু' ?>">
                     <?php foreach ($links as $item): ?>
                         <a class="<?= $current === $item['key'] ? 'active' : '' ?>"
-                           href="<?= e(repdoc_url($item['url'])) ?>"<?= $current === $item['key'] ? ' aria-current="page"' : '' ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $navIcons[$item['key']] ?? '' ?></svg><?= e($pick($item['bn'], $item['en'])) ?></a>
+                           href="<?= e(str_starts_with($item['url'], 'https://') ? $item['url'] : repdoc_url($item['url'])) ?>"<?= $current === $item['key'] ? ' aria-current="page"' : '' ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $navIcons[$item['key']] ?? '' ?></svg><?= e($pick($item['bn'], $item['en'])) ?></a>
                     <?php endforeach; ?>
                     <a class="nav-flat hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/"><?= $en ? 'BDRIS Tools' : 'BDRIS Tools' ?> <span class="hp-hot-badge hp-pulse" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 9px 2.5px 6px;border-radius:999px;line-height:1.4;position:relative;flex:none"><span class="material-icons" aria-hidden="true" style="font-size:14px">bolt</span>HOT</span></a>
-                    <a class="nav-flat" href="<?= e(repdoc_url('tools/passport/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.2 16.5c.5-1.6 1.5-2.4 2.8-2.4s2.3.8 2.8 2.4"/><path d="M14.5 9.5H18M14.5 13H18"/></svg><?= $en ? 'Passport photo' : 'পাসপোর্ট ছবি' ?></a>
+                    <a class="nav-flat" href="https://tools.repdoc.xyz/tools/passport/"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="2"/><path d="M5.2 16.5c.5-1.6 1.5-2.4 2.8-2.4s2.3.8 2.8 2.4"/><path d="M14.5 9.5H18M14.5 13H18"/></svg><?= $en ? 'Passport photo' : 'পাসপোর্ট ছবি' ?></a>
                     <a class="nav-flat" href="<?= e(repdoc_url('showcase/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><?= $en ? 'Template showcase' : 'টেমপ্লেট শোকেস' ?></a>
                     <a class="nav-flat" href="<?= e(repdoc_url('officefiles/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Word / Excel</a>
                     <a class="nav-flat" href="<?= e(repdoc_url('offlinefiles/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>PSD / AI</a>
                     <a class="nav-flat" href="<?= e(repdoc_url('software/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/></svg><?= $en ? 'Software' : 'সফটওয়্যার' ?></a>
+                    <a class="nav-flat" href="<?= e(repdoc_url('blogs/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><?= $en ? 'Blog' : 'ব্লগ' ?></a>
                     <a class="nav-flat" href="<?= e(repdoc_url('public/subscribe/')) ?>"><svg class="hd-ico nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><?= $en ? 'Subscription' : 'সাবস্ক্রিপশন' ?></a>
                 </nav>
 
                 <div class="head-actions">
-                    <button type="button" class="icon-btn theme-toggle" id="themeToggle"
-                            aria-label="<?= $en ? 'Toggle theme' : 'থিম পরিবর্তন' ?>" title="<?= $en ? 'Toggle theme' : 'থিম পরিবর্তন' ?>">
-                        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-                        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                        <span class="sr-only" id="themeToggleLabel">Dark</span>
-                    </button>
-
                     <?php if ($loggedIn): ?>
                         <span class="bdris-balance" title="<?= e($balanceTitle) ?>">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h11A2.5 2.5 0 0 1 19 7.5"/><rect x="3" y="7.5" width="18" height="12" rx="2"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>
@@ -99,18 +93,18 @@ if (!function_exists('repdoc_render_tool_header')) {
                             </a>
                         <?php endif; ?>
 
-                        <a class="login-pill" href="<?= e(repdoc_panel_home()) ?>" aria-label="<?= $en ? 'Dashboard' : 'ড্যাশবোর্ড' ?>">
+                        <a class="login-pill" style="min-height:44px" href="<?= e(repdoc_panel_home()) ?>" aria-label="<?= $en ? 'Dashboard' : 'ড্যাশবোর্ড' ?>">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                             <span><?= $en ? 'Dashboard' : 'ড্যাশবোর্ড' ?></span>
                         </a>
                     <?php else: ?>
-                        <a class="login-pill" href="<?= e(repdoc_url('public/login/')) ?>" aria-label="<?= $en ? 'Log in' : 'লগ ইন' ?>">
+                        <a class="login-pill" style="min-height:44px" href="<?= e(repdoc_url('public/login/')) ?>" aria-label="<?= $en ? 'Log in' : 'লগ ইন' ?>">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             <span><?= $en ? 'Log in' : 'লগ ইন' ?></span>
                         </a>
                     <?php endif; ?>
 
-                    <button type="button" class="icon-btn nav-toggle"
+                    <button type="button" class="icon-btn nav-toggle" style="width:44px;height:44px;min-width:44px;min-height:44px"
                             aria-label="<?= $en ? 'Open menu' : 'মেনু খুলুন' ?>" aria-expanded="false" aria-controls="siteNav">
                         <svg class="icon nav-toggle-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                         <svg class="icon nav-toggle-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -131,24 +125,16 @@ if (!function_exists('repdoc_render_tool_header')) {
                     }
                 };
             }
-            if (typeof window.toggleTheme !== 'function') {
-                window.toggleTheme = function () {
-                    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                    var next = isDark ? 'light' : 'dark';
-                    if (next === 'dark') {
-                        document.documentElement.setAttribute('data-theme', 'dark');
-                    } else {
-                        document.documentElement.removeAttribute('data-theme');
-                    }
-                    var meta = document.querySelector('meta[name="theme-color"]');
-                    if (meta) meta.setAttribute('content', next === 'dark' ? '#071426' : '#F4F7FC');
-                    var label = document.getElementById('themeToggleLabel');
-                    if (label) label.textContent = next === 'dark' ? 'Light' : 'Dark';
-                    try { localStorage.setItem('siteTheme', next); } catch (e) {}
-                };
-            }
-            var __themeBtn = document.getElementById('themeToggle');
-            if (__themeBtn) __themeBtn.addEventListener('click', function () { window.toggleTheme(); });
+            // Light only (owner rule): force light, drop any saved dark
+            // preference. toggleTheme stays as a safe no-op so pages that
+            // still call it never break.
+            window.toggleTheme = function () {
+                document.documentElement.setAttribute('data-theme', 'light');
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', '#F4F7FC');
+                try { localStorage.removeItem('siteTheme'); } catch (e) {}
+            };
+            window.toggleTheme();
             var __navBtn = document.querySelector('.bdris-head .nav-toggle');
             if (__navBtn) __navBtn.addEventListener('click', function () { window.toggleNav(); });
             var __headV2 = document.querySelector('.bdris-head.site-head-v2');
@@ -208,8 +194,10 @@ if (!function_exists('repdoc_render_bdris_footer')) {
                 <nav class="footer-nav" aria-label="ফুটার মেনু">
                     <a href="<?= e(repdoc_url('/')) ?>">হোম</a>
                     <a class="hp-hot-link" href="https://tools.repdoc.xyz/tools/bdris-tools/">BDRIS Tools <span class="hp-hot-badge hp-pulse" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(120deg,#C21807,#C2410C);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 9px 2.5px 6px;border-radius:999px;line-height:1.4;position:relative;flex:none"><span class="material-icons" aria-hidden="true" style="font-size:14px">bolt</span>HOT</span></a>
-                    <a href="<?= e(repdoc_url('genaretor/prottoyon/')) ?>">প্রত্যয়ন জেনারেটর</a>
-                    <a href="<?= e(repdoc_url('genaretor/cvmaker/')) ?>">সিভি মেকার</a>
+                    <a href="https://tools.repdoc.xyz/genaretor/prottoyon/">প্রত্যয়ন জেনারেটর</a>
+                    <a href="https://tools.repdoc.xyz/genaretor/cvmaker/">সিভি মেকার</a>
+                    <a href="<?= e(repdoc_url('blogs/')) ?>">ব্লগ</a>
+                    <a href="<?= e(repdoc_url('public/subscribe/')) ?>">সাবস্ক্রিপশন</a>
                 </nav>
                 <div class="footer-tag">সবার জন্য সহজ সেবা,<br>ডিজিটাল বাংলাদেশ গড়ার পথে</div>
             </div>
@@ -269,11 +257,17 @@ if (!function_exists('repdoc_render_site_nav')) {
             // Tool links flattened into the bar (v6 — no dropdown group).
             // An item is skipped if its href duplicates a direct nav link.
             $__directHrefs = [repdoc_url('/'), repdoc_url('sonod/'), repdoc_url('/') . '#featured', repdoc_url('/') . '#how', repdoc_url('/') . '#about', repdoc_url('/') . '#tools'];
+            // Generators/passport live on the tools subdomain (the apex
+            // 301s tools/* and genaretor/* there) — link there directly.
+            $__toolsKeys = ['prottoyon', 'cvmaker', 'passport'];
             foreach (repdoc_nav_tool_groups() as $group) {
                 foreach ($group['items'] as $item) {
                     if (in_array(repdoc_url($item['url']), $__directHrefs, true)) continue;
+                    $__itemHref = in_array($item['key'], $__toolsKeys, true)
+                        ? 'https://tools.repdoc.xyz/' . ltrim($item['url'], '/')
+                        : repdoc_url($item['url']);
                     ?>
-            <a class="nav-link" href="<?= e(repdoc_url($item['url'])) ?>"<?= $current === $item['key'] ? ' aria-current="page"' : '' ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($menuIcons[$item['key']] ?? 'cat-i-file') ?>"/></svg><?= e($pick($item['label_bn'], $item['label_en'])) ?></a>
+            <a class="nav-link" href="<?= e($__itemHref) ?>"<?= $current === $item['key'] ? ' aria-current="page"' : '' ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#<?= e($menuIcons[$item['key']] ?? 'cat-i-file') ?>"/></svg><?= e($pick($item['label_bn'], $item['label_en'])) ?></a>
                     <?php
                 }
             }
@@ -283,6 +277,8 @@ if (!function_exists('repdoc_render_site_nav')) {
             <a class="nav-link" href="<?= e(repdoc_url('/')) ?>#featured"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-bolt"/></svg><?= $pick('জনপ্রিয়', 'Popular') ?></a>
             <a class="nav-link" href="<?= e(repdoc_url('/')) ?>#how"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-check"/></svg><?= $pick('কীভাবে কাজ করে', 'How it works') ?></a>
             <a class="nav-link" href="<?= e(repdoc_url('/')) ?>#about"><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-user"/></svg><?= $pick('সম্পর্কে', 'About') ?></a>
+            <a class="nav-link" href="<?= e(repdoc_url('blogs/')) ?>"<?= $current === 'blog' ? ' aria-current="page"' : '' ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-file"/></svg><?= $pick('ব্লগ', 'Blog') ?></a>
+            <a class="nav-link" href="<?= e(repdoc_url('public/subscribe/')) ?>"<?= $current === 'subscribe' ? ' aria-current="page"' : '' ?>><svg class="icon hd-ico nav-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#cat-i-wallet"/></svg><?= $pick('সাবস্ক্রিপশন', 'Subscription') ?></a>
         </nav>
         <?php
     }

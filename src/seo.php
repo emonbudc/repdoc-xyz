@@ -177,7 +177,7 @@ if (!function_exists('repdoc_jsonld_site')) {
             'image'       => repdoc_canonical($orgImage),
             'description' => 'বাংলাদেশের কম্পিউটার অপারেটরদের জন্য স্বতন্ত্র ডকুমেন্ট-টেমপ্লেট টুলকিট।',
             'email'       => (string) ($org['email'] ?? 'support@repdoc.xyz'),
-            'telephone'   => (string) ($org['telephone'] ?? '+8801456151169'),
+            'telephone'   => (string) ($org['telephone'] ?? '+8801336710020'),
             'address'     => [
                 '@type'           => 'PostalAddress',
                 'addressLocality' => (string) ($org['locality'] ?? 'Bogura'),

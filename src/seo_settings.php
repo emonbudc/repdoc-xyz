@@ -47,7 +47,7 @@ if (!function_exists('repdoc_seo_settings_defaults')) {
             'org'      => [
                 'name'      => 'Repdoc',
                 'email'     => 'support@repdoc.xyz',
-                'telephone' => '+8801456151169',
+                'telephone' => '+8801336710020',
                 'locality'  => 'Bogura',
                 'region'    => 'Bogura, Bangladesh',
                 'country'   => 'BD',

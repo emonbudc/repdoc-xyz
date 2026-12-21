@@ -678,6 +678,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // রেমিট্যান্স ও প্রণোদনা — bb.org.bd প্রতিবেদন live-verified 2026-12-21।
+            'remittance' => [
+                'label_bn' => 'রেমিট্যান্স ও প্রণোদনা (বাংলাদেশ ব্যাংক)',
+                'links' => [
+                    [
+                        'label_bn' => 'বাংলাদেশ ব্যাংক (bb.org.bd)',
+                        'url'      => 'https://www.bb.org.bd',
+                        'note_bn'  => 'রেমিট্যান্স, প্রণোদনা ও ব্যাংকিং নির্দেশনার অফিসিয়াল ওয়েবসাইট; গ্রাহক অভিযোগের পথও এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'রেমিট্যান্স প্রতিবেদন (বাংলাদেশ ব্যাংক)',
+                        'url'      => 'https://www.bb.org.bd/pub/quaterly/remittance_earnings/remittance%20october-%20december%20fy25.pdf',
+                        'note_bn'  => 'ব্যাংকিং চ্যানেলে নগদ প্রণোদনার হারসহ রেমিট্যান্স সংক্রান্ত অফিসিয়াল প্রতিবেদন।',
+                    ],
+                ],
+            ],
             'chuti' => [
                 'label_bn' => 'সরকারি ছুটি ও প্রজ্ঞাপন',
                 'links' => [

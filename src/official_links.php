@@ -662,6 +662,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বিমান বাংলাদেশ এয়ারলাইন্স — biman-airlines.com/faq live-verified 2026-12-21।
+            'biman' => [
+                'label_bn' => 'বিমান বাংলাদেশ এয়ারলাইন্স',
+                'links' => [
+                    [
+                        'label_bn' => 'বিমান বাংলাদেশ এয়ারলাইন্স (biman-airlines.com)',
+                        'url'      => 'https://www.biman-airlines.com',
+                        'note_bn'  => 'অনলাইনে ফ্লাইট খোঁজা, টিকিট কেনা ও Manage Booking এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'বুকিং, বদল ও রিফান্ড FAQ',
+                        'url'      => 'https://www.biman-airlines.com/faq',
+                        'note_bn'  => 'পেমেন্ট, ই-টিকিট, তারিখ বদল ও রিফান্ডের অফিসিয়াল নিয়ম এখানে।',
+                    ],
+                ],
+            ],
             'chuti' => [
                 'label_bn' => 'সরকারি ছুটি ও প্রজ্ঞাপন',
                 'links' => [

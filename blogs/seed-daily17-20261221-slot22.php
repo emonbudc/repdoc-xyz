@@ -1,59 +1,7 @@
 <?php
 declare(strict_types=1);
-/** ONE-TIME seed — daily17 slot 22:00 probashi remittance 2026-12-21. Token-guarded; stub after run. */
-if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1221-slot22') { http_response_code(404); exit('Not found'); }
-require_once dirname(__DIR__) . '/src/bootstrap.php';
-require_once dirname(__DIR__) . '/src/blog.php';
-if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
-if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
-if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
-blog_ensure_tables();
-$db = repdoc_db();
-if (!$db) { echo "NO DB\n"; exit; }
-$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
-$st->execute(['sarkari-seba']);
-$catId = (int) ($st->fetchColumn() ?: 0);
-echo "category sarkari-seba id=$catId\n";
-if ($catId === 0) exit;
-$postsJson = <<<'POSTS_JSON'
-[{"slug": "probashi-remittance-pathanor-niyom", "title": "প্রবাস থেকে রেমিট্যান্স পাঠানোর নিয়ম ও ২.৫% প্রণোদনা", "excerpt": "বৈধ ব্যাংকিং চ্যানেলে প্রবাস থেকে রেমিট্যান্স পাঠানোর ধাপ, ২.৫ শতাংশ সরকারি প্রণোদনা পাওয়ার নিয়ম, হুন্ডির ঝুঁকি ও রসিদ সংরক্ষণের গাইড।", "content_html": "<p>প্রবাস থেকে দেশে টাকা পাঠানোর সবচেয়ে নিরাপদ পথ হলো <strong>বৈধ ব্যাংকিং চ্যানেল</strong> — ব্যাংক, বাংলাদেশি ব্যাংকের সঙ্গে চুক্তি থাকা বিদেশি এক্সচেঞ্জ হাউস/মানি ট্রান্সফার অপারেটর, অথবা ব্যাংকের মাধ্যমে মোবাইল ব্যাংকিং ওয়ালেট। বাংলাদেশ ব্যাংকের তথ্য অনুযায়ী, ব্যাংকিং চ্যানেলে আসা রেমিট্যান্সে সরকারি <strong>নগদ প্রণোদনা ২.৫ শতাংশ</strong> (১ জানুয়ারি ২০২২ থেকে এই হার কার্যকর)। অর্থাৎ টাকায় রূপান্তরিত অঙ্ক ১ লাখ টাকা হলে প্রাপক আরও প্রায় <strong>২,৫০০ টাকা</strong> বেশি পান। এই গাইডে <strong>বৈধ চ্যানেলগুলো, পাঠানোর ধাপ, প্রণোদনা পাওয়ার নিয়ম, হুন্ডির ঝুঁকি এবং রসিদ সংরক্ষণ</strong> সাজানো হয়েছে। দেশে ব্যাংক হিসাব না থাকলে আগে দেখুন: <a href=\"/blogs/bank-account-online-kholar-niyom/\">অনলাইনে ব্যাংক অ্যাকাউন্ট খোলার নিয়ম</a>।</p>\n<h2>বৈধ চ্যানেল কোনগুলো</h2>\n<ul>\n<li><strong>ব্যাংক থেকে ব্যাংকে:</strong> বিদেশের ব্যাংক/এক্সচেঞ্জ হাউস থেকে বাংলাদেশের ব্যাংক হিসাবে সরাসরি জমা। প্রাপকের হিসাব নম্বর, ব্যাংকের নাম ও শাখা/রাউটিং তথ্য ঠিকঠাক দিতে হয়।</li>\n<li><strong>এক্সচেঞ্জ হাউস / মানি ট্রান্সফার অপারেটর:</strong> বাংলাদেশি ব্যাংকের সঙ্গে চুক্তি থাকা প্রতিষ্ঠানের মাধ্যমে পাঠালে টাকা ব্যাংক হিসাব, নগদ উত্তোলন (রেফারেন্স নম্বর দিয়ে) বা ওয়ালেটে আসতে পারে — কোন অপশন চালু আছে তা প্রতিষ্ঠান ও দেশভেদে আলাদা।</li>\n<li><strong>মোবাইল ব্যাংকিং ওয়ালেটে:</strong> অনেক ব্যাংক/অপারেটর অংশীদারির মাধ্যমে বিকাশ/নগদসহ ওয়ালেটে রেমিট্যান্স জমা দেয়। ওয়ালেটে পাঠানোর আগে প্রাপকের নম্বর ও হিসাবটি তার নিজের নামে সচল কি না যাচাই করুন; সুরক্ষার জন্য দেখুন: <a href=\"/blogs/bkash-nagad-account-nirapod-rakhar-niyom/\">বিকাশ/নগদ অ্যাকাউন্ট নিরাপদ রাখার নিয়ম</a>।</li>\n</ul>\n<p><strong>খেয়াল রাখুন:</strong> প্রণোদনা পাওয়ার শর্তই হলো টাকা ব্যাংকিং চ্যানেলে আসা। অপরিচিত ব্যক্তি বা অননুমোদিত মাধ্যম দিয়ে পাঠালে প্রণোদনা মিলবে না, টাকা আটকে গেলে আনুষ্ঠানিক অভিযোগের পথও থাকে না।</p>\n<h2>পাঠানোর ধাপ</h2>\n<ol>\n<li><strong>প্রাপকের তথ্য গুছিয়ে নিন:</strong> পুরো নাম (হিসাব/পরিচয়পত্রের বানান অনুযায়ী), ব্যাংক হিসাব নম্বর ও ব্যাংক/শাখার নাম, অথবা ওয়ালেট নম্বর। নম্বরের একটি অঙ্ক ভুল হলেই টাকা অন্য হিসাবে যেতে বা ফেরত আসতে পারে — পাঠানোর আগে প্রাপককে দিয়ে নম্বরটি আবার পড়িয়ে যাচাই করুন।</li>\n<li><strong>মোট প্রাপ্তি তুলনা করুন:</strong> শুধু প্রণোদনার হার নয় — বিনিময় হার ও পাঠানোর ফি মিলিয়ে প্রাপক শেষ পর্যন্ত কত টাকা পাবেন, সেটাই আসল হিসাব। একই অঙ্কে দু-তিনটি বৈধ মাধ্যমের মোট প্রাপ্তি মিলিয়ে দেখুন।</li>\n<li><strong>অনুমোদিত মাধ্যম থেকে পাঠান:</strong> বিদেশে থাকা অবস্থায় ব্যাংক/এক্সচেঞ্জ হাউসের শাখা বা তাদের অফিসিয়াল অ্যাপ/ওয়েবসাইট ব্যবহার করুন। নিজের পরিচয়পত্র সঙ্গে রাখুন; বড় অঙ্কের ক্ষেত্রে মাধ্যমটি আয়ের উৎস বা প্রেরকের কাগজ চাইতে পারে — চাইলে অফিসিয়াল মাধ্যমেই জমা দিন।</li>\n<li><strong>রেফারেন্স নম্বর সংরক্ষণ করুন:</strong> পাঠানোর পর রসিদে থাকা রেফারেন্স/ট্র্যাকিং নম্বর প্রাপককে জানান, কিন্তু অপরিচিত কারও সঙ্গে শেয়ার করবেন না — নগদ উত্তোলনের ক্ষেত্রে এই নম্বরই টাকা তোলার চাবিকাঠি হতে পারে।</li>\n<li><strong>প্রাপ্তি মিলিয়ে দেখুন:</strong> টাকা জমা হলে প্রাপক যেন মূল অঙ্ক ও প্রণোদনার অঙ্ক আলাদাভাবে মিলিয়ে দেখেন (SMS/অ্যাপের লেনদেন বিবরণী/রসিদে)। মিল না হলে রসিদসহ বিতরণকারী ব্যাংক/মাধ্যমে যোগাযোগ করুন।</li>\n</ol>\n<h2>২.৫ শতাংশ প্রণোদনা যেভাবে পাওয়া যায়</h2>\n<ul>\n<li>বাংলাদেশ ব্যাংকের রেমিট্যান্স প্রতিবেদন অনুযায়ী, ব্যাংকিং চ্যানেলে আসা রেমিট্যান্সে সরকারি নগদ প্রণোদনা ১ জুলাই ২০১৯ থেকে ২ শতাংশ ছিল, <strong>১ জানুয়ারি ২০২২ থেকে ২.৫ শতাংশ</strong> করা হয়। হার বা শর্ত ভবিষ্যতে বদলাতে পারে — বড় অঙ্ক পাঠানোর আগে ব্যাংক থেকে চলমান হার নিশ্চিত করে নিন।</li>\n<li>প্রণোদনা হিসাব হয় <strong>টাকায় রূপান্তরিত মূল অঙ্কের ওপর</strong>: যেমন ৫০ হাজার টাকা এলে প্রণোদনা ১,২৫০ টাকা, ১ লাখ টাকায় ২,৫০০ টাকা। কোনো কোনো ব্যাংক নিজে থেকে বাড়তি সুবিধা দিলে সেটি সরকারি প্রণোদনার বাইরে আলাদা অফার — শর্ত ব্যাংকভেদে আলাদা।</li>\n<li>সাধারণত <strong>আলাদা আবেদন লাগে না</strong> — যে ব্যাংকের মাধ্যমে টাকা বিতরণ হয়, সেই ব্যাংকই মূল টাকার সঙ্গে প্রণোদনা যোগ করে দেয়। টাকা মূল অঙ্কসহ একসঙ্গে বা আলাদা লেনদেনে জমা হতে পারে, তাই দুটি অঙ্ক যোগ করে মিলিয়ে দেখুন।</li>\n<li>প্রণোদনা না এলে বা কম এলে প্রথমে <strong>বিতরণকারী ব্যাংক/মাধ্যমে</strong> রসিদ ও রেফারেন্স নম্বরসহ যোগাযোগ করুন; সমাধান না হলে বাংলাদেশ ব্যাংকের গ্রাহক অভিযোগের পথ (bb.org.bd) ব্যবহার করা যায়।</li>\n</ul>\n<h2>হুন্ডি বা অবৈধ মাধ্যমের ঝুঁকি</h2>\n<ul>\n<li><strong>প্রণোদনা নেই:</strong> ব্যাংকিং চ্যানেলের বাইরে পাঠানো টাকায় সরকারি ২.৫ শতাংশ প্রণোদনা পাওয়া যায় না — সামান্য বেশি রেটের লোভে এই টাকাটাই হারাতে হয়।</li>\n<li><strong>আইনি সুরক্ষা নেই:</strong> টাকা না পৌঁছালে বা কম পৌঁছালে রসিদ/প্রমাণ না থাকায় অভিযোগ করে টাকা ফেরত পাওয়া প্রায় অসম্ভব হয়ে পড়ে।</li>\n<li><strong>প্রতারণার ঝুঁকি:</strong> অপরিচিত মাধ্যম টাকা নিয়ে যোগাযোগ বন্ধ করে দেওয়ার ঘটনা ঘটে; প্রাপকের হিসাব/ওয়ালেট তথ্য অপব্যবহারের ঝুঁকিও থাকে।</li>\n<li>বিদেশ যাওয়ার প্রস্তুতি বা স্মার্ট কার্ড সংক্রান্ত তথ্যের জন্য দেখুন: <a href=\"/blogs/bmet-smart-card-bidesh-jawar-niyom/\">BMET স্মার্ট কার্ড ও বিদেশ যাওয়ার নিয়ম</a>।</li>\n</ul>\n<h2>রসিদ ও প্রমাণ সংরক্ষণ</h2>\n<ul>\n<li>পাঠানোর রসিদ (কাগজ বা ডিজিটাল কপি), রেফারেন্স নম্বর এবং প্রাপ্তির SMS/বিবরণী <strong>অন্তত কয়েক মাস সংরক্ষণ</strong> করুন — টাকা কম এলে, প্রণোদনা না এলে বা ভবিষ্যতে আয়ের প্রমাণ লাগলে এগুলোই কাজে আসবে।</li>\n<li>রেফারেন্স নম্বর, ওয়ালেটের PIN বা OTP <strong>কাউকে দেবেন না</strong>। ব্যাংক/বিকাশ/নগদ কখনো ফোন করে PIN বা OTP চায় না — কেউ চাইলে প্রতারণা ধরে নিন।</li>\n<li>ভুল নম্বরে টাকা গেলে দেরি না করে <strong>পাঠানোর মাধ্যম ও বিতরণকারী ব্যাংক</strong> দুই জায়গাতেই সঙ্গে সঙ্গে জানান; টাকা উত্তোলন হয়ে যাওয়ার আগে জানালে ফেরতের সম্ভাবনা বেশি থাকে, তবে ফেরত নিশ্চিত নয়।</li>\n</ul>\n<h2>সাধারণ জিজ্ঞাসা (FAQ)</h2>\n<div class=\"blog-faq\">\n<details open><summary>১. রেমিট্যান্স প্রণোদনা কত শতাংশ?</summary><p>বাংলাদেশ ব্যাংকের তথ্য অনুযায়ী ব্যাংকিং চ্যানেলে আসা রেমিট্যান্সে সরকারি নগদ প্রণোদনা ২.৫ শতাংশ (১ জানুয়ারি ২০২২ থেকে)। টাকায় রূপান্তরিত অঙ্ক ১ লাখ টাকা হলে প্রণোদনা ২,৫০০ টাকা। হার বদলাতে পারে বলে বড় অঙ্ক পাঠানোর আগে ব্যাংক থেকে নিশ্চিত করুন।</p></details>\n<details><summary>২. প্রণোদনা পেতে আলাদা আবেদন করতে হয় কি?</summary><p>সাধারণত না। বৈধ ব্যাংকিং চ্যানেলে টাকা এলে বিতরণকারী ব্যাংক মূল টাকার সঙ্গে প্রণোদনা যোগ করে দেয়। জমার SMS/রসিদে মূল অঙ্ক ও প্রণোদনা মিলিয়ে দেখুন; না এলে রসিদসহ ব্যাংকে যোগাযোগ করুন।</p></details>\n<details><summary>৩. মোবাইল ব্যাংকিং ওয়ালেটে পাঠালেও কি প্রণোদনা পাওয়া যায়?</summary><p>ব্যাংক/অনুমোদিত অপারেটরের মাধ্যমে ওয়ালেটে রেমিট্যান্স জমা হলে সাধারণত প্রণোদনা যোগ হয়, তবে কোন ওয়ালেটে কোন শর্তে দেওয়া হয় তা ব্যাংক ও প্রদানকারীভেদে আলাদা হতে পারে। পাঠানোর আগে মাধ্যমটির কাছে প্রণোদনাসহ মোট প্রাপ্তি নিশ্চিত করুন।</p></details>\n<details><summary>৪. হুন্ডিতে পাঠালে প্রণোদনা পাওয়া যাবে কি?</summary><p>না। প্রণোদনা শুধু ব্যাংকিং চ্যানেলে আসা রেমিট্যান্সের জন্য। হুন্ডি/অননুমোদিত মাধ্যমে টাকা হারালে আইনি সুরক্ষা বা অভিযোগের কার্যকর পথও থাকে না।</p></details>\n<details><summary>৫. টাকা কম এসেছে বা প্রণোদনা আসেনি — কী করব?</summary><p>রসিদ ও রেফারেন্স নম্বরসহ প্রথমে বিতরণকারী ব্যাংক/পাঠানোর মাধ্যমে যোগাযোগ করুন এবং মূল অঙ্ক, বিনিময় হার ও প্রণোদনার হিসাব মিলিয়ে নিন। সমাধান না হলে বাংলাদেশ ব্যাংকের গ্রাহক অভিযোগের পথ (bb.org.bd) ব্যবহার করুন।</p></details>\n</div>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/bank-account-online-kholar-niyom/\">অনলাইনে ব্যাংক অ্যাকাউন্ট খোলার নিয়ম</a></li><li><a href=\"/blogs/bkash-nagad-account-nirapod-rakhar-niyom/\">বিকাশ/নগদ অ্যাকাউন্ট নিরাপদ রাখার নিয়ম</a></li><li><a href=\"/blogs/bmet-smart-card-bidesh-jawar-niyom/\">BMET স্মার্ট কার্ড ও বিদেশ যাওয়ার নিয়ম</a></li><li><a href=\"/blogs/category/sarkari-seba/\">এই ক্যাটাগরির সব গাইড</a></li></ul>\n<p><em>তথ্যসূত্র: বাংলাদেশ ব্যাংক — <a href=\"https://www.bb.org.bd/pub/quaterly/remittance_earnings/remittance%20october-%20december%20fy25.pdf\">Quarterly Report on Remittance Inflows in Bangladesh (bb.org.bd)</a> (ব্যাংকিং চ্যানেলে নগদ প্রণোদনা ২ শতাংশ থেকে বেড়ে ১ জানুয়ারি ২০২২ থেকে ২.৫ শতাংশ); যাচাই করা হয়েছে ২১ ডিসেম্বর ২০২৬। বিনিময় হার, ফি ও প্রণোদনার শর্ত ব্যাংক/মাধ্যমভেদে ও সময়ভেদে বদলাতে পারে — পাঠানোর আগে সংশ্লিষ্ট ব্যাংক/মাধ্যম থেকে মোট প্রাপ্তি নিশ্চিত করে নিন।</em></p>", "cover_image": "blogs/uploads/115-remittance-cover.webp", "cover_alt": "প্রবাস থেকে রেমিট্যান্স পাঠানোর নিয়ম গাইডের কভার", "cat": "sarkari-seba", "status": "published", "featured": 0, "meta_title": "রেমিট্যান্স পাঠানোর নিয়ম ও ২.৫% প্রণোদনা | Repdoc", "meta_desc": "প্রবাস থেকে বৈধ চ্যানেলে রেমিট্যান্স পাঠানোর নিয়ম: ব্যাংক/এক্সচেঞ্জ হাউস/ওয়ালেট, ২.৫% সরকারি প্রণোদনা, হুন্ডির ঝুঁকি ও রসিদ সংরক্ষণ।", "official_topic": "remittance", "related_tool_label": "", "related_tool_url": "", "tags": "রেমিট্যান্স, প্রবাসী আয়, প্রণোদনা, বাংলাদেশ ব্যাংক, হুন্ডি", "related": ["bank-account-online-kholar-niyom", "bkash-nagad-account-nirapod-rakhar-niyom", "bmet-smart-card-bidesh-jawar-niyom"]}]
-POSTS_JSON;
-$posts = json_decode($postsJson, true);
-if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
-$urls = [];
-foreach ($posts as $p) {
-    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
-    if (empty($p['official_topic'])) unset($p['official_topic']);
-    $p['category_id'] = $catId;
-    $p['published_at'] = date('Y-m-d H:i:s');
-    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
-    $st->execute([$p['slug']]);
-    $existing = (int) ($st->fetchColumn() ?: 0);
-    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
-    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
-    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
-    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
-    foreach ($related as $slug) {
-        $post = blog_post_by_slug($slug, true);
-        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
-        $c = (string) $post['content_html'];
-        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
-        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
-        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
-        if ($pos !== false) {
-            $ulEnd = strpos($c, '</ul>', $pos);
-            if ($ulEnd === false) continue;
-            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
-        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
-        $d = $post; unset($d['cat_slug'], $d['cat_name']);
-        $d['content_html'] = $c;
-        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
-        $saved = blog_admin_save_post($d, (int) $post['id']);
-        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
-        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
-    }
-}
-$urls[] = repdoc_canonical('blogs/category/sarkari-seba/');
-$urls[] = repdoc_canonical('blogs/');
-$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
-echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";
+// One-time seed (daily17 slot 22 probashi remittance, 2026-12-21) —
+// already run live (id 154); this stub replaces it because deploys never
+// propagate deletions.
+http_response_code(404);
+exit("Not found");

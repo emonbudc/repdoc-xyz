@@ -10,7 +10,8 @@ declare(strict_types=1);
  *
  *   - birth + correction combined: UNLIMITED drafts per user
  *     (owner order 2026-12-14, was max 50).
- *   - a draft expires 1 month after its last save (updated_at);
+ *   - a draft expires 24 hours after its creation (created_at)
+ *     (owner order 2026-12-21, was 1 month);
  *     expired rows are removed opportunistically on list/save.
  *   - the form's "ব্রাউজার খসড়া মুছুন" only clears the local copy;
  *     server drafts are deleted ONLY from drafts.php — the single
@@ -107,10 +108,10 @@ if (!function_exists('bd_bn')) {
 }
 
 if (!function_exists('bd_cutoff')) {
-    /** Drafts last saved before this moment are expired (1 month). */
+    /** Drafts created before this moment are expired (24 hours). */
     function bd_cutoff(?int $now = null): string
     {
-        return date('Y-m-d H:i:s', strtotime('-1 month', $now ?? time()));
+        return date('Y-m-d H:i:s', strtotime('-24 hours', $now ?? time()));
     }
 }
 
@@ -125,13 +126,13 @@ if (!function_exists('bd_cleanup')) {
             }
             // Expired drafts take their Muse files/links with them.
             if (function_exists('md_delete_draft_assets')) {
-                $q = $db->prepare('SELECT id FROM bdris_drafts WHERE updated_at IS NOT NULL AND updated_at < ?');
+                $q = $db->prepare('SELECT id FROM bdris_drafts WHERE COALESCE(created_at, updated_at) IS NOT NULL AND COALESCE(created_at, updated_at) < ?');
                 $q->execute([bd_cutoff()]);
                 foreach ($q->fetchAll(PDO::FETCH_COLUMN) ?: [] as $expiredId) {
                     md_delete_draft_assets((int) $expiredId);
                 }
             }
-            $st = $db->prepare('DELETE FROM bdris_drafts WHERE updated_at IS NOT NULL AND updated_at < ?');
+            $st = $db->prepare('DELETE FROM bdris_drafts WHERE COALESCE(created_at, updated_at) IS NOT NULL AND COALESCE(created_at, updated_at) < ?');
             $st->execute([bd_cutoff()]);
         } catch (Throwable $e) {
         }
@@ -208,8 +209,10 @@ if (!function_exists('bd_meta')) {
     function bd_meta(array $row, bool $withPayload = false): array
     {
         $updated = strtotime((string) ($row['updated_at'] ?? '')) ?: 0;
-        $expires = $updated > 0 ? strtotime('+1 month', $updated) : 0;
+        $created = strtotime((string) ($row['created_at'] ?? '')) ?: $updated;
+        $expires = $created > 0 ? strtotime('+24 hours', $created) : 0;
         $daysLeft = $expires > 0 ? (int) ceil(($expires - time()) / 86400) : 0;
+        $hoursLeft = $expires > 0 ? (int) ceil(($expires - time()) / 3600) : 0;
         $m = [
             'id' => (int) ($row['id'] ?? 0),
             'kind' => (string) ($row['form_kind'] ?? 'birth'),
@@ -220,7 +223,8 @@ if (!function_exists('bd_meta')) {
             'updated_at' => (string) ($row['updated_at'] ?? ''),
             'updated_ts' => $updated,
             'days_left' => max(0, $daysLeft),
-            'warn' => $daysLeft <= 7,
+            'hours_left' => max(0, $hoursLeft),
+            'warn' => $hoursLeft <= 6,
         ];
         if ($withPayload) {
             $p = json_decode((string) ($row['payload'] ?? ''), true);

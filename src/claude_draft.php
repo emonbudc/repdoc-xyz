@@ -25,7 +25,7 @@ declare(strict_types=1);
  *   - pending files wait for the owner's one-tap confirm (all
  *     together, thumbnails visible, per-file reject); a failed
  *     BDRIS upload leaves them pending for retry.
- *   - draft delete / 1-month expiry / successful submit remove the
+ *   - draft delete / 24-hour expiry / successful submit remove the
  *     files and links with the draft (hooks in src/bdris_drafts.php).
  *   - kill switch: site_settings `claude_draft_enabled` ('0' = off),
  *     same pattern as photo_relay_enabled. Default ON.

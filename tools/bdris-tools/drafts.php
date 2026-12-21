@@ -11,8 +11,8 @@ date_default_timezone_set('Asia/Dhaka');
  * (the forms' list popup opens/switches only, and the form's
  * "ব্রাউজার খসড়া মুছুন" clears just the local copy). The single
  * exception is a successful submit removing its own draft.
- * Birth + correction combined: max 50 drafts per user, 1-month
- * expiry from last save — enforced in src/bdris_drafts.php.
+ * Birth + correction combined: unlimited drafts per user, 24-hour
+ * expiry from creation — enforced in src/bdris_drafts.php.
  */
 
 require __DIR__ . '/guard.php';
@@ -282,7 +282,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       <div class="card-head">
         <span class="card-ic"><span class="mi" aria-hidden="true">drafts</span></span>
         <h2>খসড়া <span class="bd-draft-count" data-bd-count-label>(<?php echo bd_bn($drCount); ?>)</span></h2>
-        <span class="card-sub">জন্ম ও সংশোধন মিলিয়ে আনলিমিটেড খসড়া · মেয়াদ শেষ সেভের পর ১ মাস</span>
+        <span class="card-sub">জন্ম ও সংশোধন মিলিয়ে আনলিমিটেড খসড়া · মেয়াদ তৈরির পর ২৪ ঘণ্টা</span>
       </div>
       <div class="card-body">
         <div class="claude-banner hidden" id="drClaudeBanner" role="status" aria-live="polite"><span class="mi" aria-hidden="true">auto_awesome</span><span id="drClaudeBannerText">Muse থেকে তথ্য এসেছে</span><a class="btn btn-main btn-sm claude-banner-open" id="drClaudeOpen" href="form.php"><span class="mi" aria-hidden="true">folder_open</span>খসড়া খুলুন</a><button type="button" class="x" id="drClaudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
@@ -441,7 +441,7 @@ function cardHtml(d){
   if(d.dob)meta.push('জন্ম তারিখ: '+esc(d.dob));
   if(d.office)meta.push(esc(d.office));
   meta.push('শেষ সেভ: '+esc(stamp(d.updated_ts)));
-  meta.push('<span class="bd-draft-days'+(d.warn?' is-warn':'')+'">মেয়াদ বাকি '+bn(d.days_left)+' দিন</span>');
+  meta.push('<span class="bd-draft-days'+(d.warn?' is-warn':'')+'">মেয়াদ বাকি '+bn(d.hours_left)+' ঘণ্টা</span>');
   return '<div class="bd-draft-card" data-dr-card="'+d.id+'"><div class="bd-draft-main"><div class="bd-draft-name">'
     +'<span class="bd-draft-kind is-'+esc(d.kind)+'">'+kindLabel+'</span>'+esc(d.title||'নামহীন খসড়া')
     +'</div><div class="bd-draft-meta">'+meta.join(' · ')+'</div></div>'

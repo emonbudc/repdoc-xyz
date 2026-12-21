@@ -1352,7 +1352,7 @@ function repdoc_ensure_schema(PDO $db): void
     )" . $suffix);
 
     // BDRIS Tools server drafts (src/bdris_drafts.php): birth +
-    // correction combined, max 50 per user, 1-month expiry.
+    // correction combined, unlimited per user, 24-hour expiry from creation.
     $db->exec("CREATE TABLE IF NOT EXISTS bdris_drafts (
         id $id,
         user_id INT NOT NULL DEFAULT 0,

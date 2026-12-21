@@ -220,6 +220,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // অনলাইন জিডি — gd.police.gov.bd live-verified 2026-12-21
+            // (রেজিস্ট্রেশন অ্যাপে, NID+লাইভ ছবি+OTP, হারানো/পাওয়া অভিযোগ)।
+            'online-gd' => [
+                'label_bn' => 'বাংলাদেশ পুলিশ — অনলাইন জিডি',
+                'links' => [
+                    [
+                        'label_bn' => 'অনলাইন জিডি পোর্টাল (gd.police.gov.bd)',
+                        'url'      => 'https://gd.police.gov.bd',
+                        'note_bn'  => 'অ্যাপে রেজিস্ট্রেশন করে হারানো/পাওয়া বিষয়ে জিডির আবেদন ও সর্বশেষ অবস্থা দেখা যায়।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ পুলিশ (police.gov.bd)',
+                        'url'      => 'https://www.police.gov.bd',
+                        'note_bn'  => 'থানা ও পুলিশ সেবার অফিসিয়াল তথ্য এখানে।',
+                    ],
+                ],
+            ],
             // বিএমইটি — employee.oep.gov.bd + bmet.gov.bd live-verified 2026-12-17
             // (নিবন্ধন ফরম, OTP লগইন, টিউটোরিয়াল, হেল্পলাইন; ফি পাবলিক পেজে নেই)।
             'bmet' => [

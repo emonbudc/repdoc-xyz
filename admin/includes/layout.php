@@ -252,7 +252,6 @@ function admin_nav_items(): array
         'emails.php'       => ['label' => 'পাঠানো ইমেইল', 'search' => 'Sent Emails',    'icon' => 'mail'],
         'bad-requests.php' => ['label' => 'ত্রুটিপূর্ণ রিকোয়েস্ট', 'search' => 'Bad Requests',   'icon' => 'gpp_bad'],
         'turnstile.php'    => ['label' => 'Turnstile ক্যাপচা', 'search' => 'Turnstile Captcha', 'icon' => 'verified_user'],
-        'backup.php'       => ['label' => 'ব্যাকআপ', 'search' => 'Backup',             'icon' => 'backup'],
         'nav-order.php'    => ['label' => 'সাইডবার সাজান', 'search' => 'Sidebar',      'icon' => 'reorder'],
         'pdf-tools-setup.php' => ['label' => 'PDF টুলস সেটআপ', 'search' => 'Pdf Tools Setup', 'icon' => 'picture_as_pdf'],
         'blogs'            => [
@@ -366,7 +365,7 @@ function admin_nav_sections_resolved(array $navItems): array
         ['key' => 'content',    'label' => 'কনটেন্ট ও প্রকাশনা', 'icon' => 'article', 'keys' => ['blogs', 'document-archive.php', 'important-links.php', 'panel-marquee.php', 'software.php']],
         ['key' => 'logs',       'label' => 'লগ ও কার্যকলাপ', 'icon' => 'history', 'keys' => ['documents.php', 'prottoyon.php', 'emails.php', 'bad-requests.php']],
         ['key' => 'seo',        'label' => 'SEO ও মনিটাইজেশন', 'icon' => 'travel_explore', 'keys' => ['seo.php', 'seo-health.php', 'meta-pixel.php', 'ads']],
-        ['key' => 'system',     'label' => 'সিস্টেম', 'icon' => 'settings', 'keys' => ['portal', 'backup.php', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
+        ['key' => 'system',     'label' => 'সিস্টেম', 'icon' => 'settings', 'keys' => ['portal', 'turnstile.php', 'pdf-tools-setup.php', 'nav-order.php', 'changelog.php']],
     ];
 
     $assigned = ['profile.php' => true];
@@ -891,9 +890,6 @@ function admin_page_end(): void
         </a>
         <a class="admin-quick-item<?= str_starts_with($qbScript, 'my-union') ? ' is-active' : '' ?>" href="my-union.php">
             <span class="material-icons" aria-hidden="true">account_balance</span><span>আমার ইউনিয়ন</span>
-        </a>
-        <a class="admin-quick-item<?= $qbScript === 'backup.php' ? ' is-active' : '' ?>" href="backup.php">
-            <span class="material-icons" aria-hidden="true">backup</span><span>ব্যাকআপ</span>
         </a>
     </nav>
 

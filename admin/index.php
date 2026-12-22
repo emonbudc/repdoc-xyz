@@ -88,15 +88,6 @@ if ($db) {
         }
     } catch (Throwable $e) {}
 }
-try {
-    if (!function_exists('repdoc_backup_last_run')) {
-        require_once dirname(__DIR__) . '/src/backup.php';
-    }
-    $lastRun = repdoc_backup_last_run();
-    if (is_array($lastRun) && !empty($lastRun['at'])) {
-        $attention[] = ['icon' => 'backup', 'value' => date('d M, h:i A', (int) strtotime((string) $lastRun['at'])), 'label' => 'শেষ ব্যাকআপ', 'href' => 'backup.php'];
-    }
-} catch (Throwable $e) {}
 
 admin_page_start('Dashboard', 'index.php');
 admin_notice();

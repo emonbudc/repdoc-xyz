@@ -309,6 +309,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // হজ — hajj.gov.bd + mora.gov.bd live-verified 2026-12-22.
+            'hajj' => [
+                'label_bn' => 'হজ পোর্টাল ও ধর্ম বিষয়ক মন্ত্রণালয়',
+                'links' => [
+                    [
+                        'label_bn' => 'বাংলাদেশ হজ পোর্টাল (hajj.gov.bd)',
+                        'url'      => 'https://www.hajj.gov.bd/',
+                        'note_bn'  => 'প্রাক-নিবন্ধন, নিবন্ধন ও হজযাত্রীর তথ্য যাচাই এখানে; সহায়তায় হজ কল সেন্টার 16136।',
+                    ],
+                    [
+                        'label_bn' => 'ধর্ম বিষয়ক মন্ত্রণালয়',
+                        'url'      => 'https://mora.gov.bd/',
+                        'note_bn'  => 'হজ প্যাকেজ, গাইডলাইন ও সময়সীমা সংক্রান্ত বিজ্ঞপ্তি এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // ইসলামিক মাসয়ালা — islamicfoundation.gov.bd live-verified 2026-12-16; sunnah.com হাদিস যাচাই।
             'islamic' => [
                 'label_bn' => 'ইসলামিক ফাউন্ডেশন ও হাদিস যাচাই',

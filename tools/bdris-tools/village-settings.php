@@ -332,13 +332,13 @@ function render(){
     return;
   }
   box.innerHTML=villages.map(function(v){
-    var meta='ওয়ার্ড '+bn(v.ward_no)+' · ডাকঘর: '+esc(v.post_bn)+(v.post_code?' ('+bn(v.post_code)+')':'')+' · '+esc(v.village_en);
+    var meta='ওয়ার্ড '+bn(v.ward_no)+' · ডাকঘর: '+esc(v.post_bn)+(v.post_code?' ('+bn(v.post_code)+')':'')+' · '+esc(v.village_en)+(v.builtin?' · স্থায়ী তালিকা':'');
     return '<div class="vs-row"><div class="vs-row-main"><div class="vs-row-name">'+esc(v.village_bn)+'</div>'
       +'<div class="vs-row-meta">'+meta+'</div></div>'
-      +'<div class="vs-row-actions">'
+      +(v.builtin?'':'<div class="vs-row-actions">'
       +'<button type="button" class="btn btn-ghost btn-sm" data-vs-edit="'+v.id+'"><span class="mi" aria-hidden="true">edit</span>সম্পাদনা</button>'
       +'<button type="button" class="btn btn-ghost btn-sm" data-vs-delete="'+v.id+'"><span class="mi" aria-hidden="true">delete</span>মুছুন</button>'
-      +'</div></div>';
+      +'</div>')+'</div>';
   }).join('');
   box.querySelectorAll('[data-vs-edit]').forEach(function(b){
     b.addEventListener('click',function(){openForm(villages.filter(function(v){return v.id===Number(b.getAttribute('data-vs-edit'))})[0])});

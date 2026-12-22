@@ -14,6 +14,66 @@ declare(strict_types=1);
 
 const UV_LIMIT_PER_OFFICE = 200;
 
+/**
+ * Built-in villages for offices that have a permanent list like
+ * Balua's (owner order 2026-12-22: Jorgacha, office 1358, the 26
+ * villages Jahid had saved, now for every user). Merged into
+ * uv_list() so birth + correction dropdowns and village settings
+ * all show them; ids are negative and 'builtin' is true, so the UI
+ * offers no edit/delete for them. A user's own saved copy of the
+ * same ward+village wins and the built-in twin is hidden.
+ */
+function uv_builtin_villages(int $officeId): array
+{
+    if ($officeId !== 1358) {
+        return [];
+    }
+    // [ward, village_bn, village_en, post_bn, post_en, post_code]
+    $rows = [
+        [1, 'শিচারপাড়া', 'SHICHARPARA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [2, 'খোদাদিলেরপাড়া', 'KHODADILERPARA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [2, 'বাওইটোনা', 'BAOITONA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [2, 'মোনারপটল', 'MONARPOTOL', 'হরিখালী', 'HORIKHALI', ''],
+        [2, 'হলিদাবগা', 'HOLIDABOGA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [3, 'জোড়গাছা', 'JORGACHHA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [3, 'নিমেরপাড়া', 'NIMERPARA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [3, 'ভেলুরপাড়া', 'VELURPARA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [4, 'গোসাইবাড়ী', 'GOSAIBARI', 'চরপাড়া হাট', 'CHARPARA HAT', ''],
+        [4, 'চরপাড়া', 'CHARPARA', 'চরপাড়া হাট', 'CHARPARA HAT', ''],
+        [4, 'সর্জনপাড়া', 'SORJONPARA', 'চরপাড়া হাট', 'CHARPARA HAT', ''],
+        [5, 'সোনাকানিয়া', 'SONAKANIA', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [6, 'মধ্য দিঘলকান্দী', 'MODHYO DIGHOLKANDI', 'ভেলুরপাড়া', 'VELURPARA', ''],
+        [7, 'করমজা', 'KARAMJA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [7, 'গনসারপাড়া', 'GONSARPARA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [7, 'গ্রাম করমজা', 'GRAM KARAMJA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [7, 'ঠাকুরপাড়া', 'THAKURPARA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [7, 'পশ্চিম করমজা', 'WEST KARAMJA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [7, 'পূর্ব করমজা', 'EAST KARAMJA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [7, 'হাট করমজা', 'HAT KARAMJA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [8, 'উত্তর বয়ড়া', 'NORTH BOYRA', 'চরপাড়া হাট', 'CHARPARA HAT', '5821'],
+        [8, 'কুশাহাটা', 'KUSHAHATA', 'চরপাড়া হাট', 'CHARPARA HAT', ''],
+        [8, 'কোড়াডাঙ্গা', 'KORADANGA', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [8, 'দক্ষিন বয়ড়া', 'SOUTH BOYRA', 'চরপাড়া হাট', 'CHARPARA HAT', ''],
+        [8, 'পোড়াপাইকর', 'PORAPAIKOR', 'হাট করমজা', 'HAT KARAMJA', ''],
+        [9, 'নওদাবগা', 'NOWDABOGA', 'এস এ কলেজ', 'S A COLLEGE', '5821'],
+    ];
+    $out = [];
+    foreach ($rows as $i => $r) {
+        $out[] = [
+            'id' => -135800 - $i,
+            'office_id' => 1358,
+            'ward_no' => $r[0],
+            'village_bn' => $r[1],
+            'village_en' => $r[2],
+            'post_bn' => $r[3],
+            'post_en' => $r[4],
+            'post_code' => $r[5],
+            'builtin' => true,
+        ];
+    }
+    return $out;
+}
+
 function uv_db(): ?PDO
 {
     $db = function_exists('repdoc_db') ? repdoc_db() : null;
@@ -62,20 +122,37 @@ function uv_row(array $r): array
     ];
 }
 
-/** @return array<int, array> own villages for one office, ward then name order */
+/** @return array<int, array> own + built-in villages for one office, ward then name order */
 function uv_list(int $uid, int $officeId): array
 {
+    if ($officeId <= 0) {
+        return [];
+    }
+    $own = [];
     $db = uv_db();
-    if (!$db || $uid <= 0 || $officeId <= 0) {
-        return [];
+    if ($db && $uid > 0) {
+        try {
+            $st = $db->prepare('SELECT * FROM user_villages WHERE user_id = ? AND office_id = ? ORDER BY ward_no ASC, village_bn ASC');
+            $st->execute([$uid, $officeId]);
+            $own = array_map('uv_row', $st->fetchAll(PDO::FETCH_ASSOC) ?: []);
+        } catch (Throwable $e) {
+            $own = [];
+        }
     }
-    try {
-        $st = $db->prepare('SELECT * FROM user_villages WHERE user_id = ? AND office_id = ? ORDER BY ward_no ASC, village_bn ASC');
-        $st->execute([$uid, $officeId]);
-        return array_map('uv_row', $st->fetchAll(PDO::FETCH_ASSOC) ?: []);
-    } catch (Throwable $e) {
-        return [];
+    $seen = [];
+    foreach ($own as $v) {
+        $seen[$v['ward_no'] . '|' . $v['village_bn']] = true;
     }
+    $merged = $own;
+    foreach (uv_builtin_villages($officeId) as $v) {
+        if (!isset($seen[$v['ward_no'] . '|' . $v['village_bn']])) {
+            $merged[] = $v;
+        }
+    }
+    usort($merged, static function (array $a, array $b): int {
+        return ($a['ward_no'] <=> $b['ward_no']) ?: strcmp($a['village_bn'], $b['village_bn']);
+    });
+    return $merged;
 }
 
 /**
@@ -123,6 +200,13 @@ function uv_save(int $uid, int $id, array $in): array
         return ['ok' => false, 'message' => $v['message']];
     }
     $d = $v['data'];
+    if ($id <= 0) {
+        foreach (uv_builtin_villages($d['office_id']) as $b) {
+            if ($b['ward_no'] === $d['ward_no'] && $b['village_bn'] === $d['village_bn']) {
+                return ['ok' => false, 'message' => 'এই গ্রামটি স্থায়ী তালিকায় আগেই আছে — ড্রপডাউন থেকেই বাছুন'];
+            }
+        }
+    }
     $db = uv_db();
     if (!$db || $uid <= 0) {
         return ['ok' => false, 'message' => 'লগইন প্রয়োজন'];
@@ -197,6 +281,13 @@ function uv_autosave(int $uid, int $officeId, int $wardNo, string $villageBn, st
     try {
         if ($uid <= 0 || $officeId <= 0 || $officeId === 1356 || $wardNo < 1) {
             return;
+        }
+        // Built-in village (e.g. Jorgacha): already permanent for
+        // everyone, never copy it into the user's own list.
+        foreach (uv_builtin_villages($officeId) as $b) {
+            if ($b['ward_no'] === $wardNo && $b['village_bn'] === trim($villageBn)) {
+                return;
+            }
         }
         $bnDigits = ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9'];
         $split = static function (string $post) use ($bnDigits): array {

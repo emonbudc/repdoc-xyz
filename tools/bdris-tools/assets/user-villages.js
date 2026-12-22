@@ -273,9 +273,10 @@
     wrap.className = 'bd-modal-overlay';
     var rows = villages.length ? villages.map(function (v) {
       return '<div class="uv-row"><div class="uv-row-main"><strong>' + esc(v.village_bn) + '</strong>' +
-        '<span>' + esc(v.village_en) + ' · ওয়ার্ড ' + bn(v.ward_no) + ' · ডাকঘর: ' + esc(v.post_bn) + (v.post_code ? ' ' + bn(v.post_code) : '') + '</span></div>' +
+        '<span>' + esc(v.village_en) + ' · ওয়ার্ড ' + bn(v.ward_no) + ' · ডাকঘর: ' + esc(v.post_bn) + (v.post_code ? ' ' + bn(v.post_code) : '') + (v.builtin ? ' · স্থায়ী তালিকা' : '') + '</span></div>' +
+        (v.builtin ? '' :
         '<button type="button" class="uv-icon-btn" data-uv-edit="' + v.id + '" aria-label="সম্পাদনা: ' + esc(v.village_bn) + '"><span class="mi" aria-hidden="true">edit</span></button>' +
-        '<button type="button" class="uv-icon-btn uv-danger" data-uv-del="' + v.id + '" aria-label="মুছুন: ' + esc(v.village_bn) + '"><span class="mi" aria-hidden="true">delete</span></button></div>';
+        '<button type="button" class="uv-icon-btn uv-danger" data-uv-del="' + v.id + '" aria-label="মুছুন: ' + esc(v.village_bn) + '"><span class="mi" aria-hidden="true">delete</span></button>') + '</div>';
     }).join('') : '<p class="bd-modal-note">এই কার্যালয়ের জন্য এখনো কোনো গ্রাম সংরক্ষণ করা হয়নি। নিচের বাটনে প্রথম গ্রামটি যোগ করুন।</p>';
     wrap.innerHTML =
       '<div class="bd-modal" role="dialog" aria-modal="true" aria-label="গ্রাম সেটিংস">' +

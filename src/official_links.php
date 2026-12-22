@@ -730,6 +730,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // সঞ্চয়পত্র — জাতীয় সঞ্চয় অধিদপ্তর nationalsavings.gov.bd
+            // live-verified 2026-12-22 (homepage + সঞ্চয়পত্রসমূহ পেজ).
+            'sonchoy' => [
+                'label_bn' => 'জাতীয় সঞ্চয় অধিদপ্তর — সঞ্চয়পত্র',
+                'links' => [
+                    [
+                        'label_bn' => 'জাতীয় সঞ্চয় অধিদপ্তর',
+                        'url'      => 'https://nationalsavings.gov.bd/',
+                        'note_bn'  => 'সঞ্চয়পত্রের ধরন, মুনাফার হার ও নোটিশের সরকারি উৎস।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ ব্যাংক',
+                        'url'      => 'https://www.bb.org.bd/',
+                        'note_bn'  => 'সঞ্চয় স্কিম সংক্রান্ত কেন্দ্রীয় ব্যাংকের তথ্য ও সার্কুলার এখানে।',
+                    ],
+                ],
+            ],
         ];
     }
 }

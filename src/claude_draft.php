@@ -537,6 +537,43 @@ if (!function_exists('md_match_village')) {
     }
 }
 
+if (!function_exists('md_match_office_village')) {
+    /**
+     * Match a relay village against one non-Balua office's village
+     * list (built-in permanent list, e.g. Jorgacha 1358, plus the
+     * draft owner's own saved villages). Returns the uv_list() row
+     * (ward_no/village_bn/village_en/post_bn/post_en/post_code) or
+     * null. Before 2026-12-22 the relay only filled the manual
+     * village text for non-Balua offices and never set the ward or
+     * post office, so ward-then-village never completed there.
+     */
+    function md_match_office_village(int $uid, int $officeId, string $bn, string $en): ?array
+    {
+        if (!function_exists('uv_list')) {
+            $root = defined('REPDOC_ROOT') ? REPDOC_ROOT : dirname(__DIR__);
+            $f = $root . '/src/user_villages.php';
+            if (is_file($f)) {
+                require_once $f;
+            }
+        }
+        if (!function_exists('uv_list')) {
+            return null;
+        }
+        $nBn = md_norm_village($bn);
+        $nEn = md_norm_village($en);
+        if ($nBn === '' && $nEn === '') {
+            return null;
+        }
+        foreach (uv_list($uid, $officeId) as $v) {
+            if (($nBn !== '' && $nBn === md_norm_village((string) $v['village_bn']))
+                || ($nEn !== '' && $nEn === md_norm_village((string) $v['village_en']))) {
+                return $v;
+            }
+        }
+        return null;
+    }
+}
+
 if (!function_exists('md_sonatola_offices')) {
     /** Sonatola offices + ward geo ids (same file the form reads). */
     function md_sonatola_offices(): array
@@ -613,7 +650,7 @@ if (!function_exists('md_resolve_village')) {
      *
      * @return array{status:string,source:string,villageBn:string,villageEn:string,ward:int,fatherVillageBn:string,motherVillageBn:string}
      */
-    function md_resolve_village(?array $person, ?array $father, ?array $mother, int $officeId, array $existing, array &$fields, array &$notes): array
+    function md_resolve_village(?array $person, ?array $father, ?array $mother, int $officeId, array $existing, array &$fields, array &$notes, int $uid = 0): array
     {
         $info = [
             'status' => 'none', 'source' => '', 'villageBn' => '', 'villageEn' => '',
@@ -639,6 +676,34 @@ if (!function_exists('md_resolve_village')) {
         $balua = $officeId === 1356;
         $fields['officeSelect'] = (string) $officeId;
         if (!$balua) {
+            /* Ward first, then village (owner bug 2026-12-22):
+               match the village in this office's built-in/saved
+               list so the ward select and post office fill too,
+               exactly like picking ward -> village by hand. */
+            foreach ($candidates as [$src, $bn, $en]) {
+                $v = md_match_office_village($uid, $officeId, $bn, $en);
+                if ($v === null) {
+                    continue;
+                }
+                $wardId = md_sonatola_offices()[$officeId][(int) $v['ward_no']] ?? 0;
+                if ($wardId > 0) {
+                    $fields['birthPlaceWardInPaurasavaOrUnion'] = (string) $wardId;
+                }
+                $fields['manualVillageBn'] = (string) $v['village_bn'];
+                $fields['manualVillageEn'] = (string) $v['village_en'];
+                $code = preg_replace('/\D+/', '', (string) ($v['post_code'] ?? '')) ?? '';
+                $bnDigits = ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯'];
+                $fields['manualPostBn'] = (string) $v['post_bn'] . ($code !== '' ? ' ' . strtr($code, $bnDigits) : '');
+                $fields['manualPostEn'] = (string) $v['post_en'] . ($code !== '' ? ' -' . $code : '');
+                $fields['claudeVillageUnmatched'] = '';
+                $info['status'] = $forced ? 'forced_matched' : 'matched';
+                $info['source'] = $src;
+                $info['villageBn'] = (string) $v['village_bn'];
+                $info['villageEn'] = (string) $v['village_en'];
+                $info['ward'] = (int) $v['ward_no'];
+                $notes[] = 'গ্রাম বসেছে: ' . $v['village_bn'] . ' (ওয়ার্ড ' . (int) $v['ward_no'] . ')';
+                return $info;
+            }
             [$src, $bn, $en] = $candidates[0];
             $fields['manualVillageBn'] = $bn !== '' ? $bn : $en;
             $fields['manualVillageEn'] = $en !== '' ? $en : $bn;
@@ -715,7 +780,7 @@ if (!function_exists('md_build_fields')) {
      *
      * @return array{fields:array<string,string>,notes:array<int,string>,village:array}
      */
-    function md_build_fields(?array $person, ?array $father, ?array $mother, string $formDob = '', int $officeId = 1356, array $existing = []): array
+    function md_build_fields(?array $person, ?array $father, ?array $mother, string $formDob = '', int $officeId = 1356, array $existing = [], int $uid = 0): array
     {
         $fields = [];
         $notes = [];
@@ -773,7 +838,7 @@ if (!function_exists('md_build_fields')) {
             }
             $put($type . 'Dob', (string) $p['dob']);
         }
-        $village = md_resolve_village($person, $father, $mother, $officeId, $existing, $fields, $notes);
+        $village = md_resolve_village($person, $father, $mother, $officeId, $existing, $fields, $notes, $uid);
         return ['fields' => $fields, 'notes' => $notes, 'village' => $village];
     }
 }
@@ -785,7 +850,7 @@ if (!function_exists('md_resolve_village_correction')) {
      * form's address fields: Balua match → office + ward + village
      * select ids; non-Balua / forced custom → manual addrVillage.
      */
-    function md_resolve_village_correction(?array $person, ?array $father, ?array $mother, int $officeId, array $existing, array &$fields, array &$notes): array
+    function md_resolve_village_correction(?array $person, ?array $father, ?array $mother, int $officeId, array $existing, array &$fields, array &$notes, int $uid = 0): array
     {
         $info = [
             'status' => 'none', 'source' => '', 'villageBn' => '', 'villageEn' => '',
@@ -810,6 +875,32 @@ if (!function_exists('md_resolve_village_correction')) {
         }
         $fields['office'] = (string) $officeId;
         if ($officeId !== 1356) {
+            /* Same ward-then-village match as birth (2026-12-22). */
+            foreach ($candidates as [$src, $bn, $en]) {
+                $v = md_match_office_village($uid, $officeId, $bn, $en);
+                if ($v === null) {
+                    continue;
+                }
+                $wardId = md_sonatola_offices()[$officeId][(int) $v['ward_no']] ?? 0;
+                if ($wardId > 0) {
+                    $fields['birthPlaceWard'] = (string) $wardId;
+                }
+                $fields['addrVillageBn'] = (string) $v['village_bn'];
+                $fields['addrVillageEn'] = (string) $v['village_en'];
+                $fields['birthPlaceVillageBn'] = (string) $v['village_bn'];
+                $fields['birthPlaceVillageEn'] = (string) $v['village_en'];
+                $fields['addrPostBn'] = (string) $v['post_bn'];
+                $fields['addrPostEn'] = (string) $v['post_en'];
+                $fields['addrPostCode'] = preg_replace('/\D+/', '', (string) ($v['post_code'] ?? '')) ?? '';
+                $fields['claudeVillageUnmatched'] = '';
+                $info['status'] = $forced ? 'forced_matched' : 'matched';
+                $info['source'] = $src;
+                $info['villageBn'] = (string) $v['village_bn'];
+                $info['villageEn'] = (string) $v['village_en'];
+                $info['ward'] = (int) $v['ward_no'];
+                $notes[] = 'গ্রাম বসেছে: ' . $v['village_bn'] . ' (ওয়ার্ড ' . (int) $v['ward_no'] . ')';
+                return $info;
+            }
             [$src, $bn, $en] = $candidates[0];
             $fields['addrVillageBn'] = $bn !== '' ? $bn : $en;
             $fields['addrVillageEn'] = $en !== '' ? $en : $bn;
@@ -889,7 +980,7 @@ if (!function_exists('md_build_fields_correction')) {
      *
      * @return array{fields:array<string,string>,notes:array<int,string>,village:array}
      */
-    function md_build_fields_correction(?array $person, ?array $father, ?array $mother, array $search, int $officeId = 1356, array $existing = []): array
+    function md_build_fields_correction(?array $person, ?array $father, ?array $mother, array $search, int $officeId = 1356, array $existing = [], int $uid = 0): array
     {
         $fields = ['claudeCorrection' => '1'];
         $notes = [];
@@ -939,7 +1030,7 @@ if (!function_exists('md_build_fields_correction')) {
             $put('correctedMotherBn', (string) $mother['nameBn']);
             $put('correctedMotherEn', (string) $mother['nameEn']);
         }
-        $village = md_resolve_village_correction($person, $father, $mother, $officeId, $existing, $fields, $notes);
+        $village = md_resolve_village_correction($person, $father, $mother, $officeId, $existing, $fields, $notes, $uid);
         return ['fields' => $fields, 'notes' => $notes, 'village' => $village];
     }
 }
@@ -1013,8 +1104,8 @@ if (!function_exists('md_receive_data')) {
             $officeId = md_default_office_id($uid);
         }
         $built = $kind === 'correction'
-            ? md_build_fields_correction($person, $father, $mother, $search, $officeId, $existing)
-            : md_build_fields($person, $father, $mother, (string) ($existing['dob'] ?? ''), $officeId, $existing);
+            ? md_build_fields_correction($person, $father, $mother, $search, $officeId, $existing, $uid)
+            : md_build_fields($person, $father, $mother, (string) ($existing['dob'] ?? ''), $officeId, $existing, $uid);
         $merged = array_merge($existing, $built['fields']);
         $saved = bd_save($uid, $kind, $draftId, $merged, (string) ($draft['office'] ?? ''), (int) ($draft['updated_ts'] ?? 0));
         if (empty($saved['ok'])) {

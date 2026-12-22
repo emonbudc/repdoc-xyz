@@ -3291,7 +3291,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 <script src="assets/bd-csrf.js?v=1"></script>
 <script src="assets/bdris-drafts.js?v=5"></script>
 <script src="assets/claude-draft.js?v=7"></script>
-<script src="assets/user-villages.js?v=6"></script>
+<script src="assets/user-villages.js?v=7"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
 const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
@@ -4214,6 +4214,9 @@ function applyDraft(d){
     is chosen — keep it visible instead of losing it. */
  if(isBaluaOffice()&&hasCustomVillage()&&(!vs||vs.value!=='__other'))showCustomVillage();
  toggleVerifyButtons();updateNames();updateReview();showDraftBar(d);
+ /* Draft may carry a non-Balua village without ward (pre-fix relay):
+    let the village widget match it and set ward -> village. */
+ if(window.UserVillages)UserVillages.refresh();
  // A restored draft can carry a different phone/office than the one
  // OTP was verified for — revalidate before trusting the old state.
  if(verified){

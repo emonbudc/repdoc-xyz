@@ -512,8 +512,17 @@ if (!function_exists('md_norm_village')) {
     function md_norm_village(string $v): string
     {
         $v = trim($v);
-        $v = preg_replace('/^(গ্রাম|village)\s*[:ঃ\-]?\s*/iu', '', $v) ?? $v;
+        $v = preg_replace('/^(গ্রাম|village)\s*[:ঃ\-]\s*/iu', '', $v) ?? $v;
         $v = preg_replace('/[\s\-_,.।:ঃ\/()\[\]]+/u', '', $v) ?? $v;
+        /* Fold decomposed য়/ড়/ঢ় (য+় etc., as typed/OCR'd in relay
+           text) to the precomposed forms in the village lists, and
+           drop ZWJ/ZWNJ — exact-match failed on e.g. উত্তর বয়ড়া
+           relayed with decomposed য়/ড় (owner bug 2026-12-22). */
+        $v = str_replace(
+            ["\u{09AF}\u{09BC}", "\u{09A1}\u{09BC}", "\u{09A2}\u{09BC}", "\u{200C}", "\u{200D}"],
+            ["\u{09DF}", "\u{09DC}", "\u{09DD}", '', ''],
+            $v
+        );
         return mb_strtolower($v);
     }
 }

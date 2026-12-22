@@ -13,6 +13,19 @@
     });
   }
 
+  /* Village compare key mirroring md_norm_village() server-side:
+     spaces/punctuation ignored, decomposed য়/ড়/ঢ় folded. */
+  function norm(v) {
+    return String(v == null ? '' : v).trim()
+      .replace(/^(গ্রাম|village)\s*[:ঃ\-]\s*/i, '')
+      .replace(/[\s\-_,.।:ঃ\/()[\]]+/g, '')
+      .replace(/\u09AF\u09BC/g, '\u09DF')
+      .replace(/\u09A1\u09BC/g, '\u09DC')
+      .replace(/\u09A2\u09BC/g, '\u09DD')
+      .replace(/[\u200C\u200D]/g, '')
+      .toLowerCase();
+  }
+
   var cfg = null, villages = [], loadedOffice = 0, busy = false;
   var lastAppliedId = 0, pendingAutoWard = 0, initCount = 0;
 
@@ -91,7 +104,7 @@
       // in the dropdown without overwriting anything.
       var bnField = cfg.fields && el(cfg.fields.villageBn);
       var match = bnField && bnField.value
-        ? list.filter(function (v) { return v.village_bn === bnField.value.trim(); })[0]
+        ? list.filter(function (v) { return norm(v.village_bn) === norm(bnField.value); })[0]
         : null;
       if (match) sel.value = String(match.id);
     }
@@ -110,7 +123,7 @@
     // values that match no saved village are left alone.
     var bnField = cfg.fields && el(cfg.fields.villageBn);
     if (!bnField || !bnField.value.trim()) return;
-    var v = villages.filter(function (x) { return x.village_bn === bnField.value.trim(); })[0];
+    var v = villages.filter(function (x) { return norm(x.village_bn) === norm(bnField.value); })[0];
     if (!v || Number(v.ward_no) === wardNo()) return;
     lastAppliedId = 0;
     [cfg.fields.villageBn, cfg.fields.villageEn, cfg.fields.postBn, cfg.fields.postEn, cfg.fields.postCode]
@@ -152,6 +165,32 @@
     return !bnField || !bnField.value.trim();
   }
 
+  /* Relay/draft fields may arrive with the village text filled but
+     no ward (draft created before the server ward-fill fix, office
+     switched after relay, or a য়/ড় spelling variant the server
+     missed). Once this office's list is loaded, match the filled
+     village and set ward -> village exactly like picking by hand,
+     so old drafts heal on open without a new relay link. */
+  function autoMatchFromFields() {
+    if (!villages.length || !cfg.fields) return;
+    var bnField = el(cfg.fields.villageBn);
+    var enField = el(cfg.fields.villageEn);
+    var nBn = bnField ? norm(bnField.value) : '';
+    var nEn = enField ? norm(enField.value) : '';
+    if (!nBn && !nEn) return;
+    var v = villages.filter(function (x) {
+      return (nBn && norm(x.village_bn) === nBn) || (nEn && norm(x.village_en) === nEn);
+    })[0];
+    if (!v) return;
+    var sel = el(cfg.selectId);
+    if (Number(v.ward_no) === wardNo() && sel && sel.value === String(v.id)) return;
+    if (cfg.setWard && Number(v.ward_no) !== wardNo()) cfg.setWard(v.ward_no);
+    paint(false);
+    if (sel) sel.value = String(v.id);
+    lastAppliedId = 0;
+    applySelected();
+  }
+
   function refresh(force) {
     var office = Number(cfg.getOffice()) || 0;
     var mount = el(cfg.mountId);
@@ -159,13 +198,14 @@
     var show = office > 0 && office !== 1356;
     mount.style.display = show ? '' : 'none';
     if (!show) return;
-    if (!force && loadedOffice === office) { paint(shouldAuto()); return; }
+    if (!force && loadedOffice === office) { paint(shouldAuto()); autoMatchFromFields(); return; }
     loadedOffice = office;
     api('list', { office_id: String(office) }).then(function (j) {
       villages = j.villages || [];
       var auto = (pendingAutoWard && pendingAutoWard === wardNo()) || shouldAuto();
       pendingAutoWard = 0;
       paint(auto);
+      autoMatchFromFields();
     }).catch(function (e) { toast(e.message, true); });
   }
 

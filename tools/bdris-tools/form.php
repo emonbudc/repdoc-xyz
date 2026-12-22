@@ -3094,9 +3094,10 @@ ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
 <input type="hidden" name="applicantNotParentsNid" id="applicantNotParentsNid" value="">
 
 <section class="card" id="secDocs"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">upload_file</span></span><h2>সংযুক্তি</h2></div><div class="card-body">
-<div class="uploader"><label class="field type-select"><span class="bd-sr-only">সংযুক্তির ধরন *</span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-ghost" id="uploadBtn"><span class="mi" aria-hidden="true">upload_file</span>আপলোড</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button></div><?php } ?></div>
+<div class="uploader"><label class="field type-select"><span class="bd-sr-only">সংযুক্তির ধরন *</span><select id="attachmentType"><option value="">আগে জন্ম তারিখ দিন</option></select></label><div><button type="button" class="btn btn-ghost" id="uploadBtn"><span class="mi" aria-hidden="true">upload_file</span>আপলোড</button></div><div><button type="button" class="btn btn-ghost" id="pasteBtn"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div><?php if (function_exists('pr_enabled') && pr_enabled()) { ?><div><button type="button" class="btn btn-ghost" id="relayAllBtn"><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button></div><?php } ?></div>
 <div class="upload-prog hidden" id="uploadProg" role="status" aria-live="polite"><div class="bar"><i id="uploadFill"></i></div><span id="uploadProgText">0%</span></div>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,application/pdf" class="hidden">
+<p class="paste-hint" style="margin:8px 0 0;font-size:12.5px;color:#5b6579">ছবি/ফাইল কপি করে <b>Ctrl+V</b> চাপলেও সংযুক্তি যোগ হবে — সিলেক্ট করা ধরনে, সেটা ভরা থাকলে পরের খালি ধরনে।</p>
 <div id="typeHint" class="notice hidden"></div>
 <div class="claude-pending hidden" id="claudePending" role="status" aria-live="polite">
 <p class="claude-pending-head"><span class="mi" aria-hidden="true">photo_library</span>Muse থেকে ছবি এসেছে — নিশ্চিত করুন</p>
@@ -3292,6 +3293,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 <script src="assets/bdris-drafts.js?v=5"></script>
 <script src="assets/claude-draft.js?v=7"></script>
 <script src="assets/user-villages.js?v=7"></script>
+<script src="assets/paste-attach.js?v=1"></script>
 <script>
 const initialAttachments=<?php echo $ffAttachJson !== false ? $ffAttachJson : '[]'; ?>;
 const bootReady=<?php echo $ffTokenReady ? 'true' : 'false'; ?>;
@@ -3808,7 +3810,51 @@ $('#verifyOtpBtn').addEventListener('click',async function(){
 });
 
 $('#uploadBtn').addEventListener('click',async function(){if(this.disabled)return;if(!bootReady){showFormError('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন');return}let type=val('attachmentType');if(!type&&dobValue('dob')){setBusy(this,true);try{await loadTypes()}catch(e){}setBusy(this,false);type=val('attachmentType')}if(!type){fieldError(dobValue('dob')?'attachmentType':'dob',dobValue('dob')?'সংযুক্তির ধরন আনা যায়নি — একটু পরে আবার চেষ্টা করুন':'আগে জন্ম তারিখ দিন');return}if(uploaded.some(function(a){return Number(a.type)===Number(type)})){fieldError('attachmentType','এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন');return}$('#fileInput').click()});
-$('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(!f)return;const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));if(!okType){fieldError('attachmentType','শুধু JPG, PNG বা PDF ফাইল দিন');this.value='';return}if(f.size>UPLOAD_MAX){fieldError('attachmentType','ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে');this.value='';return}const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');clearFieldError(sel);toast('সংযুক্তি যোগ হয়েছে')}catch(e){showFieldErrors([e.message],['attachmentType'],{focus:false});showFormError(e.message)}finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}});
+async function uploadAttachmentFile(f){
+ if(!f)return false;
+ const okType=['image/jpeg','image/png','application/pdf'].indexOf(f.type)>=0||/\.(jpe?g|png|pdf)$/i.test(String(f.name||''));
+ if(!okType){fieldError('attachmentType','শুধু JPG, PNG বা PDF ফাইল দিন');return false}
+ if(f.size>UPLOAD_MAX){fieldError('attachmentType','ফাইলের আকার সর্বোচ্চ '+UPLOAD_MAX_LABEL+' মেগাবাইটের মধ্যে হতে হবে');return false}
+ const sel=$('#attachmentType');const o=sel.options[sel.selectedIndex];const type=Number(sel.value);const typeName=o?o.textContent:'';
+ if(!type){fieldError('attachmentType','আগে সংযুক্তির ধরন নির্বাচন করুন');return false}
+ if(uploaded.some(function(a){return Number(a.type)===type})){fieldError('attachmentType','এই ধরনের সংযুক্তি আগেই আছে, মুছে আবার চেষ্টা করুন');return false}
+ const b=$('#uploadBtn');setBusy(b,true);uploadProg('determinate',0,f.size);let ok=false;
+ try{const j=await uploadXhr(f,type,typeName,function(loaded,total){uploadProg('determinate',loaded,total)});uploaded.length=0;j.items.forEach(function(x){uploaded.push(x)});renderFiles();updateTypeHint();updateReview();ok=true;uploadProg('done');clearFieldError(sel);toast('সংযুক্তি যোগ হয়েছে — '+typeName)}
+ catch(e){showFieldErrors([e.message],['attachmentType'],{focus:false});showFormError(e.message)}
+ finally{$('#fileInput').value='';setBusy(b,false);if(ok)setTimeout(hideUploadProg,900);else hideUploadProg()}
+ return ok;
+}
+$('#fileInput').addEventListener('change',async function(){const f=this.files&&this.files[0];if(f)await uploadAttachmentFile(f);this.value=''});
+async function pasteAttachments(files){
+ if(!files||!files.length)return;
+ if(!bootReady){showFormError('BDRIS সেশন প্রস্তুত নয়, পেজ রিফ্রেশ করুন');return}
+ const sel=$('#attachmentType');
+ if(!sel.value&&dobValue('dob')){try{await loadTypes()}catch(e){}}
+ const opts=Array.prototype.slice.call(sel.options).filter(function(o){return o.value});
+ if(!opts.length){fieldError(dobValue('dob')?'attachmentType':'dob',dobValue('dob')?'সংযুক্তির ধরন আনা যায়নি — একটু পরে আবার চেষ্টা করুন':'আগে জন্ম তারিখ দিন, তারপর পেস্ট করুন');return}
+ for(const f of files){
+   const empty=opts.filter(function(o){return !uploaded.some(function(a){return Number(a.type)===Number(o.value)})});
+   if(!empty.length){fieldError('attachmentType','সব সংযুক্তির ধরন ভরা আছে — কোনোটি মুছে তারপর পেস্ট করুন');toast('সব সংযুক্তির ধরন ভরা আছে',true);return}
+   const target=empty.filter(function(o){return o.value===sel.value})[0]||empty[0];
+   sel.value=target.value;
+   await uploadAttachmentFile(f);
+ }
+}
+document.addEventListener('paste',function(ev){
+ if(!window.BdPaste)return;
+ const files=BdPaste.filesFromEvent(ev);
+ if(!files.length)return;
+ ev.preventDefault();
+ pasteAttachments(files);
+});
+const pasteBtnEl=$('#pasteBtn');
+if(pasteBtnEl)pasteBtnEl.addEventListener('click',async function(){
+ if(!window.BdPaste)return;
+ setBusy(this,true);
+ try{await pasteAttachments(await BdPaste.readClipboardFiles())}
+ catch(e){toast(e.message||'পেস্ট করা যায়নি',true);showFormError(e.message||'পেস্ট করা যায়নি')}
+ finally{setBusy(this,false)}
+});
 
 const appForm=$('#appForm');
 function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=String(v||'').trim()||'—'}

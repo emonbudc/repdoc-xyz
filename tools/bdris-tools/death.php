@@ -1032,6 +1032,7 @@ function dp_page_close(): void
 })();
 </script>
 <script src="assets/bdris-shell.js?v=2"></script>
+<script src="assets/paste-attach.js?v=1"></script>
 </body>
 </html>
 HTML);
@@ -1587,8 +1588,9 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">upload_file</span></span><h2>সংযুক্তি</h2></div><div class="card-body">
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">সংযুক্তির ধরন</span><select name="attachmentType" id="attachmentType"><option value="">সংযুক্তির ধরন নির্বাচন করুন</option><?php foreach (['40', '16', '46', '41', '44'] as $dpTypeId) { echo '<option value="' . dp_h($dpTypeId) . '">' . dp_h($dpAttachmentTypes[$dpTypeId]) . '</option>'; } ?></select></label>
-<div class="field"><div class="dp-attach-btns"><label class="btn btn-ghost" id="dpUploadLabel"><span class="mi" aria-hidden="true">upload_file</span>আপলোড<input type="file" name="attachment" id="attachment" class="dp-filehide" accept="image/jpeg,image/png,image/gif" aria-label="সংযুক্তি ফাইল আপলোড করুন"></label></div></div>
+<div class="field"><div class="dp-attach-btns"><label class="btn btn-ghost" id="dpUploadLabel"><span class="mi" aria-hidden="true">upload_file</span>আপলোড<input type="file" name="attachment" id="attachment" class="dp-filehide" accept="image/jpeg,image/png,image/gif" aria-label="সংযুক্তি ফাইল আপলোড করুন"></label><button type="button" class="btn btn-ghost" id="dpPasteBtn"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button></div></div>
 </div>
+<p class="paste-hint" style="margin:8px 0 0;font-size:12.5px;color:#5b6579">ছবি কপি করে <b>Ctrl+V</b> চাপলেও সংযুক্তি যোগ হবে — সিলেক্ট করা ধরনে, সেটা না থাকলে প্রথম খালি ধরনে।</p>
 <div class="dp-attach-name" id="dpAttachName"><span class="mi" aria-hidden="true">check_circle</span><span id="dpAttachNameText"></span></div>
 <div class="dp-upload-prog" id="dpUploadProg" role="status"><span>আপলোড হচ্ছে…</span><span class="bar"><i></i></span></div>
 <div id="dpFileList" style="margin-top:10px"><?php echo dp_attachments_html(is_array($st['attachments'] ?? null) ? $st['attachments'] : []); ?></div>
@@ -2107,6 +2109,55 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
         runAction('upload', $('dpUploadLabel')).then(function () {
             if (prog) prog.classList.remove('show');
         });
+    });
+
+    /* Clipboard paste (2026-12-22): pasted image goes to the
+       selected type, else first type not yet attached; same
+       picker path (validation + upload). All types filled =
+       message, never silent overwrite. */
+    async function pasteFiles(files) {
+        if (!files || !files.length || !fileInput) return;
+        var sel = $('attachmentType');
+        var rows = document.querySelectorAll('#dpFileList .file strong');
+        var filledNames = Array.prototype.map.call(rows, function (r) { return r.textContent || ''; });
+        for (var i = 0; i < files.length; i++) {
+            var guard = 0;
+            while (busy && guard++ < 100) await new Promise(function (r) { setTimeout(r, 200); });
+            if (busy) { toast('আগের আপলোড শেষ হয়নি — একটু পরে আবার পেস্ট করুন', true); return; }
+            var opts = sel ? Array.prototype.slice.call(sel.options).filter(function (o) { return o.value; }) : [];
+            var empty = opts.filter(function (o) {
+                return !filledNames.some(function (t) { return t.indexOf(o.textContent.trim()) !== -1; });
+            });
+            var target = null;
+            if (sel && sel.value) target = opts.filter(function (o) { return o.value === sel.value; })[0] || null;
+            if (target && empty.indexOf(target) === -1 && filledNames.length) {
+                /* selected type already attached: append is allowed
+                   on this form, but say so instead of silently piling */
+                toast('এই ধরনের সংযুক্তি আগেই আছে — আরেকটি যোগ হচ্ছে: ' + target.textContent.trim());
+            }
+            if (!target) target = empty[0] || null;
+            if (!target) { toast('সব সংযুক্তির ধরন ভরা আছে — কোনোটি সরিয়ে তারপর পেস্ট করুন', true); return; }
+            if (sel) sel.value = target.value;
+            if (!BdPaste.intoInput(fileInput, files[i])) {
+                toast('এই ব্রাউজারে পেস্ট চলবে না — আপলোড বাটনে ফাইল বাছুন', true);
+                return;
+            }
+            toast('পেস্ট হচ্ছে — ' + target.textContent.trim());
+            filledNames.push(target.textContent.trim());
+        }
+    }
+    document.addEventListener('paste', function (ev) {
+        if (!window.BdPaste) return;
+        var files = BdPaste.filesFromEvent(ev);
+        if (!files.length) return;
+        ev.preventDefault();
+        pasteFiles(files);
+    });
+    var dpPasteBtn = $('dpPasteBtn');
+    if (dpPasteBtn) dpPasteBtn.addEventListener('click', function () {
+        if (!window.BdPaste || busy) return;
+        BdPaste.readClipboardFiles().then(function (files) { pasteFiles(files); })
+            .catch(function (e) { toast(e.message || 'পেস্ট করা যায়নি', true); });
     });
 
     function saveDraft() {

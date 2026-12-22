@@ -3205,6 +3205,7 @@ if ($cpDraftData) { ?>
 <?php if (function_exists('pr_enabled') && pr_enabled()) { ?>
 <button type="button" class="btn btn-ghost" id="cpRelayBtn"><span class="mi" aria-hidden="true">smartphone</span>মোবাইল থেকে</button>
 <?php } ?>
+<button type="button" class="btn btn-ghost" id="cpPasteBtn"><span class="mi" aria-hidden="true">content_paste</span>পেস্ট</button>
 <span class="file-pick-name" id="cpFileName">কোনো ফাইল নির্বাচিত হয়নি</span>
 </div>
 <div class="file-preview hidden" id="cpFilePreview">
@@ -3213,6 +3214,7 @@ if ($cpDraftData) { ?>
 </div>
 </div>
 </div>
+<p class="paste-hint" style="margin:8px 0 0;font-size:12.5px;color:#5b6579">ছবি/ফাইল কপি করে <b>Ctrl+V</b> চাপলেও সংযুক্তি যোগ হবে — সিলেক্ট করা ধরনে।</p>
 <div class="upload-progress hidden" id="cpUploadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 <div class="upload-progress-top"><span id="cpUploadText">আপলোড হচ্ছে…</span><span id="cpUploadPct">0%</span></div>
 <div class="upload-bar"><i id="cpUploadBar"></i></div>
@@ -3407,6 +3409,7 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
 <script src="assets/claude-draft.js?v=7"></script>
 <script src="assets/bdris-drafts.js?v=5"></script>
 <script src="assets/user-villages.js?v=7"></script>
+<script src="assets/paste-attach.js?v=1"></script>
 <script>
 (function () {
     var pageUrl = <?php echo json_encode($cpSelf, JSON_UNESCAPED_SLASHES); ?>;
@@ -4299,6 +4302,28 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
         fill(true);
     }
 
+    /* Clipboard paste (2026-12-22): pasted file goes into the
+       selected attachment type through the same picker path
+       (preview + validation + upload). Multiple files queue
+       one by one; same type appends, never overwrites. */
+    async function pasteFiles(files) {
+        if (!files || !files.length || !attachmentFile) return;
+        if (!hasSearch) { setAlert('error', 'প্রথমে জন্ম তথ্য সার্চ করুন'); cpToast('প্রথমে জন্ম তথ্য সার্চ করুন', true); return; }
+        var sel = form ? form.querySelector('select[name="attachmentType"]') : null;
+        var typeName = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent.trim() : '';
+        for (var i = 0; i < files.length; i++) {
+            var guard = 0;
+            while (busy && guard++ < 100) await new Promise(function (r) { setTimeout(r, 200); });
+            if (busy) { cpToast('আগের আপলোড শেষ হয়নি — একটু পরে আবার পেস্ট করুন', true); return; }
+            resetUploadProgress();
+            if (!BdPaste.intoInput(attachmentFile, files[i])) {
+                cpToast('এই ব্রাউজারে পেস্ট চলবে না — আপলোড বাটনে ফাইল বাছুন', true);
+                return;
+            }
+            if (typeName) cpToast('পেস্ট হচ্ছে — ' + typeName);
+        }
+    }
+
     async function doUpload() {
         if (!form || !attachmentFile || !attachmentFile.files || !attachmentFile.files[0]) return;
         if (!hasSearch) {
@@ -4807,6 +4832,25 @@ function cpAfBuildFields(p,currents){
                 var file = syncFileName();
                 showPreview(file);
                 if (file) doUpload();
+            });
+        }
+        var pasteBtn = document.getElementById('cpPasteBtn');
+        if (pasteBtn && !pasteBtn.__bdPasteBound) {
+            pasteBtn.__bdPasteBound = true;
+            pasteBtn.addEventListener('click', function () {
+                if (!window.BdPaste || busy) return;
+                BdPaste.readClipboardFiles().then(function (files) { pasteFiles(files); })
+                    .catch(function (e) { cpToast(e.message || 'পেস্ট করা যায়নি', true); });
+            });
+        }
+        if (!window.__cpPasteBound) {
+            window.__cpPasteBound = true;
+            document.addEventListener('paste', function (ev) {
+                if (!window.BdPaste || !form || !attachmentFile) return;
+                var files = BdPaste.filesFromEvent(ev);
+                if (!files.length) return;
+                ev.preventDefault();
+                pasteFiles(files);
             });
         }
         form.addEventListener('submit', onSubmit);

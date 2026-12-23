@@ -437,7 +437,18 @@
         return fetch(apiUrl(action, extra), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(parseResponse);
     }
 
+    var apiPostQueue = Promise.resolve();
     function apiPost(action, payload) {
+        // CSRF tokens rotate on every verified POST (one-generation grace
+        // only), so concurrent posts (autosave + save) can invalidate each
+        // other. Serialize posts so each adopts the fresh token in order.
+        var run = function () { return apiPostNow(action, payload); };
+        var result = apiPostQueue.then(run, run);
+        apiPostQueue = result.then(function () {}, function () {});
+        return result;
+    }
+
+    function apiPostNow(action, payload) {
         var data = Object.assign({ action: action, mode: mode }, payload || {});
         return fetch(apiUrl(action), {
             method: 'POST',
@@ -812,7 +823,9 @@
         gate.then(function (yes) {
             if (!yes) return;
             var canSerial = !/land-mark|plain-mark/.test(html);
-            return askSerialChoice().then(function (addSerial) {
+            // Landscape/plain reports never carry a sarok line: don't prompt.
+            var ask = canSerial ? askSerialChoice() : Promise.resolve(false);
+            return ask.then(function (addSerial) {
                 if (addSerial === null) return;
                 setCur(null);
                 state.lastType = key;
@@ -884,13 +897,17 @@
         var data = { birth: rrParse($('mudRrBirth').value), death: rrParse($('mudRrDeath').value) };
         var f = $('mudRrFrom').value ? Date.parse($('mudRrFrom').value) : null;
         var t = $('mudRrTo').value ? Date.parse($('mudRrTo').value) : null;
-        var res = {}, unk = [], mn = null, mx = null, totals = { birth: 0, death: 0 };
+        var res = {}, unk = [], anomalies = [], mn = null, mx = null, totals = { birth: 0, death: 0 };
+        var recognized = 0, inRange = 0;
         ['birth', 'death'].forEach(function (k) {
             res[k] = [[0, 0], [0, 0], [0, 0], [0, 0]];
             data[k].forEach(function (r, i) {
+                if (['REGISTERED', 'APPLIED', 'REJECTED'].indexOf(r.st) > -1) recognized++;
                 if (sts.length && sts.indexOf(r.st) < 0) return;
                 if (f !== null && r.ev < f) return;
                 if (t !== null && r.ev > t) return;
+                inRange++;
+                if (r.b > r.ev) { anomalies.push({ name: r.name, id: r.id, kind: k }); return; }
                 mn = mn === null ? r.ev : Math.min(mn, r.ev);
                 mx = mx === null ? r.ev : Math.max(mx, r.ev);
                 var key = k + ':' + r.id + ':' + i;
@@ -913,9 +930,9 @@
             '<table style="font-size:1.4cqw"><colgroup>' + [11, 11, 11, 11, 12, 11, 11, 11, 11].map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup>' +
             '<tr>' + hs() + th('লক্ষ্যমাত্রা (মাসিক)', ' rowspan="2"') + hs() + '</tr>' +
             '<tr>' + ws() + ws() + '</tr>' +
-            '<tr>' + res.birth.map(cell).join('') + td(ph('০')) + res.death.map(cell).join('') + '</tr></table>' +
-            '<p><br></p>';
-        return { html: html, unk: unk, totals: totals, parsed: { birth: data.birth.length, death: data.death.length } };
+            '<tr>' + res.birth.map(cell).join('') + td(ph('লক্ষ্যমাত্রা')) + res.death.map(cell).join('') + '</tr></table>' +
+            '<p class="sig-block" style="margin:9cqw 3cqw 0 auto;width:max-content;text-align:center;line-height:1.15;font-size:1.5cqw"><span style="font-size:1.85cqw;font-weight:700">মোঃ আবু জাকারিয়া</span><br>ইউপি প্রশাসনিক কর্মকর্তা<br>২নং বালুয়া ইউনিয়ন পরিষদ<br>সোনাতলা, বগুড়া।</p><p><br></p>';
+        return { html: html, unk: unk, anomalies: anomalies, recognized: recognized, inRange: inRange, totals: totals, parsed: { birth: data.birth.length, death: data.death.length } };
     }
 
     function rrRenderUnk(unk) {
@@ -969,9 +986,21 @@
         rrState.html = out.html;
         rrRenderUnk(out.unk);
         var summary = 'পঠিত: জন্ম ' + bnNum(out.parsed.birth) + 'টি, মৃত্যু ' + bnNum(out.parsed.death) + 'টি • ছকে বসেছে: জন্ম ' + bnNum(out.totals.birth) + 'টি, মৃত্যু ' + bnNum(out.totals.death) + 'টি';
-        if (out.unk.length) summary += ' • লিঙ্গ অজানা ' + bnNum(out.unk.length) + 'টি (উপরে বেছে নিন)';
+        if (out.unk.length) summary += ' • লিঙ্গ অজানা ' + bnNum(out.unk.length) + 'টি — উপরের তালিকা থেকে লিঙ্গ বেছে না দিলে এডিটরে বসানো যাবে না';
+        if (out.anomalies.length) {
+            summary += ' • সতর্কতা: জন্মতারিখ নিবন্ধনের তারিখের পরে থাকায় ' + bnNum(out.anomalies.length) + 'টি রেকর্ড ছকে বসেনি (' +
+                out.anomalies.slice(0, 5).map(function (x) { return x.name; }).join(', ') + (out.anomalies.length > 5 ? '…' : '') + ') — ডাটা যাচাই করুন';
+        }
+        var tableTotal = out.totals.birth + out.totals.death;
+        var blockReason = '';
+        if (out.recognized === 0) {
+            blockReason = 'স্ট্যাটাস কলাম চেনা যায়নি — ডাটার ৭ম কলামে REGISTERED/APPLIED/REJECTED থাকতে হবে। কলাম-ক্রম যাচাই করে আবার পেস্ট করুন।';
+        } else if (tableTotal === 0 && out.unk.length === 0) {
+            blockReason = 'ছকে কোনো রেকর্ড বসেনি — বেছে নেওয়া স্ট্যাটাস ও তারিখের মধ্যে কোনো রেকর্ড নেই। স্ট্যাটাস/তারিখ বদলে আবার তৈরি করুন।';
+        }
+        if (blockReason) summary += ' • ' + blockReason;
         $('mudRrSummary').textContent = summary;
-        $('mudRrInsert').disabled = false;
+        $('mudRrInsert').disabled = out.unk.length > 0 || tableTotal === 0;
     }
 
     function rrOpen() { var m = $('mudRegrepModal'); if (m) { m.hidden = false; modalOpened(m, $('mudRrBirth')); } }
@@ -1286,7 +1315,7 @@
     function openPanel(base, title) {
         if (!modal) return;
         state.panelBase = base || null;
-        state.panelTitle = title || 'সংরক্ষিত সনদ ও চিঠি';
+        state.panelTitle = title || (mode === 'reports' ? 'সংরক্ষিত রিপোর্ট ও চিঠি' : 'সংরক্ষিত সনদ ও চিঠি');
         var heading = $('mudModalTitle');
         if (heading) heading.textContent = state.panelTitle;
         var filter = $('mudFilter');
@@ -1430,6 +1459,7 @@
             clone.querySelectorAll('.ph').forEach(function (el) { el.classList.remove('ph'); el.removeAttribute('data-orig'); });
             clone.querySelectorAll('.is-empty').forEach(function (el) { el.classList.remove('is-empty'); });
             var title = titleOf() || cfg.label || 'নথি';
+            css += '\n@media print { @page { size: A4 ' + (page.classList.contains('land') ? 'landscape' : 'portrait') + '; margin: 0; } }';
             var html = '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
                 '<title>' + esc(title) + '</title><style>' + css + '</style></head><body class="mud-standalone"><div class="mud-shell"><div class="mud-desk">' +
                 clone.outerHTML + '</div></div></body></html>';
@@ -1442,7 +1472,8 @@
 
     function insertSignature() {
         var lines = cfg.chairman || [];
-        var html = '<p class="sig-block" style="text-align:right;margin-top:6cqw"><b>' + esc(lines[0] || '') + '</b><br>' + esc(lines[1] || '') + '<br>' + esc(lines[2] || '') + '</p><p><br></p>';
+        var rest = lines.slice(1).filter(function (x) { return x; }).map(esc).join('<br>');
+        var html = '<p class="sig-block" style="text-align:right;margin-top:6cqw"><b>' + esc(lines[0] || '') + '</b>' + (rest ? '<br>' + rest : '') + '</p><p><br></p>';
         restore();
         ex('insertHTML', html);
         changed();
@@ -1663,11 +1694,11 @@
     Promise.all([loadRecords(), loadTemplates()]).then(function () {
         return loadDraft();
     }).then(function (draft) {
-        if (!draft) startLetter(false, true);
+        if (!draft) startLetter(false, false);
         else refresh();
         previewSerial();
     }).catch(function (err) {
         mudError('রেকর্ড লোড হয়নি: ' + err.message, function () { location.reload(); });
-        startLetter(false, true);
+        startLetter(false, false);
     });
 })();

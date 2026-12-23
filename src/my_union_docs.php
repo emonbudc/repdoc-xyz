@@ -233,7 +233,7 @@ if (!function_exists('repdoc_doc_sanitize_html')) {
 if (!function_exists('repdoc_doc_normalize_record')) {
     function repdoc_doc_normalize_record(array $row, string $mode): ?array
     {
-        $html = isset($row['html']) && is_string($row['html']) ? $row['html'] : '';
+        $html = isset($row['html']) && is_string($row['html']) ? repdoc_doc_sanitize_html($row['html']) : '';
         if (trim($html) === '') return null;
 
         $uid = isset($row['uid']) && is_string($row['uid']) ? strtolower($row['uid']) : '';
@@ -259,7 +259,7 @@ if (!function_exists('repdoc_doc_normalize_record')) {
         if (isset($row['history']) && is_array($row['history'])) {
             foreach (array_slice($row['history'], -20) as $entry) {
                 if (!is_array($entry)) continue;
-                $oldHtml = isset($entry['html']) && is_string($entry['html']) ? $entry['html'] : '';
+                $oldHtml = isset($entry['html']) && is_string($entry['html']) ? repdoc_doc_sanitize_html($entry['html']) : '';
                 if ($oldHtml === '') continue;
                 $history[] = [
                     't'    => isset($entry['t']) && is_string($entry['t']) ? $entry['t'] : $updated,
@@ -367,7 +367,9 @@ if (!function_exists('repdoc_doc_read_templates')) {
             if (!is_string($name) || !is_string($html)) continue;
             $name = repdoc_doc_clean_template_name($name);
             if ($name === '' || trim($html) === '') continue;
-            $out[$name] = $html;
+            $clean = repdoc_doc_sanitize_html($html);
+            if ($clean === '') continue;
+            $out[$name] = $clean;
             if (count($out) >= 300) break;
         }
         return $out;
@@ -525,7 +527,7 @@ if (!function_exists('repdoc_doc_draft_get')) {
         if (!is_array($decoded) || !isset($decoded['html']) || !is_string($decoded['html'])) return null;
         $cur = isset($decoded['cur']) && is_string($decoded['cur']) && repdoc_doc_valid_uid($decoded['cur']) ? $decoded['cur'] : null;
         return [
-            'html'    => $decoded['html'],
+            'html'    => repdoc_doc_sanitize_html($decoded['html']),
             'cur'     => $cur,
             'updated' => isset($decoded['updated']) && is_string($decoded['updated']) ? $decoded['updated'] : '',
         ];

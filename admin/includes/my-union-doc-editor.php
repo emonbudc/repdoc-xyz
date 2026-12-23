@@ -12,7 +12,7 @@ $mudTemplatesLabel = $mudTemplatesLabel ?? 'টেমপ্লেট বেছ�
 $profile = repdoc_union_profile();
 $chairmanName = (string) ($profile['name'] ?? '');
 $chairmanTitle = (string) ($profile['title'] ?? '');
-if (!preg_match('/[\x{0980}-\x{09FF}]/u', $chairmanName)) $chairmanName = 'মো: আব্দুর রাজ্জাক';
+if (!preg_match('/[\x{0980}-\x{09FF}]/u', $chairmanName)) $chairmanName = 'মোঃ আব্দুর রাজ্জাক';
 if (!preg_match('/[\x{0980}-\x{09FF}]/u', $chairmanTitle)) $chairmanTitle = 'প্যানেল চেয়ারম্যান-১';
 
 $config = [
@@ -231,7 +231,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
                             <label><input type="checkbox" value="REJECTED"> বাতিল/প্রত্যাখ্যাত</label>
                         </span>
                     </div>
-                    <p class="mud-rr-hint">তারিখ ফাঁকা রাখলে ডাটার সব তারিখ ধরা হবে। বয়স হিসাব হয় নিবন্ধনের তারিখ (২য় কলাম) ও জন্মতারিখ (৩য় কলাম) থেকে। লিঙ্গ নাম থেকে অনুমান করা হয়; বোঝা না গেলে নিচে বেছে দেওয়ার তালিকা আসবে।</p>
+                    <p class="mud-rr-hint">তারিখ ফাঁকা রাখলে ডাটার সব তারিখ ধরা হবে। বয়স হিসাব হয় নিবন্ধনের তারিখ (২য় কলাম) ও জন্মতারিখ (৩য় কলাম) থেকে। লিঙ্গ নাম থেকে অনুমান করা হয়; বোঝা না গেলে নিচে বেছে দেওয়ার তালিকা আসবে। জন্মতারিখ নিবন্ধনের তারিখের পরে থাকলে সেই রেকর্ড ছকে বসবে না, সতর্কতায় নাম দেখাবে।</p>
                     <div class="mud-rr-unk" id="mudRrUnkBox" hidden>
                         <p class="mud-rr-unk-title">লিঙ্গ নির্ধারণ হয়নি (<span id="mudRrUnkN">০</span>টি) — বেছে নিন</p>
                         <div id="mudRrUnk"></div>
@@ -249,7 +249,7 @@ $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASH
         <div class="mud-modal" id="mudModal" hidden>
             <div class="mud-modal-box" role="dialog" aria-modal="true" aria-labelledby="mudModalTitle">
                 <div class="mud-modal-head">
-                    <span id="mudModalTitle">সংরক্ষিত সনদ ও চিঠি</span>
+                    <span id="mudModalTitle"><?= e($mudMode === 'reports' ? 'সংরক্ষিত রিপোর্ট ও চিঠি' : 'সংরক্ষিত সনদ ও চিঠি') ?></span>
                     <button type="button" class="mud-modal-close" id="mudModalClose" aria-label="বন্ধ করুন">✕</button>
                 </div>
                 <div class="mud-modal-info" id="mudModalInfo"></div>

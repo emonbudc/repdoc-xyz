@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+/** ONE-TIME seed — daily17 slot 10:00 union parishad obhijog 2026-12-23. Token-guarded; stub after run. */
+if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1223-slot10') { http_response_code(404); exit('Not found'); }
+require_once dirname(__DIR__) . '/src/bootstrap.php';
+require_once dirname(__DIR__) . '/src/blog.php';
+if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
+if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
+if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
+blog_ensure_tables();
+$db = repdoc_db();
+if (!$db) { echo "NO DB\n"; exit; }
+$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
+$st->execute(['sarkari-seba']);
+$catId = (int) ($st->fetchColumn() ?: 0);
+echo "category sarkari-seba id=$catId\n";
+if ($catId === 0) exit;
+$postsJson = <<<'POSTS_JSON'
+[{"slug": "union-porishod-obhijog-jananor-niyom", "title": "ইউনিয়ন পরিষদে অভিযোগ জানানোর নিয়ম: GRS অনলাইন ও ৩৩৩ নম্বরে অভিযোগ", "excerpt": "ইউনিয়ন পরিষদে সেবা না পেলে প্রথমে লিখিত অভিযোগ, তারপর grs.gov.bd-তে GRS অনলাইন অভিযোগ ও ৩৩৩ নম্বরে ফোনে অভিযোগের ধাপ, ট্র্যাকিং, আপিল ও কোন বিষয়ে অভিযোগ চলে না — অফিসিয়াল নির্দেশনা অনুযায়ী।", "content_html": "<p>ইউনিয়ন পরিষদে সনদ, ভাতা বা অন্য সেবা নিতে গিয়ে হয়রানি, অযথা ঘোরানো বা সেবা না পেলে অনেকেই বুঝতে পারেন না <strong>অভিযোগটা কোথায়, কীভাবে জানাবেন</strong>। এই গাইডে ধাপে ধাপে সাজানো হয়েছে: প্রথমে পরিষদেই লিখিত অভিযোগ, সাড়া না পেলে সরকারের <strong>অভিযোগ প্রতিকার ব্যবস্থা (GRS)</strong>-এ অনলাইন অভিযোগ, <strong>৩৩৩</strong> নম্বরে ফোনে অভিযোগ, আর কোন বিষয়ে GRS-এ অভিযোগ চলে না।</p>\n<h2>প্রথম ধাপ: পরিষদেই লিখিত অভিযোগ দিন</h2>\n<ul>\n<li>সমস্যাটি আগে <strong>চেয়ারম্যান বা প্রশাসনিক কর্মকর্তা (সচিব)</strong>-এর কাছে লিখিতভাবে জানান। মুখের কথার চেয়ে লিখিত অভিযোগের ওজন বেশি, কারণ পরে প্রমাণ হিসেবে দেখানো যায়।</li>\n<li>অভিযোগপত্রে লিখুন: আপনার নাম, গ্রাম/ওয়ার্ড, মোবাইল নম্বর, কোন সেবা চেয়েছিলেন, কবে আবেদন করেছিলেন, কী সমস্যা হয়েছে এবং আপনি কী প্রতিকার চান।</li>\n<li>জমা দেওয়ার সময় <strong>একটি কপিতে গ্রহণের স্বাক্ষর/সিল ও তারিখ</strong> নিয়ে রাখুন। আবেদনের রসিদ, সনদের কপি, টাকা দেওয়ার প্রমাণ থাকলে সেগুলোর কপি সঙ্গে রাখুন — মূল কাগজ হাতে ছাড়বেন না।</li>\n<li>পরিষদের <strong>নাগরিক সনদ (সিটিজেন চার্টার)</strong>-এ কোন সেবা কত দিনে ও কী শর্তে পাওয়ার কথা, তা দেখে নিন; GRS-এর ওয়েবসাইটেও দপ্তরভিত্তিক সেবা প্রদান প্রতিশ্রুতি দেখা যায়।</li>\n</ul>\n<h2>সাড়া না পেলে: GRS-এ অনলাইন অভিযোগ</h2>\n<p>সরকারি দপ্তরের সেবা নিয়ে অসন্তোষ জানানোর কেন্দ্রীয় অনলাইন প্ল্যাটফর্ম হলো <strong>অভিযোগ প্রতিকার ব্যবস্থা (GRS) — grs.gov.bd</strong>। অফিসিয়াল সাইটের নির্দেশনা অনুযায়ী ধাপগুলো:</p>\n<ol>\n<li><strong>নিবন্ধন:</strong> অভিযোগকারী লগইন পেজের “নিবন্ধন” লিংকে গিয়ে মোবাইল নম্বর, পূর্ণনাম, জাতীয় পরিচয়পত্র / জন্মনিবন্ধন / পাসপোর্ট নম্বর এবং স্থায়ী ও বর্তমান ঠিকানা দিয়ে নিবন্ধন করুন। সফল হলে মোবাইলে SMS-এ <strong>পিন নম্বর</strong> আসবে; একই মোবাইল নম্বর দিয়ে একবারের বেশি নিবন্ধন করা যায় না।</li>\n<li><strong>লগইন ও নতুন অভিযোগ:</strong> ইউজারনেম ও পিন দিয়ে লগইন করে “নতুন অভিযোগ” বাটনে চাপ দিন, অথবা হোমপেজের “অভিযোগ দাখিল” → “নাগরিক অভিযোগ” বেছে নিন।</li>\n<li><strong>ফরম পূরণ:</strong> অভিযোগ-সংশ্লিষ্ট <strong>দপ্তর ও সেবা</strong> নির্বাচন করুন, সেবার আবেদনের তারিখ, অভিযোগের বিষয় ও বর্ণনা লিখুন এবং প্রয়োজনীয় কাগজ <strong>সংযুক্তি</strong> হিসেবে দিন। পাঠানোর আগে প্রিভিউ দেখা ও প্রিন্ট নেওয়া যায়।</li>\n<li><strong>ট্র্যাকিং নম্বর সংরক্ষণ:</strong> অভিযোগ পাঠানো হলে রসিদে <strong>ট্র্যাকিং নম্বর</strong> ও অভিযোগ নিষ্পত্তি কর্মকর্তার (অনিক) তথ্য দেখা যাবে। এই নম্বরটি অবশ্যই লিখে রাখুন — অগ্রগতি জানতে লাগবে।</li>\n</ol>\n<p>অফিসিয়াল নির্দেশনা অনুযায়ী অভিযোগ দাখিলের পর নিষ্পত্তির সময়সীমা <strong>৬০ দিন পর্যন্ত</strong> হতে পারে। নিষ্পত্তি হলে SMS ও ই-মেইলে জানানো হয়। হোমপেজের “অভিযোগের সর্বশেষ অবস্থা” অপশনে মোবাইল নম্বর ও ট্র্যাকিং নম্বর দিয়েও অবস্থা জানা যায়।</p>\n<h2>ফোনে অভিযোগ: ৩৩৩</h2>\n<ul>\n<li>অনলাইনে অভিযোগ করতে না পারলে মোবাইল থেকে <strong>৩৩৩</strong> নম্বরে কল করে সরকারি সেবার তথ্য ও অভিযোগ জানানো যায়; ল্যান্ডফোন বা বিদেশ থেকে নম্বরটি <strong>09666789333</strong> (333.gov.bd অফিসিয়াল সাইট অনুযায়ী)।</li>\n<li>কল করার আগে আবেদনের তারিখ, রসিদ/ট্র্যাকিং নম্বর ও সমস্যার বিবরণ হাতের কাছে রাখুন, যাতে পরিষ্কার করে বলতে পারেন।</li>\n<li>মনে রাখুন: <strong>৯৯৯ জরুরি সেবার</strong> (পুলিশ, ফায়ার, অ্যাম্বুলেন্স) নম্বর — সেবা-সংক্রান্ত অভিযোগের জন্য নয়। দুটি নম্বরের পার্থক্য দেখুন: <a href=\"/blogs/jatiyo-joruri-seba-999-333-niyom/\">জাতীয় জরুরি সেবা ৯৯৯ ও তথ্য সেবা ৩৩৩</a>।</li>\n</ul>\n<h2>নাম গোপন রেখে অভিযোগ করা যায় কি?</h2>\n<p>হ্যাঁ, GRS-এ <strong>অজ্ঞাতনামা হিসেবেও</strong> অভিযোগ দাখিল করা যায় (“অভিযোগ দাখিল” → “অজ্ঞাতনামা হিসেবে অভিযোগ”)। তবে অফিসিয়াল সতর্কবার্তা অনুযায়ী সেক্ষেত্রে <strong>কোনো ট্র্যাকিং নম্বর দেওয়া হয় না</strong>, অভিযোগের অবস্থা জানা যায় না এবং প্রতিকার হতেও পারে, নাও হতে পারে। তাই নিজের সেবার প্রতিকার চাইলে নিবন্ধন করে নামসহ অভিযোগ করাই ভালো।</p>\n<h2>কোন বিষয়ে GRS-এ অভিযোগ গ্রহণযোগ্য নয়</h2>\n<ul>\n<li>ধর্মীয় বিষয়, <strong>কোনো আদালতে বিচারাধীন</strong> বিষয়, তথ্য অধিকার-সংক্রান্ত বিষয়, সরকারি কর্মকর্তা-কর্মচারীদের বিরুদ্ধে বিভাগীয় মামলা, অথবা আইন/বিধিতে <strong>রিভিউ বা আপিলের সুযোগ আছে</strong> এমন বিষয়ে GRS-এ অভিযোগ গ্রহণযোগ্য নয় (অফিসিয়াল নির্দেশনা)।</li>\n<li>ছোটখাটো বিরোধ বা দাবির ক্ষেত্রে <strong>গ্রাম আদালত</strong> একটি পথ হতে পারে: <a href=\"/blogs/gram-adalat-obhijog-korar-niyom/\">গ্রাম আদালতে অভিযোগ করার নিয়ম</a>।</li>\n<li>অভ্যাসগতভাবে <strong>অসত্য বা হয়রানির উদ্দেশ্যে</strong> অভিযোগ প্রমাণিত হলে অভিযোগকারীকে কালো তালিকাভুক্ত করা হতে পারে — তাই তথ্য যাচাই করে, প্রমাণসহ অভিযোগ করুন।</li>\n</ul>\n<h2>সিদ্ধান্তে সন্তুষ্ট না হলে আপিল</h2>\n<ul>\n<li>অভিযোগ নিষ্পত্তির পর গৃহীত ব্যবস্থায় সন্তুষ্ট না হলে GRS-এই <strong>আপিল</strong> করা যায়; আপিল কার্যক্রমের সময়সীমা অফিসিয়াল নির্দেশনায় <strong>৩০ দিন</strong> বলা হয়েছে।</li>\n<li>আপিল কর্মকর্তার সিদ্ধান্তেও সংক্ষুব্ধ হলে মন্ত্রিপরিষদ বিভাগের <strong>অভিযোগ ব্যবস্থাপনা সেল</strong>-এর কাছে পুনরায় আপিলের সুযোগ আছে; সেলের অভিযোগ নিষ্পত্তির সময়সীমা ৯০ দিন ও আপিল নিষ্পত্তির ৩০ দিন বলা হয়েছে।</li>\n<li>পরিষদ পর্যায়ে সমাধান না হলে <strong>উপজেলা প্রশাসনের</strong> কাছেও লিখিতভাবে বিষয়টি জানানো যায়; আগের অভিযোগের কপি ও ট্র্যাকিং নম্বর সঙ্গে দিন। ইউনিয়ন ডিজিটাল সেন্টারের সেবা সম্পর্কে জানতে দেখুন: <a href=\"/blogs/union-digital-center-seba-talika/\">ইউনিয়ন ডিজিটাল সেন্টারের সেবা তালিকা</a>।</li>\n</ul>\n<h2>অভিযোগের আগে যে প্রমাণগুলো গুছিয়ে রাখবেন</h2>\n<ul>\n<li>আবেদনের তারিখ ও রসিদ/ডায়েরি নম্বর (থাকলে), জমা দেওয়া কাগজের কপি।</li>\n<li>কার কাছে, কবে, কী বলা হয়েছে — তারিখসহ সংক্ষিপ্ত নোট।</li>\n<li>টাকা লেনদেনের প্রমাণ (রসিদ ছাড়া টাকা দিলে তা প্রমাণ করা কঠিন — সবসময় রসিদ নিন)।</li>\n<li>GRS ট্র্যাকিং নম্বর ও SMS/ই-মেইলের স্ক্রিনশট।</li>\n</ul>\n<h2>সাধারণ জিজ্ঞাসা (FAQ)</h2>\n<div class=\"blog-faq\">\n<details open><summary>১. ইউনিয়ন পরিষদের সেবা না পেলে প্রথমে কোথায় অভিযোগ করব?</summary><p>প্রথমে চেয়ারম্যান বা প্রশাসনিক কর্মকর্তা (সচিব)-এর কাছে লিখিত অভিযোগ দিন এবং গ্রহণের স্বাক্ষর/সিলসহ কপি রাখুন। সাড়া না পেলে grs.gov.bd-তে অনলাইন অভিযোগ বা ৩৩৩ নম্বরে ফোনে অভিযোগ জানান।</p></details>\n<details><summary>২. GRS-এ অভিযোগ করতে কী কী লাগে?</summary><p>নিবন্ধনের জন্য মোবাইল নম্বর, পূর্ণনাম, জাতীয় পরিচয়পত্র / জন্মনিবন্ধন / পাসপোর্ট নম্বর এবং স্থায়ী ও বর্তমান ঠিকানা লাগে। মোবাইলে SMS-এ পিন আসে; লগইন করে দপ্তর ও সেবা বেছে অভিযোগের বিষয়, বর্ণনা ও সংযুক্তি দিতে হয়।</p></details>\n<details><summary>৩. GRS অভিযোগ নিষ্পত্তিতে কত দিন লাগতে পারে?</summary><p>অফিসিয়াল নির্দেশনা অনুযায়ী অভিযোগ দাখিলের পর নিষ্পত্তির সময়সীমা ৬০ দিন পর্যন্ত। নিষ্পত্তি হলে SMS ও ই-মেইলে জানানো হয়; ট্র্যাকিং নম্বর দিয়ে অবস্থাও জানা যায়।</p></details>\n<details><summary>৪. নাম গোপন রেখে অভিযোগ করা যায় কি?</summary><p>যায়, তবে অজ্ঞাতনামা অভিযোগে ট্র্যাকিং নম্বর দেওয়া হয় না, অবস্থা জানা যায় না এবং প্রতিকার নাও হতে পারে। নিজের সেবার প্রতিকার চাইলে নামসহ নিবন্ধন করে অভিযোগ করা ভালো।</p></details>\n<details><summary>৫. ৯৯৯ আর ৩৩৩-এর মধ্যে পার্থক্য কী?</summary><p>৯৯৯ জাতীয় জরুরি সেবা (পুলিশ, ফায়ার, অ্যাম্বুলেন্স)-এর নম্বর। সরকারি সেবার তথ্য ও অভিযোগের জন্য মোবাইল থেকে ৩৩৩, ল্যান্ডফোন/বিদেশ থেকে 09666789333 নম্বরে কল করা যায়।</p></details>\n</div>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/gram-adalat-obhijog-korar-niyom/\">গ্রাম আদালতে অভিযোগ করার নিয়ম</a></li><li><a href=\"/blogs/jatiyo-joruri-seba-999-333-niyom/\">জাতীয় জরুরি সেবা ৯৯৯ ও তথ্য সেবা ৩৩৩</a></li><li><a href=\"/blogs/union-digital-center-seba-talika/\">ইউনিয়ন ডিজিটাল সেন্টারের সেবা তালিকা</a></li><li><a href=\"/blogs/category/sarkari-seba/\">এই ক্যাটাগরির সব গাইড</a></li></ul>\n<p><em>তথ্যসূত্র: অভিযোগ প্রতিকার ব্যবস্থা (grs.gov.bd) অফিসিয়াল নির্দেশনা, জাতীয় হেল্পলাইন ৩৩৩ (333.gov.bd) ও স্থানীয় সরকার বিভাগ (lgd.gov.bd); ২৩ ডিসেম্বর ২০২৬ যাচাই করা। অভিযোগের চূড়ান্ত নিষ্পত্তি সংশ্লিষ্ট কর্তৃপক্ষের সিদ্ধান্তের ওপর নির্ভর করে — Repdoc শুধু পদ্ধতিটি সহজ করে তুলে ধরেছে।</em></p>\n", "cover_image": "blogs/uploads/137-up-obhijog-cover.webp", "cover_alt": "ইউনিয়ন পরিষদে অভিযোগ গাইডের কভার", "cat": "sarkari-seba", "status": "published", "featured": 0, "meta_title": "ইউনিয়ন পরিষদে অভিযোগ জানানোর নিয়ম | Repdoc", "meta_desc": "ইউনিয়ন পরিষদে সেবা না পেলে লিখিত অভিযোগ, grs.gov.bd-তে GRS অনলাইন অভিযোগ ও ৩৩৩ নম্বরে অভিযোগের ধাপ, ট্র্যাকিং ও আপিলের নিয়ম জানুন।", "official_topic": "up-obhijog", "related_tool_label": "", "related_tool_url": "", "tags": "ইউনিয়ন পরিষদ, অভিযোগ, GRS, অভিযোগ প্রতিকার, ৩৩৩", "related": ["gram-adalat-obhijog-korar-niyom", "jatiyo-joruri-seba-999-333-niyom", "union-digital-center-seba-talika"]}]
+POSTS_JSON;
+$posts = json_decode($postsJson, true);
+if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
+$urls = [];
+foreach ($posts as $p) {
+    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
+    if (empty($p['official_topic'])) unset($p['official_topic']);
+    $p['category_id'] = $catId;
+    $p['published_at'] = date('Y-m-d H:i:s');
+    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
+    $st->execute([$p['slug']]);
+    $existing = (int) ($st->fetchColumn() ?: 0);
+    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
+    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
+    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
+    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
+    foreach ($related as $slug) {
+        $post = blog_post_by_slug($slug, true);
+        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
+        $c = (string) $post['content_html'];
+        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
+        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
+        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
+        if ($pos !== false) {
+            $ulEnd = strpos($c, '</ul>', $pos);
+            if ($ulEnd === false) continue;
+            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
+        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
+        $d = $post; unset($d['cat_slug'], $d['cat_name']);
+        $d['content_html'] = $c;
+        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
+        $saved = blog_admin_save_post($d, (int) $post['id']);
+        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
+        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
+    }
+}
+$urls[] = repdoc_canonical('blogs/category/sarkari-seba/');
+$urls[] = repdoc_canonical('blogs/');
+$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
+echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";

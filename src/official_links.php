@@ -362,6 +362,32 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // GST গুচ্ছ ভর্তি — gstadmission.ac.bd live-verified 2026-12-23.
+            'gst' => [
+                'label_bn' => 'GST গুচ্ছ ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'GST গুচ্ছ ভর্তি পোর্টাল',
+                        'url'      => 'https://gstadmission.ac.bd/',
+                        'note_bn'  => 'গুচ্ছভুক্ত বিশ্ববিদ্যালয়ে ভর্তির অনলাইন আবেদন, বিজ্ঞপ্তি ও গুরুত্বপূর্ণ তারিখ এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'GST ভর্তি প্রসপেক্টাস ২০২৬-২৭',
+                        'url'      => 'https://gstadmission.ac.bd/site/gst-prospectus',
+                        'note_bn'  => 'গুচ্ছভুক্ত বিশ্ববিদ্যালয় ও ভর্তির শর্তসহ অফিসিয়াল প্রসপেক্টাস এখানে পাওয়া যায়।',
+                    ],
+                    [
+                        'label_bn' => 'আবেদন নির্দেশিকা',
+                        'url'      => 'https://gstadmission.ac.bd/site/application-guideline',
+                        'note_bn'  => 'আবেদনের ধাপ, ফি ও পরিশোধের নিয়ম অফিসিয়াল নির্দেশিকায় দেখুন।',
+                    ],
+                    [
+                        'label_bn' => 'ছবি ও সেলফি নির্দেশিকা',
+                        'url'      => 'https://gstadmission.ac.bd/site/photo-guideline',
+                        'note_bn'  => 'আবেদনের ছবি ও সেলফির শর্ত এখানে দেওয়া আছে; বায়োমেট্রিক যাচাইয়ে এগুলো ব্যবহার হবে।',
+                    ],
+                ],
+            ],
             // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16;
             // gsa.teletalk.com.bd ভর্তি পোর্টাল live-verified 2026-12-17.
             'shikkha' => [

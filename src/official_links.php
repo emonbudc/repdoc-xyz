@@ -24,6 +24,22 @@ if (!function_exists('repdoc_official_links_registry')) {
     function repdoc_official_links_registry(): array
     {
         return [
+            // বাংলাদেশ ব্যাংক নিয়োগ — erecruitment.bb.org.bd live-verified 2026-12-23.
+            'bb-niyog' => [
+                'label_bn' => 'বাংলাদেশ ব্যাংক নিয়োগ',
+                'links' => [
+                    [
+                        'label_bn' => 'বাংলাদেশ ব্যাংক e-Recruitment পোর্টাল',
+                        'url'      => 'https://erecruitment.bb.org.bd/',
+                        'note_bn'  => 'বাংলাদেশ ব্যাংকের নিয়োগ বিজ্ঞপ্তি ও অনলাইন আবেদন এখানেই; আবেদনের আগে সংশ্লিষ্ট বিজ্ঞপ্তি পড়ে নিন।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ ব্যাংক (bb.org.bd)',
+                        'url'      => 'https://www.bb.org.bd',
+                        'note_bn'  => 'বাংলাদেশের কেন্দ্রীয় ব্যাংকের অফিসিয়াল ওয়েবসাইট; নিয়োগসংক্রান্ত নোটিশ এখানেও প্রকাশিত হতে পারে।',
+                    ],
+                ],
+            ],
             // চাকরি ও যোগদান — সব URL live-verified HTTP 200
             // 2026-12-12 (curl). dpe.gov.bd সেদিন সাড়া দেয়নি, বাদ।
             'chakri' => [

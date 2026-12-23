@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+/** ONE-TIME seed — daily17 slot 12:00 google sheets dokaner hishab 2026-12-23. Token-guarded; stub after run. */
+if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1223-slot12') { http_response_code(404); exit('Not found'); }
+require_once dirname(__DIR__) . '/src/bootstrap.php';
+require_once dirname(__DIR__) . '/src/blog.php';
+if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
+if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
+if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
+blog_ensure_tables();
+$db = repdoc_db();
+if (!$db) { echo "NO DB\n"; exit; }
+$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
+$st->execute(['tips']);
+$catId = (int) ($st->fetchColumn() ?: 0);
+echo "category tips id=$catId\n";
+if ($catId === 0) exit;
+$postsJson = <<<'POSTS_JSON'
+[{"slug": "google-sheets-dokaner-hishab-tutorial", "title": "Google Sheets দিয়ে দোকানের বাকি-হিসাব রাখার টিউটোরিয়াল: ফর্মুলা, ব্যাকআপ ও অফলাইন", "excerpt": "মোবাইলে Google Sheets-এ দোকানের বাকি-জমার টেবিল বানানো, SUMIF ফর্মুলায় কার কত পাওনা বের করা, নাম/তারিখ দিয়ে খোঁজা, ব্যাকআপ ও শেয়ার এবং অফলাইন ব্যবহারের সীমাবদ্ধতা।", "content_html": "<p>খাতায় বাকির হিসাব লিখতে গিয়ে পাতা হারানো, যোগে ভুল বা কার কত বাকি তা খুঁজে না পাওয়ার সমস্যায় পড়েন অনেক দোকানদার। <strong>Google Sheets</strong> দিয়ে মোবাইলেই বাকি-জমার হিসাব রাখা যায় — প্রতিটি লেনদেন আলাদা সারিতে লিখলে <strong>ফর্মুলা নিজে যোগ-বিয়োগ করে</strong> কার কত পাওনা তা দেখিয়ে দেয়। এই টিউটোরিয়ালে মোবাইলে টেবিল বানানো, বাকি-জমার ফর্মুলা, তারিখ/নাম দিয়ে খোঁজা, ব্যাকআপ ও শেয়ার এবং ইন্টারনেট ছাড়া ব্যবহারের সীমাবদ্ধতা ধাপে ধাপে সাজানো হয়েছে।</p>\n<h2>শুরু করার আগে যা লাগবে</h2>\n<ul>\n<li>একটি <strong>Google অ্যাকাউন্ট</strong> (Gmail) এবং মোবাইলে <strong>Google Sheets অ্যাপ</strong> অথবা কম্পিউটারে ব্রাউজারে sheets.google.com।</li>\n<li>প্রথমবার ফাইল বানানো ও সেটিংসের জন্য <strong>ইন্টারনেট সংযোগ</strong> লাগবে; পরে অফলাইন সেটিং চালু করলে সীমিতভাবে অফলাইনেও কাজ করা যায় (নিচে দেখুন)।</li>\n<li>ক্রেতার নাম, মোবাইল নম্বর ও বাকির অঙ্ক অন্যের ব্যক্তিগত তথ্য — ফাইলটি <strong>কার সঙ্গে শেয়ার করছেন</strong> সে বিষয়ে সতর্ক থাকুন, পাবলিক লিংক করে রাখবেন না।</li>\n</ul>\n<h2>ধাপ ১: মোবাইলে হিসাবের টেবিল বানান</h2>\n<ol>\n<li>Sheets অ্যাপ খুলুন → <strong>+ (নতুন)</strong> → <strong>New spreadsheet</strong>। ফাইলের নাম দিন যেমন <strong>দোকানের বাকি হিসাব ২০২৬</strong>।</li>\n<li>প্রথম সারিতে (Row 1) কলামের শিরোনাম লিখুন: <strong>A1 তারিখ, B1 ক্রেতার নাম, C1 মোবাইল, D1 বিবরণ, E1 বাকি (টাকা), F1 জমা (টাকা)</strong>।</li>\n<li>এরপর থেকে প্রতিটি লেনদেন <strong>একটি করে সারিতে</strong> লিখুন। বাকি দিলে E কলামে অঙ্ক, টাকা পেলে F কলামে অঙ্ক — একই সারিতে দুটোই নয়।</li>\n<li>টাকার ঘরে শুধু <strong>সংখ্যা</strong> লিখুন (যেমন 500), সঙ্গে ৳ বা কমা জুড়ে দিলে ফর্মুলা সংখ্যা হিসেবে নাও ধরতে পারে। তারিখ একই ফরম্যাটে লিখুন যাতে পরে সাজানো/খোঁজা যায়।</li>\n<li>ক্রেতার নাম প্রতিবার <strong>হুবহু একই বানানে</strong> লিখুন — “রহিম” ও “রহিম উদ্দিন” আলাদা নাম হিসেবে গণনা হবে, ফর্মুলার যোগ মিলবে না।</li>\n</ol>\n<h2>ধাপ ২: কার কত বাকি — ফর্মুলা দিয়ে বের করুন</h2>\n<p>আলাদা একটি জায়গায় (যেমন H1 থেকে) সারসংক্ষেপ বানান: <strong>H1 ক্রেতা, I1 মোট বাকি, J1 মোট জমা, K1 পাওনা</strong>। H2 ঘরে একজন ক্রেতার নাম লিখে নিচের ফর্মুলাগুলো বসান:</p>\n<ul>\n<li><strong>মোট বাকি (I2):</strong> <code>=SUMIF($B$2:$B,$H2,$E$2:$E)</code></li>\n<li><strong>মোট জমা (J2):</strong> <code>=SUMIF($B$2:$B,$H2,$F$2:$F)</code></li>\n<li><strong>বর্তমান পাওনা (K2):</strong> <code>=I2-J2</code></li>\n</ul>\n<p>Google-এর অফিসিয়াল হেল্প অনুযায়ী <strong>SUMIF(range, criterion, [sum_range])</strong> শর্ত মিলিয়ে যোগ করে — এখানে শর্ত হলো ক্রেতার নাম, যোগ হচ্ছে বাকি/জমার কলাম। H কলামে একে একে সব ক্রেতার নাম লিখে ফর্মুলাগুলো নিচের সারিগুলোতে কপি করলেই প্রত্যেকের পাওনা এক নজরে দেখা যাবে। পুরো দোকানের মোট বাকি দেখতে ব্যবহার করুন <code>=SUM(E2:E)</code> এবং মোট জমা <code>=SUM(F2:F)</code>।</p>\n<h2>ধাপ ৩: নাম বা তারিখ দিয়ে খুঁজুন</h2>\n<ul>\n<li>নির্দিষ্ট ক্রেতার সব লেনদেন দেখতে Sheets-এর <strong>Find (খুঁজুন)</strong> অপশনে নাম লিখে খুঁজুন, অথবা কলামের শিরোনামে <strong>Filter</strong> চালু করে নাম/তারিখ অনুযায়ী ছেঁকে নিন।</li>\n<li>মাস শেষে হিসাব মেলাতে তারিখের কলাম ধরে <strong>Sort</strong> করে নিলে লেনদেন ধারাবাহিকভাবে সাজানো থাকবে।</li>\n<li>ভুল এন্ট্রি হলে সারিটি মুছে না ফেলে <strong>সংশোধনী এন্ট্রি</strong> (বিপরীত অঙ্ক) লিখে রাখা ভালো — তাহলে হিসাবের ধারাবাহিকতা থাকে।</li>\n</ul>\n<h2>ধাপ ৪: ব্যাকআপ ও শেয়ার করার নিয়ম</h2>\n<ul>\n<li>Sheets ফাইল Google Drive-এ থাকে এবং ইন্টারনেট থাকলে পরিবর্তন <strong>স্বয়ংক্রিয়ভাবে সেভ</strong> হয় — আলাদা করে Save চাপতে হয় না। তবু মাসে একবার ফাইলের <strong>কপি বানিয়ে</strong> (Make a copy) বা Excel/PDF হিসেবে ডাউনলোড করে আলাদা জায়গায় রেখে দিন, যাতে ভুলে মুছে গেলেও হিসাব থাকে।</li>\n<li>কর্মচারীকে দেখাতে হলে <strong>Share</strong> থেকে নির্দিষ্ট ব্যক্তির ইমেইলে <strong>Viewer</strong> (শুধু দেখা) বা প্রয়োজনে <strong>Editor</strong> (বদলানো) অনুমতি দিন। “লিংক থাকলেই যে কেউ” ধরনের পাবলিক শেয়ার করবেন না — ক্রেতাদের বাকির তথ্য সবার হাতে যাওয়া উচিত নয়। শেয়ারিং অনুমতির বিস্তারিত: <a href=\"/blogs/google-drive-file-share-link-permission-niyom/\">Google Drive ফাইল শেয়ার ও লিংক পারমিশন</a>।</li>\n<li>Google অ্যাকাউন্টের পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না এবং অ্যাকাউন্টে <strong>2-Step Verification</strong> চালু রাখুন — দোকানের হিসাব ওই অ্যাকাউন্টেই থাকবে।</li>\n</ul>\n<h2>ইন্টারনেট ছাড়া ব্যবহার: সীমাবদ্ধতা জানুন</h2>\n<ul>\n<li>Google-এর অফিসিয়াল হেল্প অনুযায়ী অফলাইনে Sheets ব্যবহার করতে হলে <strong>আগে থেকে ইন্টারনেট থাকা অবস্থায়</strong> অফলাইন অ্যাক্সেস চালু করতে হয়। কম্পিউটারে Chrome/Edge ব্রাউজার ও Google Docs Offline এক্সটেনশন লাগে, প্রাইভেট ব্রাউজিংয়ে অফলাইন কাজ করে না; মোবাইলে Sheets/Drive অ্যাপে ফাইলের <strong>Make available offline</strong> চালু করে রাখতে হয়।</li>\n<li>অফলাইনে লেখা পরিবর্তন ফোনেই থাকে — <strong>ইন্টারনেট ফিরলে তবেই</strong> Drive-এ সিঙ্ক হয়। সিঙ্ক হওয়ার আগে ফোন হারালে বা অ্যাপের ডেটা মুছলে ওই এন্ট্রি হারাতে পারে।</li>\n<li>তাই বাজারে/ডেলিভারিতে অফলাইনে এন্ট্রি দিলে দোকানে ফিরে ইন্টারনেটে <strong>সিঙ্ক হয়েছে কি না যাচাই</strong> করে নিন।</li>\n</ul>\n<h2>সাধারণ ভুল যেগুলো এড়াবেন</h2>\n<ul>\n<li>একই ক্রেতার নাম <strong>ভিন্ন বানানে</strong> লেখা — SUMIF আলাদা ধরে যোগ ভাগ করে ফেলবে।</li>\n<li>টাকার ঘরে <strong>লেখা (text)</strong> হিসেবে সংখ্যা রাখা — ফর্মুলায় যোগ হবে না।</li>\n<li>পুরোনো সারি <strong>মুছে ফেলা</strong> — পরে বিতর্ক হলে প্রমাণ থাকে না; সংশোধনী এন্ট্রি দিন।</li>\n<li>ফাইল <strong>পাবলিক লিংক</strong> করে শেয়ার করা — ক্রেতার তথ্য ফাঁসের ঝুঁকি।</li>\n</ul>\n<p>বাংলায় টাইপিংয়ে সমস্যা হলে দেখুন: <a href=\"/blogs/google-docs-bangla-typing-tutorial/\">Google Docs-এ বাংলা টাইপিং টিউটোরিয়াল</a>; দোকানের পোস্টার বানাতে: <a href=\"/blogs/canva-diye-dokaner-poster-banano/\">Canva দিয়ে দোকানের পোস্টার বানানো</a>।</p>\n<h2>সাধারণ জিজ্ঞাসা (FAQ)</h2>\n<div class=\"blog-faq\">\n<details open><summary>১. Google Sheets দিয়ে দোকানের বাকি হিসাব রাখা যাবে কি?</summary><p>যাবে। প্রতিটি লেনদেন আলাদা সারিতে তারিখ, ক্রেতার নাম, বাকি ও জমার অঙ্ক লিখে SUMIF ফর্মুলা দিয়ে প্রত্যেক ক্রেতার মোট বাকি, মোট জমা ও বর্তমান পাওনা বের করা যায়।</p></details>\n<details><summary>২. একজন ক্রেতার মোট বাকি বের করার ফর্মুলা কী?</summary><p>ক্রেতার নাম H2 ঘরে থাকলে মোট বাকি =SUMIF($B$2:$B,$H2,$E$2:$E) এবং মোট জমা =SUMIF($B$2:$B,$H2,$F$2:$F); পাওনা হলো দুটির বিয়োগফল। নামের বানান সব সারিতে হুবহু এক রাখতে হবে।</p></details>\n<details><summary>৩. ইন্টারনেট ছাড়া কি Sheets-এ হিসাব লেখা যাবে?</summary><p>আগে থেকে অফলাইন অ্যাক্সেস চালু করে রাখলে যাবে — মোবাইলে ফাইলের Make available offline চালু করতে হয়, কম্পিউটারে Chrome/Edge ও Google Docs Offline এক্সটেনশন লাগে। অফলাইনের পরিবর্তন ইন্টারনেট ফিরলে সিঙ্ক হয়।</p></details>\n<details><summary>৪. হিসাবের ফাইল কর্মচারীর সঙ্গে কীভাবে শেয়ার করব?</summary><p>Share অপশন থেকে নির্দিষ্ট ব্যক্তির ইমেইলে Viewer বা প্রয়োজনে Editor অনুমতি দিন। পাবলিক লিংক শেয়ার করবেন না, কারণ এতে ক্রেতাদের বাকির তথ্য থাকে।</p></details>\n<details><summary>৫. ভুল এন্ট্রি হলে কী করব?</summary><p>সারিটি মুছে না ফেলে বিপরীত অঙ্কের সংশোধনী এন্ট্রি লিখুন এবং বিবরণে কারণ উল্লেখ করুন। এতে হিসাবের ধারাবাহিকতা ও প্রমাণ দুটোই থাকে। মাসে একবার ফাইলের কপি বা ডাউনলোড ব্যাকআপও রেখে দিন।</p></details>\n</div>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/google-docs-bangla-typing-tutorial/\">Google Docs-এ বাংলা টাইপিং টিউটোরিয়াল</a></li><li><a href=\"/blogs/google-drive-file-share-link-permission-niyom/\">Google Drive ফাইল শেয়ার ও লিংক পারমিশন</a></li><li><a href=\"/blogs/canva-diye-dokaner-poster-banano/\">Canva দিয়ে দোকানের পোস্টার বানানো</a></li><li><a href=\"/blogs/category/tips/\">এই ক্যাটাগরির সব গাইড</a></li></ul>\n<p><em>তথ্যসূত্র: Google Docs Editors Help — SUMIF ফাংশন (support.google.com/docs/answer/3093583) ও “Work on Google Docs, Sheets and Slides offline” (support.google.com/docs/answer/6388102); ২৩ ডিসেম্বর ২০২৬ যাচাই করা। অ্যাপের মেনুর নাম সংস্করণভেদে সামান্য বদলাতে পারে।</em></p>\n", "cover_image": "blogs/uploads/139-google-sheets-hishab-cover.webp", "cover_alt": "দোকানের বাকি হিসাব গাইডের কভার", "cat": "tips", "status": "published", "featured": 0, "meta_title": "Google Sheets দিয়ে দোকানের বাকি হিসাব | Repdoc", "meta_desc": "Google Sheets-এ দোকানের বাকি-জমার হিসাব রাখুন: টেবিল বানানো, SUMIF ফর্মুলায় পাওনা বের করা, ব্যাকআপ, শেয়ার ও অফলাইন নিয়ম জানুন।", "official_topic": "", "related_tool_label": "", "related_tool_url": "", "tags": "Google Sheets, দোকানের হিসাব, বাকি হিসাব, SUMIF, টিউটোরিয়াল", "related": ["google-docs-bangla-typing-tutorial", "google-drive-file-share-link-permission-niyom", "canva-diye-dokaner-poster-banano"]}]
+POSTS_JSON;
+$posts = json_decode($postsJson, true);
+if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
+$urls = [];
+foreach ($posts as $p) {
+    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
+    if (empty($p['official_topic'])) unset($p['official_topic']);
+    $p['category_id'] = $catId;
+    $p['published_at'] = date('Y-m-d H:i:s');
+    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
+    $st->execute([$p['slug']]);
+    $existing = (int) ($st->fetchColumn() ?: 0);
+    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
+    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
+    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
+    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
+    foreach ($related as $slug) {
+        $post = blog_post_by_slug($slug, true);
+        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
+        $c = (string) $post['content_html'];
+        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
+        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
+        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
+        if ($pos !== false) {
+            $ulEnd = strpos($c, '</ul>', $pos);
+            if ($ulEnd === false) continue;
+            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
+        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
+        $d = $post; unset($d['cat_slug'], $d['cat_name']);
+        $d['content_html'] = $c;
+        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
+        $saved = blog_admin_save_post($d, (int) $post['id']);
+        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
+        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
+    }
+}
+$urls[] = repdoc_canonical('blogs/category/tips/');
+$urls[] = repdoc_canonical('blogs/');
+$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
+echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";

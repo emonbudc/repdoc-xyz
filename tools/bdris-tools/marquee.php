@@ -10,7 +10,7 @@
  * every BDRIS Tools page. Class names are bt- prefixed so they can
  * never collide with a page's own styles.
  */
-$btMarqueeText = "সুখবর: BDRIS Tools-এ নতুন সুবিধা — এখন জন্ম ও সংশোধন আবেদনের 'আবেদন কপি' ডাউনলোড করা যাবে। সংরক্ষিত আবেদন পেজে গিয়ে আপনার আবেদনের কপি প্রিন্ট বা PDF আকারে সংগ্রহ করুন। — কর্তৃপক্ষ";
+$btMarqueeText = "জরুরি বিজ্ঞপ্তি: সরকারি BDRIS সেবা এখন শনিবার–বৃহস্পতিবার সকাল ৯টা–রাত ৯টা পর্যন্ত চালু, শুক্রবার বন্ধ। বন্ধের সময় আবেদন পাঠানো যাবে না, তবে খসড়া ছবিসহ তৈরি করে রাখা যাবে — সেবা খুললেই পাঠাতে পারবেন। — কর্তৃপক্ষ";
 ?>
 <style>
 .bt-notice-marquee{background:#0e6b2e;color:#fff;overflow:hidden;padding:9px 0;font-size:.95rem;font-weight:600;line-height:1.5;position:relative;z-index:60;font-family:'Anek Bangla','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',sans-serif}

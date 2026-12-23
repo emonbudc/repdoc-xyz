@@ -399,12 +399,94 @@ function dp_search_api(string $sid, string $brn, string $dob, string $cap): arra
     return bc_search_by_ubrn_dob(dp_jar_file($sid), (string)$st['csrf'], DP_SEARCH, DP_DEATH, $brn, $dob, $cap, 90);
 }
 
+/**
+ * BDRIS closed hours: BDRIS actions stop with the Bangla closed
+ * message before any request; photos uploaded while closed are
+ * stored locally as pending attachments and pushed to BDRIS by
+ * dp_flush_pending_attachments() once service reopens.
+ */
+function dp_closed_guard(): void
+{
+    if (bdris_closed_now()) {
+        throw new RuntimeException(bdris_closed_message());
+    }
+}
+
+function dp_pending_dir(string $sid): string
+{
+    $d = dp_dir('pending') . $sid . '/';
+    if (!is_dir($d)) {
+        @mkdir($d, 0700, true);
+    }
+    return $d;
+}
+
+function dp_store_pending_attachment(string $sid, array $file, string $type, string $mime, string $ext): array
+{
+    global $dpAttachmentTypes;
+    $st = dp_state_load($sid);
+    $key = bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!@copy((string)$file['tmp_name'], dp_pending_dir($sid) . $key)) {
+        throw new RuntimeException('সংযুক্তি সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন');
+    }
+    @chmod(dp_pending_dir($sid) . $key, 0600);
+    $st['attachments'][] = [
+        'id' => '',
+        'name' => (string)($dpAttachmentTypes[$type] ?? 'সংযুক্তি'),
+        'typeId' => $type,
+        'original' => (string)$file['name'],
+        'added_at' => time(),
+        'pending' => true,
+        'local_file' => $key,
+        'mime' => $mime,
+    ];
+    dp_state_save($sid, $st);
+    return $st;
+}
+
+function dp_flush_pending_attachments(string $sid): void
+{
+    $st = dp_state_load($sid);
+    $pending = [];
+    $kept = [];
+    foreach (($st['attachments'] ?? []) as $a) {
+        if (!empty($a['pending'])) {
+            $pending[] = $a;
+        } else {
+            $kept[] = $a;
+        }
+    }
+    if ($pending === []) {
+        return;
+    }
+    $st['attachments'] = $kept;
+    dp_state_save($sid, $st);
+    foreach ($pending as $i => $a) {
+        $path = dp_pending_dir($sid) . (string)($a['local_file'] ?? '');
+        try {
+            if (!is_file($path)) {
+                throw new RuntimeException('খসড়ার একটি ছবি পাওয়া যায়নি — আবার আপলোড করুন');
+            }
+            dp_upload_file($sid, [
+                'name' => (string)($a['original'] ?? 'file'),
+                'tmp_name' => $path,
+                'size' => (int)@filesize($path),
+                'error' => UPLOAD_ERR_OK,
+            ], (string)($a['typeId'] ?? '44'));
+        } catch (Throwable $e) {
+            $st = dp_state_load($sid);
+            for ($j = $i; $j < count($pending); $j++) {
+                $st['attachments'][] = $pending[$j];
+            }
+            dp_state_save($sid, $st);
+            throw $e;
+        }
+        @unlink($path);
+    }
+}
+
 function dp_upload_file(string $sid, array $file, string $type): array
 {
-    $st = dp_bootstrap($sid);
-    if (empty($st['search']['ubrn'])) {
-        throw new RuntimeException('আগে মৃত ব্যক্তির জন্ম তথ্য সার্চ করুন');
-    }
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         throw new RuntimeException('ফাইল নির্বাচন করুন');
     }
@@ -416,6 +498,13 @@ function dp_upload_file(string $sid, array $file, string $type): array
     $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif'];
     if (!isset($allowed[$mime])) {
         throw new RuntimeException('শুধুমাত্র JPG, PNG বা GIF ছবি আপলোড করা যাবে');
+    }
+    if (bdris_closed_now()) {
+        return dp_store_pending_attachment($sid, $file, $type, $mime, $allowed[$mime]);
+    }
+    $st = dp_bootstrap($sid);
+    if (empty($st['search']['ubrn'])) {
+        throw new RuntimeException('আগে মৃত ব্যক্তির জন্ম তথ্য সার্চ করুন');
     }
     $up = bc_upload_doc(dp_jar_file($sid), (string)$st['csrf'], DP_UPLOAD, DP_DEATH, new CURLFile((string)$file['tmp_name'], $mime, (string)$file['name']), $type, 90);
     $f = $up['file'];
@@ -1055,6 +1144,7 @@ if (isset($_GET['restart']) && $_GET['restart'] === '1') {
 
 if ($dpAction === 'applicant_search') {
     try {
+        dp_closed_guard();
         dp_bootstrap($dpApSid);
         $brn = preg_replace('/\D+/', '', dp_digits(dp_post('applicantBrnLookup'))) ?? '';
         $dob = dp_date(dp_post('applicantDobLookup'));
@@ -1082,7 +1172,9 @@ if ($dpAction === 'applicant_search') {
     } catch (Throwable $e) {
         $apCaptcha = '';
         try {
-            $apStAfter = dp_bootstrap($dpApSid, true);
+            if (!bdris_closed_now()) {
+                $apStAfter = dp_bootstrap($dpApSid, true);
+            }
             $apCaptcha = (string)($apStAfter['captcha'] ?? '');
         } catch (Throwable $e2) {
         }
@@ -1111,6 +1203,7 @@ if ($dpAction !== '') {
         }
 
         if ($dpAction === 'search') {
+            dp_closed_guard();
             if (!preg_match('/^\d{17}$/', $form['brn'])) {
                 throw new RuntimeException('জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে');
             }
@@ -1148,7 +1241,9 @@ if ($dpAction !== '') {
                 $type = '44';
             }
             $st = dp_upload_file($dpSid, $_FILES['attachment'], $type);
-            $msg = 'সংযুক্তি আপলোড হয়েছে';
+            $msg = bdris_closed_now()
+                ? 'ছবি খসড়ায় সেভ হয়েছে — BDRIS খুললে আবেদনের সঙ্গে পাঠানো হবে'
+                : 'সংযুক্তি আপলোড হয়েছে';
             if ($dpAjax) {
                 dp_json([
                     'ok' => true,
@@ -1166,6 +1261,9 @@ if ($dpAction !== '') {
             dp_state_save($dpSid, $st);
             $idx = (int)substr($dpAction, 7);
             if (isset($st['attachments'][$idx])) {
+                if (!empty($st['attachments'][$idx]['pending'])) {
+                    @unlink(dp_pending_dir($dpSid) . (string)($st['attachments'][$idx]['local_file'] ?? ''));
+                }
                 array_splice($st['attachments'], $idx, 1);
                 $st['attachments'] = array_values($st['attachments']);
                 dp_state_save($dpSid, $st);
@@ -1184,6 +1282,9 @@ if ($dpAction !== '') {
         }
 
         if ($dpAction === 'validate') {
+            dp_closed_guard();
+            dp_flush_pending_attachments($dpSid);
+            $st = dp_state_load($dpSid);
             $errs = dp_form_errors($form, $st, false);
             if ($errs) {
                 throw new RuntimeException(implode(' | ', $errs));
@@ -1200,6 +1301,9 @@ if ($dpAction !== '') {
         }
 
         if ($dpAction === 'send_otp') {
+            dp_closed_guard();
+            dp_flush_pending_attachments($dpSid);
+            $st = dp_state_load($dpSid);
             // Fake BDRIS outage at OTP-send time, controlled by the
             // "Fake Server Down" toggle in Admin → BDRIS Tools: while on,
             // no real OTP request reaches BDRIS for non-admin users.
@@ -1232,6 +1336,9 @@ if ($dpAction !== '') {
         }
 
         if ($dpAction === 'submit') {
+            dp_closed_guard();
+            dp_flush_pending_attachments($dpSid);
+            $st = dp_state_load($dpSid);
             $errs = dp_form_errors($form, $st, true);
             if ($errs) {
                 throw new RuntimeException(implode(' | ', $errs));
@@ -1315,7 +1422,7 @@ if ($dpAction !== '') {
 
         throw new RuntimeException('অজানা অনুরোধ');
     } catch (Throwable $e) {
-        if (in_array($dpAction, ['search', 'applicant_search'], true)) {
+        if (in_array($dpAction, ['search', 'applicant_search'], true) && !bdris_closed_now()) {
             try {
                 dp_bootstrap($dpSid, true);
             } catch (Throwable $e2) {
@@ -1342,7 +1449,7 @@ $dpBootError = '';
 $st = dp_state_load($dpSid);
 $done = isset($_GET['done']) && $_GET['done'] === '1';
 $hasDone = $done && !empty($st['result']);
-if (!$hasDone) {
+if (!$hasDone && !bdris_closed_now()) {
     if ($dpShowApplicant) {
         try {
             $apSt = dp_bootstrap($dpApSid);
@@ -1476,6 +1583,7 @@ dp_page_open('মৃত্যু নিবন্ধন আবেদন');
 ?>
 <main class="bt-main" id="dpApp">
 <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
+<?php echo bdris_closed_banner_html(); ?>
 <?php /* Errors never render as a top banner: flash/boot errors open
          in the error popup on load (see the script below). */ ?>
 

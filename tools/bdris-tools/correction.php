@@ -1092,12 +1092,95 @@ function cp_search_api(string $sid, string $brn, string $dob, string $cap): arra
     return bc_search_by_ubrn_dob(cp_jar_file($sid), (string)$st['csrf'], CP_SEARCH, CP_CORR, $brn, $dob, $cap, 90);
 }
 
+/**
+ * BDRIS closed hours: BDRIS actions stop with the Bangla closed
+ * message before any request; photos uploaded while closed are
+ * stored locally as pending attachments and pushed to BDRIS by
+ * cp_flush_pending_attachments() once service reopens.
+ */
+function cp_closed_guard(): void
+{
+    if (bdris_closed_now()) {
+        throw new RuntimeException(bdris_closed_message());
+    }
+}
+
+function cp_pending_dir(string $sid): string
+{
+    $d = cp_dir('pending') . $sid . '/';
+    if (!is_dir($d)) {
+        @mkdir($d, 0700, true);
+    }
+    return $d;
+}
+
+function cp_store_pending_attachment(string $sid, array $file, string $type, string $mime, string $ext): array
+{
+    global $cpAttachmentTypes;
+    $st = cp_state_load($sid);
+    $key = bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!@copy((string)$file['tmp_name'], cp_pending_dir($sid) . $key)) {
+        throw new RuntimeException('সংযুক্তি সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন');
+    }
+    @chmod(cp_pending_dir($sid) . $key, 0600);
+    $st['attachments'][] = [
+        'id' => '',
+        'name' => (string)($cpAttachmentTypes[$type] ?? 'সংযুক্তি'),
+        'typeId' => $type,
+        'original' => (string)$file['name'],
+        'added_at' => time(),
+        'pending' => true,
+        'local_file' => $key,
+        'mime' => $mime,
+    ];
+    cp_state_save($sid, $st);
+    return $st;
+}
+
+function cp_flush_pending_attachments(string $sid): void
+{
+    $st = cp_state_load($sid);
+    $pending = [];
+    $kept = [];
+    foreach (($st['attachments'] ?? []) as $a) {
+        if (!empty($a['pending'])) {
+            $pending[] = $a;
+        } else {
+            $kept[] = $a;
+        }
+    }
+    if ($pending === []) {
+        return;
+    }
+    $st['attachments'] = $kept;
+    cp_state_save($sid, $st);
+    foreach ($pending as $i => $a) {
+        $path = cp_pending_dir($sid) . (string)($a['local_file'] ?? '');
+        try {
+            if (!is_file($path)) {
+                throw new RuntimeException('খসড়ার একটি ছবি পাওয়া যায়নি — আবার আপলোড করুন');
+            }
+            cp_upload_file($sid, [
+                'name' => (string)($a['original'] ?? 'file'),
+                'tmp_name' => $path,
+                'size' => (int)@filesize($path),
+                'error' => UPLOAD_ERR_OK,
+            ], (string)($a['typeId'] ?? '44'));
+        } catch (Throwable $e) {
+            // Keep this and the remaining photos pending for retry.
+            $st = cp_state_load($sid);
+            for ($j = $i; $j < count($pending); $j++) {
+                $st['attachments'][] = $pending[$j];
+            }
+            cp_state_save($sid, $st);
+            throw $e;
+        }
+        @unlink($path);
+    }
+}
+
 function cp_upload_file(string $sid, array $file, string $type): array
 {
-    $st = cp_bootstrap($sid);
-    if (empty($st['search']['ubrn'])) {
-        throw new RuntimeException('আগে জন্ম তথ্য সার্চ করুন');
-    }
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         throw new RuntimeException('ফাইল নির্বাচন করুন');
     }
@@ -1114,6 +1197,13 @@ function cp_upload_file(string $sid, array $file, string $type): array
     ];
     if (!isset($allowed[$mime])) {
         throw new RuntimeException('শুধুমাত্র JPG, PNG, GIF বা PDF ফাইল আপলোড করা যাবে');
+    }
+    if (bdris_closed_now()) {
+        return cp_store_pending_attachment($sid, $file, $type, $mime, $allowed[$mime]);
+    }
+    $st = cp_bootstrap($sid);
+    if (empty($st['search']['ubrn'])) {
+        throw new RuntimeException('আগে জন্ম তথ্য সার্চ করুন');
     }
     // Upload with ONE silent session renewal + retry: the correction
     // state can be hours old (a search restored from disk), and by
@@ -2318,6 +2408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($cpAction === 'refresh_captcha') {
+            cp_closed_guard();
             // Fresh captcha for a new/other-record search (also the
             // non-destructive retry when the captcha failed to load).
             // Bootstrapping rotates csrf + captcha and clears the old
@@ -2331,6 +2422,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($cpAction === 'search') {
+            cp_closed_guard();
             $errs = [];
             if (strlen((string)$f['brn']) !== 17) {
                 $errs[] = 'জন্ম নিবন্ধন নম্বর ১৭ ডিজিটের হতে হবে';
@@ -2406,7 +2498,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st['form'] = cp_form_state($f);
             cp_state_save($cpSid, $st);
             $st = cp_upload_file($cpSid, $_FILES['attachmentFile'], (string)$f['attachmentType']);
-            $message = 'সংযুক্তি আপলোড হয়েছে';
+            $message = bdris_closed_now()
+                ? 'ছবি খসড়ায় সেভ হয়েছে — BDRIS খুললে আবেদনের সঙ্গে পাঠানো হবে'
+                : 'সংযুক্তি আপলোড হয়েছে';
             if (!$cpAjax) {
                 cp_flash('success', $message);
             }
@@ -2446,6 +2540,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             cp_state_save($cpSid, $st);
             $idx = (int)substr($cpAction, 7);
             if (isset($st['attachments'][$idx])) {
+                if (!empty($st['attachments'][$idx]['pending'])) {
+                    @unlink(cp_pending_dir($cpSid) . (string)($st['attachments'][$idx]['local_file'] ?? ''));
+                }
                 array_splice($st['attachments'], $idx, 1);
                 $st['attachments'] = array_values($st['attachments']);
                 cp_state_save($cpSid, $st);
@@ -2466,6 +2563,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($cpAction === 'validate') {
+            cp_closed_guard();
+            cp_flush_pending_attachments($cpSid);
+            $st = cp_state_load($cpSid);
             $errs = cp_form_errors($f, $st, false);
             if ($errs) {
                 $cpLastFieldErrors = cp_form_field_errors($f, $st, false);
@@ -2485,6 +2585,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($cpAction === 'send_otp') {
+            cp_closed_guard();
+            cp_flush_pending_attachments($cpSid);
+            $st = cp_state_load($cpSid);
             // Fake BDRIS outage at OTP-send time, controlled by the
             // "Fake Server Down" toggle in Admin → BDRIS Tools: while on,
             // no real OTP request reaches BDRIS for non-admin users.
@@ -2520,6 +2623,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($cpAction === 'submit') {
+            cp_closed_guard();
+            cp_flush_pending_attachments($cpSid);
+            $st = cp_state_load($cpSid);
             $errs = cp_form_errors($f, $st, true);
             if ($errs) {
                 $cpLastFieldErrors = cp_form_field_errors($f, $st, true);
@@ -2607,7 +2713,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         throw new RuntimeException('অজানা অনুরোধ');
     } catch (Throwable $e) {
-        if ($cpAction === 'search') {
+        if ($cpAction === 'search' && !bdris_closed_now()) {
             try {
                 cp_bootstrap($cpSid, true);
             } catch (Throwable $e2) {
@@ -2994,10 +3100,14 @@ if (isset($_GET['done'])) {
     exit;
 }
 
-try {
-    $st = cp_bootstrap($cpSid);
-} catch (Throwable $e) {
-    $cpBootError = $e->getMessage();
+if (bdris_closed_now()) {
+    $st = cp_state_load($cpSid);
+} else {
+    try {
+        $st = cp_bootstrap($cpSid);
+    } catch (Throwable $e) {
+        $cpBootError = $e->getMessage();
+    }
 }
 
 $form = array_replace($cpDefaults, is_array($st['form'] ?? null) ? $st['form'] : []);
@@ -3054,6 +3164,7 @@ cp_extra_styles();
 ?>
 <main class="bt-main" id="cpApp" data-has-search="<?php echo $hasSearch ? '1' : '0'; ?>" data-claude-draft-id="<?php echo $cpClaudeDraftId; ?>"<?php if (is_array($cpClaudeNotice)) { ?> data-claude-filled="<?php echo (int)($cpClaudeNotice['filled'] ?? 0); ?>" data-claude-same="<?php echo (int)($cpClaudeNotice['same'] ?? 0); ?>"<?php } ?>>
 <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
+<?php echo bdris_closed_banner_html(); ?>
 <?php if ($cpBootError !== '') { ?>
 <div class="alert err"><strong>বিআরআইএস সংযোগে সমস্যা</strong><br><?php echo cp_h($cpBootError); ?><br><button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" data-cp-boot-retry><span class="mi" aria-hidden="true">refresh</span>আবার চেষ্টা করুন</button></div>
 <?php } ?>

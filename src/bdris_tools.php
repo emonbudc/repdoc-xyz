@@ -176,3 +176,128 @@ if (!function_exists('bdris_tools_settings_save')) {
         return $dbOk || $fileOk;
     }
 }
+
+/*
+ * BDRIS service hours (Registrar General notice, 22 Dec 2026):
+ * Saturday–Thursday 09:00–21:00 Asia/Dhaka, Friday closed.
+ * Outside those hours bdris.gov.bd answers HTTP 503 with a
+ * "Currently Closed" page (verified 2026-12-23 23:12). This is
+ * separate from the Fake Server Down toggle above: the toggle is
+ * an owner-controlled simulation, these helpers follow the real
+ * government schedule. Owner decision 2026-12-23: while closed,
+ * application submission/OTP is blocked with a clear Bangla
+ * message, but drafts (with photos) stay fully open.
+ */
+
+if (!function_exists('bdris_bn_digits')) {
+    /** English digits → Bangla digits. */
+    function bdris_bn_digits($v): string
+    {
+        return strtr((string) $v, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
+    }
+}
+
+if (!function_exists('bdris_dhaka_now')) {
+    function bdris_dhaka_now(?int $ts = null): DateTimeImmutable
+    {
+        return (new DateTimeImmutable('@' . ($ts ?? time())))
+            ->setTimezone(new DateTimeZone('Asia/Dhaka'));
+    }
+}
+
+if (!function_exists('bdris_closed_now')) {
+    /** True when BDRIS is outside service hours at $ts (default now). */
+    function bdris_closed_now(?int $ts = null): bool
+    {
+        $now = bdris_dhaka_now($ts);
+        if ((int) $now->format('N') === 5) { // Friday
+            return true;
+        }
+        $mins = (int) $now->format('G') * 60 + (int) $now->format('i');
+        return $mins < 9 * 60 || $mins >= 21 * 60;
+    }
+}
+
+if (!function_exists('bdris_next_open')) {
+    /**
+     * Next opening moment (09:00 Asia/Dhaka, not a Friday) after $ts,
+     * or null when BDRIS is open at $ts.
+     */
+    function bdris_next_open(?int $ts = null): ?DateTimeImmutable
+    {
+        if (!bdris_closed_now($ts)) {
+            return null;
+        }
+        $day = bdris_dhaka_now($ts)->setTime(9, 0, 0);
+        for ($i = 0; $i < 8; $i++) {
+            if ((int) $day->format('N') !== 5 && $day->getTimestamp() > ($ts ?? time())) {
+                return $day;
+            }
+            $day = $day->modify('+1 day');
+        }
+        return $day;
+    }
+}
+
+if (!function_exists('bdris_next_open_label')) {
+    /** e.g. "বৃহস্পতিবার, ২৪ ডিসেম্বর সকাল ৯টায়" for the next opening. */
+    function bdris_next_open_label(?int $ts = null): string
+    {
+        $next = bdris_next_open($ts);
+        if ($next === null) {
+            return '';
+        }
+        $days = [1 => 'সোমবার', 2 => 'মঙ্গলবার', 3 => 'বুধবার', 4 => 'বৃহস্পতিবার', 5 => 'শুক্রবার', 6 => 'শনিবার', 7 => 'রবিবার'];
+        $months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        return $days[(int) $next->format('N')] . ', '
+            . bdris_bn_digits($next->format('j')) . ' '
+            . $months[(int) $next->format('n') - 1]
+            . ' সকাল ৯টায়';
+    }
+}
+
+if (!function_exists('bdris_closed_message')) {
+    /** User-facing Bangla message for a blocked BDRIS action. */
+    function bdris_closed_message(?int $ts = null): string
+    {
+        $label = bdris_next_open_label($ts);
+        $when = $label !== '' ? ' আবার খুলবে ' . $label . '।' : '';
+        return 'BDRIS এখন বন্ধ আছে। সেবা চলে শনিবার–বৃহস্পতিবার সকাল ৯টা–রাত ৯টা, শুক্রবার বন্ধ।'
+            . $when
+            . ' খসড়া ছবিসহ সেভ করে রাখতে পারবেন — খুললেই পাঠাতে পারবেন।';
+    }
+}
+
+if (!function_exists('bdris_response_is_closed')) {
+    /** True for BDRIS's own closed-hours response (503 + marker). */
+    function bdris_response_is_closed(int $status, string $body): bool
+    {
+        return $status === 503 && stripos($body, 'Currently Closed') !== false;
+    }
+}
+
+if (!function_exists('bdris_closed_banner_html')) {
+    /**
+     * Closed-hours banner for the BDRIS forms + dashboard, or ''
+     * while open. Self-contained inline CSS (navy brand, Anek
+     * Bangla, light, compact, Material Icon, no emoji).
+     */
+    function bdris_closed_banner_html(?int $ts = null): string
+    {
+        if (!bdris_closed_now($ts)) {
+            return '';
+        }
+        $label = bdris_next_open_label($ts);
+        $text = 'BDRIS এখন বন্ধ — আবেদন পাঠানো যাবে '
+            . ($label !== '' ? $label . ' থেকে' : 'সেবা খুললে')
+            . '। খসড়া ছবিসহ তৈরি করে রাখুন।';
+        return '<style>'
+            . '.bt-closed-banner{display:flex;gap:10px;align-items:flex-start;background:#eef2fb;border:1px solid #c3d0ee;border-left:4px solid #1b3a6b;color:#1b3a6b;border-radius:10px;padding:11px 14px;margin:12px 0;font-size:.95rem;font-weight:600;line-height:1.55;font-family:\'Anek Bangla\',\'Noto Sans Bengali\',system-ui,-apple-system,\'Segoe UI\',sans-serif}'
+            . '.bt-closed-banner .mi{font-family:\'Material Icons\';font-size:22px;line-height:1.3;flex:0 0 auto}'
+            . '@media print{.bt-closed-banner{display:none!important}}'
+            . '</style>'
+            . '<div class="bt-closed-banner" role="status"><span class="mi" aria-hidden="true">schedule</span><span>'
+            . htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '</span></div>';
+    }
+}

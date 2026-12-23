@@ -92,6 +92,13 @@ if (!function_exists('bc_curl')) {
         curl_close($ch);
         $head = substr($raw, 0, $hsize);
         $body = substr($raw, $hsize);
+        // BDRIS closed-hours page (503 + "Currently Closed"): surface
+        // the Bangla closed message everywhere instead of the English
+        // page / generic errors. Other 503s pass through unchanged.
+        if (function_exists('bdris_response_is_closed')
+            && bdris_response_is_closed($status, $body)) {
+            throw new RuntimeException(bdris_closed_message());
+        }
         $redirect = '';
         if (preg_match('/^Location:\s*(.+?)\s*$/mi', $head, $m)) {
             $redirect = trim($m[1]);

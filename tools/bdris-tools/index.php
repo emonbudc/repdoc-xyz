@@ -217,6 +217,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
 
   <main class="bt-main">
     <div class="bt-marquee-wrap"><?php require __DIR__ . '/marquee.php'; ?></div>
+    <?php echo bdris_closed_banner_html(); ?>
 
     <section class="svc-grid" aria-label="সেবা">
       <a class="svc-card feature birth" href="form.php">

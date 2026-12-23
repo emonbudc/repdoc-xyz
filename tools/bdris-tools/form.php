@@ -564,6 +564,84 @@ function ff_file_drop(string $sid, array $meta): void
     }
 }
 
+/**
+ * BDRIS closed hours (Sat–Thu 09:00–21:00, Friday closed): actions
+ * that talk to BDRIS stop here with the Bangla closed message,
+ * before any request. Drafts/photos stay open — uploads made while
+ * closed are stored locally as pending attachments and pushed to
+ * BDRIS by ff_flush_pending_attachments() once service reopens.
+ */
+function ff_closed_block(): ?array
+{
+    return bdris_closed_now()
+        ? ['ok' => false, 'error' => 'bdris_closed', 'message' => bdris_closed_message()]
+        : null;
+}
+
+function ff_store_pending_attachment(string $sid, array $state, int $type, string $typeName, string $srcPath, string $mime, string $name, int $size): array
+{
+    $ext = ff_file_ext($mime);
+    if ($ext === '') {
+        return ['ok' => false, 'message' => 'শুধু JPG, PNG বা PDF ফাইল দিন'];
+    }
+    $id = 'local-' . bin2hex(random_bytes(8));
+    $fileKey = hash('sha256', $id . '|' . $type) . '.' . $ext;
+    $dir = ff_files_dir($sid);
+    if (!@copy($srcPath, $dir . $fileKey)) {
+        return ['ok' => false, 'message' => 'সংযুক্তি সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন'];
+    }
+    @chmod($dir . $fileKey, 0600);
+    foreach ($state['attachments'] as $aid => $meta) {
+        if (is_array($meta) && (int)($meta['type'] ?? 0) === $type) {
+            ff_file_drop($sid, $meta);
+            unset($state['attachments'][$aid]);
+        }
+    }
+    $state['attachments'][$id] = [
+        'id' => $id,
+        'type' => $type,
+        'typeName' => mb_substr($typeName !== '' ? $typeName : ('সংযুক্তি #' . $type), 0, 220),
+        'name' => $name,
+        'size' => $size,
+        'url' => '',
+        'file' => $fileKey,
+        'pending' => true,
+    ];
+    ff_state_save($sid, $state);
+    return ['ok' => true, 'item' => $state['attachments'][$id], 'items' => array_values($state['attachments']), 'pending' => true,
+        'message' => 'ছবি খসড়ায় সেভ হয়েছে — BDRIS খুললে আবেদনের সঙ্গে পাঠানো হবে'];
+}
+
+/** Push locally-stored pending attachments to BDRIS (service open). */
+function ff_flush_pending_attachments(string $sid, array $state): array
+{
+    foreach ($state['attachments'] as $aid => $meta) {
+        if (!is_array($meta) || empty($meta['pending'])) {
+            continue;
+        }
+        $key = (string)($meta['file'] ?? '');
+        $path = FF_CACHE . 'ff/files/' . $sid . '/' . $key;
+        $mime = ff_file_mime((string)pathinfo($key, PATHINFO_EXTENSION));
+        if (!preg_match('/^[a-f0-9]{64}\.(jpg|png|pdf)$/', $key) || $mime === '' || !is_file($path)) {
+            return ['ok' => false, 'message' => 'খসড়ার একটি ছবি পাওয়া যায়নি — আবার আপলোড করুন', 'state' => $state];
+        }
+        $up = ff_remote_upload($sid, $state, (int)$meta['type'], $path, $mime, (string)($meta['name'] ?? 'file'));
+        $state = $up['state'];
+        if (!$up['ok']) {
+            return ['ok' => false, 'message' => (string)($up['message'] ?? 'সংযুক্তি আপলোড হয়নি'), 'state' => $state];
+        }
+        $item = $up['item'];
+        $newId = (string)$item['id'];
+        unset($state['attachments'][$aid]);
+        $meta['id'] = $newId;
+        $meta['url'] = (string)($item['url'] ?? '');
+        unset($meta['pending']);
+        $state['attachments'][$newId] = $meta;
+        ff_state_save($sid, $state);
+    }
+    return ['ok' => true, 'state' => $state];
+}
+
 function ff_action_file(string $sid, string $id): void
 {
     $state = ff_state($sid);
@@ -882,12 +960,74 @@ function ff_action_geo(string $sid, array $state): array
     return ['ok' => true, 'items' => $items];
 }
 
+function ff_types_age_band(string $dob): string
+{
+    $dt = DateTimeImmutable::createFromFormat('d/m/Y', $dob, new DateTimeZone('Asia/Dhaka'));
+    if (!$dt) {
+        return 'unknown';
+    }
+    $days = (int)floor((time() - $dt->getTimestamp()) / 86400);
+    if ($days <= 45) return 'd45';
+    if ($days <= 365) return 'y1';
+    if ($days <= 1825) return 'y5';
+    if ($days <= 6570) return 'y18';
+    return 'adult';
+}
+
+function ff_types_cache_path(): string
+{
+    return FF_CACHE . 'attachment-types-cache.json';
+}
+
+function ff_types_cache_read(string $band): ?array
+{
+    $data = json_decode((string)@file_get_contents(ff_types_cache_path()), true);
+    $row = is_array($data) ? ($data[$band] ?? null) : null;
+    return is_array($row) && !empty($row['items']) ? $row : null;
+}
+
+function ff_types_cache_write(string $band, array $items, array $ids): void
+{
+    $data = json_decode((string)@file_get_contents(ff_types_cache_path()), true);
+    if (!is_array($data)) {
+        $data = [];
+    }
+    $data[$band] = ['items' => $items, 'required' => $ids, 'fetched_at' => time()];
+    $tmp = ff_types_cache_path() . '.tmp';
+    if (@file_put_contents($tmp, json_encode($data, JSON_UNESCAPED_UNICODE)) !== false) {
+        @rename($tmp, ff_types_cache_path());
+    }
+}
+
 function ff_action_types(string $sid, array $state): array
 {
     $in = ff_input();
     $dob = ff_date(ff_val($in, 'dob'));
     if ($dob === '') {
         return ['ok' => false, 'message' => 'জন্ম তারিখ সঠিকভাবে দিন'];
+    }
+    $band = ff_types_age_band($dob);
+    // Closed hours: serve the last known types for this age band (or
+    // the father/mother certificate defaults) so photo slots appear
+    // and drafts with photos can be prepared. Real types re-verify
+    // on submit once BDRIS reopens; photos are never dropped.
+    if (bdris_closed_now()) {
+        $cached = ff_types_cache_read($band);
+        if ($cached !== null) {
+            $items = $cached['items'];
+            $ids = array_map('intval', (array)$cached['required']);
+        } else {
+            $items = [
+                ['id' => 22, 'nameBn' => 'জন্ম নিবন্ধনাধীন ব্যক্তির পিতার জন্ম নিবন্ধন নম্বরসহ সনদ', 'nameEn' => 'Father birth certificate'],
+                ['id' => 23, 'nameBn' => 'জন্ম নিবন্ধনাধীন ব্যক্তির মাতার জন্ম নিবন্ধন নম্বরসহ সনদ', 'nameEn' => 'Mother birth certificate'],
+            ];
+            $ids = [22, 23];
+        }
+        $state['types_dob'] = $dob;
+        $state['required_types'] = $ids;
+        ff_state_save($sid, $state);
+        return ['ok' => true, 'items' => $items, 'required' => $ids, 'closed' => true,
+            'message' => 'BDRIS বন্ধ আছে — সংরক্ষিত সংযুক্তির ধরন দেখানো হচ্ছে, খুললে আবার যাচাই হবে'];
     }
     $state = ff_ensure($sid, $state);
     $url = FF_UP . '/api/br/attachment-types-by-dob?dob=' . urlencode($dob);
@@ -919,6 +1059,9 @@ function ff_action_types(string $sid, array $state): array
     $state['types_dob'] = $dob;
     $state['required_types'] = $ids;
     ff_state_save($sid, $state);
+    if ($items !== []) {
+        ff_types_cache_write($band, $items, $ids);
+    }
     return ['ok' => true, 'items' => $items, 'required' => $ids];
 }
 
@@ -936,6 +1079,9 @@ function ff_parent_age_warning(string $label, string $parentDob, string $childDo
 
 function ff_action_parent_info(string $sid, array $state): array
 {
+    if (($closed = ff_closed_block()) !== null) {
+        return $closed;
+    }
     $in = ff_input();
     $type = ff_val($in, 'type') === 'mother' ? 'mother' : 'father';
     $label = $type === 'father' ? 'পিতার' : 'মাতার';
@@ -1107,6 +1253,9 @@ function ff_action_upload(string $sid, array $state): array
         return ['ok' => false, 'message' => 'শুধু JPG, PNG বা PDF ফাইল দিন'];
     }
     $name = preg_replace('/[^A-Za-z0-9._-]+/', '_', basename((string)($f['name'] ?? 'file'))) ?: 'file';
+    if (bdris_closed_now()) {
+        return ff_store_pending_attachment($sid, $state, $type, $typeName, $tmp, $mime, $name, $size);
+    }
     $up = ff_remote_upload($sid, $state, $type, $tmp, $mime, $name);
     $state = $up['state'];
     if (!$up['ok']) {
@@ -1174,6 +1323,9 @@ function ff_action_reuse(string $sid, array $state): array
         return ['ok' => false, 'message' => 'সংরক্ষিত ফাইল পাওয়া যায়নি, আবার আপলোড করুন'];
     }
     $name = (string)($src['name'] ?? 'file');
+    if (bdris_closed_now()) {
+        return ff_store_pending_attachment($sid, $state, $type, $typeName !== '' ? $typeName : (string)($src['typeName'] ?? ''), $path, $mime, $name, $size);
+    }
     $up = ff_remote_upload($sid, $state, $type, $path, $mime, $name);
     $state = $up['state'];
     if (!$up['ok']) {
@@ -1280,6 +1432,16 @@ function ff_relay_attach_photo(string $sid, array $state, array $row): array
     $typeName = (string) ($row['attachment_name'] ?? '');
     $size = (int) @filesize($path);
     $name = 'phone-photo.' . $ext;
+    if (bdris_closed_now()) {
+        $stored = ff_store_pending_attachment($sid, $state, $type, $typeName, $path, $mime, $name, $size);
+        if (!$stored['ok']) {
+            return ['ok' => false, 'state' => $state, 'message' => (string) $stored['message']];
+        }
+        $state = ff_state($sid);
+        pr_mark_consumed((int) $row['id']);
+        @unlink($path);
+        return ['ok' => true, 'state' => $state, 'item' => $stored['item']];
+    }
     $up = ff_remote_upload($sid, $state, $type, $path, $mime, $name);
     $state = $up['state'];
     if (!$up['ok']) {
@@ -1360,6 +1522,17 @@ function ff_action_claude_confirm(string $sid, array $state): array
         $mime = (string) ($row['mime'] ?? 'image/jpeg');
         $ext = $mime === 'image/png' ? 'png' : 'jpg';
         $name = 'claude-' . $slot . '.' . $ext;
+        if (bdris_closed_now()) {
+            $stored = ff_store_pending_attachment($sid, $state, $type, $typeName, $path, $mime, $name, (int) @filesize($path));
+            if (!$stored['ok']) {
+                $errors[] = $label . ' ছবি ওঠেনি: ' . (string) $stored['message'];
+                continue;
+            }
+            $state = ff_state($sid);
+            md_mark_attached($uid, (int) $file['id'], $type, $typeName);
+            $done[] = $slot;
+            continue;
+        }
         $up = ff_remote_upload($sid, $state, $type, $path, $mime, $name);
         $state = $up['state'];
         if (empty($up['ok'])) {
@@ -1576,6 +1749,14 @@ function ff_otp_query(array $c, string $withOtp = '', string $otp = ''): string
 
 function ff_action_send_otp(string $sid, array $state): array
 {
+    if (($closed = ff_closed_block()) !== null) {
+        return $closed;
+    }
+    $flush = ff_flush_pending_attachments($sid, $state);
+    $state = $flush['state'];
+    if (!$flush['ok']) {
+        return ['ok' => false, 'message' => (string)$flush['message']];
+    }
     // Fake BDRIS outage at OTP-send time, controlled by the
     // "Fake Server Down" toggle in Admin → BDRIS Tools: while on, no
     // real OTP request reaches BDRIS for non-admin users.
@@ -1627,6 +1808,9 @@ function ff_action_send_otp(string $sid, array $state): array
 
 function ff_action_verify_otp(string $sid, array $state): array
 {
+    if (($closed = ff_closed_block()) !== null) {
+        return $closed;
+    }
     $in = ff_input();
     $otp = preg_replace('/\D+/', '', ff_digits(ff_val($in, 'otp'))) ?? '';
     if (strlen($otp) < 4 || strlen($otp) > 8) {
@@ -1712,6 +1896,14 @@ function ff_action_submit(string $sid, array $state): array
         $dup = $state['submitted_result'];
         $dup['duplicate'] = true;
         return $dup;
+    }
+    if (($closed = ff_closed_block()) !== null) {
+        return $closed;
+    }
+    $flush = ff_flush_pending_attachments($sid, $state);
+    $state = $flush['state'];
+    if (!$flush['ok']) {
+        return ['ok' => false, 'message' => (string)$flush['message']];
     }
     $state = ff_ensure($sid, $state);
     // Pre-submit freshness: a token older than FF_SUBMIT_FRESH may
@@ -2746,6 +2938,9 @@ function ff_everify_guard(): array
 
 function ff_action_everify_captcha(): void
 {
+    if (bdris_closed_now()) {
+        ff_json(['ok' => false, 'code' => 'bdris_closed', 'message' => bdris_closed_message()], 503);
+    }
     [, $uid, $type, $brn, $dob] = ff_everify_guard();
     $session = ev_new_session();
     $img = !empty($session['ok']) ? ev_captcha_image($session) : ['ok' => false];
@@ -2770,6 +2965,9 @@ function ff_action_everify_captcha(): void
 
 function ff_action_everify_verify(): void
 {
+    if (bdris_closed_now()) {
+        ff_json(['ok' => false, 'code' => 'bdris_closed', 'message' => bdris_closed_message()], 503);
+    }
     [$in, $uid, $type, $brn, $dob] = ff_everify_guard();
     $answer = ff_val($in, 'captcha_answer');
     if ($answer === '') {
@@ -2946,19 +3144,24 @@ if (isset($_GET['done']) && $_GET['done'] === '1') {
 $ffSid = ff_sid();
 $ffState = ff_state($ffSid);
 $ffBootError = '';
-try {
-    $ffLock = ff_lock($ffSid);
+$ffClosed = bdris_closed_now();
+if (!$ffClosed) {
     try {
-        $ffState = ff_ensure($ffSid, $ffState);
-    } finally {
-        ff_unlock($ffLock);
+        $ffLock = ff_lock($ffSid);
+        try {
+            $ffState = ff_ensure($ffSid, $ffState);
+        } finally {
+            ff_unlock($ffLock);
+        }
+    } catch (Throwable $ffEx) {
+        $ffBootError = $ffEx->getMessage();
     }
-} catch (Throwable $ffEx) {
-    $ffBootError = $ffEx->getMessage();
 }
 $ffAttachments = array_values($ffState['attachments']);
 $ffVerified = !empty($ffState['verified']);
-$ffTokenReady = $ffState['token'] !== '';
+// While closed the form still opens for drafts/photos, so the UI
+// must not treat the missing BDRIS session as "not ready".
+$ffTokenReady = $ffState['token'] !== '' || $ffClosed;
 $ffAttachJson = json_encode($ffAttachments, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $ffLocalSearch = ls_current_user_balua_eligible();
 $ffOffices = ff_offices();
@@ -2991,6 +3194,7 @@ if ($ffApplicantNeedsSetup) {
 }
 $ffAppCount = count(ff_apps_list());
 ff_page_open('জন্ম নিবন্ধন আবেদন ফর্ম');
+echo bdris_closed_banner_html();
 ?>
 <?php if ($ffBootError !== '') { ?>
 <script>window.__ffBootError=<?php echo json_encode('BDRIS সেশনে সংযোগ করা যায়নি: ' . $ffBootError . ' — পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', JSON_UNESCAPED_UNICODE); ?>;</script>

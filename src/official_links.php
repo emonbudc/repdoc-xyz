@@ -325,6 +325,27 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ওমরাহ — nusuk.sa (Saudi Ministry of Hajj and Umrah) live-verified 2026-12-23.
+            'omrah' => [
+                'label_bn' => 'Nusuk ও ইসলামিক ফাউন্ডেশন',
+                'links' => [
+                    [
+                        'label_bn' => 'Nusuk — অফিসিয়াল ওমরাহ প্ল্যাটফর্ম (nusuk.sa)',
+                        'url'      => 'https://www.nusuk.sa/en/umrah/',
+                        'note_bn'  => 'সৌদি হজ-ওমরাহ মন্ত্রণালয়ের তত্ত্বাবধানে ভিসা, প্যাকেজ, অনুমোদিত প্রোভাইডার ও পারমিটের তথ্য এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'ইসলামিক ফাউন্ডেশন বাংলাদেশ',
+                        'url'      => 'https://islamicfoundation.gov.bd/',
+                        'note_bn'  => 'ধর্ম বিষয়ক মন্ত্রণালয়ের অধীন সরকারি প্রতিষ্ঠান; প্রকাশনা ও ধর্মীয় তথ্য এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'Sunnah.com — হাদিস যাচাই',
+                        'url'      => 'https://sunnah.com/',
+                        'note_bn'  => 'বুখারি, মুসলিমসহ হাদিস গ্রন্থের নম্বর ও মূল পাঠ যাচাই করুন।',
+                    ],
+                ],
+            ],
             // ইসলামিক মাসয়ালা — islamicfoundation.gov.bd live-verified 2026-12-16; sunnah.com হাদিস যাচাই।
             'islamic' => [
                 'label_bn' => 'ইসলামিক ফাউন্ডেশন ও হাদিস যাচাই',

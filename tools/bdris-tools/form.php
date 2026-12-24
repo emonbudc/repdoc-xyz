@@ -2,7 +2,7 @@
 require __DIR__ . '/guard.php';
 require_once __DIR__ . '/house-ad.php';
 require_once dirname(__DIR__, 2) . '/src/find_v2_autofill.php';
-require_once dirname(__DIR__, 2) . '/src/everify.php';
+require_once dirname(__DIR__, 2) . '/src/bdris-v2.php';
 
 defined('FF_UP') || define('FF_UP', 'https://bdris.gov.bd');
 defined('FF_TTL') || define('FF_TTL', 1500);
@@ -2901,12 +2901,12 @@ function ff_action_local_search(): void
 
 /**
  * E-Search (owner 2026-12-13): father/mother name lookup on the
- * official eVerify service by BRN + DOB, open to every form user
+ * main BDRIS portal (প্রতিলিপি V2 API) by BRN + DOB, open to every form user
  * (login + subscription via guard.php; no Balua limit). The human
- * solves eVerify's captcha in a popup; the eVerify session stays
+ * solves the portal captcha in a popup; the portal session stays
  * server-side, bound to this user + parent type + BRN + DOB, and is
- * single-use with a short expiry. Returns name bn/en only (plus a
- * gender-mismatch warning flag). Rate limit 50 verify attempts per
+ * single-use, 120-second expiry. Returns name bn/en only
+ * (V2 API gives no gender — owner accepted 2026-12-24). Rate limit 50 verify attempts per
  * hour per user; audit-logged with a masked BRN. E-Search only
  * brings the name — সরকারি যাচাই (2013+ rule) is unchanged.
  */
@@ -2925,11 +2925,11 @@ function ff_everify_guard(): array
         ff_json(['ok' => false, 'message' => 'আগে লগইন করুন।'], 403);
     }
     $type = ff_val($in, 'type') === 'mother' ? 'mother' : 'father';
-    $brn = ev_normalize_brn(ff_val($in, 'ubrn'));
+    $brn = bv2_normalize_brn(ff_val($in, 'ubrn'));
     if (strlen($brn) !== 17) {
         ff_json(['ok' => false, 'message' => '১৭ ডিজিটের জন্ম নিবন্ধন নম্বর দিন।'], 422);
     }
-    $dob = ev_dob_to_ymd(ff_val($in, 'dob'));
+    $dob = bv2_dob_to_ymd(ff_val($in, 'dob'));
     if ($dob === '') {
         ff_json(['ok' => false, 'message' => 'জন্ম তারিখ DD/MM/YYYY আকারে দিন।'], 422);
     }
@@ -2942,25 +2942,24 @@ function ff_action_everify_captcha(): void
         ff_json(['ok' => false, 'code' => 'bdris_closed', 'message' => bdris_closed_message()], 503);
     }
     [, $uid, $type, $brn, $dob] = ff_everify_guard();
-    $session = ev_new_session();
-    $img = !empty($session['ok']) ? ev_captcha_image($session) : ['ok' => false];
-    if (empty($session['ok']) || empty($img['ok'])) {
+    // প্রতিলিপি V2 API (main BDRIS portal) — captcha inline base64 PNG,
+    // one-shot, 120-second window (owner 2026-12-24).
+    $init = bv2_init_session();
+    $session = !empty($init['ok']) ? bv2_get_session() : null;
+    if (!$session || empty($session['captcha_base64'])) {
         ff_json(['ok' => false, 'code' => 'down',
-            'message' => 'eVerify সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 503);
+            'message' => 'BDRIS সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 503);
     }
     $_SESSION['ff_everify'] = [
         'uid' => $uid,
         'type' => $type,
         'brn' => $brn,
         'dob' => $dob,
-        'cookies' => $session['cookies'],
-        'request_token' => $session['request_token'],
-        'captcha_token' => $session['captcha_token'],
-        'expires' => time() + 300,
+        'expires' => time() + 120,
     ];
     ff_json(['ok' => true,
-        'captcha_base64' => base64_encode((string)$img['bytes']),
-        'captcha_mime' => (string)$img['mime']]);
+        'captcha_base64' => (string)$session['captcha_base64'],
+        'captcha_mime' => 'image/png']);
 }
 
 function ff_action_everify_verify(): void
@@ -2975,7 +2974,7 @@ function ff_action_everify_verify(): void
     }
     $rl = repdoc_rate_limit('everify_search', (string)$uid, 50, 3600);
     if (empty($rl['ok'])) {
-        ff_json(['ok' => false, 'message' => 'অনেক বেশি everify হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 429);
+        ff_json(['ok' => false, 'message' => 'অনেক বেশি যাচাই হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 429);
     }
     $saved = $_SESSION['ff_everify'] ?? null;
     unset($_SESSION['ff_everify']); // single-use, whatever happens next
@@ -2988,14 +2987,29 @@ function ff_action_everify_verify(): void
         ff_json(['ok' => false, 'code' => 'captcha_expired',
             'message' => 'ক্যাপচার মেয়াদ শেষ — নতুন ক্যাপচা নিয়ে আবার চেষ্টা করুন।'], 410);
     }
-    $result = ev_search($saved, $brn, $dob, $answer);
-    $kind = (string)($result['kind'] ?? 'down');
+    // Portal wants DD/MM/YYYY; guard normalized to YYYY-MM-DD.
+    $dobPortal = date('d/m/Y', strtotime($dob));
+    $result = bv2_search($brn, $dobPortal, $answer);
+    // Captcha is one-shot — next attempt needs a fresh portal session.
+    unset($_SESSION['ff_bdris_v2']);
+    if (!empty($result['ok'])) {
+        $kind = !empty($result['records']) ? 'ok' : 'no_match';
+    } else {
+        $errText = implode(' ', array_map('strval', (array)($result['errors'] ?? [])));
+        if (stripos($errText, 'captcha') !== false || stripos($errText, 'ক্যাপচা') !== false) {
+            $kind = 'captcha';
+        } elseif (stripos($errText, 'expired') !== false) {
+            $kind = 'captcha_expired';
+        } else {
+            $kind = 'down';
+        }
+    }
     try {
         $db = repdoc_db();
         if ($db) {
             $db->prepare('INSERT INTO usage_log (user_id, tool_key, status, detail, created_at) VALUES (?, ?, ?, ?, ?)')
                 ->execute([$uid, 'everify_search', $kind,
-                    json_encode(['parent' => $type, 'brn' => ev_mask_brn($brn)], JSON_UNESCAPED_UNICODE),
+                    json_encode(['parent' => $type, 'brn' => bv2_mask_brn($brn)], JSON_UNESCAPED_UNICODE),
                     date('Y-m-d H:i:s')]);
         }
     } catch (Throwable $e) {
@@ -3005,23 +3019,29 @@ function ff_action_everify_verify(): void
         ff_json(['ok' => false, 'code' => 'captcha',
             'message' => 'ক্যাপচা মেলেনি — নতুন ক্যাপচা দেখে আবার লিখুন।'], 422);
     }
+    if ($kind === 'captcha_expired') {
+        ff_json(['ok' => false, 'code' => 'captcha_expired',
+            'message' => 'ক্যাপচার মেয়াদ শেষ (২ মিনিট) — নতুন ক্যাপচা নিয়ে আবার চেষ্টা করুন।'], 410);
+    }
     if ($kind === 'no_match') {
         ff_json(['ok' => true, 'found' => false,
             'message' => 'তথ্য পাওয়া যায়নি — নম্বর ও জন্ম তারিখ মিলিয়ে দেখুন']);
     }
     if ($kind !== 'ok') {
         ff_json(['ok' => false, 'code' => 'down',
-            'message' => 'eVerify সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 503);
+            'message' => 'BDRIS সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।'], 503);
     }
-    $record = is_array($result['record'] ?? null) ? $result['record'] : [];
+    $record = is_array($result['records'][0] ?? null) ? $result['records'][0] : [];
     $clean = static function ($v): string {
         $s = trim((string)($v ?? ''));
         return $s === 'N/A' ? '' : $s;
     };
+    // V2 API লিঙ্গ দেয় না — gender mismatch সতর্কতা নেই (মালিকের সিদ্ধান্ত
+    // 2026-12-24: মূল যাচাইয়ে আছে)। নামই বসে, আগের মতো।
     ff_json(['ok' => true, 'found' => true,
-        'name_bn' => $clean($record['name_bn'] ?? ''),
-        'name_en' => $clean($record['name_en'] ?? ''),
-        'gender_mismatch' => ev_gender_mismatch($type, (string)($record['sex'] ?? '')),
+        'name_bn' => $clean($record['personNameBn'] ?? ''),
+        'name_en' => $clean($record['personNameEn'] ?? ''),
+        'gender_mismatch' => false,
         'message' => 'তথ্য পাওয়া গেছে']);
 }
 
@@ -3274,7 +3294,7 @@ echo bdris_closed_banner_html();
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>পিতার তথ্য</h2></div><div class="card-body">
 <div class="grid2 parent-verify-fields ls-eligible" style="margin-bottom:12px">
 <div class="field ls-brn-field"><span class="bd-sr-only">পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherUbrn" id="fatherUbrn" inputmode="numeric" maxlength="25" placeholder="পিতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="পিতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="fatherLocalSearchBtn" data-type="father" aria-label="পিতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="fatherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
-<div class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="পিতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="fatherESearchBtn" data-type="father" aria-label="পিতার everify"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">everify</span></button></div><span class="ls-status" id="fatherESearchStatus" role="status" aria-live="polite"></span></div>
+<div class="field"><span class="bd-sr-only">পিতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="fatherDob" id="fatherDob" placeholder="পিতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="পিতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="fatherESearchBtn" data-type="father" aria-label="পিতার তথ্য BDRIS থেকে আনুন"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">BDRIS</span></button></div><span class="ls-status" id="fatherESearchStatus" role="status" aria-live="polite"></span></div>
 </div>
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">পিতার নাম (বাংলায়) *</span><input name="fatherNameBn" id="fatherNameBn" placeholder="পিতার নাম (বাংলায়) *" required></label>
@@ -3285,7 +3305,7 @@ echo bdris_closed_banner_html();
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">person</span></span><h2>মাতার তথ্য</h2></div><div class="card-body">
 <div class="grid2 parent-verify-fields ls-eligible" style="margin-bottom:12px">
 <div class="field ls-brn-field"><span class="bd-sr-only">মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherUbrn" id="motherUbrn" inputmode="numeric" maxlength="25" placeholder="মাতার জন্ম নিবন্ধন নম্বর (ঐচ্ছিক)" aria-label="মাতার জন্ম নিবন্ধন নম্বর"><?php if ($ffLocalSearch) { ?><button type="button" class="btn btn-ghost ls-btn" id="motherLocalSearchBtn" data-type="mother" aria-label="মাতার লোকাল সার্চ"><span class="mi" aria-hidden="true">search</span><span class="ls-btn-label">লোকাল সার্চ</span></button><?php } ?></div><?php if ($ffLocalSearch) { ?><span class="ls-status" id="motherLocalSearchStatus" role="status" aria-live="polite"></span><?php } ?></div>
-<div class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="মাতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="motherESearchBtn" data-type="mother" aria-label="মাতার everify"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">everify</span></button></div><span class="ls-status" id="motherESearchStatus" role="status" aria-live="polite"></span></div>
+<div class="field"><span class="bd-sr-only">মাতার জন্ম তারিখ (ঐচ্ছিক)</span><div class="input-group ls-group"><input name="motherDob" id="motherDob" placeholder="মাতার জন্ম তারিখ (ঐচ্ছিক) — DD/MM/YYYY" inputmode="numeric" maxlength="14" aria-label="মাতার জন্ম তারিখ"><button type="button" class="btn btn-ghost ls-btn es-btn" id="motherESearchBtn" data-type="mother" aria-label="মাতার তথ্য BDRIS থেকে আনুন"><span class="mi" aria-hidden="true">travel_explore</span><span class="ls-btn-label">BDRIS</span></button></div><span class="ls-status" id="motherESearchStatus" role="status" aria-live="polite"></span></div>
 </div>
 <div class="grid2">
 <label class="field"><span class="bd-sr-only">মাতার নাম (বাংলায়) *</span><input name="motherNameBn" id="motherNameBn" placeholder="মাতার নাম (বাংলায়) *" required></label>
@@ -3477,9 +3497,9 @@ input.bd-af-filled{border-color:var(--bd-green,#16a34a)!important;background:#ec
     <div class="bd-modal" role="dialog" aria-modal="true" aria-labelledby="bdESearchTitle" aria-describedby="bdESearchSub">
         <div class="bd-af-head">
             <span class="bd-af-ic" aria-hidden="true"><span class="mi">travel_explore</span></span>
-            <h3 class="bd-modal-title" id="bdESearchTitle">everify</h3>
+            <h3 class="bd-modal-title" id="bdESearchTitle">BDRIS থেকে তথ্য আনুন</h3>
         </div>
-        <p class="bd-af-sub" id="bdESearchSub">eVerify থেকে নাম আনতে নিচের ক্যাপচাটি লিখুন।</p>
+        <p class="bd-af-sub" id="bdESearchSub">BDRIS থেকে নাম আনতে নিচের ক্যাপচাটি লিখুন।</p>
         <div class="es-cap-row">
             <span class="es-cap-img"><img id="bdESearchImg" alt="ক্যাপচা ছবি"></span>
             <button type="button" class="btn btn-ghost es-cap-refresh" id="bdESearchRefresh"><span class="mi" aria-hidden="true">refresh</span>নতুন ক্যাপচা</button>
@@ -3577,7 +3597,7 @@ async function localSearch(btn){
  }finally{setBusy(btn,false)}
 }
 $$('.ls-btn:not(.es-btn)').forEach(function(btn){btn.addEventListener('click',function(){localSearch(btn)})});
-/* E-Search (eVerify, all users): BRN + DOB + human-solved captcha ->
+/* E-Search (BDRIS V2 API, all users): BRN + DOB + human-solved captcha ->
    name bn/en only. No-match/captcha errors never touch typed data;
    overwriting differing names, same BRN for both parents, or a
    gender mismatch asks first. সরকারি যাচাই stays a separate step. */
@@ -3608,7 +3628,7 @@ function esApply(type,j){
   setBusy(refresh,true);setBusy(go,true);
   try{
    const out=await esFetch('everify_captcha',{type:ctx.type,ubrn:ctx.brn,dob:ctx.dob},false);
-   if(!out.r.ok||!out.j||!out.j.ok)throw new Error((out.j&&out.j.message)||'eVerify সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।');
+   if(!out.r.ok||!out.j||!out.j.ok)throw new Error((out.j&&out.j.message)||'BDRIS সার্ভিস এখন পাওয়া যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন।');
    img.src='data:'+(out.j.captcha_mime||'image/png')+';base64,'+out.j.captcha_base64;
    img.alt='ক্যাপচা ছবি';
    setTimeout(function(){try{ans.focus()}catch(e){}},60);
@@ -3634,7 +3654,7 @@ function esApply(type,j){
     const differs=[[type+'NameBn',j.name_bn],[type+'NameEn',j.name_en]].some(function(pair){const cur=val(pair[0]);return cur&&pair[1]&&cur!==String(pair[1]).trim()});
     if(differs)warnings.push('আগের নাম বদলে যাবে।');
     if(warnings.length&&typeof openActionConfirm==='function'){
-     openActionConfirm({title:'everify-এর নাম বসাবেন?',message:warnings.join(' '),goLabel:'নাম বসান',goIcon:'check_circle',icon:'travel_explore',returnFocus:btn},function(){esApply(type,j)});
+     openActionConfirm({title:'BDRIS-এর নাম বসাবেন?',message:warnings.join(' '),goLabel:'নাম বসান',goIcon:'check_circle',icon:'travel_explore',returnFocus:btn},function(){esApply(type,j)});
     }else{
      esApply(type,j);
     }
@@ -3651,9 +3671,9 @@ function esApply(type,j){
     await loadCaptcha();
     return;
    }
-   throw new Error((j&&j.message)||'everify করা যায়নি — আবার চেষ্টা করুন।');
+   throw new Error((j&&j.message)||'BDRIS থেকে তথ্য আনা যায়নি — আবার চেষ্টা করুন।');
   }catch(e){
-   err.textContent=e.message||'everify করা যায়নি — আবার চেষ্টা করুন।';
+   err.textContent=e.message||'BDRIS থেকে তথ্য আনা যায়নি — আবার চেষ্টা করুন।';
   }finally{busy=false;setBusy(go,false)}
  }
  function openESearch(btn){
@@ -3665,7 +3685,7 @@ function esApply(type,j){
   if(!dob){esStatus(type,label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন।',false);fieldError(type+'Dob',label+' জন্ম তারিখ DD/MM/YYYY আকারে দিন');return}
   ctx={type:type,brn:brn,dob:dob,btn:btn};
   lastFocus=btn;
-  document.getElementById('bdESearchTitle').textContent=label+' everify';
+  document.getElementById('bdESearchTitle').textContent=label+' তথ্য — BDRIS';
   pop.hidden=false;
   document.body.style.overflow='hidden';
   loadCaptcha();

@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+/** ONE-TIME seed — daily17 slot 16:00 vgf vgd card 2026-12-24. Token-guarded; stub after run. */
+if (PHP_SAPI !== 'cli' && (string) ($_GET['key'] ?? '') !== 'repdoc-seed-2026-1224-slot16') { http_response_code(404); exit('Not found'); }
+require_once dirname(__DIR__) . '/src/bootstrap.php';
+require_once dirname(__DIR__) . '/src/blog.php';
+if (!function_exists('repdoc_indexnow_submit')) require_once dirname(__DIR__) . '/src/indexnow.php';
+if (!function_exists('repdoc_canonical')) require_once dirname(__DIR__) . '/src/seo.php';
+if (PHP_SAPI !== 'cli') header('Content-Type: text/plain; charset=utf-8');
+blog_ensure_tables();
+$db = repdoc_db();
+if (!$db) { echo "NO DB\n"; exit; }
+$st = $db->prepare('SELECT id FROM blog_categories WHERE slug = ?');
+$st->execute(['sarkari-seba']);
+$catId = (int) ($st->fetchColumn() ?: 0);
+echo "category sarkari-seba id=$catId\n";
+if ($catId === 0) exit;
+$postsJson = <<<'POSTS_JSON'
+[{"slug": "vgf-vgd-card-pawar-niyom", "title": "ভিজিএফ ও ভিজিডি (ভিডব্লিউবি) কার্ড পাওয়ার নিয়ম ও যোগ্যতা", "excerpt": "ভিজিএফ বনাম ভিজিডি/ভিডব্লিউবির পার্থক্য, ২০২৭–২০২৯ চক্রের আবেদন (৩১ ডিসেম্বর ২০২৬ পর্যন্ত), যোগ্যতা, কাগজপত্র, তালিকায় নাম ওঠার প্রক্রিয়া ও টাকা চাওয়ার প্রতারণা সতর্কতা।", "content_html": "<p>ঈদ বা দুর্যোগের আগে সরকারি খাদ্য সহায়তার তালিকা নিয়ে প্রশ্ন বাড়ে — <strong>ভিজিএফ ও ভিজিডি কার্ড কারা পাবেন, তালিকায় নাম উঠবে কীভাবে</strong>। দুটি আলাদা কর্মসূচি: <strong>ভিজিএফ (VGF)</strong> হলো নির্দিষ্ট উপলক্ষ/পরিস্থিতিতে দরিদ্র পরিবারকে খাদ্যশস্য সহায়তা, আর আগের <strong>ভিজিডি (VGD)</strong> এখন <strong>ভিডব্লিউবি (VWB — Vulnerable Women Benefit)</strong> নামে চলছে, যেখানে গ্রামীণ দুস্থ নারীদের চক্রভিত্তিক নির্বাচন করা হয়। সবচেয়ে জরুরি খবর: <strong>ভিডব্লিউবি ২০২৭–২০২৯ চক্রের অনলাইন আবেদন চলছে ১–৩১ ডিসেম্বর ২০২৬ পর্যন্ত</strong> — ইউনিয়ন পরিষদের অফিসিয়াল বিজ্ঞপ্তিতে যাচাই করা।</p>\n<h2>এক নজরে: ভিজিএফ বনাম ভিজিডি/ভিডব্লিউবি</h2>\n<ul>\n<li><strong>ভিজিএফ (ভালনারেবল গ্রুপ ফিডিং):</strong> দুর্যোগ ব্যবস্থাপনা ও ত্রাণ মন্ত্রণালয়/অধিদপ্তরের খাদ্য সহায়তা। ঈদুল ফিতর, ঈদুল আজহা বা দুর্যোগের মতো উপলক্ষে সরকারি বরাদ্দ অনুযায়ী উপজেলা/পৌরসভাওয়ারী খাদ্যশস্য বিতরণ হয় — অধিদপ্তরের ওয়েবসাইটে এমন বরাদ্দের আদেশ প্রকাশিত থাকে। এটি সারা বছরের নিয়মিত মাসিক রেশন নয়; পরিমাণ ও সময় প্রতিবারের বরাদ্দ/নির্দেশনার ওপর নির্ভর করে, তাই নির্দিষ্ট কেজির সংখ্যা ধরে নেবেন না।</li>\n<li><strong>ভিজিডি/ভিডব্লিউবি:</strong> মহিলা ও শিশু বিষয়ক মন্ত্রণালয়ের অধীন মহিলা বিষয়ক অধিদপ্তরের কর্মসূচি। গ্রামীণ দুস্থ/অসহায় নারীদের নির্দিষ্ট চক্রের জন্য নির্বাচন করা হয়; আবেদন অনলাইনে, নির্দিষ্ট সময়সীমার মধ্যে।</li>\n<li>দুটিতেই <strong>তালিকায় নাম থাকা/নির্বাচিত হওয়াই</strong> মূল শর্ত — কার্ড কিনে বা টাকা দিয়ে নাম তোলার কোনো নিয়ম নেই।</li>\n</ul>\n<h2>ভিডব্লিউবি (আগের ভিজিডি) ২০২৭–২০২৯ চক্র: আবেদন চলছে</h2>\n<ul>\n<li><strong>সময়সীমা:</strong> ১ ডিসেম্বর ২০২৬ থেকে <strong>৩১ ডিসেম্বর ২০২৬</strong> পর্যন্ত অনলাইন আবেদন গ্রহণ চলছে (ইউনিয়ন পরিষদের অফিসিয়াল বিজ্ঞপ্তি, প্রকাশ ১ ডিসেম্বর ২০২৬)।</li>\n<li><strong>কারা আবেদন করতে পারবেন:</strong> বাংলাদেশের স্থায়ী নাগরিক ও গ্রামীণ দুস্থ/অসহায় নারী; বয়স <strong>২০–৫০ বছর</strong> (জাতীয় পরিচয়পত্র অনুযায়ী)।</li>\n<li><strong>অগ্রাধিকার:</strong> পরিবারে উপার্জনক্ষম সদস্য নেই বা অনিয়মিত উপার্জনকারী, দিনমজুর/ভূমিহীন পরিবার; বিধবা, স্বামী পরিত্যক্তা, তালাকপ্রাপ্তা বা প্রতিবন্ধী সদস্যযুক্ত পরিবার।</li>\n<li><strong>কারা পারবেন না:</strong> পূর্ববর্তী নির্ধারিত চক্রে VGD/VWB সুবিধাভোগী হয়ে থাকলে এই চক্রে আবেদনযোগ্য নন; সরকারি বা বেসরকারি কোনো নিয়মিত ভাতা গ্রহণকারীও আবেদন করতে পারবেন না।</li>\n</ul>\n<h2>ভিডব্লিউবি আবেদনে যা যা লাগবে</h2>\n<ul>\n<li>আবেদনকারীর <strong>জাতীয় পরিচয়পত্রের মূল কপি ও ফটোকপি</strong>।</li>\n<li>আবেদনকারীর <strong>নিজ নামে নিবন্ধিত সচল মোবাইল নম্বর</strong> — অন্যের নম্বর দিলে যাচাইয়ে সমস্যা হতে পারে।</li>\n<li>স্বামী/অভিভাবকের জাতীয় পরিচয়পত্রের ফটোকপি (প্রযোজ্য ক্ষেত্রে)।</li>\n<li>আবেদনকারীর <strong>নিজ নামে ব্যাংক/এজেন্ট ব্যাংকিং হিসাব নম্বর</strong>।</li>\n<li>আবেদনের পথ: সরকারি ওয়েবসাইট <strong>dwavwb.gov.bd</strong>, ‘VWB’ মোবাইল অ্যাপ, অথবা নিকটস্থ <strong>ইউনিয়ন ডিজিটাল সেন্টার (UDC)</strong>/কম্পিউটার সেবা কেন্দ্র থেকে অনলাইনে। ধাপে ধাপে দেখুন: <a href=\"/blogs/vwb-abedon-guide/\">ভিডব্লিউবি (VWB) আবেদনের নিয়ম</a>।</li>\n<li>আবেদন করলেই কার্ড মিলবে এমন নয় — যাচাই-বাছাই শেষে সরকারি নিয়ম অনুযায়ী উপকারভোগী নির্বাচন হয়। বিস্তারিত জানতে উপজেলা মহিলা বিষয়ক কর্মকর্তার কার্যালয়ে যোগাযোগ করুন।</li>\n</ul>\n<h2>ভিজিএফ তালিকায় নাম ওঠে কীভাবে, কোথায় খোঁজ নেবেন</h2>\n<ul>\n<li>ভিজিএফের জন্য আলাদা অনলাইন আবেদনের সাধারণ পোর্টাল নেই — বরাদ্দ এলে স্থানীয় পর্যায়ে (ইউনিয়ন পরিষদ/পৌরসভা) দরিদ্র ও খাদ্যসংকটে থাকা পরিবারের তালিকা তৈরি/হালনাগাদ হয়। তাই নিজের ইউনিয়ন পরিষদে খোঁজ নেওয়াই সঠিক পথ।</li>\n<li>তালিকা তৈরির সময় পরিবারের আর্থিক অবস্থা, জমি-আয়, উপার্জনক্ষম সদস্য আছে কি না — এসব বিবেচনায় আসে; বিধবা, বয়স্ক, প্রতিবন্ধী সদস্যযুক্ত ও দুর্যোগে ক্ষতিগ্রস্ত পরিবার সাধারণত অগ্রাধিকার পায়। চূড়ান্ত শর্ত সংশ্লিষ্ট বরাদ্দের নির্দেশনাতেই থাকে।</li>\n<li>বিতরণের দিন-তারিখ ও পরিমাণ স্থানীয়ভাবে জানানো হয়; নির্ধারিত দিনে কার্ড/পরিচয় নিয়ে বিতরণকেন্দ্র থেকে সহায়তা সংগ্রহ করতে হয়।</li>\n<li>নাম বাদ পড়েছে মনে হলে বা তালিকা নিয়ে আপত্তি থাকলে ইউনিয়ন পরিষদে জানান — প্রয়োজনে দেখুন: <a href=\"/blogs/union-porishod-obhijog-jananor-niyom/\">ইউনিয়ন পরিষদে অভিযোগ জানানোর নিয়ম</a>।</li>\n<li>টিসিবি/ফ্যামিলি কার্ডের সঙ্গে গুলিয়ে ফেলবেন না — পার্থক্য দেখুন: <a href=\"/blogs/family-card-vs-tcb-smart-card-guide/\">ফ্যামিলি কার্ড বনাম টিসিবি কার্ড গাইড</a>। ভাতার টাকা না এলে করণীয়: <a href=\"/blogs/bhata-taka-asheni-koroniyo-jachai/\">ভাতার টাকা আসেনি — করণীয় ও যাচাই</a>।</li>\n</ul>\n<h2>টাকা চাইলে প্রতারণা: সতর্কতা</h2>\n<ul>\n<li>ইউনিয়ন পরিষদের বিজ্ঞপ্তিতেই স্পষ্ট বলা আছে: <strong>VWB কার্ড প্রাপ্তির জন্য কোনো প্রকার টাকা-পয়সা লেনদেন করবেন না</strong> — উপকারভোগী নির্বাচন সম্পূর্ণ সরকারি নিয়ম অনুযায়ী হয়, দালাল/প্রতারক থেকে সতর্ক থাকুন। ভিজিএফ তালিকায় নাম তোলার নামেও কেউ টাকা চাইলে তা একইভাবে প্রতারণা।</li>\n<li>কেউ ফোন করে <strong>PIN বা OTP</strong> চাইলে কখনো দেবেন না — সরকারি কর্মসূচির কেউ PIN/OTP চায় না। আবেদনের OTP শুধু নিজে আবেদন করার সময় নিজের ফর্মেই বসাবেন, কাউকে বলবেন না।</li>\n<li>অচেনা লিংক/পেজ থেকে আবেদন করবেন না; শুধু dwavwb.gov.bd, VWB অ্যাপ বা UDC ব্যবহার করুন।</li>\n<li>টাকা চাওয়ার ঘটনা ঘটলে উপজেলা মহিলা বিষয়ক কর্মকর্তার কার্যালয় বা উপজেলা প্রশাসনকে জানান।</li>\n</ul>\n<h2>সাধারণ জিজ্ঞাসা (FAQ)</h2>\n<div class=\"blog-faq\">\n<details open><summary>১. ভিজিডি আর ভিডব্লিউবি কি একই কর্মসূচি?</summary><p>হ্যাঁ — আগের ভিজিডি (VGD) কর্মসূচি এখন ভিডব্লিউবি (VWB — Vulnerable Women Benefit) নামে মহিলা বিষয়ক অধিদপ্তরের অধীনে চলছে। ২০২৭–২০২৯ চক্রের অনলাইন আবেদন ১–৩১ ডিসেম্বর ২০২৬ পর্যন্ত চলছে।</p></details>\n<details><summary>২. ভিডব্লিউবি কার্ডের জন্য কারা আবেদন করতে পারবেন?</summary><p>গ্রামীণ দুস্থ/অসহায় নারী, বয়স ২০–৫০ বছর (NID অনুযায়ী)। উপার্জনক্ষম সদস্যহীন, দিনমজুর/ভূমিহীন পরিবার এবং বিধবা, স্বামী পরিত্যক্তা, তালাকপ্রাপ্তা বা প্রতিবন্ধী সদস্যযুক্ত পরিবার অগ্রাধিকার পাবে। আগের চক্রের VGD/VWB সুবিধাভোগী ও নিয়মিত ভাতা গ্রহণকারী আবেদন করতে পারবেন না।</p></details>\n<details><summary>৩. ভিডব্লিউবি আবেদন কোথায় ও কী দিয়ে করব?</summary><p>dwavwb.gov.bd ওয়েবসাইট, VWB মোবাইল অ্যাপ অথবা ইউনিয়ন ডিজিটাল সেন্টার (UDC) থেকে অনলাইনে। লাগবে নিজের NID-এর মূল কপি ও ফটোকপি, নিজ নামে নিবন্ধিত সচল মোবাইল নম্বর, প্রযোজ্য ক্ষেত্রে স্বামী/অভিভাবকের NID ফটোকপি এবং নিজ নামে ব্যাংক/এজেন্ট ব্যাংকিং হিসাব নম্বর।</p></details>\n<details><summary>৪. ভিজিএফ কার্ডের জন্য অনলাইনে আবেদন করা যায় কি?</summary><p>ভিজিএফের জন্য সাধারণ অনলাইন আবেদন পোর্টাল নেই। বরাদ্দ এলে ইউনিয়ন পরিষদ/পৌরসভা পর্যায়ে তালিকা হয় — নিজের ইউনিয়ন পরিষদে খোঁজ নিন। পরিমাণ ও বিতরণের সময় প্রতিবারের সরকারি বরাদ্দ অনুযায়ী ঠিক হয়।</p></details>\n<details><summary>৫. কার্ড পাইয়ে দেওয়ার নামে কেউ টাকা চাইলে কী করব?</summary><p>টাকা দেবেন না — অফিসিয়াল বিজ্ঞপ্তিতেই টাকা লেনদেন করতে নিষেধ করা হয়েছে; নির্বাচন সরকারি নিয়মে হয়। PIN/OTP-ও কাউকে দেবেন না। ঘটনাটি উপজেলা মহিলা বিষয়ক কর্মকর্তার কার্যালয় বা উপজেলা প্রশাসনকে জানান।</p></details>\n</div>\n<h2>সম্পর্কিত গাইড</h2>\n<ul><li><a href=\"/blogs/vwb-abedon-guide/\">ভিডব্লিউবি (VWB) আবেদনের নিয়ম</a></li><li><a href=\"/blogs/family-card-vs-tcb-smart-card-guide/\">ফ্যামিলি কার্ড বনাম টিসিবি কার্ড গাইড</a></li><li><a href=\"/blogs/bhata-taka-asheni-koroniyo-jachai/\">ভাতার টাকা আসেনি — করণীয় ও যাচাই</a></li><li><a href=\"/blogs/union-porishod-obhijog-jananor-niyom/\">ইউনিয়ন পরিষদে অভিযোগ জানানোর নিয়ম</a></li><li><a href=\"/blogs/category/sarkari-seba/\">এই ক্যাটাগরির সব গাইড</a></li></ul>\n<p><em>তথ্যসূত্র: ইউনিয়ন পরিষদের অফিসিয়াল বিজ্ঞপ্তি (.gov.bd, প্রকাশ ১ ডিসেম্বর ২০২৬) — ভিডব্লিউবি ২০২৭–২০২৯ চক্রের আবেদনের সময়সীমা ১–৩১ ডিসেম্বর ২০২৬, যোগ্যতা, কাগজপত্র, আবেদনের পথ ও টাকা লেনদেন না করার সতর্কীকরণ; দুর্যোগ ব্যবস্থাপনা অধিদপ্তর (ddm.gov.bd) — ঈদ উপলক্ষে উপজেলা/পৌরসভাওয়ারী ভিজিএফ খাদ্যশস্য বরাদ্দের আদেশ; ২৪ ডিসেম্বর ২০২৬ যাচাই করা। ভিজিএফের পরিমাণ ও বিতরণের সময় প্রতিবারের বরাদ্দ অনুযায়ী বদলাতে পারে — স্থানীয় বিজ্ঞপ্তিই চূড়ান্ত।</em></p>\n", "cover_image": "blogs/uploads/160-vgf-vgd-card-cover.webp", "cover_alt": "ভিজিএফ ভিজিডি কার্ড গাইডের কভার", "cat": "sarkari-seba", "status": "published", "featured": 0, "meta_title": "ভিজিএফ ও ভিজিডি কার্ড পাওয়ার নিয়ম | Repdoc", "meta_desc": "ভিজিএফ ও ভিজিডি (ভিডব্লিউবি) কার্ড কারা পাবেন, আবেদনের শেষ তারিখ, যোগ্যতা, কাগজপত্র ও তালিকায় নাম ওঠার নিয়ম জানুন।", "official_topic": "vgf-vwb", "related_tool_label": "", "related_tool_url": "", "tags": "ভিজিএফ, ভিজিডি, ভিডব্লিউবি, VGF, VGD, VWB কার্ড, খাদ্য সহায়তা", "related": ["vwb-abedon-guide", "family-card-vs-tcb-smart-card-guide", "bhata-taka-asheni-koroniyo-jachai", "union-porishod-obhijog-jananor-niyom"]}]
+POSTS_JSON;
+$posts = json_decode($postsJson, true);
+if (!is_array($posts)) { echo "JSON DECODE FAILED\n"; exit; }
+$urls = [];
+foreach ($posts as $p) {
+    $related = $p['related'] ?? []; unset($p['related'], $p['cat']);
+    if (empty($p['official_topic'])) unset($p['official_topic']);
+    $p['category_id'] = $catId;
+    $p['published_at'] = date('Y-m-d H:i:s');
+    $st = $db->prepare('SELECT id FROM blog_posts WHERE slug = ?');
+    $st->execute([$p['slug']]);
+    $existing = (int) ($st->fetchColumn() ?: 0);
+    if ($existing > 0) echo "exists " . $p['slug'] . " id=$existing\n";
+    else { $id = blog_admin_save_post($p, 0); echo ($id > 0 ? "created " . $p['slug'] . " id=$id\n" : "FAILED " . $p['slug'] . "\n"); }
+    $urls[] = repdoc_canonical('blogs/' . $p['slug'] . '/');
+    $newLi = '<li><a href="/blogs/' . $p['slug'] . '/">' . $p['title'] . '</a></li>';
+    foreach ($related as $slug) {
+        $post = blog_post_by_slug($slug, true);
+        if (!$post) { echo "NOT FOUND $slug\n"; continue; }
+        $c = (string) $post['content_html'];
+        if (strpos($c, 'href="/blogs/' . $p['slug'] . '/"') !== false) { echo "SKIP linked $slug\n"; continue; }
+        $pos = strpos($c, '<h2>সম্পর্কিত গাইড</h2>');
+        if ($pos === false) $pos = strpos($c, '<h2>আরও পড়ুন</h2>');
+        if ($pos !== false) {
+            $ulEnd = strpos($c, '</ul>', $pos);
+            if ($ulEnd === false) continue;
+            $c = substr($c, 0, $ulEnd) . $newLi . substr($c, $ulEnd);
+        } else $c .= "\n<h2>সম্পর্কিত গাইড</h2>\n<ul>" . $newLi . '</ul>' . "\n";
+        $d = $post; unset($d['cat_slug'], $d['cat_name']);
+        $d['content_html'] = $c;
+        $d['tags'] = implode(',', array_map(static fn($t) => (string) $t['name'], blog_post_tags((int) $post['id'])));
+        $saved = blog_admin_save_post($d, (int) $post['id']);
+        echo ($saved > 0 ? "BACKLINK $slug\n" : "SAVE FAILED $slug\n");
+        if ($saved > 0) $urls[] = repdoc_canonical('blogs/' . $slug . '/');
+    }
+}
+$urls[] = repdoc_canonical('blogs/category/sarkari-seba/');
+$urls[] = repdoc_canonical('blogs/');
+$res = repdoc_indexnow_submit(array_values(array_unique($urls)));
+echo 'indexnow: ' . json_encode($res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\nDONE\n";

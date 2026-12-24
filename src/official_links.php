@@ -82,6 +82,34 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ভিজিএফ ও ভিজিডি/ভিডব্লিউবি — UP .gov.bd বিজ্ঞপ্তি (VWB 2027-29
+            // আবেদন 1-31 Dec 2026) + ddm.gov.bd VGF বরাদ্দ আদেশ live-verified
+            // 2026-12-24.
+            'vgf-vwb' => [
+                'label_bn' => 'ভিজিএফ ও ভিডব্লিউবি (ভিজিডি) কর্মসূচি',
+                'links' => [
+                    [
+                        'label_bn' => 'VWB অনলাইন আবেদন ফরম',
+                        'url'      => 'https://dwavwb.gov.bd/vwb/applicant/vgd/form?lang=en',
+                        'note_bn'  => 'ভিডব্লিউবি (আগের ভিজিডি) চক্রের আবেদন এখানেই জমা দিতে হয়।',
+                    ],
+                    [
+                        'label_bn' => 'মহিলা বিষয়ক অধিদপ্তর',
+                        'url'      => 'https://dwa.gov.bd',
+                        'note_bn'  => 'ভিডব্লিউবি কর্মসূচির বিজ্ঞপ্তি ও নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'দুর্যোগ ব্যবস্থাপনা অধিদপ্তর',
+                        'url'      => 'https://ddm.gov.bd',
+                        'note_bn'  => 'ভিজিএফ খাদ্যশস্য বরাদ্দের আদেশ এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'দুর্যোগ ব্যবস্থাপনা ও ত্রাণ মন্ত্রণালয়',
+                        'url'      => 'https://modmr.gov.bd',
+                        'note_bn'  => 'ভিজিএফসহ মানবিক সহায়তা কর্মসূচির নির্দেশিকা এখানে পাওয়া যায়।',
+                    ],
+                ],
+            ],
             // ভিডব্লিউবি (VWB) — আবেদন ফরম ও সাপোর্ট পাতা live-verified
             // 2026-12-12 (full page fetch); mowca internal-eservices
             // HTTP 200 same day; dwa.gov.bd search-verified.

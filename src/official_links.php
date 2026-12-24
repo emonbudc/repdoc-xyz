@@ -453,6 +453,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // চট্টগ্রাম বিশ্ববিদ্যালয় ভর্তি — cu.ac.bd live-verified 2026-12-24;
+            // admission.cu.ac.bd ভর্তি পোর্টাল (Cloudflare-এর কারণে curl 403).
+            'cu-bhorti' => [
+                'label_bn' => 'চট্টগ্রাম বিশ্ববিদ্যালয় ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'চবি ভর্তি পোর্টাল',
+                        'url'      => 'https://admission.cu.ac.bd/',
+                        'note_bn'  => 'অনলাইন আবেদন, ভর্তি নির্দেশিকা, প্রবেশপত্র ও ফলাফল এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'চট্টগ্রাম বিশ্ববিদ্যালয়',
+                        'url'      => 'https://cu.ac.bd/',
+                        'note_bn'  => 'বিশ্ববিদ্যালয়ের অফিসিয়াল ওয়েবসাইট; ভর্তিসহ সব নোটিশ এখানে।',
+                    ],
+                ],
+            ],
             // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16;
             // gsa.teletalk.com.bd ভর্তি পোর্টাল live-verified 2026-12-17.
             'shikkha' => [

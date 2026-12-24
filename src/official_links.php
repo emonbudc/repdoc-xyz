@@ -470,6 +470,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // দুদক নিয়োগ — acc.teletalk.com.bd + acc.org.bd live-verified 2026-12-24.
+            'dudok-niyog' => [
+                'label_bn' => 'দুর্নীতি দমন কমিশন (দুদক) নিয়োগ',
+                'links' => [
+                    [
+                        'label_bn' => 'দুদক অনলাইন আবেদন পোর্টাল (টেলিটক)',
+                        'url'      => 'https://acc.teletalk.com.bd/',
+                        'note_bn'  => 'চলমান নিয়োগ বিজ্ঞপ্তি ও অনলাইন আবেদন এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'দুর্নীতি দমন কমিশন (দুদক)',
+                        'url'      => 'https://www.acc.org.bd/',
+                        'note_bn'  => 'নিয়োগ ও পরীক্ষা সংক্রান্ত অফিসিয়াল নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // Google Translate — support.google.com/translate live-verified 2026-12-24.
             'google-translate' => [
                 'label_bn' => 'Google Translate',

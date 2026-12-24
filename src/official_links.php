@@ -470,6 +470,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // Google Translate — support.google.com/translate live-verified 2026-12-24.
+            'google-translate' => [
+                'label_bn' => 'Google Translate',
+                'links' => [
+                    [
+                        'label_bn' => 'ছবি ও ক্যামেরা অনুবাদ (Google হেল্প)',
+                        'url'      => 'https://support.google.com/translate/answer/6142483',
+                        'note_bn'  => 'ক্যামেরা দিয়ে লেখা অনুবাদ ও অফলাইন ব্যবহারের অফিসিয়াল নির্দেশনা।',
+                    ],
+                    [
+                        'label_bn' => 'অফলাইন ভাষা ডাউনলোড (Google হেল্প)',
+                        'url'      => 'https://support.google.com/translate/answer/6142473',
+                        'note_bn'  => 'ইন্টারনেট ছাড়া অনুবাদের জন্য ভাষা ডাউনলোডের অফিসিয়াল নির্দেশনা।',
+                    ],
+                ],
+            ],
             // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16;
             // gsa.teletalk.com.bd ভর্তি পোর্টাল live-verified 2026-12-17.
             'shikkha' => [

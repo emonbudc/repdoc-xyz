@@ -470,6 +470,17 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বুয়েট ভর্তি — buet.ac.bd অফিসিয়াল ওয়েবসাইট; ২০২৬-২৭ ভর্তি নির্দেশিকা সেখানেই।
+            'buet-bhorti' => [
+                'label_bn' => 'বুয়েট (BUET) ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)',
+                        'url'      => 'https://www.buet.ac.bd/',
+                        'note_bn'  => 'স্নাতক ভর্তি নির্দেশিকা (Guidelines for Admission), অনলাইন আবেদন ও যোগ্য প্রার্থীর তালিকা এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // দুদক নিয়োগ — acc.teletalk.com.bd + acc.org.bd live-verified 2026-12-24.
             'dudok-niyog' => [
                 'label_bn' => 'দুর্নীতি দমন কমিশন (দুদক) নিয়োগ',

@@ -308,6 +308,27 @@ if (!function_exists('repdoc_official_links_registry')) {
                         'note_bn'  => 'ইউনিয়ন পরিষদ ও স্থানীয় সরকার সেবা সংক্রান্ত তথ্য এখানে।',
                     ],
                 ],
+            // talak notice — bdlaws live-verified 2026-12-24.
+            'talak' => [
+                'label_bn' => 'তালাক নোটিশ ও নিবন্ধন',
+                'links' => [
+                    [
+                        'label_bn' => 'মুসলিম পারিবারিক আইন অধ্যাদেশ, ১৯৬১ — ৭ ধারা (তালাক)',
+                        'url'      => 'https://bdlaws.minlaw.gov.bd/act-305/section-13539.html',
+                        'note_bn'  => 'চেয়ারম্যানের কাছে লিখিত নোটিশ, স্ত্রীকে কপি, ৯০ দিনে কার্যকর ও সালিসি পরিষদের বিধান এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'মুসলিম বিবাহ ও তালাক (নিবন্ধন) আইন, ১৯৭৪ (bdlaws)',
+                        'url'      => 'https://bdlaws.minlaw.gov.bd/act-print-476.html',
+                        'note_bn'  => '৬ ধারায় নিকাহ রেজিস্ট্রারের কাছে তালাক নিবন্ধন ও আপিলের বিধান এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'স্থানীয় সরকার বিভাগ',
+                        'url'      => 'https://lgd.gov.bd',
+                        'note_bn'  => 'ইউনিয়ন পরিষদ ও স্থানীয় সরকার সেবা সংক্রান্ত তথ্য এখানে।',
+                    ],
+                ],
+            ],
             ],
             // গ্রাম আদালত — bdlaws.minlaw.gov.bd আইন live-verified 2026-12-17।
             'gram-adalat' => [

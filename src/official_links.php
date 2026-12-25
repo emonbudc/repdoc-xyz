@@ -957,6 +957,17 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // Telegram অফিসিয়াল FAQ — live-verified 2026-12-25.
+            'telegram' => [
+                'label_bn' => 'Telegram অফিসিয়াল FAQ',
+                'links' => [
+                    [
+                        'label_bn' => 'Telegram FAQ (telegram.org/faq)',
+                        'url'      => 'https://telegram.org/faq',
+                        'note_bn'  => 'টু-স্টেপ ভেরিফিকেশন, নম্বর প্রাইভেসি ও অ্যাকাউন্ট নিরাপত্তার অফিসিয়াল নির্দেশনা এখানে।',
+                    ],
+                ],
+            ],
         ];
     }
 }

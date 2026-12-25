@@ -497,6 +497,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // Microsoft Windows password/PIN — support.microsoft.com verified 2026-12-25.
+            'microsoft' => [
+                'label_bn' => 'Microsoft অফিসিয়াল সাপোর্ট',
+                'links' => [
+                    [
+                        'label_bn' => 'Windows-এ PIN পরিবর্তন বা রিসেট (Microsoft সাপোর্ট)',
+                        'url'      => 'https://support.microsoft.com/en-gb/windows/security/change-or-reset-your-pin-in-windows',
+                        'note_bn'  => 'PIN ভুলে গেলে Microsoft অ্যাকাউন্টে I forgot my PIN দিয়ে রিসেট; লোকাল অ্যাকাউন্টে পাসওয়ার্ড দিয়ে ঢুকে Settings থেকে PIN রিসেটের অফিসিয়াল নির্দেশনা।',
+                    ],
+                    [
+                        'label_bn' => 'লোকাল অ্যাকাউন্টের পাসওয়ার্ড রিসেট (Microsoft সাপোর্ট)',
+                        'url'      => 'https://support.microsoft.com/en-us/windows/security/change-or-reset-your-local-account-password-in-windows',
+                        'note_bn'  => 'security questions, password reset disk বা অন্য admin অ্যাকাউন্ট থেকে পাসওয়ার্ড বদল; কোনোটিই না থাকলে PC reset — Microsoft-এর অফিসিয়াল নির্দেশনা।',
+                    ],
+                ],
+            ],
             // দুদক নিয়োগ — acc.teletalk.com.bd + acc.org.bd live-verified 2026-12-24.
             'dudok-niyog' => [
                 'label_bn' => 'দুর্নীতি দমন কমিশন (দুদক) নিয়োগ',

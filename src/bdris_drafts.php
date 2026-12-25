@@ -10,8 +10,8 @@ declare(strict_types=1);
  *
  *   - birth + correction combined: UNLIMITED drafts per user
  *     (owner order 2026-12-14, was max 50).
- *   - a draft expires 24 hours after its creation (created_at)
- *     (owner order 2026-12-21, was 1 month);
+ *   - a draft expires 3 days (72 hours) after its creation
+ *     (created_at) (owner order 2026-12-25, was 24 hours);
  *     expired rows are removed opportunistically on list/save.
  *   - the form's "ব্রাউজার খসড়া মুছুন" only clears the local copy;
  *     server drafts are deleted ONLY from drafts.php — the single
@@ -28,6 +28,9 @@ if (!defined('BD_DRAFT_LIMIT')) {
 }
 if (!defined('BD_DRAFT_MAX_PAYLOAD')) {
     define('BD_DRAFT_MAX_PAYLOAD', 16384);
+}
+if (!defined('BD_DRAFT_TTL_HOURS')) {
+    define('BD_DRAFT_TTL_HOURS', 72); // 3 days from creation
 }
 
 if (!function_exists('bd_db')) {
@@ -108,10 +111,10 @@ if (!function_exists('bd_bn')) {
 }
 
 if (!function_exists('bd_cutoff')) {
-    /** Drafts created before this moment are expired (24 hours). */
+    /** Drafts created before this moment are expired (3 days). */
     function bd_cutoff(?int $now = null): string
     {
-        return date('Y-m-d H:i:s', strtotime('-24 hours', $now ?? time()));
+        return date('Y-m-d H:i:s', strtotime('-' . BD_DRAFT_TTL_HOURS . ' hours', $now ?? time()));
     }
 }
 
@@ -210,7 +213,7 @@ if (!function_exists('bd_meta')) {
     {
         $updated = strtotime((string) ($row['updated_at'] ?? '')) ?: 0;
         $created = strtotime((string) ($row['created_at'] ?? '')) ?: $updated;
-        $expires = $created > 0 ? strtotime('+24 hours', $created) : 0;
+        $expires = $created > 0 ? strtotime('+' . BD_DRAFT_TTL_HOURS . ' hours', $created) : 0;
         $daysLeft = $expires > 0 ? (int) ceil(($expires - time()) / 86400) : 0;
         $hoursLeft = $expires > 0 ? (int) ceil(($expires - time()) / 3600) : 0;
         $m = [

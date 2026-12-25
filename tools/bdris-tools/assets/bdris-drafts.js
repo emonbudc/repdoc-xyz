@@ -1,7 +1,7 @@
 /* BDRIS Tools — server drafts client (2026-12-12).
    Shared by the birth and correction forms. The browser draft stays
    untouched; this layer mirrors the same fields to the server
-   (unlimited drafts per user, 24-hour expiry — enforced server
+   (unlimited drafts per user, 3-day expiry — enforced server
    side in src/bdris_drafts.php) and drives the list popup.
    The popup can open/switch/new/search only: deleting a server
    draft happens on drafts.php, never here. */
@@ -9,6 +9,13 @@
   'use strict';
   var BN = '০১২৩৪৫৬৭৮৯';
   function bn(v) { return String(v).replace(/\d/g, function (d) { return BN.charAt(Number(d)); }); }
+  function leftLabel(h) {
+    h = Math.max(0, parseInt(h, 10) || 0);
+    var d = Math.floor(h / 24), r = h % 24;
+    if (d && r) return bn(d) + ' দিন ' + bn(r) + ' ঘণ্টা';
+    if (d) return bn(d) + ' দিন';
+    return bn(r) + ' ঘণ্টা';
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -159,7 +166,7 @@
     if (d.dob) meta.push('জন্ম তারিখ: ' + esc(d.dob));
     if (d.office) meta.push(esc(d.office));
     meta.push('শেষ সেভ: ' + esc(stamp(d.updated_ts)));
-    meta.push('<span class="bd-draft-days' + (d.warn ? ' is-warn' : '') + '">মেয়াদ বাকি ' + bn(d.hours_left) + ' ঘণ্টা</span>');
+    meta.push('<span class="bd-draft-days' + (d.warn ? ' is-warn' : '') + '">মেয়াদ বাকি ' + leftLabel(d.hours_left) + '</span>');
     var isCur = d.id === currentId;
     return '<div class="bd-draft-card' + (isCur ? ' is-current' : '') + '">'
       + '<div class="bd-draft-main"><div class="bd-draft-name">'

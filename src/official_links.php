@@ -481,6 +481,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // ডাক বিভাগ নিয়োগ — pmgcc.teletalk.com.bd live-verified 2026-12-25.
+            'dak-niyog' => [
+                'label_bn' => 'বাংলাদেশ ডাক বিভাগ নিয়োগ',
+                'links' => [
+                    [
+                        'label_bn' => 'ডাক বিভাগ কেন্দ্রীয় সার্কেল আবেদন পোর্টাল (টেলিটক)',
+                        'url'      => 'https://pmgcc.teletalk.com.bd/',
+                        'note_bn'  => 'পোস্টমাস্টার জেনারেলের কার্যালয়, কেন্দ্রীয় সার্কেলের চলমান নিয়োগে অনলাইন আবেদন এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ ডাক বিভাগ (bdpost.gov.bd)',
+                        'url'      => 'https://www.bdpost.gov.bd/',
+                        'note_bn'  => 'ডাক বিভাগের অফিসিয়াল ওয়েবসাইট; নিয়োগ বিজ্ঞপ্তি ও নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // দুদক নিয়োগ — acc.teletalk.com.bd + acc.org.bd live-verified 2026-12-24.
             'dudok-niyog' => [
                 'label_bn' => 'দুর্নীতি দমন কমিশন (দুদক) নিয়োগ',

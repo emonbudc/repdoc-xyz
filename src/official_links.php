@@ -513,6 +513,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // পানি উন্নয়ন বোর্ড নিয়োগ — jobs.bwdb.gov.bd live-verified 2026-12-25.
+            'bwdb-niyog' => [
+                'label_bn' => 'বাংলাদেশ পানি উন্নয়ন বোর্ড নিয়োগ',
+                'links' => [
+                    [
+                        'label_bn' => 'বাপাউবো নিয়োগ পোর্টাল (jobs.bwdb.gov.bd)',
+                        'url'      => 'https://jobs.bwdb.gov.bd/',
+                        'note_bn'  => 'বাংলাদেশ পানি উন্নয়ন বোর্ডের চলমান নিয়োগে অনলাইন আবেদন ও আবেদনের অবস্থা এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'বাংলাদেশ পানি উন্নয়ন বোর্ড (bwdb.gov.bd)',
+                        'url'      => 'https://www.bwdb.gov.bd/',
+                        'note_bn'  => 'বাপাউবোর অফিসিয়াল ওয়েবসাইট; নিয়োগ বিজ্ঞপ্তি, পরীক্ষার তারিখ ও নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // দুদক নিয়োগ — acc.teletalk.com.bd + acc.org.bd live-verified 2026-12-24.
             'dudok-niyog' => [
                 'label_bn' => 'দুর্নীতি দমন কমিশন (দুদক) নিয়োগ',

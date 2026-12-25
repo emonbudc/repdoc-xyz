@@ -989,6 +989,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // TikTok অফিসিয়াল হেল্প/Privacy Center — live-verified 2026-12-25.
+            'tiktok' => [
+                'label_bn' => 'TikTok অফিসিয়াল হেল্প সেন্টার',
+                'links' => [
+                    [
+                        'label_bn' => 'TikTok Privacy Center — প্রাইভেসি টুলস',
+                        'url'      => 'https://www.tiktok.com/privacy/your-privacy-tools/en',
+                        'note_bn'  => 'প্রাইভেট/পাবলিক অ্যাকাউন্ট ও প্রাইভেসি নিয়ন্ত্রণের অফিসিয়াল ব্যাখ্যা এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'TikTok সাপোর্ট (support.tiktok.com)',
+                        'url'      => 'https://support.tiktok.com/',
+                        'note_bn'  => 'অ্যাকাউন্ট খোলা, কমেন্ট নিয়ন্ত্রণ ও টু-স্টেপ ভেরিফিকেশনের অফিসিয়াল নির্দেশনা এখানে।',
+                    ],
+                ],
+            ],
             // Telegram অফিসিয়াল FAQ — live-verified 2026-12-25.
             'telegram' => [
                 'label_bn' => 'Telegram অফিসিয়াল FAQ',

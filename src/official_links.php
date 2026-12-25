@@ -957,6 +957,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // Zoom অফিসিয়াল সাপোর্ট — live-verified 2026-12-25.
+            'zoom' => [
+                'label_bn' => 'Zoom অফিসিয়াল সাপোর্ট',
+                'links' => [
+                    [
+                        'label_bn' => 'অ্যাকাউন্ট ছাড়া Zoom মিটিংয়ে জয়েন (Zoom সাপোর্ট)',
+                        'url'      => 'https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059553',
+                        'note_bn'  => 'লিংক বা মিটিং আইডি ও পাসকোড দিয়ে অতিথি হিসেবে জয়েন এবং ব্রাউজার থেকে জয়েনের অফিসিয়াল নির্দেশনা এখানে।',
+                    ],
+                    [
+                        'label_bn' => 'Zoom মিটিংয়ে জয়েন করুন (zoom.us/join)',
+                        'url'      => 'https://zoom.us/join',
+                        'note_bn'  => 'হোস্টের দেওয়া মিটিং আইডি বসিয়ে জয়েন করার অফিসিয়াল পেজ।',
+                    ],
+                ],
+            ],
             // Telegram অফিসিয়াল FAQ — live-verified 2026-12-25.
             'telegram' => [
                 'label_bn' => 'Telegram অফিসিয়াল FAQ',

@@ -561,6 +561,22 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // শাবিপ্রবি ভর্তি — admission.sust.edu.bd live-verified 2026-12-25.
+            'sust-bhorti' => [
+                'label_bn' => 'শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'শাবিপ্রবি ভর্তি পোর্টাল (admission.sust.edu.bd)',
+                        'url'      => 'https://admission.sust.edu.bd/',
+                        'note_bn'  => '২০২৬-২৭ শিক্ষাবর্ষে স্নাতক ভর্তির অনলাইন আবেদন, ইউনিটভিত্তিক ফি, পরীক্ষার তারিখ ও প্রবেশপত্র এখানেই।',
+                    ],
+                    [
+                        'label_bn' => 'শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (sust.edu)',
+                        'url'      => 'https://www.sust.edu/',
+                        'note_bn'  => 'বিশ্ববিদ্যালয়ের অফিসিয়াল ওয়েবসাইট; ভর্তি সংক্রান্ত নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                ],
+            ],
             // শিক্ষা ও ভর্তি — mopme.gov.bd + dshe.gov.bd live-verified 2026-12-16;
             // gsa.teletalk.com.bd ভর্তি পোর্টাল live-verified 2026-12-17.
             'shikkha' => [

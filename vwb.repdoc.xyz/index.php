@@ -585,7 +585,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
                 . 'pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",(210-imgW)/2,0,imgW,imgH,undefined,"FAST");'
                 . 'var url=URL.createObjectURL(pdf.output("blob"));'
                 . 'var a=document.createElement("a");a.href=url;a.download=' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';document.body.appendChild(a);a.click();a.remove();'
-                . 'bar.style.background="#f0fdf4";bar.style.color="#15803d";bar.innerHTML="PDF ডাউনলোড হয়েছে। না হলে <a style=\\"color:#fff;text-decoration:underline\\" href=\\""+url+"\\" download=\\""+' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '+"\\">এখানে চাপুন</a>";'
+                . 'bar.style.background="#f0fdf4";bar.style.color="#15803d";bar.innerHTML="PDF ডাউনলোড হয়েছে। না হলে <a style=\"color:#fff;text-decoration:underline\" href=\""+url+"\" download=\""+' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '+"\">এখানে চাপুন</a>";'
                 . '}).catch(function(e){fail(e&&e.message?e.message:String(e));});}'
                 . 'if(document.readyState==="complete")setTimeout(run,400);else window.addEventListener("load",function(){setTimeout(run,400)});'
                 . '})();</script>';

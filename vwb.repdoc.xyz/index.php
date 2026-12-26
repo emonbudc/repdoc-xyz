@@ -469,7 +469,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
         if (strpos($bytes, 'vwb-ft') === false) $bytes = preg_match('#</head>#i', $bytes) ? preg_replace('#</head>#i', $fit . '</head>', $bytes, 1) : $bytes . $fit;
         $bytes = preg_replace('#>(\s*ভিডব্লিউবি\s*)<#u', '><span class="vwb-main-title">$1</span><', $bytes);
         // একদম শেষে বোল্ড ফুটার (পুরনো জমা কপিতেও; আগে থাকলে দ্বিতীয়বার নয়)
-        if (strpos($bytes, 'Created by : Md Abdullah Al Emon') === false) {
+        if (strpos($bytes, 'Created by : Md Abdullah Al Emon') === false && strpos($bytes, 'vwb-ft') === false) {
             $footer = '<div class="vwb-created-by" style="text-align:right;font-weight:700;font-size:12px;margin-top:14px;color:#111">Created by : Md Abdullah Al Emon</div>';
             $bytes = preg_match('#</body>#i', $bytes) ? preg_replace('#</body>#i', $footer . '</body>', $bytes, 1) : $bytes . $footer;
         }

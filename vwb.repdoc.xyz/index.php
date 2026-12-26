@@ -340,7 +340,7 @@ CSS;
         echo "<div class=\"glass login\"><h1>VWB ড্যাশবোর্ড</h1><form method=\"post\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"login\"><label>পাসওয়ার্ড</label><input class=\"finput\" type=\"password\" name=\"password\" required autocomplete=\"current-password\"><p><button class=\"b-navy\" style=\"width:100%\">ঢুকুন</button></p></form></div></div></body></html>"; exit;
     }
 
-    $tab = ($_GET['tab'] ?? '') === 'submitted' ? 'submitted' : 'open';
+    $tab = in_array($_GET['tab'] ?? '', ['submitted','copies'], true) ? $_GET['tab'] : 'open';
     $page = max(1, (int)($_GET['page'] ?? 1));
     $perPage = 20;
     $q = trim((string)($_GET['q'] ?? ''));
@@ -354,10 +354,12 @@ CSS;
     echo "<div class=\"stats\">"
         . "<a class=\"glass stat\" href=\"dashboard.php\"><div class=\"n\">" . $bn($cnt['pending'] ?? 0) . "</div><div class=\"l\">পেন্ডিং</div></a>"
         . "<a class=\"glass stat\" href=\"dashboard.php\"><div class=\"n\">" . $bn($cnt['taken'] ?? 0) . "</div><div class=\"l\">ফিল হয়েছে</div></a>"
-        . "<a class=\"glass stat\" href=\"dashboard.php?tab=submitted\"><div class=\"n\">" . $bn($subToday) . "</div><div class=\"l\">আজ সাক্সেস</div></a></div>";
+        . "<a class=\"glass stat\" href=\"dashboard.php?tab=submitted\"><div class=\"n\">" . $bn($subToday) . "</div><div class=\"l\">আজ সাক্সেস</div></a>"
+        . "<a class=\"glass stat\" href=\"dashboard.php?tab=copies\"><div class=\"n\">" . $bn($copyStat['c']) . "</div><div class=\"l\">ডাউনলোড · " . $bn($copyMb) . " MB</div></a></div>";
     echo "<nav class=\"glass seg\">"
         . "<a class=\"" . ($tab==='open'?'on':'') . "\" href=\"dashboard.php\">পেন্ডিং</a>"
-        . "<a class=\"" . ($tab==='submitted'?'on':'') . "\" href=\"dashboard.php?tab=submitted\">সাক্সেস</a></nav>";
+        . "<a class=\"" . ($tab==='submitted'?'on':'') . "\" href=\"dashboard.php?tab=submitted\">সাক্সেস</a>"
+        . "<a class=\"" . ($tab==='copies'?'on':'') . "\" href=\"dashboard.php?tab=copies\">ডাউনলোড</a></nav>";
     echo "<form method=\"get\" class=\"glass search\"><input type=\"hidden\" name=\"tab\" value=\"$tab\"><input name=\"q\" value=\"" . $h($q) . "\" placeholder=\"নাম / মোবাইল\" aria-label=\"খুঁজুন\"><button class=\"b-navy\">খুঁজুন</button></form>";
 
     $copyByDraft = [];
@@ -370,6 +372,56 @@ CSS;
             . "<a class=\"btn b-white\" target=\"_blank\" rel=\"noopener\" href=\"dashboard.php?action=copy_view&amp;id=$id\">কপি দেখো</a>"
             . "<form method=\"post\" onsubmit=\"return confirm('কপি ডিলিট করবেন?')\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"copy_delete\"><input type=\"hidden\" name=\"id\" value=\"$id\"><button class=\"b-red\">কপি ডিলিট</button></form>";
     };
+
+    if ($tab === 'copies') {
+        $all = [];
+        foreach ($pdo->query("SELECT * FROM copies ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC) as $c) {
+            if ($q !== '' && mb_stripos($c['applicant_name'] . ' ' . $c['mobile_last4'], $q) === false && mb_stripos($c['applicant_name'] . ' ' . $c['mobile_last4'], $qNorm) === false) continue;
+            $all[] = $c;
+        }
+        $total = count($all);
+        $pages = max(1, (int)ceil($total / $perPage));
+        if ($page > $pages) $page = $pages;
+        $shown = 0;
+        foreach (array_slice($all, ($page - 1) * $perPage, $perPage) as $c) {
+            $shown++;
+            echo "<div class=\"glass card\"><div class=\"rowline\"><div><div class=\"name\">" . $h($c['applicant_name'] ?: 'নাম নেই') . "</div>"
+                . "<div class=\"meta\">" . ($c['mobile_last4'] ? '…' . $h($c['mobile_last4']) . ' · ' : '') . $bn(date('d/m/Y', (int)$c['created_at'])) . " · মেয়াদ " . $bn(date('d/m/Y', (int)$c['expires_at'])) . "</div></div>"
+                . "<span class=\"badge copyok\">কপি আছে</span><div class=\"meta\">" . $bn(round(((int)$c['size'])/1024)) . " KB · " . $h(strtoupper($c['ext'])) . "</div>"
+                . "<div class=\"actions\">" . $copyButtons($c) . "</div></div></div>";
+        }
+        if (!$shown) echo "<div class=\"glass card center\">কপি নেই।" . ($q !== '' ? " <a class=\"btn b-white\" href=\"dashboard.php?tab=copies\">সব দেখাও</a>" : '') . "</div>";
+        if ($pages > 1) {
+            $qs = 'tab=copies' . ($q !== '' ? '&q=' . urlencode($q) : '');
+            echo "<nav class=\"glass seg\" style=\"justify-content:center;gap:6px;flex-wrap:wrap\">";
+            if ($page > 1) echo "<a href=\"dashboard.php?$qs&page=" . ($page - 1) . "\">আগের</a>";
+            for ($i = 1; $i <= $pages; $i++) {
+                if ($i > 1 && $i < $pages && abs($i - $page) > 2) { if ($i === 2 || $i === $pages - 1) echo "<span>…</span>"; continue; }
+                echo "<a class=\"" . ($i === $page ? 'on' : '') . "\" href=\"dashboard.php?$qs&page=$i\">" . $bn($i) . "</a>";
+            }
+            if ($page < $pages) echo "<a href=\"dashboard.php?$qs&page=" . ($page + 1) . "\">পরের</a>";
+            echo "</nav><div class=\"meta\" style=\"text-align:center\">মোট " . $bn($total) . "টি · পেজ " . $bn($page) . "/" . $bn($pages) . "</div>";
+        }
+        echo <<<'AJAXJS'
+<script>
+document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');const old=b?b.textContent:'';if(b){b.disabled=true;b.textContent='অপেক্ষা করুন…';}
+try{const method=(f.method||'get').toLowerCase();let url=f.action||location.href;const fd=new FormData(f);let opts={method:method.toUpperCase(),credentials:'same-origin'};
+if(method==='get'){url+=(url.includes('?')?'&':'?')+new URLSearchParams(fd);}else{opts.body=fd;}
+const r=await fetch(url,opts);const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
+history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,0);
+}catch(err){alert('সমস্যা হয়েছে, আবার চেষ্টা করুন');if(b){b.disabled=false;b.textContent=old;}}});
+document.addEventListener('click',async e=>{const a=e.target.closest('a');if(!a||a.target==='_blank')return;const u=new URL(a.href,location.href);
+if(u.origin!==location.origin||u.searchParams.has('logout')||u.searchParams.get('action'))return;
+if(!u.pathname.endsWith('dashboard.php')&&u.pathname!=='/')return;e.preventDefault();
+try{const r=await fetch(u.href,{credentials:'same-origin'});const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
+history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,0);}catch(err){location.href=u.href;}});
+window.addEventListener('popstate',()=>location.reload());
+let st;document.addEventListener('input',e=>{if(e.target.name!=='q')return;clearTimeout(st);st=setTimeout(()=>e.target.form.requestSubmit(),450);});
+</script>
+
+AJAXJS;
+        echo "</div></body></html>"; exit;
+    }
 
     $editId = (int)($_GET['edit'] ?? 0);
     if ($editId && $tab === 'open') {

@@ -563,15 +563,15 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
             $bytes = preg_replace('#<script\b[^>]*>#i', '', $bytes);
             $pdfName = 'VWB-copy-' . (int)$c['id'] . '-' . date('Y-m-d', (int)$c['created_at']) . '.pdf';
             $pdfStyle = '<style>#vwbPdfWrap{padding-top:44px!important}#vwbPdfWrap .title1,#vwbPdfWrap h3.title1{display:block!important;height:auto!important;min-height:0!important;padding:14px 0 2px!important;margin:14px 0 10px!important;line-height:1.15!important;font-size:19px!important}#vwbPdfWrap .form-group{margin:0 0 7px!important}#vwbPdfWrap label,#vwbPdfWrap .col-form-label{line-height:1.45!important;padding-top:3px!important;padding-bottom:3px!important}#vwbPdfWrap .vwb-ft,#vwbPdfWrap .vwb-created-by{position:static!important;display:block!important;margin-top:20px!important;text-align:right!important;font-weight:700!important}</style>';
-            $wrapOpen = $pdfStyle . '<div id="vwbPdfWrap" style="width:794px;max-width:794px;margin:0 auto;background:#fff;padding:28px 32px;box-sizing:border-box">';
+            $wrapOpen = $pdfStyle . '<div id="vwbPdfWrap" style="position:absolute;left:-10000px;top:0;width:794px;max-width:794px;background:#fff;padding:28px 32px;box-sizing:border-box">';
             $bytes = preg_match('#<body[^>]*>#i', $bytes)
                 ? preg_replace('#(<body[^>]*>)#i', '$1' . $wrapOpen, $bytes, 1)
                 : $wrapOpen . $bytes;
-            $bar = '<div id="vwbPdfBar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:14px;text-align:center;background:#0b2a5b;color:#fff;font-family:sans-serif;font-size:16px;font-weight:700">PDF তৈরি হচ্ছে…</div>';
+            $bar = '<div id="vwbPdfBar" style="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#f2f5f7;color:#0b2a5b;font-family:sans-serif;font-size:19px;font-weight:700">PDF তৈরি হচ্ছে…</div>';
             $js = '<script src="https://repdoc.xyz/src/assets/js/html2canvas.min.js"></script>'
                 . '<script src="https://repdoc.xyz/src/assets/js/jspdf.umd.min.js"></script>'
                 . '<script>(function(){var bar=document.getElementById("vwbPdfBar");'
-                . 'function fail(m){bar.style.background="#b91c1c";bar.textContent="PDF তৈরি করা যায়নি: "+m;}'
+                . 'function fail(m){bar.style.background="#fef2f2";bar.style.color="#b91c1c";bar.textContent="PDF তৈরি করা যায়নি: "+m;}'
                 . 'function run(){'
                 . 'if(!window.html2canvas||!window.jspdf){fail("লাইব্রেরি লোড হয়নি");return;}'
                 . 'var target=document.getElementById("vwbPdfWrap");'
@@ -584,7 +584,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
                 . 'pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",(210-imgW)/2,0,imgW,imgH,undefined,"FAST");'
                 . 'var url=URL.createObjectURL(pdf.output("blob"));'
                 . 'var a=document.createElement("a");a.href=url;a.download=' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';document.body.appendChild(a);a.click();a.remove();'
-                . 'bar.style.background="#15803d";bar.innerHTML="PDF ডাউনলোড হয়েছে। না হলে <a style=\\"color:#fff;text-decoration:underline\\" href=\\""+url+"\\" download=\\""+' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '+"\\">এখানে চাপুন</a>";'
+                . 'bar.style.background="#f0fdf4";bar.style.color="#15803d";bar.innerHTML="PDF ডাউনলোড হয়েছে। না হলে <a style=\\"color:#fff;text-decoration:underline\\" href=\\""+url+"\\" download=\\""+' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '+"\\">এখানে চাপুন</a>";'
                 . '}).catch(function(e){fail(e&&e.message?e.message:String(e));});}'
                 . 'if(document.readyState==="complete")setTimeout(run,400);else window.addEventListener("load",function(){setTimeout(run,400)});'
                 . '})();</script>';

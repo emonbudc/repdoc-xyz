@@ -574,7 +574,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
                 . 'function fail(m){bar.style.background="#fef2f2";bar.style.color="#b91c1c";bar.textContent="PDF তৈরি করা যায়নি: "+m;}'
                 . 'function run(){'
                 . 'if(!window.html2canvas||!window.jspdf){fail("লাইব্রেরি লোড হয়নি");return;}'
-                . 'var target=document.getElementById("vwbPdfWrap");'
+                . 'var target=document.getElementById("vwbPdfWrap");var ls=[...target.querySelectorAll(\"label\")];var hn=ls.find(function(e){return e.textContent.trim()==\"হিসাবের নাম\"});var mb=ls.filter(function(e){return e.textContent.trim()==\"মোবাইল ব্যাংকিং\"})[1];if(hn&&mb){var hv=hn.nextElementSibling.querySelector(\"label\");var mv=mb.nextElementSibling.querySelector(\"label\");var t1=hn.textContent,t2=hv.textContent;hn.textContent=mb.textContent;hv.textContent=mv.textContent;mb.textContent=t1;mv.textContent=t2;}'
                 . ''
                 . 'var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();'
                 . 'ready.then(function(){return html2canvas(target,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,imageTimeout:20000});})'

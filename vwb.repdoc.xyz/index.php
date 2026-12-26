@@ -575,6 +575,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
                 . 'function run(){'
                 . 'if(!window.html2canvas||!window.jspdf){fail("লাইব্রেরি লোড হয়নি");return;}'
                 . 'var target=document.getElementById("vwbPdfWrap");'
+                . 'target.querySelectorAll(".title1").forEach(function(e){e.innerHTML="<span style=\"display:inline-block;transform:translateY(-16px)\">"+e.innerHTML+"</span>";});'
                 . 'var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();'
                 . 'ready.then(function(){return html2canvas(target,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,imageTimeout:20000});})'
                 . '.then(function(canvas){'

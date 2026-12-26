@@ -1,4 +1,4 @@
-/* BDRIS Tools — "Muse-কে পাঠান" client (2026-12-12).
+/* BDRIS Tools — "অটো আবেদন" client (2026-12-12).
    Shared by the birth form and the drafts page. Creating a link
    creates a NEW server draft; Muse posts data + the three attachment
    files through the link; this client polls the draft status and

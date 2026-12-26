@@ -295,8 +295,8 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             <button type="button" class="bd-drafts-filter" data-dr-filter="nid">এনআইডি</button>
           </div>
           <?php if (function_exists('md_enabled') && md_enabled()): ?>
-          <button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান (জন্ম)</span></button>
-          <button type="button" class="btn btn-ghost" id="claudeSendCorrBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান (সংশোধন)</span></button>
+          <button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>অটো আবেদন (জন্ম)</span></button>
+          <button type="button" class="btn btn-ghost" id="claudeSendCorrBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>অটো আবেদন (সংশোধন)</span></button>
           <?php endif; ?>
         </div>
         <div class="bd-draft-limit-note" id="drLimitNote" hidden></div>
@@ -449,7 +449,7 @@ function cardHtml(d){
     +'</div><div class="bd-draft-meta">'+meta.join(' · ')+'</div></div>'
     +'<div class="bd-draft-actions">'
     +'<a class="btn btn-main btn-sm" href="'+openHref+'"><span class="mi" aria-hidden="true">folder_open</span>খুলুন</a>'
-    +(d.kind==='nid'?'':'<button type="button" class="btn btn-ghost btn-sm" data-dr-claude="'+d.id+'" data-dr-kind="'+esc(d.kind)+'"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button>')
+    +(d.kind==='nid'?'':'<button type="button" class="btn btn-ghost btn-sm" data-dr-claude="'+d.id+'" data-dr-kind="'+esc(d.kind)+'"><span class="mi" aria-hidden="true">auto_awesome</span>অটো আবেদন</button>')
     +'<button type="button" class="btn btn-ghost btn-sm" data-dr-delete="'+d.id+'"><span class="mi" aria-hidden="true">delete</span>মুছুন</button>'
     +'</div></div>';
 }

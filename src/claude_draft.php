@@ -1533,7 +1533,7 @@ if (!function_exists('md_delete_draft_assets')) {
 
 if (!function_exists('md_modal_html')) {
     /**
-     * "Muse-কে পাঠান" modal — same relay-modal language as the
+     * "অটো আবেদন" modal — same relay-modal language as the
      * phone-photo modal on the birth form. Shared by form.php and
      * drafts.php; driven by assets/claude-draft.js.
      */
@@ -1547,7 +1547,7 @@ if (!function_exists('md_modal_html')) {
         return str_replace(['__MD_MINS__', '__MD_NOTE__'], [$mins, $note], <<<'HTML'
 <div class="relay-modal hidden" id="claudeModal" role="dialog" aria-modal="true" aria-labelledby="claudeModalTitle">
 <div class="relay-box wide">
-<div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">auto_awesome</span></span><h3 id="claudeModalTitle">Muse-কে পাঠান</h3><button type="button" class="relay-x" id="claudeModalX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
+<div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">auto_awesome</span></span><h3 id="claudeModalTitle">অটো আবেদন</h3><button type="button" class="relay-x" id="claudeModalX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
 <div class="relay-body">
 <p class="claude-note" id="claudeNote">__MD_NOTE__</p>
 <div class="relay-qrcard">

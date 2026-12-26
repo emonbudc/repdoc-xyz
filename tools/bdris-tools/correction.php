@@ -3202,7 +3202,7 @@ if ($cpDraftData) { ?>
 <div id="cpAlert"></div>
 <input type="hidden" name="claudeDraftId" id="cpClaudeDraftId" value="<?php echo $cpClaudeDraftId; ?>">
 <div class="claude-banner<?php echo is_array($cpClaudeNotice) ? '' : ' hidden'; ?>" id="claudeBanner" role="status" aria-live="polite"><span class="mi" aria-hidden="true">auto_awesome</span><span id="claudeBannerText"><?php echo is_array($cpClaudeNotice) ? 'Muse থেকে তথ্য এসেছে — শুধু যে ঘর বর্তমান রেকর্ড থেকে আলাদা, সেটাই সংশোধনের ঘরে বসেছে। একই তথ্য বসেনি — নিচে মিলিয়ে দেখুন।' : 'Muse থেকে তথ্য এসেছে'; ?></span><button type="button" class="x" id="claudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
-<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"<?php echo $hasSearch ? '' : ' style="display:none"'; ?>><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="cpDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button><?php } ?><span class="bd-autofill-hint" id="cpBarHint"><?php echo $hasSearch ? 'সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন' : 'WhatsApp-এ /update দিয়ে কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ বসিয়ে দেবে'; ?></span></div>
+<div class="bd-autofill-bar"><button type="button" class="btn btn-main" id="cpAutofillBtn"<?php echo $hasSearch ? '' : ' style="display:none"'; ?>><span class="mi" aria-hidden="true">bolt</span>অটোফিল</button><button type="button" class="btn btn-ghost" id="cpDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>অটো আবেদন</button><?php } ?><span class="bd-autofill-hint" id="cpBarHint"><?php echo $hasSearch ? 'সঠিক তথ্য (NID / জন্ম সনদ) পেস্ট করে সংশোধনের ঘর দ্রুত ভরুন' : 'WhatsApp-এ /update দিয়ে কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ বসিয়ে দেবে'; ?></span></div>
 <?php echo bd_popup_html(); ?>
 
 <section class="card" id="cpSearchCard"<?php echo $hasSearch ? ' style="display:none"' : ''; ?>>
@@ -5284,7 +5284,7 @@ function cpAfBuildFields(p,currents){
             e.stopPropagation(); e.preventDefault();
             openCpConfirm(function () { ClaudeDraft.create(); }, {
                 title: 'নতুন খসড়া তৈরি হবে',
-                body: 'Muse-কে পাঠান চাপলে নতুন একটি সংশোধন খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
+                body: 'অটো আবেদন চাপলে নতুন একটি সংশোধন খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
                 goLabel: 'নতুন খসড়া তৈরি করুন'
             });
         }, true);

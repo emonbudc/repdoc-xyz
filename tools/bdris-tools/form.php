@@ -3223,7 +3223,7 @@ echo bdris_closed_banner_html();
 <form id="appForm" action="?action=submit" method="post" novalidate>
 
 <div class="claude-banner hidden" id="claudeBanner" role="status"><span class="mi" aria-hidden="true">auto_awesome</span><span id="claudeBannerText">Muse থেকে তথ্য এসেছে</span><button type="button" class="x" id="claudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
-<div class="bd-autofill-bar"><button type="button" class="btn btn-ghost" id="bdDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button><?php } ?></div>
+<div class="bd-autofill-bar"><button type="button" class="btn btn-ghost" id="bdDraftBtn"><span class="mi" aria-hidden="true">drafts</span>খসড়া <span data-bd-btn-count></span></button><?php if (function_exists('md_enabled') && md_enabled()) { ?><button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span>অটো আবেদন</button><?php } ?></div>
 
 <?php echo bd_popup_html(); ?>
 <section class="card"><div class="card-head"><span class="card-ic"><span class="mi" aria-hidden="true">apartment</span></span><h2>নিবন্ধন কার্যালয়</h2><span class="bd-save-chip" id="autosaveChip"><span class="bd-save-ic" id="autosaveChipIcon"><span class="mi" aria-hidden="true">cloud_done</span></span><span id="autosaveChipText">অটো-সেভ চালু</span></span><span class="card-sub">জন্মস্থান অনুযায়ী কার্যালয় নির্ধারিত হবে</span></div><div class="card-body">
@@ -3482,7 +3482,7 @@ echo bdris_closed_banner_html();
     </div>
 </div>
 <style>
-/* Top action bar (খসড়া / Muse-কে পাঠান) + shared modal head styles
+/* Top action bar (খসড়া / অটো আবেদন) + shared modal head styles
    (E-Search popup reuses bd-af-head/ic/sub). Paste-autofill removed
    2026-12-13 at owner order — Muse automation replaces it. */
 .bd-autofill-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -4686,7 +4686,7 @@ if(window.ClaudeDraft){
   e.stopPropagation();e.preventDefault();
   openActionConfirm({
    title:'নতুন খসড়া তৈরি হবে',
-   message:'Muse-কে পাঠান চাপলে নতুন একটি খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
+   message:'অটো আবেদন চাপলে নতুন একটি খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
    goLabel:'নতুন খসড়া তৈরি করুন',goIcon:'auto_awesome',icon:'auto_awesome',
    returnFocus:cdSendBtn
   },function(){ClaudeDraft.create()});

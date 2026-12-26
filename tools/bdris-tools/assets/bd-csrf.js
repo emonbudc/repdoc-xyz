@@ -6,7 +6,7 @@
  * clients used to freeze the token at page load (cfg.csrf), so two
  * rotations from autosave/polling/list calls made every later call
  * fail with "নিরাপত্তা টোকেন মেলেনি" — on the birth form the token
- * was often already dead before the first "Muse-কে পাঠান" click
+ * was often already dead before the first "অটো আবেদন" click
  * (refreshCount + syncOnLoad rotate twice on load).
  *
  * One store for the whole page: every response adopts its fresh

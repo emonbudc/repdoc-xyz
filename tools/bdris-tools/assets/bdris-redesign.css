@@ -1316,7 +1316,7 @@ body.bt-form .ls-status:empty{display:none}
 body.bt-form .ls-status.is-ok{color:#15803d}
 body.bt-form .ls-status.is-bad{color:#b3261e}
 body.bt-form .ls-autofill{background:#e6f7ec!important;border-color:#16a34a!important}
-body.bt-form .ls-autofill-tag{display:inline-block;margin-top:4px;background:#16a34a;color:#fff;font-size:11px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 8px}
+body.bt-form .ls-autofill-tag{display:inline-block;flex:0 0 auto;align-self:flex-start;margin-top:4px;background:#16a34a;color:#fff;font-size:11px;font-weight:700;line-height:1.5;border-radius:999px;padding:1px 8px}
 @media(max-width:640px){
   body.bt-form .parent-verify-fields.ls-eligible{grid-template-columns:1fr}
   body.bt-form .ls-group{flex-wrap:wrap}

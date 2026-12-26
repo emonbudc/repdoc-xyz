@@ -2466,7 +2466,7 @@ function ff_page_open(string $title): void
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-<link rel="stylesheet" href="assets/bdris-redesign.css?v=38">
+<link rel="stylesheet" href="assets/bdris-redesign.css?v=39">
 <script>/* Rail state before paint, so the sidebar never flashes wide. */
 try { if (localStorage.getItem(\'bdris-tools-rail\') === \'1\') document.documentElement.classList.add(\'bt-rail\'); } catch (e) {}</script>
 </head>
@@ -3551,7 +3551,7 @@ $$('.verify-btn').forEach(function(btn){btn.addEventListener('click',function(){
    local Balua record. No-match never touches typed data; overwriting
    differing typed data, same BRN for both parents, or a gender
    mismatch asks first. সরকারি যাচাই stays a separate step. */
-function lsMark(el){if(!el)return;el.classList.add('ls-autofill');const tag=document.createElement('span');tag.className='ls-autofill-tag';tag.textContent='অটোফিল';el.insertAdjacentElement('afterend',tag);const clear=function(){el.classList.remove('ls-autofill');tag.remove()};el.addEventListener('input',clear,{once:true});el.addEventListener('change',clear,{once:true})}
+function lsMark(el){if(!el)return;el.classList.add('ls-autofill');const field=el.closest('.field');if(field){const old=field.querySelector('.ls-autofill-tag[data-for="'+el.id+'"]');if(old)old.remove()}const tag=document.createElement('span');tag.className='ls-autofill-tag';tag.dataset.for=el.id;tag.textContent='অটোফিল';const group=el.closest('.input-group');(group||el).insertAdjacentElement('afterend',tag);const clear=function(){el.classList.remove('ls-autofill');tag.remove()};el.addEventListener('input',clear,{once:true});el.addEventListener('change',clear,{once:true})}
 function lsStatus(type,msg,ok){const el=document.getElementById(type+'LocalSearchStatus');if(el){el.textContent=msg||'';el.className='ls-status'+(msg?(ok?' is-ok':' is-bad'):'')}}
 async function lsFetch(type,brn,retried){
  const tok=(window.BdCsrf&&BdCsrf.get())||LS_CSRF;

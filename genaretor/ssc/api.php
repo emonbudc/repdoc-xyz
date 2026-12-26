@@ -101,6 +101,9 @@ try {
     $fields = $locked['fields'];
     // Manual fields only (not supplied by the board result).
     $serial = preg_replace('/[^0-9A-Za-z\-]/', '', (string) ($_POST['serial'] ?? ''));
+    // Certificate prints a fixed "Serial No. RB19-" prefix; strip any
+    // RB19-/RB- prefix the user typed so it never doubles.
+    $serial = preg_replace('/^RB(?:19)?-/i', '', (string) $serial);
     $rbcc = preg_replace('/[^0-9A-Za-z\-]/', '', (string) ($_POST['rbcc'] ?? ''));
     $center = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($_POST['center'] ?? ''))) ?? '');
     if (strlen($serial) > 20 || strlen($rbcc) > 20 || mb_strlen($center) > 60) {

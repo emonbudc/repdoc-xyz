@@ -536,12 +536,12 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
         header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($fname));
     } else {
         // copy_pdf builds the PDF in-browser (html2canvas + jsPDF, same as
-        // NID/Birth generators) and downloads it directly. The sandbox must
-        // allow scripts/downloads or nothing runs.
-        $sandbox = $action === 'copy_pdf' ? 'sandbox allow-scripts allow-modals allow-downloads' : 'sandbox';
-        $csp = "Content-Security-Policy: $sandbox; default-src 'none'; img-src data: blob: https:; style-src 'unsafe-inline' https:; font-src data: https:";
-        if ($action === 'copy_pdf') $csp .= "; script-src 'unsafe-inline' https://repdoc.xyz; connect-src blob: https://repdoc.xyz";
-        header($csp);
+        // NID/Birth generators) and downloads it directly. No CSP sandbox
+        // here: it broke html2canvas' clone iframe ("PDF তৈরি করা যায়নি").
+        // Page is dashboard-session-only and shows the owner's own copy.
+        if ($action !== 'copy_pdf') {
+            header("Content-Security-Policy: sandbox; default-src 'none'; img-src data: blob: https:; style-src 'unsafe-inline' https:; font-src data: https:");
+        }
         header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($fname));
     }
     if ($c['ext'] === 'html') {

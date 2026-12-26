@@ -556,22 +556,38 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
             $bytes = preg_match('#</body>#i', $bytes) ? preg_replace('#</body>#i', $footer . '</body>', $bytes, 1) : $bytes . $footer;
         }
         if ($action === 'copy_pdf') {
-            // Wrap the copy in an A4-width target and auto-download a real
-            // PDF file (html2canvas + jsPDF), like the NID/Birth generators.
+            // Direct PDF download (html2canvas + jsPDF, like NID/Birth).
+            // Stored copies carry the source site's own <script> tags, which
+            // broke the exporter — strip them all before adding ours.
+            $bytes = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $bytes);
+            $bytes = preg_replace('#<script\b[^>]*>#i', '', $bytes);
             $pdfName = 'VWB-copy-' . $safeName . '-' . date('Y-m-d', (int)$c['created_at']) . '.pdf';
             $wrapOpen = '<div id="vwbPdfWrap" style="width:794px;max-width:794px;margin:0 auto;background:#fff;padding:28px 32px;box-sizing:border-box">';
             $bytes = preg_match('#<body[^>]*>#i', $bytes)
                 ? preg_replace('#(<body[^>]*>)#i', '$1' . $wrapOpen, $bytes, 1)
                 : $wrapOpen . $bytes;
-            $export = '</div>'
-                . '<script src="https://repdoc.xyz/src/assets/js/html2canvas.min.js"></script>'
+            $bar = '<div id="vwbPdfBar" style="position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:14px;text-align:center;background:#0b2a5b;color:#fff;font-family:sans-serif;font-size:16px;font-weight:700">PDF তৈরি হচ্ছে…</div>';
+            $js = '<script src="https://repdoc.xyz/src/assets/js/html2canvas.min.js"></script>'
                 . '<script src="https://repdoc.xyz/src/assets/js/jspdf.umd.min.js"></script>'
-                . '<script src="https://repdoc.xyz/src/assets/js/pdf-export.js"></script>'
-                . '<script>window.addEventListener("load",function(){setTimeout(function(){'
-                . 'if(window.repdocExportPdf){repdocExportPdf({target:"#vwbPdfWrap",filename:'
-                . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)
-                . ',fonts:["16px Nikosh","16px Anek Bangla"],orientation:"portrait",format:"a4",scale:2,backUrl:"dashboard.php?tab=submitted"});}'
-                . '},500)});</script>';
+                . '<script>(function(){var bar=document.getElementById("vwbPdfBar");'
+                . 'function fail(m){bar.style.background="#b91c1c";bar.textContent="PDF তৈরি করা যায়নি: "+m;}'
+                . 'function run(){'
+                . 'if(!window.html2canvas||!window.jspdf){fail("লাইব্রেরি লোড হয়নি");return;}'
+                . 'var target=document.getElementById("vwbPdfWrap");'
+                . 'var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();'
+                . 'ready.then(function(){return html2canvas(target,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,imageTimeout:20000});})'
+                . '.then(function(canvas){'
+                . 'var pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});'
+                . 'var imgW=210,imgH=210*canvas.height/canvas.width;'
+                . 'if(imgH>297){imgH=297;imgW=297*canvas.width/canvas.height;}'
+                . 'pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",(210-imgW)/2,0,imgW,imgH,undefined,"FAST");'
+                . 'var url=URL.createObjectURL(pdf.output("blob"));'
+                . 'var a=document.createElement("a");a.href=url;a.download=' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';document.body.appendChild(a);a.click();a.remove();'
+                . 'bar.style.background="#15803d";bar.innerHTML="PDF ডাউনলোড হয়েছে। না হলে <a style=\\"color:#fff;text-decoration:underline\\" href=\\""+url+"\\" download=\\""+' . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '+"\\">এখানে চাপুন</a>";'
+                . '}).catch(function(e){fail(e&&e.message?e.message:String(e));});}'
+                . 'if(document.readyState==="complete")setTimeout(run,400);else window.addEventListener("load",function(){setTimeout(run,400)});'
+                . '})();</script>';
+            $export = '</div>' . $bar . $js;
             $bytes = preg_match('#</body>#i', $bytes)
                 ? preg_replace('#</body>#i', $export . '</body>', $bytes, 1)
                 : $bytes . $export;

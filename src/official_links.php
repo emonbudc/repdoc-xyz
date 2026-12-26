@@ -1069,6 +1069,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // বন অধিদপ্তর নিয়োগ — bforest.gov.bd ও ccffd.teletalk.com.bd
+            // live-verified HTTP 200, 2026-12-26.
+            'bon-odhidoptor' => [
+                'label_bn' => 'বন অধিদপ্তর নিয়োগ',
+                'links' => [
+                    [
+                        'label_bn' => 'বন অধিদপ্তর (bforest.gov.bd)',
+                        'url'      => 'https://bforest.gov.bd/',
+                        'note_bn'  => 'নিয়োগ বিজ্ঞপ্তি, পরীক্ষার তারিখ ও প্রবেশপত্রসংক্রান্ত নোটিশ এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'বন অধিদপ্তর অনলাইন আবেদন (ccffd.teletalk.com.bd)',
+                        'url'      => 'https://ccffd.teletalk.com.bd/',
+                        'note_bn'  => 'টেলিটকের নির্ধারিত পোর্টালে অনলাইন আবেদন ও প্রবেশপত্র ডাউনলোড করা যায়।',
+                    ],
+                ],
+            ],
             // আশ্রয়ণ প্রকল্প — প্রধানমন্ত্রীর কার্যালয় (pmo.gov.bd) ও
             // ভূমি মন্ত্রণালয় (land.gov.bd), যাচাই 2026-12-26.
             'ashrayan' => [

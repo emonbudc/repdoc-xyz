@@ -1103,6 +1103,23 @@ if (!function_exists('repdoc_official_links_registry')) {
                     ],
                 ],
             ],
+            // কুমিল্লা বিশ্ববিদ্যালয় ভর্তি — cou.ac.bd ও cou-admission.com
+            // live-verified 2026-12-26.
+            'cou-bhorti' => [
+                'label_bn' => 'কুমিল্লা বিশ্ববিদ্যালয় ভর্তি',
+                'links' => [
+                    [
+                        'label_bn' => 'কুবি ভর্তি পোর্টাল (cou-admission.com)',
+                        'url'      => 'https://cou-admission.com/',
+                        'note_bn'  => 'অনলাইন আবেদন, ইউনিটভিত্তিক আসন ও GPA শর্ত এখানে প্রকাশিত হয়।',
+                    ],
+                    [
+                        'label_bn' => 'কুমিল্লা বিশ্ববিদ্যালয় (cou.ac.bd)',
+                        'url'      => 'https://cou.ac.bd/',
+                        'note_bn'  => 'বিশ্ববিদ্যালয়ের অফিসিয়াল ওয়েবসাইট; ভর্তিসহ সব নোটিশ এখানে।',
+                    ],
+                ],
+            ],
             // Telegram অফিসিয়াল FAQ — live-verified 2026-12-25.
             'telegram' => [
                 'label_bn' => 'Telegram অফিসিয়াল FAQ',

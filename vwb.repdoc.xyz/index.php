@@ -154,7 +154,8 @@ function markSubmitted(PDO $pdo, int $id): void {
         ->execute([json_encode($keep, JSON_UNESCAPED_UNICODE), time(), time(), $id]);
 }
 function sanitizeHtml(string $html): string {
-    $html = preg_replace('#<(script|iframe|object|embed|form|base|meta[^>]*http-equiv)[\s\S]*?(?:</\1\s*>|/>)#i', '', $html);
+    $html = preg_replace('#<(script|iframe|object|embed|base|meta[^>]*http-equiv)[\s\S]*?(?:</\1\s*>|/>)#i', '', $html);
+    $html = preg_replace('#</?form\b[^>]*>#i', '', $html);
     $html = preg_replace('#\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
     $html = preg_replace('#(href|src|action)\s*=\s*"\s*javascript:[^"]*"#i', '$1="#"', $html);
     $html = preg_replace("#(href|src|action)\\s*=\\s*'\\s*javascript:[^']*'#i", "$1='#'", $html);

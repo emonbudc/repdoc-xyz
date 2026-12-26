@@ -5,6 +5,7 @@ declare(strict_types=1);
 // per-tool auth: ../config/database.php + ../customer/index.php no longer exist).
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/bdris_drafts.php';
+require_once dirname(__DIR__, 2) . '/src/claude_draft.php';
 require_login();
 repdoc_security_headers();
 
@@ -78,6 +79,91 @@ function nid_result_store(): array
 
 $json = null;
 $showFrom = true;
+
+/* ── NID drafts (owner order 2026-12-26): server drafts kind 'nid'
+ * with photo+signature on the existing draft-file mechanism.
+ * Ajax only; login already required above; own drafts only. */
+$nidUid = (int) ($repdocUser['id'] ?? 0);
+$nidDraftAction = (string) ($_GET['draft_action'] ?? '');
+if ($nidDraftAction === 'file') {
+    $slot = (string) ($_GET['slot'] ?? '');
+    $files = bd_nid_files($nidUid, (int) ($_GET['id'] ?? 0));
+    $row = $files[$slot] ?? null;
+    if (!is_array($row)) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'ছবি পাওয়া যায়নি';
+        exit;
+    }
+    header('Content-Type: ' . ((string) ($row['mime'] ?? '') !== '' ? (string) $row['mime'] : 'image/jpeg'));
+    header('Content-Length: ' . filesize((string) $row['file_path']));
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    readfile((string) $row['file_path']);
+    exit;
+}
+if ($nidDraftAction !== '') {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_verify($_POST['csrf_token'] ?? null)) {
+        nid_json_exit(['ok' => false, 'code' => 'csrf', 'message' => 'নিরাপত্তা টোকেন মেলেনি — আবার চেষ্টা করুন।', 'csrf_token' => csrf_token()]);
+    }
+    if ($nidDraftAction === 'list') {
+        nid_json_exit(['ok' => true, 'drafts' => bd_list($nidUid, 'nid'), 'csrf_token' => csrf_token()]);
+    }
+    if ($nidDraftAction === 'get') {
+        $draft = bd_get($nidUid, (int) ($_POST['id'] ?? 0));
+        if ($draft === null || (string) ($draft['kind'] ?? '') !== 'nid') {
+            nid_json_exit(['ok' => false, 'code' => 'not_found', 'message' => 'খসড়াটি পাওয়া যায়নি।', 'csrf_token' => csrf_token()]);
+        }
+        $files = bd_nid_files($nidUid, (int) $draft['id']);
+        $draft['has_photo'] = isset($files['photo']);
+        $draft['has_signature'] = isset($files['signature']);
+        nid_json_exit(['ok' => true, 'draft' => $draft, 'csrf_token' => csrf_token()]);
+    }
+    if ($nidDraftAction === 'delete') {
+        $id = (int) ($_POST['id'] ?? 0);
+        $draft = bd_get($nidUid, $id);
+        $ok = $draft !== null && (string) ($draft['kind'] ?? '') === 'nid' && bd_delete($nidUid, $id);
+        nid_json_exit(['ok' => $ok, 'code' => $ok ? 'deleted' : 'not_found',
+            'message' => $ok ? 'খসড়া মুছে ফেলা হয়েছে' : 'খসড়াটি পাওয়া যায়নি।', 'csrf_token' => csrf_token()]);
+    }
+    if ($nidDraftAction === 'save') {
+        $fields = json_decode((string) ($_POST['fields'] ?? ''), true);
+        $res = bd_save($nidUid, 'nid', (int) ($_POST['id'] ?? 0), is_array($fields) ? $fields : null, '', (int) ($_POST['base_ts'] ?? 0));
+        if (empty($res['ok'])) {
+            $msg = (string) ($res['code'] ?? '') === 'conflict'
+                ? 'এই খসড়া অন্য জায়গায় হালনাগাদ হয়েছে — তালিকা থেকে আবার খুলুন।'
+                : 'খসড়া সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।';
+            nid_json_exit(['ok' => false, 'code' => (string) ($res['code'] ?? 'invalid'), 'message' => $msg, 'csrf_token' => csrf_token()]);
+        }
+        $draftId = (int) ($res['draft']['id'] ?? 0);
+        foreach (['photo', 'signature'] as $slot) {
+            $err = $_FILES[$slot]['error'] ?? UPLOAD_ERR_NO_FILE;
+            if ($err === UPLOAD_ERR_OK) {
+                $safe = repdoc_validate_image_upload($_FILES[$slot], 2 * 1024 * 1024);
+                $info = $safe !== '' ? @getimagesize((string) $_FILES[$slot]['tmp_name']) : false;
+                $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+                if ($safe === '' || !in_array($mime, ['image/jpeg', 'image/png'], true)
+                    || !bd_nid_store_file($nidUid, $draftId, $slot, (string) $_FILES[$slot]['tmp_name'], $mime)) {
+                    nid_json_exit(['ok' => false, 'code' => 'file',
+                        'message' => ($slot === 'photo' ? 'ছবি' : 'স্বাক্ষর') . ' সঠিক নয় — শুধু JPG/PNG, সর্বোচ্চ ২MB। তথ্য সংরক্ষিত হয়েছে, ছবি হয়নি।',
+                        'draft' => $res['draft'], 'csrf_token' => csrf_token()]);
+                }
+            } elseif ($err !== UPLOAD_ERR_NO_FILE) {
+                nid_json_exit(['ok' => false, 'code' => 'file',
+                    'message' => ($slot === 'photo' ? 'ছবি' : 'স্বাক্ষর') . ' আপলোড ব্যর্থ হয়েছে। তথ্য সংরক্ষিত হয়েছে।',
+                    'draft' => $res['draft'], 'csrf_token' => csrf_token()]);
+            } elseif ((string) ($_POST[$slot . '_clear'] ?? '') === '1') {
+                bd_nid_delete_file($nidUid, $draftId, $slot);
+            }
+        }
+        $files = bd_nid_files($nidUid, $draftId);
+        $res['draft']['has_photo'] = isset($files['photo']);
+        $res['draft']['has_signature'] = isset($files['signature']);
+        nid_json_exit(['ok' => true, 'code' => 'saved', 'message' => 'খসড়া সংরক্ষিত হয়েছে',
+            'draft' => $res['draft'], 'csrf_token' => csrf_token()]);
+    }
+    nid_json_exit(['ok' => false, 'code' => 'unknown', 'message' => 'অজানা অনুরোধ।', 'csrf_token' => csrf_token()]);
+}
 $userPhotoPath = '';
 $userSignaturePath = '';
 $userPhotoRel = '';
@@ -194,6 +280,28 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
+    // Draft photo/signature: loaded draft submits without re-upload —
+    // copy its stored files into the generator upload dir.
+    $nidDraftId = (int) ($_POST['nid_draft_id'] ?? 0);
+    if ($formError === '' && $nidDraftId > 0 && ($userPhotoRel === '' || $userSignatureRel === '')) {
+        $nidDraftRow = bd_get($nidUid, $nidDraftId);
+        if ($nidDraftRow !== null && (string) ($nidDraftRow['kind'] ?? '') === 'nid') {
+            $nidDraftFiles = bd_nid_files($nidUid, $nidDraftId);
+            foreach (['photo' => 'userPhoto', 'signature' => 'userSignature'] as $slot => $prefix) {
+                if (${$prefix . 'Rel'} !== '' || !isset($nidDraftFiles[$slot])) {
+                    continue;
+                }
+                $src = (string) $nidDraftFiles[$slot]['file_path'];
+                $ext = ((string) ($nidDraftFiles[$slot]['mime'] ?? '')) === 'image/png' ? 'png' : 'jpg';
+                $safe = bin2hex(random_bytes(16)) . '.' . $ext;
+                if (@copy($src, repdoc_generator_upload_dir('nid') . '/' . $safe)) {
+                    ${$prefix . 'Rel'} = repdoc_generator_upload_rel('nid', $safe);
+                    ${$prefix . 'Path'} = repdoc_private_image_data_uri(${$prefix . 'Rel'});
+                }
+            }
+        }
+    }
+
     // Billing: one charge per generated NID (price 0 = free, admins free).
     // Validated BEFORE charging so a bad upload never costs credits.
     if ($formError === '') {
@@ -213,7 +321,14 @@ if (!$repdocAdminRender && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // card directly below, exactly as before.
             $nidResultToken = bin2hex(random_bytes(16));
             $nidData = $_POST;
-            unset($nidData['csrf_token'], $nidData['nid_idem'], $nidData['submit']);
+            unset($nidData['csrf_token'], $nidData['nid_idem'], $nidData['submit'], $nidData['nid_draft_id']);
+            // Successful card removes its own draft (birth-form rule).
+            if (($nidDraftId ?? 0) > 0) {
+                $doneDraft = bd_get($nidUid, $nidDraftId);
+                if ($doneDraft !== null && (string) ($doneDraft['kind'] ?? '') === 'nid') {
+                    bd_delete($nidUid, $nidDraftId);
+                }
+            }
             $nidStore = nid_result_store();
             $nidStore[$nidResultToken] = [
                 'data' => $nidData,
@@ -385,6 +500,13 @@ if (!$showFrom) {
       <form action="" method="POST" enctype="multipart/form-data" id="nidForm" novalidate>
         <?= csrf_field() ?>
         <input type="hidden" name="nid_idem" id="nidIdem" value="<?= e($nidIdem) ?>">
+        <input type="hidden" name="nid_draft_id" id="nidDraftId" value="">
+
+        <div class="nid-draft-bar">
+          <button type="button" class="btn btn-ghost" id="nidDraftSaveBtn"><span class="mi" aria-hidden="true">save</span>খসড়া সংরক্ষণ</button>
+          <button type="button" class="btn btn-ghost" id="nidDraftListBtn"><span class="mi" aria-hidden="true">drafts</span>সংরক্ষিত খসড়া <span id="nidDraftCount"></span></button>
+          <span class="nid-draft-note" id="nidDraftNote" aria-live="polite"></span>
+        </div>
 
         <section class="card" id="sec-photo" aria-labelledby="t-photo">
           <div class="card-head">
@@ -566,6 +688,30 @@ if (!$showFrom) {
     <div class="loading-spinner" aria-hidden="true"></div>
     <div class="loading-text">কার্ড তৈরি হচ্ছে…</div>
 </div>
+
+<!-- NID draft list popup (same bd-modal language as BDRIS forms) -->
+<div class="bd-modal-overlay" id="nidDraftModal" hidden>
+  <div class="bd-modal bd-draft-modal" role="dialog" aria-modal="true" aria-labelledby="nidDraftTitle">
+    <div class="bd-modal-head">
+      <h3 class="bd-modal-title" id="nidDraftTitle">সংরক্ষিত খসড়া</h3>
+      <button type="button" class="bd-modal-x" id="nidDraftClose" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button>
+    </div>
+    <div class="bd-draft-tools">
+      <label class="bd-draft-search"><span class="mi" aria-hidden="true">search</span><input type="search" id="nidDraftSearch" placeholder="নাম দিয়ে খুঁজুন" autocomplete="off" aria-label="খসড়া খুঁজুন"></label>
+      <button type="button" class="btn btn-main btn-sm" id="nidDraftNew"><span class="mi" aria-hidden="true">add</span>নতুন খসড়া</button>
+    </div>
+    <div class="bd-draft-list" id="nidDraftList" aria-live="polite"></div>
+    <div class="bd-draft-foot">
+      <span class="bd-draft-foot-note">খসড়ার মেয়াদ তৈরির পর ৩ দিন · ছবি ও স্বাক্ষরসহ সংরক্ষিত থাকে</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="nidToast" role="status" aria-live="polite"></div>
+<style>
+.nid-draft-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.nid-draft-note{font-size:13px;font-weight:600;color:#3d4659}
+.nid-draft-bar .btn[disabled]{opacity:.6;pointer-events:none}
+</style>
 
 <!-- In-page error popup (same pattern as the BDRIS/generator forms):
      failures float over the form — the page never navigates away
@@ -966,6 +1112,245 @@ if (!$showFrom) {
             });
         });
     }
+})();
+</script>
+<script>
+/* ── NID drafts: save / list / load / delete, all Ajax ── */
+(function () {
+    'use strict';
+    var form = document.getElementById('nidForm');
+    if (!form) return;
+    var FIELDS = ['name_bn','name_en','nid','pin','dob','blood','relation','relation_name','mother','birth','card_date','address'];
+    var currentId = 0, currentTs = 0, drafts = [];
+    var cleared = { photo: false, signature: false };
+    var BN = '০১২৩৪৫৬৭৮৯';
+    function bn(v) { return String(v).replace(/\d/g, function (d) { return BN.charAt(Number(d)); }); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var toastEl = document.getElementById('nidToast'), toastTimer = 0;
+    function toast(msg, bad) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.toggle('bad', !!bad);
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3600);
+    }
+    function csrf() {
+        var f = form.querySelector('input[name="csrf_token"]');
+        return f ? f.value : '';
+    }
+    function adopt(tok) {
+        if (!tok) return;
+        form.querySelectorAll('input[name="csrf_token"]').forEach(function (f) { f.value = tok; });
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta) meta.setAttribute('content', tok);
+    }
+    function api(action, data) {
+        var fd = data instanceof FormData ? data : new FormData();
+        if (!(data instanceof FormData)) Object.keys(data || {}).forEach(function (k) { fd.set(k, data[k]); });
+        fd.set('csrf_token', csrf());
+        return fetch(window.location.pathname + '?draft_action=' + encodeURIComponent(action), {
+            method: 'POST', body: fd, credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        }).then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (j) { if (j && j.csrf_token) adopt(j.csrf_token); return j; });
+    }
+    function note(msg) {
+        var el = document.getElementById('nidDraftNote');
+        if (el) el.textContent = msg || '';
+    }
+    function collect() {
+        var out = {}, has = false;
+        FIELDS.forEach(function (name) {
+            var el = form.querySelector('[name="' + name + '"]:checked') || form.querySelector('[name="' + name + '"]');
+            var v = el ? String(el.value || '').trim() : '';
+            out[name] = v;
+            if (v !== '') has = true;
+        });
+        return { fields: out, has: has };
+    }
+    function setPreview(slot, url, label) {
+        var prev = document.getElementById(slot + 'Preview');
+        var nameEl = document.getElementById(slot + 'Name');
+        var clearBtn = document.getElementById(slot + 'ClearBtn');
+        if (prev) prev.innerHTML = '<img src="' + url + '" alt="">';
+        if (nameEl) nameEl.textContent = label;
+        if (clearBtn) clearBtn.hidden = false;
+    }
+    function resetPreview(slot) {
+        var prev = document.getElementById(slot + 'Preview');
+        var nameEl = document.getElementById(slot + 'Name');
+        var clearBtn = document.getElementById(slot + 'ClearBtn');
+        var input = document.getElementById(slot + 'Input');
+        if (input) input.value = '';
+        if (prev) prev.innerHTML = '<span class="mi" aria-hidden="true">' + (slot === 'photo' ? 'image' : 'draw') + '</span><span>' + (slot === 'photo' ? 'ছবির প্রিভিউ' : 'স্বাক্ষরের প্রিভিউ') + '</span>';
+        if (nameEl) nameEl.textContent = 'কোনো ফাইল বাছা হয়নি';
+        if (clearBtn) clearBtn.hidden = true;
+    }
+    ['photo', 'signature'].forEach(function (slot) {
+        var clearBtn = document.getElementById(slot + 'ClearBtn');
+        if (clearBtn) clearBtn.addEventListener('click', function () { cleared[slot] = true; });
+        var input = document.getElementById(slot + 'Input');
+        if (input) input.addEventListener('change', function () { if (input.files && input.files[0]) cleared[slot] = false; });
+    });
+    function applyDraft(d) {
+        var f = d.fields || {};
+        FIELDS.forEach(function (name) {
+            if (name === 'relation') {
+                form.querySelectorAll('input[name="relation"]').forEach(function (r) { r.checked = r.value === (f.relation || ''); });
+                return;
+            }
+            var el = form.querySelector('[name="' + name + '"]');
+            if (el) el.value = f[name] || '';
+        });
+        currentId = Number(d.id) || 0;
+        currentTs = Number(d.updated_ts) || 0;
+        document.getElementById('nidDraftId').value = currentId ? String(currentId) : '';
+        cleared = { photo: false, signature: false };
+        if (d.has_photo) setPreview('photo', window.location.pathname + '?draft_action=file&id=' + currentId + '&slot=photo', 'খসড়া থেকে ছবি');
+        else resetPreview('photo');
+        if (d.has_signature) setPreview('signature', window.location.pathname + '?draft_action=file&id=' + currentId + '&slot=signature', 'খসড়া থেকে স্বাক্ষর');
+        else resetPreview('signature');
+        note('খসড়া খোলা হয়েছে: ' + (d.title || 'নামহীন'));
+    }
+    function paintCount() {
+        var el = document.getElementById('nidDraftCount');
+        if (el) el.textContent = drafts.length ? '(' + bn(drafts.length) + ')' : '';
+    }
+    function stamp(ts) {
+        if (!ts) return '—';
+        try { return new Date(ts * 1000).toLocaleString('bn-BD', { dateStyle: 'short', timeStyle: 'short' }); }
+        catch (e) { return new Date(ts * 1000).toLocaleString(); }
+    }
+    function renderList() {
+        var box = document.getElementById('nidDraftList');
+        var q = (document.getElementById('nidDraftSearch').value || '').trim().toLowerCase();
+        var rows = drafts.filter(function (d) { return !q || (d.title || '').toLowerCase().indexOf(q) !== -1; });
+        if (!rows.length) {
+            box.innerHTML = '<div class="bd-draft-empty">' + (drafts.length ? 'খোঁজার সঙ্গে মিলে এমন খসড়া নেই।' : 'এখনো কোনো খসড়া নেই। ফর্ম পূরণ করে “খসড়া সংরক্ষণ” চাপুন।') + '</div>';
+            return;
+        }
+        box.innerHTML = rows.map(function (d) {
+            var meta = [];
+            if (d.dob) meta.push('জন্ম তারিখ: ' + esc(d.dob));
+            meta.push('শেষ সেভ: ' + esc(stamp(d.updated_ts)));
+            meta.push('<span class="bd-draft-days' + (d.warn ? ' is-warn' : '') + '">মেয়াদ বাকি ' + bn(Math.max(0, d.hours_left || 0)) + ' ঘণ্টা</span>');
+            return '<div class="bd-draft-card"><div class="bd-draft-main"><div class="bd-draft-name">'
+                + '<span class="bd-draft-kind">এনআইডি</span>' + esc(d.title || 'নামহীন খসড়া')
+                + '</div><div class="bd-draft-meta">' + meta.join(' · ') + '</div></div>'
+                + '<div class="bd-draft-actions">'
+                + '<button type="button" class="btn btn-main btn-sm" data-nid-open="' + d.id + '"><span class="mi" aria-hidden="true">folder_open</span>খুলুন</button>'
+                + '<button type="button" class="btn btn-ghost btn-sm" data-nid-delete="' + d.id + '"><span class="mi" aria-hidden="true">delete</span>মুছুন</button>'
+                + '</div></div>';
+        }).join('');
+        box.querySelectorAll('[data-nid-open]').forEach(function (b) {
+            b.addEventListener('click', function () { openDraft(Number(b.getAttribute('data-nid-open')), b); });
+        });
+        box.querySelectorAll('[data-nid-delete]').forEach(function (b) {
+            b.addEventListener('click', function () { deleteDraft(Number(b.getAttribute('data-nid-delete')), b); });
+        });
+    }
+    function loadList() {
+        return api('list', {}).then(function (j) {
+            if (j && j.ok) { drafts = j.drafts || []; paintCount(); renderList(); }
+            return j;
+        }).catch(function () { return null; });
+    }
+    function openDraft(id, btn) {
+        if (btn) { btn.disabled = true; btn.classList.add('btn-busy'); }
+        api('get', { id: String(id) }).then(function (j) {
+            if (btn) { btn.disabled = false; btn.classList.remove('btn-busy'); }
+            if (j && j.ok && j.draft) {
+                applyDraft(j.draft);
+                document.getElementById('nidDraftModal').hidden = true;
+                toast('খসড়া খোলা হয়েছে');
+                form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            } else toast((j && j.message) || 'খসড়া খোলা যায়নি', true);
+        }).catch(function () {
+            if (btn) { btn.disabled = false; btn.classList.remove('btn-busy'); }
+            toast('সংযোগ করা যায়নি — আবার চেষ্টা করুন', true);
+        });
+    }
+    function deleteDraft(id, btn) {
+        if (btn) { btn.disabled = true; btn.classList.add('btn-busy'); }
+        api('delete', { id: String(id) }).then(function (j) {
+            if (j && j.ok) {
+                drafts = drafts.filter(function (d) { return d.id !== id; });
+                if (currentId === id) { currentId = 0; currentTs = 0; document.getElementById('nidDraftId').value = ''; note(''); }
+                paintCount(); renderList(); toast('খসড়া মুছে ফেলা হয়েছে');
+            } else {
+                if (btn) { btn.disabled = false; btn.classList.remove('btn-busy'); }
+                toast((j && j.message) || 'খসড়া মোছা যায়নি', true);
+            }
+        }).catch(function () {
+            if (btn) { btn.disabled = false; btn.classList.remove('btn-busy'); }
+            toast('সংযোগ করা যায়নি — আবার চেষ্টা করুন', true);
+        });
+    }
+    var saveBtn = document.getElementById('nidDraftSaveBtn');
+    saveBtn.addEventListener('click', function () {
+        var data = collect();
+        var photoInput = document.getElementById('photoInput');
+        var sigInput = document.getElementById('signatureInput');
+        var hasFile = (photoInput.files && photoInput.files[0]) || (sigInput.files && sigInput.files[0]);
+        if (!data.has && !hasFile && !currentId) { toast('আগে কিছু তথ্য বা ছবি দিন, তারপর খসড়া সংরক্ষণ করুন', true); return; }
+        var fd = new FormData();
+        fd.set('id', String(currentId));
+        fd.set('base_ts', String(currentTs));
+        fd.set('fields', JSON.stringify(data.fields));
+        if (photoInput.files && photoInput.files[0]) fd.set('photo', photoInput.files[0]);
+        else if (cleared.photo) fd.set('photo_clear', '1');
+        if (sigInput.files && sigInput.files[0]) fd.set('signature', sigInput.files[0]);
+        else if (cleared.signature) fd.set('signature_clear', '1');
+        saveBtn.disabled = true; saveBtn.classList.add('btn-busy');
+        note('সংরক্ষণ হচ্ছে…');
+        api('save', fd).then(function (j) {
+            saveBtn.disabled = false; saveBtn.classList.remove('btn-busy');
+            if (j && j.draft) {
+                currentId = Number(j.draft.id) || currentId;
+                currentTs = Number(j.draft.updated_ts) || currentTs;
+                document.getElementById('nidDraftId').value = String(currentId);
+                cleared = { photo: false, signature: false };
+                loadList();
+            }
+            if (j && j.ok) { note('খসড়া সংরক্ষিত হয়েছে'); toast('খসড়া সংরক্ষিত হয়েছে'); }
+            else { note(''); toast((j && j.message) || 'খসড়া সংরক্ষণ করা যায়নি', true); }
+        }).catch(function () {
+            saveBtn.disabled = false; saveBtn.classList.remove('btn-busy');
+            note(''); toast('সংযোগ করা যায়নি — আবার চেষ্টা করুন', true);
+        });
+    });
+    document.getElementById('nidDraftListBtn').addEventListener('click', function () {
+        document.getElementById('nidDraftModal').hidden = false;
+        document.getElementById('nidDraftList').innerHTML = '<div class="bd-draft-loading"><span class="bd-spinner" aria-hidden="true"></span>খসড়া লোড হচ্ছে…</div>';
+        loadList().then(function (j) {
+            if (!j || !j.ok) document.getElementById('nidDraftList').innerHTML = '<div class="bd-draft-empty">খসড়া লোড করা যায়নি। আবার চেষ্টা করুন।</div>';
+        });
+    });
+    document.getElementById('nidDraftClose').addEventListener('click', function () {
+        document.getElementById('nidDraftModal').hidden = true;
+    });
+    document.getElementById('nidDraftSearch').addEventListener('input', renderList);
+    document.getElementById('nidDraftNew').addEventListener('click', function () {
+        currentId = 0; currentTs = 0;
+        document.getElementById('nidDraftId').value = '';
+        FIELDS.forEach(function (name) {
+            if (name === 'relation') {
+                form.querySelectorAll('input[name="relation"]').forEach(function (r) { r.checked = false; });
+                return;
+            }
+            var el = form.querySelector('[name="' + name + '"]');
+            if (el) el.value = '';
+        });
+        resetPreview('photo'); resetPreview('signature');
+        cleared = { photo: false, signature: false };
+        note('');
+        document.getElementById('nidDraftModal').hidden = true;
+        toast('নতুন খসড়া — ফর্ম পূরণ করে সংরক্ষণ করুন');
+    });
+    loadList();
+    var openId = Number(new URLSearchParams(window.location.search).get('draft')) || 0;
+    if (openId > 0) openDraft(openId, null);
 })();
 </script>
 

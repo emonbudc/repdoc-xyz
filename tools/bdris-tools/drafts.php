@@ -282,7 +282,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
       <div class="card-head">
         <span class="card-ic"><span class="mi" aria-hidden="true">drafts</span></span>
         <h2>খসড়া <span class="bd-draft-count" data-bd-count-label>(<?php echo bd_bn($drCount); ?>)</span></h2>
-        <span class="card-sub">জন্ম ও সংশোধন মিলিয়ে আনলিমিটেড খসড়া · মেয়াদ তৈরির পর ৩ দিন</span>
+        <span class="card-sub">জন্ম, সংশোধন ও এনআইডি মিলিয়ে আনলিমিটেড খসড়া · মেয়াদ তৈরির পর ৩ দিন</span>
       </div>
       <div class="card-body">
         <div class="claude-banner hidden" id="drClaudeBanner" role="status" aria-live="polite"><span class="mi" aria-hidden="true">auto_awesome</span><span id="drClaudeBannerText">Muse থেকে তথ্য এসেছে</span><a class="btn btn-main btn-sm claude-banner-open" id="drClaudeOpen" href="form.php"><span class="mi" aria-hidden="true">folder_open</span>খসড়া খুলুন</a><button type="button" class="x" id="drClaudeBannerX" aria-label="বারটি বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
@@ -292,6 +292,7 @@ try { if (localStorage.getItem('bdris-tools-rail') === '1') document.documentEle
             <button type="button" class="bd-drafts-filter is-active" data-dr-filter="">সব</button>
             <button type="button" class="bd-drafts-filter" data-dr-filter="birth">জন্ম</button>
             <button type="button" class="bd-drafts-filter" data-dr-filter="correction">সংশোধন</button>
+            <button type="button" class="bd-drafts-filter" data-dr-filter="nid">এনআইডি</button>
           </div>
           <?php if (function_exists('md_enabled') && md_enabled()): ?>
           <button type="button" class="btn btn-ghost" id="claudeSendBtn"><span class="mi" aria-hidden="true">auto_awesome</span><span>Muse-কে পাঠান (জন্ম)</span></button>
@@ -436,8 +437,8 @@ function paintCount(){
   note.hidden=true;
 }
 function cardHtml(d){
-  var kindLabel=d.kind==='correction'?'সংশোধন':'জন্ম';
-  var openHref=(d.kind==='correction'?'correction.php':'form.php')+'?draft='+d.id;
+  var kindLabel=d.kind==='correction'?'সংশোধন':(d.kind==='nid'?'এনআইডি':'জন্ম');
+  var openHref=(d.kind==='nid'?'/genaretor/nid/':(d.kind==='correction'?'correction.php':'form.php'))+'?draft='+d.id;
   var meta=[];
   if(d.dob)meta.push('জন্ম তারিখ: '+esc(d.dob));
   if(d.office)meta.push(esc(d.office));
@@ -448,7 +449,7 @@ function cardHtml(d){
     +'</div><div class="bd-draft-meta">'+meta.join(' · ')+'</div></div>'
     +'<div class="bd-draft-actions">'
     +'<a class="btn btn-main btn-sm" href="'+openHref+'"><span class="mi" aria-hidden="true">folder_open</span>খুলুন</a>'
-    +'<button type="button" class="btn btn-ghost btn-sm" data-dr-claude="'+d.id+'" data-dr-kind="'+esc(d.kind)+'"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button>'
+    +(d.kind==='nid'?'':'<button type="button" class="btn btn-ghost btn-sm" data-dr-claude="'+d.id+'" data-dr-kind="'+esc(d.kind)+'"><span class="mi" aria-hidden="true">auto_awesome</span>Muse-কে পাঠান</button>')
     +'<button type="button" class="btn btn-ghost btn-sm" data-dr-delete="'+d.id+'"><span class="mi" aria-hidden="true">delete</span>মুছুন</button>'
     +'</div></div>';
 }
@@ -459,7 +460,7 @@ function render(){
     return (!filter||d.kind===filter)&&(!q||(d.title||'').toLowerCase().indexOf(q)!==-1);
   });
   if(!rows.length){
-    box.innerHTML='<div class="bd-draft-empty">'+(drafts.length?'খোঁজার সঙ্গে মিলে এমন খসড়া নেই।':'এখনো কোনো খসড়া নেই। জন্ম বা সংশোধন ফর্মে লিখলেই খসড়া অটো-সেভ হবে।')+'</div>';
+    box.innerHTML='<div class="bd-draft-empty">'+(drafts.length?'খোঁজার সঙ্গে মিলে এমন খসড়া নেই।':'এখনো কোনো খসড়া নেই। জন্ম বা সংশোধন ফর্মে লিখলেই খসড়া অটো-সেভ হবে, এনআইডি পেজে “খসড়া সংরক্ষণ” চাপুন।')+'</div>';
     return;
   }
   box.innerHTML=rows.map(cardHtml).join('');

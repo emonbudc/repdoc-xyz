@@ -146,6 +146,13 @@ if (!function_exists('bd_field_whitelist')) {
     /** Fields a draft of each kind may carry (everything else is dropped). */
     function bd_field_whitelist(string $kind): array
     {
+        if ($kind === 'nid') {
+            return [
+                'name_bn', 'name_en', 'nid', 'pin', 'dob', 'blood',
+                'relation', 'relation_name', 'mother',
+                'birth', 'card_date', 'address',
+            ];
+        }
         if ($kind === 'correction') {
             return [
                 'brn', 'dob', 'recordNameBn',
@@ -267,7 +274,7 @@ if (!function_exists('bd_list')) {
             bd_cleanup($db);
             $sql = 'SELECT * FROM bdris_drafts WHERE user_id = ?';
             $args = [$userId];
-            if ($kind === 'birth' || $kind === 'correction') {
+            if ($kind === 'birth' || $kind === 'correction' || $kind === 'nid') {
                 $sql .= ' AND form_kind = ?';
                 $args[] = $kind;
             }
@@ -319,7 +326,7 @@ if (!function_exists('bd_save')) {
     function bd_save(int $userId, string $kind, int $id, $fields, string $officeLabel = '', int $baseUpdatedTs = 0): array
     {
         $fail = static fn(string $code): array => ['ok' => false, 'code' => $code, 'draft' => null, 'count' => bd_count($userId)];
-        if ($userId <= 0 || !in_array($kind, ['birth', 'correction'], true)) {
+        if ($userId <= 0 || !in_array($kind, ['birth', 'correction', 'nid'], true)) {
             return $fail('invalid');
         }
         $clean = bd_sanitize_fields($kind, $fields);
@@ -332,9 +339,11 @@ if (!function_exists('bd_save')) {
                 return $fail('unavailable');
             }
             bd_cleanup($db);
-            $title = trim((string) ($kind === 'correction'
+            $title = trim((string) ($kind === 'nid'
+                ? (($clean['name_bn'] ?? '') !== '' ? $clean['name_bn'] : ($clean['name_en'] ?? ''))
+                : ($kind === 'correction'
                 ? (($clean['correctedNameBn'] ?? '') !== '' ? $clean['correctedNameBn'] : ($clean['recordNameBn'] ?? ''))
-                : ($clean['personLastBn'] ?? '')));
+                : ($clean['personLastBn'] ?? ''))));
             $dob = trim((string) ($kind === 'correction'
                 ? (($clean['correctedDob'] ?? '') !== '' ? $clean['correctedDob'] : ($clean['dob'] ?? ''))
                 : ($clean['dob'] ?? '')));
@@ -447,5 +456,118 @@ if (!function_exists('bd_popup_html')) {
   </div>
 </div>
 HTML;
+    }
+}
+
+/* ── NID generator draft files (owner order 2026-12-26) ──────────
+ * Photo + signature ride the existing draft-file mechanism
+ * (bdris_draft_files + md_dir()/md_process_image() from
+ * src/claude_draft.php, slots 'nid_photo' / 'nid_signature',
+ * status 'confirmed', source 'nid'). Expiry sweep and bd_delete()
+ * already remove draft assets via md_delete_draft_assets(), so
+ * these files die with their draft. Callers must require
+ * src/claude_draft.php for storage; without it these return
+ * empty/false and the text draft still works. */
+
+if (!function_exists('bd_nid_files')) {
+    /** Own NID draft files keyed by slot: ['photo'=>row,'signature'=>row]. */
+    function bd_nid_files(int $userId, int $draftId): array
+    {
+        $out = [];
+        if ($userId <= 0 || $draftId <= 0 || !function_exists('md_db')) {
+            return $out;
+        }
+        try {
+            $db = md_db();
+            if (!$db instanceof PDO) {
+                return $out;
+            }
+            $st = $db->prepare("SELECT * FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND slot IN ('nid_photo','nid_signature') ORDER BY id ASC");
+            $st->execute([$draftId, $userId]);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
+                $key = (string) ($row['slot'] ?? '') === 'nid_photo' ? 'photo' : 'signature';
+                if (is_file((string) ($row['file_path'] ?? ''))) {
+                    $out[$key] = $row;
+                }
+            }
+        } catch (Throwable $e) {
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('bd_nid_store_file')) {
+    /**
+     * Store/replace one validated upload ('photo'|'signature') on an
+     * own NID draft. $tmp/$mime come from the caller's upload
+     * validation (repdoc_validate_image_upload + getimagesize).
+     */
+    function bd_nid_store_file(int $userId, int $draftId, string $slot, string $tmp, string $mime): bool
+    {
+        if ($userId <= 0 || $draftId <= 0 || !in_array($slot, ['photo', 'signature'], true)
+            || !function_exists('md_db') || !function_exists('md_process_image')) {
+            return false;
+        }
+        $draft = bd_get($userId, $draftId);
+        if ($draft === null || (string) ($draft['kind'] ?? '') !== 'nid') {
+            return false;
+        }
+        try {
+            $db = md_db();
+            if (!$db instanceof PDO) {
+                return false;
+            }
+            $stored = md_process_image($tmp, $mime);
+            if (!is_array($stored)) {
+                return false;
+            }
+            [$path, $outMime, $size] = $stored;
+            $dbSlot = $slot === 'photo' ? 'nid_photo' : 'nid_signature';
+            $old = $db->prepare('SELECT file_path FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND slot = ?');
+            $old->execute([$draftId, $userId, $dbSlot]);
+            foreach ($old->fetchAll(PDO::FETCH_COLUMN) ?: [] as $oldPath) {
+                if ((string) $oldPath !== '' && (string) $oldPath !== $path && is_file((string) $oldPath)) {
+                    @unlink((string) $oldPath);
+                }
+            }
+            $del = $db->prepare('DELETE FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND slot = ?');
+            $del->execute([$draftId, $userId, $dbSlot]);
+            $now = date('Y-m-d H:i:s');
+            $ins = $db->prepare("INSERT INTO bdris_draft_files (draft_id, user_id, slot, attachment_name, file_path, mime, size, status, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed', 'nid', ?, ?)");
+            $ins->execute([$draftId, $userId, $dbSlot, $slot === 'photo' ? 'ছবি' : 'স্বাক্ষর', $path, $outMime, (int) $size, $now, $now]);
+            return true;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+}
+
+if (!function_exists('bd_nid_delete_file')) {
+    /** Remove one slot's file from an own NID draft. */
+    function bd_nid_delete_file(int $userId, int $draftId, string $slot): bool
+    {
+        if ($userId <= 0 || $draftId <= 0 || !in_array($slot, ['photo', 'signature'], true)
+            || !function_exists('md_db')) {
+            return false;
+        }
+        try {
+            $db = md_db();
+            if (!$db instanceof PDO) {
+                return false;
+            }
+            $dbSlot = $slot === 'photo' ? 'nid_photo' : 'nid_signature';
+            $st = $db->prepare('SELECT file_path FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND slot = ?');
+            $st->execute([$draftId, $userId, $dbSlot]);
+            foreach ($st->fetchAll(PDO::FETCH_COLUMN) ?: [] as $path) {
+                if ((string) $path !== '' && is_file((string) $path)) {
+                    @unlink((string) $path);
+                }
+            }
+            $del = $db->prepare('DELETE FROM bdris_draft_files WHERE draft_id = ? AND user_id = ? AND slot = ?');
+            $del->execute([$draftId, $userId, $dbSlot]);
+            return $del->rowCount() > 0;
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 }

@@ -593,6 +593,15 @@ if ($action === 'copy_upload') {
     out($r);
 }
 
+if ($action === 'copy_delete_api') {
+    if (!bearerAuthorized()) out(['ok'=>false,'error'=>'unauthorized'], 401);
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $id = (int)($body['id'] ?? 0);
+    $st = $pdo->prepare("SELECT ext FROM copies WHERE id=?"); $st->execute([$id]);
+    $row = $st->fetch(PDO::FETCH_ASSOC);
+    if ($row) { @unlink($copyDir . '/' . $id . '.' . $row['ext']); $pdo->prepare("DELETE FROM copies WHERE id=?")->execute([$id]); }
+    out(['ok'=>true,'deleted'=>$id]);
+}
 if ($action === 'copy_list') {
     if (!dashSession() && !bearerAuthorized()) out(['ok'=>false,'error'=>'unauthorized'], 401);
     $q = bnDigits(trim((string)($_GET['q'] ?? '')));

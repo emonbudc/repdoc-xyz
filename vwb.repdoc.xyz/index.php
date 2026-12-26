@@ -483,12 +483,12 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
     if ($action === 'copy_download') {
         header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($fname));
     } else {
-        // copy_pdf needs its inline window.print() script to run AND the
-        // sandbox to allow modals; without script-src + allow-modals the
-        // CSP blocked print and the page just sat there.
-        $sandbox = $action === 'copy_pdf' ? 'sandbox allow-modals' : 'sandbox';
-        $csp = "Content-Security-Policy: $sandbox; default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src data: https:";
-        if ($action === 'copy_pdf') $csp .= "; script-src 'unsafe-inline'";
+        // copy_pdf builds the PDF in-browser (html2canvas + jsPDF, same as
+        // NID/Birth generators) and downloads it directly. The sandbox must
+        // allow scripts/downloads or nothing runs.
+        $sandbox = $action === 'copy_pdf' ? 'sandbox allow-scripts allow-modals allow-downloads' : 'sandbox';
+        $csp = "Content-Security-Policy: $sandbox; default-src 'none'; img-src data: blob: https:; style-src 'unsafe-inline' https:; font-src data: https:";
+        if ($action === 'copy_pdf') $csp .= "; script-src 'unsafe-inline' https://repdoc.xyz; connect-src blob: https://repdoc.xyz";
         header($csp);
         header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($fname));
     }
@@ -503,7 +503,27 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
             $footer = '<div class="vwb-created-by" style="text-align:right;font-weight:700;font-size:12px;margin-top:14px;color:#111">Created by : Md Abdullah Al Emon</div>';
             $bytes = preg_match('#</body>#i', $bytes) ? preg_replace('#</body>#i', $footer . '</body>', $bytes, 1) : $bytes . $footer;
         }
-        if ($action === 'copy_pdf') $bytes .= '<div class="no-print" style="position:fixed;left:0;right:0;bottom:0;padding:12px;text-align:center;background:rgba(255,255,255,.95);z-index:9999"><button onclick="window.print()" style="font-family:inherit;font-size:17px;font-weight:700;padding:12px 28px;border:0;border-radius:12px;background:#0b2a5b;color:#fff">PDF ডাউনলোড / প্রিন্ট</button></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},600)})</script>';
+        if ($action === 'copy_pdf') {
+            // Wrap the copy in an A4-width target and auto-download a real
+            // PDF file (html2canvas + jsPDF), like the NID/Birth generators.
+            $pdfName = 'VWB-copy-' . $safeName . '-' . date('Y-m-d', (int)$c['created_at']) . '.pdf';
+            $wrapOpen = '<div id="vwbPdfWrap" style="width:794px;max-width:794px;margin:0 auto;background:#fff;padding:28px 32px;box-sizing:border-box">';
+            $bytes = preg_match('#<body[^>]*>#i', $bytes)
+                ? preg_replace('#(<body[^>]*>)#i', '$1' . $wrapOpen, $bytes, 1)
+                : $wrapOpen . $bytes;
+            $export = '</div>'
+                . '<script src="https://repdoc.xyz/src/assets/js/html2canvas.min.js"></script>'
+                . '<script src="https://repdoc.xyz/src/assets/js/jspdf.umd.min.js"></script>'
+                . '<script src="https://repdoc.xyz/src/assets/js/pdf-export.js"></script>'
+                . '<script>window.addEventListener("load",function(){setTimeout(function(){'
+                . 'if(window.repdocExportPdf){repdocExportPdf({target:"#vwbPdfWrap",filename:'
+                . json_encode($pdfName, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)
+                . ',fonts:["16px Nikosh","16px Anek Bangla"],orientation:"portrait",format:"a4",scale:2,backUrl:"dashboard.php?tab=submitted"});}'
+                . '},500)});</script>';
+            $bytes = preg_match('#</body>#i', $bytes)
+                ? preg_replace('#</body>#i', $export . '</body>', $bytes, 1)
+                : $bytes . $export;
+        }
         header('Content-Length: ' . strlen($bytes));
         echo $bytes;
     } else {

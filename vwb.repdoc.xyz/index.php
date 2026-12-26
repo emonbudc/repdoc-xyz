@@ -495,7 +495,11 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
     if ($action === 'copy_download') {
         header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($fname));
     } else {
-        header("Content-Security-Policy: sandbox; default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src data: https:");
+        // copy_pdf needs its inline window.print() script to run; without
+        // script-src the sandbox CSP blocked it and PDF never opened.
+        $csp = "Content-Security-Policy: sandbox; default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src data: https:";
+        if ($action === 'copy_pdf') $csp .= "; script-src 'unsafe-inline'";
+        header($csp);
         header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($fname));
     }
     if ($c['ext'] === 'html') {

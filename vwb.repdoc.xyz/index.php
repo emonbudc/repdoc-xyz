@@ -589,7 +589,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
                 . '}).catch(function(e){fail(e&&e.message?e.message:String(e));});}'
                 . 'if(document.readyState==="complete")setTimeout(run,400);else window.addEventListener("load",function(){setTimeout(run,400)});'
                 . '})();</script>';
-            $export = '</div>' . $bar . $js;
+            $export = '</div></div>' . $bar . $js;
             $bytes = preg_match('#</body>#i', $bytes)
                 ? preg_replace('#</body>#i', $export . '</body>', $bytes, 1)
                 : $bytes . $export;

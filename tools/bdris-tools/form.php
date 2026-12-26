@@ -4686,7 +4686,7 @@ if(window.ClaudeDraft){
   e.stopPropagation();e.preventDefault();
   openActionConfirm({
    title:'নতুন খসড়া তৈরি হবে',
-   message:'অটো আবেদন চাপলে নতুন একটি খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
+   message:'আপনি কি নতুন খসড়া তৈরি করতে চান? বর্তমান খসড়া অক্ষত থাকবে।',
    goLabel:'নতুন খসড়া তৈরি করুন',goIcon:'auto_awesome',icon:'auto_awesome',
    returnFocus:cdSendBtn
   },function(){ClaudeDraft.create()});

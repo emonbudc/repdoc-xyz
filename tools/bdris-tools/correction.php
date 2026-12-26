@@ -5284,7 +5284,7 @@ function cpAfBuildFields(p,currents){
             e.stopPropagation(); e.preventDefault();
             openCpConfirm(function () { ClaudeDraft.create(); }, {
                 title: 'নতুন খসড়া তৈরি হবে',
-                body: 'অটো আবেদন চাপলে নতুন একটি সংশোধন খসড়া তৈরি হয়ে ফর্ম সেটির সঙ্গে যুক্ত হবে। এখন ফর্মে লেখা তথ্য আগের খসড়াতেই থাকবে, আর Muse-এর পাঠানো তথ্য এই ফর্মে বসবে। চালিয়ে যাবেন?',
+                body: 'আপনি কি নতুন সংশোধন খসড়া তৈরি করতে চান? বর্তমান খসড়া অক্ষত থাকবে।',
                 goLabel: 'নতুন খসড়া তৈরি করুন'
             });
         }, true);

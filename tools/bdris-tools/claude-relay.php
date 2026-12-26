@@ -158,8 +158,8 @@ if ($crAction !== '') {
 // Plain status page for a human who opens the link — shows no data.
 $crToken = trim((string) ($_GET['t'] ?? ''));
 $crLive = $crToken !== '' ? md_link_live($crToken) : ['link' => null, 'code' => 'not_found'];
-$crTitle = 'Muse থেকে খসড়ায়';
-$crMsg = 'এই লিংকটি Muse-কে WhatsApp-এ পাঠান। ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি খসড়ায় পাঠিয়ে দেবে।';
+$crTitle = 'অটো আবেদন';
+$crMsg = '';
 if ($crLive['code'] === 'expired') {
     $crMsg = 'লিংকটির মেয়াদ শেষ হয়ে গেছে — ফর্ম থেকে নতুন লিংক নিন।';
 } elseif ($crLive['code'] === 'cancelled') {

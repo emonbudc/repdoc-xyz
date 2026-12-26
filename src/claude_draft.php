@@ -1541,15 +1541,11 @@ if (!function_exists('md_modal_html')) {
     {
         $bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         $mins = strtr((string) intdiv(MD_LINK_TTL, 60), array_combine(range(0, 9), $bn));
-        $note = $kind === 'correction'
-            ? 'নতুন সংশোধন খসড়া তৈরি হয়েছে। এই লিংকটি WhatsApp-এ Muse-কে পাঠান — /update দিয়ে বর্তমান নিবন্ধনসহ ইস্যু সম্পর্কিত সব কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ, সঠিক তথ্য ও ফাইল এই খসড়াতেই পাঠাবে। লিংক দিয়ে পুরনো তথ্য পড়া যাবে না।'
-            : 'নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি এই খসড়ায় পাঠিয়ে দেবে। সংযুক্তি হবে আবেদনকারীর কাগজ (চিকিৎসক কর্তৃক ধরনে), পিতা ও মাতার ছবি।';
-        return str_replace(['__MD_MINS__', '__MD_NOTE__'], [$mins, $note], <<<'HTML'
+        return str_replace('__MD_MINS__', $mins, <<<'HTML'
 <div class="relay-modal hidden" id="claudeModal" role="dialog" aria-modal="true" aria-labelledby="claudeModalTitle">
 <div class="relay-box wide">
 <div class="relay-head"><span class="relay-hicon" aria-hidden="true"><span class="mi">auto_awesome</span></span><h3 id="claudeModalTitle">অটো আবেদন</h3><button type="button" class="relay-x" id="claudeModalX" aria-label="বন্ধ করুন"><span class="mi" aria-hidden="true">close</span></button></div>
 <div class="relay-body">
-<p class="claude-note" id="claudeNote">__MD_NOTE__</p>
 <div class="relay-qrcard">
 <div class="relay-qr" id="claudeQr"></div>
 <div class="relay-count"><span class="mi" aria-hidden="true">timer</span><b id="claudeCount">__MD_MINS__:০০</b></div>

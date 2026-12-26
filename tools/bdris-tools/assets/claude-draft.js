@@ -110,8 +110,6 @@
     }).catch(function () { busy = false; });
   }
 
-  var NOTE_BIRTH = 'নতুন খসড়া তৈরি হয়েছে। এই লিংকটি Muse-কে WhatsApp-এ পাঠান — ছবি আগে পাঠানো থাকলে Muse তথ্য ও তিনটি ছবি এই খসড়ায় পাঠিয়ে দেবে। সংযুক্তি হবে আবেদনকারীর কাগজ (চিকিৎসক কর্তৃক ধরনে), পিতা ও মাতার ছবি।';
-  var NOTE_CORRECTION = 'নতুন সংশোধন খসড়া তৈরি হয়েছে। এই লিংকটি WhatsApp-এ Muse-কে পাঠান — /update দিয়ে বর্তমান নিবন্ধনসহ ইস্যু সম্পর্কিত সব কাগজ পাঠালে Muse সার্চের নম্বর-তারিখ, সঠিক তথ্য ও ফাইল এই খসড়াতেই পাঠাবে। লিংক দিয়ে পুরনো তথ্য পড়া যাবে না।';
   function create(btn, opts) {
     if (creating) return;
     creating = true;
@@ -146,9 +144,7 @@
       if (linkRow) linkRow.classList.toggle('hidden', !url);
       var wrap = countEl ? countEl.closest('.relay-count') : null;
       if (wrap) wrap.classList.remove('relay-expired');
-      var noteEl=document.getElementById('claudeNote');
-      if(noteEl)noteEl.textContent=(j.kind==='correction'||kind==='correction')?NOTE_CORRECTION:NOTE_BIRTH;
-      setStatus(kind==='correction'?'Muse-এর পাঠানোর অপেক্ষায়… তথ্য এলে সার্চের ঘর নিজে থেকে ভরে যাবে':'Muse-এর পাঠানোর অপেক্ষায়… লিংকটি WhatsApp-এ পাঠান');
+      setStatus('');
       if (cfg && cfg.onCount && typeof j.count === 'number') cfg.onCount(j.count, j.limit);
       if (cfg && cfg.onCreated) cfg.onCreated(draftId, j);
       openModal();

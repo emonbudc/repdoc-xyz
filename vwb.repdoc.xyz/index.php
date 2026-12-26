@@ -563,7 +563,7 @@ if ($action === 'copy_download' || $action === 'copy_view' || $action === 'copy_
             $bytes = preg_replace('#<script\b[^>]*>#i', '', $bytes);
             $pdfName = 'VWB-copy-' . (int)$c['id'] . '-' . date('Y-m-d', (int)$c['created_at']) . '.pdf';
             $pdfStyle = '<style>#vwbPdfWrap{padding-top:10px!important}#vwbPdfWrap .title1,#vwbPdfWrap h3.title1{display:block!important;height:auto!important;min-height:0!important;padding:4px 0 8px!important;margin:20px 0 12px!important;line-height:1.5!important;font-size:19px!important;clear:both!important}#vwbPdfWrap .form-group{margin:0 0 5px!important}#vwbPdfWrap .title2,#vwbPdfWrap h4{margin:8px 0 6px!important;line-height:1.3!important}#vwbPdfWrap table{margin-bottom:6px!important}#vwbPdfWrap td,#vwbPdfWrap th{padding:3px 6px!important;line-height:1.35!important}#vwbPdfWrap label,#vwbPdfWrap .col-form-label{line-height:1.45!important;padding-top:3px!important;padding-bottom:3px!important}#vwbPdfWrap .vwb-ft,#vwbPdfWrap .vwb-created-by{position:static!important;display:block!important;margin-top:16px!important;text-align:right!important;font-weight:700!important}</style>';
-            $wrapOpen = $pdfStyle . '<div id="vwbPdfWrap" style="position:absolute;left:-10000px;top:0;width:794px;max-width:794px;background:#fff;padding:20px 10px;box-sizing:border-box">';
+            $wrapOpen = $pdfStyle . '<div id="vwbPdfWrap" style="position:absolute;left:-10000px;top:0;width:1150px;max-width:1150px;zoom:0.69;background:#fff;padding:10px;box-sizing:border-box">';
             $bytes = preg_match('#<body[^>]*>#i', $bytes)
                 ? preg_replace('#(<body[^>]*>)#i', '$1' . $wrapOpen, $bytes, 1)
                 : $wrapOpen . $bytes;

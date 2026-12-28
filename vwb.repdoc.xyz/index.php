@@ -19,7 +19,7 @@ const MAX_PAYLOAD = 16384;
 const MAX_COPY = 5242880;       // 5 MB
 const RATE_LIMIT = 12;          // get attempts per IP per minute
 const RATE_WINDOW = 60;
-const MAX_ACTIVE_SERIALS = 5;
+const MAX_ACTIVE_SERIALS = 900; // owner 2026-12-28: every draft gets a code, no 5-limit
 const SETUP_DEADLINE = 1798394399; // 2026-12-27 23:59:59 Asia/Dhaka; first-run setup only before this
 const WHITELIST = ['nameBn','nameEn','father','mother','husband','guardian','relationType','nid','dob','mobile','village','ward','provider','paymentNumber','familyMembers','tickDeclarations'];
 
@@ -125,6 +125,7 @@ function cleanPayload($data): array {
 }
 function issueSerial(PDO $pdo, int $draftId): ?string {
     $now = time();
+    $pdo->exec("UPDATE drafts SET serial=NULL, serial_expires_at=NULL WHERE serial IS NOT NULL AND serial_expires_at < $now AND status != 'submitted'");
     $active = (int)$pdo->query("SELECT COUNT(*) FROM drafts WHERE serial IS NOT NULL AND serial_expires_at >= $now")->fetchColumn();
     $cur = $pdo->prepare("SELECT serial, serial_expires_at FROM drafts WHERE id=?");
     $cur->execute([$draftId]); $row = $cur->fetch(PDO::FETCH_ASSOC);
@@ -728,6 +729,28 @@ if ($action === 'copy_list') {
     $rows = $pdo->query("SELECT id,draft_id,applicant_name,mobile_last4,ext,size,source,created_at,expires_at FROM copies ORDER BY created_at DESC LIMIT 500")->fetchAll(PDO::FETCH_ASSOC);
     if ($q !== '') $rows = array_values(array_filter($rows, fn($c) => mb_stripos($c['applicant_name'] . ' ' . $c['mobile_last4'], $q) !== false));
     out(['ok'=>true,'copies'=>$rows]);
+}
+
+if ($action === 'draft_status') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok'=>false,'error'=>'method'], 405);
+    if (!bearerAuthorized()) out(['ok'=>false,'error'=>'unauthorized'], 401);
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $status = (string)($body['status'] ?? '');
+    if (!in_array($status, ['pending','taken','failed','submitted'], true)) out(['ok'=>false,'error'=>'bad_status'], 422);
+    $id = (int)($body['draft_id'] ?? 0);
+    if (!$id && !empty($body['code'])) {
+        $st = $pdo->prepare("SELECT id FROM drafts WHERE serial=?");
+        $st->execute([preg_replace('/\D/', '', (string)$body['code'])]); $id = (int)$st->fetchColumn();
+    }
+    if (!$id) out(['ok'=>false,'error'=>'draft_id_required'], 422);
+    if ($status === 'submitted') { markSubmitted($pdo, $id); }
+    else {
+        $code = null;
+        if ($status === 'pending') { $code = issueSerial($pdo, $id); }
+        $pdo->prepare("UPDATE drafts SET status=?, updated_at=? WHERE id=?")->execute([$status, time(), $id]);
+        out(['ok'=>true,'draft_id'=>$id,'status'=>$status,'code'=>$code]);
+    }
+    out(['ok'=>true,'draft_id'=>$id,'status'=>$status]);
 }
 
 if ($action === 'serial_issue') {

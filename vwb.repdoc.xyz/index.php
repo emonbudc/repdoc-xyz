@@ -68,8 +68,7 @@ function db(string $dataDir): PDO {
 function cleanup(PDO $pdo, string $copyDir): void {
     $now = time();
     // expired serials stay on the row so dashboard can badge "মেয়াদ শেষ"; get/issue check expiry
-    $pdo->prepare("DELETE FROM drafts WHERE status != 'submitted' AND expires_at < ?")->execute([$now]);
-    $pdo->prepare("DELETE FROM drafts WHERE status = 'submitted' AND submitted_at IS NOT NULL AND submitted_at < ?")->execute([$now - SUBMITTED_KEEP]);
+    // owner 2026-12-28: drafts are NEVER deleted (no expiry cleanup)
     $st = $pdo->prepare("SELECT id, ext FROM copies WHERE expires_at < ?");
     $st->execute([$now]);
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $c) {
@@ -235,12 +234,12 @@ if ($action === 'dashboard') {
             $form = $_POST['form'] ?? '';
             if ($form === 'issue' && $id) {
                 $code = issueSerial($pdo, $id);
-                if ($code === '') $msg = 'একসাথে সর্বোচ্চ ৫টা সক্রিয় সিরিয়াল থাকতে পারে।';
+                if ($code === '') $msg = 'সিরিয়াল তৈরি হয়নি।';
                 elseif ($code) { $bigCode = $code; $msg = 'সিরিয়াল তৈরি — মেয়াদ ৩০ মিনিট।'; }
                 else $msg = 'সিরিয়াল তৈরি হয়নি।';
             } elseif ($form === 'delete' && $id) {
                 // Group B default: draft deleted, copy stays 2 years (delete copy separately in কপি tab)
-                $pdo->prepare("DELETE FROM drafts WHERE id=?")->execute([$id]); $msg = 'ডিলিট হয়েছে।';
+                $msg = 'ড্রাফট মোছা বন্ধ — কোনো ড্রাফট মোছা যাবে না।';
             } elseif ($form === 'submitted' && $id) {
                 markSubmitted($pdo, $id); $msg = 'সাবমিট হয়েছে।';
             } elseif ($form === 'copy_delete' && $id) {

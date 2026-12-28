@@ -207,7 +207,7 @@ if ($action === 'dashboard') {
     $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
     $bn = fn($n) => strtr((string)$n, ['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬','7'=>'৭','8'=>'৮','9'=>'৯']);
     $csrf = $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
-    $msg = ''; $bigCode = '';
+    $msg = ''; $bigCode = ''; $undoId = 0;
 
     if (($_GET['logout'] ?? '') === '1') { session_destroy(); header('Location: dashboard.php'); exit; }
 
@@ -239,7 +239,12 @@ if ($action === 'dashboard') {
                 else $msg = 'সিরিয়াল তৈরি হয়নি।';
             } elseif ($form === 'delete' && $id) {
                 // Group B default: draft deleted, copy stays 2 years (delete copy separately in কপি tab)
-                $msg = 'ড্রাফট মোছা বন্ধ — কোনো ড্রাফট মোছা যাবে না।';
+                $pdo->prepare("UPDATE drafts SET status='deleted', serial=NULL, serial_expires_at=NULL, updated_at=? WHERE id=?")->execute([time(), $id]);
+                $msg = 'ডিলিট হয়েছে।'; $undoId = $id;
+            } elseif ($form === 'undo_delete' && $id) {
+                $pdo->prepare("UPDATE drafts SET status='pending', updated_at=? WHERE id=? AND status='deleted'")->execute([time(), $id]);
+                $code = issueSerial($pdo, $id);
+                $msg = 'ফেরত আনা হয়েছে।' . ($code ? ' নতুন সিরিয়াল: ' . $code : '');
             } elseif ($form === 'submitted' && $id) {
                 markSubmitted($pdo, $id); $msg = 'সাবমিট হয়েছে।';
             } elseif ($form === 'copy_delete' && $id) {
@@ -328,7 +333,9 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:#3350
 }
 CSS;
     echo "<!DOCTYPE html><html lang=\"bn\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>VWB ড্যাশবোর্ড</title><link href=\"https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&display=swap\" rel=\"stylesheet\"><style>$css</style></head><body><div class=\"wrap\">";
-    if ($msg) echo "<div class=\"glass card center\" role=\"status\">" . $h($msg) . "</div>";
+    if ($msg) { echo "<div class=\"glass card center\" role=\"status\">" . $h($msg);
+        if (!empty($undoId)) echo " <form method=\"post\" style=\"display:inline\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"undo_delete\"><input type=\"hidden\" name=\"id\" value=\"$undoId\"><button class=\"b-navy\">আনডু</button></form>";
+        echo "</div>"; }
     if ($bigCode) echo "<div class=\"glass card\"><div class=\"muted center\">সিরিয়াল · মেয়াদ ৩০ মিনিট</div><div class=\"big\">" . $h($bigCode) . "</div></div>";
 
     if (empty($auth['hash'])) {
@@ -437,7 +444,7 @@ AJAXJS;
         }
     }
 
-    $where = $tab === 'submitted' ? "status='submitted'" : "status != 'submitted'";
+    $where = $tab === 'submitted' ? "status='submitted'" : "status NOT IN ('submitted','deleted')";
     $rows = $pdo->query("SELECT * FROM drafts WHERE $where ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'failed' THEN 1 WHEN 'taken' THEN 2 ELSE 3 END, created_at ASC")->fetchAll(PDO::FETCH_ASSOC);
     $filtered = [];
     foreach ($rows as $d) {
@@ -480,7 +487,7 @@ AJAXJS;
             echo "<form method=\"post\" onsubmit=\"return confirm('সাবমিট হয়েছে?')\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"submitted\"><input type=\"hidden\" name=\"id\" value=\"{$d['id']}\"><button class=\"b-green\">সাবমিট হয়েছে</button></form>";
         }
         if ($copy) echo $copyButtons($copy);
-        echo "<form method=\"post\" onsubmit=\"return confirm('ডিলিট করবেন?')\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"delete\"><input type=\"hidden\" name=\"id\" value=\"{$d['id']}\"><button class=\"b-red\">ডিলিট</button></form>";
+        echo "<form method=\"post\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"delete\"><input type=\"hidden\" name=\"id\" value=\"{$d['id']}\"><button class=\"b-red\">ডিলিট</button></form>";
         echo "</div></div></div>";
     }
     if ($pages > 1) {

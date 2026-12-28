@@ -759,6 +759,26 @@ if ($action === 'draft_status') {
     out(['ok'=>true,'draft_id'=>$id,'status'=>$status]);
 }
 
+if ($action === 'draft_edit') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok'=>false,'error'=>'method'], 405);
+    if (!bearerAuthorized()) out(['ok'=>false,'error'=>'unauthorized'], 401);
+    $body = json_decode(file_get_contents('php://input'), true) ?: [];
+    $id = (int)($body['draft_id'] ?? 0);
+    if (!$id && !empty($body['code'])) {
+        $st = $pdo->prepare("SELECT id FROM drafts WHERE serial=?");
+        $st->execute([preg_replace('/\D/', '', (string)$body['code'])]); $id = (int)$st->fetchColumn();
+    }
+    if (!$id) out(['ok'=>false,'error'=>'draft_id_required'], 422);
+    $st = $pdo->prepare("SELECT payload FROM drafts WHERE id=?"); $st->execute([$id]);
+    $cur = json_decode((string)$st->fetchColumn(), true);
+    if (!is_array($cur)) out(['ok'=>false,'error'=>'not_found'], 404);
+    $patch = cleanPayload(array_merge($cur, is_array($body['data'] ?? null) ? $body['data'] : []));
+    if (!$patch) out(['ok'=>false,'error'=>'data_required'], 422);
+    $pdo->prepare("UPDATE drafts SET payload=?, updated_at=? WHERE id=?")
+        ->execute([json_encode($patch, JSON_UNESCAPED_UNICODE), time(), $id]);
+    out(['ok'=>true,'draft_id'=>$id,'fields'=>array_keys($patch)]);
+}
+
 if ($action === 'serial_issue') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok'=>false,'error'=>'method'], 405);
     if (!bearerAuthorized()) out(['ok'=>false,'error'=>'unauthorized'], 401);

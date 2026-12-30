@@ -362,7 +362,7 @@ CSS;
         echo "<div class=\"glass login\"><h1>VWB ড্যাশবোর্ড</h1><form method=\"post\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"login\"><label>পাসওয়ার্ড</label><input class=\"finput\" type=\"password\" name=\"password\" required autocomplete=\"current-password\"><p><button class=\"b-navy\" style=\"width:100%\">ঢুকুন</button></p></form></div></div></body></html>"; exit;
     }
 
-    $tab = in_array($_GET['tab'] ?? '', ['submitted','copies'], true) ? $_GET['tab'] : 'open';
+    $tab = (($_GET['tab'] ?? '') === 'copies') ? 'copies' : 'open';
     $page = max(1, (int)($_GET['page'] ?? 1));
     $perPage = 20;
     $q = trim((string)($_GET['q'] ?? ''));
@@ -373,14 +373,12 @@ CSS;
     $copyStat = $pdo->query("SELECT COUNT(*) c, COALESCE(SUM(size),0) s FROM copies")->fetch(PDO::FETCH_ASSOC);
     $copyMb = round(((int)$copyStat['s']) / 1048576, 1);
     echo "<div class=\"glass top\"><h1>VWB ড্যাশবোর্ড</h1><span class=\"sp\"></span><a class=\"btn b-white\" href=\"?logout=1\">লগআউট</a></div>";
-    echo "<div class=\"stats\">"
+    echo "<div class=\"stats\" style=\"grid-template-columns:repeat(3,1fr)\">"
         . "<a class=\"glass stat\" href=\"dashboard.php\"><div class=\"n\">" . $bn($cnt['pending'] ?? 0) . "</div><div class=\"l\">পেন্ডিং</div></a>"
         . "<a class=\"glass stat\" href=\"dashboard.php\"><div class=\"n\">" . $bn($cnt['taken'] ?? 0) . "</div><div class=\"l\">ফিল হয়েছে</div></a>"
-        . "<a class=\"glass stat\" href=\"dashboard.php?tab=submitted\"><div class=\"n\">" . $bn($subToday) . "</div><div class=\"l\">আজ সাক্সেস</div></a>"
         . "<a class=\"glass stat\" href=\"dashboard.php?tab=copies\"><div class=\"n\">" . $bn($copyStat['c']) . "</div><div class=\"l\">ডাউনলোড · " . $bn($copyMb) . " MB</div></a></div>";
     echo "<nav class=\"glass seg\">"
         . "<a class=\"" . ($tab==='open'?'on':'') . "\" href=\"dashboard.php\">পেন্ডিং</a>"
-        . "<a class=\"" . ($tab==='submitted'?'on':'') . "\" href=\"dashboard.php?tab=submitted\">সাক্সেস</a>"
         . "<a class=\"" . ($tab==='copies'?'on':'') . "\" href=\"dashboard.php?tab=copies\">ডাউনলোড</a></nav>";
     echo "<form method=\"get\" class=\"glass search\"><input type=\"hidden\" name=\"tab\" value=\"$tab\"><input name=\"q\" value=\"" . $h($q) . "\" placeholder=\"নাম / মোবাইল\" aria-label=\"খুঁজুন\"><button class=\"b-navy\">খুঁজুন</button></form>";
     if ($tab === 'open') echo "<form method=\"post\" style=\"margin-bottom:16px\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"issue_all\"><button class=\"b-green\" style=\"width:100%\">একসাথে সব সিরিয়াল দাও</button></form>";

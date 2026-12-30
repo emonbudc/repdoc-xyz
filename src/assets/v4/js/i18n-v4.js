@@ -272,6 +272,15 @@
     },
   };
 
+  const bnToEnDigits = s => s.replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+  function dynamicEn(core) {
+    const m1 = core.match(/^([০-৯0-9]+\+|সব)\s+টেমপ্লেট$/);
+    if (m1) return (m1[1] === 'সব' ? 'All' : bnToEnDigits(m1[1])) + ' Templates';
+    const m2 = core.match(/^([০-৯0-9]+\+|সব)\s+Word, Excel, PDF ও PSD ফরম।$/);
+    if (m2) return (m2[1] === 'সব' ? 'All' : bnToEnDigits(m2[1])) + ' Word, Excel, PDF & PSD forms.';
+    return null;
+  }
+
   // Capture original text nodes once so switching EN -> BN is lossless.
   const trackedNodes = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
@@ -283,7 +292,7 @@
       if (parent.closest('.rd-lang')) return NodeFilter.FILTER_REJECT;
       const raw = node.nodeValue.trim();
       if (!raw) return NodeFilter.FILTER_REJECT;
-      if (BN_TO_EN[raw]) return NodeFilter.FILTER_ACCEPT;
+      if (BN_TO_EN[raw] || dynamicEn(raw)) return NodeFilter.FILTER_ACCEPT;
       return NodeFilter.FILTER_REJECT;
     },
   });
@@ -292,7 +301,8 @@
     const leading = n.nodeValue.match(/^\s*/)[0];
     const trailing = n.nodeValue.match(/\s*$/)[0];
     const core = n.nodeValue.trim();
-    trackedNodes.push({ node: n, bn: leading + core + trailing, en: leading + BN_TO_EN[core] + trailing });
+    const en = BN_TO_EN[core] || dynamicEn(core);
+    trackedNodes.push({ node: n, bn: leading + core + trailing, en: leading + en + trailing });
   }
 
   // Hero h1 special handling (preserves blue gradient <span>)

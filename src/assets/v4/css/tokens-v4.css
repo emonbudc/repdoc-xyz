@@ -13,21 +13,21 @@
   --rd-ink: #0f172a;
   --rd-body: #334155;
   --rd-muted: #52637a;
-  --rd-faint: #64748b;
+  --rd-faint: #56657a;
   --rd-line: #dbe5f4;
   --rd-line2: #e9f0fa;
 
   /* HyperOS 4 Electric Blue Brand Palette */
   --rd-primary: #0a66ff;
   --rd-primary-dark: #004ecc;
-  --rd-cyan: #0284c7;
+  --rd-cyan: #0369a1;
   --rd-sky: #38bdf8;
   --rd-tint: rgba(10, 102, 255, 0.10);
   --rd-tint2: #e8f1ff;
 
-  /* High-Conversion WhatsApp & Semantic Status */
-  --rd-wa-start: #16a34a;
-  --rd-wa-end: #15803d;
+  /* High-Conversion WhatsApp & Semantic Status (WCAG AA >= 4.5:1 on white text) */
+  --rd-wa-start: #15803d;
+  --rd-wa-end: #166534;
   --rd-success: #047857;
   --rd-success-icon: #16a34a;
   --rd-success-bg: rgba(22, 163, 74, 0.10);

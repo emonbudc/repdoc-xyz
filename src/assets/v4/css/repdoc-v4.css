@@ -6,9 +6,12 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
   scroll-padding-bottom: 116px;
   overflow-x: clip;
   background: var(--rd-bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -28,6 +31,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+@media (max-width: 1024px) {
+  html { scroll-padding-top: 76px; }
+  body { background-attachment: scroll; }
+}
 
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
@@ -37,6 +44,7 @@ h1, h2, h3, h4 {
   color: var(--rd-ink);
   line-height: 1.26;
   letter-spacing: -0.022em;
+  text-wrap: balance;
 }
 
 .rd-mono { font-family: var(--rd-mono); font-size: 0.86em; }
@@ -375,7 +383,8 @@ h1, h2, h3, h4 {
   color: transparent;
 }
 .rd-hero p { font-size: 1rem; color: var(--rd-body); margin-bottom: 20px; max-width: 540px; }
-.rd-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.rd-hero__ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rd-hero__ctas .rd-btn { padding: 0 15px; font-size: 13.5px; }
 .rd-hero__media {
   position: relative;
   border-radius: 20px;
@@ -402,9 +411,10 @@ h1, h2, h3, h4 {
   margin: 12px 2px 4px;
 }
 .rd-sec-kicker {
-  font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
-  color: var(--rd-primary-dark); text-transform: uppercase;
+  font-size: 12px; font-weight: 700; letter-spacing: 0;
+  color: var(--rd-primary-dark);
 }
+html[lang="en"] .rd-sec-kicker { letter-spacing: 0.06em; text-transform: uppercase; }
 .rd-sec-title { font-size: clamp(1.25rem, 2.2vw, 1.55rem); font-weight: 800; color: var(--rd-ink); }
 
 /* ── Grids ────────────────────────────────────────────────────── */
@@ -447,13 +457,14 @@ h1, h2, h3, h4 {
   box-shadow: 0 6px 14px -5px rgba(10, 102, 255, 0.45);
 }
 .rd-svc-pill {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 12px 14px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px;
+  padding: 12px 14px; border-radius: 14px; min-width: 0;
   background: rgba(255, 255, 255, 0.74);
   border: 1px solid var(--rd-glass-border);
   font-size: 13.5px; font-weight: 600; color: var(--rd-ink);
 }
-.rd-svc-pill small { font-size: 11.5px; color: var(--rd-muted); font-family: var(--rd-mono); white-space: nowrap; }
+.rd-svc-pill span { min-width: 0; }
+.rd-svc-pill small { font-size: 11.5px; color: var(--rd-muted); font-family: var(--rd-mono); overflow-wrap: anywhere; }
 
 /* ── Pricing Cards ────────────────────────────────────────────── */
 .rd-plan { display: flex; flex-direction: column; gap: 14px; }
@@ -626,7 +637,7 @@ h1, h2, h3, h4 {
 .rd-bottomnav a svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .rd-bottomnav a:hover { background: var(--rd-tint2); color: var(--rd-primary-dark); }
 .rd-bottomnav a.active {
-  background: linear-gradient(135deg, #0a66ff, #0284c7);
+  background: linear-gradient(135deg, #0a66ff, #0369a1);
   color: #FFFFFF;
   box-shadow: 0 8px 18px -6px rgba(10, 102, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
@@ -953,8 +964,10 @@ body { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
   .rd-mhead .rd-brand-mini { font-size: 0.92rem; gap: 6px; }
   .rd-mhead .rd-brand-mini img { width: 26px; height: 26px; }
   .rd-mhead .rd-brand-mini small { display: none; }
-  .rd-lang button { min-height: 32px; min-width: 32px; padding: 0 8px; font-size: 11.5px; }
-  .rd-mhead .rd-btn--sm { min-height: 36px; padding: 0 11px; font-size: 12px; }
+  .rd-lang button { min-height: 40px; min-width: 38px; padding: 0 9px; font-size: 12px; }
+  .rd-mhead .rd-btn--sm { min-height: 40px; padding: 0 12px; font-size: 12.5px; }
+  .rd-faq summary { min-height: 40px; }
+  .rd-input, .rd-select, .rd-textarea { font-size: 16px; }
 }
 @media (max-width: 390px) {
   .rd-mhead__hide-xs { display: none !important; }
@@ -968,10 +981,14 @@ html[lang="en"] body { letter-spacing: -0.004em; line-height: 1.58; }
   .rd-mhead,
   .rd-dock,
   .rd-topbar,
+  .rd-top-btn,
   .rd-search-results {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background-color: rgba(255, 255, 255, 0.94);
+    background-color: rgba(255, 255, 255, 0.96);
+  }
+  .rd-mhead {
+    background: rgba(255, 255, 255, 0.98);
   }
   .rd-hero {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(235, 244, 255, 0.94) 55%, rgba(218, 236, 255, 0.92) 100%);

@@ -277,7 +277,7 @@
 .rd-fnav-btn:hover { border-color: var(--rd-primary); color: var(--rd-primary-dark); }
 .rd-fnav-btn:focus-visible { outline: 2px solid var(--rd-primary); outline-offset: 2px; }
 .rd-fnav-btn.active {
-  background: linear-gradient(135deg, #0a66ff, #0284c7);
+  background: linear-gradient(135deg, #0a66ff, #0369a1);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 6px 14px -4px rgba(10, 102, 255, 0.45);
@@ -299,8 +299,8 @@
     -webkit-backdrop-filter: none;
   }
   .rd-stage-playbtn {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -314,7 +314,7 @@
     -webkit-overflow-scrolling: touch;
   }
   .rd-frame-nav::-webkit-scrollbar { display: none; }
-  .rd-fnav-btn { min-height: 38px; padding: 6px 12px; font-size: 11px; }
+  .rd-fnav-btn { min-height: 44px; padding: 6px 13px; font-size: 11.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

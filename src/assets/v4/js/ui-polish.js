@@ -36,8 +36,13 @@
   const topBtn = document.createElement('button');
   topBtn.type = 'button';
   topBtn.className = 'rd-top-btn';
-  topBtn.setAttribute('aria-label', 'উপরে ফিরে যান');
-  topBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+  const syncTopLabel = () => {
+    const en = window.REPDOC_LANG === 'en' || document.documentElement.getAttribute('lang') === 'en';
+    topBtn.setAttribute('aria-label', en ? 'Back to top' : 'উপরে ফিরে যান');
+  };
+  syncTopLabel();
+  window.addEventListener('repdoc:langchange', syncTopLabel);
+  topBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
   topBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
@@ -56,24 +61,33 @@
   }, { passive: true });
   toggleTop();
 
-  // 3. Keyboard arrow navigation for role="tablist" (70-service tabs)
+  // 3. Keyboard arrow navigation & roving tabindex for role="tablist" (70-service tabs)
   const tabList = document.querySelector('.rd-tabs[role="tablist"]');
   if (tabList) {
     const tabs = Array.from(tabList.querySelectorAll('.rd-tab'));
+    const syncTabs = activeTab => {
+      tabs.forEach(t => {
+        const sel = t === activeTab;
+        t.setAttribute('aria-selected', sel ? 'true' : 'false');
+        t.setAttribute('tabindex', sel ? '0' : '-1');
+      });
+    };
     tabs.forEach((tab, idx) => {
       tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', tab.classList.contains('active') ? 'true' : 'false');
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-      });
+      tab.addEventListener('click', () => syncTabs(tab));
       tab.addEventListener('keydown', e => {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
         e.preventDefault();
-        const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        let next = idx;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
         tabs[next].focus();
         tabs[next].click();
       });
     });
+    syncTabs(tabs.find(t => t.classList.contains('active')) || tabs[0]);
   }
 
   // 4. Inline blur validation (never clears user input)

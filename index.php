@@ -71,9 +71,9 @@ $__homeFaq = [
 <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
 <link rel="manifest" href="/public/manifest.webmanifest">
 <script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
-<link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=42">
-<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=47">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=47">
+<link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=48">
+<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=48">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=48">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -173,17 +173,17 @@ repdoc_jsonld_subscription_product();
           </div>
         </div>
 
-        <!-- Hero Card: Multi-Frame GSAP Action Stage -->
-        <section class="rd-hero rd-hero--stage">
+        <!-- Hero Card: Live 3D Remotion Product Film -->
+        <section class="rd-hero rd-hero--stage" aria-labelledby="heroHeading">
           <div class="rd-hero-split">
             <div class="rd-hero-copy">
               <div class="rd-hero-copy-row">
                 <div>
                   <span class="rd-pill-badge">
-                    <i class="rd-dot" style="width:8px;height:8px"></i>
+                    <i class="rd-dot" style="width:8px;height:8px" aria-hidden="true"></i>
                     AI ফর্ম অটোমেশন
                   </span>
-                  <h1>নির্ভুল ফর্ম পূরণে <span>AI বিশ্লেষণ</span> ও অটোমেশন</h1>
+                  <h1 id="heroHeading">নির্ভুল ফর্ম পূরণে <span>AI বিশ্লেষণ</span> ও অটোমেশন</h1>
                   <p class="rd-hero__desc">স্ক্যান, অমিল শনাক্ত ও এক ক্লিকে ফর্ম প্রস্তুত — এক সাবস্ক্রিপশনে ৪টি মাধ্যমে।</p>
                 </div>
                 <!-- Compact mobile-only right-anchored visual -->
@@ -212,9 +212,9 @@ repdoc_jsonld_subscription_product();
                 <a href="https://wa.me/8801336710020" target="_blank" rel="noopener" class="rd-btn rd-btn--wa">WhatsApp</a>
               </div>
               <div class="rd-hero-trust">
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> ২৪ ঘণ্টায় ডিলিট</span>
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> সরকারি পোর্টাল নয়</span>
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> নো PIN/OTP</span>
+                <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> ২৪ ঘণ্টায় ডিলিট</span>
+                <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> সরকারি পোর্টাল নয়</span>
+                <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> নো PIN/OTP</span>
               </div>
             </div>
 
@@ -229,10 +229,10 @@ repdoc_jsonld_subscription_product();
 
                 <div class="rd-stage-bar">
                   <div class="rd-stage-status">
-                    <i></i>
+                    <i aria-hidden="true"></i>
                     <span id="rdStageStatus">১/৫ · ডকুমেন্ট স্ক্যান</span>
                   </div>
-                  <button type="button" class="rd-stage-playbtn" id="rdPlayToggle" aria-label="অ্যানিমেশন বিরতি দিন">
+                  <button type="button" class="rd-stage-playbtn" id="rdPlayToggle" aria-pressed="false" aria-label="অ্যানিমেশন বিরতি দিন">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                   </button>
                 </div>
@@ -240,12 +240,12 @@ repdoc_jsonld_subscription_product();
                 <div class="rd-stage-prog" aria-hidden="true"><i></i></div>
               </div>
 
-              <div class="rd-frame-nav" role="group" aria-label="ফ্রেম">
-                <button type="button" class="rd-fnav-btn active">১. স্ক্যান</button>
-                <button type="button" class="rd-fnav-btn">২. খসড়া</button>
-                <button type="button" class="rd-fnav-btn">৩. অমিল</button>
-                <button type="button" class="rd-fnav-btn">৪. ফিল</button>
-                <button type="button" class="rd-fnav-btn">৫. সম্পন্ন</button>
+              <div class="rd-frame-nav" role="group" aria-label="ডেমো ধাপ">
+                <button type="button" class="rd-fnav-btn active" aria-pressed="true">১. স্ক্যান</button>
+                <button type="button" class="rd-fnav-btn" aria-pressed="false">২. খসড়া</button>
+                <button type="button" class="rd-fnav-btn" aria-pressed="false">৩. অমিল</button>
+                <button type="button" class="rd-fnav-btn" aria-pressed="false">৪. ফিল</button>
+                <button type="button" class="rd-fnav-btn" aria-pressed="false">৫. সম্পন্ন</button>
               </div>
             </div>
           </div>
@@ -254,28 +254,28 @@ repdoc_jsonld_subscription_product();
         <!-- Stats Row -->
         <section id="stats" class="rd-stats" aria-label="Repdoc এক নজরে">
           <div class="rd-glass rd-glass--hover rd-stat">
-            <span class="rd-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="rd-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <div><b>২০৩</b><span>সক্রিয় ব্যবহারকারী</span></div>
           </div>
           <div class="rd-glass rd-glass--hover rd-stat">
-            <span class="rd-sq rd-sq--2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+            <span class="rd-sq rd-sq--2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
             <div><b>৭০টি</b><span>পাবলিক আবেদন সেবা</span></div>
           </div>
           <div class="rd-glass rd-glass--hover rd-stat">
-            <span class="rd-sq rd-sq--3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="7" width="6" height="13" rx="1.5"/></svg></span>
+            <span class="rd-sq rd-sq--3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="7" width="6" height="13" rx="1.5"/></svg></span>
             <div><b>৪টি</b><span>সমন্বিত মাধ্যম</span></div>
           </div>
           <div class="rd-glass rd-glass--hover rd-stat">
-            <span class="rd-sq rd-sq--4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="rd-sq rd-sq--4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <div><b>২৪ ঘণ্টা</b><span>ড্রাফট অটো-ডিলিট</span></div>
           </div>
         </section>
 
         <!-- Live Search Bar -->
-        <section class="rd-glass rd-pad" style="padding:18px 20px;">
-          <form class="rd-search-box" role="search" onsubmit="return false;" style="max-width:100%;">
-            <input id="searchInput" type="search" class="rd-input" placeholder="টুল, টেমপ্লেট বা সনদ গাইড খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন">
-            <button type="button" class="rd-btn rd-btn--primary" id="searchGoBtn">খুঁজুন</button>
+        <section class="rd-glass rd-pad" style="padding:18px 20px;" aria-label="সাইট সার্চ">
+          <form class="rd-search-box" id="homeSearchForm" role="search" style="max-width:100%;">
+            <input id="searchInput" type="search" class="rd-input" placeholder="টুল, টেমপ্লেট বা সনদ গাইড খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন" aria-controls="meiliResults" aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="rd-btn rd-btn--primary" id="searchGoBtn">খুঁজুন</button>
             <div id="meiliResults" class="rd-search-results" role="listbox" aria-live="polite"></div>
           </form>
         </section>
@@ -361,14 +361,14 @@ repdoc_jsonld_subscription_product();
             </div>
             <span class="rd-chip rd-chip--blue">যাচাই: ৩০ ডিসেম্বর ২০২৬</span>
           </div>
-          <div class="rd-tabs" role="tablist" style="margin-top:14px;">
-            <button type="button" class="rd-tab active" data-cat="citizen">নাগরিক (২৫)</button>
-            <button type="button" class="rd-tab" data-cat="edu">শিক্ষা (১৬)</button>
-            <button type="button" class="rd-tab" data-cat="govt">সরকারি চাকরি (১৬)</button>
-            <button type="button" class="rd-tab" data-cat="pvt">বেসরকারি (৪)</button>
-            <button type="button" class="rd-tab" data-cat="other">অন্যান্য (৯)</button>
+          <div class="rd-tabs" role="tablist" aria-label="সেবা বিভাগ" style="margin-top:14px;">
+            <button type="button" class="rd-tab active" role="tab" aria-selected="true" aria-controls="serviceGrid" tabindex="0" data-cat="citizen">নাগরিক (২৫)</button>
+            <button type="button" class="rd-tab" role="tab" aria-selected="false" aria-controls="serviceGrid" tabindex="-1" data-cat="edu">শিক্ষা (১৬)</button>
+            <button type="button" class="rd-tab" role="tab" aria-selected="false" aria-controls="serviceGrid" tabindex="-1" data-cat="govt">সরকারি চাকরি (১৬)</button>
+            <button type="button" class="rd-tab" role="tab" aria-selected="false" aria-controls="serviceGrid" tabindex="-1" data-cat="pvt">বেসরকারি (৪)</button>
+            <button type="button" class="rd-tab" role="tab" aria-selected="false" aria-controls="serviceGrid" tabindex="-1" data-cat="other">অন্যান্য (৯)</button>
           </div>
-          <div id="serviceGrid" class="rd-grid-3"></div>
+          <div id="serviceGrid" class="rd-grid-3" role="tabpanel" aria-live="polite"></div>
         </section>
 
         <!-- Free Tools & Existing Repdoc Routes -->
@@ -537,12 +537,12 @@ repdoc_jsonld_subscription_product();
         <!-- Support CTA Banner -->
         <section class="rd-cta-banner">
           <div style="display:flex;align-items:center;gap:14px;">
-            <span class="rd-sq rd-sq--wa" style="width:46px;height:46px;min-width:46px;border-radius:14px;">
+            <span class="rd-sq rd-sq--wa" style="width:46px;height:46px;min-width:46px;border-radius:14px;" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
             </span>
             <div>
               <h2 style="font-size:1.15rem;">২৪/৭ বাংলা সহায়তা</h2>
-              <p style="font-size:13px;color:var(--rd-body);">WhatsApp <b class="rd-mono">01336710020</b> · <b class="rd-mono">support@repdoc.xyz</b></p>
+              <p style="font-size:13px;color:var(--rd-body);">WhatsApp <a href="tel:+8801336710020" style="font-weight:700;color:var(--rd-ink);text-decoration:underline;text-underline-offset:2px;"><span class="rd-mono">01336710020</span></a> · <a href="mailto:support@repdoc.xyz" style="font-weight:700;color:var(--rd-ink);text-decoration:underline;text-underline-offset:2px;"><span class="rd-mono">support@repdoc.xyz</span></a></p>
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -574,9 +574,9 @@ repdoc_jsonld_subscription_product();
             <div>
               <h4>যোগাযোগ ও অ্যাকাউন্ট</h4>
               <ul>
-                <li><a href="/public/login/">লগইন</a> · <a href="/Entrepreneur/apply/">আবেদন</a></li>
-                <li><a href="https://wa.me/8801336710020" rel="noopener">WhatsApp: <span class="rd-mono">01336710020</span></a></li>
-                <li><span class="rd-mono">support@repdoc.xyz</span></li>
+                <li style="display:flex;flex-wrap:wrap;gap:6px 10px;"><a href="/public/login/">লগইন</a><span aria-hidden="true">·</span><a href="/Entrepreneur/apply/">আবেদন</a></li>
+                <li><a href="https://wa.me/8801336710020" target="_blank" rel="noopener">WhatsApp: <span class="rd-mono">01336710020</span></a></li>
+                <li><a href="mailto:support@repdoc.xyz"><span class="rd-mono">support@repdoc.xyz</span></a></li>
                 <li><a href="/about/">আমাদের সম্পর্কে</a></li>
               </ul>
             </div>
@@ -589,23 +589,23 @@ repdoc_jsonld_subscription_product();
   <!-- Floating Bottom Glass Dock -->
   <nav class="rd-bottomnav" aria-label="কুইক নেভিগেশন ডক">
     <a href="/" class="active" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span>হোম</span>
     </a>
     <a href="<?= e($__homeAccountUrl) ?>">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
       <span><?= e($__homeAccountLabel) ?></span>
     </a>
     <a href="/Entrepreneur/apply/">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
       <span>আবেদন</span>
     </a>
     <a href="/public/forgot/">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3"/></svg>
       <span>রিসেট</span>
     </a>
     <a href="https://wa.me/8801336710020" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       <span>সহায়তা</span>
     </a>
   </nav>
@@ -674,36 +674,79 @@ repdoc_jsonld_subscription_product();
     }));
     render('citizen');
 
-    // Live site search (existing /search/api.php contract preserved)
+    // Live site search (existing /search/api.php contract preserved; hardened UX + XSS escape)
     (function () {
-      var inp = document.getElementById('searchInput'), box = document.getElementById('meiliResults'), t;
+      var form = document.getElementById('homeSearchForm');
+      var inp = document.getElementById('searchInput');
+      var box = document.getElementById('meiliResults');
+      var t;
       if (!inp || !box) return;
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function safeUrl(u) {
+        var s = String(u || '').trim();
+        return /^(\/|https:\/\/|http:\/\/)/.test(s) ? esc(s) : '#';
+      }
+      function isEn() {
+        return window.REPDOC_LANG === 'en' || document.documentElement.getAttribute('lang') === 'en';
+      }
+      function closeBox() {
+        box.style.display = 'none';
+        inp.setAttribute('aria-expanded', 'false');
+      }
+      function openBox(html) {
+        box.innerHTML = html;
+        box.style.display = 'block';
+        inp.setAttribute('aria-expanded', 'true');
+      }
       function run() {
         var q = inp.value.trim();
-        if (q.length < 2) { box.style.display = 'none'; return; }
+        if (q.length < 2) { closeBox(); return; }
+        openBox('<div style="padding:12px 14px;color:var(--rd-muted);font-size:13px">' + (isEn() ? 'Searching…' : 'খোঁজা হচ্ছে…') + '</div>');
         fetch('/search/api.php?q=' + encodeURIComponent(q))
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (!d.hits || !d.hits.length) {
-              box.innerHTML = '<div style="padding:12px 14px;color:#52637a;font-size:13px">কিছু পাওয়া যায়নি</div>';
-              box.style.display = 'block';
+              var msg = isEn()
+                ? 'No matches found. Try <a href="/showcase/" style="display:inline;padding:0;border:0;color:var(--rd-primary-dark);font-weight:700;">Templates</a>, <a href="/pdf-tools/" style="display:inline;padding:0;border:0;color:var(--rd-primary-dark);font-weight:700;">Pdf Tools</a>, or <a href="/sonod/" style="display:inline;padding:0;border:0;color:var(--rd-primary-dark);font-weight:700;">Guides</a>.'
+                : 'কিছু পাওয়া যায়নি। চেষ্টা করুন: <a href="/showcase/" style="display:inline;padding:0;border:0;color:var(--rd-primary-dark);font-weight:700;">টেমপ্লেট</a>, <a href="/pdf-tools/" style="display:inline;padding:0;border:0;color:var(--rd-primary-dark);font-weight:700;">Pdf Tools</a> বা <a href="/sonod/" style="display:inline;padding:0;border:0;color:var(--rd-primary-dark);font-weight:700;">সনদ গাইড</a>।';
+              openBox('<div style="padding:12px 14px;color:var(--rd-muted);font-size:13px">' + msg + '</div>');
               return;
             }
-            box.innerHTML = d.hits.map(function (h) {
-              var title = String(h.title || '').replace(/</g, '&lt;');
-              var desc = String((h.category || '') + ' ' + (h.description || '')).slice(0, 90).replace(/</g, '&lt;');
-              return '<a href="' + h.url + '"><b>' + title + '</b><span>' + desc + '</span></a>';
+            var html = d.hits.map(function (h) {
+              var title = esc(h.title);
+              var desc = esc(String((h.category || '') + ' ' + (h.description || '')).slice(0, 90));
+              return '<a role="option" href="' + safeUrl(h.url) + '"><b>' + title + '</b><span>' + desc + '</span></a>';
             }).join('');
-            box.style.display = 'block';
-          }).catch(function () { box.style.display = 'none'; });
+            openBox(html);
+          }).catch(function () {
+            openBox('<div style="padding:12px 14px;color:var(--rd-danger);font-size:13px">' + (isEn() ? 'Could not search right now. Please try again.' : 'এখন সার্চ করা যায়নি। আবার চেষ্টা করুন।') + '</div>');
+          });
       }
       inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 250); });
-      document.getElementById('searchGoBtn')?.addEventListener('click', run);
-      document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== inp) box.style.display = 'none'; });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeBox(); return; }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (e.isComposing || e.keyCode === 229) return;
+          if (!e.repeat) { clearTimeout(t); run(); }
+        }
+      });
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          clearTimeout(t);
+          run();
+        });
+      }
+      document.addEventListener('click', function (e) {
+        if (!box.contains(e.target) && e.target !== inp && (!form || !form.contains(e.target))) closeBox();
+      });
     })();
   </script>
-  <script src="/src/assets/v4/js/ui-polish.js?v=42" defer></script>
-  <script src="/src/assets/v4/js/i18n-v4.js?v=46" defer></script>
+  <script src="/src/assets/v4/js/ui-polish.js?v=48" defer></script>
+  <script src="/src/assets/v4/js/i18n-v4.js?v=48" defer></script>
   <script src="/src/assets/v4/js/hero-film-loader.js?v=47" defer></script>
 </body>
 </html>

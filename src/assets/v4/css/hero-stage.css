@@ -29,26 +29,27 @@
 }
 /* ── Mobile Hero Copy Spacing ─────────────────────────────────── */
 @media (max-width: 640px) {
-  .rd-hero--stage { padding: 16px 14px; border-radius: 20px; }
-  .rd-hero-split { grid-template-columns: 1fr; gap: 14px; }
+  .rd-hero--stage { padding: 14px 13px; border-radius: 20px; }
+  .rd-hero-split { grid-template-columns: 1fr; gap: 12px; }
   .rd-hero-copy .rd-pill-badge {
     font-size: 11px;
     padding: 3.5px 10px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
   .rd-hero-copy h1 {
-    font-size: 1.56rem !important;
+    font-size: 1.54rem !important;
     line-height: 1.22;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .rd-hero-copy .rd-hero__desc {
     font-size: 13px;
-    line-height: 1.52;
+    line-height: 1.5;
     margin-bottom: 0;
     max-width: 100%;
   }
-  .rd-hero-ctas-mobile-full .rd-btn { padding: 0 13px; font-size: 12.5px; min-height: 40px; }
-  .rd-hero-trust { font-size: 11.5px; gap: 6px 12px; }
+  .rd-hero-ctas-mobile-full { gap: 7px !important; margin-top: 13px !important; margin-bottom: 11px !important; }
+  .rd-hero-ctas-mobile-full .rd-btn { padding: 0 12px; font-size: 12.8px; min-height: 44px; }
+  .rd-hero-trust { font-size: 11.5px; gap: 5px 11px; }
 }
 
 /* ── Main Remotion Stage Container (16:10 Desktop · 10:9 Mobile) ─ */
@@ -231,8 +232,8 @@
     -webkit-backdrop-filter: none;
   }
   .rd-stage-playbtn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -240,7 +241,7 @@
   .rd-frame-nav {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
+    gap: 6px;
     padding: 2px 0 0;
   }
   .rd-fnav-btn {

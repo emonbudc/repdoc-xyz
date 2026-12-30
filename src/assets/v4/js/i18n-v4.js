@@ -246,7 +246,7 @@
   };
 
   const PLACEHOLDERS = {
-    searchInput: { bn: 'টুল, টেমপ্লেট বা সনদ গাইড খুঁজুন…', en: 'Search tools, templates, or guides…' },
+    searchInput: { bn: 'টুল বা টেমপ্লেট খুঁজুন…', en: 'Search tools or guides…' },
     email: { bn: 'operator@example.com', en: 'operator@example.com' },
     chairman_name_bn: { bn: 'চেয়ারম্যানের নাম', en: 'Chairman name (Bangla)' },
     chairman_name_en: { bn: 'Name in English', en: 'Name in English' },

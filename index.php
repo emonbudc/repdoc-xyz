@@ -72,8 +72,8 @@ $__homeFaq = [
 <link rel="manifest" href="/public/manifest.webmanifest">
 <script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
 <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=48">
-<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=48">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=51">
+<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=52">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=52">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -249,7 +249,7 @@ repdoc_jsonld_subscription_product();
         <!-- Live Search Bar -->
         <section class="rd-glass rd-pad" style="padding:18px 20px;" aria-label="সাইট সার্চ">
           <form class="rd-search-box" id="homeSearchForm" role="search" style="max-width:100%;">
-            <input id="searchInput" type="search" class="rd-input" placeholder="টুল, টেমপ্লেট বা সনদ গাইড খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন" aria-controls="meiliResults" aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="search">
+            <input id="searchInput" type="search" class="rd-input" placeholder="টুল বা টেমপ্লেট খুঁজুন…" aria-label="টুল বা টেমপ্লেট খুঁজুন" aria-controls="meiliResults" aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="search">
             <button type="submit" class="rd-btn rd-btn--primary" id="searchGoBtn">খুঁজুন</button>
             <div id="meiliResults" class="rd-search-results" role="listbox" aria-live="polite"></div>
           </form>
@@ -517,7 +517,7 @@ repdoc_jsonld_subscription_product();
             </span>
             <div>
               <h2 style="font-size:1.15rem;">২৪/৭ বাংলা সহায়তা</h2>
-              <p style="font-size:13px;color:var(--rd-body);">WhatsApp <a href="tel:+8801336710020" style="font-weight:700;color:var(--rd-ink);text-decoration:underline;text-underline-offset:2px;"><span class="rd-mono">01336710020</span></a> · <a href="mailto:support@repdoc.xyz" style="font-weight:700;color:var(--rd-ink);text-decoration:underline;text-underline-offset:2px;"><span class="rd-mono">support@repdoc.xyz</span></a></p>
+              <p class="rd-support-contact" style="font-size:13px;color:var(--rd-body);"><span>WhatsApp <a href="tel:+8801336710020" style="font-weight:700;color:var(--rd-ink);text-decoration:underline;text-underline-offset:2px;"><span class="rd-mono">01336710020</span></a></span><span class="rd-support-sep" aria-hidden="true"> · </span><a href="mailto:support@repdoc.xyz" style="font-weight:700;color:var(--rd-ink);text-decoration:underline;text-underline-offset:2px;"><span class="rd-mono">support@repdoc.xyz</span></a></p>
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -721,7 +721,7 @@ repdoc_jsonld_subscription_product();
     })();
   </script>
   <script src="/src/assets/v4/js/ui-polish.js?v=48" defer></script>
-  <script src="/src/assets/v4/js/i18n-v4.js?v=48" defer></script>
+  <script src="/src/assets/v4/js/i18n-v4.js?v=52" defer></script>
   <script src="/src/assets/v4/js/hero-film-loader.js?v=49" defer></script>
 </body>
 </html>

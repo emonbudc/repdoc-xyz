@@ -68,7 +68,7 @@ for arg in "$@"; do
   case "$rel" in
     .git/*|.github/*|scripts/*|tests/*|android/*|cgi-bin/*|tools/votersearch/data/*|tools/votersearch-V2/photos/*)
       echo "refusing protected path: $rel" >&2; exit 2 ;;
-    love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/hosting-config.php|love/mail-config.php|.env|php.ini|access_log|.DS_Store)
+    love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/mail-config.php|.env|php.ini|access_log|.DS_Store)
       echo "refusing protected file: $rel" >&2; exit 2 ;;
     tools/vwb/extension.zip) ;;  # runtime asset: extension download served from the site
     *.md|*.log|*.zip|*.bak|*.old|*.backup)

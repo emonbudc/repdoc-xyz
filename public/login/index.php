@@ -12,6 +12,7 @@ require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 require_once dirname(__DIR__, 2) . '/src/seo.php';
 require_once dirname(__DIR__, 2) . '/src/nav.php';
 require_once dirname(__DIR__, 2) . '/src/login_otp.php';
+require_once dirname(__DIR__, 2) . '/src/google_auth.php';
 repdoc_security_headers();
 
 $next = (string) ($_GET['next'] ?? $_POST['next'] ?? '');
@@ -40,6 +41,20 @@ if ($msg === 'logged_out') {
     $success = 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
 } elseif ($msg === 'setup') {
     $success = 'আপনার অ্যাকাউন্ট প্রস্তুত। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
+} elseif ($msg === 'google_denied') {
+    $error = 'Google লগইন বাতিল করা হয়েছে।';
+} elseif ($msg === 'google_invalid') {
+    $error = 'Google লগইন যাচাই করা যায়নি — আবার চেষ্টা করুন।';
+} elseif ($msg === 'google_unregistered') {
+    $error = 'এই Google ইমেইলে কোনো অনুমোদিত Repdoc অ্যাকাউন্ট পাওয়া যায়নি। প্রথমে অপারেটর হিসেবে আবেদন করুন।';
+} elseif ($msg === 'google_pending') {
+    $error = 'আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে, অথবা বন্ধ করা হয়েছে।';
+} elseif ($msg === 'google_mismatch') {
+    $error = 'এই ইমেইলটি অন্য একটি Google অ্যাকাউন্টের সাথে যুক্ত। অনুগ্রহ করে সঠিক অ্যাকাউন্ট বা পাসওয়ার্ড দিয়ে লগইন করুন।';
+} elseif ($msg === 'google_disabled') {
+    $error = 'Google লগইন এখনো কনফিগার করা হয়নি।';
+} elseif ($msg === 'google_error') {
+    $error = 'Google এর সাথে সংযোগ করা যায়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।';
 }
 
 // New-device approval wait: after a correct password on an unbound
@@ -229,7 +244,7 @@ if ($flash && $error === '') {
             <span aria-hidden="true">সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আমাদের ফিচারসমূহ: ২৩৪+ ফ্রি ডকুমেন্ট টেমপ্লেট • ২৭ ধরনের প্রত্যয়নপত্র • CV মেকার (১৫টি টেমপ্লেট) • ডকুমেন্ট জেনারেটর • BDRIS টুলস (জন্ম নিবন্ধন আবেদন, সংশোধন ও সংরক্ষিত আবেদন) • PDF টুলস • ভোটার তালিকা ও জন্ম নিবন্ধন বই কনভার্টার • টেম্প মেইল • দলিল রেজিস্ট্রি ফি ক্যালকুলেটর • ব্লগ গাইড — সব সেবা আগের মতোই স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
         </div>
     </div>
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=2')) ?>">
+    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=3')) ?>">
 
     <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -351,6 +366,20 @@ if ($flash && $error === '') {
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
                         </button>
                     </form>
+
+                    <?php if (repdoc_google_auth_enabled()): ?>
+                        <?php $googleLoginUrl = repdoc_url('public/login/google.php') . ($next !== '' ? '?next=' . rawurlencode($next) : ''); ?>
+                        <div class="login-oauth-divider" role="separator"><span>অথবা</span></div>
+                        <a class="btn-google-login" href="<?= e($googleLoginUrl) ?>">
+                            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                            </svg>
+                            <span>Google দিয়ে লগইন করুন</span>
+                        </a>
+                    <?php endif; ?>
 
                     <div class="login-alt">
                         <span><strong>অ্যাকাউন্ট নেই?</strong> অপারেটর হিসেবে আবেদন করুন।</span>

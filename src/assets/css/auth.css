@@ -434,3 +434,53 @@ body.bdris-auth.auth-v4 .alert-error.auth-shake {
         grid-row: 1;
     }
 }
+
+/* Google OAuth divider & button */
+body.bdris-auth.auth-v4 .login-oauth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 12px;
+    color: var(--g-muted, #66758C);
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+body.bdris-auth.auth-v4 .login-oauth-divider::before,
+body.bdris-auth.auth-v4 .login-oauth-divider::after {
+    content: "";
+    flex: 1 1 0;
+    height: 1px;
+    background: var(--g-line, #DFE7F2);
+}
+
+body.bdris-auth.auth-v4 .btn-google-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 18px;
+    border: 1.5px solid var(--g-line-strong, #C9D6E8);
+    border-radius: 999px;
+    background: var(--bg-surface, #fff);
+    color: var(--g-text, #12233F);
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+body.bdris-auth.auth-v4 .btn-google-login:hover,
+body.bdris-auth.auth-v4 .btn-google-login:focus-visible {
+    background: var(--g-mint-2, #F4F7FC);
+    border-color: var(--g-primary, #0B57D0);
+    box-shadow: 0 0 0 3px rgba(11, 87, 208, .12);
+    outline: none;
+}
+
+body.bdris-auth.auth-v4 .btn-google-login svg {
+    flex: 0 0 18px;
+}
+

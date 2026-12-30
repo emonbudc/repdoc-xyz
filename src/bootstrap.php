@@ -31,7 +31,7 @@ if (!defined('REPDOC_LOVE')) {
 // added to repdoc_ensure_schema(), or the new DDL will never run on a
 // host whose flag file already matches.
 if (!defined('REPDOC_SCHEMA_VERSION')) {
-    define('REPDOC_SCHEMA_VERSION', '2026-12-17-1');
+    define('REPDOC_SCHEMA_VERSION', '2026-12-29-1');
 }
 
 // ── Server-side config (hosting only, never committed) ─────────────
@@ -816,6 +816,7 @@ function repdoc_ensure_schema(PDO $db): void
         balance INT NOT NULL DEFAULT 0,
         note TEXT,
         photo $text NOT NULL DEFAULT '',
+        google_sub VARCHAR(64) NULL,
         last_login_at DATETIME NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )$suffix");
@@ -1220,6 +1221,7 @@ function repdoc_ensure_schema(PDO $db): void
         ['twofa_reset_requests', 'reason', "ALTER TABLE twofa_reset_requests ADD COLUMN reason VARCHAR(255) NOT NULL DEFAULT ''"],
         ['users', 'login_verified_at', 'ALTER TABLE users ADD COLUMN login_verified_at DATETIME NULL'],
         ['users', 'photo', "ALTER TABLE users ADD COLUMN photo VARCHAR(255) NOT NULL DEFAULT ''"],
+        ['users', 'google_sub', 'ALTER TABLE users ADD COLUMN google_sub VARCHAR(64) NULL'],
         ['users', 'vwb_access', 'ALTER TABLE users ADD COLUMN vwb_access INT NOT NULL DEFAULT 0'],
         ['entrepreneur_apps', 'email_verified_at', 'ALTER TABLE entrepreneur_apps ADD COLUMN email_verified_at DATETIME NULL'],
         ['subscription_requests', 'payment_method', "ALTER TABLE subscription_requests ADD COLUMN payment_method VARCHAR(16) NOT NULL DEFAULT 'bkash'"],

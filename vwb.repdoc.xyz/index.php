@@ -263,6 +263,9 @@ if ($action === 'dashboard') {
                 $msg = 'ফেরত আনা হয়েছে।' . ($code ? ' নতুন সিরিয়াল: ' . $code : '');
             } elseif ($form === 'submitted' && $id) {
                 markSubmitted($pdo, $id); $msg = 'সাবমিট হয়েছে।';
+            } elseif ($form === 'mark_all_done') {
+                $n = $pdo->exec("UPDATE drafts SET status='submitted', submitted_at=" . time() . ", serial=NULL, serial_expires_at=NULL WHERE status IN ('pending','failed','taken')");
+                $msg = 'সব Done — ' . $n . 'টি আবেদন সাবমিট হয়েছে বলে চিহ্নিত।';
             } elseif ($form === 'copy_delete' && $id) {
                 $st = $pdo->prepare("SELECT ext FROM copies WHERE id=?"); $st->execute([$id]);
                 $ext = $st->fetchColumn();
@@ -381,7 +384,8 @@ CSS;
         . "<a class=\"" . ($tab==='open'?'on':'') . "\" href=\"dashboard.php\">পেন্ডিং</a>"
         . "<a class=\"" . ($tab==='copies'?'on':'') . "\" href=\"dashboard.php?tab=copies\">ডাউনলোড</a></nav>";
     echo "<form method=\"get\" class=\"glass search\"><input type=\"hidden\" name=\"tab\" value=\"$tab\"><input name=\"q\" value=\"" . $h($q) . "\" placeholder=\"নাম / মোবাইল\" aria-label=\"খুঁজুন\"><button class=\"b-navy\">খুঁজুন</button></form>";
-    if ($tab === 'open') echo "<form method=\"post\" style=\"margin-bottom:16px\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"issue_all\"><button class=\"b-green\" style=\"width:100%\">একসাথে সব সিরিয়াল দাও</button></form>";
+    if ($tab === 'open') echo "<form method=\"post\" style=\"margin-bottom:16px\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"issue_all\"><button class=\"b-green\" style=\"width:100%\">একসাথে সব সিরিয়াল দাও</button></form>"
+        . "<form method=\"post\" onsubmit=\"return confirm('সব বাকি আবেদন Done (সাবমিট হয়েছে) বলে চিহ্নিত করবেন?')\" style=\"margin-bottom:16px\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"mark_all_done\"><button class=\"b-navy\" style=\"width:100%\">সব Done করুন (All Mark as Done)</button></form>";
 
     $copyByDraft = [];
     foreach ($pdo->query("SELECT * FROM copies ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC) as $c) {

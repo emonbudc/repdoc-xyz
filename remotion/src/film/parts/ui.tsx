@@ -3,12 +3,10 @@ import { C, FONT } from '../constants';
 import { depthShadow } from '../anim';
 
 /** Frosted glass surface tuned for the light HyperOS palette. */
-export const glass = (z: number, alpha = 0.8, strength = 1): React.CSSProperties => ({
-  background: `linear-gradient(158deg, rgba(255,255,255,${Math.min(1, alpha + 0.14)}) 0%, rgba(247,250,255,${alpha}) 55%, rgba(230,240,255,${alpha - 0.06}) 100%)`,
-  border: '1px solid rgba(255,255,255,0.92)',
-  boxShadow: `inset 0 1px 0 #fff, inset 0 0 0 1px rgba(10,102,255,0.09), inset 0 -18px 40px -30px rgba(10,102,255,0.25), ${depthShadow(z, strength)}`,
-  backdropFilter: 'blur(18px) saturate(175%)',
-  WebkitBackdropFilter: 'blur(18px) saturate(175%)',
+export const glass = (z: number, alpha = 0.88, strength = 1): React.CSSProperties => ({
+  background: `linear-gradient(158deg, rgba(255,255,255,${Math.min(1, alpha + 0.10)}) 0%, rgba(248,251,255,${Math.min(1, alpha + 0.05)}) 56%, rgba(232,242,255,${Math.min(1, alpha)}) 100%)`,
+  border: '1px solid rgba(255,255,255,0.94)',
+  boxShadow: `inset 0 1px 0 #fff, inset 0 0 0 1px rgba(10,102,255,0.09), inset 0 -18px 40px -30px rgba(10,102,255,0.22), ${depthShadow(z, strength)}`,
 });
 
 /** Absolute-positioned 3D layer inside the world (preserve-3d parent). */

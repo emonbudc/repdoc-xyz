@@ -271,11 +271,9 @@ export const DoneToast: React.FC<{ frame: number; copy: Copy }> = ({ frame, copy
         gap: 13,
         padding: '13px 22px 13px 14px',
         borderRadius: 99,
-        background: 'rgba(255,255,255,0.95)',
+        background: 'rgba(255,255,255,0.97)',
         border: '1.5px solid rgba(22,163,74,0.32)',
         boxShadow: '0 22px 48px -14px rgba(22,163,74,0.38), 0 6px 16px -6px rgba(15,23,42,0.12), inset 0 1px 0 #fff',
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
         pointerEvents: 'none',
         whiteSpace: 'nowrap',
       }}

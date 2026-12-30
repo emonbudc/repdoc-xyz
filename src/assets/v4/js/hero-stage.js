@@ -15,27 +15,46 @@
   const frameBtns = Array.from(document.querySelectorAll('.rd-fnav-btn'));
   const playBtn = document.getElementById('rdPlayToggle');
 
-  const LABELS = [
-    '১/৫ · স্ক্যান',
-    '২/৫ · খসড়া প্রাপ্ত',
-    '৩/৫ · অমিল শনাক্ত',
-    '৪/৫ · নির্বাচন ও ফিল',
-    '৫/৫ · সম্পন্ন ✓',
-  ];
+  const LABELS = {
+    bn: [
+      '১/৫ · স্ক্যান',
+      '২/৫ · খসড়া প্রাপ্ত',
+      '৩/৫ · অমিল শনাক্ত',
+      '৪/৫ · নির্বাচন ও ফিল',
+      '৫/৫ · সম্পন্ন ✓',
+    ],
+    en: [
+      '1/5 · Scan',
+      '2/5 · Draft received',
+      '3/5 · Diff flagged',
+      '4/5 · Pick & fill',
+      '5/5 · Done ✓',
+    ],
+  };
 
   // Frame anchor positions (in seconds) on the master GSAP timeline
   const FRAME_STARTS = [0.0, 2.3, 4.4, 6.7, 9.6];
 
   const progBar = stage.querySelector('.rd-stage-prog i');
+  let currentIdx = 0;
+
+  function activeLang() {
+    if (window.REPDOC_LANG === 'en' || window.REPDOC_LANG === 'bn') return window.REPDOC_LANG;
+    return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'bn';
+  }
 
   function setFrameUI(idx) {
-    if (statusText) statusText.textContent = LABELS[idx] || LABELS[0];
+    currentIdx = idx;
+    const set = LABELS[activeLang()] || LABELS.bn;
+    if (statusText) statusText.textContent = set[idx] || set[0];
     frameBtns.forEach((b, i) => {
       const active = i === idx;
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
+
+  window.addEventListener('repdoc:langchange', () => setFrameUI(currentIdx));
 
   // Respect prefers-reduced-motion: show completed Form state immediately
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -209,11 +228,11 @@
       playBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
       if (paused) {
         tl.pause();
-        playBtn.setAttribute('aria-label', 'অ্যানিমেশন চালু করুন');
+        playBtn.setAttribute('aria-label', activeLang() === 'en' ? 'Play animation' : 'অ্যানিমেশন চালু করুন');
         playBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
       } else {
         tl.resume();
-        playBtn.setAttribute('aria-label', 'অ্যানিমেশন বিরতি দিন');
+        playBtn.setAttribute('aria-label', activeLang() === 'en' ? 'Pause animation' : 'অ্যানিমেশন বিরতি দিন');
         playBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
       }
     });

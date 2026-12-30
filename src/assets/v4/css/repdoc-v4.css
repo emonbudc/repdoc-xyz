@@ -913,3 +913,50 @@ body { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-motion: reduce) {
   .rd-top-btn, .rd-faq details, .rd-faq summary::after { transition: none !important; }
 }
+
+/* ── Bilingual Switcher Pill (বাং | EN — udcemon.me signature) ── */
+.rd-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(10, 102, 255, 0.22);
+  box-shadow: 0 3px 10px -4px rgba(10, 102, 255, 0.16), inset 0 1px 0 #fff;
+  flex: 0 0 auto;
+}
+.rd-lang button {
+  border: 0;
+  background: transparent;
+  color: var(--rd-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  min-height: 30px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.rd-lang button:hover { color: var(--rd-primary-dark); }
+.rd-lang button.is-active {
+  background: linear-gradient(135deg, #0a66ff, #004ecc);
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px -3px rgba(10, 102, 255, 0.50);
+}
+@media (max-width: 640px) {
+  .rd-mhead { padding: 8px 10px; gap: 6px; }
+  .rd-mhead .rd-brand-mini { font-size: 0.92rem; gap: 6px; }
+  .rd-mhead .rd-brand-mini img { width: 26px; height: 26px; }
+  .rd-mhead .rd-brand-mini small { display: none; }
+  .rd-lang button { min-height: 32px; min-width: 32px; padding: 0 8px; font-size: 11.5px; }
+  .rd-mhead .rd-btn--sm { min-height: 36px; padding: 0 11px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .rd-mhead__hide-xs { display: none !important; }
+}
+html[lang="en"] body { letter-spacing: -0.004em; line-height: 1.58; }

@@ -126,8 +126,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="theme-color" content="#f2f6fc">
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=41">
-    <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=41">
+    <script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
+    <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=42">
+    <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=42">
 </head>
 <body>
     <div class="rd-wrap" style="max-width:920px;">
@@ -137,7 +138,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <span>Repdoc <small style="color:var(--rd-primary);font-weight:700">v4.0</small></span>
             </a>
             <div style="display:flex;gap:6px;align-items:center;">
-                <a href="<?= e(repdoc_url('/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">হোম</a>
+                <div class="rd-lang" role="group" aria-label="Language switcher">
+                    <button type="button" class="is-active" data-set-lang="bn" aria-pressed="true">বাং</button>
+                    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+                </div>
+                <a href="<?= e(repdoc_url('/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm rd-mhead__hide-xs">হোম</a>
                 <a href="<?= e(repdoc_url('public/login/')) ?>" class="rd-btn rd-btn--primary rd-btn--sm">লগইন</a>
             </div>
         </header>
@@ -155,6 +160,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <span>কেবল ইমেইলের মাধ্যমে নিবন্ধন · যাচাইয়ের পর সক্রিয়</span>
             </div>
             <div class="rd-topbar__tools">
+                <div class="rd-lang" role="group" aria-label="Language switcher">
+                    <button type="button" class="is-active" data-set-lang="bn" aria-pressed="true">বাং</button>
+                    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+                </div>
                 <a href="<?= e(repdoc_url('/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">হোমপেজ</a>
                 <a href="<?= e(repdoc_url('public/login/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">লগইন</a>
             </div>
@@ -515,6 +524,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <a href="<?= e(repdoc_url('public/forgot/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>রিসেট</span></a>
         <a href="https://wa.me/8801336710020" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>সহায়তা</span></a>
     </nav>
-    <script src="/src/assets/v4/js/ui-polish.js?v=41" defer></script>
+    <script src="/src/assets/v4/js/ui-polish.js?v=42" defer></script>
+    <script src="/src/assets/v4/js/i18n-v4.js?v=42" defer></script>
 </body>
 </html>

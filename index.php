@@ -70,9 +70,10 @@ $__homeFaq = [
 <link rel="icon" type="image/webp" href="/public/icon-192.webp">
 <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
 <link rel="manifest" href="/public/manifest.webmanifest">
-<link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=41">
-<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=41">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=41">
+<script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
+<link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=42">
+<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=42">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=42">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -97,8 +98,12 @@ repdoc_jsonld_subscription_product();
         <span>Repdoc <small style="color:var(--rd-primary);font-weight:700">v4.0</small></span>
       </a>
       <div style="display:flex;gap:6px;align-items:center;">
+        <div class="rd-lang" role="group" aria-label="Language switcher">
+          <button type="button" class="is-active" data-set-lang="bn" aria-pressed="true">বাং</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
         <a href="<?= e($__homeAccountUrl) ?>" class="rd-btn rd-btn--glass rd-btn--sm"><?= e($__homeAccountLabel) ?></a>
-        <a href="/Entrepreneur/apply/" class="rd-btn rd-btn--primary rd-btn--sm">আবেদন</a>
+        <a href="/Entrepreneur/apply/" class="rd-btn rd-btn--primary rd-btn--sm rd-mhead__hide-xs">আবেদন</a>
       </div>
     </header>
 
@@ -159,6 +164,10 @@ repdoc_jsonld_subscription_product();
             <span>AI বিশ্লেষণ ও এজেন্টিক ফর্ম পূরণ</span>
           </div>
           <div class="rd-topbar__tools">
+            <div class="rd-lang" role="group" aria-label="Language switcher">
+              <button type="button" class="is-active" data-set-lang="bn" aria-pressed="true">বাং</button>
+              <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+            </div>
             <a href="<?= e($__homeAccountUrl) ?>" class="rd-btn rd-btn--glass rd-btn--sm"><?= e($__homeAccountLabel) ?></a>
             <a href="/Entrepreneur/apply/" class="rd-btn rd-btn--primary rd-btn--sm">আবেদন</a>
           </div>
@@ -790,8 +799,9 @@ repdoc_jsonld_subscription_product();
       document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== inp) box.style.display = 'none'; });
     })();
   </script>
-  <script src="/src/assets/v4/js/gsap.min.js?v=41"></script>
-  <script src="/src/assets/v4/js/hero-stage.js?v=41"></script>
-  <script src="/src/assets/v4/js/ui-polish.js?v=41" defer></script>
+  <script src="/src/assets/v4/js/gsap.min.js?v=42"></script>
+  <script src="/src/assets/v4/js/hero-stage.js?v=42"></script>
+  <script src="/src/assets/v4/js/ui-polish.js?v=42" defer></script>
+  <script src="/src/assets/v4/js/i18n-v4.js?v=42" defer></script>
 </body>
 </html>

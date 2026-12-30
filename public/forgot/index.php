@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>পাসওয়ার্ড রিসেট — Repdoc</title>
     <meta name="description" content="Repdoc অ্যাকাউন্টের পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক নিয়ে নতুন পাসওয়ার্ড সেট করুন।">
-    <meta name="theme-color" content="#F4F7FC">
+    <meta name="theme-color" content="#f2f6fc">
     <?php
     repdoc_seo_head([
         'title'       => 'পাসওয়ার্ড রিসেট — Repdoc',
@@ -89,111 +89,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
-    <link rel="icon" type="image/png" sizes="192x192" href="<?= e(repdoc_url('public/icon-192.png')) ?>">
-    <link rel="icon" type="image/png" sizes="512x512" href="<?= e(repdoc_url('public/icon-512.png')) ?>">
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=4')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=10')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=10')) ?>">
-        <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
+    <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=40">
+    <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=40">
 </head>
-<body class="apply-body login-body bdris-auth auth-v4">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=2')) ?>">
+<body>
+    <div class="rd-wrap" style="max-width:760px;">
+        <header class="rd-mhead">
+            <a href="<?= e(repdoc_url('/')) ?>" class="rd-brand-mini">
+                <img src="/public/icon-192.webp" alt="Repdoc লোগো" width="30" height="30">
+                <span>Repdoc <small style="color:var(--rd-primary);font-weight:700">v4.0</small></span>
+            </a>
+            <a href="<?= e(repdoc_url('public/login/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">লগইন</a>
+        </header>
 
-    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
-            <symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
-            <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
-            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-            <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></symbol>
-        </defs>
-    </svg>
+        <div class="rd-topbar">
+            <div class="rd-topbar__left">
+                <span class="rd-dot" aria-hidden="true"></span>
+                <a href="<?= e(repdoc_url('/')) ?>" class="rd-brand-mini">
+                    <img src="/public/icon-192.webp" alt="Repdoc" width="30" height="30">
+                    <span>Repdoc</span>
+                </a>
+            </div>
+            <div class="rd-topbar__center">
+                <b>পাসওয়ার্ড রিসেট</b>
+                <span>৬০ মিনিট মেয়াদি নিরাপদ ইমেইল লিংক</span>
+            </div>
+            <div class="rd-topbar__tools">
+                <a href="<?= e(repdoc_url('public/login/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">লগইন</a>
+            </div>
+        </div>
 
-    <?php repdoc_render_tool_header('login', 'পাসওয়ার্ড রিসেট', 0, false); ?>
-    <?php repdoc_render_bdris_hero('পাসওয়ার্ড ভুলে গেছেন?', 'ইমেইল দিন — আমরা একটি নিরাপদ রিসেট লিংক পাঠাব।'); ?>
+        <main class="rd-glass rd-pad" style="max-width:480px;margin:24px auto;text-align:center;">
+            <img src="/src/assets/v4/images/recovery-mail.jpg" alt="নিরাপদ পাসওয়ার্ড রিসেট ইমেইল" width="96" height="96" style="width:96px;height:96px;border-radius:24px;object-fit:cover;margin:0 auto 16px;border:1px solid var(--rd-glass-border);box-shadow:var(--rd-elev-1);">
 
-    <main class="bdris-auth-shell">
-        <div class="bdris-auth-formcol">
             <?php if ($error !== ''): ?>
-                <div class="alert alert-error" role="alert"><?= e($error) ?></div>
+                <div class="rd-notice rd-notice--err" role="alert" style="margin-bottom:14px;text-align:left;"><?= e($error) ?></div>
             <?php endif; ?>
 
             <?php if ($sent): ?>
-                <section class="panel login-card" aria-labelledby="forgotDoneTitle">
-                    <div class="panel-head">
-                        <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
-                        <div>
-                            <h2 id="forgotDoneTitle">ইমেইল পাঠানো হয়েছে</h2>
-                            <p>যদি এই ঠিকানায় একটি অ্যাকাউন্ট থাকে, রিসেট লিংক পাঠানো হয়েছে।</p>
-                        </div>
-                    </div>
-                    <div class="panel-body">
-                        <p class="login-forgot-note">লিংকটি ৬০ মিনিট পর্যন্ত সক্রিয় থাকবে। ইমেইল না পেলে স্প্যাম ফোল্ডার দেখুন, অথবা আবার অনুরোধ করুন।</p>
-                        <a class="btn btn-primary login-submit" href="<?= e(repdoc_url('public/login/')) ?>">
-                            লগইনে ফিরুন
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </a>
-                    </div>
-                </section>
+                <h1 style="font-size:1.45rem;font-weight:800;margin-bottom:6px;">ইমেইল পাঠানো হয়েছে</h1>
+                <p style="font-size:14px;color:var(--rd-body);margin-bottom:16px;">যদি এই ঠিকানায় একটি অ্যাকাউন্ট থাকে, রিসেট লিংক পাঠানো হয়েছে। লিংকটি ৬০ মিনিট সক্রিয় থাকবে।</p>
+                <div class="rd-notice rd-notice--info" style="text-align:left;margin-bottom:16px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    <span>ইনবক্সে না পেলে অনুগ্রহ করে <b>Spam / Junk</b> ফোল্ডার দেখুন।</span>
+                </div>
+                <a class="rd-btn rd-btn--primary rd-btn--block" href="<?= e(repdoc_url('public/login/')) ?>" style="min-height:48px;">লগইনে ফিরুন →</a>
             <?php else: ?>
-                <section class="panel login-card" aria-labelledby="forgotPanelTitle">
-                    <div class="panel-head">
-                        <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
-                        <div>
-                            <h2 id="forgotPanelTitle">পাসওয়ার্ড রিসেট</h2>
-                            <p>অ্যাকাউন্টের ইমেইল দিন — রিসেট লিংক পাঠানো হবে।</p>
+                <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:6px;">পাসওয়ার্ড ভুলে গেছেন?</h1>
+                <p style="font-size:14px;color:var(--rd-muted);margin-bottom:20px;">নিবন্ধিত ইমেইল দিন — আমরা নিরাপদ রিসেট লিংক পাঠাব।</p>
+                <form method="post" novalidate style="display:grid;gap:14px;text-align:left;">
+                    <?= csrf_field() ?>
+                    <div class="rd-field">
+                        <label for="email" class="rd-label">নিবন্ধিত ইমেইল ঠিকানা</label>
+                        <div class="rd-input-wrap">
+                            <svg class="rd-ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                            <input type="email" id="email" name="email" class="rd-input rd-input--ic" value="<?= e($email) ?>" placeholder="operator@example.com" autocomplete="email" required autofocus>
                         </div>
                     </div>
-                    <div class="panel-body">
-                        <form method="post" novalidate>
-                            <?= csrf_field() ?>
-                            <div class="field">
-                                <label for="email">ইমেইল</label>
-                                <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                                       autocomplete="email" required autofocus>
-                            </div>
-                                    <button type="submit" class="btn btn-primary login-submit">
-                                রিসেট লিংক পাঠান
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                            </button>
-                        </form>
-
-                        <div class="login-alt">
-                            <span><strong>পাসওয়ার্ড মনে আছে?</strong> আবার লগইন করুন।</span>
-                            <a href="<?= e(repdoc_url('public/login/')) ?>">
-                                লগইন
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                            </a>
-                        </div>
-                    </div>
-                </section>
+                    <button type="submit" class="rd-btn rd-btn--primary rd-btn--block" style="min-height:48px;">রিসেট লিংক পাঠান →</button>
+                </form>
             <?php endif; ?>
 
-        </div>
-
-        <aside class="login-brandpanel" aria-label="Repdoc পরিচিতি">
-            <a class="apply-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
-                <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" width="96" height="28">
-            </a>
-            <div class="login-pitch">
-                <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg> Account recovery</span>
-                <h1>অ্যাকাউন্টে ফিরে আসুন</h1>
-                <p>আপনার কাজ, ব্যালেন্স আর ডকুমেন্ট ইতিহাস — সবকিছু আগের মতোই অপেক্ষা করছে।</p>
+            <div class="rd-notice rd-notice--warn" style="margin-top:18px;text-align:left;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                <span>Repdoc কখনো PIN বা OTP চায় না। সহায়তা: <span class="rd-mono">01336710020</span></span>
             </div>
-            <p class="login-panel-foot">
-                <a href="<?= e(repdoc_url('/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg> সাইটে ফিরুন</a>
-                <a href="<?= e(repdoc_url('public/login/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg> লগইন</a>
-            </p>
-        </aside>
-    </main>
 
-    <?php repdoc_render_bdris_footer(); ?>
-    <script src="<?= e(repdoc_url('src/assets/js/auth.js?v=1')) ?>" defer></script>
+            <p style="margin-top:16px;font-size:13.5px;">
+                <a href="<?= e(repdoc_url('public/login/')) ?>" style="color:var(--rd-primary-dark);font-weight:700;">← লগইন পেজে ফিরে যান</a>
+            </p>
+        </main>
+    </div>
+
+    <nav class="rd-bottomnav" aria-label="কুইক নেভিগেশন ডক">
+        <a href="<?= e(repdoc_url('/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>হোম</span></a>
+        <a href="<?= e(repdoc_url('public/login/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>লগইন</span></a>
+        <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>আবেদন</span></a>
+        <a href="<?= e(repdoc_url('public/forgot/')) ?>" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>রিসেট</span></a>
+        <a href="https://wa.me/8801336710020" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>সহায়তা</span></a>
+    </nav>
 </body>
 </html>

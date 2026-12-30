@@ -195,18 +195,18 @@ if ($flash && $error === '') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>লগইন — Repdoc অ্যাকাউন্টে প্রবেশ করুন</title>
-    <meta name="description" content="Repdoc-এ লগইন করুন — একটি অ্যাকাউন্টেই সব ডকুমেন্ট টুল: সিভি, প্রত্যয়ন ও সনদ। UDC উদ্যোক্তা ও অপারেটরদের টুলকিট।">
-    <meta name="theme-color" content="#F4F7FC">
+    <meta name="description" content="Repdoc-এ লগইন করুন — একটি অ্যাকাউন্টেই ওয়েব অ্যাপ, এক্সটেনশন, Android অ্যাপ ও AI অ্যাসিস্ট্যান্ট।">
+    <meta name="theme-color" content="#f2f6fc">
     <?php
     $SEO_TITLE = 'লগইন — Repdoc অ্যাকাউন্টে প্রবেশ করুন';
-    $SEO_DESC  = 'Repdoc-এ লগইন করুন — একটি অ্যাকাউন্টেই সব ডকুমেন্ট টুল: সিভি, প্রত্যয়ন ও সনদ। UDC উদ্যোক্তা ও অপারেটরদের টুলকিট।';
+    $SEO_DESC  = 'Repdoc-এ লগইন করুন — একটি অ্যাকাউন্টেই ওয়েব অ্যাপ, এক্সটেনশন, Android অ্যাপ ও AI অ্যাসিস্ট্যান্ট।';
     $CANON     = repdoc_canonical('public/login/');
     repdoc_seo_head([
         'title'       => $SEO_TITLE,
         'description' => $SEO_DESC,
         'canonical'   => $CANON,
         'type'        => 'website',
-        'imageAlt'    => 'Repdoc — শর্তসহ ফ্রি ডকুমেন্ট টেমপ্লেট ও ফরম',
+        'imageAlt'    => 'Repdoc — নির্ভুল ফর্ম পূরণ ও AI অটোমেশন',
         'locale'      => 'bn_BD',
         'noindex'     => true,
     ]);
@@ -222,151 +222,159 @@ if ($flash && $error === '') {
     ?>
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
-    <link rel="icon" type="image/png" sizes="192x192" href="<?= e(repdoc_url('public/icon-192.png')) ?>">
-    <link rel="icon" type="image/png" sizes="512x512" href="<?= e(repdoc_url('public/icon-512.png')) ?>">
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/tokens.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/apply.css?v=5')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/login.css?v=7')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/bdris-shell.css?v=10')) ?>">
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/header.css?v=10')) ?>">
-        <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/footer.css?v=3')) ?>">
+    <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=40">
+    <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=40">
 </head>
-<body class="apply-body login-body bdris-auth auth-v4">
-    <div class="notice-marquee" role="status" aria-label="জরুরি বিজ্ঞপ্তি">
-        <div class="notice-marquee-track">
-            <span>সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আমাদের ফিচারসমূহ: ২৩৪+ ফ্রি ডকুমেন্ট টেমপ্লেট • ২৭ ধরনের প্রত্যয়নপত্র • CV মেকার (১৫টি টেমপ্লেট) • ডকুমেন্ট জেনারেটর • BDRIS টুলস (জন্ম নিবন্ধন আবেদন, সংশোধন ও সংরক্ষিত আবেদন) • PDF টুলস • ভোটার তালিকা ও জন্ম নিবন্ধন বই কনভার্টার • টেম্প মেইল • দলিল রেজিস্ট্রি ফি ক্যালকুলেটর • ব্লগ গাইড — সব সেবা আগের মতোই স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
-            <span aria-hidden="true">সুখবর: আমাদের সকল সেবা এখন চালু রয়েছে। আমাদের ফিচারসমূহ: ২৩৪+ ফ্রি ডকুমেন্ট টেমপ্লেট • ২৭ ধরনের প্রত্যয়নপত্র • CV মেকার (১৫টি টেমপ্লেট) • ডকুমেন্ট জেনারেটর • BDRIS টুলস (জন্ম নিবন্ধন আবেদন, সংশোধন ও সংরক্ষিত আবেদন) • PDF টুলস • ভোটার তালিকা ও জন্ম নিবন্ধন বই কনভার্টার • টেম্প মেইল • দলিল রেজিস্ট্রি ফি ক্যালকুলেটর • ব্লগ গাইড — সব সেবা আগের মতোই স্বাভাবিকভাবে ব্যবহার করা যাবে। — কর্তৃপক্ষ</span>
+<body>
+    <div class="rd-wrap" style="max-width:1080px;">
+        <header class="rd-mhead">
+            <a href="<?= e(repdoc_url('/')) ?>" class="rd-brand-mini">
+                <img src="/public/icon-192.webp" alt="Repdoc লোগো" width="30" height="30">
+                <span>Repdoc <small style="color:var(--rd-primary);font-weight:700">v4.0</small></span>
+            </a>
+            <div style="display:flex;gap:6px;align-items:center;">
+                <a href="<?= e(repdoc_url('/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">হোম</a>
+                <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>" class="rd-btn rd-btn--primary rd-btn--sm">আবেদন</a>
+            </div>
+        </header>
+
+        <div class="rd-topbar">
+            <div class="rd-topbar__left">
+                <span class="rd-dot" aria-hidden="true"></span>
+                <a href="<?= e(repdoc_url('/')) ?>" class="rd-brand-mini">
+                    <img src="/public/icon-192.webp" alt="Repdoc" width="30" height="30">
+                    <span>Repdoc</span>
+                </a>
+            </div>
+            <div class="rd-topbar__center">
+                <b>নিরাপদ অপারেটর লগইন</b>
+                <span>একক ডিভাইস সুরক্ষা · ঐচ্ছিক 2FA · নো PIN/OTP</span>
+            </div>
+            <div class="rd-topbar__tools">
+                <a href="<?= e(repdoc_url('/')) ?>" class="rd-btn rd-btn--glass rd-btn--sm">হোমপেজ</a>
+                <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>" class="rd-btn rd-btn--primary rd-btn--sm">আবেদন</a>
+            </div>
         </div>
-    </div>
-    <link rel="stylesheet" href="<?= e(repdoc_url('src/assets/css/auth.css?v=3')) ?>">
 
-    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
-            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11.2 14.2 15.5 9.9"/></symbol>
-            <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
-            <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
-            <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
-            <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5 16.5a3.6 3.6 0 0 1 7 0"/><line x1="14.5" y1="9.5" x2="19" y2="9.5"/><line x1="14.5" y1="13.5" x2="19" y2="13.5"/></symbol>
-            <symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
-            <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></symbol>
-            <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
-            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-        </defs>
-    </svg>
-
-    <?php repdoc_render_tool_header('login', 'লগইন', 0, false); ?>
-    <?php repdoc_render_bdris_hero('লগইন করুন', 'একটি অ্যাকাউন্টেই সব ডকুমেন্ট টুল — সিভি, প্রত্যয়ন, সনদ ও ফরম।'); ?>
-
-    <main class="bdris-auth-shell">
-        <div class="bdris-auth-formcol">
-            <div class="alert alert-error" role="alert" id="loginError"<?= $error === '' ? ' style="display:none"' : '' ?>><?= e($error) ?></div>
-
-            <?php if ($success !== ''): ?>
-                <div class="alert alert-success" role="status"><?= e($success) ?></div>
-            <?php endif; ?>
-
-            <?php if ($next !== ''): ?>
-                <div class="alert alert-info">লগইন শেষে আপনাকে আগের পাতায় ফিরিয়ে নেওয়া হবে।</div>
-            <?php endif; ?>
-
-            <?php if ($pendingReq): ?>
-            <?php $boundDevice = repdoc_device_row((int) $pendingReq['user_id']); ?>
-            <section class="panel login-card" aria-labelledby="loginPanelTitle">
-                <div class="panel-head">
-                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-mobile"/></svg></span>
-                    <div>
-                        <h2 id="loginPanelTitle">অনুমোদনের অপেক্ষায়</h2>
-                        <p>এই অ্যাকাউন্টটি অন্য একটি ডিভাইসে লগইন করা আছে।</p>
+        <main class="rd-glass rd-auth-box">
+            <aside class="rd-auth-side" aria-label="Repdoc পরিচিতি">
+                <img class="bg" src="/src/assets/v4/images/auth-shield.jpg" alt="" aria-hidden="true">
+                <div>
+                    <span class="rd-pill-badge" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.32);">Repdoc v4.0</span>
+                    <h2>একক লগইনে সব ৪টি মাধ্যম</h2>
+                    <p>ওয়েব অ্যাপ, ব্রাউজার এক্সটেনশন, Android অ্যাপ ও AI অ্যাসিস্ট্যান্ট — একই অনুমোদিত অ্যাকাউন্ট থেকে পরিচালনা করুন।</p>
+                </div>
+                <div style="display:grid;gap:10px;">
+                    <div class="rd-perk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/></svg>
+                        <span>একক ডিভাইস লগইন ও অটো-লগআউট</span>
+                    </div>
+                    <div class="rd-perk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span>ঐচ্ছিক দ্বি-স্তর যাচাই (2FA)</span>
+                    </div>
+                    <div class="rd-perk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        <span>২৪ ঘণ্টায় ড্রাফট তথ্য অটো-ডিলিট</span>
                     </div>
                 </div>
-                <div class="panel-body">
-                    <p style="margin:0 0 6px;font-size:15px;line-height:1.6">
+            </aside>
+
+            <section class="rd-auth-form" aria-labelledby="loginPanelTitle">
+                <div class="rd-notice rd-notice--err" role="alert" id="loginError" style="margin-bottom:14px;<?= $error === '' ? 'display:none' : '' ?>"><?= e($error) ?></div>
+
+                <?php if ($success !== ''): ?>
+                    <div class="rd-notice rd-notice--ok" role="status" style="margin-bottom:14px;"><?= e($success) ?></div>
+                <?php endif; ?>
+
+                <?php if ($next !== ''): ?>
+                    <div class="rd-notice rd-notice--info" style="margin-bottom:14px;">লগইন শেষে আপনাকে আগের পাতায় ফিরিয়ে নেওয়া হবে।</div>
+                <?php endif; ?>
+
+                <?php if ($pendingReq): ?>
+                    <?php $boundDevice = repdoc_device_row((int) $pendingReq['user_id']); ?>
+                    <h1 id="loginPanelTitle" style="font-size:1.45rem;font-weight:800;margin-bottom:6px;">অনুমোদনের অপেক্ষায়</h1>
+                    <p style="font-size:13.5px;color:var(--rd-body);margin-bottom:12px;">
                         আপনার বর্তমান ডিভাইসে<?php if ($boundDevice && (string) $boundDevice['label'] !== ''): ?> (<?= e((string) $boundDevice['label']) ?>)<?php endif; ?>
-                        একটি অনুমোদনের অনুরোধ পাঠানো হয়েছে। সেখানে নিচের কোডটি মিলিয়ে দেখে <strong>অনুমোদন দিন</strong>:
+                        নিচের কোডটি মিলিয়ে <strong>অনুমোদন দিন</strong>:
                     </p>
-                    <p style="margin:14px 0 6px;text-align:center;font-size:34px;font-weight:800;letter-spacing:.35em;text-indent:.35em;color:#0B1424" id="pendingCode"><?= e(repdoc_bn_digits((string) $pendingReq['code'])) ?></p>
-                    <p style="margin:0 0 16px;text-align:center;font-size:13px;color:#66758C" id="pendingStatus">অনুমোদনের জন্য অপেক্ষা করা হচ্ছে… অনুরোধটির মেয়াদ ১০ মিনিট।</p>
+                    <p style="margin:16px 0 8px;text-align:center;font-size:34px;font-weight:800;letter-spacing:.35em;text-indent:.35em;color:#0f172a" id="pendingCode"><?= e(repdoc_bn_digits((string) $pendingReq['code'])) ?></p>
+                    <p style="margin:0 0 18px;text-align:center;font-size:13px;color:var(--rd-muted)" id="pendingStatus">অনুমোদনের জন্য অপেক্ষা করা হচ্ছে… মেয়াদ ১০ মিনিট।</p>
                     <form method="post" novalidate>
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="device_cancel">
-                        <button type="submit" class="btn btn-secondary" style="width:100%">অনুরোধ বাতিল করুন</button>
+                        <button type="submit" class="rd-btn rd-btn--glass rd-btn--block">অনুরোধ বাতিল করুন</button>
                     </form>
-                </div>
-            </section>
-            <script>
-            (function () {
-                var statusEl = document.getElementById('pendingStatus');
-                var url = <?= json_encode(repdoc_url('public/device/')) ?> + '?action=status';
-                var done = false;
-                function poll() {
-                    if (done) return;
-                    fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-                        .then(function (r) { return r.json(); })
-                        .then(function (data) {
-                            if (!data) return;
-                            if (data.state === 'approved' && data.redirect) {
-                                done = true;
-                                location.href = data.redirect;
-                                return;
-                            }
-                            if (data.state === 'rejected' || data.state === 'expired' || data.state === 'none' || data.state === 'error') {
-                                done = true;
-                                if (statusEl) {
-                                    statusEl.textContent = data.error || 'অনুরোধটি শেষ হয়ে গেছে — আবার লগইন করুন।';
-                                    statusEl.style.color = '#B42318';
-                                    statusEl.style.fontWeight = '600';
-                                }
-                                setTimeout(function () { location.href = <?= json_encode(repdoc_url('public/login/')) ?>; }, 3500);
-                            }
-                        })
-                        .catch(function () { /* next poll retries */ });
-                }
-                poll();
-                setInterval(poll, 3000);
-            })();
-            </script>
-            <?php else: ?>
-            <section class="panel login-card" aria-labelledby="loginPanelTitle">
-                <div class="panel-head">
-                    <span class="step-chip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
-                    <div>
-                        <h2 id="loginPanelTitle">অ্যাকাউন্টে প্রবেশ</h2>
-                        <p>ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
-                    </div>
-                </div>
-                <div class="panel-body">
-                    <form method="post" novalidate id="loginForm">
+                    <script>
+                    (function () {
+                        var statusEl = document.getElementById('pendingStatus');
+                        var url = <?= json_encode(repdoc_url('public/device/')) ?> + '?action=status';
+                        var done = false;
+                        function poll() {
+                            if (done) return;
+                            fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                                .then(function (r) { return r.json(); })
+                                .then(function (data) {
+                                    if (!data) return;
+                                    if (data.state === 'approved' && data.redirect) {
+                                        done = true;
+                                        location.href = data.redirect;
+                                        return;
+                                    }
+                                    if (data.state === 'rejected' || data.state === 'expired' || data.state === 'none' || data.state === 'error') {
+                                        done = true;
+                                        if (statusEl) {
+                                            statusEl.textContent = data.error || 'অনুরোধটি শেষ হয়ে গেছে — আবার লগইন করুন।';
+                                            statusEl.style.color = '#b42318';
+                                            statusEl.style.fontWeight = '700';
+                                        }
+                                        setTimeout(function () { location.href = <?= json_encode(repdoc_url('public/login/')) ?>; }, 3500);
+                                    }
+                                })
+                                .catch(function () {});
+                        }
+                        poll();
+                        setInterval(poll, 3000);
+                    })();
+                    </script>
+                <?php else: ?>
+                    <h1 id="loginPanelTitle" style="font-size:1.55rem;font-weight:800;margin-bottom:4px;">অ্যাকাউন্টে লগইন করুন</h1>
+                    <p style="font-size:13.5px;color:var(--rd-muted);margin-bottom:18px;">অনুমোদিত ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
+
+                    <form method="post" novalidate id="loginForm" style="display:grid;gap:14px;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="next" value="<?= e($next) ?>">
 
-                        <div class="field">
-                            <label for="email">ইমেইল</label>
-                            <input type="email" id="email" name="email" value="<?= e($email) ?>"
-                                   autocomplete="email" required autofocus>
+                        <div class="rd-field">
+                            <label for="email" class="rd-label">ইমেইল ঠিকানা</label>
+                            <div class="rd-input-wrap">
+                                <svg class="rd-ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                                <input type="email" id="email" name="email" class="rd-input rd-input--ic" value="<?= e($email) ?>" autocomplete="email" required autofocus>
+                            </div>
                         </div>
 
-                        <div class="field">
-                            <label for="password">পাসওয়ার্ড</label>
-                            <input type="password" id="password" name="password"
-                                   autocomplete="current-password" required>
-                            <a class="login-forgot" href="<?= e(repdoc_url('public/forgot/')) ?>">পাসওয়ার্ড ভুলে গেছেন?</a>
+                        <div class="rd-field">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <label for="password" class="rd-label">পাসওয়ার্ড</label>
+                                <a href="<?= e(repdoc_url('public/forgot/')) ?>" style="font-size:12.5px;font-weight:700;color:var(--rd-primary-dark);">পাসওয়ার্ড ভুলে গেছেন?</a>
+                            </div>
+                            <div class="rd-input-wrap">
+                                <svg class="rd-ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                                <input type="password" id="password" name="password" class="rd-input rd-input--ic rd-input--pw" autocomplete="current-password" required>
+                                <button type="button" class="rd-pw-btn" id="togglePw" aria-label="পাসওয়ার্ড দেখুন বা লুকান">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary login-submit">
-                            লগইন
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </button>
+                        <button type="submit" class="rd-btn rd-btn--primary rd-btn--block login-submit" style="min-height:48px;">লগইন করুন →</button>
                     </form>
 
                     <?php if (repdoc_google_auth_enabled()): ?>
                         <?php $googleLoginUrl = repdoc_url('public/login/google.php') . ($next !== '' ? '?next=' . rawurlencode($next) : ''); ?>
-                        <div class="login-oauth-divider" role="separator"><span>অথবা</span></div>
-                        <a class="btn-google-login" href="<?= e($googleLoginUrl) ?>">
+                        <div class="rd-divider" role="separator">অথবা</div>
+                        <a class="rd-btn rd-btn--glass rd-btn--block" style="min-height:46px;" href="<?= e($googleLoginUrl) ?>">
                             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
                                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -375,73 +383,50 @@ if ($flash && $error === '') {
                             </svg>
                             <span>Google দিয়ে লগইন করুন</span>
                         </a>
+                        <p style="text-align:center;font-size:12px;color:var(--rd-muted);margin-top:7px;">Google কেবল পূর্বে অনুমোদিত অ্যাকাউন্টের জন্য।</p>
                     <?php endif; ?>
 
-                    <div class="login-alt">
-                        <span><strong>অ্যাকাউন্ট নেই?</strong> অপারেটর হিসেবে আবেদন করুন।</span>
-                        <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>">
-                            আবেদন করুন
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </a>
+                    <div class="rd-notice rd-notice--warn" style="margin-top:16px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                        <span>Repdoc কখনো PIN বা OTP চায় না। সহায়তা: <span class="rd-mono">01336710020</span></span>
                     </div>
-                </div>
+
+                    <p style="text-align:center;margin-top:16px;font-size:13.5px;color:var(--rd-muted);">
+                        নতুন অপারেটর? <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>" style="color:var(--rd-primary-dark);font-weight:700;">ইমেইলে আবেদন করুন →</a>
+                    </p>
+                <?php endif; ?>
             </section>
-            <?php endif; ?>
+        </main>
+    </div>
 
-        </div>
+    <nav class="rd-bottomnav" aria-label="কুইক নেভিগেশন ডক">
+        <a href="<?= e(repdoc_url('/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>হোম</span></a>
+        <a href="<?= e(repdoc_url('public/login/')) ?>" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>লগইন</span></a>
+        <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>আবেদন</span></a>
+        <a href="<?= e(repdoc_url('public/forgot/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>রিসেট</span></a>
+        <a href="https://wa.me/8801336710020" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>সহায়তা</span></a>
+    </nav>
 
-        <aside class="login-brandpanel" aria-label="Repdoc পরিচিতি">
-            <a class="apply-brand" href="<?= e(repdoc_url('/')) ?>" aria-label="Repdoc — হোমপেজ">
-                <img src="<?= e(repdoc_url('src/assets/image/logo.png')) ?>" alt="Repdoc" width="96" height="28">
-            </a>
-
-            <div class="login-pitch">
-                <span class="kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg> Operator toolkit</span>
-                <h1>কাগজপত্র তৈরি এখন কয়েক মিনিটের কাজ</h1>
-                <p>রেডি টেমপ্লেট, প্রত্যয়ন, সনদ আর সিভি — সব এক অ্যাকাউন্টে, যেকোনো ডিভাইস থেকে।</p>
-                <ul class="login-points">
-                    <li>
-                        <span class="num">01</span>
-                        <div><strong>প্রত্যয়ন ও সনদ</strong><span class="txt">রেডি টেমপ্লেট থেকে Word ও PDF ডকুমেন্ট।</span></div>
-                    </li>
-                    <li>
-                        <span class="num">02</span>
-                        <div><strong>সিভি মেকার</strong><span class="txt">তথ্য দিলেই তৈরি জীবনবৃত্তান্ত।</span></div>
-                    </li>
-                    <li>
-                        <span class="num">03</span>
-                        <div><strong>এক অ্যাকাউন্ট</strong><span class="txt">একটি লগইনেই সব টুল ব্যবহার।</span></div>
-                    </li>
-                </ul>
-            </div>
-
-            <p class="login-panel-foot">
-                <a href="<?= e(repdoc_url('/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg> সাইটে ফিরুন</a>
-                <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-id"/></svg> অপারেটর আবেদন</a>
-            </p>
-        </aside>
-    </main>
-
-    <?php repdoc_render_bdris_footer(); ?>
     <div class="login-pop-overlay" id="loginPop" hidden>
         <div class="login-pop" role="alertdialog" aria-modal="true" aria-labelledby="loginPopMsg">
             <span class="login-pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.6" x2="12" y2="16.7"/></svg></span>
             <p class="login-pop-msg" id="loginPopMsg"></p>
-            <button type="button" class="btn btn-primary login-pop-btn" id="loginPopBtn">ঠিক আছে</button>
+            <button type="button" class="rd-btn rd-btn--primary rd-btn--block" id="loginPopBtn">ঠিক আছে</button>
         </div>
     </div>
     <style>
-    .login-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-    .login-pop-overlay[hidden]{display:none}
-    .login-pop{background:var(--bg-surface,#fff);border-radius:18px;box-shadow:var(--shadow-lg,0 18px 40px rgba(15,23,42,.25));max-width:340px;width:100%;padding:24px 20px 18px;text-align:center;animation:loginPopIn .18s ease}
-    @keyframes loginPopIn{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-    .login-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--danger-bg,#FEF5F4);color:var(--danger,#B42318);margin-bottom:12px}
+    .login-pop-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,20,40,.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .login-pop{background:#fff;border-radius:22px;border:1px solid rgba(10,102,255,.16);box-shadow:0 24px 48px rgba(15,23,42,.24);max-width:340px;width:100%;padding:24px 20px 18px;text-align:center}
+    .login-pop-icon{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#fef2f2;color:#b42318;margin-bottom:12px}
     .login-pop-icon svg{width:26px;height:26px}
-    .login-pop-msg{margin:0 0 18px;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--text-primary,#12233F)}
-    .login-pop-btn{width:100%}
+    .login-pop-msg{margin:0 0 18px;font-size:15px;font-weight:700;line-height:1.55;color:#0f172a}
     </style>
     <script>
     (function () {
+        var pw = document.getElementById('password');
+        var tgl = document.getElementById('togglePw');
+        if (pw && tgl) tgl.addEventListener('click', function () { pw.type = pw.type === 'password' ? 'text' : 'password'; });
+
         var form = document.getElementById('loginForm');
         if (!form || !window.fetch || !window.FormData) return;
         var btn = form.querySelector('.login-submit');
@@ -449,9 +434,6 @@ if ($flash && $error === '') {
         var pop = document.getElementById('loginPop');
         var popMsg = document.getElementById('loginPopMsg');
         var popBtn = document.getElementById('loginPopBtn');
-
-        // Errors open a popup over the page — the page itself never
-        // scrolls or moves.
         function showError(msg) {
             if (!pop || !popMsg) return;
             popMsg.textContent = msg;
@@ -467,36 +449,27 @@ if ($flash && $error === '') {
         if (popBtn) popBtn.addEventListener('click', closePop);
         if (pop) pop.addEventListener('click', function (ev) { if (ev.target === pop) closePop(); });
         document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && pop && !pop.hidden) closePop(); });
-        function hideError() { /* server-rendered banner stays as-is */ }
 
         form.addEventListener('submit', function (ev) {
             ev.preventDefault();
             if (btn && btn.disabled) return;
             if (btn) { btn.disabled = true; btn.innerHTML = 'অপেক্ষা করুন…'; }
-            hideError();
             var fd = new FormData(form);
             fd.set('ajax', '1');
             fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
-                    // CSRF tokens rotate per attempt — keep the form current.
                     if (data.csrf) {
                         var t = form.querySelector('input[name="csrf_token"]');
                         if (t) t.value = data.csrf;
                     }
                     if (data.ok && data.redirect) { location.href = data.redirect; return; }
                     showError(data.error || 'কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করুন।');
-                    
                     if (btn) { btn.disabled = false; btn.innerHTML = btnHtml; }
                 })
-                .catch(function () {
-                    // Network hiccup or non-JSON reply: fall back to the
-                    // classic submit so the user is never stuck.
-                    form.submit();
-                });
+                .catch(function () { form.submit(); });
         });
     })();
     </script>
-    <script src="<?= e(repdoc_url('src/assets/js/auth.js?v=1')) ?>" defer></script>
 </body>
 </html>

@@ -1,0 +1,79 @@
+/* ═══════════════════════════════════════════════════════════════
+   Repdoc v4.0 — HyperOS 4 Soft Light Glass Design Tokens
+   Merged from: udcemon-design-pack/design-tokens.json + DESIGN.md
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  /* Core Surfaces & Canvas */
+  --rd-bg: #f2f6fc;
+  --rd-card: #ffffff;
+  --rd-soft: #f6f9fe;
+  --rd-soft2: #eaf1fb;
+
+  /* Ink & Hierarchy */
+  --rd-ink: #0f172a;
+  --rd-body: #334155;
+  --rd-muted: #52637a;
+  --rd-faint: #64748b;
+  --rd-line: #dbe5f4;
+  --rd-line2: #e9f0fa;
+
+  /* HyperOS 4 Electric Blue Brand Palette */
+  --rd-primary: #0a66ff;
+  --rd-primary-dark: #004ecc;
+  --rd-cyan: #0284c7;
+  --rd-sky: #38bdf8;
+  --rd-tint: rgba(10, 102, 255, 0.10);
+  --rd-tint2: #e8f1ff;
+
+  /* High-Conversion WhatsApp & Semantic Status */
+  --rd-wa-start: #16a34a;
+  --rd-wa-end: #15803d;
+  --rd-success: #047857;
+  --rd-success-icon: #16a34a;
+  --rd-success-bg: rgba(22, 163, 74, 0.10);
+  --rd-success-border: rgba(22, 163, 74, 0.24);
+  --rd-warning: #9a4406;
+  --rd-warning-bg: rgba(245, 158, 11, 0.11);
+  --rd-warning-border: rgba(217, 119, 6, 0.26);
+  --rd-danger: #b42318;
+  --rd-danger-bg: rgba(220, 38, 38, 0.08);
+  --rd-danger-border: rgba(220, 38, 38, 0.24);
+
+  /* Soft Light Glass Surfaces */
+  --rd-glass-bg: rgba(255, 255, 255, 0.78);
+  --rd-glass-bg-strong: rgba(248, 251, 255, 0.90);
+  --rd-glass-border: rgba(10, 102, 255, 0.14);
+  --rd-glass-border-hover: rgba(10, 102, 255, 0.34);
+  --rd-glass-highlight: rgba(255, 255, 255, 0.95);
+
+  /* Elevation & Depth */
+  --rd-elev-1: 0 8px 24px -10px rgba(10, 102, 255, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --rd-elev-2: 0 20px 44px -14px rgba(10, 102, 255, 0.24), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+
+  /* Squircle Icon Palettes (udcemon.me 4-gradient harmony) */
+  --rd-sq-1: linear-gradient(145deg, #0a66ff, #38bdf8);
+  --rd-sq-2: linear-gradient(145deg, #2563eb, #6366f1);
+  --rd-sq-3: linear-gradient(145deg, #0284c7, #06b6d4);
+  --rd-sq-4: linear-gradient(145deg, #0d9488, #14b8a6);
+  --rd-sq-wa: linear-gradient(145deg, #16a34a, #22c55e);
+
+  /* Typography (SF Pro iOS 15.5 + Bengali) */
+  --rd-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+             "Kohinoor Bangla", "Bangla Sangam MN", "Hind Siliguri",
+             "Noto Sans Bengali", "Inter", "Segoe UI", system-ui, sans-serif;
+  --rd-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* Radii (exact udcemon tokens) */
+  --rd-r-card: 22px;
+  --rd-r-hero: 24px;
+  --rd-r-topbar: 22px;
+  --rd-r-dock: 26px;
+  --rd-r-squircle: 13px;
+  --rd-r-input: 14px;
+  --rd-r-pill: 999px;
+
+  /* Motion */
+  --rd-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --rd-container: 1320px;
+  --rd-gutter: 18px;
+}

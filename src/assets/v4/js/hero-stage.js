@@ -63,6 +63,10 @@
     setFrameUI(4);
     if (playBtn) playBtn.style.display = 'none';
     if (progBar) progBar.style.transform = 'scaleX(1)';
+    const fbar = document.getElementById('rdFormFillBar');
+    if (fbar) fbar.style.transform = 'scaleX(1)';
+    const fcnt = document.getElementById('rdFillCount');
+    if (fcnt) fcnt.textContent = '5/5';
     return;
   }
 
@@ -76,6 +80,18 @@
 
   // Elements
   const phone = stage.querySelector('.rd-phone');
+  const vf = stage.querySelector('.rd-vf');
+  const scanCard = stage.querySelector('.rd-scan-card');
+  const peekCard = stage.querySelector('.rd-doc-peek');
+  const vfCorners = stage.querySelectorAll('.rd-vf-c');
+  const ocrRows = stage.querySelectorAll('.rd-ocr-row');
+  const ocrFill = document.getElementById('rdOcrFill');
+  const ocrPct = document.getElementById('rdOcrPct');
+  const scanFlash = stage.querySelector('.rd-scan-flash');
+  const shutterRing = stage.querySelector('.rd-shutter-ring');
+  const syncWait = stage.querySelector('.rd-sync-wait');
+  const formFillBar = document.getElementById('rdFormFillBar');
+  const fillCount = document.getElementById('rdFillCount');
   const beam = stage.querySelector('.rd-scan-beam');
   const pChips = stage.querySelectorAll('.rd-pchip');
   const packet = stage.querySelector('.rd-packet');
@@ -93,6 +109,8 @@
   const formChks = stage.querySelectorAll('.rd-fbox .fchk');
   const donePill = stage.querySelector('.rd-form-done-pill');
 
+  const ocrCounter = { v: 0 };
+
   function relPos(el, fx = 0.5, fy = 0.5) {
     const s = stage.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -102,11 +120,23 @@
     };
   }
 
+  function beamSweepEnd() {
+    if (!vf) return 86;
+    return Math.max(54, vf.clientHeight - 28);
+  }
+
   function resetVisuals() {
     formBoxes.forEach(b => b.classList.remove('filled'));
     nidOpt?.classList.remove('is-picked');
     bdrisOpt?.classList.remove('is-picked');
-    gsap.set([beam, packet, popup, diffBadge, pickTag, cursor, ripple, donePill], { opacity: 0 });
+    ocrRows.forEach(r => r.classList.remove('is-ocr-active', 'is-ocr-done'));
+    ocrCounter.v = 0;
+    if (ocrPct) ocrPct.textContent = '0%';
+    if (ocrFill) gsap.set(ocrFill, { scaleX: 0 });
+    if (formFillBar) gsap.set(formFillBar, { scaleX: 0 });
+    if (fillCount) fillCount.textContent = '0/5';
+    stage.classList.remove('is-frame-scan');
+    gsap.set([beam, packet, popup, diffBadge, pickTag, cursor, ripple, donePill, scanFlash, syncWait], { opacity: 0 });
     gsap.set(pChips, { opacity: 0, x: -6 });
     gsap.set(formVals, { opacity: 0, y: 4 });
     gsap.set(formChks, { opacity: 0, scale: 0.4 });
@@ -114,6 +144,10 @@
     gsap.set(popup, { scale: 0.92, y: 14 });
     gsap.set(phone, { scale: 1, y: 0 });
     gsap.set(beam, { y: 0 });
+    if (scanCard) gsap.set(scanCard, { rotation: -2.6, scale: 0.95 });
+    if (peekCard) gsap.set(peekCard, { rotation: 6, y: 0, opacity: 0.82 });
+    if (vfCorners.length) gsap.set(vfCorners, { scale: 1.08, opacity: 0.72 });
+    if (shutterRing) gsap.set(shutterRing, { scale: 1 });
   }
 
   const tl = gsap.timeline({
@@ -125,18 +159,45 @@
     },
   });
 
-  // ── FRAME 1: Mobile Scan (0.0s → 2.3s) ───────────────────────
-  tl.call(() => { resetVisuals(); setFrameUI(0); }, null, 0.0)
-    .to(phone, { y: -4, duration: 0.35, ease: 'power2.out' }, 0.05)
-    .set(beam, { opacity: 1, y: 0 }, 0.15)
-    .to(beam, { y: 84, duration: 1.05, ease: 'sine.inOut' }, 0.2)
-    .to(beam, { y: 4, duration: 0.8, ease: 'sine.inOut' }, 1.25)
-    .to(pChips, { opacity: 1, x: 0, duration: 0.28, stagger: 0.16, ease: 'back.out(1.7)' }, 0.75)
-    .to(beam, { opacity: 0, duration: 0.2 }, 2.05)
-    .to(phone, { y: 0, duration: 0.3, ease: 'power2.inOut' }, 2.05);
+  // ── FRAME 1: Optical Mobile Scan (0.0s → 2.3s) ───────────────
+  tl.call(() => {
+    resetVisuals();
+    setFrameUI(0);
+    stage.classList.add('is-frame-scan');
+  }, null, 0.0)
+    .to(phone, { y: -5, scale: 1.025, duration: 0.35, ease: 'power2.out' }, 0.04)
+    .to(syncWait, { opacity: 1, duration: 0.25 }, 0.08)
+    .to(vfCorners, { scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(2)' }, 0.12)
+    .to(scanCard, { rotation: 0, scale: 1, duration: 0.38, ease: 'power2.out' }, 0.14)
+    .to(peekCard, { rotation: 4, y: -2, opacity: 0.95, duration: 0.38, ease: 'power2.out' }, 0.14)
+    .set(beam, { opacity: 1, y: 0 }, 0.22)
+    .to(beam, { y: () => beamSweepEnd(), duration: 0.98, ease: 'sine.inOut' }, 0.26)
+    .to(ocrCounter, {
+      v: 100,
+      duration: 1.48,
+      ease: 'power1.inOut',
+      onUpdate: () => { if (ocrPct) ocrPct.textContent = `${Math.round(ocrCounter.v)}%`; },
+    }, 0.28)
+    .to(ocrFill, { scaleX: 1, duration: 1.48, ease: 'power1.inOut' }, 0.28)
+    .call(() => ocrRows[0]?.classList.add('is-ocr-active'), null, 0.50)
+    .call(() => { ocrRows[0]?.classList.replace('is-ocr-active', 'is-ocr-done'); ocrRows[1]?.classList.add('is-ocr-active'); }, null, 0.78)
+    .call(() => { ocrRows[1]?.classList.replace('is-ocr-active', 'is-ocr-done'); ocrRows[2]?.classList.add('is-ocr-active'); }, null, 1.05)
+    .to(beam, { y: 4, duration: 0.62, ease: 'sine.inOut' }, 1.24)
+    .call(() => ocrRows[2]?.classList.replace('is-ocr-active', 'is-ocr-done'), null, 1.38)
+    .to(pChips, { opacity: 1, x: 0, duration: 0.26, stagger: 0.14, ease: 'back.out(1.8)' }, 0.92)
+    .to(shutterRing, { scale: 0.80, duration: 0.09 }, 1.72)
+    .to(scanFlash, { opacity: 0.75, duration: 0.08 }, 1.74)
+    .to(scanFlash, { opacity: 0, duration: 0.26 }, 1.82)
+    .to(shutterRing, { scale: 1, duration: 0.18, ease: 'back.out(2)' }, 1.81)
+    .to(beam, { opacity: 0, duration: 0.18 }, 1.92)
+    .to(phone, { y: 0, scale: 1, duration: 0.30, ease: 'power2.inOut' }, 2.02);
 
   // ── FRAME 2: Draft Transfer → Laptop Popup (2.3s → 4.4s) ─────
-  tl.call(() => setFrameUI(1), null, 2.3)
+  tl.call(() => {
+    stage.classList.remove('is-frame-scan');
+    setFrameUI(1);
+  }, null, 2.3)
+    .to(syncWait, { opacity: 0, duration: 0.2 }, 2.3)
     .set(packet, { opacity: 1, x: 0, y: 0, scale: 0.9 }, 2.35)
     .to(packet, { x: 158, y: -56, scale: 1.05, duration: 0.65, ease: 'power2.inOut' }, 2.4)
     .to(packet, { opacity: 0, scale: 0.6, duration: 0.2 }, 3.05)
@@ -197,10 +258,14 @@
     .to(popup, { opacity: 0, scale: 0.86, y: 12, duration: 0.36, ease: 'power2.in' }, 9.62);
 
   formBoxes.forEach((box, idx) => {
-    tl.call(() => box.classList.add('filled'), null, 9.95 + idx * 0.14);
+    tl.call(() => {
+      box.classList.add('filled');
+      if (fillCount) fillCount.textContent = `${idx + 1}/5`;
+    }, null, 9.95 + idx * 0.14);
   });
 
-  tl.to(formVals, { opacity: 1, y: 0, duration: 0.26, stagger: 0.14, ease: 'power2.out' }, 9.95)
+  tl.to(formFillBar, { scaleX: 1, duration: 0.72, ease: 'power2.out' }, 9.95)
+    .to(formVals, { opacity: 1, y: 0, duration: 0.26, stagger: 0.14, ease: 'power2.out' }, 9.95)
     .to(formChks, { opacity: 1, scale: 1, duration: 0.26, stagger: 0.14, ease: 'back.out(2.2)' }, 10.02)
     .to(donePill, { opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(1.8)' }, 10.95)
     .to({}, { duration: 2.3 }, 11.2);
@@ -209,15 +274,30 @@
   frameBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       resetVisuals();
-      if (idx >= 1) gsap.set(pChips, { opacity: 1, x: 0 });
+      if (idx >= 1) {
+        gsap.set(pChips, { opacity: 1, x: 0 });
+        if (scanCard) gsap.set(scanCard, { rotation: 0, scale: 1 });
+        if (vfCorners.length) gsap.set(vfCorners, { scale: 1, opacity: 1 });
+        ocrRows.forEach(r => r.classList.add('is-ocr-done'));
+        if (ocrPct) ocrPct.textContent = '100%';
+        if (ocrFill) gsap.set(ocrFill, { scaleX: 1 });
+      }
       if (idx >= 2 && idx <= 3) gsap.set(popup, { opacity: 1, scale: 1, y: 0 });
       if (idx >= 3 && idx < 4) {
         gsap.set(diffBadge, { opacity: 1 });
         gsap.set(nidOpt.querySelector('.rd-mark-diff'), { backgroundColor: '#fef3c7', color: '#9a3412' });
         gsap.set(bdrisOpt.querySelector('.rd-mark-diff'), { backgroundColor: '#fee2e2', color: '#b91c1c' });
       }
+      if (idx === 4 && paused) {
+        formBoxes.forEach(b => b.classList.add('filled'));
+        if (fillCount) fillCount.textContent = '5/5';
+        if (formFillBar) gsap.set(formFillBar, { scaleX: 1 });
+        gsap.set(formVals, { opacity: 1, y: 0 });
+        gsap.set(formChks, { opacity: 1, scale: 1 });
+        gsap.set(donePill, { opacity: 1, scale: 1 });
+      }
       setFrameUI(idx);
-      if (paused) tl.pause(FRAME_STARTS[idx]);
+      if (paused) tl.pause(idx === 4 ? 11.4 : FRAME_STARTS[idx]);
       else tl.play(FRAME_STARTS[idx]);
     });
   });

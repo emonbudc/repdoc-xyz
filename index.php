@@ -73,7 +73,7 @@ $__homeFaq = [
 <script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
 <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=42">
 <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=42">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=42">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=45">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -234,97 +234,180 @@ repdoc_jsonld_subscription_product();
                 <div class="rd-packet">খসড়া ↗</div>
 
                 <svg class="rd-transfer-svg" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M135 215 Q205 110 275 155" fill="none" stroke="rgba(10,102,255,0.26)" stroke-width="1.8" stroke-dasharray="5 5"/>
+                  <path class="rd-arc-base" d="M136 218 Q208 112 280 156" fill="none" stroke="rgba(10,102,255,0.20)" stroke-width="1.8" stroke-dasharray="5 5"/>
+                  <path class="rd-arc-flow" d="M136 218 Q208 112 280 156" fill="none" stroke="rgba(10,102,255,0.58)" stroke-width="2" stroke-dasharray="6 14"/>
                 </svg>
 
-                <!-- Device 1: Android Phone Scanner -->
+                <!-- Device 1: Android Phone Optical Document Scanner -->
                 <div class="rd-phone" aria-hidden="true">
                   <div class="rd-phone-screen">
-                    <div class="rd-phone-notch"></div>
+                    <div class="rd-phone-island"></div>
                     <div class="rd-phone-head">Repdoc <span>স্ক্যান</span></div>
-                    <div class="rd-scan-card">
+
+                    <!-- Optical Camera Viewfinder -->
+                    <div class="rd-vf">
+                      <div class="rd-vf-top">
+                        <span class="rd-vf-pill"><i></i> AI OCR</span>
+                        <span class="rd-vf-count">2/2</span>
+                      </div>
+                      <span class="rd-vf-c tl"></span>
+                      <span class="rd-vf-c tr"></span>
+                      <span class="rd-vf-c bl"></span>
+                      <span class="rd-vf-c br"></span>
+
+                      <!-- Secondary BDRIS peek card for multi-doc depth -->
+                      <div class="rd-doc-peek" aria-hidden="true">
+                        <span>BDRIS</span>
+                      </div>
+
+                      <!-- Primary Smart NID Card inside Viewfinder -->
+                      <div class="rd-scan-card">
+                        <div class="rd-scan-card__strip">
+                          <span>NID · BD</span>
+                          <i class="rd-id-emblem"></i>
+                        </div>
+                        <div class="rd-scan-card__body">
+                          <div class="rd-id-media">
+                            <span class="rd-id-photo"></span>
+                            <span class="rd-id-chip"></span>
+                          </div>
+                          <div class="rd-id-fields">
+                            <div class="rd-ocr-row" data-ocr="0"><b>নাম:</b> রাশেদ ইসলাম</div>
+                            <div class="rd-ocr-row" data-ocr="1"><b>EN:</b> Rashed Islam</div>
+                            <div class="rd-ocr-row" data-ocr="2"><b>DOB:</b> 12-04-1998</div>
+                          </div>
+                        </div>
+                        <div class="rd-id-barcode" aria-hidden="true"></div>
+                        <div class="rd-scan-flash"></div>
+                      </div>
+
                       <div class="rd-scan-beam"><div class="rd-scan-glow"></div></div>
-                      <div class="rd-scan-card__title">● ডকুমেন্ট</div>
-                      <div class="rd-scan-row"><b>NID:</b> রাশেদ ইসলাম</div>
-                      <div class="rd-scan-row"><b>BDRIS:</b> রাসেদ ইসলাম</div>
-                      <div class="rd-scan-row"><b>DOB:</b> 12-04-1998</div>
-                      <div class="rd-scan-row"><b>পিতা:</b> করিম উদ্দিন</div>
                     </div>
+
+                    <!-- Compact OCR Progress Meter + Shutter Ring -->
+                    <div class="rd-ocr-bar-wrap">
+                      <div class="rd-ocr-meta">
+                        <span class="rd-ocr-lbl">OCR</span>
+                        <span class="rd-ocr-pct" id="rdOcrPct">0%</span>
+                      </div>
+                      <div class="rd-ocr-track"><i id="rdOcrFill"></i></div>
+                    </div>
+
                     <div class="rd-phone-chips">
                       <div class="rd-pchip"><span>নাম</span><b>✓</b></div>
                       <div class="rd-pchip"><span>তারিখ</span><b>✓</b></div>
                       <div class="rd-pchip"><span>খসড়া</span><b>✓</b></div>
                     </div>
+
+                    <div class="rd-shutter-row">
+                      <span class="rd-shutter-dot"></span>
+                      <span class="rd-shutter-ring"><i></i></span>
+                      <span class="rd-shutter-dot"></span>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Device 2: Laptop Browser + Application Form + AI Popup -->
+                <!-- Device 2: Laptop Browser + Workspace Shell + AI Popup -->
                 <div class="rd-laptop" aria-hidden="true">
                   <div class="rd-laptop-bar">
                     <span class="rd-laptop-dots"><i></i><i></i><i></i></span>
-                    <span class="rd-laptop-url">repdoc.xyz</span>
+                    <span class="rd-lap-tab"><i></i> Repdoc</span>
+                    <span class="rd-laptop-url">
+                      <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                      repdoc.xyz/form
+                    </span>
+                    <span class="rd-lap-ext" title="Repdoc Extension">R</span>
                   </div>
 
-                  <div class="rd-app-form">
-                    <div class="rd-app-form__head">
-                      <span>আবেদন ফর্ম</span>
-                      <span class="rd-form-done-pill">প্রস্তুত ✓</span>
+                  <div class="rd-lap-body">
+                    <!-- Slim SaaS Navigation Rail (desktop-only) -->
+                    <div class="rd-lap-rail">
+                      <span class="rd-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+                      <span class="rd-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+                      <span class="rd-rail-ico is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
+                      <span class="rd-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>
+                      <i class="rd-rail-live"></i>
                     </div>
 
-                    <div class="rd-fgrid">
-                      <div class="rd-fbox">
-                        <label>নাম (বাংলা)</label>
-                        <span class="fval">মোঃ রাশেদ ইসলাম</span>
-                        <span class="fchk">✓</span>
-                      </div>
-                      <div class="rd-fbox">
-                        <label>Name (EN)</label>
-                        <span class="fval">Md Rashed Islam</span>
-                        <span class="fchk">✓</span>
-                      </div>
-                      <div class="rd-fbox">
-                        <label>জন্মতারিখ</label>
-                        <span class="fval rd-mono">12-04-1998</span>
-                        <span class="fchk">✓</span>
-                      </div>
-                      <div class="rd-fbox">
-                        <label>পিতার নাম</label>
-                        <span class="fval">মোঃ করিম উদ্দিন</span>
-                        <span class="fchk">✓</span>
-                      </div>
-                      <div class="rd-fbox full">
-                        <label>ঠিকানা</label>
-                        <span class="fval">বালুয়া, সোনাতলা, বগুড়া</span>
-                        <span class="fchk">✓</span>
-                      </div>
-                    </div>
-
-                    <!-- AI Draft Popup Overlay -->
-                    <div class="rd-popup">
-                      <div class="rd-popup-head">
-                        <div class="rd-popup-title"><i>✦</i> AI বিশ্লেষণ</div>
-                        <span class="rd-diff-badge">অমিল</span>
+                    <div class="rd-app-form">
+                      <div class="rd-app-form__head">
+                        <span class="rd-head-left">
+                          <span>আবেদন ফর্ম</span>
+                          <span class="rd-src-pill">NID · BDRIS</span>
+                        </span>
+                        <span class="rd-head-badges">
+                          <span class="rd-sync-wait"><i></i> <span>স্ক্যানিং...</span></span>
+                          <span class="rd-form-done-pill">প্রস্তুত ✓</span>
+                        </span>
                       </div>
 
-                      <div class="rd-compare-grid">
-                        <div class="rd-doc-opt" id="docOptNid">
-                          <span class="rd-pick-tag">✓</span>
-                          <div class="rd-doc-opt__lbl">NID <span>প্রস্তাবিত</span></div>
-                          <div class="dline"><span class="rd-mark-diff">রাশেদ</span> ইসলাম</div>
-                          <div class="dline">Rashed Islam</div>
-                          <div class="dline">12-04-1998</div>
+                      <div class="rd-fill-prog" aria-hidden="true"><i id="rdFormFillBar"></i></div>
+
+                      <div class="rd-fgrid">
+                        <div class="rd-fbox">
+                          <label><i class="rd-fl-dot"></i>নাম (বাংলা)</label>
+                          <span class="fskel w78"></span>
+                          <span class="fval">মোঃ রাশেদ ইসলাম</span>
+                          <span class="fchk">✓</span>
                         </div>
-                        <div class="rd-doc-opt" id="docOptBdris">
-                          <div class="rd-doc-opt__lbl">জন্ম সনদ <span>ভিন্ন</span></div>
-                          <div class="dline"><span class="rd-mark-diff">রাসেদ</span> ইসলাম</div>
-                          <div class="dline">Rased Islam</div>
-                          <div class="dline">12-04-1998</div>
+                        <div class="rd-fbox">
+                          <label><i class="rd-fl-dot"></i>Name (EN)</label>
+                          <span class="fskel w70"></span>
+                          <span class="fval">Md Rashed Islam</span>
+                          <span class="fchk">✓</span>
+                        </div>
+                        <div class="rd-fbox">
+                          <label><i class="rd-fl-dot"></i>জন্মতারিখ</label>
+                          <span class="fskel w58"></span>
+                          <span class="fval rd-mono">12-04-1998</span>
+                          <span class="fchk">✓</span>
+                        </div>
+                        <div class="rd-fbox">
+                          <label><i class="rd-fl-dot"></i>পিতার নাম</label>
+                          <span class="fskel w72"></span>
+                          <span class="fval">মোঃ করিম উদ্দিন</span>
+                          <span class="fchk">✓</span>
+                        </div>
+                        <div class="rd-fbox full">
+                          <label><i class="rd-fl-dot"></i>ঠিকানা</label>
+                          <span class="fskel w64"></span>
+                          <span class="fval">বালুয়া, সোনাতলা, বগুড়া</span>
+                          <span class="fchk">✓</span>
                         </div>
                       </div>
 
-                      <div class="rd-popup-foot">
-                        <span class="rd-popup-note">সঠিকটি বাছুন</span>
-                        <button type="button" class="rd-fill-btn" tabindex="-1">ফিল করুন →</button>
+                      <div class="rd-lap-foot">
+                        <span class="rd-lap-sync"><i></i> <span>Android সিঙ্ক</span></span>
+                        <span class="rd-lap-meta"><span>২৪ঘ. ডিলিট</span> <b id="rdFillCount">0/5</b></span>
+                      </div>
+
+                      <!-- AI Draft Popup Overlay -->
+                      <div class="rd-popup">
+                        <div class="rd-popup-head">
+                          <div class="rd-popup-title"><i>✦</i> AI বিশ্লেষণ <span class="rd-conf-badge">92%</span></div>
+                          <span class="rd-diff-badge">অমিল</span>
+                        </div>
+
+                        <div class="rd-compare-grid">
+                          <div class="rd-doc-opt" id="docOptNid">
+                            <span class="rd-pick-tag">✓</span>
+                            <div class="rd-doc-opt__lbl"><span><i class="rd-radio"></i>NID</span> <em>প্রস্তাবিত</em></div>
+                            <div class="dline"><span class="rd-mark-diff">রাশেদ</span> ইসলাম</div>
+                            <div class="dline">Rashed Islam</div>
+                            <div class="dline">12-04-1998</div>
+                          </div>
+                          <div class="rd-doc-opt" id="docOptBdris">
+                            <div class="rd-doc-opt__lbl"><span><i class="rd-radio"></i>জন্ম সনদ</span> <em>ভিন্ন</em></div>
+                            <div class="dline"><span class="rd-mark-diff">রাসেদ</span> ইসলাম</div>
+                            <div class="dline">Rased Islam</div>
+                            <div class="dline">12-04-1998</div>
+                          </div>
+                        </div>
+
+                        <div class="rd-popup-foot">
+                          <span class="rd-popup-note">সঠিকটি বাছুন</span>
+                          <button type="button" class="rd-fill-btn" tabindex="-1">ফিল করুন →</button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -800,8 +883,8 @@ repdoc_jsonld_subscription_product();
     })();
   </script>
   <script src="/src/assets/v4/js/gsap.min.js?v=42"></script>
-  <script src="/src/assets/v4/js/hero-stage.js?v=42"></script>
+  <script src="/src/assets/v4/js/hero-stage.js?v=45"></script>
   <script src="/src/assets/v4/js/ui-polish.js?v=42" defer></script>
-  <script src="/src/assets/v4/js/i18n-v4.js?v=42" defer></script>
+  <script src="/src/assets/v4/js/i18n-v4.js?v=44" defer></script>
 </body>
 </html>

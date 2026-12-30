@@ -73,7 +73,7 @@ $__homeFaq = [
 <script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
 <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=48">
 <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=48">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=50">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=51">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -177,34 +177,12 @@ repdoc_jsonld_subscription_product();
         <section class="rd-hero rd-hero--stage" aria-labelledby="heroHeading">
           <div class="rd-hero-split">
             <div class="rd-hero-copy">
-              <div class="rd-hero-copy-row">
-                <div>
-                  <span class="rd-pill-badge">
-                    <i class="rd-dot" style="width:8px;height:8px" aria-hidden="true"></i>
-                    AI ফর্ম অটোমেশন
-                  </span>
-                  <h1 id="heroHeading">নির্ভুল ফর্ম পূরণে <span>AI বিশ্লেষণ</span> ও অটোমেশন</h1>
-                  <p class="rd-hero__desc">স্ক্যান, অমিল শনাক্ত ও এক ক্লিকে ফর্ম প্রস্তুত — এক সাবস্ক্রিপশনে ৪টি মাধ্যমে।</p>
-                </div>
-                <!-- Compact mobile-only right-anchored visual -->
-                <div class="rd-hero-mobile-mini" aria-hidden="true">
-                  <span class="mini-chip c1">AI ✓</span>
-                  <span class="mini-chip c2">Auto-Fill</span>
-                  <div class="mini-phone">
-                    <div class="mini-screen">
-                      <div class="mini-notch"></div>
-                      <div class="mini-doc">
-                        <b>NID</b>
-                        রাশেদ ইসলাম
-                        <div class="mini-line w70"></div>
-                        <div class="mini-line w55"></div>
-                        <div class="mini-line w70"></div>
-                        <div class="mini-beam"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <span class="rd-pill-badge">
+                <i class="rd-dot" style="width:8px;height:8px" aria-hidden="true"></i>
+                AI ফর্ম অটোমেশন
+              </span>
+              <h1 id="heroHeading">নির্ভুল ফর্ম পূরণে <span>AI বিশ্লেষণ</span> ও অটোমেশন</h1>
+              <p class="rd-hero__desc">স্ক্যান, অমিল শনাক্ত ও এক ক্লিকে ফর্ম প্রস্তুত — এক সাবস্ক্রিপশনে ৪টি মাধ্যমে।</p>
 
               <div class="rd-hero__ctas rd-hero-ctas-mobile-full" style="margin-top:16px;">
                 <a href="/Entrepreneur/apply/" class="rd-btn rd-btn--primary">আবেদন করুন →</a>
@@ -218,13 +196,10 @@ repdoc_jsonld_subscription_product();
               </div>
             </div>
 
-            <!-- Right: Live 3D Remotion Hero Product Film -->
+            <!-- Right: Live 3D Remotion Hero Product Film (Desktop) / Pure CSS 3D Showcase (Mobile) -->
             <div class="rd-stage-wrap">
               <div class="rd-stage" id="rdHeroStage" aria-label="Repdoc ৫-ধাপের অ্যানিমেটেড ডেমো">
-                <picture class="rd-stage-poster" aria-hidden="true">
-                  <source media="(max-width: 640px)" srcset="/src/assets/v4/images/hero-film-poster-m.webp">
-                  <img src="/src/assets/v4/images/hero-film-poster.webp" alt="" width="1280" height="800" decoding="async" fetchpriority="high">
-                </picture>
+                <img class="rd-stage-poster" src="/src/assets/v4/images/hero-film-poster.webp" alt="" width="1280" height="800" decoding="async" fetchpriority="high" aria-hidden="true">
                 <div class="rd-stage-mount" id="rdHeroFilmMount"></div>
 
                 <div class="rd-stage-bar">

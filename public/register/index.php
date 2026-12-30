@@ -37,10 +37,13 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $db = repdoc_db();
 
-    if (!csrf_verify($_POST['csrf_token'] ?? null)) {
+    $ipLimit = repdoc_rate_limit('register_ip', repdoc_request_ip(), 6, 900);
+    if (!$ipLimit['ok']) {
+        $wait = max(1, (int) $ipLimit['retry_after']);
+        @header('Retry-After: ' . $wait);
+        $error = 'অনেকবার নিবন্ধন চেষ্টা করা হয়েছে। ' . max(1, (int) ceil($wait / 60)) . ' মিনিট পর আবার চেষ্টা করুন।';
+    } elseif (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
-    } elseif (!repdoc_math_captcha_verify($_POST['captcha_answer'] ?? null)) {
-        $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     } elseif ($fullname === '' || $email === '' || $password === '') {
         $error = 'সব ঘর পূরণ করুন।';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -174,7 +177,6 @@ if ($signupOpen && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     </fieldset>
 
-                    <?= repdoc_math_captcha_field() ?>
 
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary" disabled aria-disabled="true">নিবন্ধন করুন</button>

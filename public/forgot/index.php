@@ -20,8 +20,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
-    } elseif (!repdoc_math_captcha_verify($_POST['captcha_answer'] ?? null)) {
-        $error = 'ক্যাপচা যাচাই ব্যর্থ হয়েছে — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
     } elseif ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'সঠিক ইমেইল ঠিকানা দিন।';
     } else {
@@ -160,8 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <input type="email" id="email" name="email" value="<?= e($email) ?>"
                                        autocomplete="email" required autofocus>
                             </div>
-                            <?= repdoc_math_captcha_field() ?>
-                            <button type="submit" class="btn btn-primary login-submit">
+                                    <button type="submit" class="btn btn-primary login-submit">
                                 রিসেট লিংক পাঠান
                                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
                             </button>

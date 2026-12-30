@@ -417,17 +417,17 @@ CSS;
         }
         echo <<<'AJAXJS'
 <script>
-document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');const old=b?b.textContent:'';if(b){b.disabled=true;b.textContent='অপেক্ষা করুন…';}
+document.addEventListener('submit',async e=>{const f=e.target;window.__sy=window.scrollY;e.preventDefault();const b=f.querySelector('button');const old=b?b.textContent:'';if(b){b.disabled=true;b.textContent='অপেক্ষা করুন…';}
 try{const method=(f.method||'get').toLowerCase();let url=f.action||location.href;const fd=new FormData(f);let opts={method:method.toUpperCase(),credentials:'same-origin'};
 if(method==='get'){url+=(url.includes('?')?'&':'?')+new URLSearchParams(fd);}else{opts.body=fd;}
 const r=await fetch(url,opts);const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
-history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,0);
+history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,window.__sy||0);
 }catch(err){alert('সমস্যা হয়েছে, আবার চেষ্টা করুন');if(b){b.disabled=false;b.textContent=old;}}});
-document.addEventListener('click',async e=>{const a=e.target.closest('a');if(!a||a.target==='_blank')return;const u=new URL(a.href,location.href);
+document.addEventListener('click',async e=>{const a=e.target.closest('a');window.__sy=0;if(!a||a.target==='_blank')return;const u=new URL(a.href,location.href);
 if(u.origin!==location.origin||u.searchParams.has('logout')||u.searchParams.get('action'))return;
 if(!u.pathname.endsWith('dashboard.php')&&u.pathname!=='/')return;e.preventDefault();
 try{const r=await fetch(u.href,{credentials:'same-origin'});const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
-history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,0);}catch(err){location.href=u.href;}});
+history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,window.__sy||0);}catch(err){location.href=u.href;}});
 window.addEventListener('popstate',()=>location.reload());
 let st;document.addEventListener('input',e=>{if(e.target.name!=='q')return;clearTimeout(st);st=setTimeout(()=>e.target.form.requestSubmit(),450);});
 </script>
@@ -511,17 +511,17 @@ AJAXJS;
         . ($q !== '' ? " <a class=\"btn b-white\" href=\"dashboard.php?tab=$tab\">সব দেখাও</a>" : '') . "</div>";
     echo <<<'AJAXJS'
 <script>
-document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();const b=f.querySelector('button');const old=b?b.textContent:'';if(b){b.disabled=true;b.textContent='অপেক্ষা করুন…';}
+document.addEventListener('submit',async e=>{const f=e.target;window.__sy=window.scrollY;e.preventDefault();const b=f.querySelector('button');const old=b?b.textContent:'';if(b){b.disabled=true;b.textContent='অপেক্ষা করুন…';}
 try{const method=(f.method||'get').toLowerCase();let url=f.action||location.href;const fd=new FormData(f);let opts={method:method.toUpperCase(),credentials:'same-origin'};
 if(method==='get'){url+=(url.includes('?')?'&':'?')+new URLSearchParams(fd);}else{opts.body=fd;}
 const r=await fetch(url,opts);const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
-history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,0);
+history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,window.__sy||0);
 }catch(err){alert('সমস্যা হয়েছে, আবার চেষ্টা করুন');if(b){b.disabled=false;b.textContent=old;}}});
-document.addEventListener('click',async e=>{const a=e.target.closest('a');if(!a||a.target==='_blank')return;const u=new URL(a.href,location.href);
+document.addEventListener('click',async e=>{const a=e.target.closest('a');window.__sy=0;if(!a||a.target==='_blank')return;const u=new URL(a.href,location.href);
 if(u.origin!==location.origin||u.searchParams.has('logout')||u.searchParams.get('action'))return;
 if(!u.pathname.endsWith('dashboard.php')&&u.pathname!=='/')return;e.preventDefault();
 try{const r=await fetch(u.href,{credentials:'same-origin'});const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
-history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,0);}catch(err){location.href=u.href;}});
+history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,window.__sy||0);}catch(err){location.href=u.href;}});
 window.addEventListener('popstate',()=>location.reload());
 let st;document.addEventListener('input',e=>{if(e.target.name!=='q')return;clearTimeout(st);st=setTimeout(()=>e.target.form.requestSubmit(),450);});
 </script>

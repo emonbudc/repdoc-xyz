@@ -195,6 +195,16 @@ function bnDigits(string $s): string {
 
 $action = $_GET['action'] ?? (defined('VWB_DASHBOARD') ? 'dashboard' : '');
 
+/* ---------------- Dashboard poll: submitted ids for Ajax auto-remove ---------------- */
+if ($action === 'dash_poll') {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!dashSession()) { http_response_code(401); echo '{"ok":false}'; exit; }
+    $pdo = db($dataDir);
+    $ids = $pdo->query("SELECT id FROM drafts WHERE status='submitted'")->fetchAll(PDO::FETCH_COLUMN);
+    echo json_encode(['ok'=>true,'submitted'=>array_map('intval', $ids)]);
+    exit;
+}
+
 /* ---------------- Dashboard (HTML, glass) ---------------- */
 if ($action === 'dashboard') {
     header('Content-Type: text/html; charset=utf-8');
@@ -428,6 +438,7 @@ if(u.origin!==location.origin||u.searchParams.has('logout')||u.searchParams.get(
 if(!u.pathname.endsWith('dashboard.php')&&u.pathname!=='/')return;e.preventDefault();
 try{const r=await fetch(u.href,{credentials:'same-origin'});const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
 history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,window.__sy||0);}catch(err){location.href=u.href;}});
+setInterval(async()=>{if(document.hidden)return;try{const r=await fetch('dashboard.php?action=dash_poll',{credentials:'same-origin'});if(!r.ok)return;const j=await r.json();(j.submitted||[]).forEach(id=>{const el=document.querySelector('[data-draft-id="'+id+'"]');if(el&&!location.search.includes('tab=submitted')){el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),420);}});}catch(e){}},5000);
 window.addEventListener('popstate',()=>location.reload());
 let st;document.addEventListener('input',e=>{if(e.target.name!=='q')return;clearTimeout(st);st=setTimeout(()=>e.target.form.requestSubmit(),450);});
 </script>
@@ -476,7 +487,7 @@ AJAXJS;
         $when = $d['status'] === 'submitted'
             ? $bn(date('d/m/Y h:i A', (int)($d['submitted_at'] ?: $d['created_at'])))
             : $bn(date('d/m/Y h:i A', (int)$d['created_at'])) . ' · মেয়াদ ' . $bn(max(0, (int)ceil(((int)$d['expires_at'] - time()) / 86400))) . ' দিন';
-        echo "<div class=\"glass card\"><div class=\"rowline\"><div><div class=\"name\">" . $h($p['nameBn'] ?? $p['nameEn'] ?? 'নাম নেই') . "</div><div class=\"meta\">" . $h($meta) . "</div></div>";
+        echo "<div class=\"glass card\" data-draft-id=\"{$d['id']}\"><div class=\"rowline\"><div><div class=\"name\">" . $h($p['nameBn'] ?? $p['nameEn'] ?? 'নাম নেই') . "</div><div class=\"meta\">" . $h($meta) . "</div></div>";
         echo "<div>";
         echo "<span class=\"badge " . $h($d['status']) . "\">" . $h($labels[$d['status']] ?? $d['status']) . "</span> ";
         if ($copy) echo "<span class=\"badge copyok\">কপি আছে</span> ";
@@ -522,6 +533,7 @@ if(u.origin!==location.origin||u.searchParams.has('logout')||u.searchParams.get(
 if(!u.pathname.endsWith('dashboard.php')&&u.pathname!=='/')return;e.preventDefault();
 try{const r=await fetch(u.href,{credentials:'same-origin'});const html=await r.text();const doc=new DOMParser().parseFromString(html,'text/html');
 history.pushState({},'',r.url);document.body.innerHTML=doc.body.innerHTML;document.title=doc.title;window.scrollTo(0,window.__sy||0);}catch(err){location.href=u.href;}});
+setInterval(async()=>{if(document.hidden)return;try{const r=await fetch('dashboard.php?action=dash_poll',{credentials:'same-origin'});if(!r.ok)return;const j=await r.json();(j.submitted||[]).forEach(id=>{const el=document.querySelector('[data-draft-id="'+id+'"]');if(el&&!location.search.includes('tab=submitted')){el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),420);}});}catch(e){}},5000);
 window.addEventListener('popstate',()=>location.reload());
 let st;document.addEventListener('input',e=>{if(e.target.name!=='q')return;clearTimeout(st);st=setTimeout(()=>e.target.form.requestSubmit(),450);});
 </script>

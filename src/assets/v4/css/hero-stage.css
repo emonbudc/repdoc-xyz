@@ -165,8 +165,8 @@
 /* ── Device 1: Android Phone Scanner (compact micro-UI text) ──── */
 .rd-phone {
   position: absolute;
-  left: 14px; bottom: 16px;
-  width: 27%; min-width: 108px; max-width: 148px;
+  left: 12px; bottom: 16px;
+  width: 24.5%; min-width: 100px; max-width: 136px;
   aspect-ratio: 9 / 17.5;
   background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
   border-radius: 20px;
@@ -242,8 +242,8 @@
 /* ── Device 2: Laptop Browser Window (refined micro-UI) ───────── */
 .rd-laptop {
   position: absolute;
-  right: 14px; top: 44px; bottom: 16px;
-  width: 67.5%;
+  right: 12px; top: 44px; bottom: 16px;
+  width: 69%;
   background: #ffffff;
   border: 1px solid rgba(10, 102, 255, 0.18);
   border-radius: 14px;
@@ -419,15 +419,15 @@
   .rd-stage-bar { top: 8px; left: 8px; right: 8px; }
   .rd-stage-status { font-size: 9px; padding: 3px 8px; }
   .rd-stage-playbtn { width: 24px; height: 24px; }
-  .rd-phone { left: 8px; bottom: 10px; width: 30.5%; min-width: 92px; border-radius: 15px; padding: 3.5px; }
-  .rd-phone-screen { border-radius: 12px; padding: 5px 4px; gap: 3.5px; }
-  .rd-phone-head { font-size: 6.2px; }
-  .rd-phone-head span { font-size: 5.5px; }
+  .rd-phone { left: 7px; bottom: 10px; width: 28%; min-width: 78px; border-radius: 14px; padding: 3px; }
+  .rd-phone-screen { border-radius: 11px; padding: 5px 4px; gap: 3px; }
+  .rd-phone-head { font-size: 6px; }
+  .rd-phone-head span { font-size: 5.2px; }
   .rd-scan-card { padding: 4px 3.5px; border-radius: 7px; }
-  .rd-scan-card__title { font-size: 5.6px; margin-bottom: 2px; }
-  .rd-scan-row { font-size: 5.3px; padding: 1.5px 2.5px; margin-bottom: 1.5px; }
-  .rd-pchip { font-size: 5.4px; padding: 2px 3.5px; }
-  .rd-laptop { right: 8px; top: 38px; bottom: 10px; width: 65%; border-radius: 11px; }
+  .rd-scan-card__title { font-size: 5.4px; margin-bottom: 2px; }
+  .rd-scan-row { font-size: 5px; padding: 1.5px 2.5px; margin-bottom: 1.5px; }
+  .rd-pchip { font-size: 5.2px; padding: 2px 3.5px; }
+  .rd-laptop { right: 7px; top: 38px; bottom: 10px; width: 66.5%; border-radius: 11px; }
   .rd-laptop-bar { padding: 4px 7px; }
   .rd-laptop-url { font-size: 6.2px; padding: 1px 5px; }
   .rd-app-form { padding: 6px 7px; gap: 4px; }
@@ -454,4 +454,40 @@
   .rd-scan-beam, .rd-packet, .rd-cursor, .rd-ripple { display: none !important; }
   .rd-fbox .fval, .rd-fbox .fchk, .rd-form-done-pill { opacity: 1 !important; transform: none !important; }
   .rd-popup { display: none !important; }
+}
+
+/* ── Stage v4.1 Polish: Timeline Progress Bar & Mobile Single-Row Frame Pills ── */
+.rd-stage-prog {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: rgba(10, 102, 255, 0.10);
+  z-index: 26;
+  pointer-events: none;
+}
+.rd-stage-prog i {
+  display: block;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, #0a66ff, #38bdf8, #16a34a);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Larger invisible tap area for Pause/Play button */
+.rd-stage-playbtn { position: relative; width: 32px; height: 32px; }
+.rd-stage-playbtn::after { content: ""; position: absolute; inset: -6px; }
+
+/* Frame buttons comfortable hit height & single-row horizontal scroll on narrow mobile */
+.rd-fnav-btn { min-height: 34px; white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .rd-frame-nav {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 2px 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rd-frame-nav::-webkit-scrollbar { display: none; }
+  .rd-fnav-btn { min-height: 38px; padding: 6px 11px; font-size: 11px; }
 }

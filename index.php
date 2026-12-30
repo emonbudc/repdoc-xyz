@@ -70,9 +70,9 @@ $__homeFaq = [
 <link rel="icon" type="image/webp" href="/public/icon-192.webp">
 <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
 <link rel="manifest" href="/public/manifest.webmanifest">
-<link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=40">
-<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=40">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=40">
+<link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=41">
+<link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=41">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=41">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -88,6 +88,7 @@ repdoc_jsonld_subscription_product();
 ?>
 </head>
 <body>
+  <a class="rd-skip" href="#mainContent">মূল কন্টেন্টে যান</a>
   <div class="rd-wrap" id="top">
     <!-- Mobile Compact Sticky Header -->
     <header class="rd-mhead">
@@ -144,7 +145,7 @@ repdoc_jsonld_subscription_product();
       </aside>
 
       <!-- Right Main Column -->
-      <main class="rd-main">
+      <main class="rd-main" id="mainContent">
         <!-- Standalone Centered Greeting Topbar -->
         <div class="rd-topbar">
           <div class="rd-topbar__left">
@@ -324,6 +325,7 @@ repdoc_jsonld_subscription_product();
                 <svg class="rd-cursor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M5 3l14 9-6.2 1.4L9.4 20 5 3z" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
                 </svg>
+                <div class="rd-stage-prog" aria-hidden="true"><i></i></div>
               </div>
 
               <div class="rd-frame-nav" role="group" aria-label="ফ্রেম">
@@ -513,9 +515,12 @@ repdoc_jsonld_subscription_product();
               <a href="/public/subscribe/" class="rd-btn rd-btn--glass rd-btn--block" style="margin-top:auto;">সাবস্ক্রাইব করুন</a>
             </article>
             <article class="rd-glass rd-glass--hover rd-pad rd-plan rd-plan--hot">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <h3 style="font-size:1.1rem;">ছয় মাস</h3>
-                <span class="rd-chip rd-chip--blue">জনপ্রিয়</span>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <h3 style="font-size:1.1rem;">ছয় মাস</h3>
+                  <span class="rd-chip rd-chip--blue">জনপ্রিয়</span>
+                </div>
+                <p style="font-size:13px;color:var(--rd-muted);">নিয়মিত ব্যবহারকারীর জন্য</p>
               </div>
               <div class="rd-plan__price">৳৮৯৯ <small>/ ৬ মাস</small></div>
               <ul class="rd-list">
@@ -671,7 +676,7 @@ repdoc_jsonld_subscription_product();
 
   <!-- Floating Bottom Glass Dock -->
   <nav class="rd-bottomnav" aria-label="কুইক নেভিগেশন ডক">
-    <a href="/" class="active">
+    <a href="/" class="active" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span>হোম</span>
     </a>
@@ -785,7 +790,8 @@ repdoc_jsonld_subscription_product();
       document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== inp) box.style.display = 'none'; });
     })();
   </script>
-  <script src="/src/assets/v4/js/gsap.min.js?v=40"></script>
-  <script src="/src/assets/v4/js/hero-stage.js?v=40"></script>
+  <script src="/src/assets/v4/js/gsap.min.js?v=41"></script>
+  <script src="/src/assets/v4/js/hero-stage.js?v=41"></script>
+  <script src="/src/assets/v4/js/ui-polish.js?v=41" defer></script>
 </body>
 </html>

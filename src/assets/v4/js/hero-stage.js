@@ -26,9 +26,15 @@
   // Frame anchor positions (in seconds) on the master GSAP timeline
   const FRAME_STARTS = [0.0, 2.3, 4.4, 6.7, 9.6];
 
+  const progBar = stage.querySelector('.rd-stage-prog i');
+
   function setFrameUI(idx) {
     if (statusText) statusText.textContent = LABELS[idx] || LABELS[0];
-    frameBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    frameBtns.forEach((b, i) => {
+      const active = i === idx;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   // Respect prefers-reduced-motion: show completed Form state immediately
@@ -37,6 +43,7 @@
     document.querySelectorAll('.rd-fbox').forEach(box => box.classList.add('filled'));
     setFrameUI(4);
     if (playBtn) playBtn.style.display = 'none';
+    if (progBar) progBar.style.transform = 'scaleX(1)';
     return;
   }
 
@@ -45,7 +52,7 @@
   // Compact mobile mini-phone continuous laser loop
   const miniBeam = document.querySelector('.rd-hero-mobile-mini .mini-beam');
   if (miniBeam) {
-    gsap.fromTo(miniBeam, { y: 0 }, { y: 84, duration: 1.4, ease: 'sine.inOut', repeat: -1, yoyo: true });
+    gsap.fromTo(miniBeam, { y: 0 }, { y: 74, duration: 1.4, ease: 'sine.inOut', repeat: -1, yoyo: true });
   }
 
   // Elements
@@ -67,7 +74,6 @@
   const formChks = stage.querySelectorAll('.rd-fbox .fchk');
   const donePill = stage.querySelector('.rd-form-done-pill');
 
-  // Helper: compute cursor coordinates relative to stage center-point of any target
   function relPos(el, fx = 0.5, fy = 0.5) {
     const s = stage.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -95,13 +101,16 @@
     repeat: -1,
     repeatDelay: 0.3,
     onRepeat: resetVisuals,
+    onUpdate: () => {
+      if (progBar) progBar.style.transform = `scaleX(${Math.min(1, tl.progress()).toFixed(4)})`;
+    },
   });
 
   // ── FRAME 1: Mobile Scan (0.0s → 2.3s) ───────────────────────
   tl.call(() => { resetVisuals(); setFrameUI(0); }, null, 0.0)
     .to(phone, { y: -4, duration: 0.35, ease: 'power2.out' }, 0.05)
     .set(beam, { opacity: 1, y: 0 }, 0.15)
-    .to(beam, { y: 88, duration: 1.05, ease: 'sine.inOut' }, 0.2)
+    .to(beam, { y: 84, duration: 1.05, ease: 'sine.inOut' }, 0.2)
     .to(beam, { y: 4, duration: 0.8, ease: 'sine.inOut' }, 1.25)
     .to(pChips, { opacity: 1, x: 0, duration: 0.28, stagger: 0.16, ease: 'back.out(1.7)' }, 0.75)
     .to(beam, { opacity: 0, duration: 0.2 }, 2.05)
@@ -110,7 +119,7 @@
   // ── FRAME 2: Draft Transfer → Laptop Popup (2.3s → 4.4s) ─────
   tl.call(() => setFrameUI(1), null, 2.3)
     .set(packet, { opacity: 1, x: 0, y: 0, scale: 0.9 }, 2.35)
-    .to(packet, { x: 165, y: -58, scale: 1.05, duration: 0.65, ease: 'power2.inOut' }, 2.4)
+    .to(packet, { x: 158, y: -56, scale: 1.05, duration: 0.65, ease: 'power2.inOut' }, 2.4)
     .to(packet, { opacity: 0, scale: 0.6, duration: 0.2 }, 3.05)
     .to(popup, { opacity: 1, scale: 1, y: 0, duration: 0.48, ease: 'back.out(1.5)' }, 3.1);
 
@@ -139,7 +148,6 @@
       duration: 0.72,
       ease: 'power2.inOut',
     }, 6.8)
-    // Click NID card
     .to(cursor, { scale: 0.82, duration: 0.1 }, 7.55)
     .call(() => {
       const p = relPos(nidOpt, 0.56, 0.52);
@@ -149,14 +157,12 @@
     }, null, 7.62)
     .to(cursor, { scale: 1, duration: 0.12 }, 7.68)
     .to(pickTag, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, 7.68)
-    // Glide cursor to Fill Button
     .to(cursor, {
       x: () => relPos(fillBtn, 0.55, 0.55).x,
       y: () => relPos(fillBtn, 0.55, 0.55).y,
       duration: 0.65,
       ease: 'power2.inOut',
     }, 8.15)
-    // Press Fill Button
     .to(cursor, { scale: 0.80, duration: 0.1 }, 8.85)
     .to(fillBtn, { scale: 0.92, duration: 0.1 }, 8.85)
     .call(() => {
@@ -167,51 +173,48 @@
     .to([cursor, fillBtn], { scale: 1, duration: 0.12 }, 9.0)
     .to(cursor, { opacity: 0, duration: 0.25 }, 9.25);
 
-  // ── FRAME 5: Popup Closes → Form Auto-Fills w/ Checks (9.6s → 13.0s)
+  // ── FRAME 5: Popup Closes → Form Auto-Fills w/ Checks (9.6s → 13.5s)
   tl.call(() => setFrameUI(4), null, 9.6)
-    .to(popup, { opacity: 0, scale: 0.86, y: 12, duration: 0.36, ease: 'power2.in' }, 9.62)
-    .to(formVals, {
-      opacity: 1, y: 0, duration: 0.26, stagger: 0.14, ease: 'power2.out',
-      onStart: () => {
-        formBoxes.forEach((box, idx) => {
-          gsap.delayedCall(idx * 0.14, () => box.classList.add('filled'));
-        });
-      }
-    }, 9.95)
+    .to(popup, { opacity: 0, scale: 0.86, y: 12, duration: 0.36, ease: 'power2.in' }, 9.62);
+
+  formBoxes.forEach((box, idx) => {
+    tl.call(() => box.classList.add('filled'), null, 9.95 + idx * 0.14);
+  });
+
+  tl.to(formVals, { opacity: 1, y: 0, duration: 0.26, stagger: 0.14, ease: 'power2.out' }, 9.95)
     .to(formChks, { opacity: 1, scale: 1, duration: 0.26, stagger: 0.14, ease: 'back.out(2.2)' }, 10.02)
     .to(donePill, { opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(1.8)' }, 10.95)
-    // Hold completed result cleanly before looping
     .to({}, { duration: 2.3 }, 11.2);
 
-  // Interactive frame jump buttons
+  let paused = false;
   frameBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       resetVisuals();
       if (idx >= 1) gsap.set(pChips, { opacity: 1, x: 0 });
-      if (idx >= 2) gsap.set(popup, { opacity: 1, scale: 1, y: 0 });
-      if (idx === 3) {
+      if (idx >= 2 && idx <= 3) gsap.set(popup, { opacity: 1, scale: 1, y: 0 });
+      if (idx >= 3 && idx < 4) {
         gsap.set(diffBadge, { opacity: 1 });
         gsap.set(nidOpt.querySelector('.rd-mark-diff'), { backgroundColor: '#fef3c7', color: '#9a3412' });
         gsap.set(bdrisOpt.querySelector('.rd-mark-diff'), { backgroundColor: '#fee2e2', color: '#b91c1c' });
       }
       setFrameUI(idx);
-      tl.play(FRAME_STARTS[idx]);
+      if (paused) tl.pause(FRAME_STARTS[idx]);
+      else tl.play(FRAME_STARTS[idx]);
     });
   });
 
-  // Play / Pause toggle
   if (playBtn) {
-    let paused = false;
     playBtn.addEventListener('click', () => {
       paused = !paused;
+      playBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
       if (paused) {
         tl.pause();
         playBtn.setAttribute('aria-label', 'অ্যানিমেশন চালু করুন');
-        playBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+        playBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
       } else {
         tl.resume();
         playBtn.setAttribute('aria-label', 'অ্যানিমেশন বিরতি দিন');
-        playBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+        playBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
       }
     });
   }

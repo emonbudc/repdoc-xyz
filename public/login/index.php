@@ -223,8 +223,8 @@ if ($flash && $error === '') {
     <link rel="icon" type="image/png" href="<?= e(repdoc_url('public/favicon.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(repdoc_url('public/apple-touch-icon.png')) ?>">
     <link rel="manifest" href="<?= e(repdoc_url('public/manifest.webmanifest')) ?>">
-    <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=40">
-    <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=40">
+    <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=41">
+    <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=41">
 </head>
 <body>
     <div class="rd-wrap" style="max-width:1080px;">
@@ -350,7 +350,7 @@ if ($flash && $error === '') {
                             <label for="email" class="rd-label">ইমেইল ঠিকানা</label>
                             <div class="rd-input-wrap">
                                 <svg class="rd-ic-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-                                <input type="email" id="email" name="email" class="rd-input rd-input--ic" value="<?= e($email) ?>" autocomplete="email" required autofocus>
+                                <input type="email" id="email" name="email" class="rd-input rd-input--ic" value="<?= e($email) ?>" autocomplete="email" required>
                             </div>
                         </div>
 
@@ -401,7 +401,7 @@ if ($flash && $error === '') {
 
     <nav class="rd-bottomnav" aria-label="কুইক নেভিগেশন ডক">
         <a href="<?= e(repdoc_url('/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>হোম</span></a>
-        <a href="<?= e(repdoc_url('public/login/')) ?>" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>লগইন</span></a>
+        <a href="<?= e(repdoc_url('public/login/')) ?>" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>লগইন</span></a>
         <a href="<?= e(repdoc_url('Entrepreneur/apply/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>আবেদন</span></a>
         <a href="<?= e(repdoc_url('public/forgot/')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>রিসেট</span></a>
         <a href="https://wa.me/8801336710020" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>সহায়তা</span></a>
@@ -471,5 +471,6 @@ if ($flash && $error === '') {
         });
     })();
     </script>
+    <script src="/src/assets/v4/js/ui-polish.js?v=41" defer></script>
 </body>
 </html>

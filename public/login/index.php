@@ -97,8 +97,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'নিরাপত্তা টোকেন মিলেনি — পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।';
-    } elseif (!repdoc_math_captcha_verify($_POST['captcha_answer'] ?? null)) {
-        $error = 'ক্যাপচার উত্তর ভুল হয়েছে — আবার চেষ্টা করুন।';
     } elseif ($email === '' || $password === '') {
         $error = 'ইমেইল ও পাসওয়ার্ড দুটোই দিতে হবে।';
     } else {
@@ -359,8 +357,6 @@ if ($flash && $error === '') {
                             <a class="login-forgot" href="<?= e(repdoc_url('public/forgot/')) ?>">পাসওয়ার্ড ভুলে গেছেন?</a>
                         </div>
 
-                        <?= repdoc_math_captcha_field() ?>
-
                         <button type="submit" class="btn btn-primary login-submit">
                             লগইন
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
@@ -467,26 +463,11 @@ if ($flash && $error === '') {
             if (!pop) return;
             pop.hidden = true;
             document.body.style.overflow = '';
-            var ans = document.getElementById('captcha_answer');
-            if (ans) ans.focus();
         }
         if (popBtn) popBtn.addEventListener('click', closePop);
         if (pop) pop.addEventListener('click', function (ev) { if (ev.target === pop) closePop(); });
         document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && pop && !pop.hidden) closePop(); });
         function hideError() { /* server-rendered banner stays as-is */ }
-        function refreshCaptcha() {
-            // The captcha answer is single-use: every attempt consumes it,
-            // so a failed try always needs a fresh image.
-            var img = document.getElementById('captcha_img');
-            var ans = document.getElementById('captcha_answer');
-            if (img) {
-                img.style.opacity = '.3';
-                img.src = img.src.split('?')[0] + '?r=' + Math.random();
-            }
-            // No focus here: focusing could scroll the page while the
-            // popup is open. closePop() focuses the field on dismissal.
-            if (ans) { ans.value = ''; }
-        }
 
         form.addEventListener('submit', function (ev) {
             ev.preventDefault();
@@ -505,7 +486,7 @@ if ($flash && $error === '') {
                     }
                     if (data.ok && data.redirect) { location.href = data.redirect; return; }
                     showError(data.error || 'কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করুন।');
-                    refreshCaptcha();
+                    
                     if (btn) { btn.disabled = false; btn.innerHTML = btnHtml; }
                 })
                 .catch(function () {

@@ -102,3 +102,7 @@ love/pytools/pylibs/
 love/uploads/pdf-tools/
 
 __pycache__/
+
+# Remotion build dependencies & rendered outputs
+remotion/node_modules/
+remotion/out/

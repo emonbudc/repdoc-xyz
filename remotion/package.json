@@ -1,0 +1,28 @@
+{
+  "name": "repdoc-hero-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repdoc homepage hero — cinematic Remotion product film (source). Build output: ../src/assets/v4/js/hero-film.js",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build": "node build.mjs",
+    "build:watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts RepdocHeroFilm out/repdoc-hero-film.mp4",
+    "poster": "remotion still src/index.ts RepdocHeroFilm ../src/assets/v4/images/hero-film-poster.webp --frame=520 --image-format=webp --scale=1",
+    "poster:mobile": "remotion still src/index.ts RepdocHeroFilmMobile ../src/assets/v4/images/hero-film-poster-m.webp --frame=520 --image-format=webp --scale=1"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.552",
+    "@remotion/player": "4.0.552",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.552"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

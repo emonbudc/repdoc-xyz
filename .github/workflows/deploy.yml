@@ -59,7 +59,7 @@ jobs:
           import os, zipfile
           root = os.getcwd()
           out = "/tmp/repdoc-deploy.zip"
-          ex_prefix = (".git/", ".github/", ".kiro/", "tests/", "android/", "cgi-bin/", "scripts/",
+          ex_prefix = (".git/", ".github/", ".kiro/", "tests/", "android/", "cgi-bin/", "scripts/", "remotion/",
                        ".well-known/", "tools/votersearch/data/", "tools/votersearch-V2/photos/")
           ex_files = {"love/repdoc.db", "love/seo-controls.json", "love/gsc-cache.json",
                       "love/gsc-oauth.json", "repdoc_keyword_database.csv", "php.ini",

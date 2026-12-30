@@ -235,8 +235,14 @@ if ($action === 'dashboard') {
             if ($form === 'issue' && $id) {
                 $code = issueSerial($pdo, $id);
                 if ($code === '') $msg = 'সিরিয়াল তৈরি হয়নি।';
-                elseif ($code) { $bigCode = $code; $msg = 'সিরিয়াল তৈরি — মেয়াদ ৩০ মিনিট।'; }
+                elseif ($code) { $msg = 'সিরিয়াল তৈরি — মেয়াদ ৩০ মিনিট।'; }
                 else $msg = 'সিরিয়াল তৈরি হয়নি।';
+            } elseif ($form === 'issue_all') {
+                // owner 2026-12-30: one button issues serials to every pending draft at once
+                $ids = $pdo->query("SELECT id FROM drafts WHERE status='pending' ORDER BY created_at ASC")->fetchAll(PDO::FETCH_COLUMN);
+                $done = 0; $fail = 0;
+                foreach ($ids as $did) { $c = issueSerial($pdo, (int)$did); if ($c) $done++; else $fail++; }
+                $msg = 'সব পেন্ডিং ড্রাফটে সিরিয়াল দেওয়া হয়েছে: ' . $done . 'টি' . ($fail ? ', হয়নি: ' . $fail . 'টি' : '') . ' — মেয়াদ ৩০ মিনিট।';
             } elseif ($form === 'delete' && $id) {
                 // Group B default: draft deleted, copy stays 2 years (delete copy separately in কপি tab)
                 $pdo->prepare("UPDATE drafts SET status='deleted', serial=NULL, serial_expires_at=NULL, updated_at=? WHERE id=?")->execute([time(), $id]);
@@ -336,7 +342,6 @@ CSS;
     if ($msg) { echo "<div class=\"glass card center\" role=\"status\">" . $h($msg);
         if (!empty($undoId)) echo " <form method=\"post\" style=\"display:inline\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"undo_delete\"><input type=\"hidden\" name=\"id\" value=\"$undoId\"><button class=\"b-navy\">আনডু</button></form>";
         echo "</div>"; }
-    if ($bigCode) echo "<div class=\"glass card\"><div class=\"muted center\">সিরিয়াল · মেয়াদ ৩০ মিনিট</div><div class=\"big\">" . $h($bigCode) . "</div></div>";
 
     if (empty($auth['hash'])) {
         if (time() > SETUP_DEADLINE) { echo "<div class=\"glass login\"><h1>VWB ড্যাশবোর্ড</h1><p>Setup-এর সময় শেষ। Muse-কে জানান।</p></div>"; }
@@ -368,6 +373,7 @@ CSS;
         . "<a class=\"" . ($tab==='submitted'?'on':'') . "\" href=\"dashboard.php?tab=submitted\">সাক্সেস</a>"
         . "<a class=\"" . ($tab==='copies'?'on':'') . "\" href=\"dashboard.php?tab=copies\">ডাউনলোড</a></nav>";
     echo "<form method=\"get\" class=\"glass search\"><input type=\"hidden\" name=\"tab\" value=\"$tab\"><input name=\"q\" value=\"" . $h($q) . "\" placeholder=\"নাম / মোবাইল\" aria-label=\"খুঁজুন\"><button class=\"b-navy\">খুঁজুন</button></form>";
+    if ($tab === 'open') echo "<form method=\"post\" style=\"margin-bottom:16px\"><input type=\"hidden\" name=\"csrf\" value=\"$csrf\"><input type=\"hidden\" name=\"form\" value=\"issue_all\"><button class=\"b-green\" style=\"width:100%\">একসাথে সব সিরিয়াল দাও</button></form>";
 
     $copyByDraft = [];
     foreach ($pdo->query("SELECT * FROM copies ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC) as $c) {

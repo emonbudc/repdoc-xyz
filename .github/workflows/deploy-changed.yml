@@ -6,6 +6,7 @@ on:
     paths-ignore:
       - '.github/**'
       - 'scripts/**'
+      - 'remotion/**'
       - '**/*.md'
   workflow_dispatch:
     inputs:
@@ -102,7 +103,7 @@ jobs:
           while IFS= read -r f; do
             [[ -z "$f" ]] && continue
             case "$f" in
-              .github/*|scripts/*|tests/*|android/*|cgi-bin/*|tools/votersearch/data/*|tools/votersearch-V2/photos/*) continue ;;
+              .github/*|scripts/*|tests/*|android/*|remotion/*|cgi-bin/*|tools/votersearch/data/*|tools/votersearch-V2/photos/*) continue ;;
               love/repdoc.db|love/seo-controls.json|love/gsc-cache.json|love/gsc-oauth.json|love/mail-config.php|.env|php.ini|access_log|.DS_Store) continue ;;
               tools/vwb/extension.zip) ;;  # runtime asset: extension download served from the site
               *.md|*.log|*.zip|*.bak|*.old|*.backup) continue ;;

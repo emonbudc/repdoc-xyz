@@ -73,7 +73,7 @@ $__homeFaq = [
 <script>(function(){try{var l=localStorage.getItem('repdoc_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dataset.lang='en';}}catch(e){}})();</script>
 <link rel="stylesheet" href="/src/assets/v4/css/tokens-v4.css?v=48">
 <link rel="stylesheet" href="/src/assets/v4/css/repdoc-v4.css?v=48">
-<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=48">
+<link rel="stylesheet" href="/src/assets/v4/css/hero-stage.css?v=50">
 <?php
 $__faqLd = [
     '@context' => 'https://schema.org',
@@ -747,6 +747,6 @@ repdoc_jsonld_subscription_product();
   </script>
   <script src="/src/assets/v4/js/ui-polish.js?v=48" defer></script>
   <script src="/src/assets/v4/js/i18n-v4.js?v=48" defer></script>
-  <script src="/src/assets/v4/js/hero-film-loader.js?v=47" defer></script>
+  <script src="/src/assets/v4/js/hero-film-loader.js?v=49" defer></script>
 </body>
 </html>
